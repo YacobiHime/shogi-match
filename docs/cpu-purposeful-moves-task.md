@@ -18,10 +18,10 @@
 ### 0-2. 守ること
 
 - **CPUの強さの上限はLv40「藤井聡太並み」。** Lv40の手の選び方（エンジンの最善手）は変えない。Lv41以上を足さない。
-- **エンジンは同時に1つの探索しかできない。** 追加の読みは、CPUの手番の中で直列に行う。CPUが指す前に助言用の探索を積まない。
+- **エンジンは同時に1つの探索しかできない。** 追加の読みはCPUの手番の中で直列に行う。CPUが指す前に助言用の探索を積まない。
 - **JavaScript側の重い処理には時間の上限を付ける。** 詰み探索（`findMateLine`）は、いまのロジックAIと同じくノード数と時間の上限を付ける。
 - **対局画面から重いモジュールを静的にimportしない**（`AGENTS.md`の「生成物と公開」）。今回足すモジュールは盤の計算だけの軽い処理なので、対局画面から読んでよい。教室・問題集・図鑑だけが使うモジュールはimportしない。
-- **型チェックのエラーは0件のまま。** `.mjs`の関数は、JSDocの`@param`で引数の型を書く（`fn({ a = 1, b } = {})`の形で既定値のない引数が型から落ちる問題に注意）。
+- **型チェックのエラーは0件のまま。** `.mjs`の関数はJSDocの`@param`で引数の型を書く（`fn({ a = 1, b } = {})`の形で既定値のない引数が型から落ちる問題に注意）。
 - **判定と演出を混ぜない。** 今回は手の選び方だけを変える。助言・ほめ言葉・神の一手の判定（`god-move.mjs`）、棋譜解析は変えない。
 - **pushとデプロイは、ユーザーが明示的に頼んだときだけ。** 作業ブランチへのコミットは段階ごとに行う。
 - コミットメッセージは`AGENTS.md`の形式（日本語、`<種別>: <内容>。`、本文は箇条書き）。
@@ -55,7 +55,7 @@ git diff --check
 ## 2. 局面集（テストと計測で使う）
 
 設計の調査で使った局面です。テスト用に`src/core/cpu-position-set.mjs`（新規。テストとスクリプトから読む）へ定数として置いてください。
-手順（`moves`）は平手から指す手で、`moveHistory`として渡します（直前の手の判定に使う）。手順がない局面は、`lastMove`を書いておきます。
+手順（`moves`）は平手から指す手で、`moveHistory`として渡します（直前の手の判定に使う）。手順がない局面は`lastMove`を書いておきます。
 **先後の両方**で確かめるため、各局面を盤ごと反転した局面も作れる関数を用意してください（駒の色・筋・段・持ち駒を入れ替える。`opening-guide.mjs`の`mirrorUsiMove`を手の反転に使える）。
 
 | ID | 局面（後手番） | 期待すること |
@@ -90,7 +90,7 @@ git diff --check
 
 ### 3-1. 目的の判定を、分かりやすさ（simplicity）と切り離す
 
-- いまは`simplicity > 0`のときだけ`develop`・`aimless`を付けている。目的の判定は、`simplicity`に関係なくいつも行い、評価の戻り値に`purposeful: boolean`を足す。
+- いまは`simplicity > 0`のときだけ`develop`・`aimless`を付けている。目的の判定は`simplicity`に関係なくいつも行い、評価の戻り値に`purposeful: boolean`を足す。
 - `aimless`の減点（×(1−0.6×simplicity)）は、いまどおり`simplicity`に応じて掛ける（`simplicity`が0なら減点しない）。ただし`purposeful`はいつも返す。
 - 王手は目的のある手。いまの`PURPOSEFUL_TAGS`に加え、下で足す`guard`・`desperado`も目的のある手に数える。
 
@@ -177,14 +177,14 @@ export function analyzePosition(sfen, options) { ... }
 ```
 
 - `salience`: 相手の直前の手（`moveHistory`の最後）で、新しく当たりになった駒（直前の手の前には当たっていなかった）なら`last-move-*`。飛・角・竜・馬は`major`、金・銀・桂・香（成り駒を含む）は`minor`。歩と、前から当たっていた駒は`other`。
-- `capture`の脅威は、取られた後の取り返しを考えた損（`logic-ai.mjs`の`captureSearch`と同じ考え方）で、損が0より大きいものだけ。
+- `capture`の脅威は取られた後の取り返しを考えた損（`logic-ai.mjs`の`captureSearch`と同じ考え方）で、損が0より大きいものだけ。
 - `breakthrough`は、段階1の`breakthroughSquares`のマス。`value`は、そこへ入って成る駒の成って増える価値。
 - `mate-threat`は、相手に手番を渡したとき1手詰めがあるか（`findMateLine(…, 1, { nodeLimit: 3000, maxTimeMs: 60 })`。時間の上限を必ず付ける）。
 - `chances`は、ロジックAIがいま見ている機会（取る・両取り・成る・王手・詰み）を一覧にしたもの。`fork`は、指したあとに価値3以上の相手の駒2つ以上に当たる手。
 
 ### 4-2. 気づきの確率（`logic-ai.mjs`の`PERCEPTION_TABLE`）
 
-`hanging`を、脅威の目立ち方で3つに分ける（設計8-3）。表の点（Lv1・3・5・8・10）の間は、いまと同じく直線で補う。
+`hanging`を、脅威の目立ち方で3つに分ける（設計8-3）。表の点（Lv1・3・5・8・10）の間はいまと同じく直線で補う。
 
 | キー | Lv1 | Lv3 | Lv5 | Lv8 | Lv10 |
 |---|---|---|---|---|---|
@@ -193,12 +193,12 @@ export function analyzePosition(sfen, options) { ... }
 | `hanging`（それ以外。いまの値） | 0.10 | 0.30 | 0.50 | 0.75 | 0.85 |
 
 - 局面ごとのくじ: 局面にある脅威のうち、いちばん目立つもの（`major` > `minor` > `other`）の確率で、「取られることに気づく」（いまの`noticed.hanging`）を決める。脅威がなければ、いまの`hanging`の確率で決める（自分の手で取られる駒を作ることに気づくか、の意味が残るため）。
-- 突破（`breakthrough`）の損も、`noticed.hanging`のときに数える（4-3）。
+- 突破（`breakthrough`）の損も`noticed.hanging`のときに数える（4-3）。
 - テストで、`rook-attacked`ではLv1でも約70%の局面で「気づく」ことを確かめる（乱数の種を固定して数える）。
 
 ### 4-3. 成り込みも損に数える
 
-- `captureSearch`の手の一覧に、相手の「成る手」（取らずに敵陣へ入って成る手、敵陣の中で成る手）を加える。得点は、成って増える駒の価値（例: 歩→と金は`LOGIC_PIECE_VALUES["+P"] - LOGIC_PIECE_VALUES.P`）。打つ手は加えない。
+- `captureSearch`の手の一覧に、相手の「成る手」（取らずに敵陣へ入って成る手、敵陣の中で成る手）を加える。得点は成って増える駒の価値（例: 歩→と金は`LOGIC_PIECE_VALUES["+P"] - LOGIC_PIECE_VALUES.P`）。打つ手は加えない。
 - 静止探索の深さと枝刈りはいまどおり。成る手は取る手の後に並べる。
 - テスト: `bougin-silver`の局面で、2筋の受けをしない手（例: `9a9b`）の`reply`が、受ける手（例: `P*2c`）より小さい（損が大きい）。
 
@@ -285,7 +285,7 @@ export function analyzePosition(sfen, options) { ... }
 export async function chooseAwareMove(options) { ... }
 ```
 
-戻り値は、いまの`chooseCpuMove`と同じ項目（`move`・`rank`・`kind`・`naturalness`・`loss`）を持つ。対局画面は`kind`を竜王戦の記録に、`loss`を大きな悪手の回数（`isBlunderChoice`）に使っているため。`reason`・`missed`・`policy`を足す。
+戻り値はいまの`chooseCpuMove`と同じ項目（`move`・`rank`・`kind`・`naturalness`・`loss`）を持つ。対局画面は`kind`を竜王戦の記録に、`loss`を大きな悪手の回数（`isBlunderChoice`）に使っているため。`reason`・`missed`・`policy`を足す。
 
 ### 5-3. 手順（設計9-3〜9-6）
 
@@ -300,9 +300,9 @@ export async function chooseAwareMove(options) { ... }
    - 静かな局面の手: 自然さで`purposeful`が真の手のうち、自然さの上位4手（`castle-build`・`develop`・`open-line`など）。
    - 受からない局面: 4-5と同じくじ（確率は`takePolicyRate`）で方針を決め、「取りに行く」なら取る手を、「ほかを攻める」なら王手・相手玉の周りに利きを足す手・`threat`の手を候補に足す。
    - エンジンの手: `search.move`を`engineBestVisibility`の確率で、探索2〜3位の手を`engineTopVisibility`の確率で足す。ただし、ロジックで作った候補にすでにある手は確率に関係なく残る。
-   - **目的の無い手は入れない**（段階1の`purposeful`が偽の手は、エンジンの手であっても除く。王手・取る手・作戦の手は除かない）。
+   - **目的の無い手は入れない**（段階1の`purposeful`が偽の手はエンジンの手であっても除く。王手・取る手・作戦の手は除かない）。
    - 候補は最大12手。多いときは、気づきの目立ち方・機会の価値・自然さの順で残す。候補が0なら、合法手から`purposeful`の手を自然さで選ぶ。それもなければ合法手から自然さで選ぶ。
-4. **読む**: `search.candidates`（局面全体のMultiPV）に無い候補だけを、`verify(候補, strength.nodes)`で1回読む（`searchmoves`つき）。評価値は`move-selection.mjs`の`comparableScore`で比べる（詰みの評価も扱える）。**エンジンを使うのは、いまの通常の探索と合わせて1手あたり2回まで**（見落としを使うときは5-3の6を参照）。
+4. **読む**: `search.candidates`（局面全体のMultiPV）に無い候補だけを、`verify(候補, strength.nodes)`で1回読む（`searchmoves`つき）。評価値は`move-selection.mjs`の`comparableScore`で比べる（詰みの評価も扱える）。**エンジンを使うのはいまの通常の探索と合わせて1手あたり2回まで**（見落としを使うときは5-3の6を参照）。
 5. **点数**: 点数＝評価値（候補を指したあとの、自分から見た値）＋ロジックの加点。加点は次の和を`logicBonusCap`で切る。
    - 作戦の手: ＋`logicBonusCap`（序盤の30手まで。いまの`openingGuideScoreLossLimit`と`openingPlanScoreScale`の考え方を残し、評価値の差が大きすぎる作戦の手は選ばないようにする）。
    - 棋風: `style.attack`が正なら攻めの手（`moveLeaning`が1）に＋`logicBonusCap × style.attack`、負なら受けの手に同じだけ。
@@ -312,7 +312,7 @@ export async function chooseAwareMove(options) { ... }
    - いまの設定の`moveLossCap`（大きな悪手を使い切ったら`BLUNDER_LOSS - 1`）より評価値が下がる候補は除く。最善の候補（評価値の最大）は必ず残す。
    - 見落とし（`oversightRate`がある設定）は、いまの`tryOversight`の考え方を、候補の中だけで行う（浅く読むと良く見えて、深く読むと悪い手）。追加の読みが2回増えるので、見落としのくじが当たった手番だけ行う。
    - 危険への態度（`riskAttitude`がある設定）は、いまの`chooseRiskAwareMove`を、候補の中だけで使う（`probe`を使う）。
-   - それ以外は、点数の温度つきソフトマックス（温度は`strength.scoreTemperature`）で選ぶ。
+   - それ以外は点数の温度つきソフトマックス（温度は`strength.scoreTemperature`）で選ぶ。
 7. **理由**: 選んだ手が応じた気づき（`escape`・`guard`・`breakthrough`・`capture`・`fork`・`check`・`plan`・`develop`・`engine`など）を`reason`に、気づかなかった脅威・機会を`missed`に入れる。
 
 ### 5-4. 対局画面とのつなぎ（`ShogiMatchGame.vue`）
@@ -326,7 +326,7 @@ export async function chooseAwareMove(options) { ... }
 
 エンジンは使わず、`search`と`verify`は決まった評価値を返す偽物を作って確かめる。
 
-- 目的の無い手は、エンジンの最善手であっても候補に入らない（王手・取る手・作戦の手は入る）。
+- 目的の無い手はエンジンの最善手であっても候補に入らない（王手・取る手・作戦の手は入る）。
 - `engineBestVisibility`が0.25なら、乱数の種を変えて1000回呼んだとき、エンジンの最善手が候補に入る割合が約25%（±5%）。ロジックでも作れる手（タダで取れる駒を取る手など）は、確率に関係なく入る。
 - `rook-attacked`の局面で、関係ない歩打ちを選ばない。
 - `logicBonusCap`を超える加点をしない。`moveLossCap`より損な手を選ばない（最善の候補は残る）。
@@ -338,7 +338,7 @@ export async function chooseAwareMove(options) { ... }
 
 - `scripts/cpu-humanlike-report.mjs`と`scripts/cpu-level-selfplay.mjs`に、`--hybrid`（`logicHybrid`を真にする）を足す。
 - 局面集の計測スクリプト（新規`scripts/cpu-position-set-report.mjs`）: Node上のエンジン（`createNodeEngine`・`search`）で、局面集の各局面・先後の両方を、Lv11・20・30・39に各100回選ばせ、手の分布・目的の無い手の割合・関係ない歩打ちの割合・`policy`を出力する。新旧（`--hybrid`の有無）を並べる。
-- 計測の結果（新旧の表）は、段階4で`docs/difficulty-calibration.md`に記録する。段階3では、コミットの本文に要点を書く。
+- 計測の結果（新旧の表）は段階4で`docs/difficulty-calibration.md`に記録する。段階3ではコミットの本文に要点を書く。
 
 ### 5-7. 受け入れ条件
 

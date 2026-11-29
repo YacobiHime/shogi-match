@@ -7,7 +7,7 @@
 ## 0. 前の決定との関係
 
 - `docs/save-transfer-design.md`の1章で、ログインと自動の同期を「作らない」と決めた（両方の端末で遊んだとき、どちらを残すかを毎回聞くことになるため）。`UI_Nintendo_Design.md`の1章の「作らないもの」にもアカウント管理がある。
-- 今回はユーザーが同期を頼んだので作る。「毎回聞く」心配は、3章の「前に合わせた時点」をおぼえる決まりで、両方の端末で別々に遊んだときだけ聞く形にして小さくする。ログインの画面と設定は1枚のシートに収め、アカウントの管理（名前・写真の変更など）は作らない。前の決定の節には、この文書を指す一文を足す。
+- 今回はユーザーが同期を頼んだので作る。「毎回聞く」心配は3章の「前に合わせた時点」をおぼえる決まりで、両方の端末で別々に遊んだときだけ聞く形にして小さくする。ログインの画面と設定は1枚のシートに収め、アカウントの管理（名前・写真の変更など）は作らない。前の決定の節にはこの文書を指す一文を足す。
 
 ## 1. 調べたこと（できるか）
 
@@ -15,10 +15,10 @@
 | --- | --- | --- |
 | 無料プラン（Spark）でのGoogleログイン | Firebase Authenticationのソーシャルログインは無料。このプロジェクトはAuthenticationをまだ始めていない（2026-11-13に管理用のAPIで見ると`CONFIGURATION_NOT_FOUND`）。Googleでのログインを有効にするには、OAuthのクライアントをFirebaseのコンソールが作るので、コンソールで押す必要がある | ユーザーにコンソールで2回押してもらう（9章）。それまではログインのページが「準備中」と言う |
 | ウェブアプリの設定（APIキー） | プロジェクトにウェブアプリがなかった | `firebase apps:create WEB`で「shogi-match web」を登録した。APIキーは公開してよい種類の値（ブラウザに書くもの。守るのはルール） |
-| ページの安全のための見出し（COOP/COEP） | 対局画面は、エンジン（WASMのスレッド）のために`Cross-Origin-Opener-Policy: same-origin`と`Cross-Origin-Embedder-Policy: require-corp`を返す。FirebaseのGoogleログインは、別のドメイン（`shogi-64125.firebaseapp.com`）の窓と、その中の見えない枠を使うので、この見出しのページでは動かない | ログインだけを別のページ`auth.html`にし、そのページだけ`same-origin-allow-popups`と`unsafe-none`を返す。Hostingの見出しは、同じ名前なら後に書いたものが勝つことを、公開前のお試しのURL（プレビューのチャンネル）で確かめた（`game.html`は今のまま、`auth.html`だけ変わる） |
+| ページの安全のための見出し（COOP/COEP） | 対局画面はエンジン（WASMのスレッド）のために`Cross-Origin-Opener-Policy: same-origin`と`Cross-Origin-Embedder-Policy: require-corp`を返す。FirebaseのGoogleログインは、別のドメイン（`shogi-64125.firebaseapp.com`）の窓と、その中の見えない枠を使うので、この見出しのページでは動かない | ログインだけを別のページ`auth.html`にし、そのページだけ`same-origin-allow-popups`と`unsafe-none`を返す。Hostingの見出しは、同じ名前なら後に書いたものが勝つことを、公開前のお試しのURL（プレビューのチャンネル）で確かめた（`game.html`は今のまま、`auth.html`だけ変わる） |
 | 対局画面からのFirestore | 引き継ぎコードと同じく、SDKなしのRESTで送れる。ログインの印（IDトークン）は、`securetoken.googleapis.com`のRESTで更新できる | 対局画面にはSDKを入れない（最初に読むJSを重くしない）。SDKはログインのページだけが読む |
 | Firestoreの無料の枠 | 保存1GiB、1日に読み5万・書き2万・消し2万。文書は1件1MiBまで | 4章の見積もり。超えたら同期を1時間休む（データはその端末に残る）。Sparkは課金しないので、超えても請求は来ない |
-| 期限の過ぎた文書を自動で消すTTL | TTLによる削除は無料の枠に入らず、使うには課金（Blaze）が要る | 引き継ぎコードの預け物は、アプリの側で掃除する（`docs/save-transfer-design.md`の6章） |
+| 期限の過ぎた文書を自動で消すTTL | TTLによる削除は無料の枠に入らず、使うには課金（Blaze）が要る | 引き継ぎコードの預け物はアプリの側で掃除する（`docs/save-transfer-design.md`の6章） |
 
 ## 2. 機能設計メモ（UI_Nintendo_Design.mdの10章の形）
 
@@ -26,7 +26,7 @@
 
 - 目的（コンセプトとの関係）：大会（竜王戦・名人戦）と物語は何日も続けて遊ぶ主役。スマホとPCのどちらで開いても続きから遊べ、端末やブラウザの記録が消えても戻せるようにする（D:4-3 安全網）。引き継ぎコードは「1回運ぶ」、同期は「いつも同じ」。
 - 利用場面：スマホとPCの両方で遊ぶ人。ログインは1回1分、あとは何もしない。
-- 画面の主役：ログインのページの「Googleでログイン」の1つのボタン。ログインしたあとは、ホームの「引き継ぎ・同期」の下の小さな状態（「☁ 14:05 保存」）。
+- 画面の主役：ログインのページの「Googleでログイン」の1つのボタン。ログインしたあとはホームの「引き継ぎ・同期」の下の小さな状態（「☁ 14:05 保存」）。
 - 情報の優先順位：①ログインしているか ②最後に保存した時刻 ③どちらの記録を使うか（食い違ったときだけ）④ログアウト ⑤クラウドの記録を消す。
 - 操作の流れ（手数）：
   - ログイン：ホームの「引き継ぎ・同期」→「Googleでログイン」→ ログインのページの「Googleでログイン」→ Googleの窓でアカウントを選ぶ → 自動でゲームへ戻る（押すのは3回）。
@@ -45,7 +45,7 @@
   - 記録を項目ごとに混ぜ合わせる（名簿や順位戦のように、ほかの記録とつながる保存が食い違うため。引き継ぎと同じく、記録はいつも全部で1つ）。
   - 前の版の記録をいくつも残す履歴（無料の枠の保存を食う。安全網は「選ばなかったほうをファイルに残す」と、すべてを消すとログアウトしてクラウドを残す決まり（7章））。
   - 対局画面でのログイン（見出しの理由で、ログインは別のページ）。
-- 検証方法：自動テスト（決め方・送る文書の形・食い違い・トークンの更新・掃除）、FirestoreとAuthenticationのエミュレーターでの通しの確かめ（2台をまねて、片方で遊ぶともう片方に届く・両方で遊ぶと選ぶ画面が出る・ルールがほかの人の記録を読ませない）、ブラウザの4つの大きさ。本物のGoogleログインは、ユーザーがコンソールで有効にしてから確かめる。
+- 検証方法：自動テスト（決め方・送る文書の形・食い違い・トークンの更新・掃除）、FirestoreとAuthenticationのエミュレーターでの通しの確認（2台をまねて、片方で遊ぶともう片方に届く・両方で遊ぶと選ぶ画面が出る・ルールがほかの人の記録を読ませない）、ブラウザの4つの大きさ。本物のGoogleログインは、ユーザーがコンソールで有効にしてから確かめる。
 - 根拠：N:2-3（メッセージ）、N:3-4・3-5（確認の文とボタンと初期フォーカス）。
 
 ## 3. 同期の決まり（`src/core/cloud-sync.mjs`）
@@ -76,7 +76,7 @@
   - 受け取って置き換えたら、ページを読み直す（引き継ぎと同じ。どの画面も新しい記録から始まる）。読み直したあと、ホームに「ほかの端末の続きを読み込んだよ」。
 - **送り方**：まとめの文字をgzipで縮めてbase64にし（`save-cloud.mjs`の`packText`）、65万文字ずつ最大6件に分ける（引き継ぎと同じ大きさ）。見出し1件と分けた文書を、1回のまとめ書き（`documents:commit`）で書く。見出しには「前に読んだ版のときだけ書く」（`currentDocument.updateTime`。初めては「ないときだけ」）を付ける。ほかの端末が先に書いていたら書けず、食い違いとして扱う（両方を上書きしない）。
 - **受け取り方**：見出しと分けた文書を読み、全部が同じ`rev`か確かめる（読むあいだにほかの端末が書いたら、1回だけ読み直す）。
-- **ログインの印**：ログインのページが、FirebaseのSDKでログインして得た「更新のための印」（refresh token）とアカウントの番号・メールアドレス・表示名を、この端末の保存`yacobihime:shogi-match:cloud-sync:v1`に置く。対局画面は、合わせるときにRESTで1時間有効の印（IDトークン）を作り直す。印が無効になった（パスワードの変更・アカウントの停止など）ときは、ログアウトして「もう一度ログインしてね」。
+- **ログインの印**：ログインのページが、FirebaseのSDKでログインして得た「更新のための印」（refresh token）とアカウントの番号・メールアドレス・表示名を、この端末の保存`yacobihime:shogi-match:cloud-sync:v1`に置く。対局画面は合わせるときにRESTで1時間有効の印（IDトークン）を作り直す。印が無効になった（パスワードの変更・アカウントの停止など）ときは、ログアウトして「もう一度ログインしてね」。
 - **休む**：通信できないときは次の機会に（60秒ごと・戻ってきたとき）。無料の枠を超えた（429）・書けない（403）ときは1時間休む。
 
 ## 4. Firestoreの形とルール
@@ -118,7 +118,7 @@
 3. C3：ログインのページ（`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`・`build`と`build-hosting`）。
 4. C4：対局画面のつなぎ（`src/composables/useCloudSync.ts`）、シートの組と段、ホームの状態、データリセットの一言。
 5. C5：引き継ぎコードの掃除（`save-transfer-design.md`の6章）。
-6. C6：エミュレーターでの通しの確かめ（`scripts/cloud-sync-check.mjs`）、ブラウザの4つの大きさ、文書、コミット、公開。
+6. C6：エミュレーターでの通しの確認（`scripts/cloud-sync-check.mjs`）、ブラウザの4つの大きさ、文書、コミット、公開。
 
 ## 9. ユーザーがコンソールですること
 
@@ -132,7 +132,7 @@
 - 処理：`src/core/cloud-sync.mjs`（`decideSync`・`saveFingerprint`・`isFreshSave`・`refreshSession`・`readCloudHead`・`downloadCloudSave`・`uploadCloudSave`・`deleteCloudSave`・言葉`CLOUD_SYNC_TEXT`）、設定`src/core/firebase-config.mjs`、縮め方`save-cloud.mjs`の`packText`・`unpackText`。テストは`cloud-sync.test.mjs`（Firestoreのまねで、条件つきのまとめ書き・食い違い・分ける・消す・ほかの人の印）と`src/auth/login-text.test.mjs`。
 - 進め方：`src/composables/useCloudSync.ts`。対局画面の準備の最初（`defineProps`の直後）で呼び、開いた直後の記録で「この端末が変わったか」を決める。読み込んで読み直した直後（20秒以内）にまた受け取ることになったら、繰り返さずに聞く（読み直しが続かないように）。
 - ログインのページ：`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`（`dist/auth/login.js`、縮めて約43KB）。`firebase.json`と`scripts/serve-static.mjs`は、このページだけCOOPを`same-origin-allow-popups`、COEPを`unsafe-none`にする。`build-hosting.mjs`が中身に版を付ける。
-- 画面：`SaveTransferSheet.vue`の同期の組（`data-sync-group`）・どちらを使うかの段（`cloud-choice`）・クラウドの記録を消す段（`cloud-delete`）、ホームの「引き継ぎ・同期」と状態（`data-sync-status-text`）と一言（`data-sync-toast`）、データリセットの確認の一言（`data-reset-cloud-note`）。どちらを使うかの札は、この端末を「最後に遊んだ日時」、クラウドを「保存した日時」で見分ける。
+- 画面：`SaveTransferSheet.vue`の同期の組（`data-sync-group`）・どちらを使うかの段（`cloud-choice`）・クラウドの記録を消す段（`cloud-delete`）、ホームの「引き継ぎ・同期」と状態（`data-sync-status-text`）と一言（`data-sync-toast`）、データリセットの確認の一言（`data-reset-cloud-note`）。どちらを使うかの札はこの端末を「最後に遊んだ日時」、クラウドを「保存した日時」で見分ける。
 - ルール：`firestore.rules`の`cloudSaves/{uid}`と`parts/{part}`。
 - 確かめたこと：
   - 自動テスト（全体で2764件）、型0件、ビルド。
