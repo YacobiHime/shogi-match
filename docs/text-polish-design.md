@@ -96,3 +96,15 @@
 1. 推敲はyomiyasuの手順（AIの推敲＋検査）で、設計文書・README・画面の説明文と、ノベルの台本の地の文に使う。頼むときは「台詞の句点はこのゲームの書き方なので外さない」「羽音の口調（`docs/hanane-character.md`）を変えない」「中継のコメントは対象外」を添える。
 2. このリポジトリに`.yomiyasu-words/`（直さない語：将棋の言葉と人物の名前、見直す語）を置く。
 3. yomiyasuをこのリポジトリのClaude Codeから使えるようにするには、使う人の環境に入れる（`npx skills add nanaism/yomiyasu`かプラグイン）か、このリポジトリの`.claude/skills/`に写して置くか（MITなので、ライセンスの文を添えれば写せる）。どちらにするかはユーザーが決める。
+
+## 3. yomiyasuをこのリポジトリに写す（2026-11-29、実装）
+
+ユーザーの依頼：「2で」（2-4の3の、このリポジトリの`.claude/skills/`に写す案）。
+
+- 写したもの：yomiyasu 3.4.1（元のコミット`3979c750`）の`skills/yomiyasu/`の手順書`SKILL.md`・参考資料`references/`・検査のスクリプト`scripts/`・ライセンス（MITとUnicode由来のデータ）。置き場所は`.claude/skills/yomiyasu/`。手順書と検査から使われていない絵`assets/algo-artis.png`は写していない。出どころと版は`.claude/skills/yomiyasu/VENDOR.md`。
+- 写したフォルダの中身は書き換えない。このゲームの決まりは`AGENTS.md`の「文章の推敲（yomiyasu）」と、リポジトリの最上位の`.yomiyasu-words/`に書く（yomiyasuの作者も、スキルのフォルダの外に置くよう勧めている。入れ直しで消えないため）。
+- 直さない語`.yomiyasu-words/allow.txt`：将棋で文字どおりに使う「効く」（駒の利き・手筋が働く）の形。yomiyasuは「効く」を比喩動詞として指摘するため。見直す語の`flag.txt`は、推敲しながら要る語が分かってから足す。
+- 検査の記録の置き場所`.yomiyasu/`は`.gitignore`に入れた。
+- 使い方：Claude Codeでこのリポジトリを開き、「この文章をyomiyasuで推敲して」と頼む（yomiyasuは名前を出して頼まれたときだけ動く）。頼むときの決まり（台詞の句点・人物の口調・識別子と数字・推敲しないもの）は`AGENTS.md`に書いたので、エージェントはそれを読んで添える。
+- 確かめたこと：写したスクリプトがこのリポジトリから動き、`.yomiyasu-words/`を読むこと（「この手筋は効く。桂の王手が効きそうだよ。」の検査で見直し候補0件・allowの5語を読んだ）。`npm test`・`npm run typecheck`・`git diff --check`。
+- まだのこと：実際にこのゲームの文章を推敲すること（どの文章から始めるかはユーザーが決める）。

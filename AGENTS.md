@@ -99,6 +99,7 @@
 | 展示（「最初から」と、インターネットなしのWindows用パッケージ）とデータリセットの種類 | 記録の消去は`src/core/exhibit-reset.mjs`、ボタンは`src/ShogiMatchGame.vue`の`exhibit`、消す記録の種類（大会・最近の対局・レーティング・教室・問題集・脳トレ・コレクション・物語・すべて。大会は竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年ごとにも消せる`TOURNAMENT_PARTS`。6章。物語はノベルの場面の読んだ印も消す。7章）は`src/core/data-reset.mjs`の`RESET_GROUPS`・`resetData`と対局画面の`resetChoice`・`chooseDataReset`（新しい保存の鍵を足したら、どれかの種類かテストの`SETTING_KEYS`に入れる。`data-reset.test.mjs`が見張る。設計は`docs/data-reset-design.md`）、パッケージは`scripts/build-exhibit.mjs`と`scripts/exhibit/`（PowerShellのサーバー・bat・説明書）、設計は`docs/exhibit-design.md` |
 | 引き継ぎ（別の端末へ記録を運ぶ）とGoogleアカウントの同期 | まとめ・確かめ・置き換え・画面の言葉`SAVE_TRANSFER_TEXT`は`src/core/save-transfer.mjs`（運ぶのは`isAppStorageKey`の鍵の全部。運ばない鍵は`TRANSFER_SKIP_KEYS`）、引き継ぎコード（12文字・gzipとAES-GCMの暗号・Firestoreの`saveTransfers`に7日・分けて置く・受け取ったら消す。公式の公開先のhttpsだけ`canUseSaveCloud`。受け取られなかった預け物は作った端末が期限のあとに消す`rememberTransferCode`・`sweepTransferCodes`。TTLは無料のプランで使えない。6章）は`src/core/save-cloud.mjs`とルール`firestore.rules`、画面は`src/SaveTransferSheet.vue`とホームの`data-save-transfer-open`（対局画面の`saveTransferOpen`・`openSaveTransfer`）、設計は`docs/save-transfer-design.md`。Googleアカウントの同期（`docs/cloud-sync-design.md`）：決め方`decideSync`・指紋`saveFingerprint`・RESTの読み書き（見出しと分けた文書を条件つきのまとめ書き`uploadCloudSave`）・印の更新`refreshSession`・言葉`CLOUD_SYNC_TEXT`は`src/core/cloud-sync.mjs`、Firebaseのウェブアプリの設定は`src/core/firebase-config.mjs`、進め方（開いたとき・戻ったとき・60秒ごと・隠れたとき）は`src/composables/useCloudSync.ts`（対局画面の`defineProps`の直後で呼ぶ`cloudSync`。ホームの状態`cloudSyncStatusText`、どちらを使うかの段`saveTransferStep`・`openCloudChoice`）、ログインのページは`auth.html`と`src/auth/login-page.ts`（SDKはここだけ。`vite.auth.config.js`で`dist/auth/login.js`。見出しは`firebase.json`と`serve-static.mjs`でこのページだけゆるめる）、ルールは`firestore.rules`の`cloudSaves`、通信後のアカウント照合・別タブの変更・受信中の記録保護は`useCloudSync.ts`（テストは同名の`.test.ts`）、ホームで受信できるかは対局画面の`canApplyCloudSave`。ログイン状態の保存検証は`src/auth/login-state.mjs`の`rememberLogin`。設計の11章。エミュレーターでの通しの確かめは`scripts/cloud-sync-check.mjs`（`--rest-auth`はGoogleの窓を省き、認証エミュレーターの印を使う） |
 | iframe・ノベル連携 | `src/novel-bridge.ts`、RPGは`integrations/shogi-rpg.js` |
+| 文章の推敲 | yomiyasuを`.claude/skills/yomiyasu/`に写して使う（出どころ`VENDOR.md`、決まりは下の「文章の推敲（yomiyasu）」、直さない語は`.yomiyasu-words/`）。道具の比べと見本の結果は`docs/text-polish-design.md` |
 | 手動検証履歴 | `docs/yakobihime-opening-guide-verification.md` |
 | 遊び・演出・ご褒美・難易度・教え方の設計 | 設計するときは`docs/nintendo-design/Game_Nintendo_Design.md`、実装するときは`docs/nintendo-design/Game_Nintendo_Implementation.md` |
 | 画面・操作・文言の設計 | 設計するときは`docs/nintendo-design/UI_Nintendo_Design.md`、実装するときは`docs/nintendo-design/UI_Nintendo_Implementation.md`、根拠は`docs/nintendo-design/UI_Nintendo.md` |
@@ -128,6 +129,17 @@
 - 実装したら、`*_Implementation.md`の「実装後のチェックリスト」で確かめます。
 - これらの文書にある時間や段階の数値は初期値です。触って調整したら、文書の表も直します。
 - これらの文書とこの`AGENTS.md`が食い違ったら、`AGENTS.md`に従い、文書のほうを直します。
+
+### 文章の推敲（yomiyasu）
+
+- 日本語の文章を推敲するときは、このリポジトリに写したyomiyasu（`.claude/skills/yomiyasu/`。出どころは`VENDOR.md`）の手順を使います（2026-11-29のユーザーの指定。`docs/text-polish-design.md`の3章）。写したフォルダの中身は書き換えず、このゲームの決まりはこの節と`.yomiyasu-words/`（直さない語の`allow.txt`、見直す語の`flag.txt`）に書きます。
+- 推敲してよいのは、設計文書・README・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
+  - 台詞の最後の「。」は外さない（このゲームの台本は台詞に句点を打つ書き方でそろえている。yomiyasuの`script`の型は、指定がないと外す）。
+  - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/hanane-character.md`。やこび姫・百花の「！」も残す）。
+  - 識別子・保存の鍵・設計の章の番号・数字は変えない。
+- 推敲しないもの: 中継の視聴者のコメント（`relay-commentary.mjs`。わざと崩した言葉）と、ユーザーが入力した台詞（善彦の解説など）。
+- textlintは使いません（人物の「！」や句点のない画面の言葉を咎め、小説の規則は台本の書式を壊す。`docs/text-polish-design.md`の2章）。
+- 推敲したら、yomiyasuの検査（`yomiyasu_check.py run`の前後の差分）で意味の変化の候補を確かめ、ノベルの台本なら`npm run novel:check`も通します。検査の状態フォルダ`.yomiyasu/`はgitに入れません。
 
 ### 戦法・囲いの案内
 
@@ -389,6 +401,7 @@ git diff --check
 - 師匠の1年の観戦の盤に、対局と同じ技の演出（弟子の手は名前つきの大きな帯・その日の作戦なら「作戦どおり！」、相手は小さな帯）・駒音・終局の札の「N手詰め」と判子の音を付けた（2026-11-27。`docs/disciple-mode-design.md`の42章。`src/core/watch-waza.mjs`の`watchWazaStep`、`ShogiDisciple.vue`の`revealMoves`）。やこびノートのコレクションが360×640で溢れていたのを直した（`docs/home-roadmap-design.md`の8-8）。実際に観戦しての手ざわり・音は未確認。
 - 師匠の1年のホームと稽古の選び方を、ユーザーが見せた育成ゲームの組み立てに作り直した（見本`docs/disciple-mode/mock-ui2.html`のあと実装。2026-11-28。`docs/disciple-mode-design.md`の48章。左上の札`turnCard`・体力の斜線`staminaCost`・詳細のシート`data-disciple-detail`・例会の日の`eventDay`・`eventOpen`・稽古の丸いボタン`pickTraining`）。実際に遊んでの手ざわりは未確認。
 - 弟子ごとの定跡ファイル（研究ノート）を検討し（2026-11-28。`docs/disciple-mode-design.md`の49章）、自己対局で測った（`scripts/disciple-book-strength.mjs`）。局面→手のノートは同じ局面に1局1〜1.5手しか戻らず強さは誤差の範囲（49-11）、熟練度は40→70で＋13点（49-12）。強さは熟練度で上げ、ノートは見せ方にした（49-13）：稽古の画面の「研究」（`disciple-run.mjs`の`research`・`RESEARCH`）、ノートの形（`disciple-plans.mjs`の`noteEntry`・`noteRows`・避ける手`x`）、作戦帳のシートの研究ノートの盤（`data-disciple-notes`）、観戦の「研究どおり！」の帯（`watch-waza.mjs`の`watchMemoStep`）。ノートの出どころに一門の先輩（`bestNotes`・`inheritNotes`、一門の`notes`）と師匠の棋譜（`masterNotes`・`masterGameCount`、研究の`master`）を足した（49-14）。観戦しない局にもその日の作戦の熟練度を足し（`disciple-strength.mjs`の`masteryLevelBonus`・`MASTERY_LEVEL`、`playEvent`の`masteryPlus`）、研究の値を熟練度＋12・作戦＋14・体力10にした（釣り合いの試算`scripts/disciple-research-balance.mjs`。稽古だけで四段まで150→136ターン。49-15）。実際に遊んでの手ごたえは未確認。
+- 文章の推敲の道具を比べ（yomiyasu・ほかのAIの手順書・textlint。`docs/text-polish-design.md`の1・2章）、yomiyasuをこのリポジトリの`.claude/skills/yomiyasu/`に写した（2026-11-29。3章）。羽音の「！」を台本の頭の`exclaim: 羽音`で許すようにした（2章）。推敲の決まりは上の「文章の推敲（yomiyasu）」。実際の推敲はまだしていない。
 - 自由対局の将棋AI（論理）の心の声を、タブレット・PCの大きな画面で相手の名札の横に出した（2026-11-28。`docs/disciple-mode-design.md`の43章）。名札が「CPU Lv.19」のままだったのも直した。実際に指しての読みごたえは未確認。
 - 師匠の1年の会の画面の会員の札を、棋士名鑑と同じレーダーチャート・ランク・型・得意戦法の使用率にした（弟子の能力を点線で重ねる。2026-11-28。`docs/disciple-mode-design.md`の44章）。実際に遊んでの確かめは未確認。
 - 師匠の1年の会員にスキルと得意戦法ごとの戦法熟練度を持たせて札に横棒で出し（45章）、スマホで上の帯が伸びて札に重なる・例会の札が透ける不具合を直した（46章。2026-11-28）。本物のスマホでの確かめは未確認。
