@@ -16,6 +16,7 @@ import {
 } from './disciple-rival.mjs';
 import { REVIEW_CAUSES, judgeReviewGuess, spottedCounts } from './disciple-causes.mjs';
 import { startingMastery, styleMastery } from './strategy-mastery.mjs';
+import { ADVICE_PER_GAME, addAdvice, adviceSpec, advisedCount, forgetAdvice, noteAdviceGame } from './disciple-advice.mjs';
 import {
   battleKey, bookChainSteps, bookChoices, bookHeadline, bookRows, chooseBookCard, createPlanBook, learnCard, noteSeen, notePlanGames, offerLearn,
   inheritNotes, masterNotes, noteResearch, opponentPlanSpec, planCard, planSpec, researchNotes, surpriseToLearn, unlockChain,
@@ -619,6 +620,38 @@ export function learnPlan(state, cardId) {
   return { state: next, text: `${label}を覚えました。次の対局で使ってみます` };
 }
 
+/**
+ * 師匠の教え(51章)。検討の盤で「この局面はこう指す」と1手教え、作戦帳に残す。1局3回まで。
+ * @param {any} state
+ * @param {{ sfen: string, usi: string, conds?: any[], game: string, card?: string }} lesson
+ */
+export function teachAdvice(state, { sfen, usi, conds, game, card = '' }) {
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  if (advisedCount(next.planBook, game) >= ADVICE_PER_GAME) return { state, entry: null };
+  const entry = addAdvice(next.planBook, { sfen, usi, conds, card, turn: next.turn ?? 0, game });
+  if (!entry) return { state, entry: null };
+  next.log.push({ turn: next.turn, text: '師匠の教えを作戦帳に書いた' });
+  return { state: next, entry };
+}
+
+/** 師匠の教えを忘れさせる(51章)。 */
+export function forgetTeaching(state, id) {
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  return forgetAdvice(next.planBook, id) ? next : state;
+}
+
+/** 師匠の教えの条件の札を外す・戻す(51章)。札を全部外すと、同じ局面だけで使う。 */
+export function toggleTeachingCond(state, id, index) {
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  const item = next.planBook.advice?.find((advice) => advice.id === id);
+  if (!item?.conds?.[index]) return state;
+  item.conds[index].off = !item.conds[index].off;
+  return next;
+}
+
 /** 作戦の候補を、いまは覚えずに閉じる(候補は次の作戦の勉強でまた出る)。 */
 export function skipLearn(state) {
   if (!state?.planBook?.offer) return state;
@@ -700,6 +733,11 @@ export function playEvent(state, options = {}) {
       if (memo.added) news.push(`研究メモに${memo.added}つ書き足した`);
       if (memo.forgot) news.push('外れた研究を消した');
     }
+  }
+  // 師匠の教え(51章)。観戦した局で教えの手を指したら数える(作戦によらない)。
+  if (options.entries?.length && next.planBook.advice?.length) {
+    const taught = noteAdviceGame(next.planBook, options.entries, { win: Boolean(played.result.games[0]?.win) });
+    if (taught.used) news.push(`師匠の教えどおりに指した（${taught.used}つ）`);
   }
   // 1局目に負けた相手の作戦は、覚えられそうな作戦に入る(やられて覚える。35-12)。
   if (played.result.games[0] && !played.result.games[0].win && noteSeen(next.planBook, today?.opponentStyle)) news.push('相手の作戦を覚えられそう');
@@ -1038,7 +1076,7 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
     id: 'disciple', name: next.name, level: Math.round(effectiveLevel(strength)), kind: eventKind,
     disciple: { strength: { ...strength, attack }, profile: { weakness: next.weakness, aptitudes: aptitudeRanks(next), style: next.style }, time: 'fast' },
     // 弟子は今の子どもなので、令和のプロの序盤の手(40-9)。
-    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, era: 'reiwa' },
+    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), era: 'reiwa' },
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
   const plans = {
@@ -1115,18 +1153,13 @@ export const WEAKNESS_LABELS = Object.freeze({
  * @param {any} state
  * @param {readonly { cause: string, alt?: string | null, tags?: string[] }[]} marks
  * @param {readonly (string | null)[]} guesses 印ごとに選んだ理由(選ばなかった印はnull)
- * @param {{ seekHit?: boolean, praised?: string }} [extra] 分かれ目さがしを見抜いたか・ほめた好手の名前(33-6)
+ * @param {{ praised?: string }} [extra] ほめた好手の名前(33-6。分かれ目さがしは51章で外した)
  */
-export function applyFindings(state, marks, guesses, { seekHit = false, praised = '' } = {}) {
+export function applyFindings(state, marks, guesses, { praised = '' } = {}) {
   const next = structuredClone(state);
   next.causes ??= {};
   next.spotted ??= {};
   next.eye ??= 0;
-  // 分かれ目さがしを見抜いたら師匠の眼に1つ(33-6)。
-  if (seekHit) {
-    next.eye += 1;
-    next.log.push({ turn: next.turn, text: '分かれ目を見抜いた' });
-  }
   // 好手をほめたら、1局に1回やる気が上がる(33-6。D:5-4)。
   if (praised) {
     next.mood = clamp((next.mood ?? 0) + 1, -2, 2);

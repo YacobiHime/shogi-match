@@ -186,24 +186,27 @@
             </small>
           </li>
         </ul>
+        <p v-if="adviceList.length" class="disciple__muted" data-disciple-advice-line>師匠の教え {{ adviceList.length }}つ
+          <button type="button" class="disciple__link" data-disciple-advice-open @click="openNotes(ADVICE_SHEET)">見る</button></p>
         <p v-if="view.book.seen.length" class="disciple__muted" data-disciple-plan-seen>覚えられそう（負けた相手の作戦）：{{ view.book.seen.join('・') }}</p>
       </section>
 
       <!-- 研究ノート(49章)。観戦した局で研究の続きに指して形勢を保った手を、局面ごとに残したもの。盤は対局と同じ部品。 -->
       <section v-if="notesCard && !view.end" class="disciple__panel disciple__notes" data-disciple-notes>
-        <h4>研究ノート　{{ notesLabel }}<button type="button" class="disciple__x" aria-label="閉じる" @click="notesCard = ''">×</button></h4>
-        <p class="disciple__muted">観戦した対局で定跡のあとに指して形勢を保った手と、一門の先輩・師匠の棋譜から写した手。同じ局面になったら、考えずにこの手を指す。負けた局で大きく損をした手は×（次は避ける）。</p>
+        <h4>{{ notesCard === ADVICE_SHEET ? '師匠の教え' : `研究ノート　${notesLabel}` }}<button type="button" class="disciple__x" aria-label="閉じる" @click="notesCard = ''">×</button></h4>
+        <p v-if="notesCard === ADVICE_SHEET" class="disciple__muted">検討で教えた手。同じ局面ならこの手を、条件の合う似た局面なら、悪い手でないときにこの手を指す。条件を押すと外れる。</p>
+        <p v-else class="disciple__muted">観戦した対局で定跡のあとに指して形勢を保った手と、一門の先輩・師匠の棋譜から写した手。同じ局面になったら、考えずにこの手を指す。負けた局で大きく損をした手は×（次は避ける）。</p>
         <div class="disciple__notes-body">
           <div ref="noteStageEl" class="disciple__notes-board">
             <div class="disciple__board-box" :style="noteBoxStyle">
               <ShogiMatchBoard
-                v-if="noteRow"
-                :sfen="noteRow.sfen"
+                v-if="adviceRow || noteRow"
+                :sfen="(adviceRow ?? noteRow)!.sfen"
                 :last-move="''"
                 :candidates="noteArrows"
                 :allow-move="false"
                 :enable-drag-and-drop="false"
-                :flip="noteRow.sfen.split(' ')[1] === 'w'"
+                :flip="(adviceRow ?? noteRow)!.sfen.split(' ')[1] === 'w'"
                 :mobile="true"
                 :layout="'portrait'"
                 :asset-base-url="assetBaseUrl"
@@ -211,7 +214,20 @@
               />
             </div>
           </div>
-          <ol class="disciple__notes-list">
+          <ol v-if="notesCard === ADVICE_SHEET" class="disciple__notes-list" data-disciple-advice-list>
+            <li v-for="(row, index) in adviceList" :key="row.id">
+              <button type="button" class="disciple__opt" :aria-pressed="adviceRow?.id === row.id" :data-disciple-advice="index" @click="noteIndex = index">
+                {{ index + 1 }}. {{ adviceLabel(row) }}
+                <small>{{ row.games ? `${row.games}局で使って${row.wins}勝` : 'まだ使っていない' }}</small>
+              </button>
+              <div v-if="adviceRow?.id === row.id" class="disciple__conds">
+                <button v-for="(cond, ci) in adviceCondsOf(row.id)" :key="ci" type="button" class="disciple__cond" :class="{ 'disciple__cond--off': !cond.on }" :aria-pressed="cond.on" :data-disciple-advice-cond="ci" @click="toggleSavedCond(row.id, ci)">{{ cond.text }}</button>
+                <small v-if="row.exactOnly">同じ局面だけ</small>
+                <button type="button" class="disciple__link" data-disciple-advice-forget @click="forgetAdviceNow(row.id)">忘れさせる</button>
+              </div>
+            </li>
+          </ol>
+          <ol v-else class="disciple__notes-list">
             <li v-for="(row, index) in noteList" :key="row.key">
               <button type="button" class="disciple__opt" :aria-pressed="noteRow?.key === row.key" :data-disciple-note="index" @click="noteIndex = index">
                 {{ index + 1 }}. {{ row.move ? noteMoveLabel(row) : '×' + noteMoveLabel(row, true) }}
@@ -562,8 +578,8 @@
             :candidates="watchArrows"
             :risk-squares="clueRings"
             :threat-arrows="clueArrows"
-            :allow-move="false"
-            :enable-drag-and-drop="false"
+            :allow-move="teachArmed"
+            :enable-drag-and-drop="teachArmed"
             :flip="watch.side === 'white'"
             :mobile="true"
             :layout="'portrait'"
@@ -573,6 +589,7 @@
             :clocks="watchClockView"
             :fast-clock="watchClockView?.fast ?? ''"
             :waza-glow="watchGlow"
+            @usi-move="onTeachMove"
             @resize="onBoardResize"
           />
         </div>
@@ -587,6 +604,31 @@
         <button type="button" aria-label="最後へ" data-disciple-nav-last @click="goPly(watch.entries.length)">⏭</button>
       </div>
       <div class="disciple__watch-side">
+        <!-- 師匠の教え(51章)。弟子の手番の局面でだけ「この局面で教える」。押したら盤で指す→札で決める。 -->
+        <div v-if="watch.phase === 'review' && watch.mode === 'live'" class="disciple__teach" data-disciple-teach>
+          <div v-if="teach" class="disciple__teach-card" data-disciple-teach-card>
+            <b>{{ teach.label }}と教える</b>
+            <p v-if="teach.judge" class="disciple__muted" data-disciple-teach-judge>{{ teach.judge }}</p>
+            <small>似た局面でも使う条件（押すと外れる。外すほど広く効く）</small>
+            <div class="disciple__conds">
+              <button v-for="(cond, index) in teach.conds" :key="index" type="button" class="disciple__cond" :class="{ 'disciple__cond--off': !cond.on }" :aria-pressed="cond.on" :data-disciple-teach-cond="index" @click="toggleDraftCond(index)">{{ cond.text }}</button>
+            </div>
+            <small>{{ teach.conds.some((cond) => cond.on) ? '似た局面では、その局面で悪い手だと見たときは使わない' : '条件を全部外すと、この局面だけで使う' }}</small>
+            <div class="disciple__teach-row">
+              <button type="button" class="disciple__btn" data-disciple-teach-cancel @click="cancelTeach">やめる</button>
+              <button type="button" class="disciple__btn disciple__btn--main" data-disciple-teach-ok @click="confirmTeach">教える</button>
+            </div>
+          </div>
+          <template v-else-if="teachArmed">
+            <p class="disciple__teach-ask" data-disciple-teach-ask>こう指すべきだった手を、盤で指して</p>
+            <button type="button" class="disciple__btn" data-disciple-teach-cancel @click="cancelTeach">やめる</button>
+          </template>
+          <template v-else>
+            <p v-if="teachSaid" class="disciple__teach-said" data-disciple-teach-said>{{ teachSaid }}</p>
+            <button v-if="canTeach && teachLeft" type="button" class="disciple__btn" data-disciple-teach-open @click="armTeach">この局面で教える（残り{{ teachLeft }}）</button>
+            <small v-else-if="!teachLeft" class="disciple__muted">この対局では{{ ADVICE_PER_GAME }}回教えた</small>
+          </template>
+        </div>
         <!-- 今日の作戦(35-7)。観戦のはじめから最後まで同じ行に出す。 -->
         <p v-if="watch.plans" class="disciple__today-plan" data-disciple-today-plan>今日の作戦 <b>{{ watch.plans.own }}</b><small v-if="watch.plans.opponent">相手の得意 {{ watch.plans.opponent }}</small><small v-if="watch.timeText" data-disciple-time-rule>{{ watch.timeText }}</small></p>
         <p v-if="watchThought" class="disciple__thought" data-disciple-thought><b>{{ view?.name }}の考え</b>{{ watchThought }}
@@ -597,21 +639,11 @@
           <!-- スマホは、棋譜と見立てをタブで切り替える(広い画面は両方を並べる。33-4)。 -->
           <div class="disciple__watch-tabs" role="tablist">
             <button type="button" role="tab" :aria-selected="watchTab === 'kifu'" data-disciple-tab="kifu" @click="watchTab = 'kifu'">棋譜</button>
-            <button type="button" role="tab" :aria-selected="watchTab === 'marks'" data-disciple-tab="marks" @click="watchTab = 'marks'">{{ seeking ? '分かれ目' : `見立て（${watch.marks.length}）` }}</button>
-            <button v-if="watch.good.length" type="button" role="tab" :aria-selected="watchTab === 'good'" :disabled="seeking" data-disciple-tab="good" @click="watchTab = 'good'">好手（{{ watch.good.length }}）</button>
-          </div>
-          <!-- 分かれ目さがし(33-6)。印を見る前に、形勢が分かれた手を当てる。印・形勢の言葉・グラフの線は伏せる。 -->
-          <div v-if="seeking && watch.seek" class="disciple__pane disciple__pane--marks disciple__seek" :class="{ 'disciple__pane--on': watchTab === 'marks' }" data-disciple-seek>
-            <p class="disciple__ask"><b>どこで形勢が分かれたと思う？</b>
-              <small>棋譜を動かして、ここだと思う手で「ここが分かれ目」（{{ SEEK_RULES.tries }}回まで。前後{{ SEEK_RULES.near }}手なら見抜いた）</small></p>
-            <p v-if="seekHint" class="disciple__found" :class="{ 'disciple__found--miss': !watch.seek.hit }" data-disciple-seek-hint>{{ seekHint }}</p>
-            <div class="disciple__row disciple__row--left">
-              <button type="button" class="disciple__btn" data-disciple-seek-skip @click="closeSeek">{{ seekDone ? '印を見る' : '印を見る（飛ばす）' }}</button>
-              <button v-if="!seekDone" type="button" class="disciple__btn disciple__btn--main" :disabled="watch.upto === 0" data-disciple-seek-here @click="seekHere">ここが分かれ目（{{ watch.upto }}手目）</button>
-            </div>
+            <button type="button" role="tab" :aria-selected="watchTab === 'marks'" data-disciple-tab="marks" @click="watchTab = 'marks'">見立て（{{ watch.marks.length }}）</button>
+            <button v-if="watch.good.length" type="button" role="tab" :aria-selected="watchTab === 'good'" data-disciple-tab="good" @click="watchTab = 'good'">好手（{{ watch.good.length }}）</button>
           </div>
           <!-- 好手をほめる(33-6。D:5-4)。 -->
-          <div v-if="watch.good.length && !seeking" class="disciple__pane disciple__pane--good" :class="{ 'disciple__pane--on': watchTab === 'good' }" data-disciple-good-pane>
+          <div v-if="watch.good.length" class="disciple__pane disciple__pane--good" :class="{ 'disciple__pane--on': watchTab === 'good' }" data-disciple-good-pane>
             <p class="disciple__ask"><b>好手</b><small>{{ view?.name }}のいい手。ほめると、やる気が上がる（1局に1回）</small></p>
             <div class="disciple__row disciple__row--left">
               <button v-for="(good, index) in watch.good" :key="good.ply" type="button" class="disciple__btn disciple__good-chip" :class="{ 'disciple__good-chip--on': watch.goodSel === index }" :data-disciple-good="index" @click="selectGood(index)">★{{ good.ply }}手目</button>
@@ -623,7 +655,7 @@
               <p v-if="watch.praised === selectedGood.name" class="disciple__found" data-disciple-praised>「{{ praiseLine(state?.discipleId ?? '', selectedGood.name) }}」</p>
             </div>
           </div>
-          <div v-if="!seeking" class="disciple__pane disciple__pane--marks" :class="{ 'disciple__pane--on': watchTab === 'marks' }">
+          <div class="disciple__pane disciple__pane--marks" :class="{ 'disciple__pane--on': watchTab === 'marks' }">
           <p class="disciple__ask"><b>{{ watch.win ? '勝ち' : '負け' }}</b>
             <small v-if="!watch.marks.length">大きく崩れた手はなかった。いい将棋だったね</small>
             <small v-else-if="watch.mode === 'book'">印の手で、そのとき選んだ答えと、AIの検討が見られます</small>
@@ -658,7 +690,7 @@
           <ol ref="moveListEl" class="disciple__moves disciple__pane disciple__pane--kifu" :class="{ 'disciple__pane--on': watchTab === 'kifu' }" data-disciple-moves>
             <li v-for="row in watchRows" :key="row.ply" :class="{ 'disciple__move--on': row.ply === watch.upto, 'disciple__move--mine': row.mine }">
               <button type="button" :data-disciple-move="row.ply" @click="goPly(row.ply)">
-                <i>{{ row.ply }}</i><span>{{ row.text }}</span><em :class="`disciple__tone--${row.tone}`">{{ seeking ? '' : row.word }}</em>
+                <i>{{ row.ply }}</i><span>{{ row.text }}</span><em :class="`disciple__tone--${row.tone}`">{{ row.word }}</em>
                 <b v-if="markPlies.has(row.ply)" class="disciple__dot disciple__dot--red" aria-label="崩れた手"></b>
                 <b v-else-if="goodPlies.has(row.ply)" class="disciple__dot disciple__dot--gold" aria-label="好手"></b>
               </button>
@@ -695,12 +727,11 @@
         <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
           <line x1="0" y1="50" x2="400" y2="50" stroke="#d9d2c4" stroke-width="1" />
           <line v-if="watch.phase === 'review'" :x1="graphX(watch.upto)" y1="0" :x2="graphX(watch.upto)" y2="100" stroke="#1d2a36" stroke-width="1.5" />
-          <polyline v-if="!seeking" fill="none" stroke="#4f86c6" stroke-width="2.5" :points="graphPoints" />
+          <polyline fill="none" stroke="#4f86c6" stroke-width="2.5" :points="graphPoints" />
         </svg>
-        <span v-if="seeking" class="disciple__graph-hide">分かれ目を当てるまで、形勢のグラフは伏せています</span>
-        <button v-for="(good, index) in (watch.phase === 'review' && !seeking ? watch.good : [])" :key="`g${good.ply}`" type="button" class="disciple__mark disciple__mark--gold"
+        <button v-for="(good, index) in (watch.phase === 'review' ? watch.good : [])" :key="`g${good.ply}`" type="button" class="disciple__mark disciple__mark--gold"
           :class="{ 'disciple__mark--gold-up': index % 2 === 1 }" :style="{ left: `${markLeft(good.ply)}%`, bottom: '0.3rem' }" :data-disciple-good-mark="index" @click.stop="selectGood(index)">★{{ good.ply }}</button>
-        <button v-for="(mark, index) in (watch.phase === 'review' && !seeking ? watch.marks : [])" :key="mark.ply" type="button" class="disciple__mark"
+        <button v-for="(mark, index) in (watch.phase === 'review' ? watch.marks : [])" :key="mark.ply" type="button" class="disciple__mark"
           :class="{ 'disciple__mark--done': guessOf(index), 'disciple__mark--on': watch.selected === index }"
           :style="{ left: `${markLeft(mark.ply)}%`, top: markRaised(index) ? '2.8rem' : '0.3rem' }" :data-disciple-mark="index" @click.stop="selectMark(index)">{{ mark.ply }}手目{{ guessOf(index) ? ' ✓' : '' }}</button>
       </div>
@@ -738,7 +769,7 @@ import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import NovelScene from "./NovelScene.vue";
 import { libraryScene } from "./core/novel-library.mjs";
 import { aiHint, addBookGame, bookEntry, bookList, reviewRows, thoughtLine, thoughtReading } from "./core/disciple-review.mjs";
-import { REVIEW_CAUSES, REVIEW_CAUSE_ORDER, SEEK_RULES, causeExplain, causeLabel, goodMoves, judgeReviewGuess, judgeSeek, reviewMarks, turningPoint } from "./core/disciple-causes.mjs";
+import { REVIEW_CAUSES, REVIEW_CAUSE_ORDER, causeExplain, causeLabel, goodMoves, judgeReviewGuess, reviewMarks } from "./core/disciple-causes.mjs";
 import { charmById, resolveScene } from "./core/disciple-events.mjs";
 import { TEAM_SIZE, defaultTeam, friendPool, joinIchimon, loadIchimon, pickTeam, saveIchimon } from "./core/disciple-ichimon.mjs";
 import { DISCIPLE_SLOT_TEXT as SLOT_TEXT, deleteDiscipleSlot, discipleSlotCards, switchDiscipleSlot } from "./core/disciple-slots.mjs";
@@ -751,8 +782,9 @@ import {
 } from "./core/disciple-strength.mjs";
 import { levelGradeName } from "./core/tournament-world.mjs";
 import {
-  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, watchSpec,
+  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, toggleTeachingCond, watchSpec,
 } from "./core/disciple-run.mjs";
+import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
 import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
 import { loadMyGames } from "./core/my-games.mjs";
@@ -761,7 +793,7 @@ import { LESSON_ROUNDS, autoPick, cardById, cardFits, lessonHands, scoreLesson }
 import { useEngineGame } from "./composables/match/useEngineGame";
 import { paceMs, watchClocks } from "./core/watch-pace.mjs";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
-import { createWatchWaza, planNames, watchMemoStep, watchWazaStep } from "./core/watch-waza.mjs";
+import { createWatchWaza, planNames, watchAdviceStep, watchMemoStep, watchWazaStep } from "./core/watch-waza.mjs";
 import { WAZA_EFFECT_KEY, wazaChime } from "./core/move-waza.mjs";
 import { createWazaAudio } from "./waza-audio";
 import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
@@ -1070,10 +1102,11 @@ const skillsOpen = ref(false);
 // ---- 研究ノート(49章)
 const notesCard = ref("");
 const noteIndex = ref(0);
-const noteList = computed(() => (notesCard.value && state.value ? noteRows(planBookOf(state.value), notesCard.value) : []));
+const noteList = computed(() => (notesCard.value && notesCard.value !== "@advice" && state.value ? noteRows(planBookOf(state.value), notesCard.value) : []));
 const notesLabel = computed(() => planCard(notesCard.value)?.label ?? "");
 const noteRow = computed(() => noteList.value[Math.min(noteIndex.value, Math.max(0, noteList.value.length - 1))] ?? null);
 const noteArrows = computed(() => {
+  if (adviceRow.value) return [{ usi: adviceRow.value.usi, guideKind: "plan" as const }];
   const row = noteRow.value;
   if (!row) return [];
   // 避ける手は矢印を出さない(盤の点線の矢印は「相手の狙い」の印なので)。一覧の「×」で見せる。
@@ -1088,6 +1121,99 @@ function openNotes(cardId: string) {
 function noteMoveLabel(row: { sfen: string; move: string; avoid: string }, avoid = false) {
   return moveLabel(row.sfen, avoid ? row.avoid : row.move, "") || (avoid ? row.avoid : row.move);
 }
+// ---- 師匠の教え(51章)。検討の盤で、弟子の手番の局面に「こう指す」を教える。1局に3回まで。
+const ADVICE_SHEET = "@advice";
+const teachArmed = ref(false);
+type TeachDraft = { sfen: string; usi: string; label: string; judge: string; conds: { text: string; on: boolean; raw: any }[] };
+const teach = ref<TeachDraft | null>(null);
+/** 教えたあとの弟子の一言(51章。快の要素)。 */
+const teachSaid = ref("");
+let ticketCount = 0;
+function ticketSeed() {
+  ticketCount += 1;
+  return ticketCount.toString(36);
+}
+const teachUsed = computed(() => (watch.value?.gameId && state.value ? advisedCount(planBookOf(state.value), watch.value.gameId) : 0));
+const teachLeft = computed(() => Math.max(0, ADVICE_PER_GAME - teachUsed.value));
+/** 今の局面で教えられるか(検討の盤で、次が弟子の手のとき)。 */
+const canTeach = computed(() => {
+  const current = watch.value;
+  if (!current || current.phase !== "review" || current.mode !== "live" || !current.gameId) return false;
+  if (current.upto >= current.entries.length) return false;
+  return moverOfPly(current.upto + 1, current.sfen) === current.side;
+});
+function armTeach() {
+  if (!canTeach.value || !teachLeft.value) return;
+  teach.value = null;
+  teachSaid.value = "";
+  teachArmed.value = true;
+  uiSound("open");
+}
+function cancelTeach() {
+  teachArmed.value = false;
+  teach.value = null;
+  uiSound("close");
+}
+/** 盤で教える手を指した。札(手・AIの見立て・条件)を出す。 */
+function onTeachMove(usi: string) {
+  if (!teachArmed.value) return;
+  const sfen = watchSfen.value;
+  const made = adviceConditions(sfen, usi);
+  teachArmed.value = false;
+  if (!made) return;
+  const side = sfen.split(" ")[1] === "w" ? "white" : "black";
+  const judged = judgeAdvice(sfen, usi);
+  const played = watch.value?.entries[watch.value.upto]?.move ?? "";
+  const judge = !judged ? "" : judged.loss <= 30 ? "AIの見立て：最善と同じくらい" : `AIの見立て：最善（${moveLabel(sfen, judged.best, "") || judged.best}）より${judged.loss}点低い`;
+  teach.value = {
+    sfen, usi, label: moveLabel(sfen, usi, "") || usi,
+    judge: usi === played ? `${judge}（弟子が指した手と同じ）` : judge,
+    conds: made.conds.map((raw) => ({ text: condText(raw, side), on: true, raw })),
+  };
+  uiSound("select");
+}
+function toggleDraftCond(index: number) {
+  const draft = teach.value;
+  if (!draft?.conds[index]) return;
+  draft.conds[index] = { ...draft.conds[index], on: !draft.conds[index].on };
+  uiSound(draft.conds[index].on ? "select" : "unselect");
+}
+function confirmTeach() {
+  const draft = teach.value;
+  const current = watch.value;
+  if (!draft || !current?.gameId || !state.value) return;
+  const conds = draft.conds.map((cond) => (cond.on ? { ...cond.raw } : { ...cond.raw, off: true }));
+  const { state: next, entry } = teachAdvice(state.value, { sfen: draft.sfen, usi: draft.usi, conds, game: current.gameId, card: current.plans?.own ?? "" });
+  if (!entry) return;
+  commit(next);
+  teach.value = null;
+  uiSound("decide");
+  teachSaid.value = `次からは${draft.label.replace(/^[▲△☗☖]/, "")}ですね。覚えました`;
+}
+const adviceList = computed(() => (state.value ? adviceRows(planBookOf(state.value)) : []));
+const adviceRow = computed(() => (notesCard.value === ADVICE_SHEET ? adviceList.value[Math.min(noteIndex.value, Math.max(0, adviceList.value.length - 1))] ?? null : null));
+function adviceLabel(row: { sfen: string; usi: string }) {
+  return moveLabel(row.sfen, row.usi, "") || row.usi;
+}
+function adviceCondsOf(id: string): { text: string; on: boolean }[] {
+  const item = state.value?.planBook?.advice?.find((advice: { id: string }) => advice.id === id);
+  return (item?.conds ?? []).map((raw: any) => ({ text: condText(raw, item.side), on: !raw.off }));
+}
+function toggleSavedCond(id: string, index: number) {
+  if (!state.value) return;
+  commit(toggleTeachingCond(state.value, id, index));
+  uiSound("select");
+}
+function forgetAdviceNow(id: string) {
+  if (!state.value) return;
+  commit(forgetTeaching(state.value, id));
+  noteIndex.value = 0;
+  uiSound("close");
+}
+vueWatch(() => watch.value?.upto, () => {
+  teachArmed.value = false;
+  teach.value = null;
+});
 const noteStageEl = ref<HTMLElement | null>(null);
 const noteBoxStyle = ref<Record<string, string>>({});
 const noteAspect = ref(878 / 1128);
@@ -1239,8 +1365,8 @@ type Watch = {
   /** 検討の盤の手数(はじめから何手指した局面か)。 */
   upto: number;
   endReason: string;
-  /** 分かれ目さがし(33-6)。印を見る前に、形勢が分かれた手を当てる。 */
-  seek: { ply: number; tries: number[]; hit: boolean; closed: boolean } | null;
+  /** 師匠の教え(51章)の数え方に使う、この観戦の印。棋譜帳から開いた局は空(教えない)。 */
+  gameId: string;
   /** 弟子の好手(33-6)と、ほめた好手の名前(1局に1回)。 */
   good: { ply: number; kind: string; name: string }[];
   goodSel: number;
@@ -1264,7 +1390,7 @@ function startWatch() {
     label: made.spec.label, side: made.side === "white" ? "white" : "black", opponent: made.opponent, plan: planNow, charm, plans: made.plans, entries: [], end: null, win: false, done: false,
     sfen: made.spec.sfen ?? "", control: made.spec.control ?? null, timeText: made.timeText ?? "",
     marks: [], guesses: [], selected: -1, error: "", phase: "playing", endCard: null, day: null, mode: "live", upto: 0, endReason: "",
-    seek: null, good: [], goodSel: -1, praised: "",
+    good: [], goodSel: -1, praised: "", gameId: `g${Date.now().toString(36)}${ticketSeed()}`,
   };
   watch.value = current;
   const ticket = ++watchTicket;
@@ -1386,8 +1512,13 @@ function revealMoves(current: Watch, upto: number, { quiet = false }: { quiet?: 
       plan: planNames(current.plans?.own), simple: choice === "simple",
     });
     // 弟子が研究ノートの手を指したら「研究どおり！」の帯(49章。技の帯が出る手は技の帯を先に)。
-    const memo = !wazaStep && (entry.d as { s?: string } | undefined)?.s === "memo" && moverOfPly(index + 1, current.sfen) === current.side;
-    const step = wazaStep ?? (memo ? watchMemoStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" }) : null);
+    const stage = (entry.d as { s?: string } | undefined)?.s;
+    const mineMove = moverOfPly(index + 1, current.sfen) === current.side;
+    const memo = !wazaStep && stage === "memo" && mineMove;
+    // 師匠の教えの手は、技の帯より先に「教えどおり！」(51章。教えたことが実ったことを見せる)。
+    const taught = stage === "advice" && mineMove;
+    const step = taught ? watchAdviceStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
+      : wazaStep ?? (memo ? watchMemoStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" }) : null);
     wazaSeen = index + 1;
     if (quiet || index < upto - 1) continue;
     const sound = moveSoundForUsi(before, entry.move);
@@ -1504,49 +1635,15 @@ function showDayResult() {
 function startReview() {
   const current = watch.value;
   if (!current) return;
-  // 形勢が分かれた手があれば、印を見る前に分かれ目さがし(33-6)。はじめの局面から並べる。
-  const point = current.marks.length ? turningPoint(current.entries, current.side) : null;
-  if (point) {
-    watchTab.value = "marks";
-    watch.value = { ...current, phase: "review", selected: -1, upto: 0, seek: { ply: point.ply, tries: [], hit: false, closed: false } };
-    return;
-  }
   // 答える印があれば見立てのタブ、なければ棋譜のタブから。
   watchTab.value = current.marks.length ? "marks" : current.good.length ? "good" : "kifu";
   watch.value = { ...current, phase: "review", selected: current.marks.length ? 0 : -1, upto: current.marks[0]?.ply ?? current.good[0]?.ply ?? current.entries.length };
-}
-/** 分かれ目さがしの途中か(印・形勢の言葉・グラフの線・AIの検討を伏せる)。 */
-const seeking = computed(() => Boolean(watch.value?.phase === "review" && watch.value.seek && !watch.value.seek.closed));
-const seekDone = computed(() => Boolean(watch.value?.seek && (watch.value.seek.hit || watch.value.seek.tries.length >= SEEK_RULES.tries)));
-const seekHint = computed(() => {
-  const seek = watch.value?.seek;
-  if (!seek || !seek.tries.length) return "";
-  if (seek.hit) return `見抜いた！ 分かれ目は${seek.ply}手目。師匠の眼が1つ上がる`;
-  if (seekDone.value) return `分かれ目は${seek.ply}手目でした`;
-  const judged = judgeSeek(seek.tries[seek.tries.length - 1], seek);
-  return judged.direction === "early" ? "もう少しあと。もう1回" : "もう少し前。もう1回";
-});
-/** 「ここが分かれ目」: 今の手数で答える(2回まで)。 */
-function seekHere() {
-  const current = watch.value;
-  if (!current?.seek || seekDone.value) return;
-  const tries = [...current.seek.tries, current.upto];
-  const hit = judgeSeek(current.upto, current.seek).hit;
-  watch.value = { ...current, seek: { ...current.seek, tries, hit } };
-}
-/** 「印を見る」: 分かれ目さがしを終えて(飛ばして)、印に答える段へ。 */
-function closeSeek() {
-  const current = watch.value;
-  if (!current?.seek) return;
-  watchTab.value = current.marks.length ? "marks" : "kifu";
-  watch.value = { ...current, seek: { ...current.seek, closed: true } };
-  if (current.marks.length) selectMark(0);
 }
 /** 好手を選ぶ(その手の局面へ)。 */
 function selectGood(index: number) {
   const current = watch.value;
   const good = current?.good[index];
-  if (!current || !good || seeking.value) return;
+  if (!current || !good) return;
   watchTab.value = "good";
   watch.value = { ...current, goodSel: index };
   goPly(good.ply);
@@ -1565,8 +1662,8 @@ const watchTab = ref<"kifu" | "marks" | "good">("kifu");
 const moveListEl = ref<HTMLElement | null>(null);
 /** 手の一覧(終局したら作る)。 */
 const watchRows = computed(() => (watch.value?.done ? reviewRows(watch.value.entries, watch.value.side, { sfen: watch.value.sfen || STANDARD_SFEN }) : []));
-const markPlies = computed(() => new Set(seeking.value ? [] : (watch.value?.marks ?? []).map((mark) => mark.ply)));
-const goodPlies = computed(() => new Set(seeking.value ? [] : (watch.value?.good ?? []).map((good) => good.ply)));
+const markPlies = computed(() => new Set((watch.value?.marks ?? []).map((mark) => mark.ply)));
+const goodPlies = computed(() => new Set((watch.value?.good ?? []).map((good) => good.ply)));
 /** その手が、まだ答えていない印か(答える前はAIの検討を見せない)。 */
 function unansweredMark(ply: number) {
   const current = watch.value;
@@ -1577,15 +1674,20 @@ function unansweredMark(ply: number) {
 /** 今の局面のAIの検討: 次の手のAIの最善手(矢印)と、今の手のあとのAIの読み筋。 */
 const aiShown = computed(() => {
   const current = watch.value;
-  if (!current || current.phase !== "review" || seeking.value) return null;
+  if (!current || current.phase !== "review") return null;
   const start = { start: current.sfen ?? "" };
   const next = unansweredMark(current.upto + 1) ? null : aiHint(current.entries, current.upto + 1, start);
   const now = current.upto > 0 && !unansweredMark(current.upto) ? aiHint(current.entries, current.upto, start) : null;
   const shown = { nextBest: next?.bestText ?? "", nextUsi: next?.best ?? "", pv: now?.pvText ?? "" };
   return shown.nextBest || shown.pv ? shown : null;
 });
-const aiLocked = computed(() => Boolean(watch.value?.phase === "review" && !seeking.value && (unansweredMark(watch.value.upto) || unansweredMark(watch.value.upto + 1))));
-const watchArrows = computed(() => (aiShown.value?.nextUsi ? [{ usi: aiShown.value.nextUsi, guideKind: "ai" as const }] : []));
+const aiLocked = computed(() => Boolean(watch.value?.phase === "review" && (unansweredMark(watch.value.upto) || unansweredMark(watch.value.upto + 1))));
+const watchArrows = computed(() => {
+  // 教える札が出ているあいだは、教える手の矢印だけ(51章)。盤で指しているあいだは矢印を出さない。
+  if (teach.value) return [{ usi: teach.value.usi, guideKind: "plan" as const }];
+  if (teachArmed.value) return [];
+  return aiShown.value?.nextUsi ? [{ usi: aiShown.value.nextUsi, guideKind: "ai" as const }] : [];
+});
 function goPly(ply: number) {
   const current = watch.value;
   if (!current) return;
@@ -1596,7 +1698,7 @@ function goPly(ply: number) {
     const sound = moveSoundForUsi(before, current.entries[current.upto]?.move ?? "");
     if (sound) moveSounds.play(sound);
   }
-  watch.value = { ...current, upto, selected: seeking.value ? -1 : current.marks.findIndex((mark) => mark.ply === upto), goodSel: current.good.findIndex((good) => good.ply === upto) };
+  watch.value = { ...current, upto, selected: current.marks.findIndex((mark) => mark.ply === upto), goodSel: current.good.findIndex((good) => good.ply === upto) };
   // 手の一覧だけを動かす(scrollIntoViewは画面ごと動いて、盤が見えなくなる)。
   requestAnimationFrame(() => {
     const list = moveListEl.value;
@@ -1608,7 +1710,7 @@ function selectMark(index: number) {
   const current = watch.value;
   const mark = current?.marks[index];
   if (!current || !mark) return;
-  if (current.phase !== "review" || (current.seek && !current.seek.closed)) return;
+  if (current.phase !== "review") return;
   watchTab.value = "marks";
   goPly(mark.ply);
 }
@@ -1626,7 +1728,8 @@ function onBoardPointerDown(event: PointerEvent) {
 }
 /** 盤を左右にはらうと1手ずつ(右へはらうと戻る)。 */
 function onBoardPointerUp(event: PointerEvent) {
-  if (boardPointerX === null || watch.value?.phase !== "review") return;
+  // 教える手を盤で指しているあいだは、はらって1手ずつにしない(51章)。
+  if (boardPointerX === null || watch.value?.phase !== "review" || teachArmed.value) return;
   const dx = event.clientX - boardPointerX;
   boardPointerX = null;
   if (Math.abs(dx) >= 40) goPly(watch.value.upto + (dx < 0 ? 1 : -1));
@@ -1683,7 +1786,7 @@ function openBookGame(game: ReturnType<typeof bookList>[number]) {
     sfen: (game as { sfen?: string }).sfen ?? "",
     marks: game.marks, guesses: game.guesses.length ? game.guesses : game.marks.map(() => null), selected: -1, error: "",
     phase: "review", endCard: null, day: null, mode: "book", upto: game.plies, endReason: game.endReason,
-    seek: null, good: game.good ?? [], goodSel: -1, praised: "",
+    good: game.good ?? [], goodSel: -1, praised: "", gameId: "",
   };
 }
 const guessOf = (index: number) => watch.value?.guesses[index] ?? null;
@@ -1733,18 +1836,17 @@ function closeWatch() {
   if (current.mode === "book") return;
   if (current.phase !== "review") return;
   if (current.guesses.some(Boolean)) saveToBook(current);
-  const seekHit = Boolean(current.seek?.hit);
-  if (current.guesses.some(Boolean) || seekHit || current.praised) {
-    const { state: next, revealed, results } = applyFindings(state.value, current.marks, current.guesses, { seekHit, praised: current.praised });
+  if (current.guesses.some(Boolean) || current.praised) {
+    const { state: next, revealed, results } = applyFindings(state.value, current.marks, current.guesses, { praised: current.praised });
     commit(next);
-    const right = results.filter((item) => item.right).length + (seekHit ? 1 : 0);
+    const right = results.filter((item) => item.right).length;
     say(revealed ? `先生……弱点は「${revealed}」なんですね` : current.praised ? praiseLine(state.value?.discipleId ?? "", current.praised) : right ? "先生、よく見てますね。そこを稽古します" : "次は、そこに気をつけます");
   }
 }
 /** 弟子の考えの一言(34-17)。指しているあいだは弟子の最後の手、検討では今の手(弟子の手のとき)。 */
 const watchThought = computed(() => {
   const current = watch.value;
-  if (!current || current.error || seeking.value) return "";
+  if (!current || current.error) return "";
   const mine = (index: number) => moverOfPly(index + 1, current.sfen) === current.side;
   if (current.phase === "review") {
     const index = current.upto - 1;
@@ -1758,7 +1860,7 @@ const watchThought = computed(() => {
 /** 検討の今の手(弟子の手)の読み筋と、相手の実際の手(34-18)。 */
 const watchReading = computed(() => {
   const current = watch.value;
-  if (!current || current.phase !== "review" || seeking.value || current.upto < 1) return null;
+  if (!current || current.phase !== "review" || current.upto < 1) return null;
   if (moverOfPly(current.upto, current.sfen) !== current.side) return null;
   return thoughtReading(current.entries as any, current.upto, { start: current.sfen ?? "" });
 });
@@ -2160,9 +2262,7 @@ defineExpose({ goBack });
 .shogi-game .disciple .disciple__good-chip--on { outline: 3px solid #e3b23c; }
 .shogi-game .disciple__good-card { display: grid; gap: 0.35rem; border: 2px solid #e3b23c; }
 .shogi-game .disciple__good-card b { color: #8a5a00; }
-.shogi-game .disciple__seek { border-radius: 0.9rem; }
 .shogi-game .disciple__found--miss { color: #2a4f86; }
-.shogi-game .disciple__graph-hide { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.75rem; font-weight: 800; pointer-events: none; }
 .shogi-game .disciple__chip--spotted { background: #e9f6ea; color: #2d6b38; }
 .shogi-game .disciple__chip--mastery { background: #eef3fb; color: #2a4f86; }
 /* 弟子の考えの一言(34-17)。 */
@@ -2243,6 +2343,9 @@ defineExpose({ goBack });
   /* 検討の段は、盤と1手ずつのボタンを動かさず、手の一覧と見立ての札だけをその中で動かす(33-4)。 */
   .shogi-game .disciple__watch--review { overflow: hidden; }
   .shogi-game .disciple__watch--review .disciple__watch-board { height: min(46vh, calc((100vw - 0.8rem) * 1.285)); }
+  /* 検討の段は、教えるボタンの分だけ手の一覧が狭くなるので、観戦中に見せた今日の作戦を隠し、教えるボタンを低くする(51章)。 */
+  .shogi-game .disciple__watch--review .disciple__today-plan { display: none; }
+  .shogi-game .disciple__watch--review .disciple .disciple__btn[data-disciple-teach-open], .shogi-game .disciple__watch--review [data-disciple-teach-open] { min-height: 2.4rem; padding-block: 0.2rem; font-size: 0.85rem; }
   .shogi-game .disciple__watch-side > .disciple__moves { flex: 1 1 0; }
   .shogi-game .disciple__pane--marks { max-height: none; flex: 1 1 0; min-height: 0; }
   .shogi-game .disciple__watch-tabs { display: grid; }
@@ -2507,4 +2610,14 @@ defineExpose({ goBack });
 .shogi-game .disciple--stage .disciple__skills { top: 96px; max-height: 600px; width: 420px; }
 .shogi-game .disciple--stage .disciple__notes, .shogi-game .disciple--stage .disciple__society { top: 96px; bottom: 24px; }
 .shogi-game .disciple--stage .disciple__sheet { bottom: 24px; max-height: 600px; width: 600px; }
+.shogi-game .disciple__teach { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+.shogi-game .disciple__teach-card { display: grid; gap: 0.35rem; width: 100%; padding: 0.6rem 0.7rem; border-radius: 0.7rem; background: #fff; color: #1d2a36; }
+.shogi-game .disciple__teach-card > b { font-size: 1.05rem; }
+.shogi-game .disciple__teach-card .disciple__muted, .shogi-game .disciple__teach-card small { margin: 0; color: #4c5966; font-size: 0.78rem; }
+.shogi-game .disciple__teach-row { display: flex; justify-content: flex-end; gap: 0.4rem; }
+.shogi-game .disciple__teach-ask { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: #e7f3ff; color: #123a63; font-weight: 700; font-size: 0.85rem; }
+.shogi-game .disciple__teach-said { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: #fff7e0; color: #5a3410; font-size: 0.85rem; }
+.shogi-game .disciple__conds { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.shogi-game .disciple .disciple__cond, .shogi-game .disciple .disciple__cond:not(:disabled):hover { min-height: 2.2rem; padding: 0.2rem 0.6rem; border: 2px solid #3a7bd5; border-radius: 999px; background: #e7f0fc; color: #123a63; font-size: 0.8rem; font-weight: 700; }
+.shogi-game .disciple .disciple__cond--off, .shogi-game .disciple .disciple__cond--off:not(:disabled):hover { border-style: dashed; border-color: #9aa5b1; background: transparent; color: #7a8591; text-decoration: line-through; }
 </style>

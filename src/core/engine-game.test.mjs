@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../game-state';
+import { addAdvice, adviceSpec } from './disciple-advice.mjs';
 import {
   LEVEL_STRENGTH, LIGHT_NODES_FLOOR, clearEngineGameProgress, engineGameResult, engineLevel, engineMark, engineStrength,
   isMainCharacter, levelStrength, lightReading, loadEngineGameProgress, playEngineGame, realGameSpec, realPlayerLevel, saveEngineGameProgress,
@@ -253,6 +254,50 @@ describe('研究メモ(師匠の1年の35-13)', () => {
     expect(seen[0]).toMatchObject({ move: '9g9f', d: { s: 'memo', r: 'memo' } });
     // メモのない局面は、ふだんの考え方で指す。
     expect(seen[2]?.d?.s).toBe('shape');
+  });
+});
+
+describe('師匠の教え(師匠の1年の51章)', () => {
+  const think = async ({ sfen }) => {
+    const record = createGameRecord(sfen);
+    const move = enumerateLegalMoves(record.position).map(({ usi }) => usi).sort()[0];
+    return { move, stage: 'shape', reason: 'read', skipped: [], line: [move], depth: 1 };
+  };
+  const levels = { reading: 20, plan: 20, steady: 20, mate: 20 };
+  it('教えた局面と同じなら、研究メモより先に教えの手を指し、教えの印を残す', async () => {
+    const start = createGameRecord().position.sfen;
+    const book = {};
+    const entry = addAdvice(book, { sfen: start, usi: '7g7f' });
+    const game = spec(20, 20);
+    const key = start.split(' ').slice(0, 3).join(' ');
+    game.black = { ...game.black, reason: { levels, mastery: 0, notes: { [key]: '9g9f' }, advice: adviceSpec(book) }, reasonRecord: true };
+    game.white = { ...game.white, reason: { levels, mastery: 0 } };
+    const seen = [];
+    let count = 0;
+    await playEngineGame({ spec: game, search: fakeSearch().search, think, onMove: (item) => seen.push(item), isCancelled: () => (count += 1) > 12 });
+    expect(seen[0]).toMatchObject({ move: '7g7f', d: { s: 'advice', a: entry?.id, x: 1 } });
+  });
+  it('似た局面では、エンジンの読みで最善より大きく悪い手なら使わない', async () => {
+    const start = createGameRecord().position.sfen;
+    const book = {};
+    // 9六歩と教えた。札を全部外さない(9六が空いている・相手の駒がない)ので、似た局面として扱わせるため鍵だけ変える。
+    addAdvice(book, { sfen: start, usi: '9g9f' });
+    const spec0 = adviceSpec(book).map((item) => ({ ...item, key: 'other' }));
+    const bad = async ({ moves, multiPv, searchMoves }) => {
+      const record = createGameRecord();
+      for (const usi of moves) appendUsiMove(record, usi);
+      const legal = enumerateLegalMoves(record.position).map(({ usi }) => usi).sort();
+      const pool = searchMoves?.length ? legal.filter((usi) => searchMoves.includes(usi)) : legal.filter((usi) => usi !== '9g9f');
+      const candidates = pool.slice(0, Math.max(1, multiPv)).map((move, index) => ({ rank: index + 1, move, pv: [move], score: { type: 'cp', value: move === '9g9f' ? -400 : 30 - index } }));
+      return { move: candidates[0]?.move ?? '', candidates, completedCandidates: [] };
+    };
+    const game = spec(20, 20);
+    game.black = { ...game.black, reason: { levels, mastery: 0, advice: spec0 }, reasonRecord: true };
+    game.white = { ...game.white, reason: { levels, mastery: 0 } };
+    const seen = [];
+    let count = 0;
+    await playEngineGame({ spec: game, search: bad, think, onMove: (item) => seen.push(item), isCancelled: () => (count += 1) > 6 });
+    expect(seen[0]?.d?.s).not.toBe('advice');
   });
 });
 

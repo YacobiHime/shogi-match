@@ -169,10 +169,10 @@ describe('観戦(24章)', () => {
     expect(out.state.spotted).toEqual({ careless: 2 });
   });
 
-  it('分かれ目を見抜くと師匠の眼に1つ、好手をほめるとやる気が1つ上がる(33-6)', () => {
+  it('好手をほめるとやる気が1つ上がる(33-6)', () => {
     const s = { ...atExam(), mood: 0 };
-    const out = applyFindings(s, [], [], { seekHit: true, praised: '叩きの歩' });
-    expect(out.state.eye).toBe((s.eye ?? 0) + 1);
+    const out = applyFindings(s, [], [], { praised: '叩きの歩' });
+    expect(out.state.eye ?? 0).toBe(s.eye ?? 0);
     expect(out.state.mood).toBe(1);
     expect(out.state.log.at(-1).text).toBe('好手「叩きの歩」をほめた');
     expect(applyFindings({ ...s, mood: 2 }, [], [], { praised: 'x' }).state.mood).toBe(2);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WATCH_MEMO_BADGE, WATCH_MEMO_NAME, WATCH_PLAN_BADGE, createWatchWaza, planNames, watchMemoStep, watchWazaStep } from './watch-waza.mjs';
+import { WATCH_ADVICE_BADGE, WATCH_ADVICE_NAME, WATCH_MEMO_BADGE, WATCH_MEMO_NAME, WATCH_PLAN_BADGE, createWatchWaza, planNames, watchAdviceStep, watchMemoStep, watchWazaStep } from './watch-waza.mjs';
 import { sfenAfter } from './pro-cut.mjs';
 
 const STANDARD = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
@@ -47,5 +47,12 @@ describe('弟子の観戦の技の演出(docs/disciple-mode-design.mdの42章)',
     expect(first.cutin).toMatchObject({ size: 'big', badge: WATCH_MEMO_BADGE, kindLabel: '湊の研究', name: WATCH_MEMO_NAME });
     expect(first.glow.square).toBe('7f');
     expect(watchMemoStep(tracker, { usi: '2g2f', name: '湊' }).cutin.size).toBe('small');
+  });
+  it('師匠の教えの手は「教えどおり」の帯(51章)。2手目からは小さな帯', () => {
+    const tracker = createWatchWaza();
+    const first = watchAdviceStep(tracker, { usi: '8h7g', name: '湊' });
+    expect(first.cutin).toMatchObject({ size: 'big', badge: WATCH_ADVICE_BADGE, name: WATCH_ADVICE_NAME });
+    expect(first.glow.square).toBe('7g');
+    expect(watchAdviceStep(tracker, { usi: '2g2f' }).cutin.size).toBe('small');
   });
 });

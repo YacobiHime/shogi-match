@@ -94,3 +94,21 @@ export function watchMemoStep(tracker, { usi, name = "", simple = false }) {
     glow: { square: usi.slice(2, 4), tier: "rare", mine: true, targets: [], pieces: [], edge: false, look: view.look },
   };
 }
+
+export const WATCH_ADVICE_NAME = "師匠の教え";
+export const WATCH_ADVICE_BADGE = "教えどおり！";
+
+/**
+ * 弟子が師匠の教えの手を指したときの帯(51章)。研究どおり！と同じ形。1局の2手目からは小さな帯。
+ * @param {{ shown: Set<string> }} tracker
+ * @param {{ usi: string, name?: string, simple?: boolean }} input
+ */
+export function watchAdviceStep(tracker, { usi, name = "", simple = false }) {
+  const repeat = tracker.shown.has("advice");
+  tracker.shown.add("advice");
+  const view = wazaPresentation({ kind: "tesuji", name: WATCH_ADVICE_NAME, tier: "rare" }, { mine: true, repeat, first: false, tip: false, evolved: "", simple });
+  return {
+    cutin: { ...view, kindLabel: name ? `${name}の一手` : "一手", badge: WATCH_ADVICE_BADGE, mover: "" },
+    glow: { square: usi.slice(2, 4), tier: "rare", mine: true, targets: [], pieces: [], edge: false, look: view.look },
+  };
+}

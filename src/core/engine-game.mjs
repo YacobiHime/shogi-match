@@ -7,6 +7,7 @@ import { discipleMoveSettings } from './disciple-strength.mjs';
 import { thinkHere } from './reason-think.mjs';
 import { createBookTracker, followUpTurn, noteBook } from './strategy-mastery.mjs';
 import { advancePlan } from './disciple-plans.mjs';
+import { ADVICE_SAFE_LOSS, findAdvice } from './disciple-advice.mjs';
 import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../game-state';
 import { createRng } from './ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from './strength-settings.mjs';
@@ -301,7 +302,22 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
     if (reasoner) {
       // 理由で指す棋士(34-16)。定跡のあとの研究の続きだけエンジンで指す(34-10)。エンジンの読み(read)は判定役。
       // 研究メモ(前の局で研究の続きに指して形勢を保った手。35-13)。定跡が終わったあと、同じ局面ならエンジンに聞かずにその手を指す。
-      const memo = planMove ? null : reasoner.notes?.[positionKey(sfen)];
+      // 師匠の教え(51章)。同じ局面ならそのまま、似た局面(条件の札が合う)は、作戦の手がなく、エンジンの読みで最善との差が小さいときだけ指す。
+      const advice = reasoner.advice?.length ? findAdvice(reasoner.advice, sfen) : null;
+      if (advice && allowed.includes(advice.move) && (advice.exact || !planMove)) {
+        let safe = advice.exact;
+        if (!safe) {
+          let cand = ranked.find(({ move }) => move === advice.move) ?? null;
+          if (!cand) {
+            const one = await search({ moves: [...moves], nodes: EVAL_NODES, multiPv: 1, searchMoves: [advice.move] });
+            if (isCancelled()) return null;
+            cand = rankedCandidates(one).find(({ move }) => move === advice.move) ?? null;
+          }
+          safe = Boolean(cand && best && best.value - cand.value <= ADVICE_SAFE_LOSS);
+        }
+        if (safe) choice = { move: advice.move, reason: { stage: 'advice', reason: 'advice', skipped: [], advice: advice.id, exact: advice.exact } };
+      }
+      const memo = planMove || choice ? null : reasoner.notes?.[positionKey(sfen)];
       if (memo && allowed.includes(memo)) choice = { move: memo, reason: { stage: 'memo', reason: 'memo', skipped: [] } };
       const follow = choice ? null : followUpTurn(books, side, ownMoves, reasoner.mastery ?? 0);
       if (follow) {
@@ -388,6 +404,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         o: thought.skipped?.length ? 1 : 0, m: bestMate && !chosenMate ? 1 : 0, c: pressure ?? '', k: [...(thought.skipped ?? [])],
         s: thought.stage ?? '', r: thought.reason ?? '', l: (thought.line ?? []).slice(0, 4).join(' '), p: thought.depth ?? 0,
       };
+      if (thought.advice) Object.assign(entry.d, { a: thought.advice, x: thought.exact ? 1 : 0 });
     }
     entries.push(entry);
     lastEval = evalCp;
