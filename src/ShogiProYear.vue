@@ -654,12 +654,12 @@
             <button type="button" class="shogi-tournament__start" data-pro-close-ok @click="closeYear">締める</button>
           </div>
           <div v-else-if="week?.closable" class="shogi-tournament__actions shogi-tournament__actions--two pro-year__advance">
-            <button type="button" class="shogi-tournament__sub" data-pro-advance @click="emit('life', { kind: 'week-advance' })">{{ week?.applied ? "週の続きを過ごす" : "週を過ごす" }}<small>仕事・人に会う</small></button>
+            <button type="button" class="shogi-tournament__sub" data-pro-advance @click="advanceWeek">{{ week?.applied ? "週の続きを過ごす" : "週を過ごす" }}<small>仕事・人に会う</small></button>
             <button type="button" class="shogi-tournament__start" data-pro-close-year @click="askClose">年度を締める<small>残り{{ week.weeksLeft }}週</small></button>
           </div>
           <div v-else class="shogi-tournament__actions shogi-tournament__actions--two pro-year__advance">
-            <button type="button" class="shogi-tournament__sub" data-pro-auto-weeks @click="emit('life', { kind: 'auto-weeks' })">対局の週までおまかせ</button>
-            <button type="button" class="shogi-tournament__start" data-pro-advance @click="emit('life', { kind: 'week-advance' })">
+            <button type="button" class="shogi-tournament__sub" data-pro-auto-weeks @click="advanceWeek('auto-weeks')">対局の週までおまかせ</button>
+            <button type="button" class="shogi-tournament__start" data-pro-advance @click="advanceWeek">
               {{ week?.applied ? "週の続きを進める" : "この週を進める" }}
             </button>
           </div>
@@ -1085,6 +1085,8 @@ import {
 import { CONDITION_LABELS, GOAL_PICK, WEIGHTS } from "./core/pro-week.mjs";
 import { originText, shoreikaiOrigin } from "./core/pro-year-origin.mjs";
 import { PRO_YEAR_SLOT_TEXT } from "./core/pro-year-slots.mjs";
+import { createSfxAudio } from "./sfx-audio";
+import { uiSoundPlan } from "./core/ui-sound.mjs";
 
 /** originは、奨励会から四段になってデビューするとき'shoreikai'(18章)。 */
 type Settings = { difficulty: number; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number; origin?: string };
@@ -1342,17 +1344,30 @@ function slotNumbers(id: string) {
 const autoMarked = (id: string) => slotNumbers(id).some((index) => week.value?.marks?.[index] === "auto");
 const chosenCount = computed(() => (week.value?.chosen ?? []).filter(Boolean).length);
 const firstWeeks = computed(() => (week.value?.number ?? 99) <= 3);
+// ---- 操作の音(docs/sound-design.mdの3章)。札を入れた・外した・週を過ごすを短い音で返す(D:3-1)。
+const uiAudio = createSfxAudio();
+onBeforeUnmount(() => uiAudio.close());
 function pressAct(id: string) {
   if (id === "meet") {
+    uiAudio.play(uiSoundPlan(meetOpen.value ? "close" : "open"));
     meetOpen.value = !meetOpen.value;
     return;
   }
   if (id.startsWith("meet-")) meetOpen.value = false;
+  // 研究と休むは2つまで入るので、外れるのは入っている札をもう一度押して数が減るときだけ(週の決まりは pro-year.mjs の pushWeekAction)。
+  const before = chosenCount.value;
   emit("life", { kind: "week-push", action: id });
+  void nextTick(() => uiAudio.play(uiSoundPlan(chosenCount.value < before ? "unselect" : "select")));
 }
 function clearActs() {
   meetOpen.value = false;
+  uiAudio.play(uiSoundPlan("unselect"));
   emit("life", { kind: "week-clear" });
+}
+/** 週を過ごす・対局の週までおまかせ。 */
+function advanceWeek(kind: "week-advance" | "auto-weeks" | Event = "week-advance") {
+  uiAudio.play(uiSoundPlan("decide"));
+  emit("life", { kind: typeof kind === "string" ? kind : "week-advance" });
 }
 /** 進めたあとの1行(研究：○○（★2）・休む)。 */
 const doneActsText = computed(() => {

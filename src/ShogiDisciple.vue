@@ -758,6 +758,9 @@ import { createWatchWaza, planNames, watchMemoStep, watchWazaStep } from "./core
 import { WAZA_EFFECT_KEY, wazaChime } from "./core/move-waza.mjs";
 import { createWazaAudio } from "./waza-audio";
 import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
+import { createSfxAudio } from "./sfx-audio";
+import { celebrationPlan } from "./core/celebration-sound.mjs";
+import { discipleResultSound, uiSoundPlan } from "./core/ui-sound.mjs";
 import { finishingMate } from "./core/mate-finish.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 
@@ -834,6 +837,16 @@ function commit(next: any) {
   state.value = next;
   saveDiscipleRun(storage(), next);
 }
+// ---- 操作と育成の音(docs/sound-design.mdの3章)。押した・開いた・伸びた・休んだを、短い音で返す(D:3-1 無反応をなくす)。
+const uiAudio = createSfxAudio();
+function uiSound(name: string) {
+  uiAudio.play(uiSoundPlan(name));
+}
+/** 行動の結果の音。スキル・壁を越えたはお祝いの音、全敗の日は鳴らさない(D:7-1)。 */
+function resultSound(result: Parameters<typeof discipleResultSound>[0]) {
+  const sound = discipleResultSound(result);
+  if (sound) uiAudio.play(sound.kind === "celebration" ? celebrationPlan(sound.name) : uiSoundPlan(sound.name));
+}
 const view = computed(() => (state.value ? discipleView(state.value) : null));
 // 弟子の絵ができるまで、百花の立ち絵で代用する(19-9)。
 const portrait = computed(() => `${props.assetBaseUrl}/characters/sakurano-momoka.webp?v=1`);
@@ -895,16 +908,23 @@ const previewGains = computed<Record<string, number>>(() => {
 const friendName = (id: string) => view.value?.friends.find((friend: { id: string }) => friend.id === id)?.name ?? "";
 function openTraining() {
   training.value = true;
+  uiSound("open");
 }
 /** 稽古の丸いボタン。選んでいる稽古をもう一度押すと決まる(48-3、D:3-1)。 */
 function pickTraining(id: string) {
   if (id === selectedId.value) confirmTraining();
-  else selectedId.value = id;
+  else {
+    selectedId.value = id;
+    uiSound("select");
+  }
 }
 /** 「これにする」: 稽古は指導の引き出しへ、研究はそのまま決める(49章)。 */
 function confirmTraining() {
   if (researching.value) research();
-  else openLesson();
+  else {
+    uiSound("decide");
+    openLesson();
+  }
 }
 // ---- 研究(49章)。作戦帳の1枚の熟練度を上げる。
 const researching = computed(() => selectedId.value === "research");
@@ -927,6 +947,7 @@ function research() {
   training.value = false;
   selectedId.value = "tsume";
   commit(next);
+  resultSound(result);
   say(growthLine(result) || result.text);
 }
 /** 選んだ稽古で何が伸びるか(主に・少し)。 */
@@ -983,6 +1004,7 @@ function pickCard(id: string) {
   const picks = [...lesson.value.picks, id];
   lesson.value = { ...lesson.value, picks };
   if (picks.length >= LESSON_ROUNDS) train(picks);
+  else uiSound("select");
 }
 function finishLesson() {
   if (!lesson.value) return;
@@ -995,11 +1017,13 @@ function train(cards: string[] = []) {
   training.value = false;
   lesson.value = null;
   commit(next);
+  resultSound(result);
   say(growthLine(result) || (result.failed ? "……ごめんなさい、今日は集中できませんでした" : result.text));
 }
 function act(kind: "rest" | "outing" | "study" | "master") {
   const { state: next, result } = chooseAction(state.value, { kind });
   commit(next);
+  resultSound(result);
   say(growthLine(result) || result.text);
 }
 /** 覚えたスキルと、引き出しに増えたカードの知らせ(G:3 出来事の重さ。ふだんの一言より先に言う)。 */
@@ -1105,10 +1129,12 @@ function learn(id: string) {
   const { state: next, text } = learnPlan(state.value, id);
   if (!text) return;
   commit(next);
+  uiAudio.play(celebrationPlan("notice"));
   say(text);
 }
 function skipLearnNow() {
   if (!state.value) return;
+  uiSound("close");
   commit(skipLearn(state.value));
 }
 
@@ -1143,6 +1169,7 @@ function play() {
   plan.card = "";
   const { state: next, result } = playEvent(state.value, { plan: chosen, charm });
   commit(next);
+  resultSound(result);
   const grown = growthLine(result);
   if (grown) return say(grown);
   say(result.losses === 0 ? `${result.wins}勝！ 先生、勝ちました` : result.wins === 0 ? "……全部負けてしまいました" : `${result.wins}勝${result.losses}敗でした`);
@@ -1151,6 +1178,7 @@ function words(id: string) {
   resultSeen.value = false;
   const { state: next, text } = chooseWords(state.value, id);
   commit(next);
+  uiSound("decide");
   say(text);
 }
 
@@ -1266,11 +1294,13 @@ const wazaAudio = createWazaAudio();
 function unlockSounds() {
   moveSounds.unlock();
   wazaAudio.unlock();
+  uiAudio.unlock();
 }
 onMounted(() => window.addEventListener("pointerdown", unlockSounds, { capture: true, passive: true }));
 onBeforeUnmount(() => {
   window.removeEventListener("pointerdown", unlockSounds, { capture: true });
   moveSounds.dispose();
+  uiAudio.close();
 });
 let wazaTracker = createWatchWaza();
 /** 演出を当てた手の数(保存から戻ったときにまとめて並べた手は、形の追跡だけ進める)。 */
@@ -1600,7 +1630,12 @@ const bookOpen = ref(false);
 const sheetRefs = { detail: detailOpen, skills: skillsOpen, plans: plansOpen, book: bookOpen, society: societyOpen, ichimon: ichimonOpen };
 for (const [id, sheet] of Object.entries(sheetRefs)) {
   vueWatch(sheet, (open) => {
-    if (!open) return;
+    // 切り替えたときは開く音だけ(ほかのシートが開いていれば閉じる音を重ねない)。
+    if (!open) {
+      if (!Object.values(sheetRefs).some((ref) => ref.value)) uiSound("close");
+      return;
+    }
+    uiSound("open");
     for (const [other, ref] of Object.entries(sheetRefs)) {
       if (other === id || !ref.value) continue;
       if (other === "society") closeSociety();

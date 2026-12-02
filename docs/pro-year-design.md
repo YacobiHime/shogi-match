@@ -1851,3 +1851,11 @@ Cをおすすめする理由は1つの仕組みで次の3つが解けるから�
 - 原則：出来事の重さで音を変える（G:3-1・G:3-3）。負けは鳴らさない（D:7-1）。ユーザーが良いと言った音の家族にそろえる。
 - 確かめたこと：テスト（`celebration-sound.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`。
 - 未確認：耳で聞いての格好よさ。
+
+## 41. 操作の音（2026-12-02、実装・自動テスト済み）
+
+- ユーザーの依頼（2026-12-02）：「効果音を増やす。」
+- 決めたこと：行動の札を入れる（高いこつん）・外す（低いこつん）、人に会うの開け閉め、何もしない、週を過ごす・対局の週までおまかせ（上がる3音）に短い音を付けた（`ShogiProYear.vue`の`pressAct`・`clearActs`・`advanceWeek`）。音の表は`src/core/ui-sound.mjs`。くわしくは`docs/sound-design.md`の3章。
+- 原則：押したら必ず返す（D:3-1）。操作の音はお祝いの音より短く小さく（G:3-1）。
+- 確かめたこと：テスト（`ui-sound.test.mjs`・`match-ui-regression.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`。
+- 未確認：耳で聞いての手ざわり。

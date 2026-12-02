@@ -1010,7 +1010,9 @@ describe("match screen regressions", () => {
     const year = readFileSync(new URL("../ShogiProYear.vue", import.meta.url), "utf8");
     // 研究会の練習対局は分身に任せず、帰ってもよい(D:9-2)。研究会とまつりは、今週の行動で選ぶ(13-3の2)。
     expect(year).toMatch(/v-if="view\.pending\.kind === 'study'"[^>]*data-pro-leave-study/);
-    expect(year).toMatch(/data-pro-auto-weeks @click="emit\('life', \{ kind: 'auto-weeks' \}\)"[\s\S]{0,300}?data-pro-advance @click="emit\('life', \{ kind: 'week-advance' \}\)"/);
+    // 週を過ごす・おまかせは、決める音を鳴らしてから同じイベントを送る(docs/sound-design.mdの3章)。
+    expect(year).toMatch(/data-pro-auto-weeks @click="advanceWeek\('auto-weeks'\)"[\s\S]{0,300}?data-pro-advance @click="advanceWeek"/);
+    expect(year).toMatch(/function advanceWeek\([\s\S]{0,200}?emit\("life", \{ kind: typeof kind === "string" \? kind : "week-advance" \}\)/);
     // 行動は札を1回押して入れる(16-3の2)。
     expect(year).toMatch(/emit\("life", \{ kind: "week-push", action: id \}\)/);
     expect(source).toMatch(/action\.kind === "week-push" && typeof action\.action === "string"\) \{[\s\S]{0,200}?pushProYearWeekAction\(state, action\.action\)/);
