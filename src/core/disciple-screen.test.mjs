@@ -104,3 +104,19 @@ describe('観戦の盤の技の演出(docs/disciple-mode-design.mdの42章)', ()
     expect(source).toMatch(/moveSounds\.play\("stamp"\)/);
   });
 });
+
+describe('重ねて開くシートは1つだけ(docs/disciple-mode-design.mdの50-1)', () => {
+  it('会・作戦帳・棋譜帳・詳細・スキル・一門のどれかを開いたら、ほかを閉じる', () => {
+    expect(source).toMatch(/const sheetRefs = \{ detail: detailOpen, skills: skillsOpen, plans: plansOpen, book: bookOpen, society: societyOpen, ichimon: ichimonOpen \};/);
+    expect(source).toMatch(/if \(other === "society"\) closeSociety\(\);\s*else ref\.value = false;/);
+  });
+  it('右上のボタンは同じボタンでもう一度押すと閉じ、開いているシートのボタンは押された見た目にする', () => {
+    expect(source).toMatch(/@click="societyOpen \? closeSociety\(\) : openSociety\(\)"/);
+    expect(source).toMatch(/@click="plansOpen = !plansOpen"/);
+    expect(source).toMatch(/@click="bookOpen = !bookOpen"/);
+    expect(source).toMatch(/'disciple__round--on': plansOpen/);
+  });
+  it('戻る操作で詳細のシートも閉じる', () => {
+    expect(source).toMatch(/if \(detailOpen\.value\) \{\s*detailOpen\.value = false;\s*return true;/);
+  });
+});

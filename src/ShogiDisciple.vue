@@ -105,11 +105,14 @@
       <!-- 右の丸い小さなボタン(会・作戦帳・棋譜帳・記録・戻る) -->
       <nav class="disciple__side" aria-label="見る">
         <!-- 会の画面(36-5)。はじめての例会の朝の場面を見るまでは出さない(36-6)。 -->
-        <button v-if="society && societyShown" type="button" class="disciple__round" data-disciple-society-open @click="openSociety()"><span aria-hidden="true">🏯</span>{{ society.title }}</button>
+        <!-- 開いているシートは1つだけ。別のボタンで切り替わり、同じボタンをもう一度押すと閉じる(50-1)。 -->
+        <button v-if="society && societyShown" type="button" class="disciple__round" :class="{ 'disciple__round--on': societyOpen }" :aria-pressed="societyOpen"
+          data-disciple-society-open @click="societyOpen ? closeSociety() : openSociety()"><span aria-hidden="true">🏯</span>{{ society.title }}</button>
         <!-- 押すと作戦帳(35-12)。覚えられる作戦があれば、印を付ける。 -->
-        <button v-if="view.mastery" type="button" class="disciple__round" :class="{ 'disciple__round--new': view.book.offer.length }" data-disciple-plans-open
-          title="作戦帳を開く" @click="plansOpen = !plansOpen"><span aria-hidden="true">📒</span>作戦帳</button>
-        <button v-if="bookGames.length" type="button" class="disciple__round" data-disciple-book-open @click="bookOpen = true"><span aria-hidden="true">📖</span>棋譜帳</button>
+        <button v-if="view.mastery" type="button" class="disciple__round" :class="{ 'disciple__round--new': view.book.offer.length, 'disciple__round--on': plansOpen }" :aria-pressed="plansOpen"
+          data-disciple-plans-open title="作戦帳を開く" @click="plansOpen = !plansOpen"><span aria-hidden="true">📒</span>作戦帳</button>
+        <button v-if="bookGames.length" type="button" class="disciple__round" :class="{ 'disciple__round--on': bookOpen }" :aria-pressed="bookOpen"
+          data-disciple-book-open @click="bookOpen = !bookOpen"><span aria-hidden="true">📖</span>棋譜帳</button>
         <button type="button" class="disciple__round" data-disciple-slots-open @click="showSlots"><span aria-hidden="true">✎</span>記録</button>
         <button type="button" class="disciple__round" aria-label="戻る" data-disciple-back @click="emit('close')"><span aria-hidden="true">←</span>戻る</button>
       </nav>
@@ -1590,6 +1593,21 @@ function saveToBook(current: Watch) {
   commit(addBookGame(structuredClone(state.value), entry));
 }
 const bookOpen = ref(false);
+/**
+ * 重ねて開くシートは1つだけにする(50-1)。どの入口から開いても(右上の丸いボタン・詳細・スキル・作戦の候補の札など)、
+ * 開いたらほかのシートを閉じる。前は印が別々で、会を開いたまま作戦帳を押すと2枚が重なった。
+ */
+const sheetRefs = { detail: detailOpen, skills: skillsOpen, plans: plansOpen, book: bookOpen, society: societyOpen, ichimon: ichimonOpen };
+for (const [id, sheet] of Object.entries(sheetRefs)) {
+  vueWatch(sheet, (open) => {
+    if (!open) return;
+    for (const [other, ref] of Object.entries(sheetRefs)) {
+      if (other === id || !ref.value) continue;
+      if (other === "society") closeSociety();
+      else ref.value = false;
+    }
+  }, { flush: "sync" });
+}
 const bookGames = computed(() => bookList(state.value));
 function openBookGame(game: ReturnType<typeof bookList>[number]) {
   bookOpen.value = false;
@@ -1761,6 +1779,10 @@ function goBack() {
   }
   if (skillsOpen.value) {
     skillsOpen.value = false;
+    return true;
+  }
+  if (detailOpen.value) {
+    detailOpen.value = false;
     return true;
   }
   if (training.value) {
@@ -2207,6 +2229,8 @@ defineExpose({ goBack });
 .shogi-game .disciple .disciple__round { position: relative; display: grid; place-items: center; align-content: center; width: 3rem; height: 3rem; min-height: 0; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #f6eedc; color: var(--ink); box-shadow: 0 2px 0 #c9b184; font-size: 0.54rem; font-weight: 800; line-height: 1.1; }
 .shogi-game .disciple .disciple__round span { font-size: 1rem; font-weight: 900; }
 .shogi-game .disciple .disciple__round:not(:disabled):hover { background: #fffaf0; color: var(--ink); }
+/* 開いているシートのボタンは押された見た目にする(50-1)。 */
+.shogi-game .disciple .disciple__round--on, .shogi-game .disciple .disciple__round--on:not(:disabled):hover { background: #3b4650; color: #fff; box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.25); transform: translateY(2px); }
 .shogi-game .disciple .disciple__round--new::after { content: "!"; position: absolute; top: -0.2rem; right: -0.2rem; display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%; background: #e2457a; color: #fff; font-size: 0.66rem; }
 /* 弟子の一言 */
 .shogi-game .disciple__say { position: absolute; z-index: 4; left: 0.6rem; top: 6.4rem; max-width: min(17rem, calc(100% - 5rem)); margin: 0; padding: 0.5rem 0.75rem; border-radius: 1rem 1rem 1rem 0.2rem; background: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); font-size: 0.84rem; font-weight: 700; }
@@ -2325,6 +2349,10 @@ defineExpose({ goBack });
 .shogi-game .disciple .disciple__notes-list .disciple__opt { width: 100%; min-height: 2.6rem; text-align: left; }
 .shogi-game .disciple .disciple__note-open { display: block; margin-top: 0.15rem; font-size: 0.72rem; }
 @media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  /* 右上のボタンが右の縦の列になる画面では、シートを列の左までにして、ほかのボタンを押して切り替えられるようにする(50-1)。 */
+  .shogi-game .disciple__skills, .shogi-game .disciple__society { left: 0.6rem; right: 4.2rem; width: auto; transform: none; margin-inline: auto; }
+  .shogi-game .disciple__skills { max-width: 24rem; }
+  .shogi-game .disciple__society { max-width: 46rem; }
   .shogi-game .disciple__notes { top: 0.4rem; bottom: 0.4rem; width: calc(100% - 0.8rem); }
   .shogi-game .disciple__notes-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); }
 }
