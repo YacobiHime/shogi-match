@@ -3052,6 +3052,8 @@ import { currentKifuFile, KIFU_EXPORT_TEXT } from "./core/kifu-export.mjs";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
 import { createWazaAudio } from "./waza-audio";
+import { createSfxAudio } from "./sfx-audio";
+import { celebrationPlan, finishStampTier } from "./core/celebration-sound.mjs";
 import type ShogiReferenceDexComponent from "./ShogiReferenceDex.vue";
 import type ShogiTutorialComponent from "./ShogiTutorial.vue";
 import type ShogiProblemSetComponent from "./ShogiProblemSet.vue";
@@ -4359,7 +4361,10 @@ function showFinishStamp(win: boolean, { event, weight }: { event: string; weigh
   clearTimeout(resultRevealTimer);
   resultRevealTimer = setTimeout(revealResult, FINISH_STAMP_MS);
   setTimeout(() => {
-    if (finishStampShown.value) moveSounds.play("stamp");
+    if (!finishStampShown.value) return;
+    // 棋士の1年は、判子の音の代わりに重さに合わせたお祝いの音(師匠の1年の昇級の「きらり」と同じ作り。pro-year-designの40章)。
+    if (event === "pro-year") celebrationAudio.play(celebrationPlan(finishStampTier(stamp) ?? ""));
+    else moveSounds.play("stamp");
   }, FINISH_STAMP_SOUND_AT);
 }
 /** 大会の1局を始めたとき(リロードで戻ったときは、あいさつしない)。 */
@@ -12621,6 +12626,8 @@ function toggleSound() {
   saveSoundEnabled(browserStorage(), soundEnabled.value);
 }
 const moveSounds = createMoveSoundPlayer(() => props.assetBaseUrl, { enabled: () => soundEnabled.value });
+/** お祝いの音(ファイルを使わず作る。棋士の1年の終局の判子で鳴らす。pro-year-designの40章)。 */
+const celebrationAudio = createSfxAudio();
 
 /*
  * 止め(ヒットストップ)と盤の光り(core/move-impact.mjsの段階)。

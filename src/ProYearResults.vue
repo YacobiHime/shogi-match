@@ -72,7 +72,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import { RESULT_GUARD_MS, resultPages } from "./core/pro-year-results.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { celebrationPlan, resultPageTier } from "./core/celebration-sound.mjs";
+import { createSfxAudio } from "./sfx-audio";
 
 const props = defineProps({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,7 +88,8 @@ const pages = computed(() => resultPages(props.results, { dropped: props.dropped
 const index = ref(0);
 const page = computed(() => pages.value[Math.min(index.value, pages.value.length - 1)] ?? null);
 const nextButton = ref<HTMLButtonElement | null>(null);
-const sounds = createMoveSoundPlayer(() => props.assetBaseUrl);
+/** お祝いの音(師匠の1年の昇級の「きらり」と同じ作り。2026-12-02に判子と登る音から替えた。pro-year-designの40章)。 */
+const sounds = createSfxAudio();
 
 // 札が出てから少しのあいだ「次へ」を押せない(19-3の7)。
 const guarding = ref(true);
@@ -100,16 +102,9 @@ function guard() {
     void nextTick(() => nextButton.value?.focus());
   }, RESULT_GUARD_MS);
 }
-/** 札の重さに合わせた音(段階6は判子と登る音、段階5は判子、負けは鳴らさない。G:3-1・G:7)。 */
+/** 札の重さに合わせたお祝いの音(永世・全冠＞タイトル＞節目＞勝ち、お知らせは短く、負けは鳴らさない。G:3-1・G:7)。 */
 function playSound() {
-  const current = page.value;
-  if (!current?.stamp || current.stamp === "loss") return;
-  if (current.stamp === "nameplate") sounds.play("nameplate");
-  else if (current.stamp === "win") sounds.play("stamp");
-  else {
-    sounds.play("stamp");
-    if (current.tone === "gold") setTimeout(() => sounds.play("climb"), 360);
-  }
+  sounds.play(celebrationPlan(resultPageTier(page.value) ?? ""));
 }
 watch(() => page.value?.id, () => {
   guard();
@@ -121,6 +116,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   if (guardTimer) clearTimeout(guardTimer);
+  sounds.close();
 });
 
 function move(step: number) {
