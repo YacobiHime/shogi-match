@@ -4,7 +4,7 @@
     立ち絵を真ん中に大きく置き、ターン・目標・能力・やる気と体力・予定のボタンをその上に重ねる(18章。弟子の絵はまだないので百花の立ち絵で代用)。
     段階1(23章): 予定は稽古・休む・出かけるの3つ。観戦の見立ては段階2で足す(結果だけ見る)。
   -->
-  <div class="disciple" :class="{ 'disciple--training': training && view && !lessonOrSheet }" role="dialog" aria-modal="true" aria-label="師匠の1年" data-disciple>
+  <div ref="rootEl" class="disciple" :class="{ 'disciple--training': training && view && !lessonOrSheet, 'disciple--stage': stage }" :style="stage ? { '--stage-scale': String(stageScale) } : undefined" role="dialog" aria-modal="true" aria-label="師匠の1年" data-disciple>
     <div class="disciple__room" aria-hidden="true"></div>
     <div class="disciple__figure" :class="{ 'disciple__figure--bounce': bounce }" aria-hidden="true">
       <img :src="portrait" alt="" draggable="false">
@@ -80,6 +80,9 @@
     </template>
 
     <template v-else-if="view">
+      <!-- 広い横長の画面では、ホームを1280×720の舞台に入れて拡大する(50-3の案A)。ほかの画面ではこの包みは無いのと同じ(display: contents)。 -->
+      <div class="disciple__hub">
+      <button v-if="stage" type="button" class="disciple__stage-back" data-disciple-back @click="emit('close')"><span aria-hidden="true">←</span> 戻る</button>
       <!-- 上: 残りの札・目標の帯・体力と調子(48章。育成ゲームの組み立てを借りる) -->
       <header class="disciple__hud">
         <div class="disciple__turn" :class="{ 'disciple__turn--big': eventDay }" data-disciple-turn>
@@ -113,8 +116,11 @@
           data-disciple-plans-open title="作戦帳を開く" @click="plansOpen = !plansOpen"><span aria-hidden="true">📒</span>作戦帳</button>
         <button v-if="bookGames.length" type="button" class="disciple__round" :class="{ 'disciple__round--on': bookOpen }" :aria-pressed="bookOpen"
           data-disciple-book-open @click="bookOpen = !bookOpen"><span aria-hidden="true">📖</span>棋譜帳</button>
+        <!-- 舞台では、スキルも名前のある札にして右の柱の上に並べる(50-3) -->
+        <button v-if="stage" type="button" class="disciple__round" :class="{ 'disciple__round--on': skillsOpen }" :aria-pressed="skillsOpen" :disabled="eventDay"
+          data-disciple-skills-open @click="skillsOpen = !skillsOpen"><span aria-hidden="true">✦</span>スキル</button>
         <button type="button" class="disciple__round" data-disciple-slots-open @click="showSlots"><span aria-hidden="true">✎</span>記録</button>
-        <button type="button" class="disciple__round" aria-label="戻る" data-disciple-back @click="emit('close')"><span aria-hidden="true">←</span>戻る</button>
+        <button v-if="!stage" type="button" class="disciple__round" aria-label="戻る" data-disciple-back @click="emit('close')"><span aria-hidden="true">←</span>戻る</button>
       </nav>
 
       <!-- 能力のくわしいこと(詳細のシート。前の左右の欄の札をここへ移した。48-2) -->
@@ -409,7 +415,7 @@
               <span aria-hidden="true">⚑</span>{{ view.kind === 'exam' ? '入会試験へ' : '例会へ' }}<small>{{ view.big ? '大一番' : '観戦できる' }}</small>
             </button>
             <button v-else type="button" class="disciple__cmd disciple__cmd--main" data-disciple-action="train" @click="openTraining"><span aria-hidden="true">♟</span>稽古<small>能力を伸ばす</small></button>
-            <button type="button" class="disciple__cmd" :disabled="eventDay" data-disciple-skills-open @click="skillsOpen = !skillsOpen"><span aria-hidden="true">✦</span>スキル<small>{{ view.skills.length }}つ</small></button>
+            <button v-if="!stage" type="button" class="disciple__cmd" :disabled="eventDay" data-disciple-skills-open @click="skillsOpen = !skillsOpen"><span aria-hidden="true">✦</span>スキル<small>{{ view.skills.length }}つ</small></button>
             <button type="button" class="disciple__cmd" :disabled="eventDay" data-disciple-action="outing" @click="act('outing')"><span aria-hidden="true">🎐</span>出かける<small>やる気</small></button>
             <button type="button" class="disciple__cmd" :disabled="eventDay" data-disciple-action="study" @click="act('study')"><span aria-hidden="true">👥</span>研究会<small>読みと安定</small></button>
           </nav>
@@ -419,6 +425,124 @@
           </div>
         </template>
       </section>
+
+      <!-- 弟子の棋譜帳(33-4)。観戦した対局を、印と答えとAIの検討つきで見返す。 -->
+      <section v-if="bookOpen" class="disciple__panel disciple__skills disciple__book" data-disciple-book>
+        <h4>{{ view?.name }}の棋譜帳<button type="button" class="disciple__x" aria-label="閉じる" @click="bookOpen = false">×</button></h4>
+        <ul>
+          <li v-for="game in bookGames" :key="game.id">
+            <button type="button" class="disciple__book-row" :data-disciple-book-game="game.id" @click="openBookGame(game)">
+              <span class="disciple__star" :class="game.win ? 'disciple__star--win' : 'disciple__star--loss'">{{ game.win ? '○' : '●' }}</span>
+              <span><b>{{ game.label }}</b><small>対 {{ game.opponent }}　{{ game.plies }}手　{{ game.when }}</small></span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 会の画面(36-5)。名札掛け・対戦表・会員・規定。 -->
+      <section v-if="societyOpen && society" class="disciple__panel disciple__society" role="dialog" :aria-label="society.title" data-disciple-society>
+        <h4>{{ society.title }}<button type="button" class="disciple__x" aria-label="閉じる" @click="closeSociety">×</button></h4>
+        <div class="disciple__society-tabs" role="tablist">
+          <button v-for="tab in SOCIETY_TABS" :key="tab.id" type="button" role="tab" class="disciple__society-tab" :aria-selected="societyTab === tab.id"
+            :data-disciple-society-tab="tab.id" @click="societyTab = tab.id; memberSel = ''">{{ tab.label }}</button>
+        </div>
+        <div class="disciple__society-body">
+          <template v-if="societyTab === 'board'">
+            <ShoreikaiNameboard :columns="society.board" :top-rank="society.topRank" :direction="society.kind === 'kenshukai' ? '右ほど上のクラス' : '右ほど上の段級'"
+              :you-label="view?.name ?? ''" rival-label="羽音の弟子" />
+            <p class="disciple__muted">名札は昇級すると右の列へ掛け替わる。{{ society.kind === 'kenshukai' ? 'A2クラスまで上がると、奨励会へ編入できる' : '三段になると三段リーグ' }}。</p>
+          </template>
+          <template v-else-if="societyTab === 'day'">
+            <div v-for="day in [society.upcoming, society.last].filter(Boolean)" :key="day.title" class="disciple__day" :data-disciple-day="day === society.upcoming ? 'next' : 'last'">
+              <h5>{{ day === society.upcoming ? '次：' : '前回：' }}{{ day.title }}</h5>
+              <ol class="disciple__day-mine">
+                <li v-for="(game, index) in day.mine" :key="`m${index}`" :class="{ 'disciple__day--rival': game.rival }">
+                  <span class="disciple__star" :class="game.result === 'win' ? 'disciple__star--win' : game.result === 'loss' ? 'disciple__star--loss' : ''">{{ game.result === 'win' ? '○' : game.result === 'loss' ? '●' : Number(index) + 1 }}</span>
+                  <span><b>{{ view?.name }}</b> − {{ game.name }}<small>（{{ game.place }}）</small></span>
+                  <small class="disciple__teai-chip">{{ game.teai || '平手' }}</small>
+                </li>
+              </ol>
+              <p v-if="day.others.length" class="disciple__muted">近いクラスのほかの局</p>
+              <ul class="disciple__day-others">
+                <li v-for="(game, index) in day.others" :key="`o${index}`">
+                  <small>{{ game.round != null ? `${game.round + 1}局目` : '' }}</small>
+                  <span :class="{ 'disciple__won': game.winner === 'a' }">{{ game.a.name }}<small>（{{ game.a.place }}）</small></span>
+                  <span class="disciple__muted">−</span>
+                  <span :class="{ 'disciple__won': game.winner === 'b' }">{{ game.b.name }}<small>（{{ game.b.place }}）</small></span>
+                  <small class="disciple__teai-chip">{{ game.teai || '平手' }}{{ game.winner ? '' : '・対局前' }}</small>
+                </li>
+              </ul>
+            </div>
+            <p v-if="!society.upcoming && !society.last" class="disciple__muted">例会が始まると、ここに組み合わせが出る。</p>
+          </template>
+          <template v-else-if="societyTab === 'members'">
+            <ul v-if="!memberSel" class="disciple__members">
+              <li v-for="member in society.members" :key="member.id">
+                <button type="button" class="disciple__member" :class="{ 'disciple__member--rival': member.rival, 'disciple__member--peer': member.peer }" :data-disciple-member="member.id" @click="memberSel = member.id">
+                  <span><b>{{ member.name }}</b><small>{{ member.place }}・{{ member.age }}歳{{ member.rival ? '・羽音の弟子' : member.peer ? '・同期' : '' }}</small></span>
+                  <span class="disciple__member-ranks"><i v-for="stat in member.abilities" :key="stat.key" :class="`disciple__rank--${stat.rank}`" :title="stat.label">{{ stat.rank }}</i></span>
+                </button>
+              </li>
+            </ul>
+            <div v-else-if="selectedMember" class="disciple__member-card" data-disciple-member-card>
+              <button type="button" class="disciple__link" @click="memberSel = ''">← 会員の一覧</button>
+              <h5>{{ selectedMember.name }}<small>{{ selectedMember.place }}・{{ selectedMember.age }}歳{{ selectedMember.rival ? '・羽音の弟子' : selectedMember.peer ? '・同期' : '' }}</small></h5>
+              <!-- やこびノートの棋士名鑑と同じ部品(レーダーチャートとランク・型・得意戦法の使用率)。44章。 -->
+              <PlayerAbilityPanel class="disciple__member-ability" :view="selectedMember.ability" :chart-max="STAT_MAX"
+                :compare="memberCompare" :own-label="selectedMember.name" />
+              <!-- スキルと戦法熟練度(45章)。熟練度は得意戦法ごとの横棒(羽音の弟子は作戦帳の熟練度)。 -->
+              <div class="disciple__member-extra" data-disciple-member-skills>
+                <h6>スキル</h6>
+                <ul v-if="selectedMember.skills.length" class="disciple__member-skills">
+                  <li v-for="id in selectedMember.skills" :key="id">
+                    <b>{{ skillById(id)?.name }}<span class="disciple__member-star">{{ '★'.repeat(skillById(id)?.star ?? 0) }}</span></b>
+                    <small>{{ skillById(id)?.when }}：{{ skillById(id)?.text }}</small>
+                  </li>
+                </ul>
+                <p v-else class="disciple__muted">まだない</p>
+              </div>
+              <div v-if="selectedMember.mastery.length" class="disciple__member-extra" data-disciple-member-mastery>
+                <h6>戦法熟練度</h6>
+                <ul class="disciple__member-mastery">
+                  <li v-for="row in selectedMember.mastery" :key="row.id">
+                    <span class="disciple__member-mastery-label">{{ row.label }}</span>
+                    <span class="disciple__member-mastery-bar" aria-hidden="true"><i :style="{ width: `${Math.max(2, (row.value / MEMBER_MASTERY_MAX) * 100)}%` }"></i></span>
+                    <span class="disciple__member-mastery-num">{{ row.value }}</span>
+                  </li>
+                </ul>
+              </div>
+              <dl class="disciple__member-profile">
+                <div><dt>得意戦法</dt><dd>{{ selectedMember.repertoire || '—' }}</dd></div>
+                <div v-if="selectedMember.style"><dt>最近の作戦</dt><dd>{{ selectedMember.style }}</dd></div>
+                <div><dt>この会で</dt><dd>{{ selectedMember.record.w }}勝{{ selectedMember.record.l }}敗</dd></div>
+                <div data-disciple-member-vs><dt>{{ view?.name }}と</dt><dd>{{ selectedMember.vs.w + selectedMember.vs.l ? `${selectedMember.vs.w}勝${selectedMember.vs.l}敗（${view?.name}から見て）` : 'まだ当たっていない' }}</dd></div>
+              </dl>
+            </div>
+          </template>
+          <template v-else>
+            <dl class="disciple__rules">
+              <div><dt>いま</dt><dd>{{ society.rules.place }}<template v-if="society.rules.progress">　{{ society.rules.progress.record }}<template v-if="society.rules.progress.streak >= 2">・{{ society.rules.progress.streak }}連勝中</template></template></dd></div>
+              <div v-if="society.rules.rule"><dt>{{ society.rules.next }}へ</dt><dd>{{ society.rules.rule }}<template v-if="society.rules.progress">（あと{{ society.rules.progress.winsLeft }}勝）</template></dd></div>
+              <div><dt>降級点</dt><dd>{{ society.rules.point ? '付いている（もう一度負けが込むと降級）' : society.rules.slump ? 'あと1つ負けると付く' : 'なし' }}</dd></div>
+              <div><dt>手合い</dt><dd><span v-for="row in society.rules.teai" :key="row.gap" class="disciple__rules-teai">{{ row.gap }}：{{ row.teai }}</span><span v-if="society.rules.shido" class="disciple__rules-teai">2回に1回の例会の4局目：幹事の先生との指導対局（駒落ち）</span></dd></div>
+              <div v-if="society.rules.age"><dt>年齢制限</dt><dd>{{ society.rules.age.shodan }}歳までに初段、{{ society.rules.age.pro }}歳までに四段（いま{{ society.rules.age.now }}歳）</dd></div>
+              <div><dt>この先</dt><dd>{{ society.rules.exit }}</dd></div>
+            </dl>
+            <table v-if="society.rules.league" class="disciple__league" data-disciple-league>
+              <caption>第{{ society.rules.league.term }}期 三段リーグ（{{ society.rules.league.round }}/{{ society.rules.league.rounds }}回戦）</caption>
+              <tr v-for="row in society.rules.league.rows" :key="row.place + row.name" :class="[`disciple__league--${row.zone}`, { 'disciple__league--you': row.you }]">
+                <td>{{ row.place }}</td><td>{{ row.name }}</td><td>{{ row.wins }}勝{{ row.losses }}敗</td>
+                <td class="disciple__league-marks">{{ row.marks.map((mark) => mark === 'win' ? '○' : mark === 'loss' ? '●' : '・').join('') }}</td>
+              </tr>
+            </table>
+            <div v-if="systemCards.length" class="disciple__cards" data-disciple-system-cards>
+              <h5>制度の札</h5>
+              <details v-for="card in systemCards" :key="card.id" :data-disciple-system-card="card.id"><summary>{{ card.title }}</summary><p>{{ card.text }}</p></details>
+            </div>
+          </template>
+        </div>
+      </section>
+      </div>
     </template>
 
     <!-- 観戦と見立て(24章) -->
@@ -582,123 +706,6 @@
       </div>
     </section>
 
-    <!-- 弟子の棋譜帳(33-4)。観戦した対局を、印と答えとAIの検討つきで見返す。 -->
-    <section v-if="bookOpen" class="disciple__panel disciple__skills disciple__book" data-disciple-book>
-      <h4>{{ view?.name }}の棋譜帳<button type="button" class="disciple__x" aria-label="閉じる" @click="bookOpen = false">×</button></h4>
-      <ul>
-        <li v-for="game in bookGames" :key="game.id">
-          <button type="button" class="disciple__book-row" :data-disciple-book-game="game.id" @click="openBookGame(game)">
-            <span class="disciple__star" :class="game.win ? 'disciple__star--win' : 'disciple__star--loss'">{{ game.win ? '○' : '●' }}</span>
-            <span><b>{{ game.label }}</b><small>対 {{ game.opponent }}　{{ game.plies }}手　{{ game.when }}</small></span>
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 会の画面(36-5)。名札掛け・対戦表・会員・規定。 -->
-    <section v-if="societyOpen && society" class="disciple__panel disciple__society" role="dialog" :aria-label="society.title" data-disciple-society>
-      <h4>{{ society.title }}<button type="button" class="disciple__x" aria-label="閉じる" @click="closeSociety">×</button></h4>
-      <div class="disciple__society-tabs" role="tablist">
-        <button v-for="tab in SOCIETY_TABS" :key="tab.id" type="button" role="tab" class="disciple__society-tab" :aria-selected="societyTab === tab.id"
-          :data-disciple-society-tab="tab.id" @click="societyTab = tab.id; memberSel = ''">{{ tab.label }}</button>
-      </div>
-      <div class="disciple__society-body">
-        <template v-if="societyTab === 'board'">
-          <ShoreikaiNameboard :columns="society.board" :top-rank="society.topRank" :direction="society.kind === 'kenshukai' ? '右ほど上のクラス' : '右ほど上の段級'"
-            :you-label="view?.name ?? ''" rival-label="羽音の弟子" />
-          <p class="disciple__muted">名札は昇級すると右の列へ掛け替わる。{{ society.kind === 'kenshukai' ? 'A2クラスまで上がると、奨励会へ編入できる' : '三段になると三段リーグ' }}。</p>
-        </template>
-        <template v-else-if="societyTab === 'day'">
-          <div v-for="day in [society.upcoming, society.last].filter(Boolean)" :key="day.title" class="disciple__day" :data-disciple-day="day === society.upcoming ? 'next' : 'last'">
-            <h5>{{ day === society.upcoming ? '次：' : '前回：' }}{{ day.title }}</h5>
-            <ol class="disciple__day-mine">
-              <li v-for="(game, index) in day.mine" :key="`m${index}`" :class="{ 'disciple__day--rival': game.rival }">
-                <span class="disciple__star" :class="game.result === 'win' ? 'disciple__star--win' : game.result === 'loss' ? 'disciple__star--loss' : ''">{{ game.result === 'win' ? '○' : game.result === 'loss' ? '●' : Number(index) + 1 }}</span>
-                <span><b>{{ view?.name }}</b> − {{ game.name }}<small>（{{ game.place }}）</small></span>
-                <small class="disciple__teai-chip">{{ game.teai || '平手' }}</small>
-              </li>
-            </ol>
-            <p v-if="day.others.length" class="disciple__muted">近いクラスのほかの局</p>
-            <ul class="disciple__day-others">
-              <li v-for="(game, index) in day.others" :key="`o${index}`">
-                <small>{{ game.round != null ? `${game.round + 1}局目` : '' }}</small>
-                <span :class="{ 'disciple__won': game.winner === 'a' }">{{ game.a.name }}<small>（{{ game.a.place }}）</small></span>
-                <span class="disciple__muted">−</span>
-                <span :class="{ 'disciple__won': game.winner === 'b' }">{{ game.b.name }}<small>（{{ game.b.place }}）</small></span>
-                <small class="disciple__teai-chip">{{ game.teai || '平手' }}{{ game.winner ? '' : '・対局前' }}</small>
-              </li>
-            </ul>
-          </div>
-          <p v-if="!society.upcoming && !society.last" class="disciple__muted">例会が始まると、ここに組み合わせが出る。</p>
-        </template>
-        <template v-else-if="societyTab === 'members'">
-          <ul v-if="!memberSel" class="disciple__members">
-            <li v-for="member in society.members" :key="member.id">
-              <button type="button" class="disciple__member" :class="{ 'disciple__member--rival': member.rival, 'disciple__member--peer': member.peer }" :data-disciple-member="member.id" @click="memberSel = member.id">
-                <span><b>{{ member.name }}</b><small>{{ member.place }}・{{ member.age }}歳{{ member.rival ? '・羽音の弟子' : member.peer ? '・同期' : '' }}</small></span>
-                <span class="disciple__member-ranks"><i v-for="stat in member.abilities" :key="stat.key" :class="`disciple__rank--${stat.rank}`" :title="stat.label">{{ stat.rank }}</i></span>
-              </button>
-            </li>
-          </ul>
-          <div v-else-if="selectedMember" class="disciple__member-card" data-disciple-member-card>
-            <button type="button" class="disciple__link" @click="memberSel = ''">← 会員の一覧</button>
-            <h5>{{ selectedMember.name }}<small>{{ selectedMember.place }}・{{ selectedMember.age }}歳{{ selectedMember.rival ? '・羽音の弟子' : selectedMember.peer ? '・同期' : '' }}</small></h5>
-            <!-- やこびノートの棋士名鑑と同じ部品(レーダーチャートとランク・型・得意戦法の使用率)。44章。 -->
-            <PlayerAbilityPanel class="disciple__member-ability" :view="selectedMember.ability" :chart-max="STAT_MAX"
-              :compare="memberCompare" :own-label="selectedMember.name" />
-            <!-- スキルと戦法熟練度(45章)。熟練度は得意戦法ごとの横棒(羽音の弟子は作戦帳の熟練度)。 -->
-            <div class="disciple__member-extra" data-disciple-member-skills>
-              <h6>スキル</h6>
-              <ul v-if="selectedMember.skills.length" class="disciple__member-skills">
-                <li v-for="id in selectedMember.skills" :key="id">
-                  <b>{{ skillById(id)?.name }}<span class="disciple__member-star">{{ '★'.repeat(skillById(id)?.star ?? 0) }}</span></b>
-                  <small>{{ skillById(id)?.when }}：{{ skillById(id)?.text }}</small>
-                </li>
-              </ul>
-              <p v-else class="disciple__muted">まだない</p>
-            </div>
-            <div v-if="selectedMember.mastery.length" class="disciple__member-extra" data-disciple-member-mastery>
-              <h6>戦法熟練度</h6>
-              <ul class="disciple__member-mastery">
-                <li v-for="row in selectedMember.mastery" :key="row.id">
-                  <span class="disciple__member-mastery-label">{{ row.label }}</span>
-                  <span class="disciple__member-mastery-bar" aria-hidden="true"><i :style="{ width: `${Math.max(2, (row.value / MEMBER_MASTERY_MAX) * 100)}%` }"></i></span>
-                  <span class="disciple__member-mastery-num">{{ row.value }}</span>
-                </li>
-              </ul>
-            </div>
-            <dl class="disciple__member-profile">
-              <div><dt>得意戦法</dt><dd>{{ selectedMember.repertoire || '—' }}</dd></div>
-              <div v-if="selectedMember.style"><dt>最近の作戦</dt><dd>{{ selectedMember.style }}</dd></div>
-              <div><dt>この会で</dt><dd>{{ selectedMember.record.w }}勝{{ selectedMember.record.l }}敗</dd></div>
-              <div data-disciple-member-vs><dt>{{ view?.name }}と</dt><dd>{{ selectedMember.vs.w + selectedMember.vs.l ? `${selectedMember.vs.w}勝${selectedMember.vs.l}敗（${view?.name}から見て）` : 'まだ当たっていない' }}</dd></div>
-            </dl>
-          </div>
-        </template>
-        <template v-else>
-          <dl class="disciple__rules">
-            <div><dt>いま</dt><dd>{{ society.rules.place }}<template v-if="society.rules.progress">　{{ society.rules.progress.record }}<template v-if="society.rules.progress.streak >= 2">・{{ society.rules.progress.streak }}連勝中</template></template></dd></div>
-            <div v-if="society.rules.rule"><dt>{{ society.rules.next }}へ</dt><dd>{{ society.rules.rule }}<template v-if="society.rules.progress">（あと{{ society.rules.progress.winsLeft }}勝）</template></dd></div>
-            <div><dt>降級点</dt><dd>{{ society.rules.point ? '付いている（もう一度負けが込むと降級）' : society.rules.slump ? 'あと1つ負けると付く' : 'なし' }}</dd></div>
-            <div><dt>手合い</dt><dd><span v-for="row in society.rules.teai" :key="row.gap" class="disciple__rules-teai">{{ row.gap }}：{{ row.teai }}</span><span v-if="society.rules.shido" class="disciple__rules-teai">2回に1回の例会の4局目：幹事の先生との指導対局（駒落ち）</span></dd></div>
-            <div v-if="society.rules.age"><dt>年齢制限</dt><dd>{{ society.rules.age.shodan }}歳までに初段、{{ society.rules.age.pro }}歳までに四段（いま{{ society.rules.age.now }}歳）</dd></div>
-            <div><dt>この先</dt><dd>{{ society.rules.exit }}</dd></div>
-          </dl>
-          <table v-if="society.rules.league" class="disciple__league" data-disciple-league>
-            <caption>第{{ society.rules.league.term }}期 三段リーグ（{{ society.rules.league.round }}/{{ society.rules.league.rounds }}回戦）</caption>
-            <tr v-for="row in society.rules.league.rows" :key="row.place + row.name" :class="[`disciple__league--${row.zone}`, { 'disciple__league--you': row.you }]">
-              <td>{{ row.place }}</td><td>{{ row.name }}</td><td>{{ row.wins }}勝{{ row.losses }}敗</td>
-              <td class="disciple__league-marks">{{ row.marks.map((mark) => mark === 'win' ? '○' : mark === 'loss' ? '●' : '・').join('') }}</td>
-            </tr>
-          </table>
-          <div v-if="systemCards.length" class="disciple__cards" data-disciple-system-cards>
-            <h5>制度の札</h5>
-            <details v-for="card in systemCards" :key="card.id" :data-disciple-system-card="card.id"><summary>{{ card.title }}</summary><p>{{ card.text }}</p></details>
-          </div>
-        </template>
-      </div>
-    </section>
-
     <!-- 一門の名簿(29章) -->
     <section v-if="ichimonOpen" class="disciple__panel disciple__skills disciple__ichimon" data-disciple-ichimon>
       <h4>一門<button type="button" class="disciple__x" aria-label="閉じる" @click="ichimonOpen = false">×</button></h4>
@@ -762,6 +769,7 @@ import { createSfxAudio } from "./sfx-audio";
 import { celebrationPlan } from "./core/celebration-sound.mjs";
 import { discipleResultSound, uiSoundPlan } from "./core/ui-sound.mjs";
 import { finishingMate } from "./core/mate-finish.mjs";
+import { isStageScreen, stageScaleOf } from "./core/disciple-stage.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 
 const props = defineProps({
@@ -790,6 +798,28 @@ const storage = (): Storage | null => {
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const state = shallowRef<any>(null);
+
+// ---- PCの舞台(50-3の案A)。広い横長の画面では、ホームを1280×720で作って画面に合わせて拡大し、真ん中に置く。
+const rootEl = ref<HTMLElement | null>(null);
+const stageSize = reactive({ width: 0, height: 0 });
+const stage = computed(() => isStageScreen(stageSize.width, stageSize.height));
+const stageScale = computed(() => stageScaleOf(stageSize.width, stageSize.height));
+let stageObserver: ResizeObserver | null = null;
+onMounted(() => {
+  const el = rootEl.value;
+  if (!el) return;
+  const measure = () => {
+    stageSize.width = el.clientWidth;
+    stageSize.height = el.clientHeight;
+  };
+  measure();
+  if (typeof ResizeObserver !== "undefined") {
+    stageObserver = new ResizeObserver(measure);
+    stageObserver.observe(el);
+  }
+});
+onBeforeUnmount(() => stageObserver?.disconnect());
+
 onMounted(() => {
   ichimon.value = loadIchimon(storage());
   teamIds.value = defaultTeam(friendPool(ichimon.value));
@@ -2391,4 +2421,90 @@ defineExpose({ goBack });
   .shogi-game .disciple__notes { top: 0.4rem; bottom: 0.4rem; width: calc(100% - 0.8rem); }
   .shogi-game .disciple__notes-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); }
 }
+
+/* ===== PCの舞台(50-3の案A、実装は50-4) =====
+   広い横長の画面(disciple-stage.mjsのisStageScreen)では、ホームを1280×720の舞台に入れ、--stage-scale倍にして真ん中に置く。
+   左の柱(幅400)に「いまの弟子」(ターン・体力・目標・一言・能力)、右の柱(幅400)に「すること」(シートの札・稽古・休む・出かける・研究会)。
+   舞台の中の長さはpx(舞台の座標)で書く。スマホとタブレットでは包みは無いのと同じ。 */
+.shogi-game .disciple__hub { display: contents; }
+.shogi-game .disciple--stage .disciple__hub { position: absolute; z-index: 5; left: 50%; top: 50%; display: block; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--stage-scale, 1)); }
+.shogi-game .disciple--stage .disciple__figure { top: calc(50% - 324px * var(--stage-scale, 1)); height: calc(1080px * var(--stage-scale, 1)); }
+.shogi-game .disciple.disciple--stage .disciple__stage-back { position: absolute; z-index: 6; top: 16px; left: 24px; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 20px; border: 2px solid #fff; border-radius: 999px; background: #f6eedc; color: var(--ink); box-shadow: 0 3px 0 #c9b184; font-size: 17px; font-weight: 900; }
+.shogi-game .disciple.disciple--stage .disciple__stage-back:not(:disabled):hover { background: #fffaf0; color: var(--ink); }
+/* 左の柱: ターン・体力・目標 */
+.shogi-game .disciple--stage .disciple__hud { top: 80px; left: 24px; right: auto; width: 400px; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+.shogi-game .disciple--stage .disciple__turn { grid-row: 1; min-width: 116px; padding: 8px 12px; border-radius: 16px; }
+.shogi-game .disciple--stage .disciple__turn small { font-size: 13px; }
+.shogi-game .disciple--stage .disciple__turn b { font-size: 38px; }
+.shogi-game .disciple--stage .disciple__turn b > span { font-size: 16px; }
+.shogi-game .disciple--stage .disciple__turn em { max-width: 140px; font-size: 13px; }
+.shogi-game .disciple--stage .disciple__vital { grid-column: 2; grid-row: 1; flex-wrap: wrap; align-content: center; gap: 8px; padding: 8px 12px; border-radius: 16px; }
+.shogi-game .disciple--stage .disciple__vital > span:first-child { font-size: 15px; }
+.shogi-game .disciple--stage .disciple__hp { height: 20px; }
+.shogi-game .disciple--stage .disciple__hp b { font-size: 13px; }
+.shogi-game .disciple--stage .disciple__mood-badge { padding: 3px 12px; font-size: 15px; }
+.shogi-game .disciple--stage .disciple__goal { grid-column: 1 / -1; grid-row: 2; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 16px; }
+.shogi-game .disciple--stage .disciple__goal small { padding: 2px 8px; font-size: 13px; }
+.shogi-game .disciple--stage .disciple__goal b { font-size: 17px; }
+.shogi-game .disciple.disciple--stage .disciple__goal-more { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 15px; }
+/* 左の柱: 弟子の一言と、選んだ稽古の説明 */
+.shogi-game .disciple--stage .disciple__say { top: 248px; left: 24px; max-width: 400px; padding: 12px 16px; border-radius: 18px 18px 18px 4px; font-size: 17px; }
+.shogi-game .disciple--stage .disciple__picked { top: 248px; left: 24px; width: 400px; max-height: 160px; overflow-y: auto; gap: 4px; padding: 10px 14px; border-radius: 16px; }
+.shogi-game .disciple--stage .disciple__picked > b { font-size: 22px; }
+.shogi-game .disciple--stage .disciple__picked > b em { font-size: 16px; }
+.shogi-game .disciple--stage .disciple__picked > small { font-size: 15px; }
+.shogi-game .disciple--stage .disciple__risk, .shogi-game .disciple--stage .disciple__picked .disciple__extra { font-size: 15px; }
+/* 研究は作戦帳の札を並べるので、説明の札を立ち絵の前(舞台の下のまんなか)に出す */
+.shogi-game .disciple--stage .disciple__picked[data-disciple-research-preview] { top: auto; bottom: 24px; left: 440px; max-height: 560px; }
+.shogi-game .disciple--stage .disciple__research-cards { max-height: 300px; }
+/* 左の柱: 能力は縦に4行と棋力。稽古を選ぶと、伸びる数を同じ行の右に出す */
+.shogi-game .disciple--stage .disciple__bottom { display: contents; }
+.shogi-game .disciple.disciple--stage .disciple__statrow { position: absolute; z-index: 5; left: 24px; bottom: 24px; width: 400px; grid-template-columns: 1fr; gap: 6px; padding: 10px; border-radius: 18px; }
+.shogi-game .disciple--stage .disciple__stat { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-radius: 12px; text-align: left; }
+.shogi-game .disciple--stage .disciple__stat > small { width: 64px; font-size: 16px; }
+.shogi-game .disciple--stage .disciple__rank { min-width: 34px; height: 34px; margin-right: 10px; border-radius: 8px; font-size: 18px; }
+.shogi-game .disciple--stage .disciple__val { font-size: 26px; }
+.shogi-game .disciple--stage .disciple__stat > .disciple__max { margin-top: 8px; font-size: 13px; }
+.shogi-game .disciple--stage .disciple__plus, .shogi-game .disciple--stage .disciple__plus--small { position: static; order: 9; margin-left: auto; transform: none; font-size: 22px; animation: disciple-pop-row 0.25s ease; }
+@keyframes disciple-pop-row { from { transform: translateX(8px) scale(0.7); opacity: 0; } }
+.shogi-game .disciple--stage .disciple__stat--aim::after { top: -7px; right: 12px; padding: 0 8px; font-size: 12px; }
+.shogi-game .disciple--stage .disciple__stat--lv { height: 54px; }
+.shogi-game .disciple--stage .disciple__stat--lv > small { width: 64px; }
+.shogi-game .disciple--stage .disciple__stat--lv b { font-size: 22px; }
+.shogi-game .disciple--stage .disciple__stat--lv > .disciple__max { margin: 0 0 0 auto; font-size: 15px; }
+/* 右の柱: シートの札(アイコンと名前。開いている札は押された見た目のまま。50-1) */
+.shogi-game .disciple--stage .disciple__side { top: 24px; right: 24px; width: 400px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.shogi-game .disciple.disciple--stage .disciple__round { width: auto; height: auto; gap: 2px; padding: 8px 4px; border-radius: 14px; font-size: 15px; white-space: nowrap; }
+.shogi-game .disciple.disciple--stage .disciple__round span { font-size: 22px; line-height: 1; }
+.shogi-game .disciple.disciple--stage .disciple__round:disabled { opacity: 0.55; }
+.shogi-game .disciple.disciple--stage .disciple__round--new::after { width: 20px; height: 20px; font-size: 13px; }
+/* 右の柱: 稽古・休む・出かける・研究会と、ログ・師匠の予定 */
+.shogi-game .disciple--stage .disciple__dock--free { position: absolute; z-index: 5; right: 24px; bottom: 80px; width: 400px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 10px; margin: 0; }
+.shogi-game .disciple.disciple--stage .disciple__cmd { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 6px; width: 100%; max-width: none; height: 68px; aspect-ratio: auto; border-radius: 16px; font-size: 19px; }
+.shogi-game .disciple.disciple--stage .disciple__cmd > span { font-size: 22px; }
+.shogi-game .disciple.disciple--stage .disciple__cmd small { flex-basis: 100%; font-size: 13px; text-align: center; }
+.shogi-game .disciple.disciple--stage .disciple__cmd--main { grid-row: 1; grid-column: 1 / -1; max-width: none; height: 104px; border-radius: 20px; font-size: 30px; }
+.shogi-game .disciple.disciple--stage .disciple__cmd--main > span { font-size: 36px; }
+.shogi-game .disciple.disciple--stage .disciple__cmd--main small { font-size: 15px; }
+.shogi-game .disciple--stage .disciple__foot { position: absolute; z-index: 5; right: 24px; bottom: 24px; width: 400px; margin: 0; }
+.shogi-game .disciple.disciple--stage .disciple__foot .disciple__pill { flex: 1; min-height: 46px; border-radius: 12px; font-size: 16px; }
+/* 稽古を選ぶ: 右の柱が稽古の一覧になり、右下に「戻る」と「これにする」 */
+.shogi-game .disciple--stage .disciple__tbtns { position: absolute; z-index: 5; top: 24px; right: 24px; bottom: 96px; width: 400px; grid-template-columns: 1fr; align-content: start; gap: 8px; margin: 0; padding: 12px; overflow-y: auto; border-radius: 18px; background: var(--panel); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+.shogi-game .disciple.disciple--stage .disciple__tbtn { grid-template-columns: 52px minmax(0, 1fr) auto; place-items: center start; gap: 12px; justify-self: stretch; max-width: none; height: 72px; aspect-ratio: auto; padding: 0 14px; border-radius: 16px; font-size: 21px; text-align: left; }
+.shogi-game .disciple.disciple--stage .disciple__tbtn[aria-pressed="true"], .shogi-game .disciple.disciple--stage .disciple__tbtn[aria-pressed="true"]:not(:disabled):hover { transform: none; }
+.shogi-game .disciple--stage .disciple__tbtn-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #f7e3c9; color: var(--ink); font-size: 26px; }
+.shogi-game .disciple--stage .disciple__tbtn[aria-pressed="true"] .disciple__tbtn-mark { background: #fff; color: #c46a1c; }
+.shogi-game .disciple--stage .disciple__tbtn-lv { position: static; grid-column: 3; transform: none; padding: 2px 10px; font-size: 14px; }
+.shogi-game .disciple--stage .disciple__tbtn-cnt { top: 6px; right: 6px; width: 22px; height: 22px; font-size: 13px; }
+.shogi-game .disciple--stage .disciple__tbtn .disciple__aimtag { top: -6px; left: 76px; transform: none; padding: 0 8px; font-size: 12px; }
+.shogi-game .disciple--stage .disciple__tfoot { position: absolute; z-index: 5; right: 24px; bottom: 24px; width: 400px; margin: 0; }
+.shogi-game .disciple--stage .disciple__tfoot-hint { display: none; }
+.shogi-game .disciple.disciple--stage .disciple__tfoot .disciple__pill { min-height: 56px; padding: 0 20px; border-radius: 14px; font-size: 18px; }
+.shogi-game .disciple.disciple--stage .disciple__tfoot .disciple__pill--go { padding: 0 28px; font-size: 20px; }
+/* 稽古にいる一門の仲間は、立ち絵の足もとに横に並べる */
+.shogi-game .disciple--stage .disciple__friends { top: auto; right: auto; left: 50%; bottom: 24px; grid-auto-flow: column; align-items: center; gap: 14px; transform: translateX(-50%); }
+/* 開いたシートは舞台の真ん中(立ち絵の前)に1枚。右の柱の札は見えたまま、押して切り替えられる(50-1) */
+.shogi-game .disciple--stage .disciple__skills { top: 96px; max-height: 600px; width: 420px; }
+.shogi-game .disciple--stage .disciple__notes, .shogi-game .disciple--stage .disciple__society { top: 96px; bottom: 24px; }
+.shogi-game .disciple--stage .disciple__sheet { bottom: 24px; max-height: 600px; width: 600px; }
 </style>
