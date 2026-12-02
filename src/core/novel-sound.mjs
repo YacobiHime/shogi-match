@@ -29,11 +29,43 @@ const DEFAULT_PITCH = 700;
  */
 export const BLIP_MIN_GAP_MS = 50;
 
-/** 音の大きさ(0〜1)。駒音より小さく、文を読むじゃまにならない大きさ(G:3-3 重要度で音量)。 */
-export const NOVEL_SOUND_GAIN = Object.freeze({ signal: 0.05, type: 0.09, click: 0.11, choice: 0.13, tool: 0.06 });
+/**
+ * 音の大きさ(0〜1)。駒音より小さく、文を読むじゃまにならない大きさ(G:3-3 重要度で音量)。
+ * 台詞の信号は短いサイン波で、同じ数字でもタイプの雑音より小さく聞こえる。2026-12-02に「小さい」と言われ、0.05から0.12に上げた(13章)。
+ */
+export const NOVEL_SOUND_GAIN = Object.freeze({ signal: 0.12, type: 0.09, click: 0.11, choice: 0.13, tool: 0.06 });
+
+/** 文字の音の大きさ(設定で選ぶ。13章)。文字の音だけに掛け、押した音・効果音は変えない。 */
+export const VOICE_VOLUMES = Object.freeze({
+  soft: Object.freeze({ label: '小', scale: 0.55 }),
+  normal: Object.freeze({ label: '中', scale: 1 }),
+  loud: Object.freeze({ label: '大', scale: 1.7 }),
+});
+export const DEFAULT_VOICE_VOLUME = 'normal';
+/** 文字の音の大きさの上限(大でも、ほかの効果音や駒音を超えないように)。 */
+export const VOICE_GAIN_MAX = 0.22;
+
+/**
+ * 保存した値を文字の音の大きさにそろえる(知らない値は中)。
+ * @param {unknown} value
+ * @returns {keyof typeof VOICE_VOLUMES}
+ */
+export function normalizeVoiceVolume(value) {
+  return typeof value === 'string' && Object.hasOwn(VOICE_VOLUMES, value) ? /** @type {keyof typeof VOICE_VOLUMES} */ (value) : DEFAULT_VOICE_VOLUME;
+}
 
 /** 鳴らさない字(空白・句読点・かっこ・記号)。間(ま)として黙る。 */
 const SILENT = /[\s、。，．,.!！?？…‥・「」『』（）()［］【】〈〉《》―ー〜~"'“”‘’：:;；]/u;
+
+/**
+ * 文字の音の大きさを設定の小・中・大で変える(上限あり)。
+ * @param {number} gain
+ * @param {string | undefined} volume
+ */
+function scaledGain(gain, volume) {
+  const scale = VOICE_VOLUMES[normalizeVoiceVolume(volume)].scale;
+  return Math.min(VOICE_GAIN_MAX, Math.round(gain * scale * 1000) / 1000);
+}
 
 /**
  * 話す人とスタイルから、使う音の形(信号かタイプか)。
@@ -51,10 +83,11 @@ export function voiceKind(who, style) {
  * 1字の音の計画(鳴らさないときはnull)。
  * 信号はモールス信号のように、字ごとに短い音(トン)と長い音(ツー)を混ぜる。高さは話す人ごとに決め、字ごとに少しだけ揺らす。
  * タイプは、紙を打つ短い雑音。話す人ごとに雑音の高さを少し変える。
- * @param {{ char: string, who: string, style: keyof typeof VOICE_STYLES, sinceLastMs: number }} options
+ * 大きさ(volume)は設定の小・中・大で、音の大きさに掛ける(上限VOICE_GAIN_MAX)。
+ * @param {{ char: string, who: string, style: keyof typeof VOICE_STYLES, sinceLastMs: number, volume?: string }} options
  * @returns {{ kind: 'signal' | 'type', freq: number, ms: number, gain: number } | null}
  */
-export function blipPlan({ char, who, style, sinceLastMs }) {
+export function blipPlan({ char, who, style, sinceLastMs, volume }) {
   const kind = voiceKind(who, style);
   if (!kind || !char || SILENT.test(char)) return null;
   if (sinceLastMs < BLIP_MIN_GAP_MS) return null;
@@ -65,9 +98,9 @@ export function blipPlan({ char, who, style, sinceLastMs }) {
   if (kind === 'signal') {
     // 4字に1字ぐらいを長い音(ツー)にする。
     const dash = code % 4 === 0;
-    return { kind, freq, ms: dash ? 70 : 32, gain: NOVEL_SOUND_GAIN.signal };
+    return { kind, freq, ms: dash ? 70 : 32, gain: scaledGain(NOVEL_SOUND_GAIN.signal, volume) };
   }
-  return { kind, freq: freq * 3, ms: 16, gain: NOVEL_SOUND_GAIN.type };
+  return { kind, freq: freq * 3, ms: 16, gain: scaledGain(NOVEL_SOUND_GAIN.type, volume) };
 }
 
 /**

@@ -167,6 +167,20 @@
             @click="setSetting({ voice: id }); previewVoice()"
           >{{ style.label }}</button>
         </div>
+        <p class="novel__setting-label">{{ TEXT.volume }}</p>
+        <div class="novel__options" role="group" :aria-label="TEXT.volume">
+          <button
+            v-for="(level, id) in VOICE_VOLUMES"
+            :key="id"
+            type="button"
+            class="novel__option"
+            :class="{ 'novel__option--on': settings.volume === id }"
+            :aria-pressed="settings.volume === id"
+            :data-novel-volume="id"
+            :disabled="settings.voice === 'off'"
+            @click="setSetting({ volume: id }); previewVoice()"
+          >{{ level.label }}</button>
+        </div>
         <p class="novel__note" data-novel-voice-note>{{ TEXT.voiceNote }}</p>
         <p class="novel__keys">{{ TEXT.keysNote }}</p>
       </div>
@@ -212,7 +226,7 @@ import {
   saveNovelSettings,
   shouldShowSummary,
 } from "./core/novel-ui.mjs";
-import { VOICE_STYLES, blipPlan, clickPlan } from "./core/novel-sound.mjs";
+import { VOICE_STYLES, VOICE_VOLUMES, blipPlan, clickPlan } from "./core/novel-sound.mjs";
 import { createNovelAudio } from "./novel-audio";
 
 type SceneChoice = { label: string; value?: string; reply?: SceneLine[] };
@@ -293,7 +307,7 @@ const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Da
 function blipChar(char: string | undefined) {
   if (!char || fastTimer) return;
   const now = nowMs();
-  const plan = blipPlan({ char, who: line.value.who, style: settings.value.voice, sinceLastMs: now - lastBlipAt });
+  const plan = blipPlan({ char, who: line.value.who, style: settings.value.voice, sinceLastMs: now - lastBlipAt, volume: settings.value.volume });
   if (!plan) return;
   lastBlipAt = now;
   audio.blip(plan);
@@ -541,7 +555,7 @@ function toggleHide() {
 function previewVoice() {
   const sample = Array.from("将棋の音");
   sample.forEach((char, at) => setTimeout(() => {
-    const plan = blipPlan({ char, who: line.value.who, style: settings.value.voice, sinceLastMs: Infinity });
+    const plan = blipPlan({ char, who: line.value.who, style: settings.value.voice, sinceLastMs: Infinity, volume: settings.value.volume });
     if (plan) audio.blip(plan);
   }, at * 90));
 }

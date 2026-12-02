@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLIP_MIN_GAP_MS, VOICE_PITCH, VOICE_STYLES, blipPlan, clickPlan, normalizeVoiceStyle, voiceKind } from './novel-sound.mjs';
+import { BLIP_MIN_GAP_MS, NOVEL_SOUND_GAIN, VOICE_GAIN_MAX, VOICE_PITCH, VOICE_STYLES, VOICE_VOLUMES, blipPlan, clickPlan, normalizeVoiceStyle, normalizeVoiceVolume, voiceKind } from './novel-sound.mjs';
 
 describe('ノベルの場面の文字の音(docs/novel-scene-design.mdの11章)', () => {
   it('おまかせは地の文がタイプ・台詞が信号。タイプ・信号はみんな同じ形、なしは鳴らさない', () => {
@@ -47,5 +47,24 @@ describe('ノベルの場面の文字の音(docs/novel-scene-design.mdの11章)'
     expect(normalizeVoiceStyle('signal')).toBe('signal');
     expect(normalizeVoiceStyle('beep')).toBe('auto');
     expect(normalizeVoiceStyle(undefined)).toBe('auto');
+  });
+});
+
+describe('文字の音の大きさ(docs/novel-scene-design.mdの13章)', () => {
+  const plan = (volume, who = 'hanane') => blipPlan({ char: '将', who, style: 'auto', sinceLastMs: Infinity, volume });
+  it('台詞の信号の音は、地の文のタイプの音より小さくならない(前は半分ほどで「小さい」と言われた)', () => {
+    expect(NOVEL_SOUND_GAIN.signal).toBeGreaterThanOrEqual(NOVEL_SOUND_GAIN.type);
+    expect(plan(undefined).gain).toBe(NOVEL_SOUND_GAIN.signal);
+  });
+  it('小・中・大で大きさが変わり、大でも上限を超えない', () => {
+    expect(plan('soft').gain).toBeLessThan(plan('normal').gain);
+    expect(plan('loud').gain).toBeGreaterThan(plan('normal').gain);
+    expect(plan('loud').gain).toBeLessThanOrEqual(VOICE_GAIN_MAX);
+    expect(plan('loud', 'narration').gain).toBeLessThanOrEqual(VOICE_GAIN_MAX);
+  });
+  it('知らない値は中にそろえる', () => {
+    expect(Object.keys(VOICE_VOLUMES)).toEqual(['soft', 'normal', 'loud']);
+    expect(normalizeVoiceVolume('huge')).toBe('normal');
+    expect(normalizeVoiceVolume('loud')).toBe('loud');
   });
 });
