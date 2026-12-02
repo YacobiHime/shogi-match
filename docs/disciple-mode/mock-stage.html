@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>師匠の1年 PCの配置の見本</title>
+<!--
+  師匠の1年をPCで遊びやすくする見本(docs/disciple-mode-design.mdの50-3。docs/disciple-mode/mock-stage.html)。
+  画面の大きさに関わらず、1280×720の「舞台」を作り、画面に合わせて拡大する(1920×1080なら1.5倍)。
+  舞台の外は部屋の背景が続くだけで、押せるものは置かない。
+  案A: 左右の柱(立ち絵の両わきに、見るものと押すものを寄せる)。案B: 上下の帯(舞台の中の上と下に1本ずつ)。
+-->
+<style>
+:root {
+  --ink: #23303b; --paper: #fffaf0; --paper-2: #f7efe0; --panel: rgba(255, 250, 240, 0.94); --line: #e2d4bb;
+  --accent: #e98a3a; --accent-2: #c96a1e; --wood: #b99d6b; --wood-2: #a3875a; --red: #cf5a4e; --green: #4a9d5b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; color: var(--ink); background: #2a3440; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.mockbar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; gap: 0.3rem; padding: 0.3rem 0.4rem; background: #111a22; }
+.mockbar button { padding: 0.25rem 0.7rem; border: 1px solid #44525f; border-radius: 999px; background: transparent; color: #cfd8de; font-size: 0.75rem; }
+.mockbar button[aria-pressed="true"] { background: #cfd8de; color: #111a22; }
+body.shot .mockbar { display: none; }
+
+/* 部屋(画面いっぱい)。舞台の外にも部屋が続く。 */
+.room { position: fixed; inset: 2rem 0 0 0; overflow: hidden; background: linear-gradient(180deg, #f3e5c6, #e4ecec 70%); }
+body.shot .room { inset: 0; }
+.room::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: repeating-linear-gradient(90deg, #cdb88a 0 2px, #d9c79c 2px 46px); border-top: 6px solid var(--wood); }
+.room::after { content: ""; position: absolute; left: 6%; right: 6%; top: 8%; height: 58%; border: 6px solid var(--wood); border-bottom: 0;
+  background: linear-gradient(90deg, rgba(185,157,107,0.55) 1px, transparent 1px) 0 0 / 60px 100%, linear-gradient(180deg, rgba(185,157,107,0.55) 1px, transparent 1px) 0 0 / 100% 60px, #fbf6ea; }
+
+/* 舞台: 1280×720を画面に合わせて拡大し、真ん中に置く。 */
+.stage { position: absolute; z-index: 2; overflow: hidden; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--scale, 1)); transform-origin: center; }
+.figure { position: absolute; left: 50%; top: 36px; height: 1080px; aspect-ratio: 0.344; transform: translateX(-50%); pointer-events: none; }
+.figure img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.12)); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 16px rgba(60, 40, 10, 0.10); }
+.turn { display: grid; justify-items: center; align-content: center; padding: 10px 14px; border-radius: 16px; background: var(--ink); color: #fff; box-shadow: 0 4px 0 #0d151c; line-height: 1.1; }
+.turn small { font-size: 14px; opacity: 0.85; }
+.turn b { font-size: 44px; } .turn b span { font-size: 18px; margin-left: 2px; }
+.turn em { margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: var(--accent); font-size: 14px; font-style: normal; font-weight: 800; }
+.goal { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 16px; background: var(--panel); border: 2px solid var(--accent); font-size: 19px; font-weight: 800; }
+.goal small { padding: 2px 8px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 14px; }
+.goal span { flex: 1; min-width: 0; white-space: nowrap; }
+.goal button { padding: 8px 14px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 800; }
+.vital { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 16px; font-weight: 700; }
+.gauge { position: relative; flex: 1; min-width: 90px; height: 16px; border-radius: 999px; background: #e6dccb; overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.15); }
+.gauge i { position: absolute; inset: 0 auto 0 0; width: 62%; border-radius: inherit; background: linear-gradient(90deg, #f0b23e, #6cc06a); }
+.gauge s { position: absolute; top: 0; bottom: 0; left: 42%; width: 20%; background: repeating-linear-gradient(45deg, rgba(207,90,78,0.55) 0 5px, rgba(207,90,78,0.25) 5px 10px); border-right: 2px solid var(--red); }
+.mood { padding: 3px 10px; border-radius: 999px; background: #ffe5c7; color: #b9561a; font-size: 15px; font-weight: 900; }
+.say { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; font-size: 18px; line-height: 1.55; }
+.say img { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; object-fit: cover; object-position: 50% 3%; }
+
+/* 能力(縦に4行。字を大きく) */
+.stats { display: grid; gap: 6px; padding: 10px; }
+.stat { display: grid; grid-template-columns: 64px 40px 1fr auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: #fff; font-weight: 800; }
+.stat small { font-size: 16px; color: #5b6670; }
+.rank { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #fff; font-size: 20px; font-style: italic; }
+.rank.e { background: #4f7fd1; } .rank.d { background: #3d97a8; } .rank.f { background: #8c74c8; } .rank.c { background: #59a64f; }
+.stat b { font-size: 26px; } .stat b sub { font-size: 13px; color: #8a94a0; font-weight: 600; margin-left: 2px; vertical-align: baseline; }
+.stat .bar { grid-column: 3; height: 6px; border-radius: 999px; background: #eee3cf; overflow: hidden; } .stat .bar i { display: block; height: 100%; background: var(--accent); }
+.stat .plus { font-size: 20px; color: var(--accent-2); font-weight: 900; }
+.power { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 800; }
+.power small { font-size: 15px; opacity: 0.8; } .power b { font-size: 30px; } .power em { font-style: normal; font-size: 14px; opacity: 0.8; }
+
+/* 右の柱: シートの札(文字つき)と行動 */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tab { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 2px solid #fff; border-radius: 14px; background: var(--paper-2); box-shadow: 0 3px 0 var(--wood-2); font-size: 15px; font-weight: 800; }
+.tab span { font-size: 22px; line-height: 1; }
+.tab.on { background: var(--ink); color: #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+.acts { display: grid; gap: 10px; padding: 14px; }
+.big { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 14px; padding: 18px 22px; border: 0; border-radius: 22px; background: linear-gradient(180deg, #f6a456, var(--accent)); color: #fff; box-shadow: 0 6px 0 var(--accent-2); text-align: left; }
+.big span { grid-row: span 2; font-size: 44px; } .big b { font-size: 32px; } .big small { font-size: 16px; opacity: 0.95; }
+.subacts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sub { display: grid; justify-items: center; gap: 2px; padding: 12px 4px; border: 2px solid #fff; border-radius: 16px; background: var(--paper); box-shadow: 0 4px 0 var(--wood-2); font-weight: 800; }
+.sub span { font-size: 26px; line-height: 1; } .sub b { font-size: 19px; } .sub small { font-size: 13px; color: #6b7680; font-weight: 600; }
+.foot { display: flex; gap: 8px; }
+.foot button { flex: 1; padding: 10px; border: 0; border-radius: 12px; background: #3a4752; color: #fff; font-size: 16px; font-weight: 800; }
+.back { position: absolute; top: 16px; left: 16px; padding: 10px 16px; border: 2px solid #fff; border-radius: 999px; background: var(--paper-2); box-shadow: 0 3px 0 var(--wood-2); font-size: 16px; font-weight: 800; }
+
+/* 稽古を選ぶ(右の柱が稽古の一覧になる) */
+.trains { display: grid; gap: 8px; padding: 12px; }
+.trains h3 { margin: 0 4px 2px; font-size: 18px; }
+.train { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 8px 12px; border: 2px solid #fff; border-radius: 16px; background: var(--paper); box-shadow: 0 3px 0 var(--wood-2); text-align: left; }
+.train .k { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #f7e3c9; font-size: 26px; font-weight: 900; }
+.train b { display: block; font-size: 20px; } .train small { font-size: 14px; color: #6b7680; }
+.train em { font-style: normal; font-size: 14px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #eef0f2; }
+.train.on { border-color: var(--accent); background: #fff4e6; box-shadow: 0 3px 0 var(--accent-2); }
+.train.on .k { background: var(--accent); color: #fff; }
+.decide { display: flex; gap: 8px; }
+.decide button { padding: 14px; border: 0; border-radius: 14px; font-size: 19px; font-weight: 900; }
+.decide .no { background: #3a4752; color: #fff; } .decide .yes { flex: 1; background: linear-gradient(180deg, #f6a456, var(--accent)); color: #fff; box-shadow: 0 5px 0 var(--accent-2); }
+.note { padding: 12px 16px; font-size: 17px; line-height: 1.5; }
+.note b { font-size: 22px; } .note .miss { color: var(--green); font-weight: 900; }
+
+/* 案A: 左右の柱 */
+.a-left { position: absolute; left: 24px; top: 84px; bottom: 24px; width: 400px; display: flex; flex-direction: column; gap: 12px; }
+.a-top { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.a-top .right { display: contents; }
+.a-top .goal { grid-column: 1 / -1; grid-row: 2; }
+.a-top .vital { grid-column: 2; grid-row: 1; flex-wrap: wrap; align-content: center; }
+.a-right { position: absolute; right: 24px; top: 24px; bottom: 24px; width: 400px; display: flex; flex-direction: column; gap: 12px; }
+.a-right .spacer, .a-left .spacer { flex: 1; }
+
+/* 案B: 上下の帯 */
+.b-top { position: absolute; left: 24px; right: 24px; top: 20px; display: grid; grid-template-columns: auto 1fr 360px; gap: 12px; align-items: stretch; }
+.b-top .mid { display: grid; gap: 8px; }
+.b-say { position: absolute; left: 24px; top: 150px; width: 360px; }
+.b-bottom { position: absolute; left: 24px; right: 24px; bottom: 20px; display: grid; grid-template-columns: 1fr 470px; gap: 14px; align-items: end; }
+.b-stats { display: grid; grid-template-columns: repeat(4, 1fr) 1.1fr; gap: 6px; padding: 10px; }
+.b-stats .stat { grid-template-columns: 1fr; justify-items: center; gap: 2px; padding: 8px 4px; }
+.b-stats .power { flex-direction: column; justify-content: center; }
+
+[data-view] { display: none; }
+[data-view].shown { display: block; }
+</style>
+</head>
+<body>
+<nav class="mockbar">
+  <button data-go="a-home" aria-pressed="true">案A 左右の柱：ホーム</button>
+  <button data-go="a-train">案A：稽古を選ぶ</button>
+  <button data-go="a-sheet">案A：作戦帳を開く</button>
+  <button data-go="b-home">案B 上下の帯：ホーム</button>
+</nav>
+<div class="room">
+  <div class="stage" id="stage">
+    <div class="figure"><img src="../../public/characters/sakurano-momoka.webp" alt=""></div>
+
+    <!-- 案A ホーム -->
+    <section data-view="a-home">
+      <div class="a-left">
+        <div class="a-top">
+          <div class="turn"><small>中1 4月・前半</small><b>3<span>ターン</span></b><em>研修会前</em></div>
+          <div class="right">
+            <div class="goal"><small>目標</small><span>研修会 入会試験</span><button>詳細</button></div>
+            <div class="card vital">体力<div class="gauge"><i></i></div><span>62</span><span class="mood">▲ 好調</span></div>
+          </div>
+        </div>
+        <p class="card say" style="margin:0"><img src="../../public/characters/sakurano-momoka-320.webp" alt=""><span>先生、今日からよろしくお願いします</span></p>
+        <div class="spacer"></div>
+        <div class="card stats">
+          <div class="stat"><small>読み</small><i class="rank e">E</i><b>330<sub>/1200</sub></b></div>
+          <div class="stat"><small>作戦</small><i class="rank f">F</i><b>260<sub>/1200</sub></b></div>
+          <div class="stat"><small>安定</small><i class="rank d">D</i><b>480<sub>/1200</sub></b></div>
+          <div class="stat"><small>詰み</small><i class="rank e">E</i><b>380<sub>/1200</sub></b></div>
+          <div class="power"><small>棋力</small><b>1級</b><em>Lv24</em></div>
+        </div>
+      </div>
+      <div class="a-right">
+        <div class="tabs">
+          <button class="tab"><span>📒</span>作戦帳</button>
+          <button class="tab"><span>✎</span>記録</button>
+          <button class="tab"><span>✦</span>スキル</button>
+          <button class="tab"><span>🏯</span>研修会</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="card acts">
+          <button class="big"><span>♟</span><b>稽古</b><small>能力を伸ばす</small></button>
+          <div class="subacts">
+            <button class="sub"><span>🍵</span><b>休む</b><small>体力が戻る</small></button>
+            <button class="sub"><span>🎐</span><b>出かける</b><small>やる気</small></button>
+            <button class="sub"><span>👥</span><b>研究会</b><small>読みと安定</small></button>
+          </div>
+          <div class="foot"><button>ログ</button><button>師匠の予定</button></div>
+        </div>
+      </div>
+      <button class="back">← 戻る</button>
+    </section>
+
+    <!-- 案A 稽古を選ぶ -->
+    <section data-view="a-train">
+      <div class="a-left">
+        <div class="a-top">
+          <div class="turn"><small>中1 4月・前半</small><b>3<span>ターン</span></b><em>研修会前</em></div>
+          <div class="right">
+            <div class="goal"><small>目標</small><span>研修会 入会試験</span><button>詳細</button></div>
+            <div class="card vital">体力<div class="gauge"><i></i><s></s></div><span>62→42</span><span class="mood">▲ 好調</span></div>
+          </div>
+        </div>
+        <div class="card note"><b>詰将棋 Lv3</b><br>主に「詰み」、少し「読み」<br>失敗率 <span class="miss">0%</span>・体力 −20</div>
+        <div class="spacer"></div>
+        <div class="card stats">
+          <div class="stat"><small>読み</small><i class="rank e">E</i><b>330<sub>/1200</sub></b><span class="plus">+15</span></div>
+          <div class="stat"><small>作戦</small><i class="rank f">F</i><b>260<sub>/1200</sub></b></div>
+          <div class="stat"><small>安定</small><i class="rank d">D</i><b>480<sub>/1200</sub></b></div>
+          <div class="stat"><small>詰み</small><i class="rank e">E</i><b>380<sub>/1200</sub></b><span class="plus">+46</span></div>
+          <div class="power"><small>棋力</small><b>1級</b><em>Lv24</em></div>
+        </div>
+      </div>
+      <div class="a-right">
+        <div class="card trains">
+          <h3>どの稽古にする？</h3>
+          <button class="train on"><span class="k">詰</span><span><b>詰将棋</b><small>詰み・読み　仲間2人</small></span><em>Lv3</em></button>
+          <button class="train"><span class="k">譜</span><span><b>棋譜並べ</b><small>作戦・安定</small></span><em>Lv2</em></button>
+          <button class="train"><span class="k">戦</span><span><b>実戦</b><small>読み・安定　仲間1人</small></span><em>Lv1</em></button>
+          <button class="train"><span class="k">速</span><span><b>早指し</b><small>読み・詰み</small></span><em>Lv1</em></button>
+          <button class="train"><span class="k">研</span><span><b>研究</b><small>作戦の熟練度</small></span><em>Lv2</em></button>
+        </div>
+        <div class="spacer"></div>
+        <div class="decide"><button class="no">戻る</button><button class="yes">これにする</button></div>
+      </div>
+      <button class="back">← 戻る</button>
+    </section>
+
+    <!-- 案A シートを開く(舞台の真ん中に1枚。右の柱の札は押された見た目) -->
+    <section data-view="a-sheet">
+      <div class="a-left">
+        <div class="a-top">
+          <div class="turn"><small>中1 4月・前半</small><b>3<span>ターン</span></b><em>研修会前</em></div>
+          <div class="right">
+            <div class="goal"><small>目標</small><span>研修会 入会試験</span><button>詳細</button></div>
+            <div class="card vital">体力<div class="gauge"><i></i></div><span>62</span><span class="mood">▲ 好調</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="position:absolute; left:440px; right:440px; top:24px; bottom:24px; padding:18px 20px; z-index:3; background:var(--paper)">
+        <h3 style="margin:0 0 10px; font-size:24px">📒 作戦帳</h3>
+        <p style="margin:0 0 12px; font-size:16px; color:#5b6670">いつも指す作戦と、熟練度。押すと研究ノートを見られる。</p>
+        <div style="display:grid; gap:8px">
+          <div class="stat" style="grid-template-columns:1fr auto"><b style="font-size:20px">四間飛車＋美濃囲い</b><em style="font-style:normal">熟練度 42</em></div>
+          <div class="stat" style="grid-template-columns:1fr auto"><b style="font-size:20px">居飛車＋舟囲い</b><em style="font-style:normal">熟練度 18</em></div>
+          <div class="stat" style="grid-template-columns:1fr auto"><b style="font-size:20px">原始棒銀</b><em style="font-style:normal">熟練度 9</em></div>
+        </div>
+      </div>
+      <div class="a-right">
+        <div class="tabs">
+          <button class="tab on"><span>📒</span>作戦帳</button>
+          <button class="tab"><span>✎</span>記録</button>
+          <button class="tab"><span>✦</span>スキル</button>
+          <button class="tab"><span>🏯</span>研修会</button>
+        </div>
+      </div>
+      <button class="back">← 戻る</button>
+    </section>
+
+    <!-- 案B ホーム -->
+    <section data-view="b-home">
+      <div class="b-top">
+        <div class="turn"><small>中1 4月・前半</small><b>3<span>ターン</span></b><em>研修会前</em></div>
+        <div class="mid">
+          <div class="goal"><small>目標</small><span>研修会 入会試験</span><button>詳細</button></div>
+          <div class="card vital">体力<div class="gauge"><i></i></div><span>62</span><span class="mood">▲ 好調</span></div>
+        </div>
+        <div class="tabs">
+          <button class="tab"><span>📒</span>作戦帳</button>
+          <button class="tab"><span>✎</span>記録</button>
+          <button class="tab"><span>✦</span>スキル</button>
+          <button class="tab"><span>←</span>戻る</button>
+        </div>
+      </div>
+      <p class="card say b-say" style="margin:0"><img src="../../public/characters/sakurano-momoka-320.webp" alt=""><span>先生、今日からよろしくお願いします</span></p>
+      <div class="b-bottom">
+        <div class="card b-stats">
+          <div class="stat"><small>読み</small><i class="rank e">E</i><b>330</b></div>
+          <div class="stat"><small>作戦</small><i class="rank f">F</i><b>260</b></div>
+          <div class="stat"><small>安定</small><i class="rank d">D</i><b>480</b></div>
+          <div class="stat"><small>詰み</small><i class="rank e">E</i><b>380</b></div>
+          <div class="power"><small>棋力</small><b>1級</b><em>Lv24</em></div>
+        </div>
+        <div class="card acts">
+          <button class="big"><span>♟</span><b>稽古</b><small>能力を伸ばす</small></button>
+          <div class="subacts">
+            <button class="sub"><span>🍵</span><b>休む</b><small>体力が戻る</small></button>
+            <button class="sub"><span>🎐</span><b>出かける</b><small>やる気</small></button>
+            <button class="sub"><span>👥</span><b>研究会</b><small>読みと安定</small></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const stage = document.getElementById('stage');
+function fit() {
+  const room = document.querySelector('.room').getBoundingClientRect();
+  stage.style.setProperty('--scale', String(Math.min(room.width / 1280, room.height / 720)));
+}
+addEventListener('resize', fit); fit();
+function show(id) {
+  document.querySelectorAll('[data-view]').forEach((el) => el.classList.toggle('shown', el.dataset.view === id));
+  document.querySelectorAll('[data-go]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.go === id)));
+}
+document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', () => show(el.dataset.go)));
+const params = new URLSearchParams(location.search);
+if (params.has('shot')) document.body.classList.add('shot');
+show(params.get('view') || 'a-home'); fit();
+</script>
+</body>
+</html>
