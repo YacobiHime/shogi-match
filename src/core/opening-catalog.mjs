@@ -21,6 +21,9 @@ export const OPENING_PLAN_GROUPS = Object.freeze([
   Object.freeze({ id: "ranging", label: "振り飛車で受ける" }),
   Object.freeze({ id: "surprise", label: "びっくり作戦" }),
   Object.freeze({ id: "castle", label: "囲いだけを組む" }),
+  // 自作の定跡とみんなの定跡(docs/custom-opening-design.md)。カードはmy-openings.mjsのregisterMyOpeningsが入れる。
+  Object.freeze({ id: "custom", label: "自作の定跡" }),
+  Object.freeze({ id: "community", label: "みんなの定跡" }),
 ]);
 
 export const OPENING_PLAN_TIERS = Object.freeze([
@@ -32,7 +35,7 @@ export const OPENING_PLAN_TIERS = Object.freeze([
 
 export const OPENING_STYLE_LABELS = Object.freeze({ attack: "攻め", defense: "受け", counter: "カウンター" });
 
-/** @typedef {{ id: string, strategyId: string, castles: string[], group: string, tier: string, style: string, difficulty: number, name?: string, catch?: string, explanation?: string }} OpeningPlan */
+/** @typedef {{ id: string, strategyId: string, castles: readonly string[], group: string, tier: string, style: string, difficulty: number, name?: string, catch?: string, explanation?: string, custom?: boolean }} OpeningPlan */
 
 /**
  * 戦法と組み合わせても組めない囲いは、合う囲いから外す(docs/opening-guide-integrity-design.mdの5章)。
@@ -129,12 +132,25 @@ export const OPENING_CASTLE_PLANS = Object.freeze(OPENING_CASTLE_PLAN_IDS.map((c
 /** @type {readonly OpeningPlan[]} */
 export const ALL_OPENING_PLANS = Object.freeze([...OPENING_PLANS, ...OPENING_CASTLE_PLANS]);
 
+/**
+ * 自作の定跡のカード(idは`my:<定跡のid>`)。registerMyOpeningsが入れ直す。
+ * @type {OpeningPlan[]}
+ */
+export const CUSTOM_OPENING_PLANS = [];
+
+/** 自作の定跡のカードを入れ直す。 */
+export function setCustomOpeningPlans(plans = []) {
+  CUSTOM_OPENING_PLANS.splice(0, CUSTOM_OPENING_PLANS.length, ...plans.map((entry) => Object.freeze({ ...entry, castles: Object.freeze([...entry.castles]) })));
+}
+
 export function openingPlanById(id) {
-  return ALL_OPENING_PLANS.find((entry) => entry.id === id) ?? null;
+  return ALL_OPENING_PLANS.find((entry) => entry.id === id) ?? CUSTOM_OPENING_PLANS.find((entry) => entry.id === id) ?? null;
 }
 
 /** 戦法と囲いの組から、いちばん近いカード。選び方が古い(戦法と囲いを別々に選んだ)保存の復元に使う。 */
 export function openingPlanFor(strategyId, castleId = "") {
+  const custom = CUSTOM_OPENING_PLANS.find((entry) => (strategyId ? entry.strategyId === strategyId : !entry.strategyId && entry.castles[0] === castleId));
+  if (custom) return custom;
   if (strategyId) {
     // 名前のカード(矢倉＝居飛車と金矢倉)が同じ組なら、そのカードを先に引く。
     return OPENING_PLANS.find((entry) => entry.name && entry.strategyId === strategyId && entry.castles[0] === castleId)

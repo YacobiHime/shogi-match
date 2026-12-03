@@ -1329,6 +1329,37 @@ export const OPENING_CASTLES = definitionsWithEditorOverrides(OPENING_CASTLE_DEF
   ...(CASTLE_NEAR_COMPLETIONS[castle.id] ? { nearCompletions: CASTLE_NEAR_COMPLETIONS[castle.id] } : {}),
 })), "castle").map((castle) => ({ ...castle, integrated: INTEGRATED_CASTLE_IDS.has(castle.id) }));
 
+/** 自作の定跡(docs/custom-opening-design.md)のidの頭。公式の定義・上書きデータとは混ぜない。 */
+export const CUSTOM_OPENING_PREFIX = "my-";
+/** 採用した「みんなの定跡」のidの頭。 */
+export const COMMUNITY_OPENING_PREFIX = "cm-";
+
+/** 自作の定跡か。 */
+export function isCustomOpeningId(id) {
+  // 自作(my-)と、採用した「みんなの定跡」(cm-)。
+  return typeof id === "string" && (id.startsWith(CUSTOM_OPENING_PREFIX) || id.startsWith(COMMUNITY_OPENING_PREFIX));
+}
+
+/**
+ * 自作の定跡の定義を、戦法・囲いの一覧に入れ直す(前に入れた自作は外す)。my-openings.mjsのbuildMyOpeningDefinitionの形。
+ * 一覧そのものを書き換えるので、idで引くすべての処理(案内・完成判定・作戦カード)がそのまま自作を扱える。
+ * @param {{ kind: "strategy" | "castle", definition: OpeningDefinition }[]} entries
+ */
+export function setCustomOpeningDefinitions(entries = []) {
+  for (const list of [OPENING_STRATEGIES, OPENING_CASTLES]) {
+    for (let index = list.length - 1; index >= 0; index -= 1) {
+      if (isCustomOpeningId(list[index].id)) list.splice(index, 1);
+    }
+  }
+  for (const id of [...castleDistanceLimits.keys()]) if (isCustomOpeningId(id)) castleDistanceLimits.delete(id);
+  for (const key of [...strategySuggestionTargets.keys()]) if (isCustomOpeningId(key)) strategySuggestionTargets.delete(key);
+  for (const { kind, definition } of entries) {
+    if (!isCustomOpeningId(definition?.id)) continue;
+    if (kind === "strategy") OPENING_STRATEGIES.push({ ...definition, integrated: false, custom: true });
+    else OPENING_CASTLES.push({ ...definition, integrated: false, custom: true });
+  }
+}
+
 /**
  * 選択中の戦法・囲いから、実際に案内する2つの段階の定義を決める。
  * 一体型の戦法では囲い欄を無視して内蔵の囲い手順を使い、一体型の囲いでは戦法欄を無視する。
@@ -1373,6 +1404,11 @@ const RANGING_ROOK_CASTLES = new Set([
 ]);
 
 export function openingDefinitionRookStyle(id, kind) {
+  if (isCustomOpeningId(id)) {
+    const custom = (kind === "strategy" ? OPENING_STRATEGIES : OPENING_CASTLES).find((definition) => definition.id === id);
+    const style = custom?.classification?.rookStyle;
+    return ["static", "ranging"].includes(style) ? style : undefined;
+  }
   const configured = EDITOR_OVERRIDES_ENABLED
     ? OPENING_GUIDE_OVERRIDES[`${kind}:${id}`]?.classification?.rookStyle
     : undefined;

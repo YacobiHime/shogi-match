@@ -25,6 +25,34 @@ service cloud.firestore {
               && !('test' in request.resource.data)));
       allow read, update, delete: if false;
     }
+    // 自作の定跡を作者へ送る(docs/custom-opening-design.mdの6章)。送る側は src/core/opening-submit.mjs。
+    // 作るだけを許し、読む・直す・消すは断る(読むのは管理の鍵を持つ scripts/opening-submissions.mjs と毎日のActionsだけ)。
+    match /openingSubmissions/{entry} {
+      allow create: if request.resource.data.keys().hasOnly(['v', 'anon', 'at', 'app', 'author', 'opening', 'check'])
+        && request.resource.data.v == 1
+        && request.resource.data.anon is string
+        && request.resource.data.anon.size() >= 16 && request.resource.data.anon.size() <= 32
+        && request.resource.data.at is timestamp
+        && request.resource.data.app is string && request.resource.data.app.size() <= 40
+        && request.resource.data.author is string && request.resource.data.author.size() <= 16
+        && request.resource.data.opening is map
+        && request.resource.data.opening.keys().hasOnly(['kind', 'label', 'note', 'moves', 'squares', 'rookStyle', 'base', 'branches'])
+        && request.resource.data.opening.kind in ['strategy', 'castle']
+        && request.resource.data.opening.label is string
+        && request.resource.data.opening.label.size() >= 1 && request.resource.data.opening.label.size() <= 12
+        && request.resource.data.opening.note is string && request.resource.data.opening.note.size() <= 40
+        && request.resource.data.opening.moves is list
+        && request.resource.data.opening.moves.size() >= 1 && request.resource.data.opening.moves.size() <= 60
+        && request.resource.data.opening.squares is list && request.resource.data.opening.squares.size() <= 40
+        && request.resource.data.opening.rookStyle in ['static', 'ranging', 'both']
+        && request.resource.data.opening.base is string && request.resource.data.opening.base.size() <= 60
+        && request.resource.data.opening.branches is list && request.resource.data.opening.branches.size() <= 8
+        && request.resource.data.check is map
+        && request.resource.data.check.keys().hasOnly(['ok', 'summary'])
+        && request.resource.data.check.ok == true
+        && request.resource.data.check.summary is string && request.resource.data.check.summary.size() <= 80;
+      allow read, update, delete: if false;
+    }
     // 引き継ぎコード(docs/save-transfer-design.mdの3章)。中身はコードから作った鍵で暗号にしてあり、ここでは読めない。
     // 作るのは誰でもできるが、項目・大きさ・期限(7日まで)を決める。一覧は出さない(文書の名前はコードを知る人しか分からない)。
     // 読むのは期限までの1件ずつ。消すのは受け取った人(名前を知る人)。書き換えはできない(同じ名前に上書きされない)。

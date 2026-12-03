@@ -19,7 +19,7 @@ import { startingMastery, styleMastery } from './strategy-mastery.mjs';
 import { ADVICE_PER_GAME, addAdvice, adviceSpec, advisedCount, forgetAdvice, noteAdviceGame } from './disciple-advice.mjs';
 import {
   battleKey, bookChainSteps, bookChoices, bookHeadline, bookRows, chooseBookCard, createPlanBook, learnCard, noteSeen, notePlanGames, offerLearn,
-  inheritNotes, masterNotes, noteResearch, opponentPlanSpec, planCard, planSpec, researchNotes, surpriseToLearn, unlockChain,
+  inheritNotes, LEARNED_MASTERY, lineLimit, MASTER_CARD_PREFIX, masterCardId, masterNotes, noteResearch, opponentPlanSpec, planCard, planSpec, researchNotes, surpriseToLearn, unlockChain,
 } from './disciple-plans.mjs';
 import { charmList, checkAgeLimit, checkClash, checkScenes, overcomeSlump, pendingScene, queueScene, receiveCharms, useCharm, withCharm } from './disciple-events.mjs';
 import { A2, CLASS_RATINGS, SHIDO_BONUS, TOP, classLabel, createKenshukaiRun, describeKenshukai, recordKenshukaiGame } from './kenshukai.mjs';
@@ -621,6 +621,23 @@ export function learnPlan(state, cardId) {
 }
 
 /**
+ * 師匠の定跡を教える(docs/custom-opening-design.mdの12章)。師匠が作った定跡(自作・みんなの定跡)を作戦帳に入れる。
+ * はじめの熟練度は作戦の勉強で覚えたカードと同じ。たどれる手数は作戦の能力値と熟練度で決まる(lineLimit)。
+ * @param {any} state
+ * @param {string} openingId 自作の定跡のid(my-・cm-)
+ */
+export function teachMasterOpening(state, openingId) {
+  const cardId = masterCardId(openingId);
+  if (!planCard(cardId)) return { state, text: '' };
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  const label = learnCard(next.planBook, cardId);
+  if (!label) return { state, text: '' };
+  next.log.push({ turn: next.turn, text: `師匠の定跡「${label}」を教わった` });
+  return { state: next, text: `${label}を教わりました。まずは${lineLimit(currentStrength(next).levels?.plan, next.planBook.cards[cardId]?.mastery ?? 0)}手目まで指してみます` };
+}
+
+/**
  * 師匠の教え(51章)。検討の盤で「この局面はこう指す」と1手教え、作戦帳に残す。1局3回まで。
  * @param {any} state
  * @param {{ sfen: string, usi: string, conds?: any[], game: string, card?: string }} lesson
@@ -1080,7 +1097,7 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
   const plans = {
-    [side]: ownCard && uwate !== side ? planSpec(ownCard, { steps: bookChainSteps(book, ownCard.id, strength.levels?.plan), castles: knownCastles }) : null,
+    [side]: ownCard && uwate !== side ? planSpec(ownCard, { steps: bookChainSteps(book, ownCard.id, strength.levels?.plan), castles: knownCastles, limit: lineLimit(strength.levels?.plan, mastery) }) : null,
     [other]: uwate === other ? null : rivalPick ? rivalPlanSpec(next.rival, rivalPick, level) : opponentPlanSpec(opponentStyle, level),
   };
   const opponent = {
@@ -1309,7 +1326,11 @@ function bookView(state) {
     choices: day ? bookChoices(book, { opponentRook: day.opponentRook, color: day.side }) : [],
     opponentStyle: day?.opponentStyle?.label ?? '',
     /** 作戦帳のシートの行と、覚えられる候補・覚えられそうな作戦(35-12)。 */
-    rows: bookRows(book),
+    rows: bookRows(book, currentStrength(state).levels?.plan),
+    /** 作戦帳に入れた師匠の定跡のid(教える一覧から外す)。 */
+    taught: Object.keys(book.cards).filter((id) => id.startsWith(MASTER_CARD_PREFIX)).map((id) => id.slice(MASTER_CARD_PREFIX.length)),
+    /** 定跡をたどれる手数の目安(はじめの熟練度で)。 */
+    line: lineLimit(currentStrength(state).levels?.plan, LEARNED_MASTERY),
     offer: (book.offer ?? []).map((id) => planCard(id)).filter(Boolean).map((card) => ({ id: card.id, label: card.label, tier: card.tier, vs: card.vs })),
     seen: (book.seen ?? []).map((id) => planCard(id)?.label).filter(Boolean),
   };

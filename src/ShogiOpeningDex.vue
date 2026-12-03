@@ -5,6 +5,10 @@
         <span aria-hidden="true">←</span> {{ backLabel }}
       </button>
       <h1 id="shogi-dex-title">定跡図鑑</h1>
+      <!-- 自作の定跡(docs/custom-opening-design.md)。自分の駒だけで指せる定跡は、その続きを作れる。 -->
+      <button type="button" class="shogi-dex__make" data-dex-make @click="makeOpening">
+        {{ developable ? "この定跡を発展させる" : "定跡を作る" }}
+      </button>
     </header>
 
     <div class="shogi-dex__modes" role="tablist" aria-label="定跡の種類">
@@ -225,6 +229,7 @@ import {
   OPENING_GUIDE_ROUTINES,
   OPENING_STRATEGIES,
 } from "./core/opening-guide.mjs";
+import { developableBases } from "./core/my-openings.mjs";
 import { openingExplanation } from "./core/opening-explanations.mjs";
 import { formatHintMove } from "./core/match-assists.mjs";
 import { buildOpeningDexSteps } from "./core/opening-dex-replay.mjs";
@@ -243,6 +248,8 @@ const emit = defineEmits<{
   close: [];
   // 戦法占いの結果から、その作戦で対局する(practiceは完成形から指す学習対局)。
   "play-plan": [planId: string, practice: boolean];
+  // 定跡を作る画面を開く。baseは発展させるもとの定跡(なければ新しく作る)。
+  "make-opening": [base: { kind: "strategy" | "castle"; id: string } | null];
 }>();
 
 type DexDefinition = { id: string; label: string; blackMoves?: string[]; availability?: { colors?: string[] } };
@@ -283,9 +290,15 @@ function onNarrowChange(event: MediaQueryListEvent) {
 onMounted(() => narrowMediaQuery?.addEventListener("change", onNarrowChange));
 onBeforeUnmount(() => narrowMediaQuery?.removeEventListener("change", onNarrowChange));
 
+// 自作の定跡は図鑑に並べない(作る画面と作戦カードで扱う)。
 const definitions = computed<DexDefinition[]>(() => (
-  tab.value === "strategy" ? OPENING_STRATEGIES : OPENING_CASTLES
+  (tab.value === "strategy" ? OPENING_STRATEGIES : OPENING_CASTLES).filter((item: any) => !item.custom)
 ));
+const developableIds = computed(() => new Set(developableBases().map(({ kind, id }) => `${kind}:${id}`)));
+const developable = computed(() => developableIds.value.has(`${tab.value}:${selectedId.value}`));
+function makeOpening() {
+  emit("make-opening", developable.value ? { kind: tab.value === "castle" ? "castle" : "strategy", id: selectedId.value } : null);
+}
 const groups = computed(() => {
   const items = definitions.value;
   if (tab.value === "strategy") {
@@ -463,6 +476,18 @@ watch(stepIndex, async () => {
   padding: 0.6rem 1rem;
   border-bottom: 2px solid rgba(241, 165, 76, 0.45);
   background: #172632;
+}
+.shogi-game .shogi-dex__make {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 165, 76, 0.7);
+  background: transparent;
+  color: #f8e3c0;
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 .shogi-game .shogi-dex__header h1 {
   margin: 0;

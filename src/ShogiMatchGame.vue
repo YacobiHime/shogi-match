@@ -564,7 +564,7 @@
     />
     <!-- 師匠の1年(docs/disciple-mode-design.md)。 -->
     <!-- 研究で開いた棋譜(docs/disciple-mode-design.mdの33-4)を見ているあいだは隠し、研究を閉じたら師匠の1年へ戻る。 -->
-    <ShogiDisciple v-if="discipleOpen" v-show="!researchOpen" ref="discipleView" :asset-base-url="assetBaseUrl" :engine-factory="ensureEngineFactory" :player-name="playerDisplayName(playerName)" @close="discipleOpen = false" @research="openResearch($event)" />
+    <ShogiDisciple v-if="discipleOpen" v-show="!researchOpen" ref="discipleView" :asset-base-url="assetBaseUrl" :engine-factory="ensureEngineFactory" :player-name="playerDisplayName(playerName)" :master-openings="masterOpeningChoices" @close="discipleOpen = false" @research="openResearch($event)" />
     <!-- 物語のストーリー選択(docs/story-mode-design.md)。 -->
     <ShogiStory
       :player-profile="playerProfile"
@@ -594,6 +594,18 @@
       :can-play="!dexFromMatch"
       @close="dexOpen = false; openingDexInitialId = ''"
       @play-plan="playPlanFromDex"
+      @make-opening="openOpeningMaker"
+    />
+    <OpeningMaker
+      v-if="openingMakerOpen"
+      ref="openingMakerView"
+      :openings="myOpenings"
+      :initial-base="openingMakerBase"
+      :asset-base-url="assetBaseUrl"
+      :exhibit="exhibit"
+      @close="closeOpeningMaker"
+      @change="changeMyOpenings"
+      @play="playMyOpening"
     />
     <ShogiTournament
       v-if="tournamentOpen"
@@ -1213,6 +1225,7 @@
       @broad="chooseCpuBroadPlan"
       @close="closePlanSheet"
       :initial-detail-id="planSheetDetailId"
+      @make="openOpeningMaker()"
     />
 
     <!--
@@ -3065,7 +3078,8 @@ import SealBreak from "./SealBreak.vue";
 import { proYearRival, proYearScene, proYearSealSceneId, sceneryText, sealSeriesText } from "./core/pro-year-story.mjs";
 import FormationThumb from "./FormationThumb.vue";
 import HananePortrait from "./HananePortrait.vue";
-import { ALL_OPENING_PLANS, openingPlanById, openingPlanFor } from "./core/opening-catalog.mjs";
+import { ALL_OPENING_PLANS, CUSTOM_OPENING_PLANS, openingPlanById, openingPlanFor } from "./core/opening-catalog.mjs";
+import { communityOpenings, loadMyOpenings, myOpeningLine, registerMyOpenings, saveMyOpenings, type MyOpening } from "./core/my-openings.mjs";
 import {
   loadSeenPlans,
   loadShowAllPlans,
@@ -3421,6 +3435,7 @@ import {
   chooseSafeOpeningMove,
   filterOpeningCompatibleCandidates,
   inferOpeningRookStyle,
+  mirrorUsiMove,
   bishopExchangeState,
   openingPlanSteps,
   isOpeningGuideExpired,
@@ -3586,6 +3601,7 @@ const lazyScreen = (loader: () => Promise<any>) => defineAsyncComponent({
   },
 });
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
+const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
 const ShogiReferenceDex = lazyScreen(loadReferenceDex);
 const ShogiTutorial = lazyScreen(loadTutorial);
@@ -7204,17 +7220,102 @@ watch(() => phaseEnd.value?.attack.level ?? 0, (level, previous) => {
   if (phaseAttackFlashTimer) clearTimeout(phaseAttackFlashTimer);
   phaseAttackFlashTimer = setTimeout(() => { phaseAttackFlash.value = false; }, 600);
 });
+/*
+ * 自作の定跡(docs/custom-opening-design.md)。保存を読んで定跡補助と作戦カードに入れる。
+ * 分かれのある自作の定跡は、相手の手が分かれと合ったら、その分かれの手順に入れ直す(11章。syncMyOpeningLine)。
+ */
+const myOpenings = ref<MyOpening[]>(loadMyOpenings(browserStorage()));
+const myOpeningsVersion = ref(0);
+let myOpeningLines: { [id: string]: string[] } = {};
+registerMyOpenings(myOpenings.value);
+/** 師匠の1年で弟子に教えられる定跡(自作とみんなの定跡。docs/custom-opening-design.mdの12章)。 */
+const masterOpeningChoices = computed(() => [...myOpenings.value, ...communityOpenings()].map((entry) => ({
+  id: entry.id, label: entry.label, kind: entry.kind, moves: entry.blackMoves.length, author: entry.id.startsWith("cm-") ? entry.author : "",
+})));
+const openingMakerOpen = ref(false);
+const openingMakerBase = ref<{ kind: "strategy" | "castle"; id: string } | null>(null);
+const openingMakerView = ref<{ goBack: () => boolean } | null>(null);
+let openingMakerFrom: "" | "pregame" | "game" = "";
+function changeMyOpenings(list: MyOpening[]) {
+  myOpenings.value = list;
+  saveMyOpenings(browserStorage(), list);
+  myOpeningLines = {};
+  registerMyOpenings(list);
+  myOpeningsVersion.value += 1;
+  // 選んでいた自作の定跡を消したら、作戦なしにする。
+  const ids = new Set(list.map(({ id }) => id));
+  if (selectedStrategy.value.startsWith("my-") && !ids.has(selectedStrategy.value)) selectedStrategy.value = "";
+  if (selectedCastle.value.startsWith("my-") && !ids.has(selectedCastle.value)) selectedCastle.value = "";
+}
+/** 作る画面を開く(作戦カードのシート・定跡図鑑から)。 */
+function openOpeningMaker(base: { kind: "strategy" | "castle"; id: string } | null = null) {
+  openingMakerFrom = planSheet.value === "game" ? "game" : planSheet.value === "pregame" ? "pregame" : "";
+  if (planSheet.value) closePlanSheet();
+  openingMakerBase.value = base;
+  openingMakerOpen.value = true;
+}
+function closeOpeningMaker() {
+  openingMakerOpen.value = false;
+  openingMakerBase.value = null;
+  // 作戦カードのシートから開いたら、シートへ戻る。
+  if (openingMakerFrom) openPlanSheet(openingMakerFrom);
+  openingMakerFrom = "";
+}
+/** 作る画面の「この定跡で指す」。対局中はその作戦にし、ほかは対局準備で選んだ状態にする。 */
+function playMyOpening(id: string) {
+  const plan = openingPlanById(`my:${id}`);
+  openingMakerOpen.value = false;
+  openingMakerBase.value = null;
+  const from = openingMakerFrom;
+  openingMakerFrom = "";
+  if (!plan) return;
+  if (from === "game") {
+    applyPlan(plan.id, plan.castles[0] ?? "", "game");
+    return;
+  }
+  dexOpen.value = false;
+  if (from === "pregame" && pregameOpen.value) {
+    applyPlan(plan.id, plan.castles[0] ?? "", "pregame");
+    return;
+  }
+  confirmDiscardSuspended(() => {
+    matchKind.value = "normal";
+    closeHome();
+    applyPlan(plan.id, plan.castles[0] ?? "", "pregame");
+  });
+}
+/** 分かれのある自作の定跡で、相手の手に合う手順へ入れ直す(11章)。 */
+function syncMyOpeningLine() {
+  const ids = [selectedStrategy.value, selectedCastle.value].filter((id) => id.startsWith("my-"));
+  if (!ids.length) return;
+  const playerIsBlack = humanColor.value === Color.BLACK;
+  const canonical = (usi: string) => (playerIsBlack ? usi : mirrorUsiMove(usi));
+  const ownMoves = moveHistory.filter((_, index) => isBlackMoveIndex(index) === playerIsBlack).map(canonical);
+  const opponentMoves = moveHistory.filter((_, index) => isBlackMoveIndex(index) !== playerIsBlack).map(canonical);
+  const lines: { [id: string]: string[] } = {};
+  for (const id of ids) {
+    const opening = myOpenings.value.find((entry) => entry.id === id);
+    if (!opening?.branches.length) continue;
+    const line = myOpeningLine(opening, { ownMoves, opponentMoves, playerFirst: isBlackMoveIndex(0) === playerIsBlack });
+    if (line.branch >= 0) lines[id] = line.moves;
+  }
+  if (JSON.stringify(lines) === JSON.stringify(myOpeningLines)) return;
+  myOpeningLines = lines;
+  registerMyOpenings(myOpenings.value, lines);
+}
 function planEntries(context: "pregame" | "game"): OpeningPlanEntry[] {
   const unlocks = planUnlocks.value;
   const formations = planFormations.value;
   const { strategies, castles: castleIds } = planAvailability(context);
   const seen = seenPlanIds.value;
-  return ALL_OPENING_PLANS.flatMap((plan) => {
+  // 自作の定跡のカード(docs/custom-opening-design.md)。保存を直したら並べ直す。
+  void myOpeningsVersion.value;
+  return [...ALL_OPENING_PLANS, ...CUSTOM_OPENING_PLANS].flatMap((plan) => {
     if (plan.strategyId && !strategies.has(plan.strategyId)) return [];
     const castles = plan.castles.filter((id) => castleIds.has(id));
     // 囲いだけのカードと矢倉のカードは、囲いが組めなければ外す。
     if ((!plan.strategyId || plan.name) && !castles.length) return [];
-    const locked = !unlocks.unlocked.has(plan.id);
+    const locked = !plan.custom && !unlocks.unlocked.has(plan.id);
     return [{
       plan,
       castles,
@@ -10677,6 +10778,8 @@ function navigateBack() {
     closeSkillTest();
   } else if (measureStartFrom.value) {
     cancelMeasureStart();
+  } else if (openingMakerOpen.value) {
+    if (!openingMakerView.value?.goBack()) closeOpeningMaker();
   } else if (tournamentOpen.value) {
     // 大会の画面は、中の画面(説明・トーナメント表)から、大会の選択へ、そして閉じる、の順に戻る。
     if (tournamentView.value) tournamentView.value.goBack();
@@ -10743,7 +10846,7 @@ function navigateBack() {
 // ホームを出す単体表示のときだけ、ブラウザの戻るをアプリ内の戻るにする。埋め込み先の履歴には触れない。
 useBackNavigation({
   enabled: props.showHome,
-  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
+  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
   goBack: navigateBack,
 });
 
@@ -10977,6 +11080,7 @@ function createRecord(): Record {
 
 function syncPosition(usi = "") {
   const previous = currentSfen.value;
+  syncMyOpeningLine();
   const formationsBefore = new Set(matchFormationNames);
   // 相手の囲い・戦法(技の演出で、その手で新しく付いた名前を見る)。
   const opponentFormationsBefore = usi ? formedNamesFromState(formationState.value, playerColorKey.value === "black" ? "white" : "black") : [];

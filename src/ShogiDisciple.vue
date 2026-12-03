@@ -179,6 +179,7 @@
           <li v-for="row in view.book.rows" :key="row.id" :data-disciple-plan-row="row.id">
             <b>{{ row.label }}</b>
             <small>{{ row.tierLabel }}・{{ row.vs }}　熟練度 {{ row.mastery }}・{{ row.games }}局{{ row.wins }}勝</small>
+            <small class="disciple__plan-line" :data-disciple-plan-line="row.id">定跡は{{ row.moves ? Math.min(row.line, row.moves) : row.line }}手目まで覚えている{{ row.moves ? `（全${row.moves}手）` : '' }}</small>
             <button v-if="row.memo" type="button" class="disciple__link disciple__note-open" :data-disciple-notes-open="row.id" @click="openNotes(row.id)">研究ノート {{ row.memo }}局面を見る</button>
             <small v-if="row.chainNow.length || row.chainNext" class="disciple__plan-chain">
               <template v-if="row.chainNow.length">囲いの続き {{ row.chainNow.join('→') }}</template>
@@ -186,6 +187,14 @@
             </small>
           </li>
         </ul>
+        <div v-if="teachable.length" class="disciple__teach" data-disciple-teach>
+          <p><b>師匠の定跡を教える</b><small>作戦の能力値が高いほど、指しこむほど、長い手順をたどれる（いまは{{ view.book.line }}手目まで）</small></p>
+          <div class="disciple__choice">
+            <button v-for="entry in teachable" :key="entry.id" type="button" class="disciple__opt" :data-disciple-teach-opening="entry.id" @click="teachOpening(entry.id)">
+              {{ entry.label }}<small>{{ entry.kind === 'castle' ? '囲い' : '戦法' }}・全{{ entry.moves }}手{{ entry.author ? `・${entry.author}` : '' }}</small>
+            </button>
+          </div>
+        </div>
         <p v-if="adviceList.length" class="disciple__muted" data-disciple-advice-line>師匠の教え {{ adviceList.length }}つ
           <button type="button" class="disciple__link" data-disciple-advice-open @click="openNotes(ADVICE_SHEET)">見る</button></p>
         <p v-if="view.book.seen.length" class="disciple__muted" data-disciple-plan-seen>覚えられそう（負けた相手の作戦）：{{ view.book.seen.join('・') }}</p>
@@ -782,7 +791,7 @@ import {
 } from "./core/disciple-strength.mjs";
 import { levelGradeName } from "./core/tournament-world.mjs";
 import {
-  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, toggleTeachingCond, watchSpec,
+  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, teachMasterOpening, toggleTeachingCond, watchSpec,
 } from "./core/disciple-run.mjs";
 import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
@@ -810,6 +819,8 @@ const props = defineProps({
   engineFactory: { type: Function as PropType<(() => Promise<EngineFactory>) | null>, default: null },
   /** 場面の地の文の名前(師匠)。 */
   playerName: { type: String, default: "" },
+  /** 師匠が作った定跡(自作とみんなの定跡。docs/custom-opening-design.mdの12章)。弟子に教えられる。 */
+  masterOpenings: { type: Array as PropType<{ id: string; label: string; kind: string; moves: number; author?: string }[]>, default: () => [] },
 });
 const emit = defineEmits<{ close: []; research: [request: { sfen: string; moves: string[]; ply: number; name?: string }] }>();
 
@@ -1283,6 +1294,19 @@ vueWatch(() => view.value?.book?.offer?.length ?? 0, (now, before) => {
 function learn(id: string) {
   if (!state.value) return;
   const { state: next, text } = learnPlan(state.value, id);
+  if (!text) return;
+  commit(next);
+  uiAudio.play(celebrationPlan("notice"));
+  say(text);
+}
+/** まだ作戦帳にない師匠の定跡。 */
+const teachable = computed(() => {
+  const taught = new Set(view.value?.book?.taught ?? []);
+  return props.masterOpenings.filter((entry) => !taught.has(entry.id));
+});
+function teachOpening(id: string) {
+  if (!state.value) return;
+  const { state: next, text } = teachMasterOpening(state.value, id);
   if (!text) return;
   commit(next);
   uiAudio.play(celebrationPlan("notice"));
@@ -2206,9 +2230,11 @@ defineExpose({ goBack });
 /* 作戦帳(35-12)。 */
 .shogi-game .disciple__plans li { grid-template-columns: 1fr; }
 .shogi-game .disciple__plans .disciple__plan-chain { color: #2a4f86; }
-.shogi-game .disciple__learn { display: grid; gap: 0.35rem; margin-bottom: 0.5rem; padding: 0.5rem; border-radius: 0.7rem; background: #fff7e0; }
-.shogi-game .disciple__learn p { margin: 0; font-size: 0.8rem; }
-.shogi-game .disciple__learn p small { display: block; }
+.shogi-game .disciple__learn, .shogi-game .disciple__teach { display: grid; gap: 0.35rem; margin-bottom: 0.5rem; padding: 0.5rem; border-radius: 0.7rem; background: #fff7e0; }
+.shogi-game .disciple__teach { margin: 0.5rem 0 0; background: #eef5ea; }
+.shogi-game .disciple__learn p, .shogi-game .disciple__teach p { margin: 0; font-size: 0.8rem; }
+.shogi-game .disciple__learn p small, .shogi-game .disciple__teach p small { display: block; }
+.shogi-game .disciple__plan-line { display: block; color: #5d6b52; }
 .shogi-game .disciple .disciple__link { justify-self: end; min-height: 2.75rem; padding: 0 0.6rem; border: 0; background: transparent; color: var(--muted); font-size: 0.76rem; text-decoration: underline; }
 .shogi-game .disciple .disciple__chip--btn.disciple__chip--learn, .shogi-game .disciple .disciple__chip--btn.disciple__chip--learn:not(:disabled):hover { background: #f0a24a; color: #fff; box-shadow: none; animation: disciple-learn-pulse 1.6s ease-in-out 2; }
 @keyframes disciple-learn-pulse { 50% { transform: scale(1.06); } }

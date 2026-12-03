@@ -145,3 +145,67 @@
 | J5 | みんなの定跡`src/data/community-openings.mjs`と採用の知らせ | `opening-guide.mjs`、`opening-catalog.mjs`、ホームか作戦カードの一言 |
 
 J1の前に、作る画面の見本（モックアップ。既存の盤の写真を使う）を作って、ユーザーに見てもらう（G:10-1）。
+
+## 10. 決めたこと（2026-12-03）
+
+ユーザーの答えは「1. Bまで作ろう。FirebaseのサービスアカウントのキーはGitHubのSecretsに入っているかも。2. おまかせ 3. はい」。
+
+- 届け方は案B（6章）。ブラウザは公開先のFirestoreの`openingSubmissions`へ作るだけ（読む・直す・消すはルールで断る）。毎日のGitHub Actionsがサービスアカウント（Secretsの`FIREBASE_SERVICE_ACCOUNT_SHOGI_64125`。公開と同じもの）で読み、Issueにする。
+- Issueの置き場所（2の「おまかせ」）は、このリポジトリ`YacobiHime/shogi-match`に、ラベル`opening-submission`で作る。ActionsのGITHUB_TOKENは同じリポジトリにしか書けず、別の非公開のリポジトリにするとSecretsにもう1つ鍵（個人のトークン）を置くことになるため。公開のIssueに載るのは、名前・手順・完成形・ひとこと・ペンネーム・送った端末の短い指紋（匿名の番号そのものではない）だけ。名前やメールは送らない（6-2）。送られた文字は誰が書いたか分からないので、Issueの本文ではメンション（@）・Markdown・HTMLが働かない全角の字にして載せる（`opening-submission-review.mjs`の`inertText`）。
+- 3の「はい」で、採用した定跡には、定跡図鑑と作戦カードにペンネームを載せる（「作: ○○」）。
+- 送る前に、確かめに通った定跡だけ送れる（`check.ok`。ルールでも確かめる）。1日5つまで（端末で数える）。同じ中身は2度送らない（`myOpeningHash`）。（UD:6 失敗させない作り）
+
+## 11. 分かれを自動で作り、遊ぶ人が手直しする（2026-12-03の追加の依頼）
+
+依頼：「人間が分岐を作るのは難しいので、基本的な手順を入力したら、あとはプログラムで勝手に可能性の高い相手の指し手による分岐まで作るようにして、それをまたプレイヤーが手直しするようにしよう。」
+
+8章で「相手の手を書く分かれは作らない」とした理由は、人が相手の手を考えて書くのが難しいことだった。考えるのをプログラムに任せれば、遊ぶ人は「直すかどうか」を選ぶだけになる（G:6-1 難しさを分ける・D:2-5 上級者の深さ）。
+
+### 11-1. 作り方（`src/core/my-opening-branches.mjs`の`growBranches`）
+
+1. 基本の手順（自分の手だけ）を、相手が「いちばんよく指す手」と交互に指す。相手の手は、プロの序盤の手の数（`pro-opening-book.mjs`。`likelyReplies`）で、局の割合が12%以上の手を3つまで。表にない局面は、将棋AI（論理）の浅い読み（深さ2・50ミリ秒）の1手。
+2. 2番目・3番目によく指す相手の手は、分かれの候補にする。いちばんの手のあとで、基本の手順の次の手が指せない・駒を損する（最善より250点以上悪い。`ownMoveSafe`）なら、そこも分かれにして、その先は見ない。
+3. 候補ごとに、残りの手順を指してみる（`playOut`）。予定の手が指せない・損なら、指せる予定の手を先に指し、どれも無理なら浅い読みの1手（打つ手は使わない。3手まで）。基本の手順のまま組めた候補は捨て、変わった分かれだけ残す。
+4. 分かれは、その局面に来る見込み（相手の手の割合の積）の大きい順に6つまで。
+
+1本の手順で、Nodeで測って0.2〜0.5秒ほど（作る画面は待つあいだ「相手がよく指す手を調べて、分かれを作っているよ…」を出す）。
+
+### 11-2. 手直し
+
+- 分かれの一覧は「1手目の▲7六歩に、相手が△8四歩なら ▲2六歩 ▲2五歩…」の形で、見込みの割合を添える。「盤で直す」で分かれの局面から盤で指し直す。相手の手は、いちばんよく指す手が自動で返る（`topReply`）。「消す」で分かれを外す。
+- 直した分かれは`edited`の印を付け、「作り直す」でも残す（`keep`）。
+- 保存の形は`branches: { after, reply, share, moves, opponent, edited }[]`（8つまで）。
+
+### 11-3. 対局で使う
+
+- 対局で、自分の手が`after`手指した直後の相手の手が分かれの`reply`と同じなら、そのあとの案内を分かれの手順に切り替える（`my-openings.mjs`の`myOpeningLine`。後手では手を反転する）。対局画面は局面が変わるたびに定義を入れ直す（`ShogiMatchGame.vue`の`syncMyOpeningLine`）。完成形は、分かれの手順の最後の形から決め直す。
+
+## 12. 弟子が覚えられる定跡の長さ（2026-12-03の追加の依頼）
+
+依頼：「弟子が覚えられる定跡の長さは、作戦の能力値などで変わるようにしよう。」
+
+- 弟子が定跡をたどれる自分の手の数を、作戦の能力値のLvとその作戦の熟練度で決める（`disciple-plans.mjs`の`lineLimit`）。式は 4 ＋ 作戦Lv÷4 ＋ 熟練度÷20（切り捨て）で、5手〜24手。作戦Lv12・熟練10で7手、Lv30・熟練50で13手、Lv49・熟練100で21手（ふつうのCPUは16手まで）。
+- これは師匠の定跡だけでなく、弟子の作戦帳のすべての作戦に効く（本局の`planSpec`の`limit`→定跡の窓`window.own`）。囲いの続きを組む作戦は、今までどおり窓を広げる（作戦の能力値で組める段の数がもう決まっているため）。
+- 師匠の定跡（自作とみんなの定跡）は、作戦帳のシートの「師匠の定跡を教える」から弟子に教えられる（`disciple-run.mjs`の`teachMasterOpening`。カードのidは`my:<定跡のid>`、段は「師匠の定跡」、相手を選ばない）。はじめの熟練度は、作戦の勉強で覚えたカードと同じ10。作戦帳の各行に「定跡は○手目まで覚えている（全△手）」を出し、伸び方が見えるようにする（G:4-1 成長を見せる）。
+- 師匠が定跡を消すと、そのカードは使えなくなる（作戦帳の記録は残り、同じidの定跡が戻れば使える）。
+- 弟子の対局は、基本の手順だけをたどる（分かれは使わない）。分かれまで覚える形は次の候補。
+
+## 13. 実装（2026-12-03、実装・自動テスト済み）
+
+| 段階 | 済んだこと | 場所 |
+| --- | --- | --- |
+| J1 | 作る画面（一覧・新しく作る・発展させる・盤で手順を指す・名前と確かめ・完成形のマスを外す）、確かめ（居飛車・振り飛車の相手に最後まで案内できるか）、保存`my-openings:v1`（30まで）、作戦カードの「自作」の組、対局の案内、定跡図鑑の「この定跡を発展させる」・作戦カードのシートの「定跡を作る」、データリセットの「コレクション」に入れた | `src/core/my-openings.mjs`、`src/OpeningMaker.vue`、`opening-guide.mjs`の`setCustomOpeningDefinitions`・`isCustomOpeningId`（`my-`と`cm-`）、`opening-catalog.mjs`の`CUSTOM_OPENING_PLANS`、`ShogiMatchGame.vue`の`openOpeningMaker`・`changeMyOpenings`・`syncMyOpeningLine` |
+| 11章 | 分かれの自動生成と手直し、対局での切り替え | `src/core/my-opening-branches.mjs`、`OpeningMaker.vue`の`grow`・`editBranch` |
+| 12章 | 弟子の覚えられる長さ、師匠の定跡を教える | `disciple-plans.mjs`の`lineLimit`・`masterCardId`・`planSpec`の`limit`、`disciple-run.mjs`の`teachMasterOpening`、`ShogiDisciple.vue`の`data-disciple-teach` |
+| J3 | 送るシート（ペンネーム・1日5つ・同じ中身は送らない）、Firestoreのルール、取り出す道具（`--list`・`--issues`・`--adopt`） | `src/core/opening-submit.mjs`、`firestore.rules`の`openingSubmissions`、`src/core/opening-submission-review.mjs`、`scripts/opening-submissions.mjs` |
+| J4 | 毎日（日本時間6時17分）と手動で、まだの投稿をIssueにして、文書に`issue`の番号を付ける | `.github/workflows/opening-submissions.yml` |
+| J5 | みんなの定跡のファイルと読み込み（作戦カードの「みんなの定跡」、ペンネーム）。`--adopt`が確かめてから足す | `src/data/community-openings.mjs`、`my-openings.mjs`の`communityOpenings` |
+
+まだのこと:
+
+- 送るには、Firestoreのルールの公開がいる（`npm run deploy`がHostingと一緒に`firestore:rules`も出す。ユーザーが「pushとデプロイ」と言ったときに出る）。
+- 毎日のActionsは、mainに入ってから動く。Secretsの鍵でFirestoreを読めるか（サービスアカウントにFirestoreを読む権限があるか）は、まだ確かめていない。読めなければ、Google Cloudのコンソールでそのサービスアカウントに「Cloud Datastore ユーザー」の役割を足す。
+- 8章のJ2のうち、完成の帯と判子・自作の札の記録、研究から作る、分身の作戦に入れるはまだ。採用の知らせ（J5の後半）もまだ。
+- 弟子が分かれまで覚える形はまだ（12章）。
+- みんなの定跡は作戦カードにペンネームつきで出る。定跡図鑑に載せるのはまだ（10章で決めた形）。
+- 確かめたこと: 自動テスト（`my-openings.test.mjs`・`my-opening-branches.test.mjs`・`disciple-master-opening.test.mjs`・`opening-submission-review.test.mjs`）、型、ビルド、作る画面をブラウザで390×844・820×1180・1366×768（一覧・盤・分かれ・分かれの手直し・名前。はみ出しなし）。弟子の画面の「師匠の定跡を教える」はブラウザで見ていない。本物のFirestoreへの送信、Actions、実際に遊んでの確かめは未確認。

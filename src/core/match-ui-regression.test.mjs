@@ -1105,7 +1105,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/const dexBackLabel = computed\(\(\) => "戻る"\);/);
     // 対局は残したまま隠す。
     expect(source).toMatch(/'shogi-game--dex-over-match': dexOverMatch/);
-    expect(source).toMatch(/\.shogi-game--dex-over-match > :not\(\.shogi-dex\) \{\s*visibility: hidden;/);
+    expect(source).toMatch(/\.shogi-game--dex-over-match > :not\(\.shogi-dex\)(?::not\(\.opening-maker\))? \{\s*visibility: hidden;/);
     expect(source).toMatch(/\} else if \(dexShelfOpen\.value\) \{\s*dexShelfOpen\.value = false;/);
   });
   it("ホームのしらべるは5つの図鑑と研究の6枚で、図鑑のタイルは棚を挟まずにその図鑑を開く(docs/home-roadmap-design.mdの7章)", () => {

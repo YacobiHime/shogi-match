@@ -1,0 +1,33 @@
+# 送られた自作の定跡を、毎日GitHubのIssueにする(docs/custom-opening-design.mdの10章)。
+# 読むのは公開先のFirestoreのopeningSubmissions(ルールは誰にも読ませないので、サービスアカウントで読む)。
+# 鍵はリポジトリのSecretsのFIREBASE_SERVICE_ACCOUNT_SHOGI_64125(公開と同じもの)。Issueは同じリポジトリに、ラベルopening-submissionで作る。
+name: 送られた定跡をIssueにする
+
+on:
+  schedule:
+    - cron: '17 21 * * *' # 毎日 日本時間6時17分
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: opening-submissions
+  cancel-in-progress: false
+
+jobs:
+  issues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/opening-submissions.mjs --issues
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SHOGI_64125 }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}

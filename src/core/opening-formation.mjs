@@ -174,3 +174,8 @@ export function openingFormationProgress({ strategyId = "", castleId = "", color
   }
   return { filled: filledSquares.length, total: targets.length, filledSquares };
 }
+
+/** 自作の定跡を入れ直したとき、前の手順の形を忘れる(docs/custom-opening-design.md)。 */
+export function forgetOpeningFormations() {
+  cache.clear();
+}

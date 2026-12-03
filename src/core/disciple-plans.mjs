@@ -4,7 +4,7 @@
 // 全部のカードと続きは、先後とも案内の手だけで完成まで指せることをテストで確かめる(disciple-plans.test.mjs)。
 
 import {
-  OPENING_CASTLES, OPENING_STRATEGIES, bishopExchangeState, isIntegratedOpening, isOpeningPlanComplete,
+  OPENING_CASTLES, OPENING_STRATEGIES, bishopExchangeState, isCustomOpeningId, isIntegratedOpening, isOpeningPlanComplete,
   openingDefinitionRookStyle,
 } from './opening-guide.mjs';
 import { CPU_ADAPTIVE_CASTLES, castleStartedForPlan, opponentOpeningStance } from './cpu-opening-repertoire.mjs';
@@ -14,7 +14,7 @@ import { parseSfenBoard } from './sfen-board.mjs';
 /** 段(覚える順番)。 */
 export const PLAN_TIERS = Object.freeze(['start', 'basic', 'advanced', 'special', 'surprise']);
 export const PLAN_TIER_LABELS = Object.freeze({
-  start: 'はじめ', basic: '基本', advanced: '応用', special: '特殊な囲い', surprise: '奇襲',
+  start: 'はじめ', basic: '基本', advanced: '応用', special: '特殊な囲い', surprise: '奇襲', master: '師匠の定跡',
 });
 
 /**
@@ -91,7 +91,62 @@ export const PLAN_CARDS = Object.freeze(CARD_ROWS.map(([strategyId, castleId, ti
   label: [strategyLabel(strategyId), castleLabel(castleId)].filter(Boolean).join('＋'),
 })));
 const CARD_BY_ID = new Map(PLAN_CARDS.map((card) => [card.id, card]));
-export const planCard = (id) => CARD_BY_ID.get(id) ?? null;
+
+/** 師匠が作った定跡(自作・みんなの定跡。docs/custom-opening-design.mdの12章)のカードのidの頭。 */
+export const MASTER_CARD_PREFIX = 'my:';
+const masterCards = new Map();
+
+/**
+ * 師匠の定跡のカード。定義は定跡補助の一覧に入れた自作の定跡(my-openings.mjsのregisterMyOpenings)をそのまま読む。
+ * 師匠が定跡を消したり作り直したりしたら、カードも消える・変わる(作戦帳の記録は残り、カードが戻れば使える)。
+ */
+function masterCard(id) {
+  const openingId = id.slice(MASTER_CARD_PREFIX.length);
+  if (!isCustomOpeningId(openingId)) return null;
+  const strategy = OPENING_STRATEGIES.find((entry) => entry.id === openingId);
+  const definition = strategy ?? OPENING_CASTLES.find((entry) => entry.id === openingId);
+  if (!definition) return null;
+  const moves = definition.blackMoves?.length ?? 0;
+  const cached = masterCards.get(id);
+  if (cached && cached.definition === definition) return cached.card;
+  const kind = strategy ? 'strategy' : 'castle';
+  const card = Object.freeze({
+    id,
+    strategyId: kind === 'strategy' ? openingId : '',
+    castleId: kind === 'castle' ? openingId : '',
+    tier: 'master',
+    vs: 'both',
+    colors: Object.freeze(['black', 'white']),
+    rook: openingDefinitionRookStyle(openingId, kind) ?? 'static',
+    integrated: false,
+    label: definition.label ?? '師匠の定跡',
+    master: true,
+    moves,
+  });
+  masterCards.set(id, { definition, card });
+  return card;
+}
+
+export const planCard = (id) => CARD_BY_ID.get(id) ?? (typeof id === 'string' && id.startsWith(MASTER_CARD_PREFIX) ? masterCard(id) : null);
+
+/** 師匠の定跡のカードのid。 */
+export const masterCardId = (openingId) => `${MASTER_CARD_PREFIX}${openingId}`;
+
+/**
+ * 弟子が定跡をたどれる自分の手の数(docs/custom-opening-design.mdの12章)。
+ * 作戦の能力値が高いほど長い手順を覚え、その作戦を指しこむ(熟練度)ほど先まで指せる。
+ * 作戦Lv12・熟練10で7手、Lv30・熟練50で13手、Lv49・熟練100で21手。ふつうのCPUは16手まで。
+ * @param {number} planLevel 作戦の能力値のLv
+ * @param {number} mastery その作戦の熟練度(0〜100)
+ */
+export function lineLimit(planLevel, mastery = 0) {
+  const level = Math.max(0, Number(planLevel) || 0);
+  const known = Math.max(0, Math.min(100, Number(mastery) || 0));
+  return Math.max(LINE_MIN, Math.min(LINE_MAX, 4 + Math.floor(level / 4) + Math.floor(known / 20)));
+}
+/** たどれる手数の下限と上限。 */
+export const LINE_MIN = 5;
+export const LINE_MAX = 24;
 
 /**
  * 囲いの続き(完成のあと、同じ対局のまま組める次の囲い。先頭がふつうの続き)。
@@ -129,18 +184,22 @@ const LONG_WINDOW = Object.freeze({ ply: 70, own: 35 });
 /**
  * 本局に渡す作戦(engine-game.mjsのspec.plans)。カードと、続けて組む囲いの数から作る。
  * @param {{ strategyId: string, castleId: string }} card
- * @param {{ steps?: number, adapt?: boolean, castles?: string[] | null }} [options] adaptは、相手の飛車の向きで囲いを組み替えるか。
- *   castlesは組み替えてよい囲い(弟子は作戦帳で知っている囲いだけ。省くとCPUと同じ候補)
+ * @param {{ steps?: number, adapt?: boolean, castles?: string[] | null, limit?: number }} [options] adaptは、相手の飛車の向きで囲いを組み替えるか。
+ *   castlesは組み替えてよい囲い(弟子は作戦帳で知っている囲いだけ。省くとCPUと同じ候補)。
+ *   limitは定跡をたどる自分の手の数(弟子はlineLimit。省くとCPUと同じ16手まで)
  */
-export function planSpec(card, { steps = 0, adapt = true, castles = null } = {}) {
+export function planSpec(card, { steps = 0, adapt = true, castles = null, limit = 0 } = {}) {
   if (!card) return null;
   const chain = card.castleId && !card.integrated ? castleChain(card.castleId, steps) : [];
+  // 覚えた手数(lineLimit)まで定跡をたどる。囲いの続きを組むときは、続きの分だけ窓を広げたまま。
+  const own = Math.max(1, Math.round(Number(limit) || 0));
+  const window = chain.length ? LONG_WINDOW : limit ? Object.freeze({ ply: own * 2 + 2, own }) : null;
   return {
     strategyId: card.strategyId ?? '',
     castleId: card.castleId ?? '',
     chain,
     adapt: Boolean(adapt && card.strategyId && !card.integrated && CPU_ADAPTIVE_CASTLES[card.strategyId]),
-    window: chain.length ? LONG_WINDOW : null,
+    window,
     ...(castles ? { castles: [...castles] } : {}),
   };
 }
@@ -438,8 +497,13 @@ export function unlockChain(book, cardId) {
   return castleLabel(castleChain(card.castleId, now).at(-1));
 }
 
-/** 作戦帳のシートの行(段の順・熟練度の順)。囲いの続きは、組めるところまでと次の段までの局数。 */
-export function bookRows(book) {
+/**
+ * 作戦帳のシートの行(段の順・熟練度の順)。囲いの続きは、組めるところまでと次の段までの局数。
+ * lineは定跡をたどれる自分の手の数(作戦の能力値と熟練度。lineLimit)、movesは師匠の定跡の手順の長さ。
+ * @param {any} book
+ * @param {number} [planLevel] 作戦の能力値のLv
+ */
+export function bookRows(book, planLevel = 0) {
   return Object.entries(book?.cards ?? {}).map(([id, entry]) => {
     const card = planCard(id);
     if (!card) return null;
@@ -452,8 +516,10 @@ export function bookRows(book) {
       chainNow: chain.slice(0, steps).map(castleLabel),
       chainNext: steps < depth ? { label: castleLabel(chain[steps]), left: (steps + 1) * CHAIN_GAMES - entry.games } : null,
       memo: Object.keys(book.notes?.[id] ?? {}).length,
+      line: lineLimit(planLevel, entry.mastery),
+      moves: card.master ? card.moves : 0,
     };
-  }).filter(Boolean).sort((a, b) => [...TIER_ORDER, 'surprise'].indexOf(a.tier) - [...TIER_ORDER, 'surprise'].indexOf(b.tier) || b.mastery - a.mastery);
+  }).filter(Boolean).sort((a, b) => [...TIER_ORDER, 'surprise', 'master'].indexOf(a.tier) - [...TIER_ORDER, 'surprise', 'master'].indexOf(b.tier) || b.mastery - a.mastery);
 }
 
 /** 囲いの続きを組める段の数(作戦帳で開いた段と、作戦の能力値の小さいほう)。 */

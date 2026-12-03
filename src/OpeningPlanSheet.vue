@@ -120,6 +120,10 @@
             <span>迷ったら占う</span>
             <small>3つの質問で、やこび姫が占うよ</small>
           </button>
+          <button type="button" class="plan-sheet__fortune" data-plan-make @click="emit('make')">
+            <span>定跡を作る</span>
+            <small>盤で自分の手を指して、自分の作戦にするよ</small>
+          </button>
           <button v-if="allowClear" type="button" class="plan-sheet__clear" @click="emit('clear')">作戦なしにする</button>
         </div>
         <p v-if="note" class="plan-sheet__note">{{ note }}</p>
@@ -245,6 +249,7 @@ const emit = defineEmits<{
   close: [];
   "fortune-result": [planId: string];
   broad: [value: string];
+  make: [];
 }>();
 
 const GROUP_DESCRIPTIONS: { [id: string]: string } = {
@@ -252,6 +257,8 @@ const GROUP_DESCRIPTIONS: { [id: string]: string } = {
   ranging: "飛車を横に動かして、受けてから反撃する",
   surprise: "相手をおどろかせる作戦。決まると一気に有利",
   castle: "戦法は決めずに、玉を守る形だけを組む",
+  custom: "あなたが盤で指して作った定跡",
+  community: "遊んでいる人が作って、採用された定跡",
 };
 const LOCKED_PREVIEW = 3;
 
