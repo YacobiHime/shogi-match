@@ -33,6 +33,7 @@ export const REASON_TEXT = Object.freeze({
   connect: "駒をつなぐ",
   castle: "囲いを固める",
   develop: "銀を繰り出す",
+  knight: "桂を跳ねる",
   "rook-pawn": "飛車先を伸ばす",
   check: "王手",
   "mate-threat": "詰みを読み切る",
@@ -152,8 +153,8 @@ export function quietKind(state, usi, child) {
   const opp = opponentOf(me);
   // 1. 囲いを固める: 玉のまわりの金銀が増える(玉を寄せる手も、金銀を寄せる手も)。
   if (kingGuards(child.board, me) > kingGuards(state.board, me)) return "castle";
-  // 2. 銀・桂を繰り出す: 自陣から前へ(5段目まで)。
-  if ((piece.kind === "S" || piece.kind === "N") && relativeRank(to, me) < relativeRank(from, me) && relativeRank(to, me) >= 5) return "develop";
+  // 2. 銀を繰り出す: 自陣から前へ(5段目まで)。桂は「銀を繰り出す」に入れない(52-1。前は桂も入れていて、言葉は銀なのに桂ばかり跳ねていた)。
+  if (piece.kind === "S" && relativeRank(to, me) < relativeRank(from, me) && relativeRank(to, me) >= 5) return "develop";
   if (piece.kind === "P") {
     const rook = [...state.board].find(([, p]) => p.color === me && (p.kind === "R" || p.kind === "+R"));
     // 3. 飛車先の歩: 居飛車(飛車が2筋)で、2筋の歩を5段目まで。
@@ -161,12 +162,14 @@ export function quietKind(state, usi, child) {
     // 4. 端歩: 1筋・9筋の歩を、相手に取られない升まで。
     if ([1, 9].includes(relativeFile(from, me)) && !attackersOf(child.board, to, opp).length) return "edge-pawn";
   }
-  // 5. 手待ち: 玉・金を、玉の守りを減らさずに動かす。
+  // 5. 桂を跳ねる: 端の筋(1筋・9筋)へは跳ねない(香の通り道をふさぐ)。跳ねた先に相手の利きがあれば数えない(桂の高跳び歩の餌食)。
+  if (piece.kind === "N" && ![1, 9].includes(relativeFile(to, me)) && !attackersOf(child.board, to, opp).length) return "knight";
+  // 6. 手待ち: 玉・金を、玉の守りを減らさずに動かす。
   if ((piece.kind === "K" || piece.kind === "G") && kingGuards(child.board, me) >= kingGuards(state.board, me)) return "wait";
   return null;
 }
 
-export const QUIET_ORDER = Object.freeze(["castle", "develop", "rook-pawn", "edge-pawn", "wait"]);
+export const QUIET_ORDER = Object.freeze(["castle", "develop", "rook-pawn", "knight", "edge-pawn", "wait"]);
 
 /** 局面に合わせた手順表の並び。相手の駒が自陣に迫っていれば囲いを先に、そうでなければ攻めの準備を先に。 */
 export function situationalOrder(state) {
@@ -176,7 +179,7 @@ export function situationalOrder(state) {
   for (const [square, piece] of state.board) {
     if (piece.color === opp && relativeRank(square, me) >= 6) near += 1;
   }
-  return near > 0 ? QUIET_ORDER : ["develop", "rook-pawn", "castle", "edge-pawn", "wait"];
+  return near > 0 ? QUIET_ORDER : ["develop", "rook-pawn", "castle", "knight", "edge-pawn", "wait"];
 }
 
 // ---- 1手を選ぶ

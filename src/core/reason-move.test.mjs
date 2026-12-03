@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseReasonMove, reasonProfile } from './reason-move.mjs';
+import { chooseReasonMove, quietKind, reasonProfile } from './reason-move.mjs';
 import { stateFromSfen, playLight } from './logic-position.mjs';
 import { isCheckmated, legalMoves } from './light-moves.mjs';
 import { MASTERY_FOLLOW, createBookTracker, followUpTurn, masteryFollowUp, noteBook } from './strategy-mastery.mjs';
@@ -91,5 +91,27 @@ describe('戦法熟練度(34-10)', () => {
     expect(followUpTurn(tracker, 'black', 6 + moves, 30)).toBeNull();
     // 定跡を使わなかった側はエンジンで指さない。
     expect(followUpTurn(noteBook(createBookTracker(), 'white', { planMove: null, ownMoves: 3 }), 'white', 3, 100)).toBeNull();
+  });
+});
+
+describe('何もない局面の手順表の手の種類(52-1)', () => {
+  const sfen = '4k4/9/9/9/9/9/9/9/4KGSN1 b - 1';
+  const kindOf = (usi) => {
+    const state = stateFromSfen(sfen);
+    return quietKind(state, usi, playLight(state, usi));
+  };
+  it('銀を前へ出す手は「銀を繰り出す」、桂は「桂を跳ねる」で分ける', () => {
+    expect(kindOf('3i3h')).toBe('develop');
+    expect(kindOf('2i3g')).toBe('knight');
+  });
+  it('端へ跳ねる桂(香の通り道をふさぐ)は手順表の手にしない', () => {
+    expect(kindOf('2i1g')).toBeNull();
+  });
+  it('跳ねた先に相手の利きがある桂は手順表の手にしない', () => {
+    const state = stateFromSfen('4k4/9/9/9/9/2p6/9/9/4KGSN1 b - 1');
+    const child = playLight(state, '2i3g');
+    expect(quietKind(state, '2i3g', child)).toBe('knight');
+    const attacked = stateFromSfen('4k4/9/9/9/9/6p2/9/9/4KGSN1 b - 1');
+    expect(quietKind(attacked, '2i3g', playLight(attacked, '2i3g'))).toBeNull();
   });
 });

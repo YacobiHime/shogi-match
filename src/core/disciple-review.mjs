@@ -142,7 +142,7 @@ export const bookList = (state) => [...(state?.games ?? [])].reverse();
 export const THOUGHT_LINES = Object.freeze({
   book: '定跡どおりに指します', follow: '研究してきた手です', memo: '前にも指した形です。研究メモどおりに指します', mate: '詰みが見えました', 'mate-threat': '詰みまで読み切りました',
   material: '駒得になります', promote: '成れるところは成ります', check: '王手をかけます', attack: '攻め駒を玉に近づけます',
-  castle: '囲いを固めます', mobility: '駒を働かせます', read: '読んで決めました', develop: '銀を繰り出します',
+  castle: '囲いを固めます', mobility: '駒を働かせます', read: '読んで決めました', develop: '銀を繰り出します', knight: '桂を跳ねて攻めに使います',
   'rook-pawn': '飛車先の歩を伸ばします', 'edge-pawn': '端歩を突いて様子を見ます', wait: '手待ちして相手の出方を見ます',
   save: '取られそうな駒を逃がします', 'defend-mate': '詰まされないように受けます', connect: '駒どうしをつなぎます', natural: '自然な手を指します',
 });

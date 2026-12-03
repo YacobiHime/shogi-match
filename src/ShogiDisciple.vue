@@ -2312,6 +2312,16 @@ defineExpose({ goBack });
 @media (min-width: 641px) { .shogi-game .disciple__watch-side { contain: size; } }
 .shogi-game .disciple__watch-side > * { flex: none; }
 .shogi-game .disciple__watch-side > .disciple__moves { flex: 1 1 0; }
+/* パソコンの大きな画面: 右の欄の幅と字を画面に合わせて大きくする(52-2。前は1920×1080でも幅22rem・字0.7〜0.9remのままで、盤との間が空いて字が小さかった)。
+   中身はremで書いてあるので、欄ごとzoomで大きくする(道場の拡大と同じ考え。脳トレの15章)。 */
+.shogi-game .disciple__watch { --side-zoom: 1; }
+@media (min-width: 1200px) and (min-height: 700px) { .shogi-game .disciple__watch { --side-zoom: 1.12; } }
+@media (min-width: 1500px) and (min-height: 850px) { .shogi-game .disciple__watch { --side-zoom: 1.32; } }
+@media (min-width: 2200px) and (min-height: 1200px) { .shogi-game .disciple__watch { --side-zoom: 1.7; } }
+@media (min-width: 641px) {
+  .shogi-game .disciple__watch { grid-template-columns: minmax(0, 1fr) calc(22rem * var(--side-zoom)); }
+  .shogi-game .disciple__watch-side, .shogi-game .disciple__watch-nav, .shogi-game .disciple__watch-head { zoom: var(--side-zoom); }
+}
 .shogi-game .disciple__pane--marks { max-height: 60%; overflow-y: auto; }
 .shogi-game .disciple__ask { margin: 0; padding: 0.6rem; border-radius: 0.9rem; background: #fffaf0; color: var(--ink); font-size: 0.9rem; }
 .shogi-game .disciple__ask small { display: block; color: var(--muted); font-size: 0.74rem; }

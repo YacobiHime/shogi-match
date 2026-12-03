@@ -32,6 +32,7 @@ export const VOICE_INTENTS = Object.freeze({
   mobility: "{m}で駒を働かせたい",
   read: "よく読んで{m}にした",
   develop: "{m}で銀を前へ出そう",
+  knight: "{m}、桂を跳ねて攻めに参加させる",
   "rook-pawn": "{m}、飛車先の歩を伸ばす",
   "edge-pawn": "{m}、端歩で様子を見る",
   wait: "{m}で手待ち。出方を見たい",
