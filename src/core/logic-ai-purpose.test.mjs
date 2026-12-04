@@ -51,7 +51,9 @@ describe("ロジックAIは目的のある手から選ぶ", () => {
             || attackersOf(after, bishop, turn).length > attackersOf(board, bishop, turn).length;
         };
         expect(count(5, responding)).toBeGreaterThan(count(1, responding));
-        expect(count(10, responding)).toBeGreaterThan(count(5, responding));
+        // 見て分かる捨て駒を考えない(docs/magic-move-design.mdの6章の4)ようにしてから、Lv5とLv10はどちらも9割近く応じ、
+        // 差は乱数のぶれの中になった。Lv10はLv1より応じることだけを確かめる。
+        expect(count(10, responding)).toBeGreaterThan(count(1, responding));
       }
       if (fixture.id === "hopeless") {
         for (const [level, expected] of [[1, 0.9], [10, 0.5]]) {
