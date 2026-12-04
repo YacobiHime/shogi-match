@@ -29,7 +29,7 @@ import { TEAI_RATING } from './teai.mjs';
 import { discipleTimeRule, watchTimeControl } from './time-control.mjs';
 import { WATCH_THINK_BUDGET_MS } from './reason-think.mjs';
 import { LEARNING_HANDICAPS } from './learning-setup.mjs';
-import { RULES_PER_GAME, addRule, forgetRule, narrowRule, noteRuleGame, ruleMilestoneLine, ruledCount, widenRule } from './disciple-rules.mjs';
+import { RULES_PER_GAME, addRule, forgetRule, inheritRules, narrowRule, noteRuleGame, ruleLimit, ruleMilestoneLine, ruledCount, widenRule } from './disciple-rules.mjs';
 
 export const DISCIPLE_RUN_KEY = 'yacobihime:shogi-match:disciple:v1';
 export const DISCIPLE_RUN_VERSION = 1;
@@ -165,6 +165,9 @@ export function createDiscipleRun({ seed, discipleId, team = null }) {
   for (const friend of members) {
     const added = inheritNotes(state.planBook, friend.notes);
     if (added) state.log.push({ turn: 0, text: `${friend.name}の研究ノートを受け継いだ（${planCard(friend.notes.card)?.label ?? ''} ${added}局面）` });
+    // 先輩の心得を受け継ぐ(52-9のK6)。覚えておける数は作戦の能力値で決まる。
+    const ruled = inheritRules(state.planBook, friend.rules, { from: friend.name, limit: ruleLimit(state.stats?.plan) });
+    if (ruled) state.log.push({ turn: 0, text: `${friend.name}の心得を受け継いだ（${ruled}つ）` });
   }
   state.rng = rng.state;
   return state;
@@ -668,7 +671,7 @@ export function teachRule(state, { good, keys, sfen, usi, picked = false, game, 
   for (const miss of misses ?? []) narrowRule(next.planBook, miss.id, miss.add ?? null);
   const rule = merge?.id
     ? widenRule(next.planBook, merge.id, merge.keys, { sfen, usi, picked, game })
-    : addRule(next.planBook, { good, keys, sfen, usi, picked, game, turn: next.turn ?? 0 });
+    : addRule(next.planBook, { good, keys, sfen, usi, picked, game, turn: next.turn ?? 0, limit: ruleLimit(next.stats?.plan) });
   if (!rule) return { state, rule: null };
   next.log.push({ turn: next.turn, text: merge?.id ? '心得を広げた' : '心得を心得帳に書いた' });
   return { state: next, rule };

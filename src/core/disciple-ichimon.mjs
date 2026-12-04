@@ -6,6 +6,7 @@
 import { STAT_KEYS } from './disciple-strength.mjs';
 import { rivalFate } from './disciple-rival.mjs';
 import { bestNotes } from './disciple-plans.mjs';
+import { bestRules } from './disciple-rules.mjs';
 
 export const DISCIPLE_ICHIMON_KEY = 'yacobihime:shogi-match:disciple-ichimon:v1';
 const ICHIMON_VERSION = 1;
@@ -56,6 +57,8 @@ export function ichimonEntry(state) {
     age: Math.floor(((Number(state.startAge) || 12) * 12 + Math.floor((Number(state.end?.turn ?? state.turn) || 0) / 2)) / 12),
     // いちばん多く指した作戦の研究ノート(後輩が受け継ぐ。49-9のF5)。
     notes: bestNotes(state.planBook),
+    // いちばんよく効いた心得(後輩が受け継ぐ。52-9のK6)。
+    rules: bestRules(state.planBook),
   };
 }
 
@@ -116,6 +119,8 @@ export function senpaiFriend(entry) {
     card: INHERIT_CARDS[entry.top] ?? null,
     // 先輩の研究ノート(連れていくと受け継ぐ。49-9のF5)。
     notes: entry.notes?.card ? entry.notes : null,
+    // 先輩の心得(連れていくと受け継ぐ。52-9のK6)。
+    rules: Array.isArray(entry.rules) && entry.rules.length ? entry.rules : null,
   };
 }
 

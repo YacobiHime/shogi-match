@@ -7,12 +7,16 @@
 // 画面と保存の仕組みには依存しない。
 
 import { adviceKey } from './disciple-advice.mjs';
-import { moverOfPly } from './disciple-strength.mjs';
+import { moverOfPly, STAT_MAX } from './disciple-strength.mjs';
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../game-state';
 import { effectKeys, keysPhrase, moveEffectKeys, moveEffects, movesMatchKeys, narrowKey } from './move-effects.mjs';
 
-/** 覚えておける心得の数(多すぎたら古い順に忘れる)。 */
+/** 覚えておける心得の数のいちばん上(多すぎたら古い順に忘れる)。作戦の能力値が上がると、この数まで増える(52-9のK6)。 */
 export const RULE_LIMIT = 20;
+/** 作戦の能力値が0のときに覚えておける心得の数(52-9)。 */
+export const RULE_LIMIT_MIN = 8;
+/** 一門に残す・後輩が受け継ぐ心得の数(52-9)。 */
+export const INHERIT_RULES = 3;
 /** 1局で教えられる心得の数。 */
 export const RULES_PER_GAME = 3;
 /** 1度に選べる札の数。 */
@@ -31,10 +35,10 @@ const baseKey = (key) => String(key).split(':')[0];
 const sameKeys = (a, b) => a.length === b.length && a.every((key) => b.includes(key));
 
 /**
- * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number, h?: number, k?: number, m?: number, b?: number }} DiscipleRule
+ * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number, h?: number, k?: number, m?: number, b?: number, from?: string }} DiscipleRule
  * nは同じ向きの例の数、cは反対の例の数(狭められなかったニアミス)。pickedは札を選んで教えたか(選ばなかったら全部を合わせた狭い心得)。
  * exは同じ向きの例(はじめの手を含む)、gsは教わった対局、wide・narrowは広げた・狭めた回数。
- * hは本局で使った局の数、mは心得で手を変えた数、bは裏目に出た数(K4)。
+ * hは本局で使った局の数、mは心得で手を変えた数、bは裏目に出た数(K4)。fromは受け継いだ一門の先輩の名前(52-9)。
  */
 
 /**
@@ -167,10 +171,45 @@ export function narrowSay(miss) {
 }
 
 /**
- * 心得帳に心得を書く(書き換えてよい作戦帳を渡す)。同じ向き・同じ印の心得があれば、例を1つ足す。
+ * 作戦の能力値で覚えておける心得の数(52-9のK6)。作戦が0で8つ、いちばん上(1200)で20。
+ * @param {number | null | undefined} plan 作戦の能力値。分からなければいちばん上
+ */
+export function ruleLimit(plan) {
+  if (plan == null || !Number.isFinite(Number(plan))) return RULE_LIMIT;
+  const t = Math.max(0, Math.min(STAT_MAX, Number(plan))) / STAT_MAX;
+  return RULE_LIMIT_MIN + Math.floor(t * (RULE_LIMIT - RULE_LIMIT_MIN));
+}
+
+/**
+ * 次に覚えられる数が1つ増える作戦の能力値(いちばん上ならnull。52-9。G:5-2 目の前のごほうび)。
+ * @param {number | null | undefined} plan
+ */
+export function nextRuleSlot(plan) {
+  const now = ruleLimit(plan);
+  if (now >= RULE_LIMIT) return null;
+  return Math.ceil(((now + 1 - RULE_LIMIT_MIN) * STAT_MAX) / (RULE_LIMIT - RULE_LIMIT_MIN));
+}
+
+/**
+ * 新しい心得を書くと忘れてしまう心得(心得帳がいっぱいのとき、いちばん古い心得。52-9)。
+ * 同じ向き・同じ印の心得があれば(例が増えるだけなので)何も忘れない。
+ * @param {{ rules?: DiscipleRule[] } | null | undefined} book
+ * @param {{ good: boolean, keys: string[] }} draft
+ * @param {number} [limit]
  * @returns {DiscipleRule | null}
  */
-export function addRule(book, { good, keys, sfen, usi, picked = false, game = '', turn = 0 }) {
+export function ruleOverflow(book, draft, limit = RULE_LIMIT) {
+  const rules = book?.rules ?? [];
+  if (rules.some((rule) => rule.good === Boolean(draft.good) && sameKeys(rule.keys, draft.keys))) return null;
+  return rules.length >= limit ? rules[0] ?? null : null;
+}
+
+/**
+ * 心得帳に心得を書く(書き換えてよい作戦帳を渡す)。同じ向き・同じ印の心得があれば、例を1つ足す。
+ * limitを超えたら古い順に忘れる(作戦の能力値で決まる数。52-9)。
+ * @returns {DiscipleRule | null}
+ */
+export function addRule(book, { good, keys, sfen, usi, picked = false, game = '', turn = 0, limit = RULE_LIMIT }) {
   if (!book || !keys?.length) return null;
   book.rules = book.rules ?? [];
   const same = book.rules.find((rule) => rule.good === Boolean(good) && sameKeys(rule.keys, keys));
@@ -183,8 +222,53 @@ export function addRule(book, { good, keys, sfen, usi, picked = false, game = ''
   /** @type {DiscipleRule} */
   const rule = { id: `r${seq}`, good: Boolean(good), keys: [...keys], sfen, usi, n: 1, c: 0, g: game, t: turn, picked: Boolean(picked), ex: [{ sfen, usi }], gs: game ? [game] : [] };
   book.rules.push(rule);
-  while (book.rules.length > RULE_LIMIT) book.rules.shift();
+  while (book.rules.length > Math.max(1, limit)) book.rules.shift();
   return rule;
+}
+
+/**
+ * 一門に残す心得(52-9のK6)。確かさが1つ以上あり、見直しをすすめていない心得を、
+ * 本局で心得どおりに指した数・確かさ・札を選んで教えたかの順に3つまで。後輩が受け継ぐ。
+ * @returns {{ good: boolean, keys: string[], sfen: string, usi: string, hits: number }[]}
+ */
+export function bestRules(book, limit = INHERIT_RULES) {
+  return [...(book?.rules ?? [])]
+    .filter((rule) => rule.keys?.length && rule.n - rule.c >= 1 && !ruleNeedsReview(rule))
+    .sort((a, b) => ((b.k ?? b.m ?? 0) - (a.k ?? a.m ?? 0)) || ((b.n - b.c) - (a.n - a.c)) || (Number(b.picked) - Number(a.picked)))
+    .slice(0, limit)
+    .map((rule) => ({ good: rule.good, keys: [...rule.keys], sfen: rule.sfen, usi: rule.usi, hits: rule.k ?? rule.m ?? 0 }));
+}
+
+/**
+ * 一門の先輩の心得を受け継ぐ(書き換えてよい作戦帳を渡す。52-9のK6)。
+ * 弟子の心得帳にない心得は、出どころ(先輩の名前)を付けて確かさ1つ(例1つ)で書く。同じ心得がもうあれば例を1つ足す
+ * (2人の先輩が同じ心得を残していれば、確かさが上がる。G:2-6 掛け算)。覚えておける数を超える分は受け継がない。
+ * @param {any} book
+ * @param {readonly { good: boolean, keys: string[], sfen?: string, usi?: string }[] | null | undefined} rules
+ * @param {{ from?: string, limit?: number }} [options]
+ * @returns {number} 受け継いだ(書いた・確かにした)心得の数
+ */
+export function inheritRules(book, rules, { from = '', limit = RULE_LIMIT } = {}) {
+  if (!book || !rules?.length) return 0;
+  book.rules = book.rules ?? [];
+  let count = 0;
+  for (const item of rules) {
+    const keys = [...new Set(item?.keys ?? [])].filter(Boolean);
+    if (!keys.length) continue;
+    const same = book.rules.find((rule) => rule.good === Boolean(item.good) && sameKeys(rule.keys, keys));
+    if (same) {
+      noteExample(same, { sfen: item.sfen ?? '', usi: item.usi ?? '', game: '' });
+      count += 1;
+      continue;
+    }
+    if (book.rules.length >= limit) break;
+    const seq = (book.ruleSeq ?? 0) + 1;
+    book.ruleSeq = seq;
+    const ex = item.sfen && item.usi ? [{ sfen: item.sfen, usi: item.usi }] : [];
+    book.rules.push({ id: `r${seq}`, good: Boolean(item.good), keys, sfen: item.sfen ?? '', usi: item.usi ?? '', n: 1, c: 0, g: '', t: 0, picked: true, ex, gs: [], ...(from ? { from } : {}) });
+    count += 1;
+  }
+  return count;
 }
 
 function noteExample(rule, { sfen, usi, game }) {
@@ -320,6 +404,6 @@ export function ruleRows(book) {
   return [...(book?.rules ?? [])].reverse().map((rule) => ({
     id: rule.id, good: rule.good, text: ruleText(rule.keys), sfen: rule.sfen, usi: rule.usi,
     sure: Math.max(0, rule.n - rule.c), n: rule.n, c: rule.c, picked: rule.picked, wide: rule.wide ?? 0, narrow: rule.narrow ?? 0,
-    used: rule.h ?? 0, hits: rule.k ?? rule.m ?? 0, backfired: rule.b ?? 0, review: ruleNeedsReview(rule),
+    used: rule.h ?? 0, hits: rule.k ?? rule.m ?? 0, backfired: rule.b ?? 0, review: ruleNeedsReview(rule), from: rule.from ?? '',
   }));
 }

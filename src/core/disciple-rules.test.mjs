@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_LIMIT, addRule, commonKeys, draftRule, forgetRule, narrowRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruledCount, widenCandidate, widenRule, widenSay } from './disciple-rules.mjs';
+import { RULE_LIMIT, RULE_LIMIT_MIN, addRule, bestRules, inheritRules, nextRuleSlot, ruleLimit, ruleOverflow, commonKeys, draftRule, forgetRule, narrowRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruledCount, widenCandidate, widenRule, widenSay } from './disciple-rules.mjs';
 import { keyPhrase, keysPhrase, movesMatchKeys } from './move-effects.mjs';
 import { createDiscipleRun, forgetRuleOf, teachRule } from './disciple-run.mjs';
+import { ichimonEntry, senpaiFriend } from './disciple-ichimon.mjs';
 
 const EDGE = '4k4/9/9/9/9/P8/9/9/LN2K4 b - 1';
 
@@ -130,5 +131,70 @@ describe('心得を広げる・狭める(52-6 K3)', () => {
     expect(out.rule?.keys).toEqual(['block', 'piece']);
     expect(/** @type {any} */ (out.state.planBook).rules.length).toBe(1);
     expect(ruledCount(out.state.planBook, 'g1')).toBe(2);
+  });
+});
+
+describe('心得を受け継ぐ・覚えておける数(52-9 K6)', () => {
+  it('覚えておける数は作戦の能力値で8〜20、次に増える値はちょうど1つ増える', () => {
+    expect(ruleLimit(0)).toBe(RULE_LIMIT_MIN);
+    expect(ruleLimit(1200)).toBe(RULE_LIMIT);
+    expect(ruleLimit(9999)).toBe(RULE_LIMIT);
+    expect(ruleLimit(undefined)).toBe(RULE_LIMIT);
+    expect(nextRuleSlot(1200)).toBe(null);
+    for (const plan of [0, 99, 100, 350, 777, 1150]) {
+      const next = /** @type {number} */ (nextRuleSlot(plan));
+      expect(ruleLimit(next)).toBe(ruleLimit(plan) + 1);
+      expect(ruleLimit(next - 1)).toBe(ruleLimit(plan));
+    }
+  });
+
+  it('いっぱいのときは、いちばん古い心得を忘れると先に言える', () => {
+    const book = {};
+    for (let i = 0; i < 3; i += 1) addRule(book, { good: false, keys: [`edge${i}`], sfen: EDGE, usi: '8i9g', limit: 3 });
+    expect(/** @type {any} */ (book).rules.length).toBe(3);
+    expect(ruleOverflow(book, { good: false, keys: ['press'] }, 3)?.keys).toEqual(['edge0']);
+    // 同じ心得なら例が増えるだけで、何も忘れない。
+    expect(ruleOverflow(book, { good: false, keys: ['edge1'] }, 3)).toBe(null);
+    expect(ruleOverflow(book, { good: false, keys: ['press'] }, 4)).toBe(null);
+    addRule(book, { good: false, keys: ['press'], sfen: EDGE, usi: '8i9g', limit: 3 });
+    expect(/** @type {any} */ (book).rules.map((rule) => rule.keys[0])).toEqual(['edge1', 'edge2', 'press']);
+  });
+
+  it('一門に残す心得は、確かで裏目の少ない心得を、心得どおりの数の多い順に3つまで', () => {
+    const book = /** @type {any} */ ({});
+    for (const [index, keys] of [['block:L'], ['edge'], ['press'], ['check'], ['aim:R']].entries()) addRule(book, { good: index % 2 === 0, keys, sfen: EDGE, usi: '8i9g' });
+    book.rules[0].k = 3;
+    book.rules[1].k = 9;
+    book.rules[2].c = 1; // 確かさ0は残さない
+    book.rules[3].k = 6; book.rules[3].m = 4; book.rules[3].b = 3; // 裏目が多い心得は残さない
+    const best = bestRules(book);
+    expect(best.map((rule) => rule.keys[0])).toEqual(['edge', 'block:L', 'aim:R']);
+    expect(best[0]).toMatchObject({ good: false, hits: 9, sfen: EDGE, usi: '8i9g' });
+  });
+
+  it('先輩の心得を出どころ付きで受け継ぎ、同じ心得は確かになり、覚えておける数を超えない', () => {
+    const book = /** @type {any} */ ({});
+    addRule(book, { good: false, keys: ['block:L'], sfen: EDGE, usi: '8i9g' });
+    const inherited = [{ good: false, keys: ['block:L'], sfen: EDGE, usi: '8i9g' }, { good: true, keys: ['press'], sfen: EDGE, usi: '8i9g' }, { good: false, keys: ['edge'] }];
+    expect(inheritRules(book, inherited, { from: '湊', limit: 2 })).toBe(2);
+    expect(book.rules.length).toBe(2);
+    expect(book.rules[0].n).toBe(2);
+    expect(book.rules[1]).toMatchObject({ good: true, keys: ['press'], n: 1, c: 0, picked: true, from: '湊' });
+    expect(ruleRows(book)[0].from).toBe('湊');
+    expect(inheritRules(book, null)).toBe(0);
+  });
+
+  it('育て終えた弟子の心得が一門に残り、連れていった次の弟子が受け継ぐ', () => {
+    let state = createDiscipleRun({ discipleId: 'd1', seed: 3 });
+    state = teachRule(state, { good: false, keys: ['block:L'], sfen: EDGE, usi: '8i9g', game: 'g1' }).state;
+    const entry = ichimonEntry({ ...state, end: { kind: 'pro', turn: 10 } });
+    expect(entry.rules.map((rule) => rule.keys)).toEqual([['block:L']]);
+    const friend = senpaiFriend(entry);
+    expect(friend.rules?.length).toBe(1);
+    const next = createDiscipleRun({ discipleId: 'd2', seed: 4, team: [friend] });
+    expect(next.planBook.rules).toEqual([expect.objectContaining({ keys: ['block:L'], good: false, from: entry.name })]);
+    expect(next.log.some((line) => line.text === `${entry.name}の心得を受け継いだ（1つ）`)).toBe(true);
+    // 心得のない先輩(前の版の一門)は何も受け継がない。
+    expect(senpaiFriend({ ...entry, rules: undefined }).rules).toBe(null);
   });
 });

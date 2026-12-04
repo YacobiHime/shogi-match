@@ -73,6 +73,7 @@
           <button v-for="friend in pool" :key="friend.id" type="button" class="disciple__team-chip" :aria-pressed="teamIds.includes(friend.id)"
             :disabled="!teamIds.includes(friend.id) && teamIds.length >= TEAM_SIZE" :data-disciple-friend="friend.id" @click="toggleFriend(friend.id)">
             <b>{{ friend.name }}</b><small>{{ friend.senpai ? friend.title : '研究会の仲間' }}</small>
+            <small v-if="friend.rules?.length" data-disciple-friend-rules>心得{{ friend.rules.length }}つを受け継げる</small>
           </button>
         </div>
       </section>
@@ -207,6 +208,7 @@
         <h4>{{ notesCard === ADVICE_SHEET ? '師匠の教え' : notesCard === RULE_SHEET ? '心得帳' : `研究ノート　${notesLabel}` }}<button type="button" class="disciple__x" aria-label="閉じる" @click="notesCard = ''">×</button></h4>
         <p v-if="notesCard === ADVICE_SHEET" class="disciple__muted">検討で教えた手。同じ局面ならこの手を、条件の合う似た局面なら、悪い手でないときにこの手を指す。条件を押すと外れる。</p>
         <p v-else-if="notesCard === RULE_SHEET" class="disciple__muted">検討で「いい手」「よくない手」と教えた心得。盤は教えた手。同じ心得をまた教えると、確かさが上がる。</p>
+        <p v-if="notesCard === RULE_SHEET" class="disciple__muted" data-disciple-rule-room>覚えておける心得 {{ ruleList.length }}/{{ ruleRoom.limit }}<template v-if="ruleRoom.next != null">（作戦が{{ ruleRoom.next }}になると1つ増える）</template></p>
         <p v-if="notesCard === RULE_SHEET" class="disciple__extra" data-disciple-rule-summary>{{ ruleTotals.games ? `本局${ruleTotals.games}局で心得どおり${ruleTotals.hits}手（手を変えた${ruleTotals.changed}手・裏目${ruleTotals.backfired}手）` : 'まだ本局で使っていない（観戦した局で効く）' }}<template v-if="ruleTotals.next">　次の節目（{{ ruleTotals.next }}手）まであと{{ ruleTotals.left }}手</template></p>
         <p v-else class="disciple__muted">観戦した対局で定跡のあとに指して形勢を保った手と、一門の先輩・師匠の棋譜から写した手。同じ局面になったら、考えずにこの手を指す。負けた局で大きく損をした手は×（次は避ける）。</p>
         <div class="disciple__notes-body">
@@ -244,7 +246,7 @@
             <li v-for="(row, index) in ruleList" :key="row.id">
               <button type="button" class="disciple__opt" :aria-pressed="ruleRow?.id === row.id" :data-disciple-rule-row="index" @click="noteIndex = index">
                 {{ row.good ? '○' : '×' }} {{ row.text }}
-                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}{{ row.wide ? `・広げた${row.wide}回` : '' }}{{ row.narrow ? `・狭めた${row.narrow}回` : '' }}{{ row.used ? `・本局で${row.used}局${row.hits}手` : '' }}{{ row.backfired ? `・裏目${row.backfired}回` : '' }}</small>
+                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}{{ row.wide ? `・広げた${row.wide}回` : '' }}{{ row.narrow ? `・狭めた${row.narrow}回` : '' }}{{ row.used ? `・本局で${row.used}局${row.hits}手` : '' }}{{ row.backfired ? `・裏目${row.backfired}回` : '' }}{{ row.from ? `・${row.from}から受け継いだ` : '' }}</small>
                 <small v-if="row.review" class="disciple__warn" data-disciple-rule-review>裏目が多い</small>
               </button>
               <div v-if="ruleRow?.id === row.id" class="disciple__conds">
@@ -672,6 +674,7 @@
             <template v-else>
               <p class="disciple__teach-said" data-disciple-rule-restate>{{ view?.name }}「{{ rule.say }}」</p>
               <p v-for="(miss, index) in rule.misses" :key="miss.id" class="disciple__teach-said disciple__rule-miss" :data-disciple-rule-miss="index">{{ view?.name }}「{{ miss.say }}」</p>
+              <small v-if="ruleForget" class="disciple__warn" data-disciple-rule-full>心得帳がいっぱい（{{ ruleRoom.limit }}つ）なので、いちばん古い「{{ ruleForget }}」を忘れる</small>
               <button v-if="rule.widen?.wider" type="button" class="disciple__link" data-disciple-rule-separate @click="toggleRuleTogether">{{ rule.together ? '前の心得と合わせない' : '前の心得と合わせる' }}</button>
               <small v-if="rule.examples.length">前の対局で、この心得に当てはまる{{ view?.name }}の手</small>
               <small v-else>前の対局には、この心得に当てはまる手はなかった</small>
@@ -866,7 +869,7 @@ import {
 } from "./core/disciple-run.mjs";
 import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
-import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruleSummary, ruleText, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
+import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, nextRuleSlot, ruleExamples, ruleLimit, ruleOverflow, ruleRestate, ruleRows, ruleSummary, ruleText, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
 import { moveEffects } from "./core/move-effects.mjs";
 import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
 import { loadMyGames } from "./core/my-games.mjs";
@@ -1406,6 +1409,18 @@ const ruleList = computed(() => (state.value ? ruleRows(planBookOf(state.value))
 // 心得の合計と次の節目(52-8のK5。G:5-2 目の前のごほうび)と、見直したい心得の数(G:7-3)。
 const ruleTotals = computed(() => ruleSummary(state.value ? planBookOf(state.value) : null));
 const ruleReviewCount = computed(() => ruleList.value.filter((row) => row.review).length);
+// 覚えておける心得の数と、次に1つ増える作戦の能力値(52-9のK6。G:5-2)。
+const ruleRoom = computed(() => {
+  const plan = state.value?.stats?.plan;
+  return { limit: ruleLimit(plan), next: nextRuleSlot(plan) };
+});
+// 言い直しの段で、書くと忘れてしまう心得の言葉(広げるときは増えないので出さない)。
+const ruleForget = computed(() => {
+  const draft = rule.value;
+  if (!draft || draft.step !== "restate" || !state.value || (draft.together && draft.widen)) return "";
+  const gone = ruleOverflow(planBookOf(state.value), { good: draft.good, keys: draft.keys ?? [] }, ruleRoom.value.limit);
+  return gone ? ruleText(gone.keys) : "";
+});
 const ruleRow = computed(() => (notesCard.value === RULE_SHEET ? ruleList.value[Math.min(noteIndex.value, Math.max(0, ruleList.value.length - 1))] ?? null : null));
 function forgetRuleNow(id: string) {
   if (!state.value) return;
