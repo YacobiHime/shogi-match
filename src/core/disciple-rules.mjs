@@ -21,13 +21,17 @@ export const RULE_PICK_MAX = 2;
 export const RULE_EXAMPLES = 2;
 /** 心得に残す例(広げる・狭めるときに使う)の数。 */
 export const RULE_EX_LIMIT = 4;
+/** 心得どおりの手の数の節目(52-8のK5)。越えたら弟子が一言言う。 */
+export const RULE_MILESTONES = [5, 10, 30, 50, 100];
+/** 見直しをすすめる裏目の数(52-8)。裏目がこれ以上で、心得で手を変えた数の半分以上なら。 */
+export const RULE_REVIEW_BACKFIRE = 2;
 /** 「場所」「駒」の印。これだけが残る共通部分では広げない(いちばん勘違いを生みやすい。G:4-3)。 */
 const WEAK_KEYS = new Set(['edge', 'promote', 'enter', 'back', 'piece', 'drop']);
 const baseKey = (key) => String(key).split(':')[0];
 const sameKeys = (a, b) => a.length === b.length && a.every((key) => b.includes(key));
 
 /**
- * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number, h?: number, m?: number, b?: number }} DiscipleRule
+ * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number, h?: number, k?: number, m?: number, b?: number }} DiscipleRule
  * nは同じ向きの例の数、cは反対の例の数(狭められなかったニアミス)。pickedは札を選んで教えたか(選ばなかったら全部を合わせた狭い心得)。
  * exは同じ向きの例(はじめの手を含む)、gsは教わった対局、wide・narrowは広げた・狭めた回数。
  * hは本局で使った局の数、mは心得で手を変えた数、bは裏目に出た数(K4)。
@@ -229,12 +233,14 @@ export function narrowRule(book, id, add) {
 
 /**
  * 観戦した本局で心得を使った回数を数える(52-3のK4。書き換えてよい作戦帳を渡す)。
- * 心得ごとに、使った局の数h・心得で手を変えた数m・裏目に出た数bを足す。
+ * 心得ごとに、使った局の数h・心得どおりの手の数k・心得で手を変えた数m・裏目に出た数bを足す。
+ * 作戦帳の合計ruleLog(忘れさせた心得の分も残す。52-8のK5)にも足し、節目を越えたらmilestoneに返す。
  * @param {readonly { d?: { g?: string, b?: string, u?: number } }[]} entries
- * @returns {{ used: number, changed: number, backfired: number }} usedは使った心得の数
+ * @returns {{ used: number, hits: number, changed: number, backfired: number, milestone: number | null }} usedは使った心得の数
  */
 export function noteRuleGame(book, entries) {
   const ids = new Set();
+  let hits = 0;
   let changed = 0;
   let backfired = 0;
   const per = new Map();
@@ -242,20 +248,64 @@ export function noteRuleGame(book, entries) {
     const d = entry?.d;
     if (!d?.g) continue;
     ids.add(d.g);
-    const tally = per.get(d.g) ?? { m: 0, b: 0 };
+    hits += 1;
+    const tally = per.get(d.g) ?? { k: 0, m: 0, b: 0 };
+    tally.k += 1;
     if (d.b) { tally.m += 1; changed += 1; }
     if (d.u) { tally.b += 1; backfired += 1; }
     per.set(d.g, tally);
   }
+  // 合計は、心得ごとの数を足す前に読む(前の版の作戦帳は心得ごとの数から作るため)。
+  const log = book ? ruleLogOf(book) : null;
   for (const rule of book?.rules ?? []) {
     const tally = per.get(rule.id);
     if (!tally) continue;
     rule.h = (rule.h ?? 0) + 1;
+    rule.k = (rule.k ?? 0) + tally.k;
     rule.m = (rule.m ?? 0) + tally.m;
     rule.b = (rule.b ?? 0) + tally.b;
   }
-  return { used: ids.size, changed, backfired };
+  let milestone = null;
+  if (log && hits) {
+    const before = log.hits;
+    book.ruleLog = { games: log.games + 1, hits: log.hits + hits, changed: log.changed + changed, backfired: log.backfired + backfired };
+    milestone = [...RULE_MILESTONES].reverse().find((mark) => before < mark && book.ruleLog.hits >= mark) ?? null;
+  }
+  return { used: ids.size, hits, changed, backfired, milestone };
 }
+
+/** 作戦帳の心得の合計(前の版の保存には無いので、心得ごとの数から作る)。 */
+function ruleLogOf(book) {
+  if (book?.ruleLog) return { games: 0, hits: 0, changed: 0, backfired: 0, ...book.ruleLog };
+  const rules = book?.rules ?? [];
+  return {
+    games: rules.reduce((max, rule) => Math.max(max, rule.h ?? 0), 0),
+    hits: rules.reduce((sum, rule) => sum + (rule.k ?? rule.m ?? 0), 0),
+    changed: rules.reduce((sum, rule) => sum + (rule.m ?? 0), 0),
+    backfired: rules.reduce((sum, rule) => sum + (rule.b ?? 0), 0),
+  };
+}
+
+/** 節目を越えたときの弟子の一言(52-8)。 */
+export function ruleMilestoneLine(mark) {
+  if (mark >= 50) return `心得どおりの手が${mark}手に。「教わったことは、もう考えなくても手が覚えています」`;
+  if (mark >= 30) return `心得どおりの手が${mark}手に。「迷ったときは、心得帳を思い出すようにしています」`;
+  if (mark >= 10) return `心得どおりの手が${mark}手に。「教わったことが、少しずつ指し手に出てきました」`;
+  return `心得どおりの手が${mark}手に。「教わった心得、ちゃんと使えました」`;
+}
+
+/**
+ * 心得帳の上に出す合計(52-8)。次の節目までの残りも返す(G:5-2 目の前のごほうび)。
+ * @returns {{ games: number, hits: number, changed: number, backfired: number, next: number | null, left: number }}
+ */
+export function ruleSummary(book) {
+  const log = ruleLogOf(book);
+  const next = RULE_MILESTONES.find((mark) => mark > log.hits) ?? null;
+  return { ...log, next, left: next == null ? 0 : next - log.hits };
+}
+
+/** 裏目が多く、見直しをすすめる心得か(52-8)。 */
+export const ruleNeedsReview = (rule) => (rule.b ?? 0) >= RULE_REVIEW_BACKFIRE && (rule.b ?? 0) * 2 >= Math.max(1, rule.m ?? 0);
 
 /** 心得を忘れさせる。 */
 export function forgetRule(book, id) {
@@ -270,6 +320,6 @@ export function ruleRows(book) {
   return [...(book?.rules ?? [])].reverse().map((rule) => ({
     id: rule.id, good: rule.good, text: ruleText(rule.keys), sfen: rule.sfen, usi: rule.usi,
     sure: Math.max(0, rule.n - rule.c), n: rule.n, c: rule.c, picked: rule.picked, wide: rule.wide ?? 0, narrow: rule.narrow ?? 0,
-    used: rule.h ?? 0, backfired: rule.b ?? 0,
+    used: rule.h ?? 0, hits: rule.k ?? rule.m ?? 0, backfired: rule.b ?? 0, review: ruleNeedsReview(rule),
   }));
 }

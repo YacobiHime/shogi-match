@@ -15,6 +15,8 @@ export const RULE_GOOD_MARGIN = 60;
 export const RULE_CANDIDATES = 6;
 /** 心得で選び直した手が、心得を使わずに考えた手よりエンジンの読みでこれだけ以上悪ければ「心得が裏目に」(エンジンの点)。 */
 export const RULE_BACKFIRE_LOSS = 60;
+/** 駒の取り合いの局面(最善が駒得・成る・王手の手)で、よくない手の心得の差に掛ける割合(52-8のK5)。いい手の心得は使わない。 */
+export const RULE_TACTICAL_SCALE = 0.5;
 /** 確かさが1になる例の数(同じ向きの例から反対の例を引いた数)。 */
 export const RULE_SURE_FULL = 2;
 
@@ -72,12 +74,16 @@ export function ruleMatches(rules, sfen, usiList) {
  * baseがよくない手の心得に当たれば、当たらない手のうち、最善との差がRULE_BAD_MARGIN×確かさ以内でいちばん点の高い手。
  * baseがいい手の心得に当たればそのまま。そうでなければ、いい手の心得に当たる手のうち、差がRULE_GOOD_MARGIN×確かさ以内の手。
  * scoreは手の一覧を同じ深さで読んだ点(Map)を返す。orderは避けるときの候補の並び(人が指しそうな順など)。
+ * tacticalは駒の取り合いの局面(52-8)。よくない手の心得だけを、差をRULE_TACTICAL_SCALE倍に狭めて使う。
  * @param {{ sfen: string, rules: readonly { id: string, good: boolean, keys: readonly string[], w: number }[], best: string, base?: string, legal: readonly string[],
- *   score: (list: string[]) => Map<string, number>, order?: (list: string[]) => string[] }} input
+ *   score: (list: string[]) => Map<string, number>, order?: (list: string[]) => string[], tactical?: boolean }} input
  * @returns {{ move: string, rule: string, good: boolean, base: string } | null}
  */
-export function pickByRules({ sfen, rules, best, base = best, legal, score, order = (list) => list }) {
+export function pickByRules({ sfen, rules, best, base = best, legal, score, order = (list) => list, tactical = false }) {
   if (!rules?.length || !best || !base) return null;
+  if (tactical) rules = rules.filter((rule) => !rule.good);
+  if (!rules.length) return null;
+  const scale = tactical ? RULE_TACTICAL_SCALE : 1;
   const matches = ruleMatches(rules, sfen, legal);
   const at = (usi) => matches.get(usi) ?? { good: null, bad: null };
   const hit = at(base);
@@ -95,9 +101,10 @@ export function pickByRules({ sfen, rules, best, base = best, legal, score, orde
     const first = clean.filter((usi) => usi === best || at(usi).good);
     const cands = [...new Set([...first, ...order(clean.filter((usi) => !first.includes(usi)))])].slice(0, RULE_CANDIDATES);
     if (!cands.length) return null;
-    const ok = within(cands, () => RULE_BAD_MARGIN * hit.bad.w);
+    const ok = within(cands, () => RULE_BAD_MARGIN * scale * hit.bad.w);
     return ok.length ? { move: ok[0], rule: hit.bad.id, good: false, base } : null;
   }
+  if (tactical) return null;
   if (hit.good) return { move: base, rule: hit.good.id, good: true, base };
   const goods = legal.filter((usi) => usi !== base && at(usi).good && !at(usi).bad)
     .sort((a, b) => (at(b).good?.w ?? 0) - (at(a).good?.w ?? 0)).slice(0, RULE_CANDIDATES);

@@ -29,7 +29,7 @@ import { TEAI_RATING } from './teai.mjs';
 import { discipleTimeRule, watchTimeControl } from './time-control.mjs';
 import { WATCH_THINK_BUDGET_MS } from './reason-think.mjs';
 import { LEARNING_HANDICAPS } from './learning-setup.mjs';
-import { RULES_PER_GAME, addRule, forgetRule, narrowRule, noteRuleGame, ruledCount, widenRule } from './disciple-rules.mjs';
+import { RULES_PER_GAME, addRule, forgetRule, narrowRule, noteRuleGame, ruleMilestoneLine, ruledCount, widenRule } from './disciple-rules.mjs';
 
 export const DISCIPLE_RUN_KEY = 'yacobihime:shogi-match:disciple:v1';
 export const DISCIPLE_RUN_VERSION = 1;
@@ -790,6 +790,7 @@ export function playEvent(state, options = {}) {
     const ruled = noteRuleGame(next.planBook, options.entries);
     if (ruled.used) news.push(`心得どおりに指した（${ruled.used}つ）`);
     if (ruled.backfired) news.push(`心得が裏目に出た手があった（${ruled.backfired}手）`);
+    if (ruled.milestone) news.push(ruleMilestoneLine(ruled.milestone));
   }
   // 1局目に負けた相手の作戦は、覚えられそうな作戦に入る(やられて覚える。35-12)。
   if (played.result.games[0] && !played.result.games[0].win && noteSeen(next.planBook, today?.opponentStyle)) news.push('相手の作戦を覚えられそう');

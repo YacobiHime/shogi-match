@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_BAD_MARGIN, pickByRules, ruleMatches, ruleSure, rulesSpec } from './rule-play.mjs';
+import { RULE_BAD_MARGIN, RULE_TACTICAL_SCALE, pickByRules, ruleMatches, ruleSure, rulesSpec } from './rule-play.mjs';
 import { chooseThinkingMove, thinkProfile } from './reason-think.mjs';
-import { noteRuleGame, ruleRows, ruleText } from './disciple-rules.mjs';
+import { RULE_MILESTONES, noteRuleGame, ruleMilestoneLine, ruleNeedsReview, ruleRows, ruleSummary, ruleText } from './disciple-rules.mjs';
 import { ruleNote, reviewRows, thoughtLine } from './disciple-review.mjs';
 import { createWatchWaza, watchRuleStep } from './watch-waza.mjs';
 import { createRng } from './ryuo-random.mjs';
@@ -75,8 +75,8 @@ describe('心得を本局で使う(52-3のK4)', () => {
       { move: '2g2f', eval: 0 },
     ];
     const tally = noteRuleGame(book, entries);
-    expect(tally).toEqual({ used: 1, changed: 1, backfired: 1 });
-    expect(ruleRows(book)[0]).toMatchObject({ used: 1, backfired: 1 });
+    expect(tally).toEqual({ used: 1, hits: 1, changed: 1, backfired: 1, milestone: null });
+    expect(ruleRows(book)[0]).toMatchObject({ used: 1, hits: 1, backfired: 1 });
     expect(thoughtLine(entries[0])).toBe('心得どおりに指します');
     const note = ruleNote(entries, 1, book.rules, ruleText, { start: S });
     expect(note?.backfire).toBe(true);
@@ -96,5 +96,43 @@ describe('心得を本局で使う(52-3のK4)', () => {
     expect(second.cutin.kindLabel).toBe('ひかりの心得で避けた');
     expect(first.cutin.size).toBe('big');
     expect(second.cutin.size).not.toBe('big');
+  });
+});
+
+describe('心得の続き(52-8のK5)', () => {
+  it('駒の取り合いの局面では、よくない手の心得だけを差を半分に狭めて使う', () => {
+    const bad = [{ id: 'c', good: false, keys: ['piece:S'], w: 1 }];
+    const pick = (gap) => pickByRules({ sfen: S, rules: bad, best: '7a7b', legal: ['7a7b', '5a4b'], score: () => new Map([['7a7b', 0], ['5a4b', -gap]]), tactical: true });
+    expect(pick(RULE_BAD_MARGIN * RULE_TACTICAL_SCALE - 1)?.move).toBe('5a4b');
+    expect(pick(RULE_BAD_MARGIN * RULE_TACTICAL_SCALE + 1)).toBeNull();
+    const good = [{ id: 'b', good: true, keys: ['open:L', 'piece:P'], w: 1 }];
+    const goodPick = pickByRules({ sfen: S, rules: good, best: '7a7b', legal: ['7a7b', '9c9d'], score: () => new Map([['7a7b', 0], ['9c9d', 0]]), tactical: true });
+    expect(goodPick).toBeNull();
+  });
+
+  it('心得どおりの手の合計を作戦帳に残し、節目を越えたら一言を返す', () => {
+    const book = { rules: [{ id: 'r1', good: false, keys: ['open:L'], sfen: S, usi: '9c9d', n: 2, c: 0, g: '', t: 0, picked: true }] };
+    const entry = { move: '7a7b', eval: 0, d: { g: 'r1', b: '9c9d' } };
+    expect(ruleSummary(book)).toMatchObject({ games: 0, hits: 0, next: RULE_MILESTONES[0], left: RULE_MILESTONES[0] });
+    const first = noteRuleGame(book, [entry, entry, entry]);
+    expect(first.milestone).toBeNull();
+    const second = noteRuleGame(book, [entry, entry]);
+    expect(second.milestone).toBe(5);
+    expect(ruleMilestoneLine(5)).toContain('5手');
+    expect(ruleSummary(book)).toMatchObject({ games: 2, hits: 5, changed: 5, next: 10, left: 5 });
+    // 心得を忘れさせても合計は残る。
+    book.rules = [];
+    expect(ruleSummary(book).hits).toBe(5);
+  });
+
+  it('前の版の作戦帳(合計なし)は、心得ごとの数から合計を作る', () => {
+    const book = { rules: [{ id: 'r1', good: false, keys: ['open:L'], h: 3, m: 4, b: 1 }] };
+    expect(ruleSummary(book)).toMatchObject({ games: 3, hits: 4, changed: 4, backfired: 1 });
+  });
+
+  it('裏目が2回以上で、手を変えた数の半分以上なら見直しをすすめる', () => {
+    expect(ruleNeedsReview({ m: 4, b: 2 })).toBe(true);
+    expect(ruleNeedsReview({ m: 10, b: 2 })).toBe(false);
+    expect(ruleNeedsReview({ m: 1, b: 1 })).toBe(false);
   });
 });

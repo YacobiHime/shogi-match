@@ -252,10 +252,11 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
 
   };
   const plain = plainPick();
-  // 心得(52-3のK4): 詰み・駒の取り合いの局面とうっかりの手では使わない。心得を使わずに考えた手が心得に当たるか見て、
+  // 心得(52-3のK4): 詰みの局面とうっかりの手では使わない。心得を使わずに考えた手が心得に当たるか見て、
   // 読みの最善との差が小さい手のあいだだけで、心得に合う手を選ぶ。
+  // 駒の取り合いの局面(tactical)では、よくない手の心得だけを、差を半分に狭めて使う(52-8のK5。端の桂で駒を取る手などにも効かせる)。
   // 読みで1手の時間を使い切っていても、心得に当たる手があるときだけ、少しの時間(RULE_CHECK_MS)で確かめる。
-  if (rules?.length && !careless && !tactical && Math.abs(best.score) < MATE - 100) {
+  if (rules?.length && !careless && Math.abs(best.score) < MATE - 100) {
     const legal = legalMoves(state);
     const scored = new Map();
     const score = (list) => {
@@ -268,7 +269,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
       const quick = scoreMoves(sfen, list, { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: RULE_CHECK_MS });
       return [...list].sort((x, y) => (quick.get(y)?.score ?? -Infinity) - (quick.get(x)?.score ?? -Infinity));
     };
-    const ruled = pickByRules({ sfen, rules, best: best.move, base: plain.move, legal, score, order });
+    const ruled = pickByRules({ sfen, rules, best: best.move, base: plain.move, legal, score, order, tactical });
     if (ruled) {
       const value = ruled.move === plain.move ? { score: plain.score, pv: plain.line } : scored.get(ruled.move);
       return done(ruled.move, 'rule', ruled.good ? 'rule' : 'rule-avoid', { score: value?.score ?? best.score, line: value?.pv ?? [ruled.move], rule: ruled.rule, ruleGood: ruled.good, base: plain.move });
