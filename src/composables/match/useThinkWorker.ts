@@ -9,6 +9,10 @@ type ThinkRequest = {
   era?: string | null;
   /** 心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。 */
   rules?: { id: string; good: boolean; keys: string[]; w: number }[] | null;
+  /** 初めからの手(USI)。自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)。 */
+  history?: readonly string[] | null;
+  /** 妙手のスキルが働く確率(docs/magic-move-design.mdの5章)。 */
+  magic?: number;
 };
 
 export function createThinker() {

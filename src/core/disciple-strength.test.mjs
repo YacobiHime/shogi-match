@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AIM, CAUSES, DISCIPLES, PLAY_STYLES, SKILLS, STAT_KEYS, addGains, applyAptitudes, causeOf, diminish, discipleMoveSettings, discipleSelfplaySettings, discipleStrength, discipleWatchMoves, effectiveLevel, failChance, phaseSettings,
+  AIM, CAUSES, DISCIPLES, PLAY_STYLES, SKILLS, STAT_KEYS, addGains, applyAptitudes, causeOf, diminish, discipleMoveSettings, discipleSelfplaySettings, discipleStrength, discipleWatchMoves, effectiveLevel, magicChance, failChance, phaseSettings,
   judgeGuess, overallLevel, raiseAptitude, skillEffects, statLevel, statRank, trainingGains, watchMarks, winChance,
 } from './disciple-strength.mjs';
 import { sourceLevelOf, sourceLevelSettings } from './strength-settings.mjs';
@@ -261,5 +261,13 @@ describe('熟練度の強さ(49-15)', () => {
     expect(masteryLevelBonus(55)).toBe(1);
     expect(masteryLevelBonus(70)).toBe(2);
     expect(masteryLevelBonus(100)).toBe(2.5);
+  });
+});
+
+describe('妙手のスキルの確率(docs/magic-move-design.mdの5章)', () => {
+  it('スキルがあれば0.5、主導型なら1.1倍、なければ0', () => {
+    expect(magicChance(['myoshu'])).toBe(0.5);
+    expect(magicChance(['myoshu'], 'lead')).toBe(0.55);
+    expect(magicChance(['closer'], 'lead')).toBe(0);
   });
 });

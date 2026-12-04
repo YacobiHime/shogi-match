@@ -878,7 +878,7 @@ import { LESSON_ROUNDS, autoPick, cardById, cardFits, lessonHands, scoreLesson }
 import { useEngineGame } from "./composables/match/useEngineGame";
 import { paceMs, watchClocks } from "./core/watch-pace.mjs";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
-import { createWatchWaza, planNames, watchAdviceStep, watchMemoStep, watchRuleStep, watchWazaStep } from "./core/watch-waza.mjs";
+import { createWatchWaza, planNames, watchAdviceStep, watchMagicStep, watchMemoStep, watchRuleStep, watchWazaStep } from "./core/watch-waza.mjs";
 import { WAZA_EFFECT_KEY, wazaChime } from "./core/move-waza.mjs";
 import { createWazaAudio } from "./waza-audio";
 import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
@@ -1755,7 +1755,10 @@ function revealMoves(current: Watch, upto: number, { quiet = false }: { quiet?: 
     // 心得で選んだ手は、技の帯より先に「心得どおり！」(52-3のK4。教えたことが本局で効いたことを見せる)。
     const ruled = stage === "rule" && mineMove;
     const ruleGood = (entry.d as { v?: number } | undefined)?.v === 1;
-    const step = taught ? watchAdviceStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
+    // 妙手のスキルで指した手は「妙手！」の大きな帯(docs/magic-move-design.mdの5章)。
+    const magic = stage === "magic" && mineMove;
+    const step = magic ? watchMagicStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
+      : taught ? watchAdviceStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
       : ruled ? watchRuleStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", good: ruleGood, simple: choice === "simple" })
       : wazaStep ?? (memo ? watchMemoStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" }) : null);
     wazaSeen = index + 1;

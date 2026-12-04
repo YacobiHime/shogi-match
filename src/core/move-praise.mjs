@@ -2,6 +2,7 @@
 // 追加のエンジン探索は行わず、手番開始時の浅い／深い解析とCPU探索の評価を使う。
 // 神の一手の基準は棋譜解析と共通で、god-move.mjsにある。対局中は上限なく褒める。
 import { GOD_MOVE_SHALLOW_DEFICIT, PIECE_VALUES, judgeGodMove } from './god-move.mjs';
+import { UGLY_TEXT } from './ugly-move.mjs';
 
 export { GOD_MOVE_SHALLOW_DEFICIT };
 
@@ -35,20 +36,26 @@ function rankedCandidates(candidates = []) {
     .sort((left, right) => left.rank - right.rank);
 }
 
+/** 悪く見える手の一言(「駒をただで渡すのに、これが最善！ 」)。 */
+function uglyPraise(ugly) {
+  const kind = ugly?.find((k) => UGLY_TEXT[k]);
+  return kind ? `${UGLY_TEXT[kind]}、これが最善！ ` : '';
+}
+
 /**
  * 手番開始時の解析から、指した手が好手か神の一手かを判定する。
  * deep・shallowの評価はどちらも手番側（プレイヤー）視点。sacrificeはその手が捨て駒か、
  * obviousは駒を取る・逃げるといった当たり前の手か(god-move.mjsのmoveContext)。
  * @param {{
  *   move?: string, deepCandidates?: PraiseCandidate[], shallowCandidates?: PraiseCandidate[],
- *   sacrifice?: boolean, obvious?: boolean,
+ *   sacrifice?: boolean, obvious?: boolean, ugly?: readonly string[],
  * }} [options]
  */
 export function classifyMoveQuality({
-  move, deepCandidates = [], shallowCandidates = [], sacrifice = false, obvious = false,
+  move, deepCandidates = [], shallowCandidates = [], sacrifice = false, obvious = false, ugly = [],
 } = {}) {
-  const god = judgeGodMove({ move, deepCandidates, shallowCandidates, sacrifice, obvious });
-  if (god) return { kind: 'god', score: god.score, gap: god.gap };
+  const god = judgeGodMove({ move, deepCandidates, shallowCandidates, sacrifice, obvious, ugly });
+  if (god) return { kind: 'god', score: god.score, gap: god.gap, ugly: god.ugly };
   const deep = rankedCandidates(deepCandidates);
   const best = deep[0];
   const second = deep[1];
@@ -210,7 +217,8 @@ export function getMovePraise({
   if (sound && quality?.kind === 'god') {
     return {
       key: 'praise-god-move',
-      text: `評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だね！`,
+      // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/magic-move-design.mdの4章)。
+      text: `${uglyPraise(quality.ugly)}評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だね！`,
     };
   }
   if (turning?.key === 'praise-reversal') return turning;

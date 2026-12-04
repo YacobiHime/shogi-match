@@ -3240,6 +3240,7 @@ import {
 } from "./game-state";
 import { ShogiEngine } from "./core/engine.js";
 import { capGodMoves, judgeGodMove, moveContext } from "./core/god-move.mjs";
+import { uglyMove } from "./core/ugly-move.mjs";
 import { GUIDE_FROM_PLY, GUIDE_SEARCH, chooseGuidedMove } from "./core/guided-play.mjs";
 import {
   MAX_DIAGNOSED_LEVEL,
@@ -5004,6 +5005,8 @@ let playerMoveFlair: {
   trivial: boolean;
   sacrifice: boolean;
   obvious: boolean;
+  /** 人の目に悪く見える手の種類(ugly-move.mjs)。 */
+  ugly: string[];
   materialGain: number;
   /** 指した手が当たる手筋(move-tesuji.mjs)。手筋の名前でほめるのに使う。 */
   tesuji: string[];
@@ -12542,6 +12545,7 @@ async function playerMovePraise(options: {
         shallowCandidates: baseline.shallow,
         sacrifice: flair.sacrifice,
         obvious: flair.obvious,
+        ugly: flair.ugly,
       })
     : null;
   const cpuMatePly = parseMateScore(cpuCandidates.find(({ rank }) => rank === 1));
@@ -13323,6 +13327,8 @@ function applyMove(usi: string, actor: "player" | "cpu") {
   const contextBefore = actor === "player" && !reviewMode.value && coachLevel.value === "detailed"
     ? moveContext(currentSfen.value, usi, moveHistory.at(-1) ?? "")
     : null;
+  // 人の目に悪く見える手か(手損・利きの悪い駒打ち・悪形。神の一手の見つけにくさ。docs/magic-move-design.mdの4章)。
+  const uglyBefore = contextBefore ? uglyMove(currentSfen.value, usi, { history: moveHistory, context: contextBefore }).kinds : [];
   const sfenBeforeMove = currentSfen.value;
   const move = active.value ? record.value.position.createMoveByUSI(usi) : null;
   if (!move || !record.value.append(move)) return false;
@@ -13367,6 +13373,7 @@ function applyMove(usi: string, actor: "player" | "cpu") {
       trivial: recapture || (legalMoveCountBefore > 0 && legalMoveCountBefore <= 2),
       sacrifice: contextBefore?.sacrifice ?? false,
       obvious: contextBefore?.obvious ?? false,
+      ugly: uglyBefore,
       materialGain: move.capturedPieceType
         ? materialGain({
             capturedPieceType: move.capturedPieceType,
@@ -13932,6 +13939,7 @@ async function reasonCpuMove(planMove: string | null, legalMoves: string[]) {
     planMove,
     seed: (Math.random() * 0x7fffffff) | 0,
     lastMove,
+    history: moveHistory.slice(-8),
     era: "reiwa",
   });
   const move = typeof thought?.move === "string" && legalMoves.includes(thought.move) ? thought.move : "";

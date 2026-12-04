@@ -5,7 +5,7 @@
 
 import { createRng } from './ryuo-random.mjs';
 import {
-  APTITUDE_KEYS, DISCIPLES, ELO_PER_LEVEL, masteryLevelBonus, MOOD_SCALE, REVEAL_AFTER, STAT_KEYS, STAT_LABELS, TRAININGS, addGains, diminish, discipleById, discipleStrength, effectiveLevel,
+  APTITUDE_KEYS, DISCIPLES, ELO_PER_LEVEL, masteryLevelBonus, MOOD_SCALE, REVEAL_AFTER, STAT_KEYS, STAT_LABELS, TRAININGS, addGains, diminish, discipleById, discipleStrength, effectiveLevel, magicChance,
   failChance, judgeGuess, raiseAptitude, skillById, statRank, trainingById, trainingGains, winChance,
 } from './disciple-strength.mjs';
 import { MAX_SKILLS, cardById, lessonDeck, lessonHands, newSkills, scoreLesson, skillProgress } from './disciple-lesson.mjs';
@@ -1132,7 +1132,8 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
     id: 'disciple', name: next.name, level: Math.round(effectiveLevel(strength)), kind: eventKind,
     disciple: { strength: { ...strength, attack }, profile: { weakness: next.weakness, aptitudes: aptitudeRanks(next), style: next.style }, time: 'fast' },
     // 弟子は今の子どもなので、令和のプロの序盤の手(40-9)。
-    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), rules: rulesSpec(book), era: 'reiwa' },
+    // 本局で効くスキル(妙手。docs/magic-move-design.mdの5章)。
+    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), rules: rulesSpec(book), era: 'reiwa', magic: magicChance(next.skills, next.style) },
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
   const plans = {
@@ -1219,6 +1220,8 @@ export function applyFindings(state, marks, guesses, { praised = '' } = {}) {
   // 好手をほめたら、1局に1回やる気が上がる(33-6。D:5-4)。
   if (praised) {
     next.mood = clamp((next.mood ?? 0) + 1, -2, 2);
+    // ほめた好手の数(妙手のスキルを覚える条件。docs/magic-move-design.mdの5章)。
+    next.praises = (next.praises ?? 0) + 1;
     next.log.push({ turn: next.turn, text: `好手「${praised}」をほめた` });
   }
   const results = [];

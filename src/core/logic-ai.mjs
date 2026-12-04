@@ -10,6 +10,7 @@ import { attackersOf, guardsSquare, isKingAttacked, opponentOf } from "./piece-m
 import { createNaturalnessEvaluator } from "./move-naturalness.mjs";
 import { moveLeaning } from "./cpu-move-choice.mjs";
 import { findMateLine } from "./problem-solver";
+import { visibleSacrificeUsi } from "./logic-search.mjs";
 import { analyzePosition, perceptionForPosition } from "./position-awareness.mjs";
 
 export const LOGIC_AI_MIN_LEVEL = 1;
@@ -301,6 +302,13 @@ export function chooseLogicMove({ sfen, legalMoves, level, moveHistory = [], pla
     }
   }
 
+  // 見て分かる捨て駒(近くの相手の駒がただで取れる升へ、歩以外の駒を動かす・打つ手)は、人の弱い人もまず考えない。
+  // 確率で候補から外す(docs/magic-move-design.mdの6章の4)。遠い駒で取られる手は外さず、見落としとして残す。
+  const sacrifices = entries.filter(({ usi }) => visibleSacrificeUsi(sfen, usi));
+  if (sacrifices.length && sacrifices.length < entries.length && random() < logicUglySkip()) {
+    entries = entries.filter((entry) => !sacrifices.includes(entry));
+  }
+
   // 序盤に定跡を守ると決めた局面では、気づいた得が定跡の手より大きくない限り、定跡の手を指す。
   const tactic = ({ parts }) => parts.capture + parts.reply + parts.threat + parts.promotion + parts.check + parts.response;
   const planEntry = plan && noticed.followPlan ? entries.find(({ usi }) => usi === plan) : null;
@@ -325,6 +333,15 @@ export function chooseLogicMove({ sfen, legalMoves, level, moveHistory = [], pla
 }
 
 /** 受からない局面で取りに行く割合。Lv間は直線で補う。 */
+/**
+ * 見て分かる捨て駒を考えない確率(6章の4)。ロジックAIのLv(24級〜16級)はどれも将棋AI(論理)の低い能力に当たるので、
+ * いつも0.9(reason-think.mjsのuglySkipのいちばん上)。Lvで変えると、上のLvほど捨て駒を多く指して、Lvの差が逆になる。
+ */
+export function logicUglySkip() {
+  return LOGIC_UGLY_SKIP;
+}
+export const LOGIC_UGLY_SKIP = 0.9;
+
 export function takePolicyRateForLevel(level) {
   const anchors = [[1, 0.9], [5, 0.7], [10, 0.5], [11, 0.48], [20, 0.3], [30, 0.1], [35, 0], [39, 0]];
   const lv = Math.max(1, Math.min(39, level));

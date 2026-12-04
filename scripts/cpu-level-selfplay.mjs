@@ -140,7 +140,9 @@ export function strengthForPlayer(spec) {
   // 末尾のkを付けると、プロの序盤の手(40-9)を使わずに指す(例: T45-45-45-45bk)。
   // 末尾のwを付けると、形の点を手で決めた重み(40章のL2の前)で読む(例: T45-45-45-45bw)。
   // 末尾のhを付けると、プロの棋譜から数えた手の好み(40章のL3)を使わずに指す(例: T45-45-45-45bh)。
-  const thinkSpec = spec.match(/^T(\d+)-(\d+)-(\d+)-(\d+)(b)?(c)?(h)?(w)?(k)?$/);
+  // 末尾のuを付けると、往復を除く・誰でも知る形の点の下限・見て分かる捨て駒を外す(docs/magic-move-design.mdの6章)前の版で指す(例: T12-12-12-12bu)。
+  // 末尾のmを付けると、妙手のスキル(5章。確率0.5)を持たせる(例: T30-30-30-30bm)。
+  const thinkSpec = spec.match(/^T(\d+)-(\d+)-(\d+)-(\d+)(b)?(c)?(h)?(w)?(k)?(u)?(m)?$/);
   if (thinkSpec) {
     const [reading, plan, steady, mate] = thinkSpec.slice(1, 5).map(Number);
     const profile = thinkProfile({ reading, plan, steady, mate });
@@ -148,7 +150,9 @@ export function strengthForPlayer(spec) {
     const shaped = thinkSpec[6] ? { ...budgeted, classic: true } : budgeted;
     const preferred = thinkSpec[7] ? { ...shaped, humanMargin: 0 } : shaped;
     const weighted = thinkSpec[8] ? { ...preferred, handWeights: true } : preferred;
-    return { thinkProfile: thinkSpec[9] ? { ...weighted, noBook: true } : weighted, nodes: 0 };
+    const booked = thinkSpec[9] ? { ...weighted, noBook: true } : weighted;
+    const unfixed = thinkSpec[10] ? { ...booked, basicFloor: 0, uglySkip: 0, keepShuffle: true } : booked;
+    return { thinkProfile: thinkSpec[11] ? { ...unfixed, magicChance: 0.5 } : unfixed, nodes: 0 };
   }
   // xを付けると形の点の段2(玉のまわりの利き・囲いの位置)。
   const fullSpec = spec.match(/^S(\d+)(m|x)?(?:t(\d+))?$/);
@@ -244,7 +248,7 @@ async function playGame(engines, players, seed, openingPlies = 0) {
       const found = chooseGuidedMove({ sfen, candidates: result?.candidates ?? [], ply, legalMoves: moves });
       return found && moves.includes(found.move) ? { move: found.move } : { move: result?.move && moves.includes(result.move) ? result.move : moves[0] };
     })() : strength.thinkProfile ? (() => {
-      const found = chooseThinkingMove({ sfen, profile: strength.thinkProfile, random, lastMove: history.at(-1) ?? null });
+      const found = chooseThinkingMove({ sfen, profile: strength.thinkProfile, random, lastMove: history.at(-1) ?? null, history: strength.thinkProfile.keepShuffle ? null : history.slice(-8) });
       return found && moves.includes(found.move) ? { move: found.move } : { move: moves[0] };
     })() : strength.fullSearch ? (() => {
       const found = searchBestMove(sfen, { ...strength.fullSearch, maxNodes: 2e6 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HAND_SHAPE_WEIGHTS, MATE, SHAPE_TERMS, SHAPE_WEIGHTS, evaluateTerms, searchBestMove } from './logic-search.mjs';
+import { HAND_SHAPE_WEIGHTS, MATE, SHAPE_TERMS, SHAPE_WEIGHTS, evaluateTerms, searchBestMove, visibleSacrificeUsi } from './logic-search.mjs';
 import { FastBoard } from './fast-board.mjs';
 
 const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
@@ -80,5 +80,28 @@ describe('形の点の重みを棋譜の勝ち負けに合わせる(40章のL2)'
     expect(unit.pawnFront).toBe(1);
     // 先手は歩切れ(+1)、後手は歩を持つ(0)。
     expect(unit.pawnless).toBe(1);
+  });
+});
+
+describe('見て分かる捨て駒(docs/magic-move-design.mdの6章の3)', () => {
+  it('近くの相手の駒がただで取れる升への駒打ちは捨て駒', () => {
+    expect(visibleSacrificeUsi('4k4/9/9/9/9/9/9/9/4K4 b G 1', 'G*5b')).toBe(true);
+    // 歩は数えない。守りのある升で、取り合っても損をしない手も数えない。
+    expect(visibleSacrificeUsi('4k4/9/9/9/9/9/9/9/4K4 b P 1', 'P*5b')).toBe(false);
+    expect(visibleSacrificeUsi('4k4/9/4P4/9/9/9/9/9/4K4 b G 1', 'G*5b')).toBe(false);
+  });
+  it('遠い駒で取られる手は数えない(見落としとして残す)', () => {
+    expect(visibleSacrificeUsi('4k4/9/9/9/9/9/b8/9/4K4 b G 1', 'G*5c')).toBe(false);
+  });
+});
+
+describe('妙手の候補(docs/magic-move-design.mdの5章)', () => {
+  it('相手玉の近くへ駒をただで渡す手を選び、ふつうの手は入れない', async () => {
+    const { magicCandidates } = await import('./logic-search.mjs');
+    // 後手玉5一、先手は金を持つ。5二金打ちは玉で取れる捨て駒。
+    const list = magicCandidates('4k4/9/9/9/9/9/9/9/4K4 b G 1');
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.length).toBeLessThanOrEqual(4);
+    expect(magicCandidates('lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1')).toEqual([]);
   });
 });

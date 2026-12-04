@@ -19,7 +19,8 @@ export { winRate };
  *    互角の序盤で、少し良くなるだけの手は対象にしない。
  *    ただし、詰ませる手（次善手では詰まない）は、勝っている局面の決め手でも勝敗を決める手とし、3と4を問わない。
  * 5. 浅い読みでは見えない（候補に入らないか、浅い読みの最善より300以上低い）。
- *    または、浅い読みでまだ詰みが見えていない局面での捨て駒。
+ *    または、浅い読みでまだ詰みが見えていない局面での捨て駒か、人の目に悪く見える手（ugly-move.mjs。手損・利きの悪い駒打ち・悪形。
+ *    docs/magic-move-design.mdの4章）。悪く見える手は人が最初から考えないので、見つけにくい。
  * 棋譜解析では、候補のうち強さ（勝率差と、見つけにくさ・捨て駒の加点の合計）の上位3手だけを神の一手と表示する。
  */
 
@@ -37,6 +38,11 @@ export const GOD_MOVE_HIDDEN_BONUS = 10;
 export const GOD_MOVE_SACRIFICE_BONUS = 10;
 /** 詰ませる決め手の強さへの加点。勝率差は小さくても、勝負を決めた手として順位を上げる。 */
 export const GOD_MOVE_MATE_BONUS = 20;
+/** 悪く見える手の強さへの加点。種類が2つ以上なら大きくする(docs/magic-move-design.mdの4章)。 */
+export const GOD_MOVE_UGLY_BONUS = 10;
+export const GOD_MOVE_UGLY_MULTI_BONUS = 15;
+/** 表示の名前。羽生マジックなどに替えるときは、この1つを替える(4章)。 */
+export const GOD_MOVE_NAME = "神の一手";
 /** 棋譜解析で神の一手と表示する1局あたりの上限。 */
 export const GOD_MOVE_LIMIT = 3;
 
@@ -141,6 +147,7 @@ function outcomeBand(rate) {
  *   trivial?: boolean,
  *   obvious?: boolean,
  *   sacrifice?: boolean,
+ *   ugly?: readonly string[],
  * }} [options]
  */
 export function judgeGodMove({
@@ -150,6 +157,7 @@ export function judgeGodMove({
   trivial = false,
   obvious = false,
   sacrifice = false,
+  ugly = [],
 } = {}) {
   const deep = rankedCandidates(deepCandidates);
   const [best, second] = deep;
@@ -161,7 +169,8 @@ export function judgeGodMove({
   const mates = (score) => score?.type === "mate" && score.value > 0;
   const decidingMate = mates(best.score) && !mates(second.score);
   if (!decidingMate) {
-    if (!(gap >= (sacrifice ? GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP : GOD_MOVE_MIN_WINRATE_GAP))) return null;
+    // 捨て駒と悪く見える手は見つけにくいので、勝率差の下限を緩める。
+    if (!(gap >= (sacrifice || ugly.length ? GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP : GOD_MOVE_MIN_WINRATE_GAP))) return null;
     // 勝敗を分ける手だけ。ほかの手では勝てない、またはほかの手では負ける局面の最善手。
     if (!(outcomeBand(bestRate) > outcomeBand(secondRate))) return null;
   }
@@ -175,13 +184,15 @@ export function judgeGodMove({
   );
   // 浅い読みでもう詰みが見えている局面の捨て駒は、読まなくても分かる手とする。
   const obviousMate = shallowBest?.score?.type === "mate" && shallowBest.score.value > 0;
-  if (!hidden && !(sacrifice && !obviousMate)) return null;
+  if (!hidden && !((sacrifice || ugly.length > 0) && !obviousMate)) return null;
+  const uglyBonus = ugly.length >= 2 ? GOD_MOVE_UGLY_MULTI_BONUS : ugly.length ? GOD_MOVE_UGLY_BONUS : 0;
   return {
     strength: gap + (decidingMate ? GOD_MOVE_MATE_BONUS : 0)
-      + (hidden ? GOD_MOVE_HIDDEN_BONUS : 0) + (sacrifice ? GOD_MOVE_SACRIFICE_BONUS : 0),
+      + (hidden ? GOD_MOVE_HIDDEN_BONUS : 0) + (sacrifice ? GOD_MOVE_SACRIFICE_BONUS : 0) + uglyBonus,
     gap,
     hidden,
     sacrifice,
+    ugly: [...ugly],
     score: best.score,
   };
 }
@@ -208,7 +219,7 @@ export function capGodMoves(points, limit = GOD_MOVE_LIMIT) {
       annotation: {
         ...point.annotation,
         kind: god ? "brilliant" : "good",
-        label: god ? "神の一手" : "好手",
+        label: god ? GOD_MOVE_NAME : "好手",
         godCandidate: true,
       },
     };

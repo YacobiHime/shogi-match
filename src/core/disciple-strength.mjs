@@ -118,6 +118,20 @@ export const SKILLS = Object.freeze([
 ].map((skill) => Object.freeze(skill)));
 export const skillById = (id) => SKILLS.find((skill) => skill.id === id) ?? null;
 
+/** 妙手のスキルが働く確率(中盤・終盤の手番ごと。docs/magic-move-design.mdの5章)。 */
+export const MAGIC_CHANCE = 0.5;
+
+/**
+ * 本局で妙手のスキルが働く確率。スキルがなければ0。かみ合う戦い方なら1.1倍(20-5)。
+ * @param {readonly string[] | null | undefined} skills
+ * @param {string} [style]
+ */
+export function magicChance(skills, style = '') {
+  if (!skills?.includes('myoshu')) return 0;
+  const fit = PLAY_STYLES[style]?.skills.includes('myoshu') ? STYLE_SKILL_BOOST : 1;
+  return Math.round(MAGIC_CHANCE * fit * 100) / 100;
+}
+
 /** 戦い方とかみ合うスキルの効き目の増し(20-5)。 */
 export const STYLE_SKILL_BOOST = 1.1;
 

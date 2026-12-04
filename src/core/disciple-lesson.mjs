@@ -128,6 +128,8 @@ export const SKILL_RULES = Object.freeze([
   { id: 'byoyomi', count: 10, text: '早指しの稽古を10回', check: (state) => state.trainCounts?.fast ?? 0 },
   { id: 'closer', count: 5, text: '大一番で5勝', check: (state) => state.bigWins ?? 0 },
   { id: 'adversity', count: 1, text: '劣勢から勝つ対局を観戦する', check: (state) => state.comebacks ?? 0 },
+  // 妙手は観戦の本局で効く(docs/magic-move-design.mdの5章)。好手をほめて、見えにくい手を探す目を育てる。
+  { id: 'myoshu', count: 5, text: '検討で好手を5回ほめる', check: (state) => state.praises ?? 0 },
   {
     id: 'clairvoyance', count: 1, text: '「うっかり」を見抜いたあと、安定をBに',
     check: (state) => ((state.causes?.careless ?? 0) >= 3 && (state.stats?.steady ?? 0) >= 750 ? 1 : 0),

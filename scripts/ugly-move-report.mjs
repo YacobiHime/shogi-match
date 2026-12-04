@@ -124,7 +124,7 @@ for (const level of list(opt('logic', '1,5,9'))) {
 }
 for (const lv of list(opt('think', '12,30,49'))) {
   const profile = thinkProfile({ reading: lv, plan: lv, steady: lv, mate: lv });
-  await selfPlay(`論理Lv${lv}`, ({ sfen, history, random }) => chooseThinkingMove({ sfen, profile: { ...profile, timeMs: Math.min(profile.timeMs, 600) }, random, lastMove: history.at(-1) ?? null })?.move, games, plies, 200 + lv);
+  await selfPlay(`論理Lv${lv}`, ({ sfen, history, random }) => chooseThinkingMove({ sfen, profile: { ...profile, timeMs: Math.min(profile.timeMs, 600) }, random, lastMove: history.at(-1) ?? null, history })?.move, games, plies, 200 + lv);
 }
 
 engine?.quit?.();

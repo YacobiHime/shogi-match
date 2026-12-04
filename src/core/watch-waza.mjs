@@ -113,6 +113,24 @@ export function watchAdviceStep(tracker, { usi, name = "", simple = false }) {
   };
 }
 
+export const WATCH_MAGIC_NAME = "妙手";
+export const WATCH_MAGIC_BADGE = "妙手！";
+
+/**
+ * 弟子が妙手のスキルで、駒を捨てる見えにくい手を指したときの帯(docs/magic-move-design.mdの5章)。
+ * 技の帯より先に出す。珍しい手なので、いつも大きな帯(★4の見せ方)。
+ * @param {{ shown: Set<string> }} tracker
+ * @param {{ usi: string, name?: string, simple?: boolean }} input
+ */
+export function watchMagicStep(tracker, { usi, name = "", simple = false }) {
+  tracker.shown.add("magic");
+  const view = wazaPresentation({ kind: "tesuji", name: WATCH_MAGIC_NAME, tier: "legend" }, { mine: true, repeat: false, first: false, tip: false, evolved: "", simple });
+  return {
+    cutin: { ...view, kindLabel: name ? `${name}の一手` : "一手", badge: WATCH_MAGIC_BADGE, mover: "" },
+    glow: { square: usi.slice(2, 4), tier: "legend", mine: true, targets: [], pieces: [], edge: false, look: view.look },
+  };
+}
+
 export const WATCH_RULE_NAME = "心得";
 export const WATCH_RULE_BADGE = "心得どおり！";
 

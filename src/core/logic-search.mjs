@@ -163,12 +163,23 @@ export function attackMap(board) {
   return att;
 }
 
-/** 局面の点(手番の側から見た値)。 */
-function evaluate(board, shape, scale = 1, classic = false, weights = null) {
+/**
+ * 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒。docs/magic-move-design.mdの6章の2)。
+ * 大局観(shapeScale)が低くても、この点はbasicFloorの重みで効かせる。ほかの形の点(攻め駒・駒の働き・敵陣の利きなど)は大局観だけで決まる。
+ */
+export const BASIC_SHAPE_TERMS = Object.freeze(['guard', 'kingCenter', 'castle', 'loose', 'hanging']);
+const BASIC_SET = new Set(BASIC_SHAPE_TERMS);
+
+/** 局面の点(手番の側から見た値)。floorは誰でも知る形の点の重みの下限。 */
+function evaluate(board, shape, scale = 1, classic = false, weights = null, floor = 0) {
   const t = evaluateTerms(board, { shape, classic, weights });
   let sum = 0;
-  for (const name of SHAPE_TERMS) sum += t[name];
-  const total = t.material + scale * sum;
+  let basic = 0;
+  for (const name of SHAPE_TERMS) {
+    if (floor > 0 && BASIC_SET.has(name)) basic += t[name];
+    else sum += t[name];
+  }
+  const total = t.material + scale * sum + Math.max(scale, floor) * basic;
   return board.turn === 0 ? total : -total;
 }
 
@@ -183,6 +194,100 @@ const moverValue = (board, move) => {
   const p = board.sq[from];
   return VALUE[p > 0 ? p : -p];
 };
+
+/**
+ * 見て分かる捨て駒か(docs/magic-move-design.mdの6章の3)。歩・玉以外の駒を、相手の近くの駒(1升の利き・桂の跳び)が
+ * ただで取れる升へ動かす・打つ手。守りがあっても、取り合いで損をするなら捨て駒。遠い駒(角・飛車・香の離れた利き)で取られる手は数えない
+ * (人の弱い人の見落としとして残す)。
+ * @param {FastBoard} board 指す前の局面(調べたあと元に戻す)
+ * @param {number} move
+ */
+export function visibleSacrifice(board, move) {
+  const to = (move >> 7) & 127;
+  const target = board.sq[to];
+  const capturedValue = target ? VALUE[target > 0 ? target : -target] : 0;
+  const mover = board.turn;
+  if (!tryMake(board, move)) return false;
+  try {
+    const p = board.sq[to];
+    const abs = p > 0 ? p : -p;
+    if (abs === PAWN || abs === KING) return false;
+    const movedValue = VALUE[abs];
+    if (capturedValue >= movedValue) return false;
+    const defended = attackMap(board)[mover * 81 + to] > 0;
+    let cheapest = Infinity;
+    for (let s = 0; s < 81; s += 1) {
+      const q = board.sq[s];
+      if (!q || (q > 0 ? 0 : 1) === mover) continue;
+      const kind = q > 0 ? q : -q;
+      if (kind === KING && defended) continue;
+      for (const t of stepsOf(mover ^ 1, kind, s)) if (t === to) cheapest = Math.min(cheapest, VALUE[kind]);
+    }
+    if (cheapest === Infinity) return false;
+    return !defended || cheapest + capturedValue < movedValue;
+  } finally {
+    board.unmake(move);
+  }
+}
+
+/** 妙手の候補を選ぶ数(docs/magic-move-design.mdの5章)。 */
+export const MAGIC_CANDIDATES = 4;
+
+/**
+ * 妙手の候補(5章)。駒をただで渡す手(遠い駒で取られる手も含める)のうち、
+ * 相手玉の近く(3升以内)・王手・相手の大駒か金銀に当たる手を、相手玉に近い順に最大MAGIC_CANDIDATES手。
+ * @param {string} sfen
+ * @returns {string[]}
+ */
+export function magicCandidates(sfen) {
+  const board = FastBoard.fromSfen(sfen);
+  const mover = board.turn;
+  const enemyKing = board.king[mover ^ 1];
+  const out = [];
+  for (const move of board.legal()) {
+    const to = (move >> 7) & 127;
+    const target = board.sq[to];
+    const capturedValue = target ? VALUE[target > 0 ? target : -target] : 0;
+    if (!tryMake(board, move)) continue;
+    try {
+      const p = board.sq[to];
+      const abs = p > 0 ? p : -p;
+      if (abs === PAWN || abs === KING || VALUE[abs] <= capturedValue) continue;
+      const att = attackMap(board);
+      // 相手が取れる升で、守りがない(取り合いの損得は読みに任せる)。
+      if (!att[(mover ^ 1) * 81 + to] || att[mover * 81 + to]) continue;
+      const near = enemyKing >= 0 ? Math.max(Math.abs(fileOf(to) - fileOf(enemyKing)), Math.abs(rankOf(to) - rankOf(enemyKing))) : 9;
+      const check = board.inCheck();
+      let hits = false;
+      for (const t of stepsOf(mover, abs, to)) hits ||= isTarget(board.sq[t], mover);
+      for (const ray of slidesOf(mover, abs, to)) {
+        for (const t of ray) {
+          if (!board.sq[t]) continue;
+          hits ||= isTarget(board.sq[t], mover);
+          break;
+        }
+      }
+      if (near <= 3 || check || hits) out.push({ usi: board.toUsi(move), near });
+    } finally {
+      board.unmake(move);
+    }
+  }
+  return out.sort((a, b) => a.near - b.near).slice(0, MAGIC_CANDIDATES).map(({ usi }) => usi);
+}
+
+/** 相手の大駒・金銀か。 */
+function isTarget(q, mover) {
+  if (!q || (q > 0 ? 0 : 1) === mover) return false;
+  const kind = q > 0 ? q : -q;
+  return kind === ROOK || kind === BISHOP || kind === GOLD || kind === SILVER || kind === ROOK + 8 || kind === BISHOP + 8;
+}
+
+/** 見て分かる捨て駒か(USIの手で)。 */
+export function visibleSacrificeUsi(sfen, usi) {
+  const board = FastBoard.fromSfen(sfen);
+  const move = board.fromUsi(usi);
+  return move ? visibleSacrifice(board, move) : false;
+}
 
 /** 王手放置と打ち歩詰めを除いて指す。指せたら真(盤は指したまま)。 */
 function tryMake(board, move) {
@@ -202,13 +307,13 @@ function tryMake(board, move) {
 /**
  * 1手を読んで選ぶ。
  * @param {string} sfen
- * @param {{ depth?: number, maxNodes?: number, maxTimeMs?: number, shape?: boolean | number, qdepth?: number, shapeScale?: number, classic?: boolean, weights?: Record<string, number> | null, prior?: Record<string, number> | null }} [options] priorは手の好みの1つの段(静かな手を読む順番に使う) shapeScaleは形の点に掛ける重み(大局観)。shapeは形の点の段(偽=駒の損得だけ・1=基本・2=玉のまわりの利きと囲いの位置も)
+ * @param {{ depth?: number, maxNodes?: number, maxTimeMs?: number, shape?: boolean | number, qdepth?: number, shapeScale?: number, classic?: boolean, weights?: Record<string, number> | null, prior?: Record<string, number> | null, basicFloor?: number }} [options] priorは手の好みの1つの段(静かな手を読む順番に使う) shapeScaleは形の点に掛ける重み(大局観)。shapeは形の点の段(偽=駒の損得だけ・1=基本・2=玉のまわりの利きと囲いの位置も)
  * @returns {{ move: string, score: number, depth: number, nodes: number, pv: string[] } | null}
  */
-export function searchBestMove(sfen, { depth = 4, maxNodes = 400000, maxTimeMs = 1000, shape = true, qdepth = 6, shapeScale = 1, classic = false, weights = null, prior = null } = {}) {
+export function searchBestMove(sfen, { depth = 4, maxNodes = 400000, maxTimeMs = 1000, shape = true, qdepth = 6, shapeScale = 1, classic = false, weights = null, prior = null, basicFloor = 0 } = {}) {
   const board = FastBoard.fromSfen(sfen);
   const ctx = {
-    board, shape, qdepth, shapeScale, classic, weights, prior, nodes: 0, maxNodes, deadline: Date.now() + maxTimeMs, stopped: false,
+    board, shape, qdepth, shapeScale, classic, weights, prior, basicFloor, nodes: 0, maxNodes, deadline: Date.now() + maxTimeMs, stopped: false,
     tt: new Map(), killers: [], history: new Int32Array(1 << 15),
   };
   let rootMoves = board.legal();
@@ -348,7 +453,7 @@ function quiesce(ctx, alpha, beta, qdepth, ply) {
   if (timeUp(ctx)) return 0;
   if (board.inCheck()) {
     // 王手されたら、逃げ方をすべて読む(詰みを見落とさない)。深さは静止探索の残りで止める。
-    if (qdepth <= 0) return evaluate(board, ctx.shape, ctx.shapeScale, ctx.classic, ctx.weights);
+    if (qdepth <= 0) return evaluate(board, ctx.shape, ctx.shapeScale, ctx.classic, ctx.weights, ctx.basicFloor);
     let best = -INF;
     let legal = 0;
     for (const move of board.pseudo([])) {
@@ -362,7 +467,7 @@ function quiesce(ctx, alpha, beta, qdepth, ply) {
     }
     return legal ? best : -MATE + ply;
   }
-  const stand = evaluate(board, ctx.shape, ctx.shapeScale, ctx.classic, ctx.weights);
+  const stand = evaluate(board, ctx.shape, ctx.shapeScale, ctx.classic, ctx.weights, ctx.basicFloor);
   if (qdepth <= 0 || stand >= beta) return stand;
   if (stand > alpha) alpha = stand;
   const moves = board.pseudo([], { captures: true })
@@ -384,13 +489,13 @@ function quiesce(ctx, alpha, beta, qdepth, ply) {
  * 決めた根の手だけを読み、それぞれの点(手番の側から見た値)と読み筋を出す。定跡の手や手順表の手が、最善より大きく劣らないかを確かめるのに使う。
  * @param {string} sfen
  * @param {string[]} usiMoves
- * @param {{ depth?: number, maxNodes?: number, maxTimeMs?: number, shape?: boolean | number, qdepth?: number, shapeScale?: number, classic?: boolean, weights?: Record<string, number> | null, prior?: Record<string, number> | null }} [options] priorは手の好みの1つの段(静かな手を読む順番に使う)
+ * @param {{ depth?: number, maxNodes?: number, maxTimeMs?: number, shape?: boolean | number, qdepth?: number, shapeScale?: number, classic?: boolean, weights?: Record<string, number> | null, prior?: Record<string, number> | null, basicFloor?: number }} [options] priorは手の好みの1つの段(静かな手を読む順番に使う)
  * @returns {Map<string, { score: number, pv: string[] }>}
  */
-export function scoreMoves(sfen, usiMoves, { depth = 3, maxNodes = 200000, maxTimeMs = 600, shape = true, qdepth = 6, shapeScale = 1, classic = false, weights = null, prior = null } = {}) {
+export function scoreMoves(sfen, usiMoves, { depth = 3, maxNodes = 200000, maxTimeMs = 600, shape = true, qdepth = 6, shapeScale = 1, classic = false, weights = null, prior = null, basicFloor = 0 } = {}) {
   const board = FastBoard.fromSfen(sfen);
   const ctx = {
-    board, shape, qdepth, shapeScale, classic, weights, prior, nodes: 0, maxNodes, deadline: Date.now() + maxTimeMs, stopped: false,
+    board, shape, qdepth, shapeScale, classic, weights, prior, basicFloor, nodes: 0, maxNodes, deadline: Date.now() + maxTimeMs, stopped: false,
     tt: new Map(), killers: [], history: new Int32Array(1 << 15),
   };
   const result = new Map();

@@ -186,7 +186,7 @@ export function shouldEngineResign({ ply, best, lastValue, style = resignStyleBy
  *   onMove?: (entry: import('./relay-game.mjs').RelayMoveEntry, index: number) => void,
  *   isCancelled?: () => boolean,
  *   resume?: import('./relay-game.mjs').RelayMoveEntry[],
- *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: { id: string, good: boolean, keys: string[], w: number }[] | null }) => Promise<any>,
+ *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: { id: string, good: boolean, keys: string[], w: number }[] | null, history?: string[], magic?: number }) => Promise<any>,
  * }} options
  * @returns {Promise<import('./relay-game.mjs').RelayGame | null>} 止めたらnull
  */
@@ -328,7 +328,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         if (pick) choice = { move: pick.move, reason: { stage: 'follow', reason: 'follow', skipped: [] } };
       }
       if (!choice) {
-        const thought = await think({ sfen, levels: reasoner.levels ?? {}, planMove, seed: (spec.seed ?? 0) ^ Math.imul(ply + 7, 0x85ebca6b), budgetMs: spec.thinkBudgetMs ?? 0, lastMove: moves.at(-1) ?? null, era: reasoner.era ?? null, rules: reasoner.rules?.length ? reasoner.rules : null });
+        const thought = await think({ sfen, levels: reasoner.levels ?? {}, planMove, seed: (spec.seed ?? 0) ^ Math.imul(ply + 7, 0x85ebca6b), budgetMs: spec.thinkBudgetMs ?? 0, lastMove: moves.at(-1) ?? null, history: moves.slice(-2 * 4), era: reasoner.era ?? null, rules: reasoner.rules?.length ? reasoner.rules : null, magic: reasoner.magic ?? 0 });
         if (isCancelled()) return null;
         if (thought?.move && allowed.includes(thought.move)) choice = { move: thought.move, reason: thought };
         // 心得で選び直した手(52-3のK4)は、エンジンの読みでも最善との差が小さいかを確かめる(師匠の教えと同じ網。51章)。

@@ -22,6 +22,7 @@ const unit = (lv) => clamp(((Number(lv) || LV_MIN) - LV_MIN) / (LV_MAX - LV_MIN)
 /** 理由の名前(観戦の一言・見立ての手がかり)。 */
 export const REASON_TEXT = Object.freeze({
   mate: "詰ます",
+  magic: "妙手",
   "defend-mate": "詰みを防ぐ",
   book: "定跡",
   follow: "研究の続き",

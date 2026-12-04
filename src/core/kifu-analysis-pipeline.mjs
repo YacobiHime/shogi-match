@@ -6,6 +6,21 @@ import {
   scoreToGraphValue,
 } from "./kifu-analysis.mjs";
 import { GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP, capGodMoves, judgeGodMove, moveContext, winRate } from "./god-move.mjs";
+import { uglyMove } from "./ugly-move.mjs";
+
+/** 指した手の文脈(当たり前の手・捨て駒)と、人の目に悪く見える手の種類(docs/magic-move-design.mdの4章)。 */
+function contextWithUgly(steps, ply) {
+  const sfen = steps[ply - 1].sfen;
+  const usi = steps[ply].lastMove;
+  const context = moveContext(sfen, usi, steps[ply - 1].lastMove);
+  let ugly = [];
+  try {
+    ugly = uglyMove(sfen, usi, { history: steps.slice(1, ply).map((step) => step.lastMove), context }).kinds;
+  } catch {
+    ugly = [];
+  }
+  return { ...context, ugly };
+}
 
 /**
  * 棋譜解析を3段階で行う。対局後の振り返りと、図鑑の代表局の解析で共通に使う。
@@ -263,7 +278,7 @@ export function analysisPointsFromResults(steps, results, contexts = []) {
     let annotation = null;
     let moveMeasure = null;
     if (judged) {
-      const context = contexts[ply] ?? moveContext(steps[ply - 1].sfen, steps[ply].lastMove, steps[ply - 1].lastMove);
+      const context = contexts[ply] ?? contextWithUgly(steps, ply);
       const beforeSide = sideToMove(steps[ply - 1].sfen);
       const pair = pairedReads(before, results[ply]);
       const secondRead = deepestRead(before, true);
@@ -286,6 +301,7 @@ export function analysisPointsFromResults(steps, results, contexts = []) {
           trivial: context.trivial,
           obvious: context.obvious,
           sacrifice: context.sacrifice,
+          ugly: context.ugly,
         }),
       });
     }
@@ -334,7 +350,7 @@ export async function analyzeKifuStaged({
 }) {
   if (!lanes?.length) throw new Error("探索関数がありません");
   const contexts = steps.map((step, ply) => (
-    ply > 0 ? moveContext(steps[ply - 1].sfen, step.lastMove, steps[ply - 1].lastMove) : null
+    ply > 0 ? contextWithUgly(steps, ply) : null
   ));
   let progress = { stage: "", done: 0, total: 0 };
   const report = () => onProgress({ ...progress });

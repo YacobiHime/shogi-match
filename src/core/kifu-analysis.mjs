@@ -1,4 +1,5 @@
 import { GRAPH_MATE_VALUE } from './evaluation-graph-selection.mjs';
+import { GOD_MOVE_NAME } from './god-move.mjs';
 
 /** USIエンジンの手番側評価を、評価値グラフ用の先手視点へ揃える。 */
 export function scoreForBlack(score, sideToMove) {
@@ -74,7 +75,7 @@ export function analyzedMoveLoss({ mover, beforeBestScore, afterScore }) {
  *   beforeBestScore?: { type: string, value: number },
  *   beforeSecondScore?: { type: string, value: number },
  *   afterScore?: { type: string, value: number },
- *   godMove?: { strength: number } | null,
+ *   godMove?: { strength: number, ugly?: string[] } | null,
  * }} [options]
  */
 export function classifyAnalyzedMove({
@@ -99,7 +100,7 @@ export function classifyAnalyzedMove({
 
   if (playedMove !== bestMove) return null;
   if (godMove) {
-    return { kind: 'brilliant', label: '神の一手', mover, loss, strength: godMove.strength };
+    return { kind: 'brilliant', label: GOD_MOVE_NAME, mover, loss, strength: godMove.strength, ...(godMove.ugly?.length ? { ugly: godMove.ugly } : {}) };
   }
   const second = comparableScore(beforeSecondScore);
   if (second === undefined) return null;

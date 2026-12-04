@@ -54,3 +54,32 @@ describe('終盤の見分け(41-3)', () => {
     expect(isEnding('4k4/9/9/9/9/9/9/9/4K4 b 2Pp 40')).toBe(false);
   });
 });
+
+describe('自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)', () => {
+  it('直前の自分の手を戻す手と、直近4手で同じ駒が元にいた升へ戻る手を見分ける', async () => {
+    const { isOwnShuffle } = await import('./move-shuffle.mjs');
+    // 自分の4八銀→3七銀、相手の手のあと、3七銀→4八銀は往復。
+    expect(isOwnShuffle(['4i4h', '3c3d', '4h3g', '8c8d'], '3g4h')).toBe(true);
+    // 同じ駒が4九→4八→3七と来て、4九へ戻るのも往復(4手以内)。
+    expect(isOwnShuffle(['4i4h', '3c3d', '4h3g', '8c8d'], '3g4i')).toBe(true);
+    // 別の升へ進むのは往復ではない。打った駒・成る手も往復にしない。
+    expect(isOwnShuffle(['4i4h', '3c3d', '4h3g', '8c8d'], '3g2f')).toBe(false);
+    expect(isOwnShuffle(['S*3g', '8c8d'], '3g4h')).toBe(false);
+    expect(isOwnShuffle(['4i4h', '3c3d'], '4h4i+')).toBe(false);
+    expect(isOwnShuffle(null, '3g4h')).toBe(false);
+  });
+  it('何もない局面で、低いLvの棋士は往復をしない', () => {
+    const weak = thinkProfile({ reading: 12, plan: 12, steady: 12, mate: 12 });
+    // 先手が4八銀・3七銀と出た局面で、先手が3七銀を4八・3九へ戻さないかを、12通りの乱数で見る。
+    const history = ['3i4h', '3c3d', '4h3g', '8c8d'];
+    const sfen = 'lnsgkgsnl/1r5b1/p1pppp1pp/1p4p2/9/9/PPPPPPPPP/1B4SR1/LNSGKG1NL b - 5';
+    let shuffles = 0;
+    for (let seed = 1; seed <= 12; seed += 1) {
+      let x = seed;
+      const random = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+      const pick = chooseThinkingMove({ sfen, profile: { ...weak, timeMs: 80, bookUse: 0 }, random, lastMove: '8c8d', history });
+      if (pick && ['3g4h', '3g3i'].includes(pick.move)) shuffles += 1;
+    }
+    expect(shuffles).toBe(0);
+  });
+});

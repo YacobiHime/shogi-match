@@ -7,8 +7,9 @@
 // 定跡のあとの研究の続き(戦法熟練度。34-10)は呼び出し側が先にchooseFollowMoveで決める。
 
 import { findMateLine } from './problem-solver';
+import { isOwnShuffle } from './move-shuffle.mjs';
 import { FastBoard } from './fast-board.mjs';
-import { HAND_SHAPE_WEIGHTS, MATE, evaluateTerms, scoreMoves, searchBestMove } from './logic-search.mjs';
+import { HAND_SHAPE_WEIGHTS, MATE, evaluateTerms, scoreMoves, searchBestMove, magicCandidates, visibleSacrificeUsi } from './logic-search.mjs';
 import { playLight, stateFromSfen } from './logic-position.mjs';
 import { QUIET_ORDER, quietKind, situationalOrder } from './reason-move.mjs';
 import { legalMoves } from './light-moves.mjs';
@@ -82,8 +83,19 @@ export function thinkProfile(levels = {}) {
     mateMs: Math.round(100 + 300 * m),
     /** 人が指しそうな手の好み(40章のL3)を使って、最善との差がこれ以内の手から選ぶ(点。作戦が高いほど小さい)。0なら使わない。 */
     humanMargin: Math.round(lerp(70, 25, p)),
+    /** 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒)の重みの下限(大局観が低くても効かせる。docs/magic-move-design.mdの6章の2)。 */
+    basicFloor: BASIC_FLOOR,
+    /** 見て分かる捨て駒を考えない確率(作戦と安定が低いほど高い。6章の3)。 */
+    uglySkip: Math.round(lerp(0.9, 0, (p + s) / 2) * 100) / 100,
   };
 }
+
+/** 妙手を読む時間(1手の時間に対する割合)と、最善より良いと見る差(点。docs/magic-move-design.mdの5章)。 */
+export const MAGIC_TIME_SHARE = 0.3;
+export const MAGIC_MARGIN = 150;
+
+/** 誰でも知る形の点の重みの下限(6章の2)。 */
+export const BASIC_FLOOR = 0.6;
 
 /** 人の好みで選び直すときに、点を確かめる手の数(好みの上位から)。 */
 const HUMAN_CANDIDATES = 4;
@@ -141,10 +153,11 @@ function bestReason(sfen, usi, score) {
  * 考えて1手を選ぶ。
  * lastMoveは直前の相手の手(人の好みの「取り返し」を見る。なくてもよい)。
  * rulesは心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。最善との差が小さい手のあいだだけで効かせる。
- * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null }, planMove?: string | null, random?: () => number, lastMove?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null }} options
+ * historyは初めからの手(USI)。何もない局面で、自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)。
+ * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null, magicChance?: number }, planMove?: string | null, random?: () => number, lastMove?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null, history?: readonly string[] | null }} options
  * @returns {{ move: string, stage: string, reason: string, score: number, line: string[], skipped: string[], mate?: number, rule?: string, ruleGood?: boolean, base?: string } | null}
  */
-export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null, rules = null }) {
+export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null, rules = null, history = null }) {
   const skipped = [];
   // プロの序盤の手(40-9): 作戦の手がないときは、プロが何局も指した手を、育った時代の手を多めに選ぶ。駒の損得の確かめは作戦の手と同じ(下の3)。
   // 前の版(classic)と、比べ用の選手(noBook)では使わない。
@@ -172,18 +185,42 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
   const weights = profile.handWeights ? HAND_SHAPE_WEIGHTS : null;
   // 読む順番に手の好みを使う(静かな手を、人がよく指す形から読む。40章)。前の版とhumanMargin=0の比べ用の選手では使わない。
   const prior = !profile.classic && (profile.humanMargin ?? 0) > 0 ? PRO_MOVE_PRIOR[priorPhase(Math.max(1, Number(String(sfen).trim().split(/\s+/)[3]) || 1))] ?? null : null;
-  const options = { depth, qdepth, maxTimeMs: profile.timeMs, shapeScale: profile.shapeScale, maxNodes: 3e6, shape, classic, weights, prior };
-  const best = searchBestMove(sfen, options);
+  // 誰でも知る形の点の下限(6章の2)。前の版(classic)と、下限を持たない考え方では0。
+  const basicFloor = classic ? 0 : profile.basicFloor ?? 0;
+  const options = { depth, qdepth, maxTimeMs: profile.timeMs, shapeScale: profile.shapeScale, maxNodes: 3e6, shape, classic, weights, prior, basicFloor };
+  let best = searchBestMove(sfen, options);
   if (!best) return null;
+  // 見て分かる捨て駒は、低いLvほど初めから考えない(6章の3)。読みの最善がそうなら、ほかの手から選び直す。
+  if (!classic && best.score < MATE - 100 && (profile.uglySkip ?? 0) > 0 && visibleSacrificeUsi(sfen, best.move) && random() < profile.uglySkip) {
+    const others = legalMoves(stateFromSfen(sfen)).filter((usi) => !visibleSacrificeUsi(sfen, usi));
+    if (others.length) {
+      const scores = scoreMoves(sfen, others, { ...options, maxTimeMs: Math.max(60, Math.round(profile.timeMs / 2)) });
+      const pick = [...scores].sort((x, y) => y[1].score - x[1].score)[0];
+      if (pick) best = { ...best, move: pick[0], score: pick[1].score, pv: pick[1].pv };
+    }
+  }
+  // 妙手(育成のスキル。docs/magic-move-design.mdの5章): 中盤・終盤で、確率magicChanceで、駒をただで渡す手のうち
+  // 相手玉の近く・王手・大駒や金銀に当たる手を、いつもより2手深く読む。最善を同じ深さで読み直した点より150以上よければ指す。
+  if (!careless && !opening && (profile.magicChance ?? 0) > 0 && Math.abs(best.score) < MATE - 100 && random() < profile.magicChance) {
+    const candidates = magicCandidates(sfen).filter((usi) => usi !== best.move);
+    const left = deadline - Date.now();
+    if (candidates.length && left > 60) {
+      const scores = scoreMoves(sfen, [best.move, ...candidates], { ...options, depth: depth + 2, qdepth: qdepth + 2, maxTimeMs: Math.min(left - 30, Math.max(60, Math.round(profile.timeMs * MAGIC_TIME_SHARE))) });
+      const reference = scores.get(best.move)?.score;
+      const found = candidates.map((usi) => [usi, scores.get(usi)]).filter(([, value]) => value && reference != null && value.score >= reference + MAGIC_MARGIN)
+        .sort((x, y) => y[1].score - x[1].score)[0];
+      if (found) return done(found[0], 'magic', 'magic', { score: found[1].score, line: found[1].pv });
+    }
+  }
   // 3. 定跡: 最善より大きく劣らなければ定跡の手。
   const checkDepth = Math.max(1, depth - 1);
-  const scoreOpts = () => ({ depth: checkDepth, qdepth, maxTimeMs: Math.max(30, Math.min(Math.round(profile.timeMs / 3), deadline - Date.now())), shapeScale: profile.shapeScale, shape, classic, weights, prior });
+  const scoreOpts = () => ({ depth: checkDepth, qdepth, maxTimeMs: Math.max(30, Math.min(Math.round(profile.timeMs / 3), deadline - Date.now())), shapeScale: profile.shapeScale, shape, classic, weights, prior, basicFloor });
   if (planMove && planMove !== best.move) {
     // 定跡の手は、駒の損得と詰みだけで比べる(形の点では外さない。docs/disciple-mode-design.mdの35-6)。
     // 前は形の点も入れて比べ、強い棋士ほど5手目あたりで定跡を外れていた。
     // 駒をただで取られる・取り合いで損をするかを見るだけなので、2手(自分の手と相手の返し)と末端の取り合いで足りる。
     // 深く読むと時間が足りず、点が出ないまま定跡を外れていた。
-    const scores = scoreMoves(sfen, [planMove, best.move], { ...scoreOpts(), depth: Math.min(2, checkDepth), shapeScale: 0, maxTimeMs: 400 });
+    const scores = scoreMoves(sfen, [planMove, best.move], { ...scoreOpts(), depth: Math.min(2, checkDepth), shapeScale: 0, basicFloor: 0, maxTimeMs: 400 });
     const planScore = scores.get(planMove);
     const bestScore = scores.get(best.move);
     if (planScore && planScore.score >= (bestScore?.score ?? best.score) - BOOK_MARGIN) {
@@ -200,6 +237,8 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
   // 4. 読みの最善が駒得・成る・詰み・王手の手なら、その手。
   const tactical = ['material', 'promote', 'mate-threat', 'check'].includes(reason);
   const state = stateFromSfen(sfen);
+  // 往復を除くのは、読みの最善が駒を取る・成る・王手・詰めろの手でないときだけ(6章の1)。
+  const shuffles = !profile.classic && !tactical && Boolean(history?.length);
   // 心得を使わずに考えた手(5と、人が指しそうな手)。
   const plainPick = () => {
     // 5. 手順表の手のうち、最善との差が小さいものを、決まった順(作戦が高いほど局面に合わせた順)で選ぶ。
@@ -207,7 +246,8 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
     for (const usi of legalMoves(state)) {
       const child = playLight(state, usi);
       const kind = child ? quietKind(state, usi, child) : null;
-      if (kind) kinds.set(kind, [...(kinds.get(kind) ?? []), usi]);
+      // 自分の駒の往復(手損)は、何もない局面では選ばない。前の版(classic)では除かない(6章の1)。
+      if (kind && !(shuffles && isOwnShuffle(history, usi))) kinds.set(kind, [...(kinds.get(kind) ?? []), usi]);
     }
     const order = random() < profile.situational ? situationalOrder(state) : QUIET_ORDER;
     if (!tactical || best.score < MATE - 100) {
@@ -234,7 +274,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
       const context = human();
       const legal = legalMoves(state);
       const priors = priorsOf(context, legal);
-      const top = legal.filter((usi) => usi !== best.move).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
+      const top = legal.filter((usi) => usi !== best.move && !(shuffles && isOwnShuffle(history, usi))).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
       const bestPrior = priors.get(best.move) ?? -Infinity;
       const tried = top.filter((usi) => priors.get(usi) > bestPrior);
       if (tried.length) {
@@ -245,6 +285,20 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
           const usi = near.sort((a, b) => priors.get(b) - priors.get(a))[0];
           const scored = scores.get(usi);
           return done(usi, tactical ? 'read' : 'shape', bestReason(sfen, usi, scored.score), { score: scored.score, line: scored.pv });
+        }
+      }
+    }
+    // 最善が往復なら、ほかの手で最善との差が手順表の幅に収まる手を探す(人は差が小さければ往復しない)。
+    if (shuffles && isOwnShuffle(history, best.move) && Date.now() < deadline - 30) {
+      const quick = scoreMoves(sfen, legalMoves(state).filter((usi) => !isOwnShuffle(history, usi)), { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: 60 });
+      const tried = [...quick].sort((x, y) => y[1].score - x[1].score).slice(0, 4).map(([usi]) => usi);
+      if (tried.length) {
+        const scores = scoreMoves(sfen, [best.move, ...tried], scoreOpts());
+        const reference = scores.get(best.move)?.score ?? best.score;
+        const near = tried.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - profile.quietMargin).sort((x, y) => scores.get(y).score - scores.get(x).score);
+        if (near.length) {
+          const scored = scores.get(near[0]);
+          return done(near[0], 'shape', bestReason(sfen, near[0], scored.score), { score: scored.score, line: scored.pv });
         }
       }
     }
@@ -309,9 +363,9 @@ export function budgetProfile(profile, budgetMs) {
 /**
  * 理由で指す棋士の1手を、種から決まる乱数で考える(本局から呼ぶ。ブラウザはWorkerで同じ関数を動かす)。
  * budgetMsは1手の時間の上限(観戦の本局。38章)。
- * @param {{ sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null }} request
+ * @param {{ sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null, history?: readonly string[] | null, magic?: number }} request
  */
-export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null, rules = null }) {
+export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null, rules = null, history = null, magic = 0 }) {
   const rng = createRng(seed >>> 0);
-  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era }, planMove, random: () => rng.next(), lastMove, rules });
+  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era, magicChance: magic }, planMove, random: () => rng.next(), lastMove, rules, history });
 }
