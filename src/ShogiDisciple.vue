@@ -243,7 +243,7 @@
             <li v-for="(row, index) in ruleList" :key="row.id">
               <button type="button" class="disciple__opt" :aria-pressed="ruleRow?.id === row.id" :data-disciple-rule-row="index" @click="noteIndex = index">
                 {{ row.good ? '○' : '×' }} {{ row.text }}
-                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}{{ row.wide ? `・広げた${row.wide}回` : '' }}{{ row.narrow ? `・狭めた${row.narrow}回` : '' }}</small>
+                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}{{ row.wide ? `・広げた${row.wide}回` : '' }}{{ row.narrow ? `・狭めた${row.narrow}回` : '' }}{{ row.used ? `・本局で${row.used}局使った` : '' }}{{ row.backfired ? `・裏目${row.backfired}回` : '' }}</small>
               </button>
               <div v-if="ruleRow?.id === row.id" class="disciple__conds">
                 <button type="button" class="disciple__link" data-disciple-rule-forget @click="forgetRuleNow(row.id)">忘れさせる</button>
@@ -709,6 +709,7 @@
         <p v-if="watch.plans" class="disciple__today-plan" data-disciple-today-plan>今日の作戦 <b>{{ watch.plans.own }}</b><small v-if="watch.plans.opponent">相手の得意 {{ watch.plans.opponent }}</small><small v-if="watch.timeText" data-disciple-time-rule>{{ watch.timeText }}</small></p>
         <p v-if="watchThought" class="disciple__thought" data-disciple-thought><b>{{ view?.name }}の考え</b>{{ watchThought }}
           <small v-if="watchReading" data-disciple-reading>読み筋 {{ watchReading.text }}<template v-if="watchReading.surprised">　相手は{{ watchReading.actualText }}（読んでいなかった手）</template></small></p>
+        <p v-if="watchRuleNote" class="disciple__rule-note" :class="{ 'disciple__rule-note--backfire': watchRuleNote.backfire }" data-disciple-rule-note>{{ watchRuleNote.text }}</p>
         <p v-if="watch.error" class="disciple__ask">{{ watch.error }}</p>
         <p v-else-if="!watch.end" class="disciple__ask">弟子が指しています……<small>終局すると、結果を発表してから、一緒に検討できます</small></p>
         <template v-else-if="watch.phase === 'review'">
@@ -766,7 +767,7 @@
           <ol ref="moveListEl" class="disciple__moves disciple__pane disciple__pane--kifu" :class="{ 'disciple__pane--on': watchTab === 'kifu' }" data-disciple-moves>
             <li v-for="row in watchRows" :key="row.ply" :class="{ 'disciple__move--on': row.ply === watch.upto, 'disciple__move--mine': row.mine }">
               <button type="button" :data-disciple-move="row.ply" @click="goPly(row.ply)">
-                <i>{{ row.ply }}</i><span>{{ row.text }}</span><em :class="`disciple__tone--${row.tone}`">{{ row.word }}</em>
+                <i>{{ row.ply }}</i><span>{{ row.text }}<b v-if="row.rule" class="disciple__rule-tag" :class="{ 'disciple__rule-tag--backfire': row.rule === 'backfire' }" :data-disciple-rule-tag="row.rule">{{ row.rule === 'backfire' ? '裏目' : '心得' }}</b></span><em :class="`disciple__tone--${row.tone}`">{{ row.word }}</em>
                 <b v-if="markPlies.has(row.ply)" class="disciple__dot disciple__dot--red" aria-label="崩れた手"></b>
                 <b v-else-if="goodPlies.has(row.ply)" class="disciple__dot disciple__dot--gold" aria-label="好手"></b>
               </button>
@@ -844,7 +845,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch 
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import NovelScene from "./NovelScene.vue";
 import { libraryScene } from "./core/novel-library.mjs";
-import { aiHint, addBookGame, bookEntry, bookList, reviewRows, thoughtLine, thoughtReading } from "./core/disciple-review.mjs";
+import { aiHint, addBookGame, bookEntry, bookList, reviewRows, ruleNote, thoughtLine, thoughtReading } from "./core/disciple-review.mjs";
 import { REVIEW_CAUSES, REVIEW_CAUSE_ORDER, causeExplain, causeLabel, goodMoves, judgeReviewGuess, reviewMarks } from "./core/disciple-causes.mjs";
 import { charmById, resolveScene } from "./core/disciple-events.mjs";
 import { TEAM_SIZE, defaultTeam, friendPool, joinIchimon, loadIchimon, pickTeam, saveIchimon } from "./core/disciple-ichimon.mjs";
@@ -862,7 +863,7 @@ import {
 } from "./core/disciple-run.mjs";
 import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
-import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
+import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruleText, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
 import { moveEffects } from "./core/move-effects.mjs";
 import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
 import { loadMyGames } from "./core/my-games.mjs";
@@ -871,7 +872,7 @@ import { LESSON_ROUNDS, autoPick, cardById, cardFits, lessonHands, scoreLesson }
 import { useEngineGame } from "./composables/match/useEngineGame";
 import { paceMs, watchClocks } from "./core/watch-pace.mjs";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
-import { createWatchWaza, planNames, watchAdviceStep, watchMemoStep, watchWazaStep } from "./core/watch-waza.mjs";
+import { createWatchWaza, planNames, watchAdviceStep, watchMemoStep, watchRuleStep, watchWazaStep } from "./core/watch-waza.mjs";
 import { WAZA_EFFECT_KEY, wazaChime } from "./core/move-waza.mjs";
 import { createWazaAudio } from "./waza-audio";
 import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
@@ -1730,7 +1731,11 @@ function revealMoves(current: Watch, upto: number, { quiet = false }: { quiet?: 
     const memo = !wazaStep && stage === "memo" && mineMove;
     // 師匠の教えの手は、技の帯より先に「教えどおり！」(51章。教えたことが実ったことを見せる)。
     const taught = stage === "advice" && mineMove;
+    // 心得で選んだ手は、技の帯より先に「心得どおり！」(52-3のK4。教えたことが本局で効いたことを見せる)。
+    const ruled = stage === "rule" && mineMove;
+    const ruleGood = (entry.d as { v?: number } | undefined)?.v === 1;
     const step = taught ? watchAdviceStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
+      : ruled ? watchRuleStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", good: ruleGood, simple: choice === "simple" })
       : wazaStep ?? (memo ? watchMemoStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" }) : null);
     wazaSeen = index + 1;
     if (quiet || index < upto - 1) continue;
@@ -2076,6 +2081,13 @@ const watchReading = computed(() => {
   if (!current || current.phase !== "review" || current.upto < 1) return null;
   if (moverOfPly(current.upto, current.sfen) !== current.side) return null;
   return thoughtReading(current.entries as any, current.upto, { start: current.sfen ?? "" });
+});
+/** 検討の今の手が心得で選んだ手なら、その一言(52-3のK4。裏目に出たかも)。 */
+const watchRuleNote = computed(() => {
+  const current = watch.value;
+  if (!current || current.phase !== "review" || current.upto < 1) return null;
+  if (moverOfPly(current.upto, current.sfen) !== current.side) return null;
+  return ruleNote(current.entries as any, current.upto, state.value?.planBook?.rules ?? [], ruleText, { start: current.sfen ?? "" });
 });
 /** 盤の局面(選んだ印の局面。印を選んでいなければ最新の局面)と、直前の手。 */
 const watchUpto = computed(() => (watch.value?.phase === "review" ? watch.value.upto : watch.value?.entries.length ?? 0));
@@ -2484,6 +2496,11 @@ defineExpose({ goBack });
 .shogi-game .disciple__thought { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.7rem; background: #fff7e0; color: #5a3410; font-size: 0.82rem; }
 .shogi-game .disciple__thought b { margin-right: 0.45rem; color: #8a5a00; }
 .shogi-game .disciple__thought small { display: block; margin-top: 0.2rem; color: #6b5a3a; font-size: 0.74rem; }
+/* 心得で選んだ手(52-3のK4)。心得の色は心得帳と同じ緑、裏目は赤。 */
+.shogi-game .disciple__rule-note { margin: 0; padding: 0.35rem 0.6rem; border-radius: 0.7rem; background: #e8f4ea; color: #1f4a2a; font-size: 0.8rem; }
+.shogi-game .disciple__rule-note--backfire { background: #fbe9e7; color: #7a2418; }
+.shogi-game .disciple__rule-tag { display: inline-block; margin-left: 0.35rem; padding: 0 0.3rem; border-radius: 0.3rem; background: #2f7a45; color: #fff; font-size: 0.66rem; font-weight: 800; vertical-align: middle; }
+.shogi-game .disciple__rule-tag--backfire { background: #c0392b; }
 /* 今日の作戦(35-7)。 */
 .shogi-game .disciple__today-plan { margin: 0; padding: 0.35rem 0.6rem; border-radius: 0.7rem; background: #eef3fb; color: #22344a; font-size: 0.8rem; }
 .shogi-game .disciple__today-plan b { margin-left: 0.3rem; color: #2a4f86; }

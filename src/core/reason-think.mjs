@@ -16,6 +16,7 @@ import { createRng } from './ryuo-random.mjs';
 import { moveFeatures, priorPhase, priorScore } from './move-prior.mjs';
 import { PRO_MOVE_PRIOR } from '../data/pro-move-prior.mjs';
 import { pickBookMove } from './pro-book.mjs';
+import { pickByRules } from './rule-play.mjs';
 
 const LV_MIN = 12;
 const LV_MAX = 49;
@@ -111,6 +112,8 @@ function priorsOf(context, usiList) {
 
 /** 定跡の手を外れる、最善との差。 */
 const BOOK_MARGIN = 120;
+/** 心得に当たる手を確かめる時間の下限(ミリ秒。52-3のK4)。 */
+const RULE_CHECK_MS = 150;
 
 /** 最善の手の理由(駒得・成る・詰み・王手・囲い・攻め・駒の働き・読み)。 */
 function bestReason(sfen, usi, score) {
@@ -137,10 +140,11 @@ function bestReason(sfen, usi, score) {
 /**
  * 考えて1手を選ぶ。
  * lastMoveは直前の相手の手(人の好みの「取り返し」を見る。なくてもよい)。
- * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null }, planMove?: string | null, random?: () => number, lastMove?: string | null }} options
- * @returns {{ move: string, stage: string, reason: string, score: number, line: string[], skipped: string[], mate?: number } | null}
+ * rulesは心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。最善との差が小さい手のあいだだけで効かせる。
+ * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null }, planMove?: string | null, random?: () => number, lastMove?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null }} options
+ * @returns {{ move: string, stage: string, reason: string, score: number, line: string[], skipped: string[], mate?: number, rule?: string, ruleGood?: boolean, base?: string } | null}
  */
-export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null }) {
+export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null, rules = null }) {
   const skipped = [];
   // プロの序盤の手(40-9): 作戦の手がないときは、プロが何局も指した手を、育った時代の手を多めに選ぶ。駒の損得の確かめは作戦の手と同じ(下の3)。
   // 前の版(classic)と、比べ用の選手(noBook)では使わない。
@@ -195,54 +199,82 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
   const human = () => (humanContext ??= priorContext(sfen, FastBoard.fromSfen(sfen), lastMove));
   // 4. 読みの最善が駒得・成る・詰み・王手の手なら、その手。
   const tactical = ['material', 'promote', 'mate-threat', 'check'].includes(reason);
-  // 5. 手順表の手のうち、最善との差が小さいものを、決まった順(作戦が高いほど局面に合わせた順)で選ぶ。
   const state = stateFromSfen(sfen);
-  const kinds = new Map();
-  for (const usi of legalMoves(state)) {
-    const child = playLight(state, usi);
-    const kind = child ? quietKind(state, usi, child) : null;
-    if (kind) kinds.set(kind, [...(kinds.get(kind) ?? []), usi]);
-  }
-  const order = random() < profile.situational ? situationalOrder(state) : QUIET_ORDER;
-  if (!tactical || best.score < MATE - 100) {
-    for (const kind of order) {
-      const list = (kinds.get(kind) ?? []).slice(0, 3);
-      if (!list.length) continue;
-      if (list.includes(best.move)) return done(best.move, 'quiet', kind, { score: best.score, line: best.pv });
-      if (tactical) continue;
-      if (Date.now() > deadline - 30) break;
-      // 最善の手も同じ深さで読み直して比べる(浅く読んだ点と深く読んだ点を比べると、読みの深さによる点のずれで悪い手が近く見える。40-8)。
-      const scores = scoreMoves(sfen, [best.move, ...list], scoreOpts());
-      const reference = scores.get(best.move)?.score ?? best.score;
-      const good = list.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - profile.quietMargin);
-      if (good.length) {
-        // 差の小さい手の中からは、人が指しそうな手を選びやすくする(40章のL3。好みの点の大きい手ほど選ばれやすい)。
-        const usi = useHuman ? weightedPick(good, priorsOf(human(), good), random) : good[Math.floor(random() * good.length)];
-        return done(usi, 'quiet', kind, { score: scores.get(usi).score, line: scores.get(usi).pv });
+  // 心得を使わずに考えた手(5と、人が指しそうな手)。
+  const plainPick = () => {
+    // 5. 手順表の手のうち、最善との差が小さいものを、決まった順(作戦が高いほど局面に合わせた順)で選ぶ。
+    const kinds = new Map();
+    for (const usi of legalMoves(state)) {
+      const child = playLight(state, usi);
+      const kind = child ? quietKind(state, usi, child) : null;
+      if (kind) kinds.set(kind, [...(kinds.get(kind) ?? []), usi]);
+    }
+    const order = random() < profile.situational ? situationalOrder(state) : QUIET_ORDER;
+    if (!tactical || best.score < MATE - 100) {
+      for (const kind of order) {
+        const list = (kinds.get(kind) ?? []).slice(0, 3);
+        if (!list.length) continue;
+        if (list.includes(best.move)) return done(best.move, 'quiet', kind, { score: best.score, line: best.pv });
+        if (tactical) continue;
+        if (Date.now() > deadline - 30) break;
+        // 最善の手も同じ深さで読み直して比べる(浅く読んだ点と深く読んだ点を比べると、読みの深さによる点のずれで悪い手が近く見える。40-8)。
+        const scores = scoreMoves(sfen, [best.move, ...list], scoreOpts());
+        const reference = scores.get(best.move)?.score ?? best.score;
+        const good = list.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - profile.quietMargin);
+        if (good.length) {
+          // 差の小さい手の中からは、人が指しそうな手を選びやすくする(40章のL3。好みの点の大きい手ほど選ばれやすい)。
+          const usi = useHuman ? weightedPick(good, priorsOf(human(), good), random) : good[Math.floor(random() * good.length)];
+          return done(usi, 'quiet', kind, { score: scores.get(usi).score, line: scores.get(usi).pv });
+        }
       }
     }
-  }
-  // 人が指しそうな手(40章のL3): 好みの上位の手のうち、最善との差がhumanMargin以内なら、好みのいちばん大きい手を指す。
-  // 詰み・詰めろの手と、取り合いで点が大きく動く局面では最善のまま(読みの結果を優先する)。
-  if (useHuman && best.score < MATE - 100 && Date.now() < deadline - 30) {
-    const context = human();
+    // 人が指しそうな手(40章のL3): 好みの上位の手のうち、最善との差がhumanMargin以内なら、好みのいちばん大きい手を指す。
+    // 詰み・詰めろの手と、取り合いで点が大きく動く局面では最善のまま(読みの結果を優先する)。
+    if (useHuman && best.score < MATE - 100 && Date.now() < deadline - 30) {
+      const context = human();
+      const legal = legalMoves(state);
+      const priors = priorsOf(context, legal);
+      const top = legal.filter((usi) => usi !== best.move).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
+      const bestPrior = priors.get(best.move) ?? -Infinity;
+      const tried = top.filter((usi) => priors.get(usi) > bestPrior);
+      if (tried.length) {
+        const scores = scoreMoves(sfen, [best.move, ...tried], scoreOpts());
+        const reference = scores.get(best.move)?.score ?? best.score;
+        const near = tried.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - profile.humanMargin);
+        if (near.length) {
+          const usi = near.sort((a, b) => priors.get(b) - priors.get(a))[0];
+          const scored = scores.get(usi);
+          return done(usi, tactical ? 'read' : 'shape', bestReason(sfen, usi, scored.score), { score: scored.score, line: scored.pv });
+        }
+      }
+    }
+    return done(best.move, tactical ? 'read' : 'shape', reason, { score: best.score, line: best.pv });
+
+  };
+  const plain = plainPick();
+  // 心得(52-3のK4): 詰み・駒の取り合いの局面とうっかりの手では使わない。心得を使わずに考えた手が心得に当たるか見て、
+  // 読みの最善との差が小さい手のあいだだけで、心得に合う手を選ぶ。
+  // 読みで1手の時間を使い切っていても、心得に当たる手があるときだけ、少しの時間(RULE_CHECK_MS)で確かめる。
+  if (rules?.length && !careless && !tactical && Math.abs(best.score) < MATE - 100) {
     const legal = legalMoves(state);
-    const priors = priorsOf(context, legal);
-    const top = legal.filter((usi) => usi !== best.move).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
-    const bestPrior = priors.get(best.move) ?? -Infinity;
-    const tried = top.filter((usi) => priors.get(usi) > bestPrior);
-    if (tried.length) {
-      const scores = scoreMoves(sfen, [best.move, ...tried], scoreOpts());
-      const reference = scores.get(best.move)?.score ?? best.score;
-      const near = tried.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - profile.humanMargin);
-      if (near.length) {
-        const usi = near.sort((a, b) => priors.get(b) - priors.get(a))[0];
-        const scored = scores.get(usi);
-        return done(usi, tactical ? 'read' : 'shape', bestReason(sfen, usi, scored.score), { score: scored.score, line: scored.pv });
-      }
+    const scored = new Map();
+    const score = (list) => {
+      const scores = scoreMoves(sfen, list, { ...scoreOpts(), maxTimeMs: Math.max(RULE_CHECK_MS, deadline - Date.now()) });
+      for (const [usi, value] of scores) scored.set(usi, value);
+      return new Map([...scores].map(([usi, value]) => [usi, value.score]));
+    };
+    // 避けるときの候補は、浅い読み(1手と取り合い)の点の順に確かめる(並びのままだと、よい手を確かめずに終わる)。
+    const order = (list) => {
+      const quick = scoreMoves(sfen, list, { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: RULE_CHECK_MS });
+      return [...list].sort((x, y) => (quick.get(y)?.score ?? -Infinity) - (quick.get(x)?.score ?? -Infinity));
+    };
+    const ruled = pickByRules({ sfen, rules, best: best.move, base: plain.move, legal, score, order });
+    if (ruled) {
+      const value = ruled.move === plain.move ? { score: plain.score, pv: plain.line } : scored.get(ruled.move);
+      return done(ruled.move, 'rule', ruled.good ? 'rule' : 'rule-avoid', { score: value?.score ?? best.score, line: value?.pv ?? [ruled.move], rule: ruled.rule, ruleGood: ruled.good, base: plain.move });
     }
   }
-  return done(best.move, tactical ? 'read' : 'shape', reason, { score: best.score, line: best.pv });
+  return plain;
 }
 
 /** 好みの点で重みを付けて1つ選ぶ(点の差が1なら、選ばれやすさはe倍)。 */
@@ -276,9 +308,9 @@ export function budgetProfile(profile, budgetMs) {
 /**
  * 理由で指す棋士の1手を、種から決まる乱数で考える(本局から呼ぶ。ブラウザはWorkerで同じ関数を動かす)。
  * budgetMsは1手の時間の上限(観戦の本局。38章)。
- * @param {{ sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null }} request
+ * @param {{ sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null }} request
  */
-export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null }) {
+export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null, rules = null }) {
   const rng = createRng(seed >>> 0);
-  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era }, planMove, random: () => rng.next(), lastMove });
+  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era }, planMove, random: () => rng.next(), lastMove, rules });
 }

@@ -17,6 +17,7 @@ import {
 import { REVIEW_CAUSES, judgeReviewGuess, spottedCounts } from './disciple-causes.mjs';
 import { startingMastery, styleMastery } from './strategy-mastery.mjs';
 import { ADVICE_PER_GAME, addAdvice, adviceSpec, advisedCount, forgetAdvice, noteAdviceGame } from './disciple-advice.mjs';
+import { rulesSpec } from './rule-play.mjs';
 import {
   battleKey, bookChainSteps, bookChoices, bookHeadline, bookRows, chooseBookCard, createPlanBook, learnCard, noteSeen, notePlanGames, offerLearn,
   inheritNotes, LEARNED_MASTERY, lineLimit, MASTER_CARD_PREFIX, masterCardId, masterNotes, noteResearch, opponentPlanSpec, planCard, planSpec, researchNotes, surpriseToLearn, unlockChain,
@@ -28,7 +29,7 @@ import { TEAI_RATING } from './teai.mjs';
 import { discipleTimeRule, watchTimeControl } from './time-control.mjs';
 import { WATCH_THINK_BUDGET_MS } from './reason-think.mjs';
 import { LEARNING_HANDICAPS } from './learning-setup.mjs';
-import { RULES_PER_GAME, addRule, forgetRule, narrowRule, ruledCount, widenRule } from './disciple-rules.mjs';
+import { RULES_PER_GAME, addRule, forgetRule, narrowRule, noteRuleGame, ruledCount, widenRule } from './disciple-rules.mjs';
 
 export const DISCIPLE_RUN_KEY = 'yacobihime:shogi-match:disciple:v1';
 export const DISCIPLE_RUN_VERSION = 1;
@@ -784,6 +785,12 @@ export function playEvent(state, options = {}) {
     const taught = noteAdviceGame(next.planBook, options.entries, { win: Boolean(played.result.games[0]?.win) });
     if (taught.used) news.push(`師匠の教えどおりに指した（${taught.used}つ）`);
   }
+  // 心得(52-3のK4)。観戦した局で心得を使ったら数える。
+  if (options.entries?.length && next.planBook.rules?.length) {
+    const ruled = noteRuleGame(next.planBook, options.entries);
+    if (ruled.used) news.push(`心得どおりに指した（${ruled.used}つ）`);
+    if (ruled.backfired) news.push(`心得が裏目に出た手があった（${ruled.backfired}手）`);
+  }
   // 1局目に負けた相手の作戦は、覚えられそうな作戦に入る(やられて覚える。35-12)。
   if (played.result.games[0] && !played.result.games[0].win && noteSeen(next.planBook, today?.opponentStyle)) news.push('相手の作戦を覚えられそう');
   news.push(...rivalNews);
@@ -1121,7 +1128,7 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
     id: 'disciple', name: next.name, level: Math.round(effectiveLevel(strength)), kind: eventKind,
     disciple: { strength: { ...strength, attack }, profile: { weakness: next.weakness, aptitudes: aptitudeRanks(next), style: next.style }, time: 'fast' },
     // 弟子は今の子どもなので、令和のプロの序盤の手(40-9)。
-    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), era: 'reiwa' },
+    reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), rules: rulesSpec(book), era: 'reiwa' },
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
   const plans = {

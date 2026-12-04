@@ -8,6 +8,7 @@ import { thinkHere } from './reason-think.mjs';
 import { createBookTracker, followUpTurn, noteBook } from './strategy-mastery.mjs';
 import { advancePlan } from './disciple-plans.mjs';
 import { ADVICE_SAFE_LOSS, findAdvice } from './disciple-advice.mjs';
+import { RULE_BACKFIRE_LOSS } from './rule-play.mjs';
 import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../game-state';
 import { createRng } from './ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from './strength-settings.mjs';
@@ -185,7 +186,7 @@ export function shouldEngineResign({ ply, best, lastValue, style = resignStyleBy
  *   onMove?: (entry: import('./relay-game.mjs').RelayMoveEntry, index: number) => void,
  *   isCancelled?: () => boolean,
  *   resume?: import('./relay-game.mjs').RelayMoveEntry[],
- *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null }) => Promise<any>,
+ *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: { id: string, good: boolean, keys: string[], w: number }[] | null }) => Promise<any>,
  * }} options
  * @returns {Promise<import('./relay-game.mjs').RelayGame | null>} 止めたらnull
  */
@@ -327,9 +328,25 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         if (pick) choice = { move: pick.move, reason: { stage: 'follow', reason: 'follow', skipped: [] } };
       }
       if (!choice) {
-        const thought = await think({ sfen, levels: reasoner.levels ?? {}, planMove, seed: (spec.seed ?? 0) ^ Math.imul(ply + 7, 0x85ebca6b), budgetMs: spec.thinkBudgetMs ?? 0, lastMove: moves.at(-1) ?? null, era: reasoner.era ?? null });
+        const thought = await think({ sfen, levels: reasoner.levels ?? {}, planMove, seed: (spec.seed ?? 0) ^ Math.imul(ply + 7, 0x85ebca6b), budgetMs: spec.thinkBudgetMs ?? 0, lastMove: moves.at(-1) ?? null, era: reasoner.era ?? null, rules: reasoner.rules?.length ? reasoner.rules : null });
         if (isCancelled()) return null;
         if (thought?.move && allowed.includes(thought.move)) choice = { move: thought.move, reason: thought };
+        // 心得で選び直した手(52-3のK4)は、エンジンの読みでも最善との差が小さいかを確かめる(師匠の教えと同じ網。51章)。
+        // 大きく損をする手なら、心得を使わずに考えた手(base)に戻す。心得に従っても使わなくても、その手の損の差を残す(裏目の印)。
+        if (thought?.rule && thought.base && thought.base !== thought.move) {
+          const valueOf = async (usi) => {
+            const hit = ranked.find(({ move }) => move === usi);
+            if (hit) return hit.value;
+            const one = await search({ moves: [...moves], nodes: EVAL_NODES, multiPv: 1, searchMoves: [usi] });
+            return rankedCandidates(one).find(({ move }) => move === usi)?.value ?? null;
+          };
+          const ruledValue = await valueOf(thought.move);
+          const baseValue = await valueOf(thought.base);
+          if (isCancelled()) return null;
+          const unsafe = !best || ruledValue == null || best.value - ruledValue > ADVICE_SAFE_LOSS;
+          if (unsafe && allowed.includes(thought.base)) choice = { move: thought.base, reason: { ...thought, move: thought.base, stage: 'read', reason: 'read', rule: '', base: '' } };
+          else if (ruledValue != null && baseValue != null) thought.ruleCost = Math.round(baseValue - ruledValue);
+        }
       }
     } else if (strength.logicLevel !== null || !(before.nodes > 0)) {
       choice = chooseLogicMove({ sfen, legalMoves: allowed, moveHistory: moves, level: strength.logicLevel ?? 1, planMove, random });
@@ -405,6 +422,12 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         s: thought.stage ?? '', r: thought.reason ?? '', l: (thought.line ?? []).slice(0, 4).join(' '), p: thought.depth ?? 0,
       };
       if (thought.advice) Object.assign(entry.d, { a: thought.advice, x: thought.exact ? 1 : 0 });
+      // 心得(52-3のK4): gは使った心得、vはいい手の心得か(1)よくない手の心得か(0)、bは心得を使わずに考えた手、uは心得が裏目に出たか。
+      if (thought.rule) {
+        Object.assign(entry.d, { g: thought.rule, v: thought.ruleGood ? 1 : 0 });
+        if (thought.base && thought.base !== usi) entry.d.b = thought.base;
+        if ((thought.ruleCost ?? 0) >= RULE_BACKFIRE_LOSS) entry.d.u = 1;
+      }
     }
     entries.push(entry);
     lastEval = evalCp;

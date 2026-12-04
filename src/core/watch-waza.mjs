@@ -112,3 +112,23 @@ export function watchAdviceStep(tracker, { usi, name = "", simple = false }) {
     glow: { square: usi.slice(2, 4), tier: "rare", mine: true, targets: [], pieces: [], edge: false, look: view.look },
   };
 }
+
+export const WATCH_RULE_NAME = "心得";
+export const WATCH_RULE_BADGE = "心得どおり！";
+
+/**
+ * 弟子が心得帳の心得で手を選んだときの帯(52-3のK4)。教えどおり！と同じ形。1局の2手目からは小さな帯。
+ * goodはいい手の心得に合う手を指したか(false ならよくない手の心得に当たる手を避けた)。
+ * @param {{ shown: Set<string> }} tracker
+ * @param {{ usi: string, name?: string, good?: boolean, simple?: boolean }} input
+ */
+export function watchRuleStep(tracker, { usi, name = "", good = true, simple = false }) {
+  const repeat = tracker.shown.has("rule");
+  tracker.shown.add("rule");
+  const view = wazaPresentation({ kind: "tesuji", name: WATCH_RULE_NAME, tier: "rare" }, { mine: true, repeat, first: false, tip: false, evolved: "", simple });
+  const label = good ? "心得" : "心得で避けた";
+  return {
+    cutin: { ...view, kindLabel: name ? `${name}の${label}` : label, badge: WATCH_RULE_BADGE, mover: "" },
+    glow: { square: usi.slice(2, 4), tier: "rare", mine: true, targets: [], pieces: [], edge: false, look: view.look },
+  };
+}

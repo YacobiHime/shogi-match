@@ -46,9 +46,35 @@ export function reviewRows(entries, side, { sfen = STANDARD_SFEN } = {}) {
     previous = entry.move;
     const ply = index + 1;
     const mine = moverOfPly(ply, sfen) === side;
-    rows.push({ ply, text, mine, ...evalWord(sign * (Number(entry.eval) || 0)) });
+    // 心得(52-3のK4): 心得で選んだ手はrule、裏目に出た手はbackfire。
+    const ruled = mine && entry.d?.g ? (entry.d.u ? 'backfire' : 'rule') : '';
+    rows.push({ ply, text, mine, rule: ruled, ...evalWord(sign * (Number(entry.eval) || 0)) });
   }
   return rows;
+}
+
+/**
+ * 心得で選んだ手の一言(52-3のK4)。どの心得で、心得を使わなければ何を指したか、裏目に出たか。
+ * @param {readonly { move: string, d?: { g?: string, v?: number, b?: string, u?: number } }[]} entries
+ * @param {number} ply その手(1から)
+ * @param {readonly { id: string, keys: string[] }[]} rules 心得帳の心得
+ * @param {(keys: string[]) => string} textOf 心得の言葉
+ * @param {{ start?: string }} [options]
+ * @returns {{ text: string, rule: string, base: string, backfire: boolean } | null}
+ */
+export function ruleNote(entries, ply, rules, textOf, { start = '' } = {}) {
+  const entry = entries[ply - 1];
+  const d = entry?.d;
+  if (!d?.g) return null;
+  const found = (rules ?? []).find((rule) => rule.id === d.g);
+  const rule = found ? textOf(found.keys) : '';
+  const base = d.b ? moveLabel(sfenAt(entries, ply - 1, start), d.b, entries[ply - 2]?.move ?? '') || d.b : '';
+  const backfire = Boolean(d.u);
+  const head = rule ? `心得「${rule}」` : '心得（もう忘れた心得）';
+  const text = backfire
+    ? `心得が裏目に。${head}${d.v ? 'に合う手を選んだ' : 'に当たる手を避けた'}が、心得を使わなければ${base}を指していて、そのほうがよかった`
+    : base ? `${head}${d.v ? 'に合う手を選んだ' : 'に当たる手を避けた'}（心得を使わなければ${base}）` : `${head}${d.v ? 'どおりの手' : 'に当たる手を避けた'}`;
+  return { text, rule, base, backfire };
 }
 
 /**
@@ -116,6 +142,8 @@ export function bookEntry(game, { turn = 0, when = '' } = {}) {
       eval: Math.round(Number(entry.eval) || 0),
       ...(entry.best ? { best: entry.best } : {}),
       ...(entry.pv ? { pv: entry.pv } : {}),
+      // 心得で選んだ手(52-3のK4)は、どの心得か・心得なしの手・裏目かだけ残す(検討の印に使う)。
+      ...(entry.d?.g ? { d: { g: entry.d.g, v: entry.d.v ? 1 : 0, ...(entry.d.b ? { b: entry.d.b } : {}), ...(entry.d.u ? { u: 1 } : {}) } } : {}),
     })),
     marks: (game.marks ?? []).map((mark) => ({ ply: mark.ply, loss: mark.loss, cause: mark.cause, clues: [...(mark.clues ?? [])] })),
     guesses: [...(game.guesses ?? [])],
@@ -140,7 +168,7 @@ export const bookList = (state) => [...(state?.games ?? [])].reverse();
 
 /** 弟子の考えの一言(思考の記録の理由から。34-17)。 */
 export const THOUGHT_LINES = Object.freeze({
-  book: '定跡どおりに指します', follow: '研究してきた手です', memo: '前にも指した形です。研究メモどおりに指します', mate: '詰みが見えました', 'mate-threat': '詰みまで読み切りました',
+  book: '定跡どおりに指します', follow: '研究してきた手です', rule: '心得どおりに指します', 'rule-avoid': '心得を守って、ほかの手にします', memo: '前にも指した形です。研究メモどおりに指します', mate: '詰みが見えました', 'mate-threat': '詰みまで読み切りました',
   material: '駒得になります', promote: '成れるところは成ります', check: '王手をかけます', attack: '攻め駒を玉に近づけます',
   castle: '囲いを固めます', mobility: '駒を働かせます', read: '読んで決めました', develop: '銀を繰り出します', knight: '桂を跳ねて攻めに使います',
   'rook-pawn': '飛車先の歩を伸ばします', 'edge-pawn': '端歩を突いて様子を見ます', wait: '手待ちして相手の出方を見ます',

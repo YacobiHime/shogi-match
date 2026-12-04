@@ -21,6 +21,8 @@ export const VOICE_INTENTS = Object.freeze({
   "book-pro": "プロがよく指す{m}でいこう",
   follow: "研究してきた{m}",
   memo: "前にも指した形。{m}でいく",
+  rule: "心得どおり{m}",
+  "rule-avoid": "心得を守って{m}にする",
   mate: "詰みが見えた。{m}から{n}手詰め",
   "mate-threat": "読み切った。{m}で勝ちが見える",
   material: "{m}で駒を取る",

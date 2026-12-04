@@ -27,9 +27,10 @@ const baseKey = (key) => String(key).split(':')[0];
 const sameKeys = (a, b) => a.length === b.length && a.every((key) => b.includes(key));
 
 /**
- * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number }} DiscipleRule
+ * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number, h?: number, m?: number, b?: number }} DiscipleRule
  * nは同じ向きの例の数、cは反対の例の数(狭められなかったニアミス)。pickedは札を選んで教えたか(選ばなかったら全部を合わせた狭い心得)。
  * exは同じ向きの例(はじめの手を含む)、gsは教わった対局、wide・narrowは広げた・狭めた回数。
+ * hは本局で使った局の数、mは心得で手を変えた数、bは裏目に出た数(K4)。
  */
 
 /**
@@ -226,6 +227,36 @@ export function narrowRule(book, id, add) {
   return rule;
 }
 
+/**
+ * 観戦した本局で心得を使った回数を数える(52-3のK4。書き換えてよい作戦帳を渡す)。
+ * 心得ごとに、使った局の数h・心得で手を変えた数m・裏目に出た数bを足す。
+ * @param {readonly { d?: { g?: string, b?: string, u?: number } }[]} entries
+ * @returns {{ used: number, changed: number, backfired: number }} usedは使った心得の数
+ */
+export function noteRuleGame(book, entries) {
+  const ids = new Set();
+  let changed = 0;
+  let backfired = 0;
+  const per = new Map();
+  for (const entry of entries ?? []) {
+    const d = entry?.d;
+    if (!d?.g) continue;
+    ids.add(d.g);
+    const tally = per.get(d.g) ?? { m: 0, b: 0 };
+    if (d.b) { tally.m += 1; changed += 1; }
+    if (d.u) { tally.b += 1; backfired += 1; }
+    per.set(d.g, tally);
+  }
+  for (const rule of book?.rules ?? []) {
+    const tally = per.get(rule.id);
+    if (!tally) continue;
+    rule.h = (rule.h ?? 0) + 1;
+    rule.m = (rule.m ?? 0) + tally.m;
+    rule.b = (rule.b ?? 0) + tally.b;
+  }
+  return { used: ids.size, changed, backfired };
+}
+
 /** 心得を忘れさせる。 */
 export function forgetRule(book, id) {
   const before = book?.rules?.length ?? 0;
@@ -239,5 +270,6 @@ export function ruleRows(book) {
   return [...(book?.rules ?? [])].reverse().map((rule) => ({
     id: rule.id, good: rule.good, text: ruleText(rule.keys), sfen: rule.sfen, usi: rule.usi,
     sure: Math.max(0, rule.n - rule.c), n: rule.n, c: rule.c, picked: rule.picked, wide: rule.wide ?? 0, narrow: rule.narrow ?? 0,
+    used: rule.h ?? 0, backfired: rule.b ?? 0,
   }));
 }
