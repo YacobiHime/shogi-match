@@ -28,6 +28,7 @@ import { TEAI_RATING } from './teai.mjs';
 import { discipleTimeRule, watchTimeControl } from './time-control.mjs';
 import { WATCH_THINK_BUDGET_MS } from './reason-think.mjs';
 import { LEARNING_HANDICAPS } from './learning-setup.mjs';
+import { RULES_PER_GAME, addRule, forgetRule, ruledCount } from './disciple-rules.mjs';
 
 export const DISCIPLE_RUN_KEY = 'yacobihime:shogi-match:disciple:v1';
 export const DISCIPLE_RUN_VERSION = 1;
@@ -650,6 +651,28 @@ export function teachAdvice(state, { sfen, usi, conds, game, card = '' }) {
   if (!entry) return { state, entry: null };
   next.log.push({ turn: next.turn, text: '師匠の教えを作戦帳に書いた' });
   return { state: next, entry };
+}
+
+/**
+ * 心得を心得帳に書く(52-5。K2)。1局に3つまで。同じ向き・同じ印の心得があれば例を1つ足す。
+ * @param {any} state
+ * @param {{ good: boolean, keys: string[], sfen: string, usi: string, picked?: boolean, game: string }} input
+ */
+export function teachRule(state, { good, keys, sfen, usi, picked = false, game }) {
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  if (ruledCount(next.planBook, game) >= RULES_PER_GAME) return { state, rule: null };
+  const rule = addRule(next.planBook, { good, keys, sfen, usi, picked, game, turn: next.turn ?? 0 });
+  if (!rule) return { state, rule: null };
+  next.log.push({ turn: next.turn, text: '心得を心得帳に書いた' });
+  return { state: next, rule };
+}
+
+/** 心得を忘れさせる(52-5)。 */
+export function forgetRuleOf(state, id) {
+  const next = structuredClone(state);
+  next.planBook = planBookOf(next);
+  return forgetRule(next.planBook, id) ? next : state;
 }
 
 /** 師匠の教えを忘れさせる(51章)。 */

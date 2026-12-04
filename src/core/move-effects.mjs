@@ -202,7 +202,8 @@ export function collectMoveEffects(sfen, usi) {
   if (moved === 'P') {
     const ahead = xySquare(file, rank - 1);
     if (!parsed.drop && ahead && after.get(ahead)?.color === 'white' && after.get(ahead)?.kind === 'P') add('clash', 'pawn', '歩を突いて相手の歩とぶつけた', [to, ahead]);
-    if (!parsed.drop && !captured && rank === 5) add('kurai', 'pawn', '位を取った', [to]);
+    // 飛車先(2筋)の歩を5段目へ伸ばすのは、位取りと呼ばない。
+    if (!parsed.drop && !captured && rank === 5 && file !== 2) add('kurai', 'pawn', '位を取った', [to]);
   }
   if (parsed.drop === 'P' && hands.own.P === 1) add('pawnless', 'pawn', '歩切れになった', [to]);
 
@@ -252,4 +253,53 @@ export function effectKeys(effect) {
 /** 1手で起きたことの印をまとめる(重なりなし)。 */
 export function moveEffectKeys(sfen, usi) {
   return [...new Set((collectMoveEffects(sfen, usi) ?? []).flatMap(effectKeys))];
+}
+
+/** 印ごとの、心得の言葉(「〜する」の形)。駒を持たない広い印は、駒を言わない言い方。 */
+const KEY_PHRASES = Object.freeze({
+  block: (p) => (p ? `${nameOf(p)}の通り道をふさぐ` : '自分の香・飛車・角の通り道をふさぐ'),
+  open: (p) => (p ? `${nameOf(p)}の通り道を開ける` : '香・飛車・角の通り道を開ける'),
+  stop: (p) => (p ? `相手の${nameOf(p)}の通り道を止める` : '相手の大駒の通り道を止める'),
+  exposed: (p) => (p ? `動かした${nameOf(p)}を取られる形にする` : '動かした駒を取られる形にする'),
+  loose: (p) => (p ? `${nameOf(p)}の紐を外す` : 'ほかの駒の紐を外す'),
+  capture: (p) => (p ? `相手の${nameOf(p)}を取る` : '相手の駒を取る'),
+  fork: (p) => (p ? `${nameOf(p)}をねらう両取りをかける` : '両取りをかける'),
+  aim: (p) => (p ? `相手の${nameOf(p)}に当てる` : '相手の駒に当てる'),
+  check: () => '王手をかける',
+  press: () => '相手の玉の近くに利きを増やす',
+  guardDown: () => '玉のまわりの金銀を減らす',
+  guardUp: () => '玉のまわりの金銀を増やす',
+  escapeDown: () => '玉の逃げ道を減らす',
+  clash: () => '歩を突いて相手の歩とぶつける',
+  kurai: () => '位を取る',
+  pawnless: () => '最後の歩を打って歩切れになる',
+  edge: () => '端の筋へ動かす',
+  promote: (p) => (p ? `${nameOf(p)}が成る` : '駒が成る'),
+  enter: () => '敵陣に入る',
+  back: () => '自陣の下段へ引く',
+  piece: (p) => (p ? `${nameOf(p)}を動かす` : '駒を動かす'),
+  drop: (p) => (p ? `${nameOf(p)}を打つ` : '駒を打つ'),
+});
+
+/** 印1つの心得の言葉(「block:L」→「香の通り道をふさぐ」)。知らない印は空。 */
+export function keyPhrase(key) {
+  const [k, p] = String(key).split(':');
+  return KEY_PHRASES[k]?.(p) ?? '';
+}
+
+/** いちばん狭い印(駒のある札は駒つきの印)。 */
+export const narrowKey = (effect) => effectKeys(effect).at(-1) ?? effect.k;
+
+/** 印の組を1つの言葉にする(「A、B、しかもC」)。 */
+export function keysPhrase(keys) {
+  const phrases = keys.map(keyPhrase).filter(Boolean);
+  if (phrases.length <= 1) return phrases[0] ?? '';
+  return `${phrases.slice(0, -1).join('、')}、しかも${phrases.at(-1)}`;
+}
+
+/** その手で、印の組がすべて起きたか。 */
+export function movesMatchKeys(sfen, usi, keys) {
+  if (!keys?.length) return false;
+  const got = new Set(moveEffectKeys(sfen, usi));
+  return keys.every((key) => got.has(key));
 }

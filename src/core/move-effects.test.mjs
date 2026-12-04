@@ -44,6 +44,9 @@ describe('1手で起きたこと(52-3 K1)', () => {
     expect(kinds(clash)).toContain('capture');
     const push = moveEffects('4k4/9/9/4p4/9/4P4/9/9/4K4 b - 1', '5f5e');
     expect(kinds(push)).toContain('clash');
+    // 飛車先の2五歩は位取りと呼ばず、5五歩は位取り。
+    expect(kinds(moveEffects('4k4/9/9/9/9/7P1/9/9/4K4 b - 1', '2f2e'))).not.toContain('kurai');
+    expect(kinds(moveEffects('4k4/9/9/9/9/4P4/9/9/4K4 b - 1', '5f5e'))).toContain('kurai');
   });
 
   it('「場所」と「駒」の札はいつも最後に並び、札は6枚まで', () => {

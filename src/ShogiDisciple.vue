@@ -197,25 +197,28 @@
         </div>
         <p v-if="adviceList.length" class="disciple__muted" data-disciple-advice-line>師匠の教え {{ adviceList.length }}つ
           <button type="button" class="disciple__link" data-disciple-advice-open @click="openNotes(ADVICE_SHEET)">見る</button></p>
+        <p v-if="ruleList.length" class="disciple__muted" data-disciple-rules-line>心得帳 {{ ruleList.length }}つ
+          <button type="button" class="disciple__link" data-disciple-rules-open @click="openNotes(RULE_SHEET)">見る</button></p>
         <p v-if="view.book.seen.length" class="disciple__muted" data-disciple-plan-seen>覚えられそう（負けた相手の作戦）：{{ view.book.seen.join('・') }}</p>
       </section>
 
       <!-- 研究ノート(49章)。観戦した局で研究の続きに指して形勢を保った手を、局面ごとに残したもの。盤は対局と同じ部品。 -->
       <section v-if="notesCard && !view.end" class="disciple__panel disciple__notes" data-disciple-notes>
-        <h4>{{ notesCard === ADVICE_SHEET ? '師匠の教え' : `研究ノート　${notesLabel}` }}<button type="button" class="disciple__x" aria-label="閉じる" @click="notesCard = ''">×</button></h4>
+        <h4>{{ notesCard === ADVICE_SHEET ? '師匠の教え' : notesCard === RULE_SHEET ? '心得帳' : `研究ノート　${notesLabel}` }}<button type="button" class="disciple__x" aria-label="閉じる" @click="notesCard = ''">×</button></h4>
         <p v-if="notesCard === ADVICE_SHEET" class="disciple__muted">検討で教えた手。同じ局面ならこの手を、条件の合う似た局面なら、悪い手でないときにこの手を指す。条件を押すと外れる。</p>
+        <p v-else-if="notesCard === RULE_SHEET" class="disciple__muted">検討で「いい手」「よくない手」と教えた心得。盤は教えた手。同じ心得をまた教えると、確かさが上がる。</p>
         <p v-else class="disciple__muted">観戦した対局で定跡のあとに指して形勢を保った手と、一門の先輩・師匠の棋譜から写した手。同じ局面になったら、考えずにこの手を指す。負けた局で大きく損をした手は×（次は避ける）。</p>
         <div class="disciple__notes-body">
           <div ref="noteStageEl" class="disciple__notes-board">
             <div class="disciple__board-box" :style="noteBoxStyle">
               <ShogiMatchBoard
-                v-if="adviceRow || noteRow"
-                :sfen="(adviceRow ?? noteRow)!.sfen"
+                v-if="adviceRow || ruleRow || noteRow"
+                :sfen="(adviceRow ?? ruleRow ?? noteRow)!.sfen"
                 :last-move="''"
                 :candidates="noteArrows"
                 :allow-move="false"
                 :enable-drag-and-drop="false"
-                :flip="(adviceRow ?? noteRow)!.sfen.split(' ')[1] === 'w'"
+                :flip="(adviceRow ?? ruleRow ?? noteRow)!.sfen.split(' ')[1] === 'w'"
                 :mobile="true"
                 :layout="'portrait'"
                 :asset-base-url="assetBaseUrl"
@@ -233,6 +236,17 @@
                 <button v-for="(cond, ci) in adviceCondsOf(row.id)" :key="ci" type="button" class="disciple__cond" :class="{ 'disciple__cond--off': !cond.on }" :aria-pressed="cond.on" :data-disciple-advice-cond="ci" @click="toggleSavedCond(row.id, ci)">{{ cond.text }}</button>
                 <small v-if="row.exactOnly">同じ局面だけ</small>
                 <button type="button" class="disciple__link" data-disciple-advice-forget @click="forgetAdviceNow(row.id)">忘れさせる</button>
+              </div>
+            </li>
+          </ol>
+          <ol v-else-if="notesCard === RULE_SHEET" class="disciple__notes-list" data-disciple-rule-list>
+            <li v-for="(row, index) in ruleList" :key="row.id">
+              <button type="button" class="disciple__opt" :aria-pressed="ruleRow?.id === row.id" :data-disciple-rule-row="index" @click="noteIndex = index">
+                {{ row.good ? '○' : '×' }} {{ row.text }}
+                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}</small>
+              </button>
+              <div v-if="ruleRow?.id === row.id" class="disciple__conds">
+                <button type="button" class="disciple__link" data-disciple-rule-forget @click="forgetRuleNow(row.id)">忘れさせる</button>
               </div>
             </li>
           </ol>
@@ -638,6 +652,57 @@
             <small v-else-if="!teachLeft" class="disciple__muted">この対局では{{ ADVICE_PER_GAME }}回教えた</small>
           </template>
         </div>
+        <!-- 心得帳(52-5)。弟子が指した手に「いい手／よくない手」と言い、その手で起きたことの札で理由を選ぶ。弟子が言い直してから覚える。 -->
+        <div v-if="watch.phase === 'review' && !teach && !teachArmed && (rule || canRule)" class="disciple__teach disciple__rule" data-disciple-rule>
+          <div v-if="rule" class="disciple__teach-card" data-disciple-rule-card>
+            <template v-if="rule.step === 'pick'">
+              <b>{{ rule.label }}は{{ rule.good ? 'いい手' : 'よくない手' }}。どこが{{ rule.good ? 'よかった' : 'よくなかった' }}？</b>
+              <small>{{ RULE_PICK_MAX }}つまで選べる。選ばないと、全部が重なったときだけの心得になる</small>
+              <div class="disciple__conds">
+                <button v-for="(card, index) in rule.cards" :key="index" type="button" class="disciple__cond disciple__effect" :class="{ 'disciple__effect--on': rule.picked.includes(index) }" :aria-pressed="rule.picked.includes(index)" :data-disciple-rule-effect="index" @click="toggleRuleCard(index)">{{ card.text }}</button>
+              </div>
+              <div class="disciple__teach-row">
+                <button type="button" class="disciple__btn" data-disciple-rule-cancel @click="cancelRule">やめる</button>
+                <button type="button" class="disciple__btn disciple__btn--main" data-disciple-rule-next @click="restateRule">{{ rule.picked.length ? '決める' : 'わからない（全部）' }}</button>
+              </div>
+            </template>
+            <template v-else>
+              <p class="disciple__teach-said" data-disciple-rule-restate>{{ view?.name }}「{{ rule.say }}」</p>
+              <small v-if="rule.examples.length">前の対局で、この心得に当てはまる{{ view?.name }}の手</small>
+              <small v-else>前の対局には、この心得に当てはまる手はなかった</small>
+              <div v-if="rule.examples.length" class="disciple__rule-examples" data-disciple-rule-examples>
+                <div class="disciple__row disciple__row--left">
+                  <button v-for="(example, index) in rule.examples" :key="index" type="button" class="disciple__btn" :aria-pressed="rule.shown === index" :data-disciple-rule-example="index" @click="rule.shown = index">{{ example.label }} {{ example.ply }}手目 {{ moveLabel(example.sfen, example.usi, '') }}</button>
+                </div>
+                <div class="disciple__board-box disciple__rule-board">
+                  <ShogiMatchBoard
+                    :sfen="rule.examples[rule.shown].sfen"
+                    :last-move="''"
+                    :candidates="[{ usi: rule.examples[rule.shown].usi, guideKind: 'plan' }]"
+                    :allow-move="false"
+                    :enable-drag-and-drop="false"
+                    :flip="rule.examples[rule.shown].sfen.split(' ')[1] === 'w'"
+                    :mobile="true"
+                    :layout="'portrait'"
+                    :asset-base-url="assetBaseUrl"
+                  />
+                </div>
+              </div>
+              <div class="disciple__teach-row">
+                <button type="button" class="disciple__btn" data-disciple-rule-wrong @click="wrongRule">ちがう</button>
+                <button type="button" class="disciple__btn disciple__btn--main" data-disciple-rule-ok @click="confirmRule">そう</button>
+              </div>
+            </template>
+          </div>
+          <template v-else>
+            <p v-if="ruleSaid" class="disciple__teach-said" data-disciple-rule-said>{{ ruleSaid }}</p>
+            <template v-if="ruleLeft">
+              <button type="button" class="disciple__btn" data-disciple-rule-good @click="openRule(true)">いい手と教える</button>
+              <button type="button" class="disciple__btn" data-disciple-rule-bad @click="openRule(false)">よくない手と教える</button>
+            </template>
+            <small v-else class="disciple__muted">この対局では心得を{{ RULES_PER_GAME }}つ教えた</small>
+          </template>
+        </div>
         <!-- 今日の作戦(35-7)。観戦のはじめから最後まで同じ行に出す。 -->
         <p v-if="watch.plans" class="disciple__today-plan" data-disciple-today-plan>今日の作戦 <b>{{ watch.plans.own }}</b><small v-if="watch.plans.opponent">相手の得意 {{ watch.plans.opponent }}</small><small v-if="watch.timeText" data-disciple-time-rule>{{ watch.timeText }}</small></p>
         <p v-if="watchThought" class="disciple__thought" data-disciple-thought><b>{{ view?.name }}の考え</b>{{ watchThought }}
@@ -791,10 +856,12 @@ import {
 } from "./core/disciple-strength.mjs";
 import { levelGradeName } from "./core/tournament-world.mjs";
 import {
-  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, teachMasterOpening, toggleTeachingCond, watchSpec,
+  FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, teachMasterOpening, teachRule, forgetRuleOf, toggleTeachingCond, watchSpec,
 } from "./core/disciple-run.mjs";
 import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
+import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, ruleExamples, ruleRestate, ruleRows, ruledCount } from "./core/disciple-rules.mjs";
+import { moveEffects } from "./core/move-effects.mjs";
 import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
 import { loadMyGames } from "./core/my-games.mjs";
 import { moveLabel } from "./core/research-record.mjs";
@@ -1113,11 +1180,12 @@ const skillsOpen = ref(false);
 // ---- 研究ノート(49章)
 const notesCard = ref("");
 const noteIndex = ref(0);
-const noteList = computed(() => (notesCard.value && notesCard.value !== "@advice" && state.value ? noteRows(planBookOf(state.value), notesCard.value) : []));
+const noteList = computed(() => (notesCard.value && !notesCard.value.startsWith("@") && state.value ? noteRows(planBookOf(state.value), notesCard.value) : []));
 const notesLabel = computed(() => planCard(notesCard.value)?.label ?? "");
 const noteRow = computed(() => noteList.value[Math.min(noteIndex.value, Math.max(0, noteList.value.length - 1))] ?? null);
 const noteArrows = computed(() => {
   if (adviceRow.value) return [{ usi: adviceRow.value.usi, guideKind: "plan" as const }];
+  if (ruleRow.value) return [{ usi: ruleRow.value.usi, guideKind: "plan" as const }];
   const row = noteRow.value;
   if (!row) return [];
   // 避ける手は矢印を出さない(盤の点線の矢印は「相手の狙い」の印なので)。一覧の「×」で見せる。
@@ -1221,9 +1289,95 @@ function forgetAdviceNow(id: string) {
   noteIndex.value = 0;
   uiSound("close");
 }
+// ---- 心得帳(52-5。K2)。弟子が指した手(いま盤に出ている最後の手)に「いい手／よくない手」と言い、起きたことの札で理由を選ぶ。
+const RULE_SHEET = "@rules";
+type RuleDraft = {
+  step: "pick" | "restate"; good: boolean; sfen: string; usi: string; label: string;
+  cards: { text: string }[]; picked: number[]; keys: string[]; chosen: boolean; say: string;
+  examples: { label: string; ply: number; sfen: string; usi: string }[]; shown: number;
+};
+const rule = ref<RuleDraft | null>(null);
+const ruleSaid = ref("");
+/** 心得を数える局の見分け(観戦した局と、棋譜帳から開いた局)。 */
+const ruleGame = computed(() => watch.value?.gameId || (watch.value?.bookId ? `book:${watch.value.bookId}` : ""));
+const ruleLeft = computed(() => (ruleGame.value && state.value ? Math.max(0, RULES_PER_GAME - ruledCount(planBookOf(state.value), ruleGame.value)) : 0));
+/** いま盤に出ている最後の手が弟子の手か(その手に良し悪しを言える)。 */
+const canRule = computed(() => {
+  const current = watch.value;
+  if (!current || current.phase !== "review" || !ruleGame.value || current.upto < 1) return false;
+  return moverOfPly(current.upto, current.sfen) === current.side;
+});
+function openRule(good: boolean) {
+  const current = watch.value;
+  if (!current || !canRule.value || !ruleLeft.value) return;
+  const usi = current.entries[current.upto - 1]?.move ?? "";
+  const sfen = sfenAfter(current.entries.slice(0, current.upto - 1).map((entry) => entry.move), current.sfen ?? "") ?? current.sfen ?? STANDARD_SFEN;
+  const cards = moveEffects(sfen, usi);
+  if (!cards.length) return;
+  ruleSaid.value = "";
+  rule.value = { step: "pick", good, sfen, usi, label: moveLabel(sfen, usi, "") || usi, cards: cards.map((card) => ({ text: card.text })), picked: [], keys: [], chosen: false, say: "", examples: [], shown: 0 };
+  uiSound("open");
+}
+function toggleRuleCard(index: number) {
+  const draft = rule.value;
+  if (!draft) return;
+  if (draft.picked.includes(index)) draft.picked = draft.picked.filter((item) => item !== index);
+  else if (draft.picked.length < RULE_PICK_MAX) draft.picked = [...draft.picked, index];
+  else draft.picked = [...draft.picked.slice(1), index];
+  uiSound(draft.picked.includes(index) ? "select" : "unselect");
+}
+/** 弟子が自分の言葉で言い直し、前の対局で当てはまる手を探す(52-3の4)。 */
+function restateRule() {
+  const draft = rule.value;
+  const current = watch.value;
+  if (!draft || !current || !state.value) return;
+  const made = draftRule({ sfen: draft.sfen, usi: draft.usi, good: draft.good, picked: draft.picked });
+  if (!made) return;
+  const games = [
+    { id: ruleGame.value, label: "この対局", side: current.side, sfen: current.sfen, entries: current.entries },
+    ...bookList(state.value).filter((game: { id: string }) => game.id !== current.bookId),
+  ];
+  draft.keys = made.keys;
+  draft.chosen = made.picked;
+  draft.say = ruleRestate(made);
+  draft.examples = ruleExamples(made, games);
+  draft.shown = 0;
+  draft.step = "restate";
+  uiSound("select");
+}
+function wrongRule() {
+  if (!rule.value) return;
+  rule.value.step = "pick";
+  uiSound("unselect");
+}
+function cancelRule() {
+  rule.value = null;
+  uiSound("close");
+}
+function confirmRule() {
+  const draft = rule.value;
+  const current = watch.value;
+  if (!draft || !current || !ruleGame.value || !state.value) return;
+  const { state: next, rule: saved } = teachRule(state.value, { good: draft.good, keys: draft.keys, sfen: draft.sfen, usi: draft.usi, picked: draft.chosen, game: ruleGame.value });
+  if (!saved) return;
+  commit(next);
+  rule.value = null;
+  uiSound("decide");
+  ruleSaid.value = saved.n > 1 ? `前にも教わった心得です。もっと確かになりました` : `わかりました。心得帳に書いておきます`;
+}
+const ruleList = computed(() => (state.value ? ruleRows(planBookOf(state.value)) : []));
+const ruleRow = computed(() => (notesCard.value === RULE_SHEET ? ruleList.value[Math.min(noteIndex.value, Math.max(0, ruleList.value.length - 1))] ?? null : null));
+function forgetRuleNow(id: string) {
+  if (!state.value) return;
+  commit(forgetRuleOf(state.value, id));
+  noteIndex.value = 0;
+  uiSound("close");
+}
 vueWatch(() => watch.value?.upto, () => {
   teachArmed.value = false;
   teach.value = null;
+  rule.value = null;
+  ruleSaid.value = "";
 });
 const noteStageEl = ref<HTMLElement | null>(null);
 const noteBoxStyle = ref<Record<string, string>>({});
@@ -1391,6 +1545,8 @@ type Watch = {
   endReason: string;
   /** 師匠の教え(51章)の数え方に使う、この観戦の印。棋譜帳から開いた局は空(教えない)。 */
   gameId: string;
+  /** 棋譜帳から開いた局の見分け(心得を1局に3つまで数える。52-5)。 */
+  bookId?: string;
   /** 弟子の好手(33-6)と、ほめた好手の名前(1局に1回)。 */
   good: { ply: number; kind: string; name: string }[];
   goodSel: number;
@@ -1810,7 +1966,7 @@ function openBookGame(game: ReturnType<typeof bookList>[number]) {
     sfen: (game as { sfen?: string }).sfen ?? "",
     marks: game.marks, guesses: game.guesses.length ? game.guesses : game.marks.map(() => null), selected: -1, error: "",
     phase: "review", endCard: null, day: null, mode: "book", upto: game.plies, endReason: game.endReason,
-    good: game.good ?? [], goodSel: -1, praised: "", gameId: "",
+    good: game.good ?? [], goodSel: -1, praised: "", gameId: "", bookId: game.id,
   };
 }
 const guessOf = (index: number) => watch.value?.guesses[index] ?? null;
@@ -2652,6 +2808,15 @@ defineExpose({ goBack });
 .shogi-game .disciple__teach-card .disciple__muted, .shogi-game .disciple__teach-card small { margin: 0; color: #4c5966; font-size: 0.78rem; }
 .shogi-game .disciple__teach-row { display: flex; justify-content: flex-end; gap: 0.4rem; }
 .shogi-game .disciple__teach-ask { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: #e7f3ff; color: #123a63; font-weight: 700; font-size: 0.85rem; }
+.shogi-game .disciple__rule { margin-top: 0.4rem; }
+.shogi-game .disciple .disciple__cond.disciple__effect, .shogi-game .disciple .disciple__cond.disciple__effect:not(:disabled):hover { border-style: dashed; border-color: #8a96a3; background: #fff; color: #2c3a47; }
+.shogi-game .disciple .disciple__cond.disciple__effect--on, .shogi-game .disciple .disciple__cond.disciple__effect--on:not(:disabled):hover { border-style: solid; border-color: #3a7bd5; background: #e7f0fc; color: #123a63; }
+.shogi-game .disciple__rule .disciple__teach-card, .shogi-game .disciple__rule-examples { min-width: 0; }
+.shogi-game .disciple__rule-examples { display: grid; gap: 0.35rem; justify-items: start; }
+.shogi-game .disciple__rule-examples .disciple__row { flex-wrap: wrap; }
+.shogi-game .disciple__rule-examples .disciple__btn { min-height: 2.2rem; padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+.shogi-game .disciple__rule-examples .disciple__btn[aria-pressed="true"] { outline: 2px solid #3a7bd5; }
+.shogi-game .disciple__rule-board { width: 160px; height: 206px; flex-shrink: 0; }
 .shogi-game .disciple__teach-said { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: #fff7e0; color: #5a3410; font-size: 0.85rem; }
 .shogi-game .disciple__conds { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .shogi-game .disciple .disciple__cond, .shogi-game .disciple .disciple__cond:not(:disabled):hover { min-height: 2.2rem; padding: 0.2rem 0.6rem; border: 2px solid #3a7bd5; border-radius: 999px; background: #e7f0fc; color: #123a63; font-size: 0.8rem; font-weight: 700; }
