@@ -2,12 +2,14 @@
 // 検討で弟子の手に「いい手」「よくない手」と言い、その手で盤に起きたこと(move-effects.mjs)の札を選ぶと、
 // 弟子がそれを決まり(心得)にして作戦帳(planBook.rules)に残す。札を選ばなければ、札を全部合わせた狭い決まりにする。
 // 残す前に、弟子が自分の言葉で言い直し、前の対局でその心得に当てはまる手を2つまで見せる(勘違いをその場で見つける)。
+// K3(52-6): 同じ向きの前の心得と共通する起きたことだけを残して広げ(共通部分)、
+// 心得に合うのに反対の向きで教わった手(ニアミス)が来たら、前の例にあってその手にない起きたことを条件に足して狭める。
 // 画面と保存の仕組みには依存しない。
 
 import { adviceKey } from './disciple-advice.mjs';
 import { moverOfPly } from './disciple-strength.mjs';
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../game-state';
-import { keysPhrase, moveEffects, movesMatchKeys, narrowKey } from './move-effects.mjs';
+import { effectKeys, keysPhrase, moveEffectKeys, moveEffects, movesMatchKeys, narrowKey } from './move-effects.mjs';
 
 /** 覚えておける心得の数(多すぎたら古い順に忘れる)。 */
 export const RULE_LIMIT = 20;
@@ -17,10 +19,17 @@ export const RULES_PER_GAME = 3;
 export const RULE_PICK_MAX = 2;
 /** 言い直しで見せる、前の対局の手の数。 */
 export const RULE_EXAMPLES = 2;
+/** 心得に残す例(広げる・狭めるときに使う)の数。 */
+export const RULE_EX_LIMIT = 4;
+/** 「場所」「駒」の印。これだけが残る共通部分では広げない(いちばん勘違いを生みやすい。G:4-3)。 */
+const WEAK_KEYS = new Set(['edge', 'promote', 'enter', 'back', 'piece', 'drop']);
+const baseKey = (key) => String(key).split(':')[0];
+const sameKeys = (a, b) => a.length === b.length && a.every((key) => b.includes(key));
 
 /**
- * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean }} DiscipleRule
- * nは同じ向きの例の数、cは反対の例の数(K3で使う)。pickedは札を選んで教えたか(選ばなかったら全部を合わせた狭い心得)。
+ * @typedef {{ id: string, good: boolean, keys: string[], sfen: string, usi: string, n: number, c: number, g: string, t: number, picked: boolean, ex?: { sfen: string, usi: string }[], gs?: string[], wide?: number, narrow?: number }} DiscipleRule
+ * nは同じ向きの例の数、cは反対の例の数(狭められなかったニアミス)。pickedは札を選んで教えたか(選ばなかったら全部を合わせた狭い心得)。
+ * exは同じ向きの例(はじめの手を含む)、gsは教わった対局、wide・narrowは広げた・狭めた回数。
  */
 
 /**
@@ -71,8 +80,86 @@ export function ruleExamples(rule, games, { limit = RULE_EXAMPLES } = {}) {
   return found;
 }
 
-/** 1局で教えた心得の数。 */
-export const ruledCount = (book, game) => (game ? (book?.rules ?? []).filter((rule) => rule.g === game).length : 0);
+/** 心得の例(前の版の心得ははじめの手だけ)。 */
+export const ruleExamplesOf = (rule) => (rule.ex?.length ? rule.ex : rule.sfen ? [{ sfen: rule.sfen, usi: rule.usi }] : []);
+const ruleGames = (rule) => rule.gs ?? (rule.g ? [rule.g] : []);
+
+/** 1局で教えた心得の数(広げた・確かめた心得も、その局の分を数える)。 */
+export const ruledCount = (book, game) => (game ? (book?.rules ?? []).reduce((sum, rule) => sum + ruleGames(rule).filter((g) => g === game).length, 0) : 0);
+
+/**
+ * 2つの印の組の共通部分。同じ印はそのまま、駒だけが違う印は駒を言わない広い印にする(block:L と block:R → block)。
+ * @param {readonly string[]} a
+ * @param {readonly string[]} b
+ */
+export function commonKeys(a, b) {
+  const out = [];
+  for (const key of a) {
+    const hit = b.includes(key) ? key : b.some((other) => baseKey(other) === baseKey(key)) ? baseKey(key) : null;
+    if (hit && !out.includes(hit)) out.push(hit);
+  }
+  // 広い印があれば、同じ系の狭い印は要らない。
+  return out.filter((key) => !(key.includes(':') && out.includes(baseKey(key))));
+}
+
+/**
+ * 同じ向きの前の心得と合わせて広げられるか(52-3の3)。合わせた印が前の心得と同じなら、前の心得の例が1つ増えるだけ。
+ * 共通部分が空、または「場所」「駒」だけになるときは合わせない。いちばん広げ方の小さい心得を選ぶ。
+ * @param {{ rules?: DiscipleRule[] } | null | undefined} book
+ * @param {{ good: boolean, keys: string[] }} draft
+ * @returns {{ rule: DiscipleRule, keys: string[], wider: boolean } | null}
+ */
+export function widenCandidate(book, draft) {
+  let best = null;
+  for (const rule of [...(book?.rules ?? [])].reverse()) {
+    if (rule.good !== Boolean(draft.good) || sameKeys(rule.keys, draft.keys)) continue;
+    const keys = commonKeys(rule.keys, draft.keys);
+    if (!keys.length || keys.every((key) => WEAK_KEYS.has(baseKey(key)))) continue;
+    const wider = !sameKeys(keys, rule.keys);
+    // 前の心得のほうが狭いだけ(今の例がそれを含む)なら、そのまま確かめにする。いちばん多く残る組を選ぶ。
+    if (!best || keys.length > best.keys.length || (keys.length === best.keys.length && !wider && best.wider)) best = { rule, keys, wider };
+  }
+  return best;
+}
+
+/**
+ * 反対の向きで教わったのに当てはまってしまう心得(ニアミス。52-3の3)。
+ * 前の例のすべてにあって、今の手にない起きたことを1つ選び、条件に足して狭める。見つからなければ狭められない(確かさが下がる)。
+ * @param {{ rules?: DiscipleRule[] } | null | undefined} book
+ * @param {{ good: boolean, sfen: string, usi: string }} draft
+ * @returns {{ rule: DiscipleRule, add: string | null, keys: string[] }[]}
+ */
+export function nearMisses(book, draft) {
+  const got = new Set(moveEffectKeys(draft.sfen, draft.usi));
+  const out = [];
+  for (const rule of book?.rules ?? []) {
+    if (rule.good === Boolean(draft.good) || !rule.keys.every((key) => got.has(key))) continue;
+    const examples = ruleExamplesOf(rule);
+    const sets = examples.map((example) => new Set(moveEffectKeys(example.sfen, example.usi)));
+    let add = null;
+    for (const example of examples.slice(0, 1)) {
+      for (const card of moveEffects(example.sfen, example.usi, { max: 99 })) {
+        add = effectKeys(card).find((key) => !rule.keys.includes(key) && !got.has(key) && sets.every((set) => set.has(key))) ?? null;
+        if (add) break;
+      }
+    }
+    out.push({ rule, add, keys: add ? [...rule.keys, add] : rule.keys });
+  }
+  return out;
+}
+
+/** 広げたときの弟子の一言。 */
+export function widenSay(candidate, good) {
+  const verb = good ? 'いい' : 'よくない';
+  if (!candidate.wider) return `前に教わった「${ruleText(candidate.rule.keys)}」と同じですね。${ruleText(candidate.keys)}のが${verb}んですね`;
+  return `前に教わった「${ruleText(candidate.rule.keys)}」と合わせると、つまり、${ruleText(candidate.keys)}のが${verb}んですね`;
+}
+
+/** ニアミスで狭めたときの弟子の一言。 */
+export function narrowSay(miss) {
+  if (miss.add) return `前の心得「${ruleText(miss.rule.keys)}」は、${ruleText([miss.add])}ときだけにします`;
+  return `前の心得「${ruleText(miss.rule.keys)}」と食いちがいます。前ほど自信がなくなりました`;
+}
 
 /**
  * 心得帳に心得を書く(書き換えてよい作戦帳を渡す)。同じ向き・同じ印の心得があれば、例を1つ足す。
@@ -81,17 +168,61 @@ export const ruledCount = (book, game) => (game ? (book?.rules ?? []).filter((ru
 export function addRule(book, { good, keys, sfen, usi, picked = false, game = '', turn = 0 }) {
   if (!book || !keys?.length) return null;
   book.rules = book.rules ?? [];
-  const same = book.rules.find((rule) => rule.good === Boolean(good) && rule.keys.length === keys.length && keys.every((key) => rule.keys.includes(key)));
+  const same = book.rules.find((rule) => rule.good === Boolean(good) && sameKeys(rule.keys, keys));
   if (same) {
-    same.n += 1;
+    noteExample(same, { sfen, usi, game });
     return same;
   }
   const seq = (book.ruleSeq ?? 0) + 1;
   book.ruleSeq = seq;
   /** @type {DiscipleRule} */
-  const rule = { id: `r${seq}`, good: Boolean(good), keys: [...keys], sfen, usi, n: 1, c: 0, g: game, t: turn, picked: Boolean(picked) };
+  const rule = { id: `r${seq}`, good: Boolean(good), keys: [...keys], sfen, usi, n: 1, c: 0, g: game, t: turn, picked: Boolean(picked), ex: [{ sfen, usi }], gs: game ? [game] : [] };
   book.rules.push(rule);
   while (book.rules.length > RULE_LIMIT) book.rules.shift();
+  return rule;
+}
+
+function noteExample(rule, { sfen, usi, game }) {
+  rule.n += 1;
+  rule.ex = [...ruleExamplesOf(rule), ...(sfen ? [{ sfen, usi }] : [])].slice(-RULE_EX_LIMIT);
+  rule.gs = [...ruleGames(rule), ...(game ? [game] : [])];
+}
+
+/**
+ * 前の心得を、今の例との共通部分まで広げる(書き換えてよい作戦帳を渡す)。
+ * 広げた結果が同じ向きのほかの心得と同じになったら、1つにまとめる。
+ * @returns {DiscipleRule | null}
+ */
+export function widenRule(book, id, keys, { sfen, usi, picked = false, game = '' }) {
+  const rule = book?.rules?.find((item) => item.id === id);
+  if (!rule || !keys?.length) return null;
+  const wider = !sameKeys(rule.keys, keys);
+  rule.keys = [...keys];
+  rule.picked = rule.picked || Boolean(picked);
+  if (wider) rule.wide = (rule.wide ?? 0) + 1;
+  noteExample(rule, { sfen, usi, game });
+  const twin = book.rules.find((item) => item !== rule && item.good === rule.good && sameKeys(item.keys, rule.keys));
+  if (twin) {
+    rule.n += twin.n;
+    rule.c += twin.c;
+    rule.ex = [...ruleExamplesOf(twin), ...ruleExamplesOf(rule)].slice(-RULE_EX_LIMIT);
+    rule.gs = [...ruleGames(twin), ...ruleGames(rule)];
+    book.rules = book.rules.filter((item) => item !== twin);
+  }
+  return rule;
+}
+
+/**
+ * ニアミスで前の心得を狭める。足す印がなければ、反対の例を1つ数える(確かさが下がる)。
+ * @returns {DiscipleRule | null}
+ */
+export function narrowRule(book, id, add) {
+  const rule = book?.rules?.find((item) => item.id === id);
+  if (!rule) return null;
+  if (add && !rule.keys.includes(add)) {
+    rule.keys = [...rule.keys, add];
+    rule.narrow = (rule.narrow ?? 0) + 1;
+  } else rule.c += 1;
   return rule;
 }
 
@@ -107,6 +238,6 @@ export function forgetRule(book, id) {
 export function ruleRows(book) {
   return [...(book?.rules ?? [])].reverse().map((rule) => ({
     id: rule.id, good: rule.good, text: ruleText(rule.keys), sfen: rule.sfen, usi: rule.usi,
-    sure: Math.max(0, rule.n - rule.c), n: rule.n, c: rule.c, picked: rule.picked,
+    sure: Math.max(0, rule.n - rule.c), n: rule.n, c: rule.c, picked: rule.picked, wide: rule.wide ?? 0, narrow: rule.narrow ?? 0,
   }));
 }

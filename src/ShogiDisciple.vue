@@ -243,7 +243,7 @@
             <li v-for="(row, index) in ruleList" :key="row.id">
               <button type="button" class="disciple__opt" :aria-pressed="ruleRow?.id === row.id" :data-disciple-rule-row="index" @click="noteIndex = index">
                 {{ row.good ? '○' : '×' }} {{ row.text }}
-                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}</small>
+                <small>{{ row.good ? 'いい' : 'よくない' }}・確かさ {{ row.sure }}{{ row.picked ? '' : '・全部が重なったときだけ' }}{{ row.wide ? `・広げた${row.wide}回` : '' }}{{ row.narrow ? `・狭めた${row.narrow}回` : '' }}</small>
               </button>
               <div v-if="ruleRow?.id === row.id" class="disciple__conds">
                 <button type="button" class="disciple__link" data-disciple-rule-forget @click="forgetRuleNow(row.id)">忘れさせる</button>
@@ -668,6 +668,8 @@
             </template>
             <template v-else>
               <p class="disciple__teach-said" data-disciple-rule-restate>{{ view?.name }}「{{ rule.say }}」</p>
+              <p v-for="(miss, index) in rule.misses" :key="miss.id" class="disciple__teach-said disciple__rule-miss" :data-disciple-rule-miss="index">{{ view?.name }}「{{ miss.say }}」</p>
+              <button v-if="rule.widen?.wider" type="button" class="disciple__link" data-disciple-rule-separate @click="toggleRuleTogether">{{ rule.together ? '前の心得と合わせない' : '前の心得と合わせる' }}</button>
               <small v-if="rule.examples.length">前の対局で、この心得に当てはまる{{ view?.name }}の手</small>
               <small v-else>前の対局には、この心得に当てはまる手はなかった</small>
               <div v-if="rule.examples.length" class="disciple__rule-examples" data-disciple-rule-examples>
@@ -860,7 +862,7 @@ import {
 } from "./core/disciple-run.mjs";
 import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
 import { sfenAfter } from "./core/pro-cut.mjs";
-import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, ruleExamples, ruleRestate, ruleRows, ruledCount } from "./core/disciple-rules.mjs";
+import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
 import { moveEffects } from "./core/move-effects.mjs";
 import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
 import { loadMyGames } from "./core/my-games.mjs";
@@ -1295,6 +1297,10 @@ type RuleDraft = {
   step: "pick" | "restate"; good: boolean; sfen: string; usi: string; label: string;
   cards: { text: string }[]; picked: number[]; keys: string[]; chosen: boolean; say: string;
   examples: { label: string; ply: number; sfen: string; usi: string }[]; shown: number;
+  /** 同じ向きの前の心得と合わせて広げる案(52-6)。togetherが真なら合わせる。 */
+  widen: { id: string; keys: string[]; wider: boolean; say: string } | null; together: boolean; own: string;
+  /** 反対の向きの心得のニアミス(狭める・確かさを下げる)。 */
+  misses: { id: string; add: string | null; say: string }[];
 };
 const rule = ref<RuleDraft | null>(null);
 const ruleSaid = ref("");
@@ -1315,7 +1321,7 @@ function openRule(good: boolean) {
   const cards = moveEffects(sfen, usi);
   if (!cards.length) return;
   ruleSaid.value = "";
-  rule.value = { step: "pick", good, sfen, usi, label: moveLabel(sfen, usi, "") || usi, cards: cards.map((card) => ({ text: card.text })), picked: [], keys: [], chosen: false, say: "", examples: [], shown: 0 };
+  rule.value = { step: "pick", good, sfen, usi, label: moveLabel(sfen, usi, "") || usi, cards: cards.map((card) => ({ text: card.text })), picked: [], keys: [], chosen: false, say: "", examples: [], shown: 0, widen: null, together: true, own: "", misses: [] };
   uiSound("open");
 }
 function toggleRuleCard(index: number) {
@@ -1333,17 +1339,37 @@ function restateRule() {
   if (!draft || !current || !state.value) return;
   const made = draftRule({ sfen: draft.sfen, usi: draft.usi, good: draft.good, picked: draft.picked });
   if (!made) return;
+  const book = planBookOf(state.value);
+  const wide = widenCandidate(book, made);
+  draft.keys = made.keys;
+  draft.chosen = made.picked;
+  draft.own = ruleRestate(made);
+  draft.widen = wide ? { id: wide.rule.id, keys: wide.keys, wider: wide.wider, say: widenSay(wide, made.good) } : null;
+  draft.together = true;
+  draft.misses = nearMisses(book, made).map((miss) => ({ id: miss.rule.id, add: miss.add, say: narrowSay(miss) }));
+  refreshRuleExamples();
+  draft.step = "restate";
+  uiSound("select");
+}
+/** 合わせるかどうかで、言い直しと当てはまる前の手を作り直す。 */
+function refreshRuleExamples() {
+  const draft = rule.value;
+  const current = watch.value;
+  if (!draft || !current || !state.value) return;
+  const merged = draft.together && draft.widen;
   const games = [
     { id: ruleGame.value, label: "この対局", side: current.side, sfen: current.sfen, entries: current.entries },
     ...bookList(state.value).filter((game: { id: string }) => game.id !== current.bookId),
   ];
-  draft.keys = made.keys;
-  draft.chosen = made.picked;
-  draft.say = ruleRestate(made);
-  draft.examples = ruleExamples(made, games);
+  draft.say = merged ? draft.widen!.say : draft.own;
+  draft.examples = ruleExamples({ keys: merged ? draft.widen!.keys : draft.keys, sfen: draft.sfen }, games);
   draft.shown = 0;
-  draft.step = "restate";
-  uiSound("select");
+}
+function toggleRuleTogether() {
+  if (!rule.value?.widen) return;
+  rule.value.together = !rule.value.together;
+  refreshRuleExamples();
+  uiSound(rule.value.together ? "select" : "unselect");
 }
 function wrongRule() {
   if (!rule.value) return;
@@ -1358,12 +1384,19 @@ function confirmRule() {
   const draft = rule.value;
   const current = watch.value;
   if (!draft || !current || !ruleGame.value || !state.value) return;
-  const { state: next, rule: saved } = teachRule(state.value, { good: draft.good, keys: draft.keys, sfen: draft.sfen, usi: draft.usi, picked: draft.chosen, game: ruleGame.value });
+  const merge = draft.together && draft.widen ? { id: draft.widen.id, keys: draft.widen.keys } : null;
+  const { state: next, rule: saved } = teachRule(state.value, {
+    good: draft.good, keys: draft.keys, sfen: draft.sfen, usi: draft.usi, picked: draft.chosen, game: ruleGame.value,
+    merge, misses: draft.misses.map((miss) => ({ id: miss.id, add: miss.add })),
+  });
   if (!saved) return;
   commit(next);
+  const widened = Boolean(merge && draft.widen?.wider);
+  const fixed = draft.misses.length ? "前の心得も直しておきます" : "";
   rule.value = null;
   uiSound("decide");
-  ruleSaid.value = saved.n > 1 ? `前にも教わった心得です。もっと確かになりました` : `わかりました。心得帳に書いておきます`;
+  const head = widened ? "心得を広げました。前より多くの局面で気をつけます" : saved.n > 1 ? "前にも教わった心得です。もっと確かになりました" : "わかりました。心得帳に書いておきます";
+  ruleSaid.value = fixed ? `${head}。${fixed}` : head;
 }
 const ruleList = computed(() => (state.value ? ruleRows(planBookOf(state.value)) : []));
 const ruleRow = computed(() => (notesCard.value === RULE_SHEET ? ruleList.value[Math.min(noteIndex.value, Math.max(0, ruleList.value.length - 1))] ?? null : null));
@@ -2817,6 +2850,7 @@ defineExpose({ goBack });
 .shogi-game .disciple__rule-examples .disciple__btn { min-height: 2.2rem; padding: 0.2rem 0.6rem; font-size: 0.8rem; }
 .shogi-game .disciple__rule-examples .disciple__btn[aria-pressed="true"] { outline: 2px solid #3a7bd5; }
 .shogi-game .disciple__rule-board { width: 160px; height: 206px; flex-shrink: 0; }
+.shogi-game .disciple__teach-said.disciple__rule-miss { background: #eef3ff; color: #24406e; }
 .shogi-game .disciple__teach-said { margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: #fff7e0; color: #5a3410; font-size: 0.85rem; }
 .shogi-game .disciple__conds { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .shogi-game .disciple .disciple__cond, .shogi-game .disciple .disciple__cond:not(:disabled):hover { min-height: 2.2rem; padding: 0.2rem 0.6rem; border: 2px solid #3a7bd5; border-radius: 999px; background: #e7f0fc; color: #123a63; font-size: 0.8rem; font-weight: 700; }

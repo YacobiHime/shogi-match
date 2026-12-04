@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULE_LIMIT, addRule, draftRule, forgetRule, ruleExamples, ruleRestate, ruleRows, ruledCount } from './disciple-rules.mjs';
+import { RULE_LIMIT, addRule, commonKeys, draftRule, forgetRule, narrowRule, narrowSay, nearMisses, ruleExamples, ruleRestate, ruleRows, ruledCount, widenCandidate, widenRule, widenSay } from './disciple-rules.mjs';
 import { keyPhrase, keysPhrase, movesMatchKeys } from './move-effects.mjs';
 import { createDiscipleRun, forgetRuleOf, teachRule } from './disciple-run.mjs';
 
@@ -56,12 +56,79 @@ describe('心得帳(52-5 K2)', () => {
       const out = teachRule(state, { good, keys: good ? ['edge'] : ['block:L'], sfen: EDGE, usi: '8i9g', game: 'g1' });
       if (out.rule) state = out.state;
     }
-    // 同じ心得は例を足すだけなので、2つ目の「よくない」は数が増える。
-    expect(ruledCount(state.planBook, 'g1')).toBe(2);
+    // 同じ心得は例を足すだけ(心得は2つ)だが、1局で教えた回数は3つと数える。
+    expect(state.planBook.rules.length).toBe(2);
+    expect(ruledCount(state.planBook, 'g1')).toBe(3);
     expect(state.planBook.rules.find((rule) => !rule.good).n).toBe(2);
-    state = teachRule(state, { good: true, keys: ['check'], sfen: EDGE, usi: '8i9g', game: 'g1' }).state;
     expect(teachRule(state, { good: true, keys: ['press'], sfen: EDGE, usi: '8i9g', game: 'g1' }).rule).toBe(null);
     const id = state.planBook.rules[0].id;
     expect(forgetRuleOf(state, id).planBook.rules.some((rule) => rule.id === id)).toBe(false);
+  });
+});
+
+describe('心得を広げる・狭める(52-6 K3)', () => {
+  const NOLANCE = '4k4/9/9/9/9/9/9/9/1N2K4 b - 1';
+  const ROOK = '4k4/9/9/9/9/9/9/R8/2S1K4 b - 1';
+
+  it('共通部分は同じ印を残し、駒だけ違う印は広い印にする', () => {
+    expect(commonKeys(['block:L', 'edge', 'piece:N'], ['block:R', 'piece:S'])).toEqual(['block', 'piece']);
+    expect(commonKeys(['block', 'edge'], ['block:R'])).toEqual(['block']);
+    expect(commonKeys(['check'], ['aim:R'])).toEqual([]);
+  });
+
+  it('同じ向きの2つめの例で、前の心得を共通部分まで広げる', () => {
+    const book = {};
+    addRule(book, { good: false, keys: ['block:L', 'edge', 'piece:N'], sfen: EDGE, usi: '8i9g', game: 'g1' });
+    const draft = /** @type {any} */ (draftRule({ sfen: ROOK, usi: '7i8h', good: false }));
+    const wide = widenCandidate(book, draft);
+    expect(wide?.keys).toEqual(['block', 'piece']);
+    expect(wide?.wider).toBe(true);
+    expect(widenSay(wide, false)).toContain('と合わせると、つまり、自分の香・飛車・角の通り道をふさぐ');
+    const rule = widenRule(book, /** @type {any} */ (wide).rule.id, wide.keys, { sfen: ROOK, usi: '7i8h', game: 'g2' });
+    expect(rule?.keys).toEqual(['block', 'piece']);
+    expect(rule?.n).toBe(2);
+    expect(rule?.ex?.length).toBe(2);
+    expect(ruledCount(book, 'g2')).toBe(1);
+  });
+
+  it('「場所」「駒」だけが残るときは広げない。前の心得を含む例は確かめになる', () => {
+    const book = {};
+    addRule(book, { good: false, keys: ['edge', 'piece:N'], sfen: NOLANCE, usi: '8i9g' });
+    expect(widenCandidate(book, { good: false, keys: ['edge', 'piece:S'] })).toBeNull();
+    const narrow = {};
+    addRule(narrow, { good: false, keys: ['block:L'], sfen: EDGE, usi: '8i9g' });
+    const same = widenCandidate(narrow, { good: false, keys: ['block:L', 'edge', 'piece:N'] });
+    expect(same?.wider).toBe(false);
+    expect(same?.keys).toEqual(['block:L']);
+  });
+
+  it('ニアミスで、前の例にあって今の手にない起きたことを条件に足す', () => {
+    const book = {};
+    addRule(book, { good: false, keys: ['edge', 'piece:N'], sfen: EDGE, usi: '8i9g' });
+    const misses = nearMisses(book, { good: true, sfen: NOLANCE, usi: '8i9g' });
+    expect(misses.map((miss) => miss.add)).toEqual(['block']);
+    expect(narrowSay(misses[0])).toBe('前の心得「端の筋へ動かす、しかも桂を動かす」は、自分の香・飛車・角の通り道をふさぐときだけにします');
+    expect(narrowRule(book, misses[0].rule.id, misses[0].add)?.keys).toEqual(['edge', 'piece:N', 'block']);
+    // 狭めたあとは、香のいない端の桂に当てはまらない。
+    expect(nearMisses(book, { good: true, sfen: NOLANCE, usi: '8i9g' })).toEqual([]);
+  });
+
+  it('足す起きたことがなければ確かさを下げる', () => {
+    const book = {};
+    addRule(book, { good: false, keys: ['block:L'], sfen: EDGE, usi: '8i9g' });
+    const [miss] = nearMisses(book, { good: true, sfen: EDGE, usi: '8i9g' });
+    expect(miss.add).toBeNull();
+    expect(narrowRule(book, miss.rule.id, null)?.c).toBe(1);
+    expect(ruleRows(book)[0].sure).toBe(0);
+  });
+
+  it('育成の状態で、狭めてから広げる', () => {
+    let state = createDiscipleRun({ discipleId: 'd1', seed: 1 });
+    state = teachRule(state, { good: false, keys: ['block:L', 'edge', 'piece:N'], sfen: EDGE, usi: '8i9g', game: 'g1' }).state;
+    const id = /** @type {any} */ (state.planBook).rules[0].id;
+    const out = teachRule(state, { good: false, keys: ['block:R', 'piece:S'], sfen: ROOK, usi: '7i8h', game: 'g1', merge: { id, keys: ['block', 'piece'] } });
+    expect(out.rule?.keys).toEqual(['block', 'piece']);
+    expect(/** @type {any} */ (out.state.planBook).rules.length).toBe(1);
+    expect(ruledCount(out.state.planBook, 'g1')).toBe(2);
   });
 });
