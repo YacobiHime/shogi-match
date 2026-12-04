@@ -5,6 +5,7 @@
 // 使い方:
 //   node scripts/fetch-pro-kifu.mjs list  [--tournaments 名人戦,順位戦,...] [--max-pages 80]   棋戦の一覧のページを読み、.kifu-cache/index.jsonに1局ずつの見出しを足す
 //   node scripts/fetch-pro-kifu.mjs fetch [--per-era 300] [--shoreikai 400] [--gap 3000]       時代ごとに決めた数だけ選び、1局ずつCSAを.kifu-cache/games/<id>.csaに保存する(途中から続けられる)
+//   node scripts/fetch-pro-kifu.mjs ids --ids <id>,<id> [--gap 3000]                         見出しのある局を、idを指して読む(棋譜図鑑で選んだ局。docs/kifu-dex-design.md)
 //   node scripts/fetch-pro-kifu.mjs stats                                                  集めた数を時代ごとに出す
 // Playwrightはリポジトリの依存に入れない(browser-check.mjsと同じ探し方)。
 
@@ -161,7 +162,9 @@ function loadPlaywright() {
 
 async function fetchCommand(options) {
   const index = loadIndex();
-  const sample = chooseSample(Object.values(index.games), { perEra: Number(options['per-era']), shoreikai: Number(options.shoreikai) });
+  const sample = options.command === 'ids'
+    ? String(options.ids ?? '').split(',').map((id) => id.trim()).filter((id) => index.games[id]).map((id) => ({ ...index.games[id], group: index.games[id].group ?? 'dex' }))
+    : chooseSample(Object.values(index.games), { perEra: Number(options['per-era']), shoreikai: Number(options.shoreikai) });
   mkdirSync(GAMES, { recursive: true });
   const todo = sample.filter((g) => !existsSync(join(GAMES, `${g.id}.csa`)) && !(index.games[g.id]?.failed && options.retry !== 'yes'));
   console.log(`選んだ${sample.length}局のうち、これから読むのは${todo.length}局`);
@@ -236,7 +239,7 @@ function statsCommand() {
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
   const options = parseArgs(process.argv.slice(2));
-  const run = { list: listCommand, fetch: fetchCommand, stats: statsCommand }[options.command];
+  const run = { list: listCommand, fetch: fetchCommand, ids: fetchCommand, stats: statsCommand }[options.command];
   if (!run) throw new Error(`知らない命令です: ${options.command}`);
   await run(options);
 }

@@ -51,6 +51,22 @@
         <rect x="3" y="13" width="10" height="1" />
       </g>
     </template>
+    <template v-else-if="kind === 'kifu'">
+      <!-- 棋譜図鑑: 巻物の棋譜。 -->
+      <g fill="#f1a54c">
+        <rect x="1" y="2" width="2" height="12" />
+        <rect x="13" y="2" width="2" height="12" />
+      </g>
+      <g fill="#fffcf4">
+        <rect x="3" y="3" width="10" height="10" />
+      </g>
+      <g fill="#1d303f">
+        <rect x="11" y="4" width="1" height="7" />
+        <rect x="9" y="4" width="1" height="5" />
+        <rect x="7" y="4" width="1" height="7" />
+        <rect x="5" y="4" width="1" height="4" />
+      </g>
+    </template>
     <template v-else>
       <g fill="#f1a54c">
         <rect x="3" y="1" width="10" height="14" />
@@ -73,5 +89,5 @@
 
 <script setup lang="ts">
 // ホームの「しらべる」と対局中の図鑑の棚で、同じ図鑑に同じ絵を使う。
-defineProps<{ kind: "piece" | "tesuji" | "opening" | "world" | "glossary" }>();
+defineProps<{ kind: "piece" | "tesuji" | "opening" | "world" | "glossary" | "kifu" }>();
 </script>

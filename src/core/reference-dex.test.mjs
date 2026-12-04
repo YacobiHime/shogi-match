@@ -43,7 +43,7 @@ describe("reference dex", () => {
   });
 
   it("offers piece, tesuji, shogi-world and glossary dexes with grouped entries", () => {
-    expect(KINDS).toEqual(["piece", "tesuji", "world", "glossary"]);
+    expect(KINDS).toEqual(["piece", "tesuji", "world", "glossary", "kifu"]);
     for (const kind of KINDS) {
       const entries = referenceDexEntries(kind);
       expect(entries.length, kind).toBeGreaterThanOrEqual(8);
@@ -75,9 +75,9 @@ describe("reference dex", () => {
     }
   });
 
-  it("replays every kifu in the shogi-world dex move by move to the end", () => {
-    const entries = referenceDexEntries("world").filter(({ kifu }) => kifu);
-    expect(entries.map(({ id }) => id)).toContain("koyama");
+  it.each(["world", "kifu"])("replays every kifu in the %s dex move by move to the end", (kind) => {
+    const entries = referenceDexEntries(kind).filter(({ kifu, usi }) => kifu || usi);
+    expect(entries.map(({ id }) => id)).toContain(kind === "world" ? "koyama" : "kifu-838c7106a0");
     for (const entry of entries) {
       const { steps } = referenceEntryKifu(entry);
       expect(steps[0].lastMove, entry.id).toBe("");
@@ -415,5 +415,32 @@ describe("詰将棋の名作", () => {
       if (result.next) state = result.next;
       else expect(result.solved).toBe(true);
     }
+  });
+});
+
+describe("棋譜図鑑(docs/kifu-dex-design.md)", () => {
+  const entries = referenceDexEntries("kifu");
+
+  it("並べる対局は、名前・見出し・終わり方・勝った側を持つ", () => {
+    expect(entries.length).toBeGreaterThanOrEqual(9);
+    for (const entry of entries) {
+      const kifu = referenceEntryKifu(entry);
+      expect(entry.kifuTitle, entry.id).toEqual(expect.any(String));
+      expect(kifu.black, entry.id).not.toBe("");
+      expect(kifu.white, entry.id).not.toBe("");
+      expect(kifu.ending, entry.id).toBe("投了");
+      expect(["black", "white"], entry.id).toContain(kifu.winner);
+      expect(kifu.steps.length, entry.id).toBe(entry.usi.split(" ").length + 1);
+    }
+  });
+
+  it("看寿の御城将棋は109手で先手の看寿の勝ち", () => {
+    const kifu = referenceEntryKifu(entries.find(({ id }) => id === "kifu-838c7106a0"));
+    expect([kifu.black, kifu.white, kifu.winner, kifu.steps.length - 1]).toEqual(["伊藤看寿", "八代大橋宗桂", "black", 109]);
+    expect(kifu.steps[1].label).toBe("▲７六歩");
+  });
+
+  it("江戸時代の局だけを入れる(今の棋士の局は公開を決めてから。2章)", () => {
+    for (const entry of entries) expect(entry.group, entry.id).toBe("江戸の名手");
   });
 });

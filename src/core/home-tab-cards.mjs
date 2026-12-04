@@ -15,6 +15,7 @@ export const HOME_TAB_FALLBACK = Object.freeze({
   opening: "戦法と囲いの手順",
   world: "タイトル・名局・棋士",
   glossary: "将棋のことばを調べよう",
+  kifu: "名手の対局を並べよう",
   research: "好きな局面をAIと調べよう",
 });
 
@@ -74,7 +75,7 @@ export function learnCards(stats) {
 /**
  * しらべるの6枚の1行(キーは図鑑の種類と research)。
  * @param {ReturnType<typeof import("./home-tab-stats.mjs").homeTabStats> | null} stats
- * @returns {Record<"piece" | "tesuji" | "opening" | "world" | "glossary" | "research", string>}
+ * @returns {Record<"piece" | "tesuji" | "opening" | "world" | "glossary" | "kifu" | "research", string>}
  */
 export function dexLines(stats) {
   const dex = stats?.dex;
@@ -84,6 +85,7 @@ export function dexLines(stats) {
     opening: dex && dex.formations > 0 ? `組んだ戦法・囲い ${dex.formations}種` : HOME_TAB_FALLBACK.opening,
     world: HOME_TAB_FALLBACK.world,
     glossary: dex ? `将棋のことば ${dex.glossary}語` : HOME_TAB_FALLBACK.glossary,
+    kifu: HOME_TAB_FALLBACK.kifu,
     research: dex && dex.research > 0 ? `研究帳 ${dex.research}局` : HOME_TAB_FALLBACK.research,
   };
 }

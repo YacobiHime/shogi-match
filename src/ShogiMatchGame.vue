@@ -3821,7 +3821,7 @@ function closeYakobiNote() {
 const tournamentOpen = ref(false);
 const openingDexInitialId = ref("");
 // 駒図鑑・手筋図鑑・将棋界図鑑のうち、開いているもの。
-const referenceDexKind = ref<"" | "piece" | "tesuji" | "world" | "glossary">("");
+const referenceDexKind = ref<"" | "piece" | "tesuji" | "world" | "glossary" | "kifu">("");
 /*
  * 来た場所へ戻る(UD:3-2 導線のルール。docs/return-path-design.md)。ノートから開いた図鑑・対局準備・棋力テストは、閉じるとノートへ戻る。
  * 図鑑の戦法占いから開いた対局準備は、図鑑へ戻る。先へ進んだら(対局を始めた・大会へ進んだ)忘れる。
@@ -3902,6 +3902,8 @@ const DEX_SHELF = [
   { kind: "opening", label: "定跡図鑑", desc: "戦法と囲い" },
   { kind: "world", label: "将棋界図鑑", desc: "棋士とタイトル" },
   { kind: "glossary", label: "用語辞典", desc: "ことばの意味" },
+  // 棋譜図鑑(docs/kifu-dex-design.md)。名手の対局を1手ずつ並べる。
+  { kind: "kifu", label: "棋譜図鑑", desc: "名手の対局" },
 ] as const;
 type DexKind = (typeof DEX_SHELF)[number]["kind"];
 const dexShelfOpen = ref(false);
@@ -9984,7 +9986,7 @@ function openDexFromTutorial({ kind, id }: { kind: string; id?: string }) {
     dexOpen.value = true;
     return;
   }
-  if (kind === "piece" || kind === "tesuji" || kind === "world" || kind === "glossary") {
+  if (kind === "piece" || kind === "tesuji" || kind === "world" || kind === "glossary" || kind === "kifu") {
     referenceDexInitialId.value = id ?? "";
     referenceDexKind.value = kind;
   }
@@ -10553,7 +10555,7 @@ function openDiscovery(id: string) {
   else if (id === "brain") openBrainTraining();
   else if (id === "tips") openTutorialTips();
   else if (id === "measure") startMeasureMatch();
-  else if (id === "piece" || id === "tesuji" || id === "world" || id === "glossary") referenceDexKind.value = id;
+  else if (id === "piece" || id === "tesuji" || id === "world" || id === "glossary" || id === "kifu") referenceDexKind.value = id;
 }
 /** 「つぎはこれ」の絵。弱点の練習は、行き先(教室・問題集)の絵にする。 */
 const homeNextIcon = computed(() => {

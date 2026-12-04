@@ -1,4 +1,4 @@
-import { Position, RecordMetadataKey, Square, importKIF } from "tsshogi";
+import { Position, RecordMetadataKey, SpecialMoveType, Square, importKIF } from "tsshogi";
 import { appendUsiMove, createGameRecord } from "../game-state";
 import { AI_PIECE_POINTS, PIECE_POINTS, PROMOTED_PIECE_POINTS } from "./piece-points.mjs";
 import {
@@ -15,13 +15,14 @@ import {
   TANIGAWA_KOJI_YOUNGEST_MEIJIN_KIFU,
 } from "../data/reference-kifu.mjs";
 import { GLOSSARY_ENTRIES } from "../data/shogi-glossary.mjs";
+import { KIFU_DEX_GAMES } from "../data/kifu-dex-games.mjs";
 import { ZUKOU_SET } from "./problem-set.mjs";
 import { pieceReachSquares } from "./piece-reach.mjs";
 
 export { pieceReachSquares };
 
 /**
- * 駒図鑑・手筋図鑑・将棋界図鑑・将棋用語辞典の収録内容。
+ * 駒図鑑・手筋図鑑・将棋界図鑑・将棋用語辞典・棋譜図鑑の収録内容。
  * 各項目は盤面（SFENまたは平手からの手順）と、升の色付け・矢印・解説を持つ。
  * 代表局の棋譜（KIF形式）を持つ項目は、定跡図鑑と同じように1手ずつ並べられる。
  * flipを付けた項目は、後手を下にした盤面で開く。
@@ -56,6 +57,12 @@ export const REFERENCE_DEX_KINDS = Object.freeze({
     title: "将棋用語辞典",
     listLabel: "用語一覧",
     description: "「詰めろ」「さばき」のような将棋の言葉を、盤面で確かめよう。",
+  },
+  // 棋譜図鑑(docs/kifu-dex-design.md)。将棋DB2の棋譜から選んだ対局を1手ずつ並べる。
+  kifu: {
+    title: "棋譜図鑑",
+    listLabel: "対局一覧",
+    description: "名手たちの対局を、1手ずつ並べて味わおう。",
   },
 });
 
@@ -808,6 +815,7 @@ const ENTRIES = Object.freeze({
   tesuji: TESUJI_ENTRIES,
   world: WORLD_ENTRIES,
   glossary: GLOSSARY_ENTRIES,
+  kifu: KIFU_DEX_GAMES,
 });
 
 export function referenceDexEntries(kind) {
@@ -854,7 +862,8 @@ function normalizeSearchText(text) {
 export function referenceEntryMatches(entry, query) {
   const needle = normalizeSearchText(query ?? "");
   if (!needle) return true;
-  const haystack = [entry.label, entry.overview, ...(entry.rows ?? []).flat()].join("\n");
+  // 棋譜図鑑の対局は、対局者の名前と見出し(年・棋戦)でも探せる。
+  const haystack = [entry.label, entry.overview, entry.kifuTitle ?? "", entry.black ?? "", entry.white ?? "", ...(entry.rows ?? []).flat()].join("\n");
   return normalizeSearchText(haystack).includes(needle);
 }
 
@@ -880,9 +889,10 @@ const kifuCache = new Map();
  * 各局面は、SFEN・指し手の表記・直前の手（USI）・その手への解説・見せ場の名前を持つ。棋譜のない項目はnull。
  */
 export function referenceEntryKifu(entry) {
-  if (!entry?.kifu) return null;
-  if (kifuCache.has(entry.kifu)) return kifuCache.get(entry.kifu);
-  const record = importKIF(entry.kifu);
+  if (!entry?.kifu && !entry?.usi) return null;
+  const key = entry.kifu ?? entry;
+  if (kifuCache.has(key)) return kifuCache.get(key);
+  const record = entry.kifu ? importKIF(entry.kifu) : usiRecord(entry);
   if (record instanceof Error) throw new Error(`${entry.id}: ${record.message}`);
   const steps = [];
   const metadata = (key) => record.metadata.getStandardMetadata(key) ?? "";
@@ -911,21 +921,34 @@ export function referenceEntryKifu(entry) {
     : "";
   const kifu = Object.freeze({
     // 駒落ちの棋譜は、下手が先手の側、上手が後手の側。
-    black: metadata(RecordMetadataKey.BLACK_NAME) || metadata(RecordMetadataKey.SHITATE_NAME),
-    white: metadata(RecordMetadataKey.WHITE_NAME) || metadata(RecordMetadataKey.UWATE_NAME),
+    black: entry.black ?? (metadata(RecordMetadataKey.BLACK_NAME) || metadata(RecordMetadataKey.SHITATE_NAME)),
+    white: entry.white ?? (metadata(RecordMetadataKey.WHITE_NAME) || metadata(RecordMetadataKey.UWATE_NAME)),
     handicap: !record.initialPosition.sfen.startsWith(STANDARD.split(" ")[0]),
     ending,
     winner,
     steps,
   });
-  kifuCache.set(entry.kifu, kifu);
+  kifuCache.set(key, kifu);
   return kifu;
+}
+
+/**
+ * 棋譜図鑑の対局(初めの局面とUSIの手の並び)を、KIFと同じ形の記録にする。
+ * 終わり方(投了など)は最後に特別な手として足し、KIFの棋譜と同じ読み方で「投了」と勝った側を出す。
+ */
+function usiRecord(entry) {
+  const record = createGameRecord(entry.sfen || STANDARD);
+  for (const usi of String(entry.usi ?? "").split(" ").filter(Boolean)) {
+    if (!appendUsiMove(record, usi)) return new Error(`${usi}を指せません`);
+  }
+  if (entry.ending === "投了") record.append(SpecialMoveType.RESIGN);
+  return record;
 }
 
 /** 項目の盤面SFEN。手順で指定した項目は平手から指し進める。表だけの項目は盤面を持たない。 */
 export function referenceEntrySfen(entry) {
   if (entry?.table) return "";
-  if (entry?.sfen) return entry.sfen;
+  if (entry?.sfen && !entry?.usi) return entry.sfen;
   const kifu = referenceEntryKifu(entry);
   if (kifu) return kifu.steps.at(-1).sfen;
   const record = createGameRecord(STANDARD);

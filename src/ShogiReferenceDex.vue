@@ -34,13 +34,13 @@
           class="shogi-dex__list-close"
           @click="listOpen = false"
         >✕ 閉じる</button>
-        <!-- 用語辞典は項目が多いため、見出しと解説から検索できるようにする。 -->
+        <!-- 用語辞典は項目が多いため、見出しと解説から検索できるようにする。棋譜図鑑は棋士の名前で探す。 -->
         <div v-if="searchable" class="shogi-reference-dex__search">
           <input
             v-model="searchQuery"
             type="search"
-            placeholder="用語を探す（例: つめろ）"
-            aria-label="用語を探す"
+            :placeholder="kind === 'kifu' ? '棋士を探す（例: 宗歩）' : '用語を探す（例: つめろ）'"
+            :aria-label="kind === 'kifu' ? '棋士を探す' : '用語を探す'"
             enterkeyhint="search"
           >
           <p v-if="!groups.length" class="shogi-reference-dex__search-empty">見つからなかったよ。</p>
@@ -474,7 +474,7 @@ import {
 import { judgeProblemMove, lineSfens, problemHint, problemQuestion } from "./core/problem-set.mjs";
 import { formatHintMove } from "./core/match-assists.mjs";
 
-type ReferenceDexKind = "piece" | "tesuji" | "world" | "glossary";
+type ReferenceDexKind = "piece" | "tesuji" | "world" | "glossary" | "kifu";
 type TierRow = { tier: string; pieces: { label: string; images: string[]; points: number | string }[] };
 type AiTable = { title: string; note: string; pieces: { label: string; images: string[]; value: number }[] };
 type TsumeProblem = { id: string; number: number; title: string; sfen: string; line: readonly string[]; plies: number };
@@ -491,6 +491,7 @@ type ReferenceEntry = {
   rows: [string, string][];
   arrows?: string[];
   kifu?: string;
+  usi?: string;
   kifuTitle?: string;
   flip?: boolean;
   related?: string[];
@@ -560,8 +561,8 @@ const collectedTesuji: Record<string, number> = (() => {
 /** 将棋教室の格言札で出会った格言(core/tutorial-progress.mjsの格言帳)。 */
 const proverbBook = new Set<string>(loadCollectedProverbs(typeof localStorage === "undefined" ? null : localStorage));
 const entries = computed(() => referenceDexEntries(props.kind) as ReferenceEntry[]);
-// 用語辞典だけ、一覧を検索で絞り込める。
-const searchable = computed(() => props.kind === "glossary");
+// 用語辞典と棋譜図鑑(棋士の名前で探す)は、一覧を検索で絞り込める。
+const searchable = computed(() => props.kind === "glossary" || props.kind === "kifu");
 const searchQuery = ref("");
 watch(() => props.kind, () => { searchQuery.value = ""; });
 const groups = computed(() => referenceDexGroups(props.kind, searchable.value ? searchQuery.value : ""));
