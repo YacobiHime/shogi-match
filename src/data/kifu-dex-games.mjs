@@ -206,5 +206,139 @@ export const KIFU_DEX_GAMES = Object.freeze([
     "ending": "投了",
     "black": "天野宗歩",
     "white": "八代伊藤宗印"
+  },
+  {
+    "id": "kifu-6c0fc03c52",
+    "group": "藤井聡太の奨励会時代",
+    "label": "13歳・二段のころ",
+    "kifuTitle": "2015年10月18日 奨励会",
+    "flip": true,
+    "overview": "藤井聡太が13歳、奨励会の二段だったころの一局だよ。",
+    "rows": [
+      [
+        "奨励会",
+        "プロの棋士を目指す人の養成機関。四段になるとプロの棋士だよ。"
+      ],
+      [
+        "見どころ",
+        "後手の藤井二段が100手で勝った一局。盤は藤井の側を下にしているよ。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "7g7f 3c3d 2g2f 2b8h+ 7i8h 3a2b 3i4h 7a6b 3g3f 6c6d 8h7g 6a5b 5i6h 6b6c 6h7h 6c5d 4h3g 2b3c 2f2e 4c4d 6i6h 5a4b 3g4f 5d4c 3f3e 4b3b 5g5f 4a4b 3e3d 4c3d P*3f 8c8d 4f3e 3d3e 3f3e 8d8e 5f5e 7c7d 9g9f 9c9d 1g1f 8a7c B*5f S*4e 5f7d 9d9e 4g4f 4e4f 3e3d 3c2b 2h4h B*5g 6h5g 4f5g+ 4h3h 7c6e B*7c P*3g 2i3g 8b7b 7c6d+ 6e7g+ 7h7g S*5f 7d8e 5g6g 7g8f P*8d 8e7d 9e9f 9i9f 9a9f S*7c 7b7a P*4c 5b4c N*3e L*7b 3e4c+ 4b4c 7c7b+ 7a7b G*7c 7b4b 8i7g P*7b 7c6c S*9d 6c5b N*8c 5b4b 4c4b 8f9f 9d9e 9f9g 6g7g P*9f N*7e L*8i G*8f",
+    "ending": "投了",
+    "black": "麻生喜久",
+    "white": "藤井聡太"
+  },
+  {
+    "id": "kifu-7198119847",
+    "group": "藤井聡太の奨励会時代",
+    "label": "三段リーグの初戦",
+    "kifuTitle": "2016年4月2日 第59回奨励会三段リーグ 1回戦",
+    "overview": "13歳の藤井三段が、はじめての三段リーグで指した最初の一局だよ。",
+    "rows": [
+      [
+        "三段リーグ",
+        "半年で18局を指し、上位2人だけが四段（プロ）になれるリーグだよ。"
+      ],
+      [
+        "見どころ",
+        "先手の藤井三段が107手で勝った一局だよ。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "7g7f 8c8d 7i6h 3c3d 6g6f 7a6b 5g5f 5c5d 3i4h 3a4b 4i5h 4a3b 6i7h 5a4a 5i6i 7c7d 5h6g 6a5b 6h7g 4b3c 8h7i 2b3a 3g3f 4c4d 4h3g 3a6d 2g2f 4a3a 6f6e 6d4b 3f3e 3d3e 7i3e 8a7c 3e4f 4d4e 4f6h 6c6d 6e6d 4b6d 2h1h P*6e 4g4f 4e4f 3g4f 6b5c 5f5e 7c8e P*6f 8e7g+ 8i7g P*4e 4f4e 6e6f 6g6f P*6g 7h6g 5b4c 7g6e 5c4d 4e4d 3c4d S*7c 6d7c 6e7c+ 8b4b 6h8f 8d8e 8f4b+ 3b4b 6i7h B*4g P*3b 3a3b P*4e 4d5e P*3c 3b3c 6f5e 5d5e S*4d 4c4d 4e4d S*6i 7h7g S*6f 6g6f G*7h 1h7h 6i7h+ 7g7h R*2h P*6h S*8i 7h8i 2h2i+ 8i8h 4g6i+ R*3e S*3d S*4e 6i7i 8h7g 2i2g N*3g 3d3e G*4c",
+    "ending": "投了",
+    "black": "藤井聡太",
+    "white": "関矢寛之"
+  },
+  {
+    "id": "kifu-8987718607",
+    "group": "藤井聡太の奨励会時代",
+    "label": "三段リーグの三間飛車戦",
+    "kifuTitle": "2016年6月5日 第59回奨励会三段リーグ",
+    "flip": true,
+    "overview": "三段リーグで、藤井三段が後手で三間飛車を相手にした一局だよ。",
+    "rows": [
+      [
+        "見どころ",
+        "先手の山本三段の三間飛車に、藤井三段が挑んだ一局。盤は藤井の側を下にしているよ。"
+      ],
+      [
+        "結果",
+        "103手で先手の山本三段が勝ったよ。強い人でも負けることがある、三段リーグの厳しさが分かる一局だね。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "7g7f 8c8d 2h7h 8d8e 8h7g 3c3d 6g6f 7a6b 7i6h 5a4b 5i4h 4b3b 3i3h 2b3c 6h6g 3b2b 1g1f 1a1b 1f1e 2b1a 6g5f 3a2b 5f4e 8b8d 2i1g 4a3b 1g2e 3c2d 6f6e 6a5a 6i5h 5a4a 7g6f 8d9d 9g9f 4a3a 9f9e 9d7d 2e1c+ 2d1c 1e1d 1c2d 1d1c+ 1b1c P*1d 1c1d 1i1d P*1c 7f7e 7d8d 7e7d 8d7d 7h7d 7c7d L*2f R*6i R*6h 6i7i+ 2f2d 1c1d 4e3d P*3c 3d2c+ 2b2c 2d2c+ 3b2c B*6g S*2b 6h7h 7i6i 5h6h 6i8i 7h7d 8i8g 7d7b+ N*5d 7b6b 5d6f 6g2c+ 2b2c S*2d B*8i 2d2c+ 8i2c+ S*2d S*2b 2d2c+ 2b2c S*2d S*2b P*1c 2a1c B*4b 3a4b 2d2c 2b2c 6b4b S*2a G*3a B*2b 3a2a 1a2a S*3a",
+    "ending": "投了",
+    "black": "山本博志",
+    "white": "藤井聡太"
+  },
+  {
+    "id": "kifu-8324f30ec6",
+    "group": "藤井聡太の奨励会時代",
+    "label": "14歳・四段昇段の一局",
+    "kifuTitle": "2016年9月3日 第59回奨励会三段リーグ 最終日",
+    "overview": "三段リーグの最終日、14歳の藤井三段が西山朋佳三段と指した一局だよ。",
+    "rows": [
+      [
+        "四段昇段",
+        "この第59回三段リーグで藤井三段は四段に上がり、14歳2か月でプロの棋士になったよ。"
+      ],
+      [
+        "見どころ",
+        "先手の藤井三段が111手で勝った一局だよ。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "7g7f 3c3d 2g2f 5c5d 2f2e 8b5b 3i4h 5d5e 5i6h 2b3c 3g3f 3a4b 4h3g 4b5c 3g4f 5c4d 7i7h 5a6b 7h7g 6b7b 7g6f 7b8b 6h7h 9a9b 4i5h 8b9a 2e2d 2c2d 2i3g 7a8b 4f4e 3d3e 3f3e 3c5a 4e4d 4c4d 2h2f 7c7d 2f4f 5a6b 6f6e 5e5f 5g5f 4a5a 6e7d 6a7b 5f5e P*5g 5h5g 6b8d S*7e 8d6b 4f5f 5b3b 5e5d 5a5b 5g4f 2a3c 3e3d 3c4e 3g4e 4d4e 4f4e 3b4b N*5g S*4h 4e4f N*6d 7e6d 6c6d 5g4e 6b8d N*7e S*4d 8h4d 4b4d 5d5c+ 6d6e P*5d 8d7e 7f7e N*6d 5f8f 4h5g+ B*6a 7b7a 7d8c 8b8c 6a8c+ 5g6g 7h6g B*8e 8f8e S*7f 6g7h 7f8e B*5e 5b5c 4e5c+ P*8b 5e6d P*7c 8c9b 9a9b N*8d 9b8c S*9b 8c8d S*9e 8d9e 9g9f",
+    "ending": "投了",
+    "black": "藤井聡太",
+    "white": "西山朋佳"
+  },
+  {
+    "id": "kifu-9385112f46",
+    "group": "タイトル戦",
+    "label": "升田幸三の名人奪取",
+    "kifuTitle": "1957年7月10日 第16期名人戦 第6局",
+    "overview": "升田幸三が大山康晴名人に勝ち、名人を奪った一局だよ。",
+    "rows": [
+      [
+        "三冠",
+        "この名人戦に勝って、升田は九段・王将とあわせて当時のタイトルを3つとも持ったんだ。"
+      ],
+      [
+        "見どころ",
+        "矢倉の戦いを95手で決めた一局。この七番勝負は升田の4勝2敗だったよ。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "7g7f 8c8d 7i6h 3c3d 6h7g 3a4b 2g2f 7a6b 3i4h 4a3b 6i7h 5a4a 5i6i 7c7d 3g3f 5c5d 4g4f 6c6d 2f2e 4b3c 4h3g 2b3a 3g2f 6d6e 3f3e 3d3e 2f3e 3a5c 2h3h 3c4d 7g6h P*3c 3e4d 5c4d 8h4d 4c4d 3h4h 6a5b 6i7i 8d8e 4f4e 4d4e 4h4e P*4c 4i5i 8e8f 8g8f 8a7c 2e2d 2c2d P*2b 3b2b P*2c 2b2c B*6a 6b5a S*6d B*3d 6d7c 8b8a 4e6e P*6d 6e6d P*6c 6d5d P*5c 5d3d 3c3d 7c7b+ 8a8f N*1e 2c3c P*8g 8f8e P*2b S*3b 2b2a+ 3b2a 7f7e 5b4b P*4d 2a3b 4d4c+ 3b4c N*4e P*8h 4e3c 4b3c B*7f 8h8i+ 7i8i 8e7e 6a4c+ 3c4c 7f4c+",
+    "ending": "投了",
+    "black": "升田幸三",
+    "white": "大山康晴"
+  },
+  {
+    "id": "kifu-818e710600",
+    "group": "タイトル戦",
+    "label": "羽生善治の名人防衛",
+    "kifuTitle": "1996年6月3日 第54期名人戦 第5局",
+    "overview": "七冠を持っていた羽生善治名人が、森内俊之八段の挑戦を退けた一局だよ。",
+    "rows": [
+      [
+        "七冠",
+        "この年の羽生は、当時の7つのタイトルをすべて持っていたんだ。"
+      ],
+      [
+        "見どころ",
+        "相掛かりの一局。先手の羽生名人が107手で勝ち、4勝1敗で名人を守ったよ。"
+      ]
+    ],
+    "sfen": "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1",
+    "usi": "2g2f 8c8d 2f2e 8d8e 6i7h 4a3b 2e2d 2c2d 2h2d P*2c 2d2f 7a7b 9g9f 1c1d 3i3h 6c6d 7g7f 3c3d 2f3f 2b8h+ 7i8h B*2h 3f3d 2a3c 1i1h 7b6c 1g1f 6c5d 1f1e 2h1i+ 1h1g 1i1h B*7g 3a2b 1e1d 1h4e 3d3f 4e3f 3g3f 3c2e 1d1c+ 1a1c 1g1c+ 2b1c L*5f L*4d 5i6i P*3g 2i3g 2e3g+ B*1e 5a5b 1e3g 5d4e 7g6f 6a6b 6i7i 6b6c 8h7g 1c2d 3g2f 6d6e 6f4d 4c4d N*7e 6c6d 2f4d 3b4c 4d2b+ 2d3c 2b2a N*2f 4g4f 2f3h+ 4f4e R*1i L*3i 3h4i 7e8c+ 8b6b S*4a 5b4a 2a4c 1i3i+ 4c3c S*6i 5f5c+ 6i7h+ 7i7h 3i4h G*6h S*6i 7h6i G*5h 6i7h 5h6h 7h8h 6h6g P*6h 6g7g 3c7g S*6f S*4b 6b4b 5c4b 4a4b R*1b",
+    "ending": "投了",
+    "black": "羽生善治",
+    "white": "森内俊之"
   }
 ]);

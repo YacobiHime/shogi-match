@@ -2,8 +2,8 @@
 // src/data/kifu-dex-games.mjsを書き出す。棋譜は初めの局面(SFEN)とUSIの手の並びにして小さくする。
 //
 // 使い方:
-//   node scripts/build-kifu-dex.mjs                 江戸時代の古典棋譜(目録のopen: true)だけを書く
-//   node scripts/build-kifu-dex.mjs --with-modern   今の棋士の局も書く(公開してよいとユーザーが決めたときだけ。2章)
+//   node scripts/build-kifu-dex.mjs                 目録のopen: trueの局を書く(2026-12-05から全15局)
+//   node scripts/build-kifu-dex.mjs --with-modern   open: falseの局も書く(公開を決める前の確かめ用。2章)
 // 足りない棋譜は先に読む: node scripts/fetch-pro-kifu.mjs ids --ids <id>,<id>
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';

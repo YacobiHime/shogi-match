@@ -1,7 +1,7 @@
 // 棋譜図鑑(docs/kifu-dex-design.md)に並べる対局の目録。棋譜の本体は将棋DB2から手元(.kifu-cache/)に集めたもの。
 // scripts/build-kifu-dex.mjsが、この目録と手元の棋譜からsrc/data/kifu-dex-games.mjsを書く。
-// open: true の局(江戸時代の古典棋譜。150年以上前の対局)だけを、ふだんの書き出しでアプリに入れる。
-// 今の棋士の局(open: false)は、ユーザーが公開してよいと決めたときだけ --with-modern で入れる(2章)。
+// open: true の局をふだんの書き出しでアプリに入れる。江戸時代の古典棋譜に加え、今の棋士の局も
+// 2026-12-05にユーザーが公開してよいと決めたので open: true にした(2章)。
 // 解説は棋譜の見出し(日付・対局者・棋戦)から言えることだけを書く。言い伝えや評価は書かない。
 
 /** @typedef {{ id: string, group: string, label: string, title: string, overview: string, rows: string[][], open: boolean, flip?: boolean, bookmarks?: Record<number, string> }} KifuDexPick */
@@ -103,7 +103,7 @@ export const KIFU_DEX_PICKS = [
   // ---- 藤井聡太の奨励会時代(今の棋士の局。公開はユーザーが決める)。
   {
     id: '6c0fc03c52', group: '藤井聡太の奨励会時代', label: '13歳・二段のころ', title: '2015年10月18日 奨励会',
-    open: false, flip: true,
+    open: true, flip: true,
     overview: '藤井聡太が13歳、奨励会の二段だったころの一局だよ。',
     rows: [
       ['奨励会', 'プロの棋士を目指す人の養成機関。四段になるとプロの棋士だよ。'],
@@ -112,7 +112,7 @@ export const KIFU_DEX_PICKS = [
   },
   {
     id: '7198119847', group: '藤井聡太の奨励会時代', label: '三段リーグの初戦', title: '2016年4月2日 第59回奨励会三段リーグ 1回戦',
-    open: false,
+    open: true,
     overview: '13歳の藤井三段が、はじめての三段リーグで指した最初の一局だよ。',
     rows: [
       ['三段リーグ', '半年で18局を指し、上位2人だけが四段（プロ）になれるリーグだよ。'],
@@ -121,7 +121,7 @@ export const KIFU_DEX_PICKS = [
   },
   {
     id: '8987718607', group: '藤井聡太の奨励会時代', label: '三段リーグの三間飛車戦', title: '2016年6月5日 第59回奨励会三段リーグ',
-    open: false, flip: true,
+    open: true, flip: true,
     overview: '三段リーグで、藤井三段が後手で三間飛車を相手にした一局だよ。',
     rows: [
       ['見どころ', '先手の山本三段の三間飛車に、藤井三段が挑んだ一局。盤は藤井の側を下にしているよ。'],
@@ -130,7 +130,7 @@ export const KIFU_DEX_PICKS = [
   },
   {
     id: '8324f30ec6', group: '藤井聡太の奨励会時代', label: '14歳・四段昇段の一局', title: '2016年9月3日 第59回奨励会三段リーグ 最終日',
-    open: false,
+    open: true,
     overview: '三段リーグの最終日、14歳の藤井三段が西山朋佳三段と指した一局だよ。',
     rows: [
       ['四段昇段', 'この第59回三段リーグで藤井三段は四段に上がり、14歳2か月でプロの棋士になったよ。'],
@@ -140,7 +140,7 @@ export const KIFU_DEX_PICKS = [
   // ---- タイトル戦の名局(今の棋士の局。公開はユーザーが決める)。
   {
     id: '9385112f46', group: 'タイトル戦', label: '升田幸三の名人奪取', title: '1957年7月10日 第16期名人戦 第6局',
-    open: false,
+    open: true,
     overview: '升田幸三が大山康晴名人に勝ち、名人を奪った一局だよ。',
     rows: [
       ['三冠', 'この名人戦に勝って、升田は九段・王将とあわせて当時のタイトルを3つとも持ったんだ。'],
@@ -149,7 +149,7 @@ export const KIFU_DEX_PICKS = [
   },
   {
     id: '818e710600', group: 'タイトル戦', label: '羽生善治の名人防衛', title: '1996年6月3日 第54期名人戦 第5局',
-    open: false,
+    open: true,
     overview: '七冠を持っていた羽生善治名人が、森内俊之八段の挑戦を退けた一局だよ。',
     rows: [
       ['七冠', 'この年の羽生は、当時の7つのタイトルをすべて持っていたんだ。'],

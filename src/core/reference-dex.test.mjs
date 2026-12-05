@@ -440,7 +440,9 @@ describe("棋譜図鑑(docs/kifu-dex-design.md)", () => {
     expect(kifu.steps[1].label).toBe("▲７六歩");
   });
 
-  it("江戸時代の局だけを入れる(今の棋士の局は公開を決めてから。2章)", () => {
-    for (const entry of entries) expect(entry.group, entry.id).toBe("江戸の名手");
+  it("江戸の名手9局・藤井聡太の奨励会時代4局・タイトル戦2局を入れる(2026-12-05に公開を決めた。2章)", () => {
+    const counts = {};
+    for (const entry of entries) counts[entry.group] = (counts[entry.group] ?? 0) + 1;
+    expect(counts).toEqual({ "江戸の名手": 9, "藤井聡太の奨励会時代": 4, "タイトル戦": 2 });
   });
 });
