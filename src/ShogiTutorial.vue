@@ -144,7 +144,7 @@
         >
           <!-- 巻の看板 -->
           <div v-if="row.type === 'volume'" class="shogi-tutorial__world">
-            <span class="shogi-tutorial__world-number">{{ row.id === "tips" ? "コツ" : `第${row.number}巻` }}</span>
+            <span class="shogi-tutorial__world-number">{{ row.id === "tips" ? "コツ" : row.id === "siege" ? "凌ぎ" : `第${row.number}巻` }}</span>
             <strong>
               {{ row.title }}
               <!-- コツを全部そろえた判子(21-14-3)。 -->
@@ -194,6 +194,7 @@
               <span v-if="row.state === 'next'" class="shogi-tutorial__node-start" aria-hidden="true">ここから！</span>
             </button>
             <span class="shogi-tutorial__node-title">{{ row.boss ? "腕だめし" : row.title }}</span>
+            <span v-if="siegeNodeBest(row.id)" class="shogi-tutorial__node-tag" data-siege-best>{{ siegeNodeBest(row.id) }}手</span>
             <span v-if="row.state === 'cleared'" class="shogi-tutorial__node-stars" aria-hidden="true">
               <i v-for="index in 3" :key="index" :class="{ on: index <= row.stars }">★</i>
             </span>
@@ -256,7 +257,7 @@
             <img class="shogi-tutorial__chara" :src="charaUrl" alt="" aria-hidden="true">
             <div class="shogi-tutorial__bubble-body">
               <!-- 課題の種類・腕だめしの何問目か・駒取りの手数・れんぞく正解を、1行の札で並べる。 -->
-              <p v-if="currentStep.dex || taskLabel || bossProgress || captureCount || buildCount || attackChips.length || insightChips.length || materialChip || streak >= 2 || currentStep.type === 'castle-compare'" class="shogi-tutorial__chips">
+              <p v-if="currentStep.dex || taskLabel || bossProgress || captureCount || buildCount || attackChips.length || siegeChips.length || insightChips.length || materialChip || streak >= 2 || currentStep.type === 'castle-compare'" class="shogi-tutorial__chips">
                 <!--
                   囲いの見くらべ(21-3): めがねの名前と、2つの局面の切り替え。札に同じめがねの数を並べ、押すと盤がその局面になる。
                 -->
@@ -294,6 +295,14 @@
                   class="shogi-tutorial__chip"
                   :class="chip.tone ? `shogi-tutorial__chip--${chip.tone}` : ''"
                   data-attack-chip
+                >{{ chip.text }}</span>
+                <!-- 囲いで凌ぐ(23章): 凌いだ手数・★の目標(届いたら塗る)・自己ベスト。 -->
+                <span
+                  v-for="chip in siegeChips"
+                  :key="chip.key"
+                  class="shogi-tutorial__chip"
+                  :class="chip.tone ? `shogi-tutorial__chip--${chip.tone}` : ''"
+                  :data-siege-chip="chip.key"
                 >{{ chip.text }}</span>
                 <!-- 形勢のものさし: 駒の点数の合計・利いているマスの数。 -->
                 <span v-for="chip in insightChips" :key="chip" class="shogi-tutorial__chip" data-insight-chip>{{ chip }}</span>
@@ -601,8 +610,12 @@
         <img class="shogi-dex__chara" :src="charaUrl" alt="" aria-hidden="true">
         <p>{{ matchComment }}</p>
       </div>
+      <!-- 囲いで凌ぐ(23章): 星より先に、凌いだ手数と自己ベストを見せる。 -->
+      <p v-if="siegeReport" class="shogi-tutorial__learned" data-siege-result>
+        <small>{{ siegeReport.label }}</small>{{ siegeReport.held }}手 凌いだ<template v-if="siegeReport.best">（自己ベスト {{ siegeReport.best }}手）</template>
+      </p>
       <!-- 星の数より先に、このレッスンでできるようになったことを見せる。 -->
-      <p v-if="currentLesson.summary && !matchComment" class="shogi-tutorial__learned" data-tutorial-learned>
+      <p v-else-if="currentLesson.summary && !matchComment" class="shogi-tutorial__learned" data-tutorial-learned>
         <small>できるようになったこと</small>{{ currentLesson.summary }}
       </p>
       <div
@@ -628,7 +641,7 @@
             次へ進む
           </button>
           <button v-if="matchComment" type="button" @click="startMatch">もう一度対局する</button>
-          <button v-else type="button" @click="startLesson(currentLesson.id)">もう一度</button>
+          <button v-else type="button" data-tutorial-retry @click="retryLesson">もう一度</button>
           <button type="button" @click="openMap">地図へ</button>
         </div>
       </template>
@@ -648,7 +661,7 @@ import { CAPTURE_POP_MS, materialLabel, materialPops, materialSwing, materialTot
 import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
 import { CPU_STRENGTH_PRESETS } from "./core/strength-settings.mjs";
-import { PLACEMENT_CHECK_LESSON, TIPS_LESSONS, TIPS_VOLUMES, TUTORIAL_COURSES, TUTORIAL_LESSONS, TUTORIAL_TITLE, TUTORIAL_VOLUMES, tutorialLesson } from "./core/tutorial-curriculum.mjs";
+import { PLACEMENT_CHECK_LESSON, SIEGE_LESSONS, SIEGE_VOLUMES, TIPS_LESSONS, TIPS_VOLUMES, TUTORIAL_COURSES, TUTORIAL_LESSONS, TUTORIAL_TITLE, TUTORIAL_VOLUMES, tutorialLesson } from "./core/tutorial-curriculum.mjs";
 import { loadPlayStreak, recordPlay, savePlayStreak } from "./core/play-streak.mjs";
 import {
   INTERACTIVE_STEP_TYPES,
@@ -686,6 +699,8 @@ import {
   loadTutorialProgress,
   nextLesson,
   recordLessonCleared,
+  recordSiegeResult,
+  siegeBest,
   recordLessonSkipped,
   saveKikiGlassesOn,
   saveTutorialProgress,
@@ -734,6 +749,9 @@ import { openingFormationSteps } from "./core/opening-formation.mjs";
 import { placeCallout, speechSegments, splitLeadPhrase, stepCallout } from "./core/tutorial-callout.mjs";
 import { loadTutorialVoiceOn, pickJapaneseVoice, saveTutorialVoiceOn, voiceText } from "./core/tutorial-voice.mjs";
 import { loadTipUses } from "./core/tip-moments.mjs";
+import { nextSiegeGoal, siegeCastle, siegeStars, siegeStartSfen } from "./core/castle-siege.mjs";
+import { playSiegeMove, siegeStatus, siegeThreat } from "./core/castle-siege-ai.mjs";
+import { createSiegeThinker } from "./composables/useSiegeWorker";
 
 type Lesson = (typeof TUTORIAL_LESSONS)[number] & { steps?: any[]; comingSoon?: boolean; summary?: string; boss?: boolean; review?: boolean; placementCheck?: boolean };
 type VolumeTitle = { id: string; label: string; detail: string; rank: number };
@@ -770,10 +788,14 @@ const lessons = TUTORIAL_LESSONS as unknown as Lesson[];
  */
 const tipsVolumes = TIPS_VOLUMES as unknown as Volume[];
 const tipsLessons = TIPS_LESSONS as unknown as Lesson[];
-const allVolumes = [...volumes, ...tipsVolumes];
-const allLessons = [...lessons, ...tipsLessons];
+/** 囲いで凌ぐ(23章)。コツと同じく、どのレッスンもいつでも遊べる別の道。 */
+const siegeVolumes = SIEGE_VOLUMES as unknown as Volume[];
+const siegeLessons = SIEGE_LESSONS as unknown as Lesson[];
+const allVolumes = [...volumes, ...tipsVolumes, ...siegeVolumes];
+const allLessons = [...lessons, ...tipsLessons, ...siegeLessons];
 /** そのレッスンのコースの一覧(次の章・次のレッスンを、同じコースの中で探す)。 */
 function courseLessonsOf(id: string) {
+  if (siegeLessons.some((lesson) => lesson.id === id)) return siegeLessons;
   return tipsLessons.some((lesson) => lesson.id === id) ? tipsLessons : lessons;
 }
 const storage = typeof localStorage === "undefined" ? null : localStorage;
@@ -1082,16 +1104,21 @@ function selectCourse(id: string) {
   mapMessage.value = "";
   updateProgress(withTutorialCourse(progress.value, id));
 }
-const upcomingLesson = computed(() => nextLesson(course.value === "tips" ? tipsLessons : lessons, progress.value) as Lesson | null);
-const map = computed(() => (
-  course.value === "tips" ? tutorialMap(tipsVolumes, tipsLessons, progress.value) : tutorialMap(volumes, lessons, progress.value)
-));
+/** いま開いているコースの巻とレッスン。 */
+const courseBook = computed(() => {
+  if (course.value === "tips") return { volumes: tipsVolumes, lessons: tipsLessons };
+  if (course.value === "siege") return { volumes: siegeVolumes, lessons: siegeLessons };
+  return { volumes, lessons };
+});
+const upcomingLesson = computed(() => nextLesson(courseBook.value.lessons, progress.value) as Lesson | null);
+const map = computed(() => tutorialMap(courseBook.value.volumes, courseBook.value.lessons, progress.value));
 /** 集めた腕だめしのメダルの数。 */
 const medalCount = computed(() => map.value.rows.filter((row: any) => row.type === "chapter" && row.medal).length);
 const shelfMessage = computed(() => {
   if (course.value === "tips") {
     return upcomingLesson.value ? "明日の対局ですぐ使えるコツだよ。どのカードからでも遊べるよ。" : "コツのカードを全部集めたね！ 対局で使ってみよう。";
   }
+  if (course.value === "siege") return "囲いの駒だけで、相手の猛攻を何手凌げるかな？ 固い囲いほど、目標の手数が長いよ。";
   if (!Object.keys(progress.value.lessons).length) return "ようこそ、やこび姫の将棋教室へ！ 光っているマスから始めよう。";
   return upcomingLesson.value ? "おかえり！ 光っているマスから続けよう。" : "全部のレッスンを終えたね！ 好きなマスで、もう一度遊べるよ。";
 });
@@ -1340,7 +1367,7 @@ function showCompareSide(index: number) {
   if (!compareSeen.value.includes(index)) compareSeen.value = [...compareSeen.value, index];
 }
 const boardSfen = computed(() => compareView.value?.sfen ?? stepState.value.sfen);
-const boardInteractive = computed(() => stepInteractive.value && !stepSolved.value && !stageClear.value && !refuting.value);
+const boardInteractive = computed(() => stepInteractive.value && !stepSolved.value && !stageClear.value && !refuting.value && !siegeThinking.value);
 const problemHint = computed(() => (
   isProblemStep.value && hintLevel.value ? problemStepHint(currentStep.value, stepState.value, hintLevel.value) : null
 ));
@@ -1483,6 +1510,25 @@ const attackChips = computed(() => {
   else chips.push({ key: "checks", text: `王手 ${stepState.value.checks ?? 0}回`, tone: "" });
   return chips;
 });
+/** 囲いで凌ぐの札(23章)。凌いだ手数、★の目標(届いた目標は塗る)、自己ベスト。 */
+const siegeChips = computed(() => {
+  const step = currentStep.value;
+  const castle = step?.type === "siege" ? siegeCastle(step.castle) : null;
+  if (!castle) return [];
+  const held = stepState.value.held ?? 0;
+  const chips: { key: string; text: string; tone: string }[] = [{ key: "held", text: `凌いだ ${held}手`, tone: "result" }];
+  castle.goals.forEach((goal: number, index: number) => {
+    chips.push({ key: `goal-${index + 1}`, text: `★${index + 1} ${goal}手`, tone: held >= goal ? "streak" : "" });
+  });
+  const best = siegeBest(progress.value, castle.id);
+  if (best) chips.push({ key: "best", text: `自己ベスト ${best}手`, tone: "" });
+  return chips;
+});
+/** 地図のマスに出す、囲いで凌ぐの自己ベスト。 */
+function siegeNodeBest(id: string) {
+  const lesson = siegeLessons.find((entry) => entry.id === id) as any;
+  return lesson ? siegeBest(progress.value, lesson.steps?.[1]?.castle ?? "") : 0;
+}
 /**
  * 盤の上のひとこと(16-3)。見るマスのそばに1つだけ出す。正解・取り返しの一言があればそれを、
  * なければ課題・説明の見るところ(ねらう駒・大事なマス・玉の逃げ道の数)を、ステップのデータから自動で作る。
@@ -1529,13 +1575,14 @@ const taskLabel = computed(() => {
   if (step?.type === "capture") return "駒取りゲーム";
   if (step?.type === "build") return step.drop ? "駒を並べよう" : "囲いを組もう";
   if (step?.type === "attack-test") return "攻めくらべ";
+  if (step?.type === "siege") return siegeThinking.value ? "相手が考え中…" : "囲いで凌ぐ";
   if (step?.type === "problem") return problemKind.value === "escape" ? "逃げてみよう" : "詰ませてみよう";
   if (step?.type === "mate") return "詰ませてみよう";
   return step?.type === "choose" ? "クイズ" : "やってみよう";
 });
 const problemKind = computed(() => (isProblemStep.value ? tutorialProblem(currentStep.value)?.kind ?? "" : ""));
 /** 答える課題の種類(腕だめしの問題数を数える)。 */
-const TASK_STEP_TYPES = new Set(["move-piece", "find-move", "mate", "choose", "capture", "problem", "build", "attack-test"]);
+const TASK_STEP_TYPES = new Set(["move-piece", "find-move", "mate", "choose", "capture", "problem", "build", "attack-test", "siege"]);
 /** 腕だめしの何問目か。腕だめしでは、課題の数と、いま何問目かを見せる(山場の進み具合)。 */
 const bossProgress = computed(() => {
   const lesson = currentLesson.value;
@@ -1651,6 +1698,7 @@ onBeforeUnmount(() => clearTimeout(idleHintTimer));
 /** しばらく操作がないときのヒントの一言。答えではなく、見方を渡す。 */
 function idleHintText(step: any) {
   if (isMateTask.value) return "玉の逃げ道（緑のマス）を、全部ふさぐ王手を考えてみよう。";
+  if (step?.type === "siege") return "緑のマスが玉の逃げ道。×のマスは相手の駒が利いているよ。逃げ道を残す手を考えよう。";
   if (step?.type === "find-move") return "利きを見てみよう。青い数字が君の駒、赤い数字が相手の駒の利きだよ。";
   if (step?.type === "build") {
     return step.hideTarget && !peekTarget.value
@@ -1754,9 +1802,12 @@ function loadStep(index: number) {
   clearStepTimers();
   stepIndex.value = index;
   const step = currentLesson.value?.steps?.[index];
+  siegeToken += 1;
+  siegeThinking.value = false;
   stepState.value = step?.type === "problem"
     ? createProblemState(step)
-    : step?.type === "attack-test" ? createAttackState(step) : createStepState(step);
+    : step?.type === "attack-test" ? createAttackState(step)
+    : step?.type === "siege" ? createSiegeState(step) : createStepState(step);
   stepSolved.value = false;
   compareSide.value = 0;
   compareSeen.value = [0];
@@ -1784,6 +1835,8 @@ function loadStep(index: number) {
   feedbackVoice.value = "";
   wrongChoices.value = [];
   scheduleIdleHint();
+  // 囲いで凌ぐは、相手(攻める側)から指す。
+  if (step?.type === "siege") void siegeAttack();
   // 棋譜の途中から始めるステップは、直前の手を強調する。
   const played = step?.type === "replay" ? step.moves.slice(0, step.from ?? 0) : (step?.sfen ? [] : step?.moves ?? []);
   lastMove.value = played.at(-1) ?? "";
@@ -1796,6 +1849,7 @@ function startLesson(id: string) {
   skipAheadResult.value = null;
   newTitle.value = null;
   lessonId.value = id;
+  siegeReport.value = null;
   mistakes.value = 0;
   hints.value = 0;
   streak.value = 0;
@@ -1877,6 +1931,10 @@ function onBoardMove(usi: string) {
   }
   if (step.type === "attack-test") {
     onAttackMove(step, usi);
+    return;
+  }
+  if (step.type === "siege") {
+    onSiegeMove(step, usi);
     return;
   }
   const before = stepState.value.sfen;
@@ -2097,6 +2155,102 @@ function onAttackMove(step: any, usi: string) {
     { stampText: "詰まない！", big: true, delay: null },
   );
 }
+// ===== 囲いで凌ぐ(23章) =====
+/** 攻め手を考えている(盤を触れない)。 */
+const siegeThinking = ref(false);
+/** ステップが変わったら、考え中の攻め手の答えを捨てる。 */
+let siegeToken = 0;
+const siegeThinker = createSiegeThinker();
+onBeforeUnmount(() => siegeThinker.dispose());
+/** 攻め手の手を盤に出すまでの最短の間(すぐ指されると、何が起きたか見えない)。 */
+const SIEGE_REPLY_MIN_MS = 450;
+/** 凌いだ結果(結果の画面の一言と札)。 */
+const siegeReport = ref<{ label: string; held: number; goals: readonly number[]; mated: boolean; best: number; newBest: boolean } | null>(null);
+function createSiegeState(step: any) {
+  const castle = siegeCastle(step.castle);
+  return { sfen: siegeStartSfen(castle?.castleId ?? ""), square: "", movesUsed: 0, swing: 0, ply: 0, solved: false, held: 0 };
+}
+/** 攻め手の1手。考えて、盤に出し、詰みなら結果へ。王手と詰めろは一言で知らせる。 */
+async function siegeAttack() {
+  const step = currentStep.value;
+  if (step?.type !== "siege") return;
+  const token = siegeToken;
+  const before = stepState.value.sfen;
+  siegeThinking.value = true;
+  const started = Date.now();
+  const choice = await siegeThinker.think(before);
+  const wait = SIEGE_REPLY_MIN_MS - (Date.now() - started);
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (token !== siegeToken || view.value !== "lesson") return;
+  siegeThinking.value = false;
+  const after = choice ? playSiegeMove(before, choice.move) : null;
+  if (!choice || !after) {
+    // 攻める手がない(持ち駒も盤の駒もない)なら、凌ぎきり。
+    finishSiege(step, false);
+    return;
+  }
+  playMoveSoundFor(before, choice.move);
+  popCapture(before, choice.move);
+  stepState.value = { ...stepState.value, sfen: after };
+  lastMove.value = choice.move;
+  const status = siegeStatus(after);
+  if (status.mated) {
+    mateShown.value = true;
+    setFeedback(`詰み！ ${stepState.value.held}手凌いだよ。`, "info");
+    stepSolved.value = true;
+    stepTimers.push(setTimeout(() => finishSiege(step, true), 1100));
+    return;
+  }
+  if (status.check) {
+    setFeedback("王手！ 逃げる・合駒・取る、どれで凌ぐ？", "bad");
+    return;
+  }
+  const threat = siegeThreat(after);
+  setFeedback(
+    threat ? `詰めろ！ 次に${formatHintMove(threat, after.replace(" b ", " w "))}で詰んじゃう。受けよう！` : "相手のねらいを見て、守りを足そう。",
+    threat ? "bad" : "info",
+  );
+}
+/** 受ける側(あなた)の手。指せる手ならどれでもよい。目標に届いたら判子、★3の目標まで凌いだら凌ぎきり。 */
+function onSiegeMove(step: any, usi: string) {
+  if (siegeThinking.value) return;
+  const castle = siegeCastle(step.castle);
+  const before = stepState.value.sfen;
+  const after = playSiegeMove(before, usi);
+  if (!castle || !after) {
+    setFeedback("その手は指せないよ。", "info");
+    return;
+  }
+  playMoveSoundFor(before, usi);
+  popCapture(before, usi);
+  const held = (stepState.value.held ?? 0) + 1;
+  stepState.value = { ...stepState.value, sfen: after, held };
+  lastMove.value = usi;
+  const reached = castle.goals.indexOf(held);
+  if (reached === castle.goals.length - 1) {
+    showStamp("凌ぎきった！", true);
+    setFeedback(`${held}手凌ぎきった！ ${castle.label}の固さを使いこなしたね。`, "good");
+    stepSolved.value = true;
+    stepTimers.push(setTimeout(() => finishSiege(step, false), 1100));
+    return;
+  }
+  if (reached >= 0) {
+    showStamp(`★${reached + 1}`);
+    setFeedback(`${held}手凌いだ！ ★${reached + 1}。次は${castle.goals[reached + 1]}手を目指そう。`, "good");
+  }
+  void siegeAttack();
+}
+/** 凌いだ結果。★は届いた目標の数。★0は地図にクリアと記録せず、自己ベストだけ残す。 */
+function finishSiege(step: any, mated: boolean) {
+  const lesson = currentLesson.value;
+  const castle = siegeCastle(step.castle);
+  if (!lesson || !castle || view.value !== "lesson") return;
+  const held = stepState.value.held ?? 0;
+  const previous = siegeBest(progress.value, castle.id);
+  updateProgress(recordSiegeResult(progress.value, castle.id, held));
+  siegeReport.value = { label: castle.label, held, goals: castle.goals, mated, best: Math.max(previous, held), newBest: held > previous };
+  showResult(siegeStars(held, castle.goals), null, { record: siegeStars(held, castle.goals) > 0 });
+}
 /** 問題集の問題。判定と台詞は問題集と同じ。相手の応手は、自分の手の音のあとに鳴らす。 */
 function onProblemMove(step: any, usi: string) {
   const before = stepState.value.sfen;
@@ -2283,13 +2437,13 @@ function finishReveal() {
   revealedStars.value = resultStars.value;
   revealStage.value = 2;
 }
-function showResult(stars: number, report: TutorialMatchReport | null) {
+function showResult(stars: number, report: TutorialMatchReport | null, { record = true } = {}) {
   const lesson = currentLesson.value;
   if (!lesson) return;
   clearRevealTimers();
   resultStars.value = stars;
   matchResult.value = report;
-  updateProgress(recordLessonCleared(progress.value, lesson.id, stars));
+  if (record) updateProgress(recordLessonCleared(progress.value, lesson.id, stars));
   // レッスンを終えたら、続けて遊んだ日に数える。
   savePlayStreak(storage, recordPlay(loadPlayStreak(storage)));
   view.value = "result";
@@ -2344,6 +2498,14 @@ function practiceStartLesson(start: { chapterId: string; fromLessonId?: string }
   const candidates = inChapter.slice(from);
   return (candidates.find(({ id }) => lessonRecord(progress.value, id).status !== "cleared") ?? candidates.find(({ boss }) => boss) ?? candidates[0])?.id ?? null;
 }
+/** 結果の「もう一度」。囲いで凌ぐは、説明を飛ばして凌ぐステップから(すぐ再挑戦。D:7-1)。 */
+function retryLesson() {
+  const lesson = currentLesson.value;
+  if (!lesson) return;
+  const siegeIndex = (lesson.steps ?? []).findIndex((step: any) => step.type === "siege");
+  startLesson(lesson.id);
+  if (siegeIndex > 0) loadStep(siegeIndex);
+}
 /** 対局のレッスンの結果から、次へ進む(同じ章の次のレッスンか、章クリア)。 */
 function continueAfterResult() {
   if (currentLesson.value) continueAfter(currentLesson.value, null);
@@ -2354,6 +2516,13 @@ const followingLesson = computed(() => {
   return list.slice(index + 1).find((lesson) => !lesson.comingSoon) ?? null;
 });
 const resultMessage = computed(() => {
+  const siege = siegeReport.value;
+  if (siege) {
+    const goal = nextSiegeGoal(siege.held, siege.goals);
+    const best = siege.newBest && siege.held > 0 ? "自己ベスト更新！ " : "";
+    if (goal === null) return `${best}${siege.label}で${siege.held}手凌ぎきった！ 囲いの固さを、受けで生かせたね。`;
+    return `${best}次の目標は${goal}手。王手には、逃げ道の多いほうへ逃げると長くもつよ。`;
+  }
   if (matchResult.value) {
     if (matchResult.value.outcome !== "win") return "最後まで指したから★1つ！ 勝つと★2つ、閃きも待ったも使わずに勝つと★3つだよ。";
     return resultStars.value >= 3
@@ -2933,6 +3102,20 @@ const resultMessage = computed(() => {
   margin: 0 auto 0.6rem;
   padding: 0.3rem 0;
   background: #1d303f;
+}
+/* コースは3つ(23章)。狭い画面でも1行に収め、2行に折れて上の吹き出しに重ならないようにする。 */
+@media (max-width: 560px) {
+  .shogi-game .shogi-tutorial__courses {
+    gap: 0.35rem;
+  }
+  .shogi-game .shogi-dex .shogi-tutorial__courses button,
+  .shogi-game .shogi-tutorial__courses button {
+    padding: 0.3rem 0.3rem;
+  }
+  .shogi-game .shogi-tutorial__courses .shogi-dex__mode-label {
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
 }
 .shogi-game .shogi-tutorial__compare-side {
   display: inline-grid;

@@ -27,7 +27,7 @@ describe("すぐ使えるコツ(21-4・21-5)", () => {
       expect(lesson.free).toBe(true);
       expect(tutorialLesson(lesson.id)?.id).toBe(lesson.id);
     }
-    expect(TUTORIAL_COURSES.map(({ id }) => id)).toEqual(["basics", "tips"]);
+    expect(TUTORIAL_COURSES.map(({ id }) => id)).toEqual(["basics", "tips", "siege"]);
   });
 
   it("コツはどのカードからでも遊べる(鍵なし)。地図でも鍵がかからない", () => {

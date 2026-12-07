@@ -26,6 +26,11 @@ export function loadTutorialProgress(storage) {
     if (PLACEMENT_IDS.includes(parsed?.placement)) result.placement = parsed.placement;
     if (parsed?.reviewOffered === true) result.reviewOffered = true;
     if (TUTORIAL_COURSE_IDS.includes(parsed?.course)) result.course = parsed.course;
+    const siege = {};
+    for (const [id, held] of Object.entries(parsed?.siege ?? {})) {
+      if (Number.isInteger(held) && held >= 0) siege[id] = held;
+    }
+    if (Object.keys(siege).length) result.siege = siege;
     return result;
   } catch {
     return emptyTutorialProgress();
@@ -42,8 +47,8 @@ export function saveTutorialProgress(storage, progress) {
 }
 
 // ===== 2つのコース(21-4) =====
-/** 教室のコース。basicsはじっくり基礎(今の5巻)、tipsはすぐ使えるコツ。地図のタブで選び、記録に残す。 */
-export const TUTORIAL_COURSE_IDS = Object.freeze(["basics", "tips"]);
+/** 教室のコース。basicsはじっくり基礎(今の5巻)、tipsはすぐ使えるコツ、siegeは囲いで凌ぐ(23章)。地図のタブで選び、記録に残す。 */
+export const TUTORIAL_COURSE_IDS = Object.freeze(["basics", "tips", "siege"]);
 
 /** 地図で開くコース。記録がなければじっくり基礎。 */
 export function tutorialCourse(progress) {
@@ -68,6 +73,18 @@ export function learnedTips(progress) {
   return Object.entries(progress?.lessons ?? {})
     .filter(([id, entry]) => isTipLessonId(id) && entry?.status === "cleared")
     .map(([id]) => id);
+}
+
+// ===== 囲いで凌ぐ(23章) =====
+/** 囲いごとの自己ベスト(凌いだ攻めの手数)。遊んでいなければ0。 */
+export function siegeBest(progress, castleId) {
+  return progress?.siege?.[castleId] ?? 0;
+}
+
+/** 凌いだ手数を記録する(自己ベストより長いときだけ書きかえる)。 */
+export function recordSiegeResult(progress, castleId, held) {
+  if (!(held > siegeBest(progress, castleId))) return progress;
+  return { ...progress, siege: { ...(progress.siege ?? {}), [castleId]: held } };
 }
 
 // ===== どこから始めるか(17章) =====

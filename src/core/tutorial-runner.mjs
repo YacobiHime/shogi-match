@@ -18,7 +18,7 @@ export const STANDARD_SFEN = "lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LN
  * 盤を操作するステップの種類。problemは問題集の問題、attack-testは攻めくらべ(判定はどちらもtutorial-problem.mjs)。
  * buildは囲いを組もう。
  */
-export const INTERACTIVE_STEP_TYPES = Object.freeze(["move-piece", "find-move", "mate", "capture", "problem", "build", "attack-test"]);
+export const INTERACTIVE_STEP_TYPES = Object.freeze(["move-piece", "find-move", "mate", "capture", "problem", "build", "attack-test", "siege"]);
 
 /** 正解したあと、この時間（ミリ秒）だけ「正解！」を見せてから次のステップへ進める。 */
 export const TUTORIAL_AUTO_ADVANCE_MS = 1100;

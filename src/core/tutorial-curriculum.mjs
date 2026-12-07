@@ -9,6 +9,7 @@ import { buildOpeningDexSteps } from "./opening-dex-replay.mjs";
 import { formatHintMove } from "./match-assists.mjs";
 import { referenceDexEntries } from "./reference-dex.mjs";
 import { STANDARD_SFEN, withBlackToMove } from "./tutorial-runner.mjs";
+import { SIEGE_CASTLES, siegeStartSfen } from "./castle-siege.mjs";
 import { WATCH_GAME_FUNAGAKOI, WATCH_GAME_KURIDASHI, WATCH_GAME_KURIDASHI_EVALUATIONS } from "./tutorial-watch-games.mjs";
 
 /**
@@ -27,6 +28,8 @@ import { WATCH_GAME_FUNAGAKOI, WATCH_GAME_KURIDASHI, WATCH_GAME_KURIDASHI_EVALUA
  * - problem    問題集の問題（problemId）を、問題集と同じ判定で解く（判定は tutorial-problem.mjs）
  * - build      囲いを組もう。完成形（targets）を薄く見せ、玉・金銀を動かして組み立てる。手順は定跡図鑑の囲いの定義から作る
  * - attack-test 攻めくらべ。王手だけで相手の玉を攻める。expect: "mate"（plies手以内に詰む）か "hold"（詰まない）
+ * - siege      囲いで凌ぐ（23章）。castle（castle-siege.mjsのSIEGE_CASTLESのid）の囲いの駒だけで、玉のない相手の攻めを凌ぐ。
+ *              凌いだ手数で★（目標はSIEGE_CASTLESのgoals）。レッスンの★はこのステップの★で決める
  *
  * 盤の見える化（どの課題にも書ける）:
  * - kiki       利きの地図を出す（"both"／"black"／"white"）。利きメガネを持っていなくても、このステップでは出す
@@ -117,7 +120,7 @@ const ENEMY_CAMP = ["a", "b", "c"].flatMap((rank) => [9, 8, 7, 6, 5, 4, 3, 2, 1]
 // ===== 腕だめし =====
 
 /** 課題のステップの種類（腕だめしの問題数を数える）。 */
-const TASK_TYPES = new Set(["move-piece", "find-move", "mate", "choose", "capture", "problem", "build", "attack-test"]);
+const TASK_TYPES = new Set(["move-piece", "find-move", "mate", "choose", "capture", "problem", "build", "attack-test", "siege"]);
 
 /**
  * 章の腕だめし。最初に、問題の数と、まちがえずに解けば金メダルになることを伝える。
@@ -1916,10 +1919,68 @@ export const TIPS_LESSONS = Object.freeze(TIPS_VOLUMES.flatMap((volume) => (
     chapterId: chapter.id,
   })))
 )));
-/** 教室のコース(21-4)。basicsは今の5巻、tipsはすぐ使えるコツ。 */
+// ===== 囲いで凌ぐ(23章) =====
+/** 囲いごとの説明の一言(囲いの局面を見せるとき)。 */
+const SIEGE_NOTES = Object.freeze({
+  funagakoi: "舟囲いは、すぐ組める軽い囲い。玉の上が薄いから、上からの攻めに気をつけよう。",
+  mino: "美濃囲いは、横からの攻めに強い囲い。金銀が斜めにつながっているよ。",
+  yagura: "矢倉は、上からの攻めに強い囲い。金銀3枚が玉の上を守っているよ。",
+  "silver-crown": "銀冠は、玉の頭に銀をかぶせた囲い。上に強いけれど、下の段が少し薄いよ。",
+  anaguma: "穴熊は、玉を隅にもぐらせた囲い。王手がかかりにくいのが強みだよ。",
+  big4: "ビッグ4は、穴熊に金銀4枚をくっつけた、いちばん固い囲いのひとつ。",
+});
+
+/** 囲いで凌ぐの巻。どのレッスンもいつでも遊べる(free)。解放・称号・はじめる場所には数えない。 */
+const SIEGE_VOLUME = {
+  id: "siege",
+  title: "囲いで凌ぐ",
+  description: "囲いの駒だけで、玉のない相手の猛攻を何手凌げるかな",
+  chapters: [
+    {
+      id: "siege-castles",
+      title: "囲いの固さくらべ",
+      lessons: SIEGE_CASTLES.map((castle) => {
+        const [one, two, three] = castle.goals;
+        return {
+          id: `siege-${castle.id}`,
+          title: `${castle.label}で凌ごう`,
+          summary: `${castle.label}で${three}手凌ぐ`,
+          icon: castle.icon,
+          free: true,
+          steps: [
+            {
+              type: "explain",
+              sfen: siegeStartSfen(castle.castleId),
+              speech: `${SIEGE_NOTES[castle.id] ?? ""} 目標は${one}・${two}・${three}手！`,
+            },
+            {
+              type: "siege",
+              castle: castle.id,
+              escapeMap: "black",
+              speech: "相手は玉がなく、持ち駒ばかり。王手には、逃げる・合駒・取るで凌ごう！",
+            },
+          ],
+        };
+      }),
+    },
+  ],
+};
+
+/** 「囲いで凌ぐ」の巻と、レッスン一覧(巻・章のIDつき)。 */
+export const SIEGE_VOLUMES = Object.freeze([SIEGE_VOLUME]);
+export const SIEGE_LESSONS = Object.freeze(SIEGE_VOLUMES.flatMap((volume) => (
+  volume.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => ({
+    ...lesson,
+    volumeId: volume.id,
+    volumeNumber: 0,
+    chapterId: chapter.id,
+  })))
+)));
+/** 教室のコース(21-4)。basicsは今の5巻、tipsはすぐ使えるコツ、siegeは囲いで凌ぐ(23章)。 */
 export const TUTORIAL_COURSES = Object.freeze([
   { id: "basics", label: "じっくり基礎" },
   { id: "tips", label: "すぐ使えるコツ" },
+  { id: "siege", label: "囲いで凌ぐ" },
 ]);
 
 /**
@@ -1945,5 +2006,5 @@ export const PLACEMENT_CHECK_LESSON = Object.freeze({
 
 export function tutorialLesson(id) {
   if (id === PLACEMENT_CHECK_LESSON.id) return PLACEMENT_CHECK_LESSON;
-  return TUTORIAL_LESSONS.find((lesson) => lesson.id === id) ?? TIPS_LESSONS.find((lesson) => lesson.id === id) ?? null;
+  return TUTORIAL_LESSONS.find((lesson) => lesson.id === id) ?? TIPS_LESSONS.find((lesson) => lesson.id === id) ?? SIEGE_LESSONS.find((lesson) => lesson.id === id) ?? null;
 }
