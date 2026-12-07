@@ -323,13 +323,18 @@ export function formationGlowSquares(shape, board, color, { kind, moved = '' }) 
     const at = color === 'white' ? mirrorSquare(square) : square;
     return `${at[0]}${String.fromCharCode(96 + Number(at[1]))}`;
   };
-  const squares = shape
+  const matched = (cells) => cells
     .map(([square, piece]) => ({ usi: toUsi(square), piece }))
     .filter(({ usi, piece }) => {
       const on = board.get(usi);
       return on?.color === color && on.kind === piece;
     })
     .map(({ usi }) => usi);
+  // 形は1つの向き(銀冠穴熊なら居飛車の9九玉)で描いてあるので、左右に写した形(振り飛車の1九玉)とも比べ、
+  // 合う駒の多いほうを光らせる(docs/formation-detect-design.mdの20章)。
+  const direct = matched(shape);
+  const flipped = matched(shape.map(([square, piece]) => [`${10 - Number(square[0])}${square[1]}`, piece]));
+  const squares = flipped.length > direct.length ? flipped : direct;
   const king = [...board].find(([, piece]) => piece.color === color && piece.kind === 'K')?.[0] ?? '';
   const anchor = kind === 'castle' ? king : moved || king;
   if (!anchor) return squares;

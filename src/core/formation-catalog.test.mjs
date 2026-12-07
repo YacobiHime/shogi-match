@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { FORMATION_META } from '../data/formation-catalog.mjs';
 import { collectionCatalog } from './collection.mjs';
-import { CUSTOM_CASTLE_RULES, evolvedFrom, formationCatalog, formationMeta, formationShapes, mirrorSquare, ruleOwnPieces, ruleSpecificity, wazaTierOfRarity } from './formation-catalog.mjs';
+import { CUSTOM_CASTLE_RULES, evolvedFrom, formationCatalog, formationGlowSquares, formationMeta, formationShapes, mirrorSquare, ruleOwnPieces, ruleSpecificity, wazaTierOfRarity } from './formation-catalog.mjs';
 import {
   CASTLE_PLY_LIMIT,
   collectionFormationNames,
@@ -11,6 +11,7 @@ import {
   detectFormationSnapshot,
   FORMATION_LABEL_ALIASES,
   formationMove,
+  formationNamesFromState,
   formedNamesFromState,
   STRATEGY_PLY_LIMIT,
   statFormationNames,
@@ -149,6 +150,61 @@ describe('いちばん具体的な囲い(7-4)', () => {
     const anaguma = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2P6/PP1PPPPPP/LSG4R1/KNG3SNL b B 1';
     const snapshot = detectFormationSnapshot(anaguma, master);
     expect(snapshot.black.castle).toBe('居飛車穴熊');
+  });
+
+  // 20章。振り飛車の銀冠穴熊(1九玉・1八香・2九桂・2七銀・3八金・4七金。ユーザーの画像の形)。
+  const furiGinkan = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2PP1P1P1/PPB1PGPSP/2SR2G1L/LN5NK b - 1';
+  const turn180 = (sfen) => {
+    const [board, , hand] = sfen.split(' ');
+    const rows = board.split('/').map((row) => row.replace(/\d/g, (n) => '.'.repeat(Number(n))));
+    const turned = rows.reverse().map((row) => [...row].reverse().map((ch) => (ch === '.' ? ch : ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase())).join('').replace(/\.+/g, (dots) => String(dots.length)));
+    return `${turned.join('/')} w ${hand === '-' ? '-' : hand.toLowerCase()} 1`;
+  };
+
+  test('振り飛車の銀冠穴熊(先手・後手)', () => {
+    expect(detectFormationSnapshot(furiGinkan, master).black.castle).toBe('銀冠穴熊');
+    expect(detectFormationSnapshot(turn180(furiGinkan), master).white.castle).toBe('銀冠穴熊');
+    // 金を2八に寄せた形も。
+    const withG28 = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2PP1P1P1/PPB1P1PSP/2SR2GGL/LN5NK b - 1';
+    expect(detectFormationSnapshot(withG28, master).black.castle).toBe('銀冠穴熊');
+  });
+
+  test('振り飛車穴熊の銀が2七へ上がっただけ(金が3八にない)では、銀冠穴熊にならない', () => {
+    const sfen = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2PP1P1P1/PPB1P1PSP/2SR4L/LN3GGNK b - 1';
+    expect(detectFormationSnapshot(sfen, master).black.castle).not.toBe('銀冠穴熊');
+  });
+
+  test('振り飛車の銀冠穴熊でも、形を作る駒が光る(左右に写した形と比べる)', () => {
+    const shape = formationShapes(master).get('銀冠穴熊');
+    const board = new Map();
+    const rows = furiGinkan.split(' ')[0].split('/');
+    rows.forEach((row, r) => {
+      let file = 9;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { file -= Number(ch); continue; }
+        board.set(`${file}${String.fromCharCode(97 + r)}`, { color: ch === ch.toUpperCase() ? 'black' : 'white', kind: ch.toUpperCase() });
+        file -= 1;
+      }
+    });
+    const glow = formationGlowSquares(shape, board, 'black', { kind: 'castle' });
+    expect(glow[0]).toBe('1i');
+    expect(glow).toEqual(expect.arrayContaining(['1h', '2i', '2g', '3h']));
+  });
+});
+
+describe('藤井システム(20章)', () => {
+  const names = (sfen, color) => formationNamesFromState(updateFormationState(createFormationState(), detectFormationSnapshot(sfen, master)), color);
+  test('1六歩を突かず、角が8八のままでも、居玉の四間飛車で4六歩なら藤井システム(先手・後手)', () => {
+    const sfen = 'lnsgk1snl/1r4gb1/p1pppp1pp/1p4p2/9/2PP1P3/PP2P1PPP/1BSRG1S2/LN2KG1NL b - 1';
+    expect(names(sfen, 'black')).toContain('藤井システム');
+    const [board] = sfen.split(' ');
+    const rows = board.split('/').map((row) => row.replace(/\d/g, (n) => '.'.repeat(Number(n))));
+    const turned = rows.reverse().map((row) => [...row].reverse().map((ch) => (ch === '.' ? ch : ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase())).join('').replace(/\.+/g, (dots) => String(dots.length)));
+    expect(names(`${turned.join('/')} w - 1`, 'white')).toContain('藤井システム');
+  });
+  test('居玉の四間飛車でも、右の歩・桂で攻めていなければ付けない', () => {
+    const sfen = 'lnsgk1snl/1r4gb1/p1pppp1pp/1p4p2/9/2PP5/PP2PPPPP/1BSRG1S2/LN2KG1NL b - 1';
+    expect(names(sfen, 'black')).not.toContain('藤井システム');
   });
 });
 
