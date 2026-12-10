@@ -6,3 +6,4 @@ firebase-debug.log
 /exhibit/
 .kifu-cache/
 .yomiyasu/
+firestore-debug.log
