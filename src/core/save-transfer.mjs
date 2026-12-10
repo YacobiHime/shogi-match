@@ -28,6 +28,8 @@ export const TRANSFER_SKIP_KEYS = Object.freeze([
   // 遊んでいる人の数の端末の番号と、送らない設定(端末ごと。運ぶと2台が1台に数えられる。docs/play-stats-design.md)。
   `${Y}play-stats:v1`,
   `${Y}play-stats-optout:v1`,
+  // 開発者への意見を今日送った数(端末ごとの上限。docs/feedback-design.md)。
+  `${Y}feedback:v1`,
 ]);
 
 /** 引き継ぎで運ぶ鍵か。 */

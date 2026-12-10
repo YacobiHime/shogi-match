@@ -852,6 +852,11 @@
             遊んだ日とモードを名前なしで数えています。
             <button type="button" class="shogi-note__link" :aria-pressed="!playStatsOptOut" @click="emit('play-stats-opt-out', !playStatsOptOut)">{{ playStatsOptOut ? "数える" : "数えない" }}</button>
           </p>
+          <!-- 開発者に意見を送る(docs/feedback-design.md)。公式の公開先だけ。 -->
+          <p v-if="feedbackAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-feedback>
+            {{ FEEDBACK_TEXT.noteLine }}
+            <button type="button" class="shogi-note__link" data-note-feedback-open @click="emit('feedback')">{{ FEEDBACK_TEXT.open }}</button>
+          </p>
 
           <section class="shogi-note__card shogi-note__card--minor">
             <h2>段級位を申告する</h2>
@@ -1039,6 +1044,7 @@ import { loadRelayStore, recallRelayGame } from "./core/relay-store.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 import { loadShoreikai, rankLabel } from "./core/shoreikai.mjs";
 import { loadProYearNote } from "./core/pro-year-note.mjs";
+import { FEEDBACK_TEXT } from "./core/feedback.mjs";
 import { classLabel as kenshukaiClassLabel, loadKenshukai } from "./core/kenshukai.mjs";
 
 type Tally = { wins: number; losses: number; draws: number };
@@ -1116,6 +1122,8 @@ const props = defineProps({
   skillDataAvailable: { type: Boolean, default: false },
   playStatsOptOut: { type: Boolean, default: false },
   playStatsAvailable: { type: Boolean, default: false },
+  /** 開発者に意見を送れるか(公式の公開先だけ。docs/feedback-design.md)。 */
+  feedbackAvailable: { type: Boolean, default: false },
   /** 中継の棋譜を作るエンジン(研究ノートから中継を開くのに使う。24-5)。 */
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
 });
@@ -1126,6 +1134,7 @@ const emit = defineEmits<{
   declare: [grade: unknown];
   "skill-data-consent": [value: "yes" | "no"];
   "play-stats-opt-out": [value: boolean];
+  feedback: [];
   /** コレクションのカードから、作戦カードのくわしい画面を開く(対局準備へ)。 */
   "open-plan": [planId: string];
   /** コレクションのカードから、定跡図鑑・手筋図鑑を開く。 */

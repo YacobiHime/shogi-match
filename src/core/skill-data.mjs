@@ -43,9 +43,14 @@ export function skillDataAnonId(storage, random = Math.random) {
   }
 }
 
-/** 送ってよい場所で開いているか(公式の公開先で、展示用ではない)。 */
-export function canSendSkillData({ hostname = '', exhibit = false } = {}) {
-  return !exhibit && SKILL_DATA_HOSTS.includes(hostname);
+/**
+ * 送ってよい場所で開いているか(公式の公開先だけ)。
+ * 公開ページ(game.html)はexhibitの属性を既定で付けているので、exhibitでは分けない(2026-12-10。docs/feedback-design.mdの3章)。
+ * インターネットなしの展示用のパッケージは手元のサーバーで開くので、公開先の名前で外れる。
+ * @param {{ hostname?: string, exhibit?: boolean }} [where] exhibitは前の呼び出しとの互換のために受け取るだけ
+ */
+export function canSendSkillData({ hostname = '' } = {}) {
+  return SKILL_DATA_HOSTS.includes(hostname);
 }
 
 /** JSの値を、FirestoreのRESTの値の形にする(整数・小数・文字・真偽・配列・入れ子)。 */

@@ -34,6 +34,8 @@ const SETTING_KEYS = new Set([
   "yacobihime:shogi-match:phase-guide:v1",
   // 遊んでいる人の数の端末の番号と、送らない設定(docs/play-stats-design.md)。
   "yacobihime:shogi-match:play-stats:v1", "yacobihime:shogi-match:play-stats-optout:v1",
+  // 開発者への意見を今日送った数(docs/feedback-design.md)。
+  "yacobihime:shogi-match:feedback:v1",
 ]);
 
 /** ソースに書かれた保存の鍵(「…_KEY = '…'」の形)。 */

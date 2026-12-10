@@ -753,6 +753,7 @@
       :skill-data-available="skillDataAllowed"
       :play-stats-opt-out="playStatsOptOut"
       :play-stats-available="playStatsAllowed"
+      :feedback-available="feedbackAllowed"
       :relay-engine-factory="ensureEngineFactory"
       @close="closeYakobiNote"
       @open-plan="openPlanFromNote"
@@ -762,6 +763,7 @@
       @declare="declareGrade"
       @skill-data-consent="decideSkillDataConsent"
       @play-stats-opt-out="decidePlayStatsOptOut"
+      @feedback="openFeedback('note')"
     />
     <ShogiReferenceDex
       v-if="referenceDexKind"
@@ -938,6 +940,15 @@
           @click="exportCurrentKifu"
         >{{ KIFU_EXPORT_TEXT.button }}</button>
         <p v-if="kifuExportNotice" class="shogi-game__menu-notice" role="status" data-kifu-export-notice>{{ kifuExportNotice }}</p>
+        <!-- 開発者に意見を送る(docs/feedback-design.md)。対局中なら今の局面もつけられる。 -->
+        <button
+          v-if="feedbackAllowed"
+          type="button"
+          role="menuitem"
+          class="shogi-game__menu-item"
+          data-feedback-open
+          @click="openFeedback('match')"
+        >{{ FEEDBACK_TEXT.open }}</button>
         <!-- 盤の反転は操作列からも切り替えられる。見出しのメニューにも同じ状態を表示する。 -->
         <button
           type="button"
@@ -2474,6 +2485,14 @@
         <button ref="exhibitResetCancel" type="button" class="shogi-welcome__skip" @click="closeExhibitReset">やめる</button>
       </div>
     </div>
+    <FeedbackSheet
+      v-if="feedbackOpen"
+      ref="feedbackView"
+      :place="feedbackPlace"
+      :sfen="feedbackSfen"
+      :ply="feedbackPly"
+      @close="closeFeedback"
+    />
     <SaveTransferSheet
       v-if="saveTransferOpen"
       ref="saveTransferView"
@@ -3531,6 +3550,7 @@ import {
   canSendSkillData, gamePayload, loadSkillDataConsent, saveSkillDataConsent, sendSkillData, skillDataAnonId, testPayload,
 } from "./core/skill-data.mjs";
 import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "./core/play-stats.mjs";
+import { FEEDBACK_TEXT, canSendFeedback } from "./core/feedback.mjs";
 import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "./core/play-coach.mjs";
 import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "./core/ryuo-next.mjs";
 import {
@@ -3616,6 +3636,7 @@ const ShogiStory = lazyScreen(() => import("./ShogiStory.vue"));
 const ShogiDisciple = lazyScreen(() => import("./ShogiDisciple.vue"));
 const ShogiResearch = lazyScreen(() => import("./ShogiResearch.vue"));
 const SaveTransferSheet = lazyScreen(() => import("./SaveTransferSheet.vue"));
+const FeedbackSheet = lazyScreen(() => import("./FeedbackSheet.vue"));
 const YakobiNote = lazyScreen(loadYakobiNote);
 const ShogiTournament = lazyScreen(loadTournament);
 const ShogiSkillTest = lazyScreen(loadSkillTest);
@@ -10182,6 +10203,25 @@ function openHome() {
   homeOpen.value = true;
 }
 
+// ===== 開発者に意見を送る(docs/feedback-design.md) =====
+const feedbackAllowed = computed(() => canSendFeedback({ hostname: typeof location === "undefined" ? "" : location.hostname }));
+const feedbackOpen = ref(false);
+const feedbackView = ref<{ goBack: () => boolean } | null>(null);
+const feedbackPlace = ref<"note" | "match">("note");
+const feedbackSfen = ref("");
+const feedbackPly = ref(0);
+function openFeedback(place: "note" | "match") {
+  feedbackPlace.value = place;
+  const inMatch = place === "match" && matchStarted.value;
+  feedbackSfen.value = inMatch ? currentSfen.value : "";
+  feedbackPly.value = inMatch ? record.value.current.ply : 0;
+  if (place === "match") closeSettings();
+  feedbackOpen.value = true;
+}
+function closeFeedback() {
+  feedbackOpen.value = false;
+}
+
 // ===== 引き継ぎ(別の端末へ記録を運ぶ。docs/save-transfer-design.md) =====
 const saveTransferOpen = ref(false);
 const saveTransferView = ref<{ goBack: () => boolean } | null>(null);
@@ -10796,6 +10836,8 @@ function navigateBack() {
     closeAssistTools(true);
   } else if (ladderNoticeOpen.value) {
     dismissLadderNoticeDialog();
+  } else if (feedbackOpen.value) {
+    if (!feedbackView.value?.goBack()) closeFeedback();
   } else if (saveTransferOpen.value) {
     if (!saveTransferView.value?.goBack()) saveTransferOpen.value = false;
   } else if (exhibitResetOpen.value) {
@@ -10880,7 +10922,7 @@ function navigateBack() {
 // ホームを出す単体表示のときだけ、ブラウザの戻るをアプリ内の戻るにする。埋め込み先の履歴には触れない。
 useBackNavigation({
   enabled: props.showHome,
-  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
+  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
   goBack: navigateBack,
 });
 
@@ -14935,6 +14977,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
   if (event.key !== "Escape") return;
   // 引き継ぎは段を1つ戻し、はじめの段なら閉じる(UI_Nintendo_Implementation.mdの3-1。Escは「戻る」)。
   if (saveTransferOpen.value && !saveTransferView.value?.goBack()) saveTransferOpen.value = false;
+  if (feedbackOpen.value) closeFeedback();
   closeAssistTools();
   if (exhibitResetOpen.value) closeExhibitReset();
   settingsOpen.value = false;

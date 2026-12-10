@@ -112,6 +112,20 @@ service cloud.firestore {
         && request.resource.data.device in ['phone', 'tablet', 'pc'];
       allow read, update, delete: if false;
     }
+    // 開発者への意見(docs/feedback-design.md)。作るだけ。読むのは開発者がscripts/feedback.mjsで(管理の権限)。
+    match /feedback/{entry} {
+      allow create: if request.resource.data.keys().hasOnly(['v', 'kind', 'text', 'place', 'device', 'at', 'sfen', 'ply'])
+        && request.resource.data.v == 1
+        && request.resource.data.kind in ['bug', 'idea', 'praise', 'other']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 800
+        && request.resource.data.place in ['note', 'match']
+        && request.resource.data.device in ['phone', 'tablet', 'pc']
+        && request.resource.data.at is timestamp
+        && (!('sfen' in request.resource.data) || (request.resource.data.sfen is string && request.resource.data.sfen.size() <= 200))
+        && (!('ply' in request.resource.data) || (request.resource.data.ply is int && request.resource.data.ply >= 0 && request.resource.data.ply <= 9999));
+      allow read, update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

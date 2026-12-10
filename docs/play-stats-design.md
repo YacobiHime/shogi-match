@@ -42,5 +42,5 @@
 - 送る処理は`src/core/play-stats.mjs`（`recordPlayStat`・`playStatDocId`・`ageBucket`・`deviceKind`・`canSendPlayStats`・保存`play-stats:v1`と`play-stats-optout:v1`）。
 - 対局画面は`ShogiMatchGame.vue`の`notePlay`・`PLAY_SCREENS`・`playStatsOptOut`・`decidePlayStatsOptOut`（開いたときは`onMounted`、自由対局は`beginMatch`、大会は`ryuoGame`の見張り）。
 - 設定の1行は`YakobiNote.vue`の`data-note-play-stats`。
-- 気づいたこと：公開ページは`exhibit`の属性を既定で付けているので、棋力テストの答えを送る仕組み（`skill-data.mjs`の`canSendSkillData`）は公開ページでも送っていない（同意のシートも出ない）。今回は変えていない。
+- 気づいたこと：公開ページは`exhibit`の属性を既定で付けているので、棋力テストの答えを送る仕組み（`skill-data.mjs`の`canSendSkillData`）は公開ページでも送っていなかった（同意のシートも出なかった）。意見を送る機能のときに直した（`docs/feedback-design.md`の3章）。
 - 公開（ルールとHostingのデプロイ）はまだ。公開するまで数は集まらない。

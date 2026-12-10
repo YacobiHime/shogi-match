@@ -13,7 +13,8 @@ describe('匿名の答えの送信', () => {
   it('送るのは、公式の公開先で開いたときだけ(展示用・埋め込み・ローカルでは送らない)', () => {
     expect(canSendSkillData({ hostname: 'shogi-64125.web.app' })).toBe(true);
     expect(canSendSkillData({ hostname: 'shogi-64125.firebaseapp.com' })).toBe(true);
-    expect(canSendSkillData({ hostname: 'shogi-64125.web.app', exhibit: true })).toBe(false);
+    // 公開ページはexhibitの属性を既定で付けているので、exhibitでは止めない(docs/feedback-design.mdの3章)。
+    expect(canSendSkillData({ hostname: 'shogi-64125.web.app', exhibit: true })).toBe(true);
     expect(canSendSkillData({ hostname: '127.0.0.1' })).toBe(false);
     expect(canSendSkillData({ hostname: 'example.com' })).toBe(false);
   });
