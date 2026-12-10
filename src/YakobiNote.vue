@@ -847,6 +847,12 @@
             </div>
           </section>
 
+          <!-- 遊んでいる人の数(名前なし。1日に開いた日と遊んだモードだけ。公式の公開先だけ。docs/play-stats-design.md)。 -->
+          <p v-if="playStatsAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-play-stats>
+            遊んだ日とモードを名前なしで数えています。
+            <button type="button" class="shogi-note__link" :aria-pressed="!playStatsOptOut" @click="emit('play-stats-opt-out', !playStatsOptOut)">{{ playStatsOptOut ? "数える" : "数えない" }}</button>
+          </p>
+
           <section class="shogi-note__card shogi-note__card--minor">
             <h2>段級位を申告する</h2>
             <p class="shogi-note__hint">
@@ -1108,6 +1114,8 @@ const props = defineProps({
   /** 棋力テストの答えを送るかの同意('yes'・'no'・'')と、送れる場所で開いているか(core/skill-data.mjs)。 */
   skillDataConsent: { type: String, default: "" },
   skillDataAvailable: { type: Boolean, default: false },
+  playStatsOptOut: { type: Boolean, default: false },
+  playStatsAvailable: { type: Boolean, default: false },
   /** 中継の棋譜を作るエンジン(研究ノートから中継を開くのに使う。24-5)。 */
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
 });
@@ -1117,6 +1125,7 @@ const emit = defineEmits<{
   "start-measure": [];
   declare: [grade: unknown];
   "skill-data-consent": [value: "yes" | "no"];
+  "play-stats-opt-out": [value: boolean];
   /** コレクションのカードから、作戦カードのくわしい画面を開く(対局準備へ)。 */
   "open-plan": [planId: string];
   /** コレクションのカードから、定跡図鑑・手筋図鑑を開く。 */
@@ -2405,6 +2414,12 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__button:not(:disabled):active { box-shadow: none; transform: translateY(3px); }
 .shogi-game .shogi-note__button--ghost { justify-self: start; width: auto; border-width: 1px; font-weight: 700; }
 .shogi-game .shogi-note__button:disabled { opacity: 0.45; cursor: default; }
+.shogi-game .shogi-note__stats-line { margin: 0; padding: 0 0.25rem; }
+/* 遊んでいる人の数を止める小さな文字のボタン(設定の奥の控えめな項目。docs/play-stats-design.md)。 */
+.shogi-game .shogi-note__link {
+  display: inline; min-height: 0; margin: 0 0 0 0.3em; padding: 0.1em 0.2em; border: 0; border-radius: 4px;
+  background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
 
 /* ===== タブ ===== */
 

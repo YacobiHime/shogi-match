@@ -32,6 +32,8 @@ const SETTING_KEYS = new Set([
   "yacobihime:shogi-match:cloud-sync:v1", "yacobihime:shogi-match:transfer-codes:v1",
   // 作戦ボード・寄せの速度計のはじめての1行を見た印(docs/phase-guide-design.mdの3章)。
   "yacobihime:shogi-match:phase-guide:v1",
+  // 遊んでいる人の数の端末の番号と、送らない設定(docs/play-stats-design.md)。
+  "yacobihime:shogi-match:play-stats:v1", "yacobihime:shogi-match:play-stats-optout:v1",
 ]);
 
 /** ソースに書かれた保存の鍵(「…_KEY = '…'」の形)。 */

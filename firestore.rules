@@ -99,6 +99,19 @@ service cloud.firestore {
         allow list: if false;
       }
     }
+    // 遊んでいる人の数(docs/play-stats-design.md)。名前のない1日1件ずつ。作るだけを許し、読む・直す・消すは断る。
+    // 文書の名前は端末の番号・日・種類のSHA-256。送る側は src/core/play-stats.mjs、数えるのは scripts/play-stats-report.mjs。
+    match /playStats/{entry} {
+      allow create: if entry.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['v', 'day', 'kind', 'age', 'device'])
+        && request.resource.data.v == 1
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.kind in ['open', 'free', 'learning', 'ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year',
+          'tutorial', 'problems', 'dex', 'note', 'story', 'disciple', 'research', 'brain']
+        && request.resource.data.age in ['new', 'd1-6', 'd7-29', 'd30+']
+        && request.resource.data.device in ['phone', 'tablet', 'pc'];
+      allow read, update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

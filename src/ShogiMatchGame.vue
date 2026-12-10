@@ -751,6 +751,8 @@
       :ryuo-world="tournamentWorld?.level ?? null"
       :skill-data-consent="skillDataConsent"
       :skill-data-available="skillDataAllowed"
+      :play-stats-opt-out="playStatsOptOut"
+      :play-stats-available="playStatsAllowed"
       :relay-engine-factory="ensureEngineFactory"
       @close="closeYakobiNote"
       @open-plan="openPlanFromNote"
@@ -759,6 +761,7 @@
       @start-measure="startMeasureMatch"
       @declare="declareGrade"
       @skill-data-consent="decideSkillDataConsent"
+      @play-stats-opt-out="decidePlayStatsOptOut"
     />
     <ShogiReferenceDex
       v-if="referenceDexKind"
@@ -3527,6 +3530,7 @@ import { contentEstimate, contentEvents } from "./core/play-content.mjs";
 import {
   canSendSkillData, gamePayload, loadSkillDataConsent, saveSkillDataConsent, sendSkillData, skillDataAnonId, testPayload,
 } from "./core/skill-data.mjs";
+import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "./core/play-stats.mjs";
 import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "./core/play-coach.mjs";
 import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "./core/ryuo-next.mjs";
 import {
@@ -9574,6 +9578,7 @@ function beginMatch() {
   pregameOpen.value = false;
   scheduleDeferredCoachPortraitPreload();
   restart();
+  if (!ryuoGame.value) notePlay(matchKind.value === "learning" ? "learning" : "free");
 }
 
 // ホーム画面の装飾(星)の配置。left/topはパーセント、色は夜空の配色に合わせる。
@@ -9690,6 +9695,30 @@ function decideSkillDataConsent(value: "yes" | "no") {
   skillDataConsent.value = value;
   saveSkillDataConsent(browserStorage(), value);
 }
+/**
+ * 遊んでいる人の数(docs/play-stats-design.md)。1台の端末が1日に、開いたことと遊んだモードを1回ずつ名前なしで送る。
+ * 公式の公開先だけで送り、やこびノートの設定で止められる。
+ */
+const playStatsOptOut = ref(loadPlayStatsOptOut(browserStorage()));
+const playStatsAllowed = computed(() => canSendPlayStats({ hostname: typeof location === "undefined" ? "" : location.hostname }));
+function decidePlayStatsOptOut(optOut: boolean) {
+  playStatsOptOut.value = optOut;
+  savePlayStatsOptOut(browserStorage(), optOut);
+}
+function notePlay(kind: string) {
+  if (!playStatsAllowed.value || playStatsOptOut.value || typeof window === "undefined") return;
+  void recordPlayStat({ kind, storage: browserStorage(), width: window.innerWidth, height: window.innerHeight });
+}
+const PLAY_SCREENS: [string, () => boolean][] = [
+  ["tutorial", () => tutorialOpen.value], ["problems", () => problemSetOpen.value], ["dex", () => dexOpen.value || referenceDexKind.value !== ""],
+  ["note", () => yakobiNoteOpen.value], ["story", () => storyOpen.value], ["disciple", () => discipleOpen.value],
+  ["research", () => researchOpen.value], ["brain", () => brainTrainingOpen.value],
+];
+for (const [kind, open] of PLAY_SCREENS) watch(open, (value) => { if (value) notePlay(kind); });
+// 大会の対局は、相手が決まって盤が出たときに大会の種類で数える。
+watch(() => (ryuoGame.value ? `${ryuoGame.value.event ?? "ryuo"}:${ryuoGame.value.opponentId}` : ""), (key) => {
+  if (key) notePlay(key.split(":")[0]);
+});
 /** 同意があり、送ってよい場所なら、1件を送る(失敗しても遊びは止めない)。 */
 function sendSkillPayload(build: (anon: string) => object) {
   if (!skillDataAllowed.value || skillDataConsent.value !== "yes") return;
@@ -14987,6 +15016,7 @@ onMounted(() => {
   moveSounds.preload();
   window.addEventListener("keydown", handleGlobalKeydown);
   window.addEventListener("pagehide", handlePageHide);
+  notePlay("open");
   // ホームのない埋め込みでは、ほかの画面を開かないので読まない。
   if (props.showHome) prefetchScreens();
 });

@@ -25,6 +25,9 @@ export const TRANSFER_SKIP_KEYS = Object.freeze([
   `${Y}note-album-page`,
   `${Y}cloud-sync:v1`,
   `${Y}transfer-codes:v1`,
+  // 遊んでいる人の数の端末の番号と、送らない設定(端末ごと。運ぶと2台が1台に数えられる。docs/play-stats-design.md)。
+  `${Y}play-stats:v1`,
+  `${Y}play-stats-optout:v1`,
 ]);
 
 /** 引き継ぎで運ぶ鍵か。 */
