@@ -455,7 +455,9 @@ describe("match screen regressions", () => {
     // 研修会の修了証は、受け取ったあとも研修会の頂点の画面へ戻る(編入するか、終えるかを選ぶ)。団体戦の賞状も、団体戦の結果の画面へ戻る。
     expect(tournament).toMatch(/:button-text="awardCeremony \? \(screen === 'kenshukai' \? '研修会へ' : screen === 'team' \? '団体戦へ' : '大会の選択へ'\) : '閉じる'"/);
     expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "kenshukai" \|\| screen\.value === "team"\) return;/);
-    expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "meijin"\) \{\s*emit\("meijin-result-seen"\);\s*screen\.value = "select";[\s\S]*?backToSelect\(\);/);
+    // 名人戦の結果を見終えたら、読んでいない棋界ニュースを開いてから大会の選択へ(docs/tournament-design.mdの案A)。
+    expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "meijin"\) \{\s*meijinResultSeen\(\);\s*screen\.value = "select";[\s\S]*?backToSelect\(\);/);
+    expect(tournament).toMatch(/function meijinResultSeen\(\) \{\s*emit\("meijin-result-seen"\);\s*showFreshNews\("meijin"\);/);
     // 戻る操作は、いちばん上に重ねた中継(画面→一覧)を先に閉じ、敗退後の観戦、回戦の中継ボード、次に賞状を閉じる。
     expect(tournament).toMatch(/function goBack\(\) \{\s*if \(relayEntry\.value\) \{[\s\S]{0,120}?if \(relayViewerEl\.value\?\.goBack\(\)\) return;\s*relayEntry\.value = null;\s*return;\s*\}\s*if \(relayList\.value\) \{\s*relayList\.value = null;\s*return;\s*\}[\s\S]{0,120}?if \(livePanelEl\.value\?\.closeSheet\(\) \|\| meijinEl\.value\?\.closeLiveSheet\(\)\) return;\s*if \(afterWatch\.value\) \{\s*endAfterWatch\(\);\s*return;\s*\}\s*if \(meijinAfter\.value\) \{\s*endMeijinAfterWatch\(\);\s*return;\s*\}\s*if \(live\.value\) \{[\s\S]{0,200}?else closeLive\(\);\s*return;\s*\}\s*if \(awardShown\.value\) \{/);
     expect(tournament).toMatch(/data-award-book @click="bookOpen = true"/);

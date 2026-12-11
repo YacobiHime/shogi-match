@@ -44,13 +44,20 @@ describe('この一局に賭けているもの', () => {
     expect(seasonGoalLine({ mode: 'challenge', group: 6, promote: 2, groupSlots: 1 })).toBe('6組で2位以内なら昇級。優勝すれば決勝トーナメントへ');
     expect(seasonGoalLine({ mode: 'challenge', group: 1, promote: 2, groupSlots: 3 })).toBe('1組で3位以内なら決勝トーナメントへ。勝ち抜けば竜王への挑戦者');
     expect(seasonGoalLine({ mode: 'defense', group: 1, promote: 2, groupSlots: 1 })).toMatch(/4勝/);
-    expect(entryGoalLine({ mode: 'challenge', group: 6, scale: 3 })).toBe('6組で2位以内なら昇級。優勝すれば決勝トーナメントへ');
+    // 6組は昇級者決定戦の優勝者も昇級する(案B)。敗者復活なしなら前の言葉。
+    expect(entryGoalLine({ mode: 'challenge', group: 6, scale: 3 })).toBe('6組で決勝に進むか、昇級者決定戦で優勝すれば昇級。優勝すれば決勝トーナメントへ');
+    expect(entryGoalLine({ mode: 'challenge', group: 6, scale: 1 })).toBe('6組で優勝するか、昇級者決定戦で優勝すれば昇級。優勝すれば決勝トーナメントへ');
+    expect(entryGoalLine({ mode: 'challenge', group: 6, scale: 3, revival: false })).toBe('6組で2位以内なら昇級。優勝すれば決勝トーナメントへ');
+    expect(entryGoalLine({ mode: 'challenge', group: 6, scale: 4 })).toBe('6組で3位以内なら昇級。優勝すれば決勝トーナメントへ');
   });
 
   it('実際の期: 1局目は2回戦へ。負けたときは組と規模で変わる。勝ち進むと組の決勝が山場', () => {
-    // 規模「中」の6組は、昇級枠が2で、降級がないので、敗者復活戦がない。5組にはある(降級をまぬがれる戦い)。
+    // 規模「中」の6組は、負けると昇級者決定戦へ(案B)。5組は敗者復活戦(降級をまぬがれる戦い)。
     let season = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings(), userLevel: 20, seed: 11 });
-    expect(pendingStakes(season)).toMatchObject({ win: '2回戦へ', lose: '竜王戦はここまで' });
+    expect(pendingStakes(season)).toMatchObject({ win: '2回戦へ', lose: '昇級者決定戦へ' });
+    expect(pendingStakes(recordUserGame(season, 'loss'))).toMatchObject({ goal: expect.stringMatching(/^昇級まであと/) });
+    const off = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings({ revival: false }), userLevel: 20, seed: 11 });
+    expect(pendingStakes(off)).toMatchObject({ lose: '竜王戦はここまで' });
     const fifth = createSeason({ no: 1, mode: 'challenge', group: 5, settings: settings(), userLevel: 20, seed: 11 });
     expect(pendingStakes(fifth).lose).toBe('敗者復活戦へ');
     expect(pendingStakes(recordUserGame(fifth, 'loss'))).toMatchObject({ goal: expect.stringMatching(/^残留まであと/) });

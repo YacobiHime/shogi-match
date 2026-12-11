@@ -117,7 +117,8 @@ export function seasonRoad(season, { promote = 1 } = {}) {
     const userBlock = (season.revival ?? []).find((block) => Object.values(block.nodes).some((node) => hasUser(block, node)));
     if (userBlock) {
       steps.push({
-        key: 'revival', phase: 'revival', round: 0, label: '敗者復活戦', short: '敗者復活',
+        // 6組の敗者復活戦は、昇級者決定戦(2026-12-11の案B)。
+        key: 'revival', phase: 'revival', round: 0, label: season.startGroup === 6 ? '昇級者決定戦' : '敗者復活戦', short: season.startGroup === 6 ? '決定戦' : '敗者復活',
         state: bracketState(userBlock, pendingNode('revival')), boss: false, face: null, mark: '', score: '',
       });
     }

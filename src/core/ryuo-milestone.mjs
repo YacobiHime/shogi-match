@@ -13,10 +13,11 @@ const rootOf = (bracket) => Object.values(bracket.nodes).reduce((top, node) => (
 /**
  * 直前のプレイヤーの対局の節目。勝った対局だけ。ふつうの回戦の勝ちはnull。
  * @param {any} season
- * @param {{ promote?: number }} [options] promoteは昇級の人数(規模で決まる)。
+ * @param {{ promote?: number, revivalPromotes?: boolean }} [options] promoteは昇級の人数(規模で決まる)。
+ *   revivalPromotesは、敗者復活戦を勝ち抜くと昇級か(ryuo.mjsのrevivalPromotes。6組の昇級者決定戦は昇級)。
  * @returns {null | { kind: string, weight: 'mid' | 'big' | 'max', seal: string, title: string, sub: string, line: string }}
  */
-export function lastGameMilestone(season, { promote = 1 } = {}) {
+export function lastGameMilestone(season, { promote = 1, revivalPromotes = undefined } = {}) {
   const game = season.userGames?.at(-1);
   if (!game?.win) return null;
   const group = season.startGroup;
@@ -37,10 +38,10 @@ export function lastGameMilestone(season, { promote = 1 } = {}) {
     const block = (season.revival ?? []).find((entry) => Object.values(entry.nodes).some((node) => sidePid(entry, node.a) === USER_ID || sidePid(entry, node.b) === USER_ID));
     if (block && rootOf(block)?.winner === USER_ID) {
       // 小さな規模の敗者復活戦は、勝ち抜いても降級をまぬがれるだけ(core/ryuo-stakes.mjs)。
-      const promotes = group === 1 || promote - 2 > 0;
+      const promotes = revivalPromotes ?? (group === 1 || promote - 2 > 0);
       if (group === 1) return { kind: 'revival', weight: 'big', seal: '突破', title: '決勝トーナメントへ！', sub: '敗者復活戦を勝ち抜いた', line: '敗者復活戦を勝ち抜いたよ！ 決勝トーナメントへ行こう！' };
       return promotes
-        ? { kind: 'revival', weight: 'big', seal: '昇級', title: `${group - 1}組へ昇級！`, sub: '敗者復活戦を勝ち抜いた', line: `負けても、あきらめなかったね！ ${group - 1}組へ昇級だよ。` }
+        ? { kind: 'revival', weight: 'big', seal: '昇級', title: `${group - 1}組へ昇級！`, sub: `${group === 6 ? '昇級者決定戦' : '敗者復活戦'}を勝ち抜いた`, line: `負けても、あきらめなかったね！ ${group - 1}組へ昇級だよ。` }
         : { kind: 'revival', weight: 'mid', seal: '残留', title: '降級をまぬがれた！', sub: '敗者復活戦を勝ち抜いた', line: `${group}組に残れたよ！ 来期はここから昇級をねらおう。` };
     }
   }

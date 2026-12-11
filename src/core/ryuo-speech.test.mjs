@@ -20,7 +20,7 @@ describe('Yakobihime speech for the Ryuo screens', () => {
     expect(lines.length).toBeGreaterThanOrEqual(5);
     expect(lines[0]).toContain('タイトル戦');
     expect(lines.join('')).toContain('ランキング戦');
-    expect(lines.join('')).toContain('敗者復活戦');
+    expect(lines.join('')).toContain('昇級者決定戦');
     expect(lines.join('')).toContain('決勝トーナメント');
     expect(lines.join('')).toContain('三番勝負');
     expect(lines.join('')).toContain('七番勝負');
@@ -47,6 +47,9 @@ describe('Yakobihime speech for the Ryuo screens', () => {
     expect(entryScaleLine('中', '6組は32名。')).toBe('規模は「中」。6組は32名。');
     expect(entryRevivalLine(true)).toContain('もう一度チャンス');
     expect(entryRevivalLine(false)).toContain('一発勝負');
+    // 6組には降級がなく、負けても昇級者決定戦で昇級をねらえる(案B)。
+    expect(entryRevivalLine(true, 6)).toContain('昇級者決定戦');
+    expect(entryRevivalLine(true, 6)).not.toContain('降級');
     expect(entryCoachLine({ coachLevel: 'off', hintLimit: 0, undoLimit: -1 })).toContain('閃きはなし、待ったは無制限');
     expect(entryCoachLine({ coachLevel: 'detailed', hintLimit: 3, undoLimit: 5 })).toContain('閃きは3回、待ったは5回');
     expect(entryByoyomiLine(30)).toContain('負けにはならない');

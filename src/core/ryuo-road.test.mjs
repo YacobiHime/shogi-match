@@ -56,8 +56,11 @@ describe('竜王への道', () => {
     expect(keys(road)).toContain('revival');
     expect(states(road)).toMatchObject({ 'ranking-1': 'lost', 'ranking-2': 'skip', revival: 'current', main: 'todo' });
     expect(road.steps[road.lastIndex].key).toBe('ranking-1');
-    // 6組(中)は敗者復活戦がないので、負ければ期が終わり、止まった段がいまの段。
-    const out = recordUserGame(fresh(), 'loss');
+    // 6組の敗者復活戦は昇級者決定戦(案B)。
+    const decider = seasonRoad(recordUserGame(fresh(), 'loss'), { promote: 2 });
+    expect(decider.steps.find((step) => step.key === 'revival')).toMatchObject({ label: '昇級者決定戦', state: 'current' });
+    // 敗者復活なしなら、負ければ期が終わり、止まった段がいまの段。
+    const out = recordUserGame(fresh({ settings: settings({ revival: false }) }), 'loss');
     const outRoad = seasonRoad(out, { promote: 2 });
     expect(out.phase).toBe('done');
     expect(keys(outRoad)).not.toContain('revival');

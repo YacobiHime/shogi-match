@@ -18,14 +18,15 @@ function roundName(from, round, finalName) {
  * @param {{
  *   phase: 'ranking' | 'revival' | 'main' | 'playoff' | 'finals', mode?: 'challenge' | 'defense', group: number,
  *   round?: number, rounds?: number, promote?: number, groupSlots?: number,
- *   revivalEnabled?: boolean, revivalReachable?: boolean, revivalPromotes?: boolean,
+ *   revivalEnabled?: boolean, revivalReachable?: boolean, revivalPromotes?: boolean, revivalName?: string,
  *   need?: number, winsUser?: number, winsOpponent?: number,
  * }} input
  *   revivalReachableは、この回戦で負けても敗者復活戦に回れるか。revivalPromotesは、敗者復活戦を勝ち抜くと昇級(1組は決勝トーナメント)か(小さな規模では、降級をまぬがれるだけ)。
+ *   revivalNameは、敗者復活戦の呼び名(6組は「昇級者決定戦」)。
  * @returns {{ win: string, lose: string, goal: string, boss: boolean }}
  */
 export function matchStakes(input) {
-  const { phase, group, round = 1, rounds = 1, promote = 1, groupSlots = 1 } = input;
+  const { phase, group, round = 1, rounds = 1, promote = 1, groupSlots = 1, revivalName = '敗者復活戦' } = input;
   const left = Math.max(1, rounds - round + 1);
   if (phase === 'ranking') {
     const final = round >= rounds;
@@ -35,9 +36,11 @@ export function matchStakes(input) {
     if (final) {
       if (group > 1 && promote >= 2) lose = '準優勝で昇級';
       else if (group === 1 && groupSlots >= 2) lose = '準優勝で決勝トーナメントへ';
+      // 6組の規模の昇級が1名なら、準優勝の人は昇級者決定戦で残りの1枠を争う(2026-12-11の案B)。
+      else if (input.revivalEnabled && input.revivalReachable) lose = `準優勝・${revivalName}へ`;
       else lose = '準優勝';
     } else if (input.revivalEnabled && input.revivalReachable) {
-      lose = '敗者復活戦へ';
+      lose = `${revivalName}へ`;
     }
     const promoteLeft = group > 1 && promote >= 2 ? Math.max(1, left - 1) : left;
     const goal = group === 1 ? `1組優勝まであと${left}勝` : `${group}組優勝まであと${left}勝・昇級まであと${promoteLeft}勝`;
@@ -82,11 +85,16 @@ export function matchStakes(input) {
 
 /**
  * 期の目標の1行(入口と、期の結果の「次の期」)。
- * @param {{ mode: 'challenge' | 'defense', group: number, promote: number, groupSlots: number }} entry
+ * deciderは、6組の昇級者決定戦がある期か(優勝者も昇級。ryuo-promotion.mjs)。
+ * @param {{ mode: 'challenge' | 'defense', group: number, promote: number, groupSlots: number, decider?: boolean }} entry
  */
-export function seasonGoalLine({ mode, group, promote, groupSlots }) {
+export function seasonGoalLine({ mode, group, promote, groupSlots, decider = false }) {
   if (mode === 'defense') return '挑戦者との七番勝負。先に4勝すれば竜王を防衛';
   const toMain = groupSlots <= 1 ? '優勝すれば' : `${groupSlots}位以内なら`;
   if (group === 1) return `1組で${toMain}決勝トーナメントへ。勝ち抜けば竜王への挑戦者`;
+  if (decider) {
+    const top = promote >= 2 ? '決勝に進むか' : '優勝するか';
+    return `${group}組で${top}、昇級者決定戦で優勝すれば昇級。優勝すれば決勝トーナメントへ`;
+  }
   return `${group}組で${promote}位以内なら昇級。${toMain}決勝トーナメントへ`;
 }

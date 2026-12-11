@@ -15,6 +15,7 @@ import { HANANE, STORY_PEOPLE, YOSHIHIKO, YOSHIHIKO_RATING, addStoryMembers, sto
 import { createRepertoire, styleEntry, withUsage } from './ryuo-repertoire.mjs';
 import { eraForAge } from './pro-eras.mjs';
 import { driftUsage } from './opening-usage.mjs';
+import { groupPromoteCount } from './ryuo-promotion.mjs';
 import {
   DAN_ORDER,
   applyDanRules,
@@ -374,7 +375,8 @@ export function applySeasonToRoster(roster, season, { userGroup, promote }) {
   for (const group of GROUPS) {
     const standings = group === season.startGroup && season.mode === 'challenge' ? season.standings : season.groupStandings?.[group];
     if (!standings?.length) continue;
-    const up = group > 1 ? standings.slice(0, promote) : [];
+    // 6組の昇級者決定戦がある期は、6組の昇級が1名多い(ryuo-promotion.mjs)。降級の人数は規模のまま。
+    const up = group > 1 ? standings.slice(0, groupPromoteCount(group, promote, season.settings?.revival)) : [];
     const down = group < 6 ? standings.slice(-promote).filter((id) => !up.includes(id)) : [];
     for (const id of up) if (inRoster(id)) moveTo(id, group - 1);
     for (const id of down) if (inRoster(id)) moveTo(id, group + 1);

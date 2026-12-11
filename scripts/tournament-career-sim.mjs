@@ -32,6 +32,8 @@ function career(seed, growth) {
   let roster = createRoster({ seed, userGroup: 6 });
   const groups = [];
   const games = [];
+  // 期ごとの局数(はじめの組つき)。6組の昇級者決定戦(2026-12-11の案B)で1期の局数がどう変わるかを見る。
+  const seasonGames = [];
   let firstTitle = null;
   for (let no = 1; no <= SEASONS; no += 1) {
     const entry = nextEntry(state);
@@ -47,6 +49,7 @@ function career(seed, growth) {
       season = recordUserGame(season, won ? 'win' : 'loss');
       guard += 1;
     }
+    seasonGames.push({ group: entry.group, count: season.userGames.length });
     const applied = applySeason(state, season);
     state = applied.career;
     if (state.champion && firstTitle === null) firstTitle = no;
@@ -54,7 +57,7 @@ function career(seed, growth) {
     groups.push(state.champion ? 0 : state.group);
     level += growth;
   }
-  return { groups, firstTitle, games, titles: state.titles };
+  return { groups, firstTitle, games, titles: state.titles, seasonGames };
 }
 
 for (const growth of GROWTHS) {
@@ -72,6 +75,12 @@ for (const growth of GROWTHS) {
   console.log(`\n■ 差${Number.isFinite(SPREAD) ? SPREAD : '既定'}倍・棋力Lv${START_LEVEL}から、1期ごとに+${growth}Lv(${CAREERS}人×${SEASONS}期、規模${scaleById(SCALE).label})`);
   for (const season of [1, 3, 5, 10, 20].filter((value) => value <= SEASONS)) console.log(`  ${season}期のあと: ${at(season)}`);
   console.log(`  竜王を取った人: 5期まで${Math.round(titled(5) * 100)}%・10期まで${Math.round(titled(10) * 100)}%・${SEASONS}期まで${Math.round(titled(SEASONS) * 100)}%`);
+  const perSeason = (filter) => {
+    const list = results.flatMap(({ seasonGames }) => seasonGames).filter(filter);
+    return list.length ? `${(list.reduce((sum, item) => sum + item.count, 0) / list.length).toFixed(1)}局` : '—';
+  };
+  const oneGame = results.flatMap(({ seasonGames }) => seasonGames).filter((item) => item.group === 6);
+  console.log(`  1期の平均の局数: 全体${perSeason(() => true)}・6組の期${perSeason((item) => item.group === 6)}（6組で1局で終わった期${oneGame.length ? Math.round((oneGame.filter((item) => item.count === 1).length / oneGame.length) * 100) : 0}%）`);
   console.log(`  1局の見込み勝率: 6組${winBy((game) => game.phase === 'ranking' && game.group === 6)}・3組${winBy((game) => game.phase === 'ranking' && game.group === 3)}・1組${winBy((game) => game.phase === 'ranking' && game.group === 1)}・決勝T${winBy((game) => game.phase === 'main')}・番勝負${winBy((game) => game.phase === 'finals' || game.phase === 'playoff')}`);
 }
 void USER_ID;

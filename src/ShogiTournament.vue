@@ -71,6 +71,21 @@
                 <span class="shogi-title__label">賞状帳</span>
                 <small class="shogi-title__desc">{{ awards.length ? `${awards.length}枚` : "期を終えるともらえる" }}</small>
               </button>
+              <!-- 棋界ニュース(docs/tournament-design.mdの案A)。期を終えた表彰式のあとに開いた紙面を読み返す。 -->
+              <button type="button" class="shogi-title__tile" data-world-news-open :disabled="!newsList.length" @click="openNews(latestNewsEvent, false)">
+                <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="2" y="3" width="12" height="10" fill="#f4efe2" />
+                  <g fill="#172632">
+                    <rect x="3" y="4" width="10" height="2" />
+                    <rect x="3" y="7" width="5" height="1" />
+                    <rect x="3" y="9" width="5" height="1" />
+                    <rect x="3" y="11" width="5" height="1" />
+                  </g>
+                  <rect x="9" y="7" width="4" height="5" fill="#c4604c" />
+                </svg>
+                <span class="shogi-title__label">棋界ニュース</span>
+                <small class="shogi-title__desc">{{ newsNote }}</small>
+              </button>
             </div>
           </section>
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-road">
@@ -337,7 +352,9 @@
           @enter="emit('meijin-enter', $event)"
           @play="emit('meijin-play')"
           @resume="emit('meijin-resume')"
-          @result-seen="emit('meijin-result-seen')"
+          @result-seen="meijinResultSeen"
+          :life-goal="meijinGoalLine"
+          @goals="goalsOpen = true"
           @measure="emit('measure', 'meijin')"
           @ceremony="openCeremony(`meijin-${meijinView?.no ?? 0}`)"
           :relay-available="Boolean(relayEngineFactory)"
@@ -386,7 +403,11 @@
               <button type="button" class="shogi-tournament__start" data-tournament-continue @click="screen = 'season'">続きから参加する</button>
             </template>
             <template v-else>
-              <p class="shogi-tournament__goal-box" data-entry-form><small>この期の目標</small><span data-entry-goal>{{ entryGoal }}</span></p>
+              <p class="shogi-tournament__goal-box" data-entry-form>
+                <small>この期の目標</small><span data-entry-goal>{{ entryGoal }}</span>
+                <!-- 棋士人生の目標(案D)の次の段。押すと3つの道のシート(D:5-2)。 -->
+                <button v-if="ryuoGoalLine" type="button" class="shogi-tournament__goal-next" data-goal-line="ryuo" @click="goalsOpen = true">{{ ryuoGoalLine }}</button>
+              </p>
               <button type="button" class="shogi-tournament__tip-line" data-entry-about @click="openGuide">
                 <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
                 <span class="shogi-tournament__tip-text">{{ talkLines[0] }}</span>
@@ -848,7 +869,7 @@
               <div><dd>{{ bestAxisLabel || "—" }}</dd><dt>いちばん光った</dt></div>
               <div><dd>{{ stats.longestWinStreak }}連勝</dd><dt>最長</dt></div>
             </dl>
-            <p class="shogi-tournament__next-goal" data-next-goal><small>次の期</small>{{ entryGoalLine({ mode: entry.mode, group: entry.group, scale: scale }) }}</p>
+            <p class="shogi-tournament__next-goal" data-next-goal><small>次の期</small>{{ entryGoalLine({ mode: entry.mode, group: entry.group, scale: scale, revival }) }}</p>
             <button type="button" class="shogi-tournament__tip-line" data-result-more @click="resultDetailOpen = true">
               <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
               <span class="shogi-tournament__tip-text">{{ resultSays[0] }}</span>
@@ -980,6 +1001,35 @@
       @job-done="relayJobHits = $event"
       @close="relayEntry = null"
     />
+    <!-- 棋士人生の目標(案D)。竜王戦・名人戦・二冠の3つの道。越えた段に判子、次の段に枠(D:4-4・D:5-1)。 -->
+    <div v-if="goalsOpen && goals" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="棋士人生の目標" data-goals-sheet @click.self="goalsOpen = false">
+      <div class="shogi-tournament__sheet-panel shogi-tournament__detail shogi-tournament__goals">
+        <h2>棋士人生の目標</h2>
+        <section v-for="track in goals.tracks" :key="track.id" class="shogi-tournament__goal-track" :data-goal-track="track.id">
+          <h3>{{ track.label }} <small>{{ track.cleared }}/{{ track.total }}</small></h3>
+          <ol class="shogi-tournament__goal-tiers">
+            <li
+              v-for="tier in track.tiers"
+              :key="tier.id"
+              :class="['shogi-tournament__goal-tier', `shogi-tournament__goal-tier--${tier.state}`]"
+              :data-goal-tier="tier.id"
+              :data-goal-state="tier.state"
+            >{{ tier.label }}</li>
+          </ol>
+          <p v-if="track.next" class="shogi-tournament__goal-hint">次は{{ track.next.goal }}</p>
+        </section>
+        <button type="button" class="shogi-tournament__sub shogi-tournament__sheet-close" @click="goalsOpen = false">閉じる</button>
+      </div>
+    </div>
+    <WorldNews
+      v-if="worldNewsOpen && newsList.length"
+      ref="newsEl"
+      :news="newsList"
+      :initial="worldNewsOpen.event"
+      :fresh="worldNewsOpen.fresh"
+      :button-text="worldNewsOpen.fresh && screen === 'select' ? '大会の選択へ' : '閉じる'"
+      @close="closeNews"
+    />
     <SeasonAward
       v-if="awardShown"
       :award="awardShown"
@@ -1025,12 +1075,15 @@ import type { EngineFactory } from "./composables/match/analysisEngines";
 import { CLASSES as KENSHUKAI_CLASSES } from "./core/kenshukai.mjs";
 import YakobiSays from "./YakobiSays.vue";
 import SeasonAward, { type SeasonAwardData } from "./SeasonAward.vue";
+import WorldNews from "./WorldNews.vue";
+import { nextGoalLine } from "./core/tournament-goals.mjs";
 import { awardLine } from "./core/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
 import { SCALES, entryGoalLine, entryRoad, restOpen, scaleById } from "./core/ryuo.mjs";
+import { groupPromoteCount } from "./core/ryuo-promotion.mjs";
 import { meijinRestOpen } from "./core/meijin.mjs";
 import { GROUP_MEAN_RATING, MAX_CPU_LEVEL, MIN_CPU_LEVEL, REAL_DIFFICULTY, WORLD_BASE_RATING, worldExactLevel } from "./core/ryuo-strength.mjs";
 import { difficultyName, difficultyOptions, levelGradeName, rankTag, resolveWorld } from "./core/tournament-world.mjs";
@@ -1095,7 +1148,7 @@ type View = {
     /** 直前の対局で、次の段階に進んだ。 */
     arrived: boolean;
     stages: { key: string; label: string; short: string; status: string; wins: number; losses: number; index: number }[];
-    rule: { group: number; size: number; slots: number; promote: number; entrants: number };
+    rule: { group: number; size: number; slots: number; promote: number; decider?: boolean; entrants: number };
     group: { key: string; label: string; group: number; own: boolean; view: BracketView }[];
     final: BracketView & { preview: boolean; hopeWins: number | null; hopeLabel: string };
     series: SeriesView[];
@@ -1245,6 +1298,10 @@ const props = defineProps({
    * 自分の対局の中継の項目(user)・速報で伝えた対局(settled)。あれば、開いたらすぐボードで見る(このあいだ、期は記録する前の形で渡る)。
    */
   playedBoard: { type: Object as PropType<{ event: "ryuo" | "meijin"; before: any; outcome: "win" | "loss"; user: any | null; settled: string[][] } | null>, default: null },
+  /** 棋界ニュース(core/world-news.mjs)。竜王戦・名人戦の、いちばん新しい期のもの。docs/tournament-design.mdの案A。 */
+  worldNews: { type: Object as PropType<{ ryuo: any; meijin: any } | null>, default: null },
+  /** 棋士人生の目標(core/tournament-goals.mjsのtournamentGoals)。案D。 */
+  goals: { type: Object as PropType<any>, default: null },
 });
 const emit = defineEmits<{
   close: [];
@@ -1268,6 +1325,8 @@ const emit = defineEmits<{
   resume: [];
   "open-note": [];
   "result-seen": [];
+  /** 棋界ニュースを読んだ(読んだ大会)。 */
+  "world-news-seen": [events: ("ryuo" | "meijin")[]];
   "meijin-enter": [settings: { difficulty: number; scale: string; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number }];
   "meijin-play": [];
   "meijin-resume": [];
@@ -1496,7 +1555,9 @@ function goBack() {
   if (awardShown.value) {
     awardShown.value = null;
     awardCeremony.value = false;
-  } else if (worldResetOpen.value) worldResetOpen.value = false;
+  } else if (worldNewsOpen.value) newsEl.value?.goBack();
+  else if (goalsOpen.value) goalsOpen.value = false;
+  else if (worldResetOpen.value) worldResetOpen.value = false;
   else if (withdrawItem.value) withdrawItem.value = null;
   else if (bookOpen.value) bookOpen.value = false;
   else if (sheet.value) sheet.value = "";
@@ -1518,7 +1579,10 @@ function backToSelect() {
     emit("close");
     return;
   }
-  if (screen.value === "result") emit("result-seen");
+  if (screen.value === "result") {
+    emit("result-seen");
+    showFreshNews("ryuo");
+  }
   proYearPick.value = false;
   screen.value = "select";
   reEntry.value = false;
@@ -2416,15 +2480,21 @@ const scaleNote = computed(() => {
   const group = entry.value.group;
   const slots = Object.values(item.slots).reduce((sum, count) => sum + count, 0);
   if (entry.value.mode === "defense") return "防衛戦は、挑戦者との七番勝負だけ（先に4勝）。挑戦者の強さは、難易度で決まるよ。";
-  return `${group}組は${item.sizes[group]}名のトーナメント。決勝トーナメントは${slots}名。昇級・降級は各${item.promote}名だよ。`
+  return `${group}組は${item.sizes[group]}名のトーナメント。決勝トーナメントは${slots}名。${moveText(item, group)}だよ。`
     + "番勝負の数は変わらないよ。";
 });
+/** 昇級・降級の人数の言葉。6組は降級がなく、昇級者決定戦がある期は優勝者も昇級(ryuo-promotion.mjs)。 */
+function moveText(item: { promote: number }, group: number) {
+  if (group !== 6) return `昇級・降級は各${item.promote}名`;
+  const count = groupPromoteCount(6, item.promote, revival.value);
+  return count > item.promote ? `昇級は${count}名（昇級者決定戦の優勝者を含む）` : `昇級は${count}名`;
+}
 /** 規模の要点。行の下に、短く出す。 */
 const scaleMeta = computed(() => {
   const item = scaleById(scale.value);
   if (entry.value.mode === "defense") return "防衛戦は七番勝負だけ";
   const slots = Object.values(item.slots).reduce((sum, count) => sum + count, 0);
-  return `${entry.value.group}組${item.sizes[entry.value.group]}名・決勝トーナメント${slots}名・昇級と降級は各${item.promote}名`;
+  return `${entry.value.group}組${item.sizes[entry.value.group]}名・決勝トーナメント${slots}名・${moveText(item, entry.value.group).replace("昇級・降級は", "昇級と降級は")}`;
 });
 
 // ---- やこび姫のセリフ
@@ -2459,7 +2529,7 @@ const talkLines = computed(() => {
   switch (talkTopic.value) {
     case "difficulty": return [difficultyLine.value];
     case "scale": return [scaleLine.value];
-    case "revival": return [entryRevivalLine(revival.value)];
+    case "revival": return [entryRevivalLine(revival.value, entry.value.mode === "challenge" ? entry.value.group : 0)];
     case "coach": return [coachLine.value];
     case "byoyomi": return [entryByoyomiLine(byoyomi.value)];
     default: return [introLine.value];
@@ -2479,7 +2549,7 @@ const introGoalLine = computed(() => {
   return `第${no}期は${group}組から。めざせ昇級！ 一局ずつ、勝ち上がろう！`;
 });
 /** 入口の、この期の目標(1行)。 */
-const entryGoal = computed(() => entryGoalLine({ mode: entry.value.mode, group: entry.value.group, scale: scale.value }));
+const entryGoal = computed(() => entryGoalLine({ mode: entry.value.mode, group: entry.value.group, scale: scale.value, revival: revival.value }));
 /** 設定の要約(1行)。初めての人は、そのまま「大会に参加する」を押せばよい。 */
 const settingsSummary = computed(() => [
   difficulty.value === REAL_DIFFICULTY ? "難易度 本物" : `難易度${difficulty.value}`,
@@ -2882,12 +2952,53 @@ function finishCeremony() {
     return;
   }
   if (screen.value === "meijin") {
-    emit("meijin-result-seen");
+    meijinResultSeen();
     screen.value = "select";
     return;
   }
   backToSelect();
 }
+
+// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/tournament-design.mdの「決めたこと（2026-12-11）」。
+const newsList = computed(() => [props.worldNews?.ryuo, props.worldNews?.meijin].filter(Boolean));
+/** 記録の札で開く大会(読んでいないほう、なければ竜王戦)。 */
+const latestNewsEvent = computed<"ryuo" | "meijin">(() => {
+  const { ryuo, meijin } = props.worldNews ?? { ryuo: null, meijin: null };
+  if (meijin && (!ryuo || (!meijin.seen && ryuo.seen))) return "meijin";
+  return ryuo ? "ryuo" : "meijin";
+});
+const newsNote = computed(() => {
+  if (!newsList.value.length) return "期を終えると届く";
+  return newsList.value.some((news) => !news.seen) ? "新しい号が届いた" : "最新の号を読む";
+});
+const worldNewsOpen = ref<{ event: "ryuo" | "meijin"; fresh: boolean } | null>(null);
+const newsEl = ref<{ goBack: () => boolean } | null>(null);
+function openNews(event: "ryuo" | "meijin", fresh: boolean) {
+  if (!props.worldNews?.[event]) return;
+  worldNewsOpen.value = { event, fresh };
+}
+/**
+ * 期の結果を見終えたあと、読んでいない棋界ニュースがあれば開く。結果を見終えたときに名簿が進む期(残りの対局を確定する期)は、
+ * 対局画面がニュースを作ってから渡すので、1コマ待つ。
+ */
+function showFreshNews(event: "ryuo" | "meijin") {
+  void nextTick(() => {
+    const news = props.worldNews?.[event];
+    if (news && !news.seen) openNews(event, true);
+  });
+}
+function closeNews(viewed: ("ryuo" | "meijin")[]) {
+  worldNewsOpen.value = null;
+  emit("world-news-seen", viewed);
+}
+/** 名人戦の期の結果を見終えた(入口へ戻る・表彰式のあと)。 */
+function meijinResultSeen() {
+  emit("meijin-result-seen");
+  showFreshNews("meijin");
+}
+const goalsOpen = ref(false);
+const ryuoGoalLine = computed(() => (props.goals ? nextGoalLine(props.goals, "ryuo") : ""));
+const meijinGoalLine = computed(() => (props.goals ? nextGoalLine(props.goals, "meijin") : ""));
 
 // ---- トーナメント表: 期の画面の「表」で重ねて開く。
 const tableOpen = ref(false);
@@ -2945,7 +3056,9 @@ const stageNote = computed(() => {
     if (other && elsewhereHidden.value.has(other.key)) return `${other.label}の表。あなたの次の一局と同じ時の対局から後は、まだ伏せている。`;
     if (other) return `${other.label}の表。`;
     if (defense) return "竜王は出ない。各組の上位が、決勝トーナメントに進む。";
-    const move = rule.group === 1 ? "" : `上位${rule.promote}名は${rule.group - 1}組へ昇級。`;
+    const move = rule.group === 1 ? ""
+      : rule.decider ? `${rule.promote >= 2 ? "決勝に進んだ2名" : "優勝者"}と、昇級者決定戦の優勝者が${rule.group - 1}組へ昇級。`
+        : `上位${rule.promote}名は${rule.group - 1}組へ昇級。`;
     const slots = rule.group === 1 ? `上位${rule.slots}名が決勝トーナメントへ。` : rule.slots > 1 ? `上位${rule.slots}名が決勝トーナメントへ。` : "優勝で決勝トーナメントへ。";
     return `${rule.group}組の${rule.size}名のトーナメント。${slots}${move}`;
   }
@@ -4300,6 +4413,23 @@ const statTiles = computed(() => {
   line-height: 1.45;
 }
 .shogi-game .shogi-tournament__goal-box small { color: var(--tr-gold); font-size: 0.75em; }
+/* 棋士人生の目標の次の段(案D)。目標の枠の下の端の1行。押すと3つの道のシート。 */
+.shogi-game .shogi-tournament__goal-box .shogi-tournament__goal-next {
+  justify-self: start; min-height: 32px; margin: 0.1rem 0 0; padding: 0 0.1rem; border: 0; color: #d8d0ff; background: none;
+  font: inherit; font-size: 0.78em; font-weight: 800; text-align: left; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: pointer;
+}
+.shogi-game .shogi-tournament__goals { gap: 0.6rem; }
+.shogi-game .shogi-tournament__goals h2 { margin: 0; }
+.shogi-game .shogi-tournament__goal-track { display: grid; gap: 0.3rem; }
+.shogi-game .shogi-tournament__goal-track h3 { margin: 0; color: var(--tr-gold); font-size: 0.92rem; }
+.shogi-game .shogi-tournament__goal-track h3 small { margin-left: 0.3rem; color: #9fb3c8; font-size: 0.8rem; }
+.shogi-game .shogi-tournament__goal-tiers { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.shogi-game .shogi-tournament__goal-tier {
+  padding: 0.15rem 0.45rem; border: 2px solid rgba(255, 252, 244, 0.25); border-radius: 0.35rem; color: #9fb3c8; font-size: 0.82rem; font-weight: 800;
+}
+.shogi-game .shogi-tournament__goal-tier--done { border-color: #e06a5a; color: #fffcf4; background: #b3261e; }
+.shogi-game .shogi-tournament__goal-tier--next { border-color: var(--tr-gold); color: var(--tr-gold); }
+.shogi-game .shogi-tournament__goal-hint { margin: 0; color: #fffcf4; font-size: 0.82rem; }
 .shogi-game .shogi-tournament__hud .shogi-tournament__entry-settings { padding: 0.35rem 0.35rem 0.35rem 0.7rem; background: rgba(255, 252, 244, 0.06); font-size: 0.88em; }
 .shogi-game .shogi-tournament__hud-row { display: flex; gap: var(--tr-gap); }
 .shogi-game .shogi-tournament__hud-row .shogi-tournament__sub { flex: 1 1 0; width: auto; height: var(--tr-control); font-size: 0.9em; }

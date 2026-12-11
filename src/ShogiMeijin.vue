@@ -31,7 +31,10 @@
           <button type="button" class="shogi-tournament__start" data-meijin-continue @click="screen = 'season'">続きから参加する</button>
         </template>
         <template v-else>
-          <p class="shogi-tournament__goal-box" data-meijin-goal><small>この期の目標</small><span>{{ entryGoal }}</span></p>
+          <p class="shogi-tournament__goal-box" data-meijin-goal>
+            <small>この期の目標</small><span>{{ entryGoal }}</span>
+            <button v-if="lifeGoal" type="button" class="shogi-tournament__goal-next" data-goal-line="meijin" @click="emit('goals')">{{ lifeGoal }}</button>
+          </p>
           <!-- やこび姫の一言。2行で切れるので、押すと全部を読める(もう一度押すと戻る。34章)。 -->
           <button type="button" :class="['shogi-tournament__tip-line', 'meijin__tip', { 'meijin__tip--open': tipOpen }]" :aria-expanded="tipOpen" data-meijin-talk @click="tipOpen = !tipOpen">
             <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
@@ -383,6 +386,8 @@ const props = defineProps({
   /** 観戦できる番勝負の局の数と、見届けた数。 */
   afterCount: { type: Number, default: 0 },
   afterRevealed: { type: Number, default: 0 },
+  /** 棋士人生の目標(案D)の名人戦の道の次の段の1行。押すと大会の画面が3つの道のシートを開く。 */
+  lifeGoal: { type: String, default: "" },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
 /** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
@@ -396,6 +401,8 @@ const emit = defineEmits<{
   play: [];
   resume: [];
   "result-seen": [];
+  /** 棋士人生の目標のシートを開く(案D)。 */
+  goals: [];
   back: [];
   /** 結果の「表彰式へ」。賞状は大会の画面が出し、終えたら大会の選択へ。 */
   ceremony: [];

@@ -14,6 +14,7 @@ import { opponentArrivalLine, previewRoad, seasonRoad } from './ryuo-road.mjs';
 import { lastGameMilestone, latestUpsetLine } from './ryuo-milestone.mjs';
 import { pickGameStyle } from './ryuo-repertoire.mjs';
 import { LADDER_VERSION } from './level-ladder.mjs';
+import { deciderTakesRunnerUp, groupPromoteCount, sixthDecider } from './ryuo-promotion.mjs';
 import {
   BASE_DIFFICULTY,
   DIFFICULTY_LEVELS,
@@ -374,7 +375,9 @@ export function computeStandings(ranking, revivalBlocks, strengths) {
     const winner = bracketChampion(block);
     if (winner) revivalWinners.push(winner);
   }
-  const head = [champion, runnerUp, ...revivalWinners].filter(Boolean);
+  // 6組の昇級者決定戦に準優勝の人も入った期(規模の昇級が1名。ryuo-promotion.mjs)は、準優勝を決定戦の成績で並べる。
+  const runnerUpInRevival = Boolean(runnerUp) && revivalBlocks.some((block) => block.ids.includes(runnerUp));
+  const head = [...new Set([champion, ...(runnerUpInRevival ? [] : [runnerUp]), ...revivalWinners].filter(Boolean))];
   const seedIndex = (pid) => ranking.ids.indexOf(pid);
   const rest = ranking.ids
     .filter((pid) => !head.includes(pid))
@@ -389,22 +392,40 @@ export function computeStandings(ranking, revivalBlocks, strengths) {
 
 /**
  * 敗者復活戦の枠(勝者の人数)。昇級(1組は決勝トーナメント進出)の枠のうち、ランキング戦の優勝・準優勝を除いた数。
- * 枠が残らない小さな規模でも、降級がある組には1名分を残す(降級を免れるための、残留の救済)。
+ * 枠が残らない小さな規模でも1名分を残す。2〜5組は降級を免れるための残留の救済、6組は昇級者決定戦
+ * (優勝者が昇級に加わる。ryuo-promotion.mjsのgroupPromoteCount。2026-12-11の案B)。
  */
 export function revivalSlots(group, scale) {
   const slots = group === 1 ? scale.slots[1] - 2 : scale.promote - 2;
-  if (slots > 0) return slots;
-  return group < 6 ? 1 : 0;
+  return Math.max(1, slots);
+}
+
+/**
+ * 敗者復活戦を勝ち抜くと昇級(1組は決勝トーナメント進出)するか。小さな規模の2〜5組は、降級をまぬがれるだけ。
+ * 6組は昇級者決定戦なので、いつも昇級。
+ * @param {number} group
+ * @param {{ promote: number }} scale
+ */
+export function revivalPromotes(group, scale) {
+  return group === 1 || group === 6 || scale.promote - 2 > 0;
+}
+
+/** 敗者復活戦の表の作り方の決まり(6組の昇級者決定戦は、準優勝を入れるか・勝ち数で並べる)。 */
+function revivalOptions(group, scale, revival) {
+  const decider = group === 6 && sixthDecider(scale.promote, revival);
+  return { withRunnerUp: deciderTakesRunnerUp(group, scale.promote, revival), byWins: decider };
 }
 
 /**
  * 敗者復活戦の表を作る。ランキング戦で決勝の前に負けた棋士が出る。
  * 1組は負けた回戦ごと(準決勝敗者、準々決勝敗者…)、2組以下は成績順に交互に分けた表で、それぞれ1名が勝ち上がる。
  */
-export function buildRevivalBlocks(group, ranking, slotCount, strengths, prefix) {
+export function buildRevivalBlocks(group, ranking, slotCount, strengths, prefix, { withRunnerUp = false, byWins = false } = {}) {
   if (slotCount <= 0) return [];
   const records = bracketRecords(ranking);
-  const pool = ranking.ids.filter((pid) => records[pid].lostRound !== null && records[pid].lostRound < ranking.rounds);
+  // withRunnerUpなら、決勝で負けた人(準優勝)も入る(6組の昇級者決定戦。規模の昇級が1名のとき)。
+  const lastRound = withRunnerUp ? ranking.rounds + 1 : ranking.rounds;
+  const pool = ranking.ids.filter((pid) => records[pid].lostRound !== null && records[pid].lostRound < lastRound);
   let groups = [];
   if (group === 1) {
     const rounds = [...new Set(pool.map((pid) => records[pid].lostRound))].sort((x, y) => y - x);
@@ -420,7 +441,8 @@ export function buildRevivalBlocks(group, ranking, slotCount, strengths, prefix)
     });
   }
   return groups.filter((ids) => ids.length > 0).map((ids, index) => {
-    const sorted = [...ids].sort((x, y) => (strengths[y] ?? 0) - (strengths[x] ?? 0));
+    // byWinsなら、ランキング戦で勝った数の多い人を上の種に置く(不戦勝の枠が、遅く負けた人に回る)。
+    const sorted = [...ids].sort((x, y) => (byWins ? records[y].wins - records[x].wins : 0) || (strengths[y] ?? 0) - (strengths[x] ?? 0));
     return buildSeededBracket(group === 1 ? `出場者決定戦 ${index + 3}位決定` : `昇級者決定戦 ${'ABCD'[index] ?? index + 1}`, sorted, `${prefix}-r${index + 1}`);
   });
 }
@@ -540,7 +562,11 @@ function simulateGroupQualifiers(season, group, overrides = null) {
   const ranking = buildSeededBracket(`${group}組`, ids, `o${group}rk`);
   advanceBracket(ranking, season.players, rng, USER_ID, { overrides });
   const strengths = strengthsOf(season);
-  const blocks = season.settings.revival ? buildRevivalBlocks(group, ranking, group === 1 ? scale.slots[1] - 2 : 0, strengths, `o${group}`) : [];
+  // ほかの組は、1組の出場者決定戦と、6組の昇級者決定戦だけを指す(2〜5組の残留の救済は、名簿の順位で決める)。
+  const slotCount = group === 1 ? scale.slots[1] - 2 : group === 6 && sixthDecider(scale.promote, season.settings.revival) ? 1 : 0;
+  const blocks = season.settings.revival
+    ? buildRevivalBlocks(group, ranking, slotCount, strengths, `o${group}`, revivalOptions(group, scale, season.settings.revival))
+    : [];
   for (const block of blocks) advanceBracket(block, season.players, rng, USER_ID, { overrides });
   // 名簿の年間成績に数えるので、表を残す。
   season.groupBrackets = { ...(season.groupBrackets ?? {}), [`${group}`]: ranking };
@@ -619,7 +645,9 @@ function finishSeason(season) {
   else outcome = 'ranking-out';
   const standingIndex = season.standings.indexOf(user);
   const scale = scaleById(season.settings.scale);
-  const promote = season.mode === 'challenge' && startGroup > 1 && standingIndex >= 0 && standingIndex < scale.promote;
+  // 6組の昇級者決定戦がある期は、6組の昇級が1名多い(ryuo-promotion.mjs)。降級の人数は規模のまま。
+  const promoteCount = groupPromoteCount(startGroup, scale.promote, season.settings.revival);
+  const promote = season.mode === 'challenge' && startGroup > 1 && standingIndex >= 0 && standingIndex < promoteCount;
   const relegate = season.mode === 'challenge' && startGroup < 6 && standingIndex >= 0
     && standingIndex >= season.standings.length - scale.promote && !promote;
   let newGroup = startGroup;
@@ -700,7 +728,9 @@ function drive(season, rng, overrides = null) {
       const scale = scaleById(season.settings.scale);
       const strengths = strengthsOf(season);
       const slotCount = revivalSlots(season.startGroup, scale);
-      season.revival = season.settings.revival ? buildRevivalBlocks(season.startGroup, season.ranking, slotCount, strengths, 'rv') : [];
+      season.revival = season.settings.revival
+        ? buildRevivalBlocks(season.startGroup, season.ranking, slotCount, strengths, 'rv', revivalOptions(season.startGroup, scale, season.settings.revival))
+        : [];
       season.phase = 'revival';
       continue;
     }
@@ -1129,14 +1159,15 @@ export function describeSeason(season) {
     mode: season.mode,
     startGroup: season.startGroup,
     phase: season.phase,
+    // 6組の敗者復活戦は、昇級者決定戦(2026-12-11の案B)。
     phaseText: season.phase === 'ranking' || season.phase === 'revival'
-      ? `${season.startGroup}組${PHASE_TEXT[season.phase]}`
+      ? `${season.startGroup}組${season.phase === 'revival' && season.startGroup === 6 ? '昇級者決定戦' : PHASE_TEXT[season.phase]}`
       : PHASE_TEXT[season.phase],
     tables,
     // 竜王への道(core/ryuo-road.mjs)。
     road: seasonRoad(season, { promote: scaleById(season.settings.scale).promote }),
     // 直前の対局の節目(突破・組優勝・挑戦権・竜王)と、同じ回戦の大番狂わせ(core/ryuo-milestone.mjs)。
-    milestone: lastGameMilestone(season, { promote: scaleById(season.settings.scale).promote }),
+    milestone: lastGameMilestone(season, { promote: scaleById(season.settings.scale).promote, revivalPromotes: revivalPromotes(season.startGroup, scaleById(season.settings.scale)) }),
     upset: latestUpsetLine(season),
     series: seriesViews,
     // 3つの段階(① 組のトーナメント・② 決勝トーナメント・③ 番勝負。core/ryuo-stages.mjs、docs/ryuo-stages-design.md)。
@@ -1230,7 +1261,12 @@ function stagesView(season) {
   return {
     ...seasonStages(season),
     // 段階の見出しの一言に使う、プレイヤーの組の決まり(人数・決勝トーナメントへの枠・昇級の人数)。
-    rule: { group: season.startGroup, size: scale.sizes[season.startGroup] ?? 0, slots: scale.slots[season.startGroup] ?? 1, promote: scale.promote, entrants: Object.values(scale.slots).reduce((sum, n) => sum + n, 0) },
+    // deciderは、6組の昇級者決定戦がある期か(優勝者も昇級。ryuo-promotion.mjs)。
+    rule: {
+      group: season.startGroup, size: scale.sizes[season.startGroup] ?? 0, slots: scale.slots[season.startGroup] ?? 1, promote: scale.promote,
+      decider: season.startGroup === 6 && season.mode === 'challenge' && sixthDecider(scale.promote, season.settings.revival),
+      entrants: Object.values(scale.slots).reduce((sum, n) => sum + n, 0),
+    },
     group,
     final,
     series: [['playoff', season.playoff], ['finals', season.finals]]
@@ -1258,11 +1294,14 @@ export function pendingStakes(season) {
     const round = node?.round ?? 1;
     const rounds = bracket?.rounds ?? 1;
     const slotCount = revivalSlots(group, scale);
+    // 6組の昇級者決定戦に準優勝も入る期は、組の決勝で負けても決定戦に回れる。
+    const lastReachable = deciderTakesRunnerUp(group, scale.promote, season.settings.revival) ? rounds + 1 : rounds;
     stakes = matchStakes({
       ...base, phase: pending.phase, round, rounds,
       // 1組の敗者復活戦(出場者決定戦)は、遅い回戦で負けた人だけが出る。
-      revivalReachable: slotCount > 0 && round < rounds && (group !== 1 || round >= rounds - slotCount),
-      revivalPromotes: group === 1 || scale.promote - 2 > 0,
+      revivalReachable: slotCount > 0 && round < lastReachable && (group !== 1 || round >= rounds - slotCount),
+      revivalPromotes: revivalPromotes(group, scale),
+      revivalName: group === 6 ? '昇級者決定戦' : '敗者復活戦',
     });
   } else {
     stakes = matchStakes({ ...base, phase: pending.kind, need: pending.need, winsUser: pending.wins?.user ?? 0, winsOpponent: pending.wins?.opponent ?? 0 });
@@ -1283,9 +1322,9 @@ export function entryRoad({ mode, group, scale: scaleId, holder = null }) {
   return previewRoad({ mode, group, rounds, promote: scale.promote, holder });
 }
 
-export function entryGoalLine({ mode, group, scale: scaleId }) {
+export function entryGoalLine({ mode, group, scale: scaleId, revival = true }) {
   const scale = scaleById(scaleId);
-  return seasonGoalLine({ mode, group, promote: scale.promote, groupSlots: scale.slots[group] ?? 1 });
+  return seasonGoalLine({ mode, group, promote: scale.promote, groupSlots: scale.slots[group] ?? 1, decider: group === 6 && sixthDecider(scale.promote, revival) });
 }
 
 function pendingLabelFor(season, pending) {

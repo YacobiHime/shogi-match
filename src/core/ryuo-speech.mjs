@@ -11,7 +11,7 @@ export function ryuoGuideLines() {
   return [
     '竜王戦はね、将棋界に8つあるタイトル戦の1つだよ！',
     '全棋士のほかに、女流棋士や奨励会員、アマチュアも出られるんだ。',
-    'まずは6組のランキング戦。優勝か準優勝すると昇級だよ！ 負けても敗者復活戦があるけど、負け続けると降級しちゃうから気をつけてね。',
+    'まずは6組のランキング戦。上位に入ると昇級だよ！ 負けても昇級者決定戦で優勝すれば、昇級できるの。5組から上は、負け続けると降級しちゃうから気をつけてね。',
     '各組の上位の人が決勝トーナメントへ。上の組ほど、有利な位置から始まるの。',
     '決勝は三番勝負で、2勝すれば竜王への挑戦者！ そして七番勝負で4勝すれば、竜王だよ！',
     '連続5期か通算7期、竜王になれば、永世竜王！ ちなみに、出てくる棋士は、みんな架空の人だからね。',
@@ -51,7 +51,9 @@ export function entryScaleLine(scaleLabel, note) {
   return `規模は「${scaleLabel}」。${note}`;
 }
 
-export function entryRevivalLine(revival) {
+export function entryRevivalLine(revival, group = 0) {
+  // 6組には降級がない。敗者復活ありなら、昇級者決定戦で昇級をねらえる(2026-12-11の案B)。
+  if (revival && group === 6) return '敗者復活戦ありだね。6組で負けても、もう一度チャンスがあるよ。昇級者決定戦で優勝すれば、昇級できる！';
   return revival
     ? '敗者復活戦ありだね。負けても、もう一度チャンスがあるよ。ただ、負け続けると降級しちゃうから気をつけて！'
     : '敗者復活戦なし。一発勝負だから、気合いを入れていこう！';
@@ -90,7 +92,8 @@ export function seasonPhaseLines(view) {
       // 小さな規模では、勝ち抜いても降級をまぬがれるだけ(ryuo-stakes.mjs)。
       const goal = pending?.stakes?.goal ?? '';
       const reward = view.startGroup === 1 ? '決勝トーナメントに出られる' : goal.startsWith('残留') ? '降級をまぬがれる' : 'まだ昇級できる';
-      return [`敗者復活戦だよ！ ここで勝ち上がれば、${reward}よ。`];
+      // 6組の敗者復活戦は、昇級者決定戦(2026-12-11の案B)。
+      return [`${view.startGroup === 6 ? '昇級者決定戦' : '敗者復活戦'}だよ！ ここで勝ち上がれば、${reward}よ。`];
     }
     case 'main':
     case 'main-setup':

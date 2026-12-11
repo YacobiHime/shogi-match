@@ -20,13 +20,14 @@ export const RESET_GROUPS = Object.freeze([
     id: "tournament",
     label: "大会の進み具合",
     summary: "竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年・師匠の1年を最初から",
-    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、師匠の1年の育成、棋士の世界（名簿・順位戦）、大会の難易度、推しと予想、中継の記録、大会の中断した対局",
+    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、師匠の1年の育成、棋士の世界（名簿・順位戦）、大会の難易度、推しと予想、中継の記録、棋界ニュースと棋士人生の目標の判子、大会の中断した対局",
     keeps: "賞状・観戦記・勝負メシ帳・研究ノート、物語の読んだ話、レーティング・コレクションは残ります。",
     keys: Object.freeze([
       `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-roster`, `${Y}ryuo-counter:v1`, `${Y}ryuo-oshi`, `${Y}ryuo-prediction`,
       `${Y}ryuo-watch:v1`, `${Y}meijin-season`, `${Y}meijin-career`, `${Y}shoreikai:v1`, `${Y}kenshukai:v1`,
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`,
     ]),
     snapshots: "tournament",
   }),
@@ -122,16 +123,20 @@ const PART_KEEPS = "ほかの大会、棋士の世界（名簿・順位戦）、
 export const TOURNAMENT_PARTS = Object.freeze([
   Object.freeze({
     id: "tournament:ryuo", label: "竜王戦", summary: "竜王戦の期と経歴",
-    erases: "竜王戦の期と経歴、期の途中の続き、観戦の記録、勝敗の予想、竜王戦の中断した対局",
+    erases: "竜王戦の期と経歴、期の途中の続き、観戦の記録、勝敗の予想、棋界ニュースと棋士人生の目標の判子、竜王戦の中断した対局",
     keeps: PART_KEEPS,
-    keys: Object.freeze([`${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-counter:v1`, `${Y}ryuo-watch:v1`, `${Y}ryuo-prediction`, `${Y}engine-game:v1`]),
+    // 棋界ニュースと目標の判子(docs/tournament-design.mdの案A・D)も消す。判子は、残った名人戦の経歴から判子なしで記録し直す。
+    keys: Object.freeze([
+      `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-counter:v1`, `${Y}ryuo-watch:v1`, `${Y}ryuo-prediction`, `${Y}engine-game:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`,
+    ]),
     snapshots: "tournament", events: Object.freeze(["ryuo"]),
   }),
   Object.freeze({
     id: "tournament:meijin", label: "名人戦", summary: "名人戦の期と経歴",
-    erases: "名人戦の期と経歴、名人戦の中断した対局",
+    erases: "名人戦の期と経歴、棋界ニュースと棋士人生の目標の判子、名人戦の中断した対局",
     keeps: `${PART_KEEPS}順位戦のクラスは棋士の世界に残ります（最初に戻すには、大会の選択の「棋士の世界を最初に戻す」）。`,
-    keys: Object.freeze([`${Y}meijin-season`, `${Y}meijin-career`, `${Y}engine-game:v1`]),
+    keys: Object.freeze([`${Y}meijin-season`, `${Y}meijin-career`, `${Y}engine-game:v1`, `${Y}world-news:v1`, `${Y}tournament-goals:v1`]),
     snapshots: "tournament", events: Object.freeze(["meijin"]),
   }),
   Object.freeze({

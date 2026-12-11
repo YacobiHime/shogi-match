@@ -293,7 +293,8 @@ describe('a Ryuo season', () => {
     const lost = recordUserGame(season, 'loss');
     expect(lost.phase).toBe('revival');
     expect(lost.pending).toMatchObject({ kind: 'game', phase: 'revival' });
-    expect(describeSeason(lost).phaseText).toBe('6組敗者復活戦');
+    // 6組の敗者復活戦は、昇級者決定戦と呼ぶ(2026-12-11の案B)。
+    expect(describeSeason(lost).phaseText).toBe('6組昇級者決定戦');
     const { season: done } = playOut(lost, always('win'));
     expect(done.result.outcome).toBe('ranking-out');
     expect(done.result.promoted).toBe(true);
@@ -317,10 +318,37 @@ describe('a Ryuo season', () => {
     }
     // 敗者復活戦が無いと、初戦で負けた人のうち、順位が最下位の人は降級する。
     expect(relegatedWithoutRevival).toBeGreaterThan(0);
-    // 6組には降級が無いので、昇級の枠が無い小さな規模では、敗者復活戦は行わない。
-    const sixth = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings({ scale: 3 }), userLevel: 28, seed: 6 });
-    expect(recordUserGame(sixth, 'loss').phase).toBe('done');
   }, 20000);
+
+  it('6組は小さな規模でも昇級者決定戦があり、勝ち抜けば昇級する(案B)', () => {
+    for (const scale of [1, 2, 3]) {
+      const sixth = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings({ scale }), userLevel: 28, seed: 6 });
+      const lost = recordUserGame(sixth, 'loss');
+      expect(lost.phase, `scale ${scale}`).toBe('revival');
+      expect(lost.revival[0].label).toMatch(/^昇級者決定戦/);
+      const won = playOut(lost, always('win')).season;
+      expect(won.result).toMatchObject({ outcome: 'ranking-out', promoted: true, newGroup: 5 });
+      // 決定戦でも負ければ、いままでどおり昇級しない。
+      const out = playOut(lost, always('loss')).season;
+      expect(out.result).toMatchObject({ promoted: false, newGroup: 6 });
+    }
+    // 敗者復活なしなら、前と同じく1局で期が終わる。
+    const off = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings({ scale: 3, revival: false }), userLevel: 28, seed: 6 });
+    expect(recordUserGame(off, 'loss').phase).toBe('done');
+  }, 30000);
+
+  it('規模「最小」「小」の6組は、準優勝も昇級者決定戦に入る', () => {
+    for (const scale of [1, 2]) {
+      let season = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings({ scale }), userLevel: 28, seed: 8 });
+      // 組の決勝まで勝ち、決勝で負ける。
+      while (season.pending?.phase === 'ranking' && season.pending.nodeId !== season.ranking.root?.from) season = recordUserGame(season, 'win');
+      season = recordUserGame(season, 'loss');
+      expect(season.phase, `scale ${scale}`).toBe('revival');
+      expect(season.revival[0].ids).toContain('user');
+      const won = playOut(season, always('win')).season;
+      expect(won.result).toMatchObject({ promoted: true, newGroup: 5, standing: 2 });
+    }
+  }, 30000);
 
   it('relegates a player who loses everything, except from group 6', () => {
     const fifth = createSeason({ no: 1, mode: 'challenge', group: 5, settings: settings(), userLevel: 28, seed: 4 });

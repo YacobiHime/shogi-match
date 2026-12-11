@@ -639,6 +639,9 @@
       @resume="resumeRyuoGame"
       @open-note="openNoteFromTournament"
       @result-seen="markRyuoResultSeen"
+      :world-news="worldNews"
+      :goals="tournamentGoalsView"
+      @world-news-seen="markWorldNewsSeen"
       :meijin-view="playedMeijinView ?? meijinView"
       :meijin-career="meijinCareer"
       :meijin-entry-class="meijinEntryClass"
@@ -3558,6 +3561,8 @@ import {
   playMeijinSpectatorGame, recordMeijinGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
 } from "./core/meijin.mjs";
 import { applyMeijinSeasonToRoster, autoJunniYear, ensureJunniWorld, joinJunni } from "./core/junni-world.mjs";
+import { crossGoals, ensureGoalMarks, nextGoalLine, saveGoalMarks, tournamentGoals } from "./core/tournament-goals.mjs";
+import { loadWorldNews, markNewsSeen, meijinWorldNews, ryuoWorldNews, saveWorldNews, withNews } from "./core/world-news.mjs";
 import { detectWeaknesses, enqueuePlayInsight, loadPlayInsight, recordPractice, savePlayInsight } from "./core/play-insight.mjs";
 import {
   INSIGHT_INTERVAL_PLIES,
@@ -4546,6 +4551,37 @@ const meijinSeason = shallowRef<any>((() => {
   return saved ? resumeMeijinSeason(saved) : null;
 })());
 const meijinView = computed(() => describeMeijinSeason(meijinSeason.value));
+
+// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/tournament-design.mdの「決めたこと（2026-12-11）」。
+// 判子の記録は、はじめて読むときに、いままでに越えた段を判子なしで記録する(まとめて押されないように)。
+const goalMarks = ref<string[]>(ensureGoalMarks(browserStorage(), { ryuo: ryuoCareer.value, meijin: meijinCareer.value }));
+const tournamentGoalsView = computed(() => tournamentGoals({ ryuo: ryuoCareer.value, meijin: meijinCareer.value, marks: goalMarks.value }));
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const worldNews = ref<{ ryuo: any; meijin: any }>(loadWorldNews(browserStorage()));
+/** 期を終えたキャリアで新しく越えた段に判子を押し(記録を保存)、紙面の下に出す判子と次の段を返す。 */
+function noteGoalsCrossed(trackId: "ryuo" | "meijin") {
+  const careers = { ryuo: ryuoCareer.value, meijin: meijinCareer.value };
+  const { crossed, marks } = crossGoals({ ...careers, marks: goalMarks.value });
+  if (crossed.length) {
+    goalMarks.value = marks;
+    saveGoalMarks(browserStorage(), marks);
+  }
+  return { crossed, next: nextGoalLine(tournamentGoals({ ...careers, marks }), trackId) };
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function storeWorldNews(news: any) {
+  if (!news) return;
+  worldNews.value = withNews(worldNews.value, news);
+  saveWorldNews(browserStorage(), worldNews.value);
+}
+/** 棋界ニュースを読んだ(大会の画面の紙面を閉じた)。 */
+function markWorldNewsSeen(events: ("ryuo" | "meijin")[]) {
+  let next = worldNews.value;
+  for (const event of events) next = markNewsSeen(next, event);
+  if (next === worldNews.value) return;
+  worldNews.value = next;
+  saveWorldNews(browserStorage(), next);
+}
 /** 次の期(か進行中の期)のプレイヤーのクラス。名人ならmeijin。 */
 const meijinEntryClass = computed(() => {
   const season = meijinSeason.value;
@@ -8118,11 +8154,18 @@ function applyRyuoWorld(season: any, userGroup: number) {
     ? (oshiBefore.group === season.startGroup && season.mode === "challenge" ? season.standings : season.groupStandings?.[oshiBefore.group])
     : undefined;
   const oshiRank = oshiStandings ? oshiStandings.indexOf(oshiId) : -1;
-  if (ryuoRoster.value) {
-    ryuoRoster.value = applySeasonToRoster(ryuoRoster.value, season, { userGroup, promote: scaleById(season.settings.scale).promote });
+  const before = ryuoRoster.value;
+  if (before) {
+    ryuoRoster.value = applySeasonToRoster(before, season, { userGroup, promote: scaleById(season.settings.scale).promote });
     // 名人戦に出る前は、棋界の1年で順位戦と名人戦も1期進む(出たあとは、名人戦を指したときだけ進む)。
     ryuoRoster.value = autoJunniYear(ryuoRoster.value, createRng((Number(season.id) ^ 0x5bd1e995) >>> 0)).roster;
     saveRoster(browserStorage(), ryuoRoster.value);
+    // 進める前と後の名簿を比べて、棋界ニュースを作る(案A)。名簿が進まなかった(前に進めた期)ときは作らない。
+    if (ryuoRoster.value !== before) {
+      storeWorldNews(ryuoWorldNews({
+        before, after: ryuoRoster.value, season, userGroup, userChampion: Boolean(ryuoCareer.value.champion), oshiId, goals: noteGoalsCrossed("ryuo"),
+      }));
+    }
   }
   const oshiAfter = oshiBefore ? ryuoRoster.value?.players?.[oshiId] ?? null : null;
   return oshiBefore
@@ -8556,9 +8599,16 @@ function finalizeMeijinSeason(next: any) {
 /** 順位戦の世界を1期進めて名簿へ書き戻す(名人・クラス・対戦成績。名鑑と竜王戦の紹介も同じ世界を読む)。 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyMeijinWorld(season: any) {
-  if (!ryuoRoster.value) return;
-  ryuoRoster.value = applyMeijinSeasonToRoster(ryuoRoster.value, season);
+  const before = ryuoRoster.value;
+  if (!before) return;
+  ryuoRoster.value = applyMeijinSeasonToRoster(before, season);
   saveRoster(browserStorage(), ryuoRoster.value);
+  // 棋界ニュース(案A)。来期のあなたのクラスは、進めた順位戦の世界から読む。
+  if (ryuoRoster.value !== before) {
+    storeWorldNews(meijinWorldNews({
+      before, after: ryuoRoster.value, season, userClass: meijinEntryClass.value, oshiId: loadOshi(browserStorage()), goals: noteGoalsCrossed("meijin"),
+    }));
+  }
 }
 /**
  * 名人戦の期の残りの番勝負を確定し、名簿を進める(23章)。名人の発表まで観戦したとき、結果の画面を見終えたとき、
