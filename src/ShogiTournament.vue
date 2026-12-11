@@ -3544,6 +3544,16 @@ const statTiles = computed(() => {
 .shogi-game .shogi-tournament-home .shogi-tournament__title-tiles,
 .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shogi-game .shogi-tournament-home .shogi-title__tile:disabled { opacity: 0.55; box-shadow: none; }
+/*
+ * 名前の字の大きさをタイルの幅から決める。2列のタイルはみな同じ幅なので、どの名前もそろう。
+ * いちばん長い「棋界ニュース」(全角6字)が390pxの幅でも枠の内に入る大きさ(10cqi)を、上限1.1emで使う
+ * (ホームのタイルと同じ決め方。docs/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
+ */
+.shogi-game .shogi-tournament-home .shogi-title__tile { container-type: inline-size; }
+.shogi-game .shogi-tournament-home .shogi-title__label { max-width: 100%; font-size: min(1.1em, 10cqi); }
+@media (min-width: 1100px) and (min-height: 600px) {
+  .shogi-game .shogi-tournament-home .shogi-title__label { font-size: min(1.15em, 10cqi); }
+}
 /* 棋士の世界を最初に戻す(7章)。大会のタイルより目立たせない、いちばん下の脇役のボタン。 */
 .shogi-game .shogi-tournament__world-reset { display: grid; gap: 0.35rem; justify-items: center; margin: 1.25rem 0 0; }
 .shogi-game .shogi-tournament__world-reset .shogi-tournament__sub { width: auto; max-width: 100%; height: auto; min-height: 44px; padding: 0.4rem 1.1rem; font-size: 0.9em; }
