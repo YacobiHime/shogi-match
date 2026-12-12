@@ -16,7 +16,7 @@ export function coachAdvicePriority(advice) {
   if (/^plan-swing/.test(key)) return 50;
   if (/strategy-|castle-|^opponent-style-|^proverb-/.test(key)) return 40;
   // 大会の物語(N9)。形勢の一言より上、ほかの助言より下。
-  if (/^story-/.test(key)) return 30;
+  if (/^(story|partner)-/.test(key)) return 30;
   return 20;
 }
 

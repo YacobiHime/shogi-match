@@ -61,6 +61,8 @@ export const ALBUM_PAGES = Object.freeze([
   { id: 'castle-ranging', group: '囲い', label: '振り飛車', name: '振り飛車の囲い' },
   { id: 'tesuji', group: 'そのほか', label: '手筋', name: '手筋' },
   { id: 'tips', group: 'そのほか', label: 'コツ', name: '教室のコツ' },
+  // 珍しい出来事(docs/jantama-reference-design.mdの9章。札はcore/rare-feats.mjs)。
+  { id: 'feats', group: 'そのほか', label: '珍しい', name: '珍しい出来事' },
   { id: 'levels', group: 'そのほか', label: 'Lvの壁', name: 'Lvの壁' },
   { id: 'memorial', group: 'そのほか', label: '記念', name: '記念' },
 ]);

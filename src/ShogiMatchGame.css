@@ -1685,6 +1685,41 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* 相棒が話すとき、炎の印の代わりに顔と名前(docs/jantama-reference-design.mdの11章)。盤の大きさと欄の高さは変えない。 */
+.shogi-game__dialogue-partner {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.05em;
+  align-items: center;
+  line-height: 1.1;
+}
+.shogi-game__dialogue-partner b {
+  color: var(--amber);
+  font-size: 0.68em;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.shogi-game__partner-face {
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  border: 0.1em solid rgba(255, 252, 244, 0.75);
+  border-radius: 50%;
+  background: #e9eef1;
+  object-fit: cover;
+  object-position: 50% 4%;
+}
+.shogi-game__partner-face--sprite {
+  background: #2b465b;
+  object-fit: contain;
+  object-position: 50% 0;
+  image-rendering: pixelated;
+}
+.shogi-game__result-partner .shogi-game__partner-face {
+  width: 2.6em;
+  height: 2.6em;
+}
 /* もう一言(N11)。「なぜ？」の小さなボタンと、足した1行。顔を押すとさっきの話。 */
 .shogi-game__why {
   flex: none;
@@ -5448,6 +5483,64 @@
 .shogi-game__result-tips small {
   color: #8fdcaa;
   font-size: 0.85em;
+}
+/* 結果の窓の「珍しい出来事 都詰め ★★★ 盤の真ん中、5五で詰ませた はじめて」(docs/jantama-reference-design.mdの9章)。 */
+.shogi-game__result-feat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.45em;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.2em 0;
+  font-weight: 800;
+}
+.shogi-game__result-feat b {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #2a1530;
+  background: #e7b3f2;
+  font-size: 0.8em;
+}
+.shogi-game__result-feat-stars {
+  color: #f1a54c;
+  letter-spacing: 0.05em;
+}
+.shogi-game__result-feat small {
+  color: #e7b3f2;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.shogi-game__result-feat em {
+  margin-left: 0.4em;
+  padding: 0 0.35em;
+  border-radius: 0.3em;
+  color: #2a1530;
+  background: #f6d2fb;
+  font-style: normal;
+  font-size: 0.85em;
+}
+/* 結果の窓の相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。顔は吹き出しと同じ丸。 */
+.shogi-game__result-partner {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: center;
+  margin: 0.3em 0;
+  text-align: left;
+  font-weight: 700;
+}
+.shogi-game__result-partner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shogi-game__result-partner b {
+  margin-right: 0.15em;
+  color: #f6c7d6;
+}
+.shogi-game__result-partner small {
+  display: block;
+  color: #f6c7d6;
+  font-size: 0.82em;
 }
 /* 結果の窓の「寄せのふり返り」。寄せの速度計の大事な瞬間を押すと、その局面から検討する(docs/phase-guide-design.mdの10章)。 */
 .shogi-game__result-gauge {

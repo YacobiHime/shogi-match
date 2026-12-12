@@ -172,7 +172,7 @@ describe('getMovePraise', () => {
 
   it('神の一手は評価値とルビ付きで伝える', () => {
     const praise = getMovePraise({ ...base, quality: { kind: 'god', score: cp(1234), gap: 800 } });
-    expect(praise).toEqual({ key: 'praise-god-move', text: '評価値+1234、｜正《まさ》に神の一手だね！' });
+    expect(praise).toEqual({ key: 'praise-god-move', text: '評価値+1234、｜正《まさ》に神の一手だね！', lead: '', evalText: '+1234' });
     expect(coachPlainText(praise.text)).toBe('評価値+1234、正に神の一手だね！');
   });
 

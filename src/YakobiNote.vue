@@ -666,6 +666,7 @@
             <div class="shogi-note__album-switch" role="tablist" aria-label="コレクションの切り替え">
               <button type="button" role="tab" :aria-selected="albumView === 'album'" data-album-view="album" @click="albumView = 'album'">印のアルバム</button>
               <button type="button" role="tab" :aria-selected="albumView === 'themes'" data-album-view="themes" @click="albumView = 'themes'">着せ替え</button>
+              <button type="button" role="tab" :aria-selected="albumView === 'partners'" data-album-view="partners" @click="albumView = 'partners'">相棒</button>
             </div>
           </section>
 
@@ -764,6 +765,27 @@
               </ul>
             </section>
 
+            <!--
+              珍しい出来事(docs/jantama-reference-design.mdの9章): 14枚の文字のカード。取った札は何が起きたかと回数、
+              取っていない札は薄く条件を見せる(存在だけ見せる)。★は珍しさ。眺めるだけで、押しても画面は移らない。
+            -->
+            <section v-else-if="albumPage === 'feats'" class="shogi-note__card shogi-note__album" aria-label="珍しい出来事" data-album-feats>
+              <p class="shogi-note__hint">将棋でめったに起きないことを対局で起こすと、札が1枚増えるよ。札を集めると、決め手の演出も増えるよ。</p>
+              <ul v-scroll-more class="shogi-note__album-grid shogi-note__album-grid--text shogi-note__scroll">
+                <li v-for="card in featCards" :key="card.id">
+                  <div
+                    :class="['shogi-note__album-card', 'shogi-note__album-card--text', 'shogi-note__album-card--static', 'shogi-note__album-card--feat', { 'shogi-note__album-card--got': card.got, 'shogi-note__album-card--new': card.isNew }]"
+                    :data-album-feat="card.id"
+                  >
+                    <span class="shogi-note__album-name">{{ card.label }}<i class="shogi-note__feat-stars" :aria-label="`★${card.stars}`">{{ "★".repeat(card.stars) }}</i></span>
+                    <small class="shogi-note__feat-text">{{ card.text }}</small>
+                    <small class="shogi-note__album-status">{{ card.got ? `×${card.count}` : "まだ" }}</small>
+                    <em v-if="card.isNew" class="shogi-note__album-new">NEW</em>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
             <!-- Lvの壁: 入門(24級〜16級)の9段と、10段ずつ4本の階段。次の壁を縁取り、おすすめの強さの前後に印。 -->
             <section v-else-if="albumPage === 'levels'" v-scroll-more class="shogi-note__card shogi-note__album shogi-note__scroll" aria-label="Lvの壁" data-album-levels>
               <p class="shogi-note__hint">
@@ -804,7 +826,7 @@
             </section>
           </template>
 
-          <section v-else v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-themes" data-album-themes>
+          <section v-else-if="albumView === 'themes'" v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-themes" data-album-themes>
             <h2 id="shogi-note-themes">着せ替え</h2>
             <div v-for="group in themeGroups" :key="group.kind" class="shogi-note__themes" role="radiogroup" :aria-label="group.label">
               <p class="shogi-note__subhead">{{ group.label }}</p>
@@ -828,6 +850,69 @@
                 </li>
               </ul>
             </div>
+            <!-- 決め手の演出(docs/jantama-reference-design.mdの10章)。詰ませて勝った一手に盤の上で流す。 -->
+            <div class="shogi-note__themes shogi-note__effects" role="radiogroup" aria-label="決め手の演出" data-finish-effects>
+              <p class="shogi-note__subhead">決め手の演出<small>詰ませて勝った一手に流れるよ</small></p>
+              <ul>
+                <li v-for="effect in finishEffectRows" :key="effect.id">
+                  <button
+                    type="button"
+                    role="radio"
+                    class="shogi-note__theme shogi-note__effect"
+                    :class="[`shogi-note__effect--${effect.id}`, { 'shogi-note__theme--locked': !effect.unlocked }]"
+                    :aria-checked="effect.selected"
+                    :disabled="!effect.unlocked"
+                    :data-finish-effect="effect.id"
+                    @click="chooseFinishEffect(effect.id)"
+                  >
+                    <i class="shogi-note__effect-swatch" aria-hidden="true"></i>
+                    <span>{{ effect.label }}</span>
+                    <small v-if="!effect.unlocked">{{ effect.unlock }}<template v-if="effect.progress">（{{ effect.progress }}）</template></small>
+                    <small v-else-if="effect.selected">使用中</small>
+                    <small v-else>{{ effect.look }}</small>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!--
+            相棒(docs/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+            まだ出会っていない相棒も、名前と出会い方を見せる(D:5-1)。絆Lv5で絆の場面の場所が開く(中身はあとで)。
+          -->
+          <section v-else v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-partners" data-album-partners>
+            <h2 id="shogi-note-partners">相棒</h2>
+            <p class="shogi-note__hint">選んだ相棒が、勝負どころで声をかけてくれるよ。一緒に指すほど絆が深まるよ。</p>
+            <ul class="shogi-note__partners" role="radiogroup" aria-label="相棒">
+              <li v-for="card in partnerRows" :key="card.id">
+                <button
+                  type="button"
+                  role="radio"
+                  class="shogi-note__partner"
+                  :class="{ 'shogi-note__partner--locked': !card.unlocked }"
+                  :aria-checked="card.selected"
+                  :disabled="!card.unlocked"
+                  :data-partner="card.id"
+                  @click="choosePartnerCard(card.id)"
+                >
+                  <img v-if="card.unlocked" class="shogi-note__partner-face" :class="`shogi-note__partner-face--${card.faceKind}`" :src="card.face" alt="" draggable="false">
+                  <span v-else class="shogi-note__partner-face shogi-note__partner-face--unknown" aria-hidden="true">？</span>
+                  <span class="shogi-note__partner-text">
+                    <b>{{ card.unlocked ? card.name : "？？？" }}</b>
+                    <small v-if="!card.unlocked">{{ card.meet }}</small>
+                    <small v-else>{{ card.sees }}<template v-if="card.selected">・使用中</template></small>
+                    <span v-if="card.bond" class="shogi-note__partner-bond">
+                      <span>絆 Lv{{ card.bond.level }}</span>
+                      <span class="shogi-note__gauge" role="progressbar" :aria-valuenow="Math.round(card.bond.progress * 100)" aria-valuemin="0" aria-valuemax="100" :aria-label="`${card.short}との絆`">
+                        <span :style="{ width: `${Math.round(card.bond.progress * 100)}%` }"></span>
+                      </span>
+                      <small>{{ card.bond.next === null ? "いちばん深い絆" : `次のLvまであと${card.bond.rest}` }}</small>
+                    </span>
+                    <small v-if="card.sceneOpen" class="shogi-note__partner-scene" data-partner-scene>絆の場面（準備中）</small>
+                  </span>
+                </button>
+              </li>
+            </ul>
           </section>
         </section>
 
@@ -1038,6 +1123,11 @@ import TitleDaySheet, { type KansenkiView } from "./TitleDaySheet.vue";
 import { loadKansenki, loadMealBook, mealBookView } from "./core/title-day.mjs";
 import { loadMateRecords } from "./core/mate-finish.mjs";
 import { TIP_MOMENTS, loadTipUses } from "./core/tip-moments.mjs";
+import { loadRareFeats, rareFeatCards, rareFeatCount } from "./core/rare-feats.mjs";
+import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects } from "./core/finish-effects.mjs";
+import { choosePartner, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, savePartner } from "./core/partner.mjs";
+import { loadTeamBattle } from "./core/team-battle.mjs";
+import { loadGoalMarks } from "./core/tournament-goals.mjs";
 import { learnedTips, loadTutorialProgress } from "./core/tutorial-progress.mjs";
 import { loadNotes, removeNote, saveNotes } from "./core/relay-fun.mjs";
 import { loadRelayStore, recallRelayGame } from "./core/relay-store.mjs";
@@ -1197,7 +1287,7 @@ const formationFanRows = computed(() => PLAN_COLLECTION_CATALOG
 
 // ---- アルバム(docs/player-world-note-design.mdの4章)
 /** 印のアルバムか、着せ替えか。 */
-const albumView = ref<"album" | "themes">("album");
+const albumView = ref<"album" | "themes" | "partners">("album");
 const ALBUM_PAGE_KEY = "yacobihime:shogi-match:note-album-page";
 const albumPage = ref((() => {
   try {
@@ -1239,6 +1329,8 @@ const tesujiCards = computed(() => TESUJI_IDS.map((id) => {
 const tipUses = loadTipUses(safeStorage());
 const tipsLearned = new Set(learnedTips(loadTutorialProgress(safeStorage())));
 const tipCards = TIP_MOMENTS.map(({ id, short }) => ({ id, label: short, count: tipUses[id] ?? 0, learned: tipsLearned.has(id) }));
+/** 珍しい出来事(docs/jantama-reference-design.mdの9章)。取っていない札は条件を見せる(存在だけ見せる)。ノートを開くたびに読む。 */
+const featCards = rareFeatCards(loadRareFeats(safeStorage()), { seenAt: collectionSeenAt });
 const wall = computed(() => levelWall(collection.value, { recommended: props.state.games ? recommendedLevel(props.state.rating) : null }));
 /** ページの切り替えに、取った数と全部の数を添える(記念は数えない)。 */
 const albumPageTabs = computed(() => ALBUM_PAGES.map((page) => {
@@ -1249,6 +1341,7 @@ const albumPageTabs = computed(() => ALBUM_PAGES.map((page) => {
   if (page.id === "tesuji") return { ...page, total: TESUJI_IDS.length, got: TESUJI_IDS.filter((id) => collection.value.tesuji?.[id]).length };
   if (page.id === "levels") return { ...page, total: COLLECTION_LEVELS.length, got: collectedLevelCount.value };
   if (page.id === "tips") return { ...page, total: tipCards.length, got: tipCards.filter(({ count }) => count > 0).length };
+  if (page.id === "feats") return { ...page, total: featCards.length, got: featCards.filter(({ got }) => got).length };
   return { ...page, total: 0, got: 0 };
 }));
 /** ページの切り替えを、見出し(戦法・囲い・そのほか)ごとにまとめる。 */
@@ -1298,6 +1391,40 @@ const themeGroups = computed(() => ([
     return { ...theme, unlocked: unlock.unlocked, remaining: unlock.remaining, selected: selectedThemes.value[group.kind] === theme.id };
   }),
 })));
+/*
+ * 決め手の演出(docs/jantama-reference-design.mdの10章)。着せ替えの盤・駒の下に並べて選ぶ。
+ * まだ使えない演出も、名前と解放の条件を見せる(D:5-1)。
+ */
+const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [] };
+const finishEffects = ref(loadFinishEffects(safeStorage()));
+const finishEffectRows = computed(() => finishEffectCards(finishEffects.value, finishEffectCtx));
+/** 相棒(docs/jantama-reference-design.mdの11章)。団体戦で出会った相棒は、ノートを開いたときにも拾う。 */
+const partnerStateNote = ref((() => {
+  const met = meetPartners(loadPartner(safeStorage()), { teamSchool: enteredSchoolTeam(loadTeamBattle(safeStorage())) });
+  if (met.fresh.length) savePartner(safeStorage(), met.state);
+  return met.state;
+})());
+const PARTNER_FACE_FILES: { [id: string]: { file: string; kind: string } } = {
+  yakobihime: { file: "yakobihime-mini.webp", kind: "sprite" },
+  hanane: { file: "hanane-mini.webp", kind: "sprite" },
+  momoka: { file: "sakurano-momoka-320.webp", kind: "portrait" },
+};
+const partnerRows = computed(() => partnerCards(partnerStateNote.value).map((card) => {
+  const face = PARTNER_FACE_FILES[card.id];
+  return { ...card, face: `${props.assetBaseUrl}/characters/${face.file}`, faceKind: face.kind };
+}));
+function choosePartnerCard(id: string) {
+  const next = choosePartner(partnerStateNote.value, id);
+  if (next === partnerStateNote.value) return;
+  partnerStateNote.value = next;
+  savePartner(safeStorage(), next);
+}
+function chooseFinishEffect(id: string) {
+  const next = chooseEffect(finishEffects.value, id, finishEffectCtx);
+  if (next === finishEffects.value) return;
+  finishEffects.value = next;
+  saveFinishEffects(safeStorage(), next);
+}
 function chooseTheme(kind: "board" | "piece", id: string) {
   if (!themeUnlock(collection.value, kind, id).unlocked) return;
   selectedThemes.value = { ...selectedThemes.value, [kind]: id };
@@ -2537,7 +2664,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__gauge-text { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9em; font-weight: 700; }
 .shogi-game .shogi-note__gauge-text img { width: 2.2rem; height: 2.2rem; object-fit: cover; border-radius: 0.25rem; }
 .shogi-game .shogi-note__gauge-text b { margin: 0 0.15em; color: var(--note-gold); font-size: 1.2em; }
-.shogi-game .shogi-note__album-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0.2rem; border-radius: 999px; background: var(--note-deep); }
+.shogi-game .shogi-note__album-switch { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0; padding: 0.2rem; border-radius: 999px; background: var(--note-deep); }
 .shogi-game .shogi-note__album-switch button,
 .shogi-game .shogi-note__album-pages button {
   min-height: var(--note-control);
@@ -2550,8 +2677,33 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   font-weight: 800;
   cursor: pointer;
 }
+/* 切り替えは3つ(印のアルバム・着せ替え・相棒)。狭い画面でも1行に収める(docs/jantama-reference-design.mdの11章)。 */
+.shogi-game .shogi-note__album-switch button { padding: 0 0.35em; white-space: nowrap; }
 .shogi-game .shogi-note__album-switch button[aria-selected="true"],
 .shogi-game .shogi-note__album-pages button[aria-selected="true"] { color: #172632; background: var(--note-gold); }
+/* 相棒の札(docs/jantama-reference-design.mdの11章)。顔・名前・見ているところ・絆の段と次までのゲージ。 */
+.shogi-game .shogi-note__partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.shogi-game .shogi-note__partner {
+  display: flex; gap: 0.7rem; align-items: center; width: 100%; min-height: 5rem; padding: 0.6rem 0.75rem;
+  border: 0.12rem solid var(--note-line, rgba(255, 252, 244, 0.25)); border-radius: 0.8rem;
+  color: inherit; background: var(--note-deep); box-shadow: none; font: inherit; text-align: left; cursor: pointer;
+}
+.shogi-game .shogi-note__partner[aria-checked="true"] { border-color: var(--note-gold); box-shadow: inset 0 0 0 0.08rem var(--note-gold); }
+.shogi-game .shogi-note__partner:disabled { cursor: default; opacity: 0.85; }
+.shogi-game .shogi-note__partner--locked .shogi-note__partner-text b { letter-spacing: 0.1em; }
+.shogi-game .shogi-note__partner-face {
+  flex: none; width: 3.2rem; height: 3.2rem; border: 0.12rem solid rgba(255, 252, 244, 0.7); border-radius: 50%;
+  background: #e9eef1; object-fit: cover; object-position: 50% 4%;
+}
+.shogi-game .shogi-note__partner-face--sprite { background: #2b465b; object-fit: contain; object-position: 50% 0; image-rendering: pixelated; }
+.shogi-game .shogi-note__partner-face--unknown { display: inline-grid; place-items: center; color: rgba(255, 252, 244, 0.7); background: rgba(0, 0, 0, 0.25); font-size: 1.4rem; font-weight: 900; }
+.shogi-game .shogi-note__partner-text { display: grid; gap: 0.15rem; min-width: 0; }
+.shogi-game .shogi-note__partner-text > b { font-size: 1rem; }
+.shogi-game .shogi-note__partner-text > small { opacity: 0.85; font-size: 0.78rem; line-height: 1.35; }
+.shogi-game .shogi-note__partner-bond { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.45rem; align-items: center; font-size: 0.8rem; font-weight: 800; }
+.shogi-game .shogi-note__partner-bond .shogi-note__gauge { display: block; margin: 0; background: rgba(0, 0, 0, 0.32); }
+.shogi-game .shogi-note__partner-bond small { grid-column: 1 / -1; font-weight: 700; opacity: 0.8; }
+.shogi-game .shogi-note__partner-scene { justify-self: start; padding: 0.05rem 0.45rem; border-radius: 999px; color: #172632; background: var(--note-gold); font-weight: 800; }
 /* ページ: 見出し(戦法・囲い・そのほか)ごとにまとめ、取った数と全部の数を添える。 */
 .shogi-game .shogi-note__album-pages { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
 .shogi-game .shogi-note__album-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
@@ -2624,6 +2776,12 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__album-grid--text { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
 .shogi-game .shogi-note__album-card--text { min-height: 4.2rem; align-content: center; }
 .shogi-game .shogi-note__album-card--text .shogi-note__album-name { min-height: 0; font-size: 0.95em; }
+/* 珍しい出来事のカード(docs/jantama-reference-design.mdの9章)。名前の横に★、下に何が起きたか(取っていなければ条件)。 */
+.shogi-game .shogi-note__album-grid--text:has(.shogi-note__album-card--feat) { grid-template-columns: repeat(auto-fill, minmax(min(9rem, 46%), 1fr)); }
+.shogi-game .shogi-note__album-card--feat { min-height: 5.4rem; gap: 0.15rem; }
+.shogi-game .shogi-note__feat-stars { margin-left: 0.25em; color: #f1a54c; font-size: 0.8em; font-style: normal; letter-spacing: 0.02em; }
+.shogi-game .shogi-note__feat-text { font-size: 0.72em; font-weight: 700; line-height: 1.3; text-align: center; }
+.shogi-game .shogi-note__album-card--feat:not(.shogi-note__album-card--got) .shogi-note__feat-stars { opacity: 0.55; }
 /* 眺めるだけのカード(教室のコツ)。押せないので、指の形にしない。 */
 .shogi-game .shogi-note__album-card--static { cursor: default; }
 /* Lvの壁: 10段ずつ4本の階段。 */
@@ -2702,6 +2860,26 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__theme small { color: var(--note-muted); font-size: 0.85em; }
 .shogi-game .shogi-note__theme--locked img { filter: grayscale(1) brightness(0.55); }
 .shogi-game .shogi-note__theme:disabled { opacity: 1; cursor: default; }
+/*
+ * 決め手の演出の札(docs/jantama-reference-design.mdの10章)。画像の代わりに、演出の色の小さな見本(墨・桜・雷・紅葉・金)。
+ * まだ使えない札は見本を暗くし、解放の条件を下に書く。
+ */
+.shogi-game .shogi-note__effects ul { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.shogi-game .shogi-note__subhead small { margin-left: 0.5em; color: var(--note-muted); font-size: 0.85em; }
+.shogi-game .shogi-note__effect small { line-height: 1.3; text-align: center; }
+.shogi-game .shogi-note__effect-swatch {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.25rem;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 252, 244, 0.45), transparent 40%), linear-gradient(135deg, #8a6a3f, #c79b5d);
+  box-shadow: inset 0 0 0 3px rgba(255, 252, 244, 0.75);
+}
+.shogi-game .shogi-note__effect--sumi .shogi-note__effect-swatch { background: linear-gradient(160deg, transparent 38%, #141210 40% 58%, transparent 60%), linear-gradient(135deg, #c79b5d, #e2c08a); box-shadow: none; }
+.shogi-game .shogi-note__effect--sakura .shogi-note__effect-swatch { background: radial-gradient(circle at 30% 35%, #f48fb1 0 12%, transparent 13%), radial-gradient(circle at 68% 60%, #ffd3e1 0 14%, transparent 15%), radial-gradient(circle at 45% 78%, #f48fb1 0 9%, transparent 10%), linear-gradient(135deg, #c79b5d, #e2c08a); box-shadow: none; }
+.shogi-game .shogi-note__effect--kaminari .shogi-note__effect-swatch { background: linear-gradient(115deg, transparent 44%, #eef6ff 45% 52%, transparent 53%), linear-gradient(135deg, #3a4f6b, #6d87a8); box-shadow: inset 0 0 0 2px rgba(120, 180, 255, 0.7); }
+.shogi-game .shogi-note__effect--momiji .shogi-note__effect-swatch { background: radial-gradient(circle at 35% 40%, #f36b3b 0 14%, transparent 15%), radial-gradient(circle at 65% 65%, #b8281c 0 12%, transparent 13%), linear-gradient(135deg, #c79b5d, #e2c08a); box-shadow: none; }
+.shogi-game .shogi-note__effect--kin .shogi-note__effect-swatch { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 227, 163, 0.95) 0deg 10deg, #8a6a3f 10deg 30deg); box-shadow: inset 0 0 0 2px rgba(23, 38, 50, 0.6); }
+.shogi-game .shogi-note__theme--locked .shogi-note__effect-swatch { filter: grayscale(1) brightness(0.55); }
 
 /* 勝ち負け: 勝率の輪と、数のタイル */
 .shogi-game .shogi-note__score-body { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }

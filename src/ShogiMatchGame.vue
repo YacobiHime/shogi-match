@@ -1432,6 +1432,7 @@
         :risk-destinations="boardRiskDestinations"
         :risk-squares="boardRiskSquares"
         :waza-glow="wazaGlow"
+        :finish-effect="finishFx"
         :threat-arrows="boardThreatArrows"
         :ghost-pieces="planGhosts"
         :movement-arrows="matchKind === 'learning' && movementArrowsEnabled && matchStarted && !pregameOpen"
@@ -1641,8 +1642,18 @@
           <p class="shogi-game__talk-title">さっきの話</p>
           <p v-for="line in recentTalk" :key="`${line.ply}-${line.text}`"><small>{{ line.ply }}手目</small>{{ line.text }}</p>
         </div>
-        <div v-if="hintText || guideText" class="shogi-game__dialogue">
-          <span class="shogi-game__dialogue-icon" aria-hidden="true">
+        <div v-if="hintText || guideText" class="shogi-game__dialogue" :class="{ 'shogi-game__dialogue--partner': partnerSpeaking }">
+          <!-- 相棒が話すときは、炎の印の代わりに顔と名前を出す(docs/jantama-reference-design.mdの11章)。 -->
+          <span v-if="partnerSpeaking" class="shogi-game__dialogue-partner" :data-partner-speaker="partnerSpeaking.id">
+            <img
+              class="shogi-game__partner-face"
+              :class="`shogi-game__partner-face--${partnerSpeaking.faceKind}`"
+              :src="partnerSpeaking.face"
+              alt=""
+              draggable="false"
+            ><b>{{ partnerSpeaking.short }}</b>
+          </span>
+          <span v-else class="shogi-game__dialogue-icon" aria-hidden="true">
             <svg viewBox="0 0 26 32" focusable="false">
               <path
                 class="shogi-game__flame-outer"
@@ -2736,6 +2747,24 @@
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
         </p>
+        <!-- この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
+        <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
+          <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
+        </p>
+        <!-- この対局で使えるようになった決め手の演出(docs/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
+        <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
+          <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
+        </p>
+        <!-- 相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
+        <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
+          <img
+            class="shogi-game__partner-face"
+            :class="`shogi-game__partner-face--${partnerResult.faceKind}`"
+            :src="partnerResult.face"
+            alt=""
+            draggable="false"
+          ><span><b>{{ partnerResult.short }}</b>「{{ partnerResult.text }}」<small v-if="partnerResult.gained">絆 Lv{{ partnerResult.level }}<template v-if="partnerResult.levelUp">に深まった！</template><template v-else-if="partnerResult.rest">（次のLvまであと{{ partnerResult.rest }}）</template><template v-else>（いちばん深い絆）</template></small></span>
+        </p>
         <!-- 寄せの速度計の大事な瞬間(docs/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
         <div v-if="gaugeMomentRows.length" class="shogi-game__result-gauge" data-result-gauge>
           <b>{{ PHASE_GUIDE_TEXT.momentsTitle }}</b>
@@ -2884,6 +2913,24 @@
         </p>
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
+        </p>
+        <!-- この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
+        <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
+          <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
+        </p>
+        <!-- この対局で使えるようになった決め手の演出(docs/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
+        <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
+          <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
+        </p>
+        <!-- 相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
+        <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
+          <img
+            class="shogi-game__partner-face"
+            :class="`shogi-game__partner-face--${partnerResult.faceKind}`"
+            :src="partnerResult.face"
+            alt=""
+            draggable="false"
+          ><span><b>{{ partnerResult.short }}</b>「{{ partnerResult.text }}」<small v-if="partnerResult.gained">絆 Lv{{ partnerResult.level }}<template v-if="partnerResult.levelUp">に深まった！</template><template v-else-if="partnerResult.rest">（次のLvまであと{{ partnerResult.rest }}）</template><template v-else>（いちばん深い絆）</template></small></span>
         </p>
         <!-- 寄せの速度計の大事な瞬間(docs/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
         <div v-if="gaugeMomentRows.length" class="shogi-game__result-gauge" data-result-gauge>
@@ -3126,6 +3173,18 @@ import { lastGameMilestone } from "./core/ryuo-milestone.mjs";
 import { writeGameKansenki } from "./core/game-kansenki.mjs";
 import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "./core/my-games.mjs";
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "./core/mate-finish.mjs";
+import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "./core/rare-feats.mjs";
+import {
+  activePartner, bondLevel, enteredSchoolTeam, loadPartner, meetPartners, partnerEntry, recordPartnerGame, savePartner,
+  TOURNAMENT_LINE_LEVEL,
+} from "./core/partner.mjs";
+import { PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "./data/partner-lines.mjs";
+import { blipPlan } from "./core/novel-sound.mjs";
+import { createNovelAudio, type NovelAudio } from "./novel-audio";
+import {
+  announceUnlocks, finishEffect as finishEffectEntry, FINISH_EFFECT_MS, finishEffectSound, finishEffectTier, loadFinishEffects,
+  recordMateWin, saveFinishEffects, selectedEffect,
+} from "./core/finish-effects.mjs";
 import {
   formatWinRate,
   midgameMoment,
@@ -4215,6 +4274,8 @@ const matchSky = computed(() => skyPhase(moveCount.value));
 /** 勝って終局したときの判子。期の結果を記録したときの節目から決める。 */
 const FINISH_STAMP_MS = 1200;
 const FINISH_STAMP_SOUND_AT = 300;
+/** この終局で流した決め手の演出の長さ(判子を出す長さを、これより短くしない。docs/jantama-reference-design.mdの10章)。 */
+let finishFxMs = 0;
 const finishStampShown = ref<null | { id: number; seal: string; title: string; size: string; confetti: boolean }>(null);
 /**
  * 大会で詰ませて勝ったときの寄せ(docs/mate-finish-design.md)。何手詰めか、寄せの最初の手数、重さ、言葉、自己最長か。
@@ -4408,7 +4469,7 @@ function showFinishStamp(win: boolean, { event, weight }: { event: string; weigh
   }
   finishStampShown.value = { id: Date.now(), ...stamp };
   clearTimeout(resultRevealTimer);
-  resultRevealTimer = setTimeout(revealResult, FINISH_STAMP_MS);
+  resultRevealTimer = setTimeout(revealResult, Math.max(FINISH_STAMP_MS, finishFxMs));
   setTimeout(() => {
     if (!finishStampShown.value) return;
     // 棋士の1年は、判子の音の代わりに重さに合わせたお祝いの音(師匠の1年の昇級の「きらり」と同じ作り。pro-year-designの40章)。
@@ -4901,6 +4962,7 @@ watch(guideText, () => {
     currentAdviceKey.value = "";
     currentAdviceReason.value = "";
     currentAdviceDex.value = null;
+    adviceSpeaker.value = null;
   }
   reasonShown.value = false;
 }, { flush: "sync" });
@@ -5353,6 +5415,7 @@ watch(sideToMoveInCheck, (inCheck) => {
       ? "玉がねらわれているよ。逃げるか、守ろう"
       : "相手の玉をねらったよ";
   checkCallout.value = { id: Date.now(), checkedIsHuman, explain };
+  if (!checkedIsHuman && cpuColor.value !== null) partnerOnCheck();
   clearTimeout(checkCalloutTimer);
   checkCalloutTimer = setTimeout(() => { checkCallout.value = null; }, explain ? 2000 : 1300);
 });
@@ -6687,6 +6750,203 @@ const collectionResult = ref<{
   // この対局で新しく使えるようになった作戦カード(やこび姫補助)の名前。
   plans: string[];
 } | null>(null);
+/*
+ * 決め手の演出(docs/jantama-reference-design.mdの10章)。プレイヤーがCPUに詰ませて勝った一手に、選んだ演出を盤の上で流す。
+ * finishFxは盤に渡す演出、effectUnlocksはこの対局で使えるようになった演出の名前(結果の窓で1回だけ知らせる)。
+ */
+const finishFx = ref<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>(null);
+const effectUnlocks = ref<string[]>([]);
+let finishFxTimer: ReturnType<typeof setTimeout> | undefined;
+/** 解放に使う、この記録の外の数(珍しい出来事の種類の数と、大会の目標の判子)。 */
+function finishEffectCtx() {
+  return { feats: rareFeatCount(loadRareFeats(browserStorage())), goalMarks: goalMarks.value };
+}
+/**
+ * 終局したら、詰ませて勝った数を数え、新しく使えるようになった演出を控える。詰ませて勝った一手なら演出を流し、長さを返す(流さなければ0)。
+ * 技の演出を「なし」にしている人には流さない。「かんたん」なら粒を減らした短い形にする。
+ */
+function playFinishEffect(matchResult: MatchResult, outcome: string): number {
+  finishFx.value = null;
+  effectUnlocks.value = [];
+  if (normalizedMode.value !== "cpu" || researchMatch.value || tutorialMatch.value) return 0;
+  const store = browserStorage();
+  let state = loadFinishEffects(store);
+  const mateWin = outcome === "win" && matchResult.reason === "checkmate";
+  const plies = mateWin ? finishingMate([...moveHistory], { initialSfen: matchInitialSfen.value })?.plies ?? 1 : 0;
+  if (mateWin) state = recordMateWin(state, plies);
+  const ctx = finishEffectCtx();
+  const announced = announceUnlocks(state, ctx);
+  state = announced.state;
+  saveFinishEffects(store, state);
+  effectUnlocks.value = announced.fresh.map((id) => finishEffectEntry(id)?.label ?? "").filter(Boolean);
+  if (!mateWin || wazaEffectChoice.value === "off") return 0;
+  const kind = selectedEffect(state, ctx);
+  if (kind === "plain") return 0;
+  const lite = wazaEffectChoice.value === "simple";
+  const upset = rankTag(cpuStrengthLevel(), ratingLevel(ratingState.value.rating)) === "格上";
+  const fullTier = finishEffectTier({
+    plies, godMove: matchGodMoves > 0, upset,
+    bigStage: matchKind.value === "tournament" && (matchStage.value?.weight ?? "plain") !== "plain",
+  });
+  const tier = lite ? "normal" : fullTier;
+  const ms = FINISH_EFFECT_MS[tier];
+  finishFx.value = { id: Date.now(), kind, tier, square: (moveHistory.at(-1) ?? "").slice(2, 4), ms, lite };
+  clearTimeout(finishFxTimer);
+  finishFxTimer = setTimeout(() => { finishFx.value = null; }, ms);
+  celebrationAudio.play(finishEffectSound(kind, tier));
+  return ms;
+}
+/**
+ * この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。結果の窓に1行ずつ出す。初めての札は「はじめて」。
+ */
+const matchFeats = ref<ReturnType<typeof rareFeatLines>>([]);
+/**
+ * 終局した対局の珍しい出来事を見つけて記録する。CPUとの対局だけ(研究・教室・二人で指す対局は数えない)。
+ * 完封と電光石火は、はじめの局面(平手)から指した対局だけ。見つけた札のidを返す(決め手の演出の解放に使う)。
+ */
+function recordRareFeats(matchResult: MatchResult): string[] {
+  matchFeats.value = [];
+  if (normalizedMode.value !== "cpu" || researchMatch.value || tutorialMatch.value) return [];
+  const playerColor = humanColor.value === Color.WHITE ? "white" : "black";
+  const winner = !matchResult.winner ? null : matchResult.winner === humanColor.value ? "player" : "opponent";
+  const ids = detectRareFeats({
+    moves: [...moveHistory],
+    initialSfen: matchInitialSfen.value,
+    playerColor,
+    winner,
+    reason: matchResult.reason,
+    fromStart: matchInitialSfen.value === STANDARD_SFEN,
+  });
+  if (!ids.length) return [];
+  const store = browserStorage();
+  const { state, fresh } = addRareFeats(loadRareFeats(store), ids);
+  saveRareFeats(store, state);
+  matchFeats.value = rareFeatLines(ids, fresh);
+  return ids;
+}
+/*
+ * 相棒(docs/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+ * matchPartnerIdは、この対局で話す相棒(やこび姫のとき・相手がその相棒のとき・CPUとの対局でないときはnull)。
+ */
+const partnerState = ref(loadPartner(browserStorage()));
+const matchPartnerId = ref<string | null>(null);
+/** 吹き出しで話している相棒(やこび姫の助言のときはnull)。 */
+const adviceSpeaker = ref<string | null>(null);
+const partnerResult = ref<{
+  id: string; short: string; face: string; faceKind: string; text: string;
+  gained: number; level: number; levelUp: boolean; rest: number;
+} | null>(null);
+let partnerCheckSaid = false;
+let partnerAudio: NovelAudio | null = null;
+let partnerVoiceTimers: ReturnType<typeof setTimeout>[] = [];
+/** 声は、文の頭の数文字だけ鳴らす(ノベルの文字の音。話す人ごとの高さ。効果音のオン/オフに従う)。 */
+const PARTNER_VOICE_CHARS = 6;
+const PARTNER_VOICE_GAP_MS = 80;
+/** 相棒の顔。羽音はドット絵、百花はミニドット絵が届くまで立ち絵の顔の切り抜き(docs/team-battle-design.mdの0章)。 */
+const PARTNER_FACES: { [id: string]: { file: string; kind: "sprite" | "portrait" } } = {
+  hanane: { file: "hanane-mini.webp", kind: "sprite" },
+  momoka: { file: "sakurano-momoka-320.webp", kind: "portrait" },
+};
+function partnerFace(id: string) {
+  const face = PARTNER_FACES[id];
+  return face ? { face: `${props.assetBaseUrl}/characters/${face.file}`, faceKind: face.kind } : null;
+}
+const partnerSpeaking = computed(() => {
+  const id = hintText.value ? null : adviceSpeaker.value;
+  const face = id ? partnerFace(id) : null;
+  return id && face ? { id, short: partnerEntry(id).short, ...face } : null;
+});
+function partnerBond(id: string) {
+  return partnerState.value.bonds?.[id] ?? 0;
+}
+function partnerSay(id: string, event: string, { seed = 0, evalText = "" }: { seed?: number; evalText?: string } = {}) {
+  return partnerLine(id, event, {
+    level: bondLevel(partnerBond(id)), seed: seed + partnerBond(id), call: momokaCallName(playerProfile.value), evalText,
+  });
+}
+/** 対局を始めるときに、この対局の相棒を決める(ノートで替えた相棒と、団体戦で出会った相棒を読み直す)。 */
+function preparePartner() {
+  partnerCheckSaid = false;
+  partnerResult.value = null;
+  adviceSpeaker.value = null;
+  const store = browserStorage();
+  const met = meetPartners(loadPartner(store), { teamSchool: enteredSchoolTeam(teamCareer.value) });
+  if (met.fresh.length) savePartner(store, met.state);
+  partnerState.value = met.state;
+  const cpuMatch = normalizedMode.value === "cpu" && !tutorialMatch.value && !researchMatch.value && !measureMode.value;
+  matchPartnerId.value = cpuMatch ? activePartner(met.state, { opponentStory: ryuoOpponent.value?.story ?? "" }) : null;
+}
+/** 対局の始めの一言。大会の1局は、絆Lv4から大会向けの一言にする。助言が「なし」なら対局中は話さない。 */
+function greetPartner(tournament: boolean) {
+  const id = matchPartnerId.value;
+  if (!id || coachLevel.value === "off") return;
+  const event = tournament && bondLevel(partnerBond(id)) >= TOURNAMENT_LINE_LEVEL ? "tournament" : "start";
+  const text = partnerSay(id, event);
+  if (text) showCoachAdvice({ key: "partner-start", text, speaker: id });
+}
+/** やこび姫のほめ言葉(神の一手・逆転・受け切り)を、相棒の言葉に替える。鍵と優先度はそのまま。何が良かったか(評価値)は残す。 */
+function withPartnerVoice<T extends { key: string; text: string; speaker?: string; lead?: string; evalText?: string }>(advice: T): T {
+  const id = matchPartnerId.value;
+  const event = id && !reviewMode.value ? PARTNER_PRAISE_EVENTS[advice.key] : undefined;
+  if (!id || !event) return advice;
+  const text = partnerSay(id, event, { seed: moveCount.value, evalText: advice.evalText ?? "" });
+  return text ? { ...advice, text: `${advice.lead ?? ""}${text}`, speaker: id } : advice;
+}
+/** 自分が最初に王手をかけたときの一言(1局に1回)。 */
+function partnerOnCheck() {
+  const id = matchPartnerId.value;
+  if (!id || partnerCheckSaid || coachLevel.value === "off" || reviewMode.value) return;
+  partnerCheckSaid = true;
+  const text = partnerSay(id, "check", { seed: moveCount.value });
+  if (text) showCoachAdvice({ key: "praise-partner-check", text, speaker: id });
+}
+function speakPartner(id: string, text: string) {
+  partnerVoiceTimers.forEach(clearTimeout);
+  partnerVoiceTimers = [];
+  const chars = Array.from(text.replace(/[｜]|《[^》]*》/g, "")).slice(0, PARTNER_VOICE_CHARS * 2);
+  let index = 0;
+  for (const char of chars) {
+    const plan = blipPlan({ char, who: id, style: "signal", sinceLastMs: 1000 });
+    if (!plan) continue;
+    if (index >= PARTNER_VOICE_CHARS) break;
+    partnerVoiceTimers.push(setTimeout(() => {
+      partnerAudio ??= createNovelAudio();
+      partnerAudio.blip(plan);
+    }, index * PARTNER_VOICE_GAP_MS));
+    index += 1;
+  }
+}
+onBeforeUnmount(() => {
+  partnerVoiceTimers.forEach(clearTimeout);
+  partnerAudio?.close();
+});
+/**
+ * 終局したら、相棒の結果の一言と絆を結果の窓に出す。相手が羽音の対局なら、羽音に出会った印を付ける。
+ * 助言が「なし」でも、結果の窓のひとことは出す(11章)。
+ */
+function recordPartnerOutcome(matchResult: MatchResult, outcome: string) {
+  partnerResult.value = null;
+  if (normalizedMode.value !== "cpu" || researchMatch.value || tutorialMatch.value) return;
+  const store = browserStorage();
+  let state = loadPartner(store);
+  if (ryuoOpponent.value?.story === HANANE) state = meetPartners(state, { playedHanane: true }).state;
+  const id = matchPartnerId.value;
+  const recorded = recordPartnerGame(state, {
+    partner: id, plies: moveHistory.length, won: outcome === "win", tournament: matchKind.value === "tournament" && Boolean(ryuoGame.value),
+  });
+  state = recorded.state;
+  savePartner(store, state);
+  partnerState.value = state;
+  const face = id ? partnerFace(id) : null;
+  if (!id || !face) return;
+  const event = partnerResultEvent({ won: outcome === "win", lost: outcome === "loss", checkmate: matchResult.reason === "checkmate" });
+  const text = partnerSay(id, event, { seed: moveHistory.length });
+  const bond = recorded.after ?? { level: bondLevel(partnerBond(id)), rest: 0 };
+  partnerResult.value = {
+    id, short: partnerEntry(id).short, ...face, text,
+    gained: recorded.gained, level: bond.level, levelUp: recorded.levelUp, rest: bond.rest,
+  };
+}
 function recordCollection(won: boolean) {
   collectionResult.value = null;
   if (normalizedMode.value !== "cpu") return;
@@ -8288,6 +8548,8 @@ function startRyuoMatch() {
   else if (stage?.coachLine && coachLevel.value !== "off") guideText.value = stage.coachLine;
   // 最初の形勢の一言に上書きされないよう、助言の順番待ちを通して6秒は見せる。
   else if (opponentLine && coachLevel.value !== "off") showCoachAdvice(opponentLine);
+  // 相棒の一言は、相手の棋風の一言のあとに出す(開幕の札の一言・勝負どころから指す一言は押しのけない)。
+  if (!cutStart && !stage?.coachLine) greetPartner(true);
   // 羽音と育てた弟子との一局は、ふだんの重さでも開幕の札を出す(特別な一局だと分かるように)。
   if (stage && (stage.weight !== "plain" || opponent.story === HANANE || opponent.disciple || opponent.rivalDisciple)) showStageCard("opening");
   // 対局準備で選んだ作戦は、始めた瞬間にやこび姫が目指す形を伝える。
@@ -9649,6 +9911,7 @@ function beginMatch() {
   pregameOpen.value = false;
   scheduleDeferredCoachPortraitPreload();
   restart();
+  greetPartner(false);
   if (!ryuoGame.value) notePlay(matchKind.value === "learning" ? "learning" : "free");
 }
 
@@ -11578,6 +11841,7 @@ function displayCoachAdvice(advice: {
   topic?: string;
   sfen?: string;
   ply?: number;
+  speaker?: string;
 }): boolean {
   if (!shouldDisplayCoachAdvice({
     advice,
@@ -11593,6 +11857,8 @@ function displayCoachAdvice(advice: {
   displayingStructuredCoachAdvice = true;
   settingStructuredAdvice = true;
   try {
+    // 話す人(相棒なら名前と顔を出す。やこび姫ならnull)。
+    adviceSpeaker.value = advice.speaker ?? null;
     currentAdviceKey.value = advice.key;
     currentAdviceReason.value = advice.reason ?? "";
     currentAdviceDex.value = advice.reasonDex ?? null;
@@ -11601,7 +11867,10 @@ function displayCoachAdvice(advice: {
     displayingStructuredCoachAdvice = false;
     settingStructuredAdvice = false;
   }
-  if (!reviewMode.value) recentTalk.value = addRecentTalk(recentTalk.value, { ply: moveCount.value, text: advice.text });
+  // 相棒の一言は、名前を添えて「さっきの話」に残し、文の頭だけ声を鳴らす(docs/jantama-reference-design.mdの11章)。
+  if (advice.speaker) speakPartner(advice.speaker, advice.text);
+  const talk = advice.speaker ? `${partnerEntry(advice.speaker).short}「${advice.text}」` : advice.text;
+  if (!reviewMode.value) recentTalk.value = addRecentTalk(recentTalk.value, { ply: moveCount.value, text: talk });
   if (
     !reviewMode.value && typeof advice.sfen === "string"
     && typeof advice.ply === "number" && Number.isInteger(advice.ply) && advice.ply >= 0
@@ -11620,13 +11889,16 @@ const coachAdviceScheduler = createCoachAdviceScheduler({ display: displayCoachA
  * (前は出すときの局面の印を付けていたので、1つ前の局面の助言が、新しい局面の話として出ていた。11-5)。
  */
 function showCoachAdvice(
-  advice?: { key: string; text: string; reason?: string; reasonDex?: ReasonDex; topic?: string } | null,
+  advice?: {
+    key: string; text: string; reason?: string; reasonDex?: ReasonDex; topic?: string;
+    speaker?: string; lead?: string; evalText?: string;
+  } | null,
   at?: { sfen: string; ply: number },
 ) {
   // 封じ手のあと(休憩・2日目の朝)は、封じ手の前の局面の助言を出さない(docs/seal-break-design.mdの2-2)。
   if (advice && sealPending.value) return;
   coachAdviceScheduler.present(advice ? {
-    ...advice,
+    ...withPartnerVoice(advice),
     sfen: at?.sfen ?? currentSfen.value,
     ply: at?.ply ?? moveCount.value,
   } : advice);
@@ -12911,6 +13183,8 @@ function revealResult() {
 // 判子は結果の窓へ渡すまでの演出。窓が開いたら消す(閉じて棋譜解析や盤へ戻っても、また出さない)。
 watch(resultDialogOpen, (open) => {
   if (open) finishStampShown.value = null;
+  // 決め手の演出も、結果の窓が開いたら盤から消す(docs/jantama-reference-design.mdの10章)。
+  if (open) finishFx.value = null;
 });
 /** 止めと、結果画面を出す予約を取り消す。新しい対局を始めるとき・対局準備へ戻るときに呼ぶ。 */
 function cancelResultReveal() {
@@ -13365,13 +13639,26 @@ function finish(matchResult: MatchResult) {
     revealResult();
   }
   // 研究の対局は、レーティング・コレクション・コツの回数に数えない(docs/research-mode-design.mdの3-6)。
+  finishFxMs = 0;
   if (researchMatch.value) {
     ratingChange.value = null;
     collectionResult.value = null;
+    matchFeats.value = [];
+    finishFx.value = null;
+    effectUnlocks.value = [];
+    partnerResult.value = null;
   } else {
     recordRatedGame(matchResult);
     recordCollection(outcome === "win");
     if (outcome === "win" && matchResult.reason === "checkmate") noteMateTips();
+    recordRareFeats(matchResult);
+    finishFxMs = playFinishEffect(matchResult, outcome);
+    recordPartnerOutcome(matchResult, outcome);
+    // 演出を流すあいだ、結果の窓を開くのを待つ(大会は判子の長さに合わせる。盤を触れば、すぐ開く)。
+    if (finishFxMs > finishing.stopMs && resultRevealTimer) {
+      clearTimeout(resultRevealTimer);
+      resultRevealTimer = setTimeout(revealResult, finishFxMs);
+    }
   }
   const stageWeight = matchStage.value?.weight ?? "plain";
   const tournamentEvent = ryuoGame.value?.event ?? "ryuo";
@@ -14858,6 +15145,10 @@ function restart() {
   matchTesuji.clear();
   matchGodMoves = 0;
   collectionResult.value = null;
+  matchFeats.value = [];
+  finishFx.value = null;
+  effectUnlocks.value = [];
+  preparePartner();
   playerTurnScore = undefined;
   playerTurnScoreHistoryLength = -1;
   latestHintAnalysis = undefined;

@@ -74,24 +74,27 @@ export const RESET_GROUPS = Object.freeze([
   Object.freeze({
     id: "collection",
     label: "コレクションと思い出",
-    summary: "印のアルバム・着せ替え・賞状・観戦記",
-    erases: "コレクションの印と着せ替えの解放、寄せの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、占いで出た作戦、自作の定跡",
+    summary: "印のアルバム・着せ替え・珍しい出来事・賞状・観戦記",
+    erases: "コレクションの印と着せ替えの解放、珍しい出来事の札、決め手の演出の解放と選んだ演出、寄せの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、占いで出た作戦、自作の定跡",
     keeps: "レーティング・大会の進み具合・教室は残ります。",
     keys: Object.freeze([
       `${Y}collection:v1`, `${Y}collection-seen:v1`, `${Y}mate-finish:v1`, `${Y}awards`, `${Y}kansenki:v1`, `${Y}meal-book:v1`,
       `${Y}relay-notes:v1`, `${Y}opening-fortune:v1`, `${Y}coach-plans:v1`,
       // 自作の定跡と、送った数(docs/custom-opening-design.md)。
       `${Y}my-openings:v1`, `${Y}opening-submit:v1`,
+      // 珍しい出来事と決め手の演出(docs/jantama-reference-design.mdの9・10章)。
+      `${Y}rare-feats:v1`, `${Y}finish-effect:v1`,
     ]),
   }),
   // 物語(docs/story-mode-design.mdの3章の10)。ノベルの場面の読んだ印(既読)も、ここで消す。
   Object.freeze({
     id: "story",
     label: "物語",
-    summary: "開いた話・読んだ話と、場面の読んだ印",
-    erases: "物語の開いた話・読んだ話、ノベルの場面の読んだ印（既読の早送りと、飛ばす前のあらすじの印）",
+    summary: "開いた話・読んだ話と、場面の読んだ印・相棒の絆",
+    erases: "物語の開いた話・読んだ話、ノベルの場面の読んだ印（既読の早送りと、飛ばす前のあらすじの印）、相棒の出会いと絆（選んだ相棒はやこび姫に戻ります）",
     keeps: "大会の進み具合・名前・場面の文字の速さは残ります。",
-    keys: Object.freeze([`${Y}story:v1`, `${Y}novel-read:v1`]),
+    // 相棒(docs/jantama-reference-design.mdの11章)は、物語の人物との関係なのでここで消す。
+    keys: Object.freeze([`${Y}story:v1`, `${Y}novel-read:v1`, `${Y}partner:v1`]),
   }),
   // 研究モード(docs/research-mode-design.mdの3-8)。研究帳の研究を消す。読む長さなどの設定は残す。
   Object.freeze({

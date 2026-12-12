@@ -164,6 +164,36 @@
             data-waza-target
           ></div>
         </template>
+        <!--
+          決め手の演出(docs/jantama-reference-design.mdの10章)。詰ませた一手に、選んだ演出を9×9の升の上だけで流す。
+          押せない(盤の操作を止めない)。黄色の面は使わず、金の光にも暗い縁を重ねる。
+        -->
+        <div
+          v-if="finishFxView"
+          :key="'finish-fx-' + finishFxView.id"
+          class="finish-fx"
+          :class="[`finish-fx--${finishFxView.kind}`, `finish-fx--${finishFxView.tier}`]"
+          :style="finishFxView.style"
+          aria-hidden="true"
+          :data-finish-fx="finishFxView.kind"
+        >
+          <i class="finish-fx__flash"></i>
+          <svg v-if="finishFxView.kind === 'sumi'" class="finish-fx__stroke" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M4 64 C 22 52, 40 48, 58 46 S 86 38, 97 30" pathLength="100" />
+          </svg>
+          <b v-if="finishFxView.kind === 'sumi'" class="finish-fx__kanji">詰</b>
+          <svg v-if="finishFxView.kind === 'kaminari'" class="finish-fx__bolt" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polyline :points="finishFxView.bolt" />
+          </svg>
+          <i v-if="finishFxView.kind === 'kin' || finishFxView.kind === 'kaminari'" class="finish-fx__ring"></i>
+          <i v-if="finishFxView.kind === 'kin'" class="finish-fx__rays"></i>
+          <i
+            v-for="bit in finishFxView.bits"
+            :key="bit.id"
+            class="finish-fx__bit"
+            :style="bit.style"
+          ></i>
+        </div>
       </div>
 
       <!-- 先手の駒台 -->
@@ -579,6 +609,12 @@ const props = defineProps({
   // 技の演出(docs/move-waza-design.mdの4-2)。指した駒のマス(USIの升)と、ねらった駒のマス。idが変わるたびに光り直す。
   wazaGlow: {
     type: Object as PropType<{ id: number; square: string; tier: string; mine: boolean; targets: string[]; pieces?: string[]; edge?: boolean; look?: string } | null>,
+    required: false,
+    default: null,
+  },
+  // 決め手の演出(docs/jantama-reference-design.mdの10章)。kindは演出のid、squareは詰ませた升(USI)、msは長さ。idが変わるたびに流し直す。
+  finishEffect: {
+    type: Object as PropType<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>,
     required: false,
     default: null,
   },
@@ -1378,6 +1414,59 @@ function boardEdgeStyle() {
     height: `${Math.max(...boxes.map((box) => box.bottom)) - top}px`,
   };
 }
+/** 決め手の演出の粒の数(重さで増やす。かんたんは半分)。 */
+const FINISH_FX_BITS = { normal: 10, big: 16, grand: 24 } as const;
+const finishFxView = computed(() => {
+  const fx = props.finishEffect;
+  if (!fx || fx.kind === "plain") return null;
+  const edge = boardEdgeStyle();
+  if (!edge) return null;
+  const usiOf = (square: { file: number; rank: number }) => `${square.file}${String.fromCharCode(96 + square.rank)}`;
+  const at = board.value.squares.find((square) => usiOf(square) === fx.square);
+  const width = parseFloat(edge.width);
+  const height = parseFloat(edge.height);
+  const style = (at?.style ?? {}) as { [key: string]: string };
+  // 詰ませた升の中心(9×9の枠の中の割合)。升が見つからなければ真ん中。
+  const x = at ? (parseFloat(style.left) + parseFloat(style.width) / 2 - parseFloat(edge.left)) / width : 0.5;
+  const y = at ? (parseFloat(style.top) + parseFloat(style.height) / 2 - parseFloat(edge.top)) / height : 0.5;
+  const tier = (fx.tier in FINISH_FX_BITS ? fx.tier : "normal") as keyof typeof FINISH_FX_BITS;
+  const count = fx.kind === "sakura" || fx.kind === "momiji" || fx.kind === "kin"
+    ? Math.round(FINISH_FX_BITS[tier] / (fx.lite ? 2 : 1))
+    : 0;
+  // 粒の向き・距離・遅れは、毎回同じ形になるよう番号から決める(黄金角で散らす)。
+  const bits = Array.from({ length: count }, (_, index) => {
+    const angle = (index * 137.5) % 360;
+    const distance = 0.22 + ((index * 37) % 30) / 100;
+    return {
+      id: index,
+      style: {
+        "--bit-angle": `${angle}deg`,
+        "--bit-dx": `${Math.cos((angle * Math.PI) / 180) * distance * width}px`,
+        "--bit-dy": `${Math.sin((angle * Math.PI) / 180) * distance * height}px`,
+        "--bit-delay": `${(index * 53) % 160}ms`,
+        "--bit-size": `${0.55 + ((index * 29) % 5) / 10}`,
+      },
+    };
+  });
+  // 稲妻は、詰ませた升の真上の盤の端から升まで、左右に振れながら落ちる。
+  const px = x * 100;
+  const py = y * 100;
+  const bolt = [[px - 6, 0], [px + 5, py * 0.3], [px - 4, py * 0.55], [px + 6, py * 0.78], [px, py]]
+    .map(([bx, by]) => `${Math.max(0, Math.min(100, bx)).toFixed(1)},${by.toFixed(1)}`).join(" ");
+  return {
+    id: fx.id,
+    kind: fx.kind,
+    tier,
+    bolt,
+    bits,
+    style: {
+      ...edge,
+      "--fx-x": `${x * 100}%`,
+      "--fx-y": `${y * 100}%`,
+      "--fx-ms": `${Math.min(1500, Math.max(400, fx.ms))}ms`,
+    },
+  };
+});
 const riskSquareViews = computed(() => {
   // 悪手の理由で「取られちゃう」と言った駒の升(N2)。駒を選んでいなくても出す。
   const fixed = new Set(props.riskSquares);
@@ -2441,5 +2530,187 @@ const whitePlayerTimeSeverity = computed(() => {
 .turn,
 .control {
   z-index: 30;
+}
+/*
+ * 決め手の演出(docs/jantama-reference-design.mdの10章)。和風の5つ(墨・桜・雷・紅葉・金)。9×9の升の枠の中だけで流し、
+ * 長さは--fx-ms(0.9〜1.4秒)。升の強調ではないが、木目の上で消えないよう暗い縁を重ねる(黄色の面は使わない)。
+ */
+.finish-fx {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.finish-fx i,
+.finish-fx b,
+.finish-fx svg {
+  position: absolute;
+  pointer-events: none;
+}
+.finish-fx__flash {
+  inset: 0;
+  opacity: 0;
+  animation: finish-fx-flash var(--fx-ms) ease-out both;
+}
+.finish-fx--sumi .finish-fx__flash { background: radial-gradient(circle at var(--fx-x) var(--fx-y), rgba(20, 18, 16, 0.28), transparent 65%); }
+.finish-fx--sakura .finish-fx__flash { background: radial-gradient(circle at var(--fx-x) var(--fx-y), rgba(255, 183, 206, 0.45), transparent 60%); }
+.finish-fx--kaminari .finish-fx__flash { background: rgba(232, 242, 255, 0.55); animation-duration: 360ms; }
+.finish-fx--momiji .finish-fx__flash { background: radial-gradient(circle at var(--fx-x) var(--fx-y), rgba(214, 74, 38, 0.32), transparent 62%); }
+/* 金は明るい木目に埋もれないよう、中心を明るく外側を少し暗くする。 */
+.finish-fx--kin .finish-fx__flash { background: radial-gradient(circle at var(--fx-x) var(--fx-y), rgba(255, 240, 196, 0.8), rgba(241, 165, 76, 0.38) 28%, rgba(23, 38, 50, 0.4) 78%); }
+@keyframes finish-fx-flash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 墨: 盤を横切る一筆と、筆の「詰」。 */
+.finish-fx__stroke {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.finish-fx__stroke path {
+  fill: none;
+  stroke: rgba(18, 16, 14, 0.82);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1px rgba(255, 252, 244, 0.6));
+  animation: finish-fx-draw calc(var(--fx-ms) * 0.45) cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+.finish-fx--big .finish-fx__stroke path { stroke-width: 10; }
+.finish-fx--grand .finish-fx__stroke path { stroke-width: 14; }
+@keyframes finish-fx-draw {
+  to { stroke-dashoffset: 0; }
+}
+.finish-fx__kanji {
+  left: 50%;
+  top: 50%;
+  color: #141210;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: min(38cqmin, 9rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 252, 244, 0.85), 0 0 2px rgba(255, 252, 244, 0.95);
+  transform: translate(-50%, -50%) scale(1.3);
+  opacity: 0;
+  animation: finish-fx-kanji var(--fx-ms) ease-out both;
+}
+@keyframes finish-fx-kanji {
+  0%, 30% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+.finish-fx--sumi { container-type: size; }
+/* 桜・紅葉・金: 詰ませた升から粒が広がる。 */
+.finish-fx__bit {
+  left: var(--fx-x);
+  top: var(--fx-y);
+  width: calc(1.1rem * var(--bit-size));
+  height: calc(0.8rem * var(--bit-size));
+  margin: calc(-0.4rem * var(--bit-size)) 0 0 calc(-0.55rem * var(--bit-size));
+  opacity: 0;
+  animation: finish-fx-bit var(--fx-ms) cubic-bezier(0.2, 0.7, 0.3, 1) var(--bit-delay) both;
+}
+.finish-fx--sakura .finish-fx__bit {
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #ffd3e1, #f48fb1);
+  box-shadow: 0 0 0 1px rgba(122, 32, 66, 0.35);
+}
+.finish-fx--momiji .finish-fx__bit {
+  width: calc(1.2rem * var(--bit-size));
+  height: calc(1.2rem * var(--bit-size));
+  clip-path: polygon(50% 0, 61% 32%, 96% 22%, 72% 50%, 100% 70%, 62% 66%, 50% 100%, 38% 66%, 0 70%, 28% 50%, 4% 22%, 39% 32%);
+  background: linear-gradient(160deg, #f36b3b, #b8281c);
+}
+.finish-fx--kin .finish-fx__bit {
+  width: calc(0.7rem * var(--bit-size));
+  height: calc(0.7rem * var(--bit-size));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbe8, #f6c35a 55%, #c47a12);
+  box-shadow: 0 0 0 1.5px rgba(23, 38, 50, 0.7), 0 0 10px 3px rgba(241, 165, 76, 0.9);
+}
+@keyframes finish-fx-bit {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--bit-dx), calc(var(--bit-dy) + 12%)) rotate(calc(var(--bit-angle) + 220deg)) scale(1); }
+}
+/* 雷: 盤の上の端から詰ませた升へ落ちる稲妻と、升の輪。 */
+.finish-fx__bolt {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.finish-fx__bolt polyline {
+  fill: none;
+  stroke: #eef6ff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px rgba(23, 38, 50, 0.9)) drop-shadow(0 0 8px rgba(120, 180, 255, 0.9));
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: finish-fx-bolt var(--fx-ms) ease-out both;
+}
+.finish-fx--grand .finish-fx__bolt polyline { stroke-width: 6; }
+@keyframes finish-fx-bolt {
+  0% { stroke-dashoffset: 100; opacity: 1; }
+  14% { stroke-dashoffset: 0; opacity: 1; }
+  60% { opacity: 0.9; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.finish-fx__ring {
+  left: var(--fx-x);
+  top: var(--fx-y);
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.3);
+  animation: finish-fx-ring var(--fx-ms) ease-out both;
+}
+.finish-fx--kaminari .finish-fx__ring { box-shadow: 0 0 0 3px rgba(238, 246, 255, 0.95), 0 0 0 6px rgba(23, 38, 50, 0.6), 0 0 22px 8px rgba(120, 180, 255, 0.8); animation-delay: 120ms; }
+.finish-fx--kin .finish-fx__ring { box-shadow: 0 0 0 3px rgba(255, 227, 163, 0.98), 0 0 0 6px rgba(23, 38, 50, 0.65), 0 0 26px 10px rgba(241, 165, 76, 0.75); }
+@keyframes finish-fx-ring {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+/* 金: 詰ませた升から回る光の筋。 */
+.finish-fx__rays {
+  left: var(--fx-x);
+  top: var(--fx-y);
+  width: 170%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 246, 214, 0.88) 0deg 5deg, rgba(184, 110, 18, 0.5) 5deg 7deg, transparent 7deg 22deg);
+  mask-image: radial-gradient(circle, #000 8%, transparent 62%);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(0deg) scale(0.4);
+  animation: finish-fx-rays var(--fx-ms) ease-out both;
+}
+@keyframes finish-fx-rays {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(40deg) scale(1); }
+}
+.finish-fx--kin.finish-fx--grand,
+.finish-fx--kin.finish-fx--big {
+  box-shadow: inset 0 0 0 4px rgba(255, 227, 163, 0.9), inset 0 0 0 7px rgba(23, 38, 50, 0.5);
+  animation: finish-fx-flash var(--fx-ms) ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* 動きをなくし、色の変化だけ残す(G:3-2)。 */
+  .finish-fx__bit,
+  .finish-fx__rays,
+  .finish-fx__bolt { display: none; }
+  .finish-fx__stroke path { animation: none; stroke-dashoffset: 0; opacity: 0.6; }
+  .finish-fx__kanji { animation: finish-fx-flash var(--fx-ms) ease-out both; transform: translate(-50%, -50%); }
+  .finish-fx__ring { animation: finish-fx-flash var(--fx-ms) ease-out both; transform: translate(-50%, -50%); }
 }
 </style>

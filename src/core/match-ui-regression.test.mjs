@@ -1241,12 +1241,33 @@ describe("match screen regressions", () => {
     // 判子は期の結果を記録した節目から決め、1.2秒で結果の窓へ。負けは判子を押さない。
     expect(source).toMatch(/finishMilestone = lastGameMilestone\(next,/);
     expect(source).toMatch(/recordRyuoOutcome\(matchResult\);\s*(?:if \(tournamentFinish\) \{\s*writeTournamentKansenki\([^;]*\);\s*recordTitleMeal\([^;]*\);\s*\}\s*)?if \(tournamentFinish\) showFinishStamp\(outcome === "win",/);
-    expect(source).toMatch(/resultRevealTimer = setTimeout\(revealResult, FINISH_STAMP_MS\);/);
+    // 決め手の演出が判子より長ければ、演出を見終えてから開く(docs/jantama-reference-design.mdの10章)。
+    expect(source).toMatch(/resultRevealTimer = setTimeout\(revealResult, Math\.max\(FINISH_STAMP_MS, finishFxMs\)\);/);
     expect(source).toMatch(/v-if="finishStampShown && !resultDialogOpen && !reviewMode"/);
     // 判子は結果の窓が開いたら消す(閉じて棋譜解析へ進んでも、勝ちの判子を盤に残さない)。
     expect(source).toMatch(/watch\(resultDialogOpen, \(open\) => \{\s*if \(open\) finishStampShown\.value = null;/);
     // 大一番の朱の明かりは、景色の上に重ねる(景色の規則は大一番の背景より後ろに置く)。
     expect(source).toMatch(/\.shogi-game\.shogi-game--stage-big \{[\s\S]*?\.shogi-game\.shogi-game--scenery-foot,/);
+  });
+  it("珍しい出来事・決め手の演出・相棒(docs/jantama-reference-design.mdの9〜11章)", () => {
+    // 決め手の演出は盤に渡し、結果の窓が開いたら消す。技の演出が「なし」なら流さない。
+    expect(source).toMatch(/:finish-effect="finishFx"/);
+    expect(source).toMatch(/if \(!mateWin \|\| wazaEffectChoice\.value === "off"\) return 0;/);
+    // 珍しい出来事・演出の解放・相棒の一言は、どちらの結果の窓にも出す。
+    expect(source.match(/data-result-feat=/g)?.length).toBe(2);
+    expect(source.match(/data-result-effect/g)?.length).toBe(2);
+    expect(source.match(/:data-result-partner=/g)?.length).toBe(2);
+    // 相棒は、やこび姫のほめ言葉(神の一手・逆転・受け切り)を代わりに言う。鍵と優先度はそのまま。
+    expect(source).toMatch(/coachAdviceScheduler\.present\(advice \? \{\s*\.\.\.withPartnerVoice\(advice\),/);
+    // 助言が「なし」なら、対局中の相棒も話さない(同じ欄で話すため)。結果の窓の一言は出す。
+    expect(source).toMatch(/function greetPartner\(tournament: boolean\) \{\s*const id = matchPartnerId\.value;\s*if \(!id \|\| coachLevel\.value === "off"\) return;/);
+    expect(source).toMatch(/function partnerOnCheck\(\) \{\s*const id = matchPartnerId\.value;\s*if \(!id \|\| partnerCheckSaid \|\| coachLevel\.value === "off" \|\| reviewMode\.value\) return;/);
+    // 相手が相棒その人なら、その対局は相棒にならない。CPUとの対局だけ(教室・研究・棋力測定を除く)。
+    expect(source).toMatch(/activePartner\(met\.state, \{ opponentStory: ryuoOpponent\.value\?\.story \?\? "" \}\)/);
+    expect(source).toMatch(/const cpuMatch = normalizedMode\.value === "cpu" && !tutorialMatch\.value && !researchMatch\.value && !measureMode\.value;/);
+    // 相棒が話すときは、炎の印の代わりに顔と名前。閃きの答えのあいだは出さない。
+    expect(source).toMatch(/const id = hintText\.value \? null : adviceSpeaker\.value;/);
+    expect(source).toMatch(/v-if="partnerSpeaking" class="shogi-game__dialogue-partner"/);
   });
   it("大会の秒読みの演出は、プレイヤーの手番だけ名札に輪を出し、補助のあいだは止める(docs/tournament-match-presence-design.mdの7章)", () => {
     // 持ち時間を使い切ったら、その大会の秒読みの秒数。持ち時間のあいだは、エントリー設定の秒読みの演出(15章)。
@@ -1434,7 +1455,8 @@ describe('遅れて読み込む部分が読めなかったとき(docs/chunk-relo
     expect(source).toMatch(/function matchHintAllowance\(\) \{[\s\S]{0,160}if \(researchMatch\.value\) return Number\.POSITIVE_INFINITY;/);
     expect(source).toMatch(/function matchUndoAllowance\(\) \{\s*if \(researchMatch\.value\) return Number\.POSITIVE_INFINITY;/);
     // 終局しても、レーティング・コレクション・最近の対局・続けて遊んだ日に数えない。
-    expect(source).toMatch(/if \(researchMatch\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*\} else \{\s*recordRatedGame\(matchResult\);/);
+    // 珍しい出来事と決め手の演出も、研究の対局では数えず流さない(docs/jantama-reference-design.mdの9・10章)。
+    expect(source).toMatch(/if \(researchMatch\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*matchFeats\.value = \[\];\s*finishFx\.value = null;\s*effectUnlocks\.value = \[\];\s*partnerResult\.value = null;\s*\} else \{\s*recordRatedGame\(matchResult\);/);
     expect(source).toMatch(/matchResult\.winner && !researchMatch\.value\) \{\s*saveRecentGames/);
     // 研究へ戻ると、指した手を始めた局面からの分岐として研究に渡す。
     expect(source).toMatch(/function returnToResearch\(\) \{[\s\S]{0,400}researchMatchReturn\.value = \{ researchId: match\.researchId, path: match\.path, moves \};/);

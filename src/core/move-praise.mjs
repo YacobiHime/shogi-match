@@ -219,6 +219,9 @@ export function getMovePraise({
       key: 'praise-god-move',
       // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/magic-move-design.mdの4章)。
       text: `${uglyPraise(quality.ugly)}評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だね！`,
+      // 相棒が代わりにほめるとき、何が良かったか(悪く見える理由と評価値)を残す(docs/jantama-reference-design.mdの11章)。
+      lead: uglyPraise(quality.ugly),
+      evalText: formatPraiseEvaluation(quality.score),
     };
   }
   if (turning?.key === 'praise-reversal') return turning;
