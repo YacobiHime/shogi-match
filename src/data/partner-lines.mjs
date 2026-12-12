@@ -136,3 +136,314 @@ export function partnerResultEvent({ won, lost, checkmate }) {
   if (lost) return 'loss';
   return 'draw';
 }
+
+/*
+ * ホームの相棒の一言（docs/jantama-reference-design.mdの22章）。ホームの絵を押すと話す。
+ * 鍵は「話題-場面」。from: その一言が出る絆の段(やこび姫は段がないので1だけ)。押すたびに場面ごとの一言を替えるので、2つずつ置く。
+ * {call}: 百花の呼び方、{opponent}: 竜王戦の次の相手、{feat}: 珍しい出来事の札の名前、{mate}: 詰みの手数。
+ * 一言は16字まで(吹き出しを1行にし、狭い画面でもタイトルより広くしない。ホームが横に動かないように。home-partner.mjsのHOME_LINE_MAX)。
+ * 次の相手が羽音(next-rival)・善彦(next-father)の一言がない人物は、next-opponentを使う。
+ */
+
+/** @type {Readonly<Record<string, Readonly<Record<string, readonly PartnerLine[]>>>>} */
+export const PARTNER_HOME_LINES = Object.freeze({
+  yakobihime: Object.freeze({
+    'next-resume': Object.freeze([
+      { from: 1, text: 'さっきの対局、続きを指そう！' },
+      { from: 1, text: '盤はそのままだよ。続きから！' },
+    ]),
+    'next-opponent': Object.freeze([
+      { from: 1, text: '{opponent}さんの得意な形、見よう！' },
+      { from: 1, text: '{opponent}さんとの一局だね！' },
+    ]),
+    'next-entry': Object.freeze([
+      { from: 1, text: 'いっしょに大会に出てみよう！' },
+      { from: 1, text: '竜王戦の舞台、見てみたいな！' },
+    ]),
+    'next-study': Object.freeze([
+      { from: 1, text: '今日も少しずつ強くなろう！' },
+      { from: 1, text: 'わからない所は、私に聞いてね！' },
+    ]),
+    'next-play': Object.freeze([
+      { from: 1, text: '1局、指そうよ！' },
+      { from: 1, text: '今日はどんな作戦でいく？' },
+    ]),
+    'recent-god': Object.freeze([
+      { from: 1, text: 'この前の神の一手、覚えてるよ！' },
+      { from: 1, text: 'あの神の一手、また見たいな！' },
+    ]),
+    'recent-feat': Object.freeze([
+      { from: 1, text: '「{feat}」、すごかったね！' },
+      { from: 1, text: '「{feat}」なんて、やったね！' },
+    ]),
+    'recent-mate': Object.freeze([
+      { from: 1, text: '{mate}手詰め、見事だったよ！' },
+      { from: 1, text: 'あの{mate}手詰め、かっこよかった！' },
+    ]),
+    'recent-win': Object.freeze([
+      { from: 1, text: 'この前の勝ち、うれしかったね！' },
+      { from: 1, text: 'この前の一局、いい攻めだったよ！' },
+    ]),
+    'recent-loss': Object.freeze([
+      { from: 1, text: '次はいっしょに勝とうね！' },
+      { from: 1, text: '負けた局は、強くなる種だよ！' },
+    ]),
+    'recent-draw': Object.freeze([
+      { from: 1, text: '千日手、どっちも譲らなかったね！' },
+      { from: 1, text: '千日手なんて、めずらしいね！' },
+    ]),
+    'time-morning': Object.freeze([
+      { from: 1, text: 'おはよう！ 朝の1局、どう？' },
+      { from: 1, text: 'おはよう！ 今日もよろしくね！' },
+    ]),
+    'time-day': Object.freeze([
+      { from: 1, text: 'こんにちは！ お昼の1局、どう？' },
+      { from: 1, text: 'お昼ごはん、食べた？' },
+    ]),
+    'time-evening': Object.freeze([
+      { from: 1, text: 'こんばんは！ 今日もおつかれ！' },
+      { from: 1, text: '夜の1局、いっしょに指そう！' },
+    ]),
+    'time-night': Object.freeze([
+      { from: 1, text: '夜ふかしさんだね。1局だけ？' },
+      { from: 1, text: 'こんな時間まで、えらいね！' },
+    ]),
+    'season-spring': Object.freeze([
+      { from: 1, text: '春だね！ 新しい戦法、どう？' },
+      { from: 1, text: 'ぽかぽか陽気で、将棋日和！' },
+    ]),
+    'season-summer': Object.freeze([
+      { from: 1, text: '暑いね！ 水分をとって指そう！' },
+      { from: 1, text: '夏だね！ 熱い一局を指そう！' },
+    ]),
+    'season-autumn': Object.freeze([
+      { from: 1, text: '秋は将棋の季節！ 指そうよ！' },
+      { from: 1, text: '秋の夜長は、長考日和だね！' },
+    ]),
+    'season-winter': Object.freeze([
+      { from: 1, text: '寒いね！ 熱い一局で温まろう！' },
+      { from: 1, text: '冬は、こたつで詰将棋！' },
+    ]),
+    'season-newyear': Object.freeze([
+      { from: 1, text: 'あけましておめでとう！' },
+      { from: 1, text: '今年もいっしょに指そうね！' },
+    ]),
+  }),
+  hanane: Object.freeze({
+    'next-resume': Object.freeze([
+      { from: 1, text: '対局、途中だったでしょ。' },
+      { from: 1, text: '盤、そのままにしてあるよ。' },
+    ]),
+    'next-rival': Object.freeze([
+      { from: 1, text: '次は私とだね。手加減しない。' },
+      { from: 1, text: '君と指すの、楽しみにしてる。' },
+    ]),
+    'next-father': Object.freeze([
+      { from: 1, text: '次は父さんか。気を抜かないで。' },
+      { from: 1, text: '父さん、劣勢でも粘ってくるよ。' },
+    ]),
+    'next-opponent': Object.freeze([
+      { from: 1, text: '次は{opponent}だね。どう指す？' },
+      { from: 1, text: '{opponent}か。作戦は決めた？' },
+    ]),
+    'next-entry': Object.freeze([
+      { from: 1, text: '大会、出てみたら？' },
+      { from: 1, text: '大きな舞台で、君の将棋が見たい。' },
+    ]),
+    'next-study': Object.freeze([
+      { from: 1, text: '少しずつでいい。積み重ねだから。' },
+      { from: 1, text: '分からない所は、考え抜こう。' },
+    ]),
+    'next-play': Object.freeze([
+      { from: 1, text: '1局、どう？' },
+      { from: 1, text: '今日はどんな形にするの？' },
+    ]),
+    'recent-god': Object.freeze([
+      { from: 1, text: 'この前の神の一手、まだ考えてる。' },
+      { from: 1, text: 'あの一手、私には見えなかった。' },
+    ]),
+    'recent-feat': Object.freeze([
+      { from: 1, text: '「{feat}」か。いい勝ち方。' },
+      { from: 1, text: '「{feat}」、見事だったよ。' },
+    ]),
+    'recent-mate': Object.freeze([
+      { from: 1, text: '{mate}手詰め、迷いがなかったね。' },
+      { from: 1, text: 'あの{mate}手詰め、読み切ってた？' },
+    ]),
+    'recent-win': Object.freeze([
+      { from: 1, text: 'この前の勝ち、内容もよかった。' },
+      { from: 1, text: '勝ち方、きれいだった。' },
+    ]),
+    'recent-loss': Object.freeze([
+      { from: 1, text: 'この前の負け、分かれ目は見た？' },
+      { from: 1, text: '負けた局ほど、学ぶことは多いよ。' },
+    ]),
+    'recent-draw': Object.freeze([
+      { from: 1, text: '千日手か。お互い譲らなかったね。' },
+      { from: 1, text: '千日手も、立派な結果だよ。' },
+    ]),
+    'time-morning': Object.freeze([
+      { from: 1, text: 'おはよう。朝は読みが澄んでる。' },
+      { from: 1, text: 'おはよう。果物、食べた？' },
+    ]),
+    'time-day': Object.freeze([
+      { from: 1, text: 'お昼、何食べた？ 私は果物。' },
+      { from: 1, text: '昼の1局、どう？' },
+    ]),
+    'time-evening': Object.freeze([
+      { from: 1, text: 'おつかれ。夜の1局、付き合うよ。' },
+      { from: 1, text: 'こんばんは。今日はどうだった？' },
+    ]),
+    'time-night': Object.freeze([
+      { from: 1, text: '遅いね。私もまだ起きてる。' },
+      { from: 1, text: '夜は読みが深くなるよね。' },
+    ]),
+    'season-spring': Object.freeze([
+      { from: 1, text: '春だね。新しい形、試してみる？' },
+      { from: 1, text: '春は眠くなる。…1局で起きる。' },
+    ]),
+    'season-summer': Object.freeze([
+      { from: 1, text: '暑いね。冷えた果物が食べたい。' },
+      { from: 1, text: '夏は短い将棋がいいね。' },
+    ]),
+    'season-autumn': Object.freeze([
+      { from: 1, text: '秋は長い将棋を指したくなる。' },
+      { from: 1, text: '秋の果物、何が好き？' },
+    ]),
+    'season-winter': Object.freeze([
+      { from: 1, text: '寒いね。こたつで棋譜並べ、どう？' },
+      { from: 1, text: '冬の朝は、頭が冴えるよ。' },
+    ]),
+    'season-newyear': Object.freeze([
+      { from: 1, text: 'あけましておめでとう。' },
+      { from: 1, text: '今年もよろしく。いい1年に。' },
+    ]),
+    away: Object.freeze([
+      { from: 1, text: 'おかえり。待ってたよ。' },
+      { from: 1, text: '久しぶり。また指そう。' },
+      { from: 3, text: '久しぶり。…元気だった？' },
+    ]),
+    bond: Object.freeze([
+      { from: 2, text: '君の将棋、少しずつ分かってきた。' },
+      { from: 3, text: '君の手は、いつも考えさせられる。' },
+      { from: 4, text: '君といると、考えるのが楽しい。' },
+      { from: 5, text: '君が相棒でよかった。…本当だよ。' },
+    ]),
+  }),
+  momoka: Object.freeze({
+    'next-resume': Object.freeze([
+      { from: 1, text: '対局の続き、一緒にやろう！' },
+      { from: 1, text: '{call}、さっきの続きは？' },
+    ]),
+    'next-rival': Object.freeze([
+      { from: 1, text: '羽音ちゃんと対局だ！ ドキドキ！' },
+      { from: 1, text: 'どっちも応援しちゃう！' },
+    ]),
+    'next-father': Object.freeze([
+      { from: 1, text: '善彦さんと対局！？ すごい！' },
+      { from: 1, text: '羽音ちゃんのお父さんとだね……！' },
+    ]),
+    'next-opponent': Object.freeze([
+      { from: 1, text: '次は{opponent}さん！ がんばろう！' },
+      { from: 1, text: '{opponent}さん、強いのかな……？' },
+    ]),
+    'next-entry': Object.freeze([
+      { from: 1, text: '大会、一緒に出てみようよ！' },
+      { from: 1, text: '{call}の晴れ舞台、見たいな！' },
+    ]),
+    'next-study': Object.freeze([
+      { from: 1, text: '一緒に練習しよう！' },
+      { from: 1, text: 'コツコツいこうね！' },
+    ]),
+    'next-play': Object.freeze([
+      { from: 1, text: '1局指そうよ！ 隣で見てるね！' },
+      { from: 1, text: '今日はどんな作戦にする？' },
+    ]),
+    'recent-god': Object.freeze([
+      { from: 1, text: 'この前の神の一手、今でも鳥肌！' },
+      { from: 1, text: 'あの一手、どうして見えたの！？' },
+    ]),
+    'recent-feat': Object.freeze([
+      { from: 1, text: '「{feat}」なんて、すごすぎ！' },
+      { from: 1, text: '「{feat}」、見ちゃった！' },
+    ]),
+    'recent-mate': Object.freeze([
+      { from: 1, text: '{mate}手詰め！ かっこよかった！' },
+      { from: 1, text: '{mate}手詰め、見とれちゃった！' },
+    ]),
+    'recent-win': Object.freeze([
+      { from: 1, text: 'この前の勝ち、うれしかった！' },
+      { from: 1, text: '勝った日の{call}、輝いてた！' },
+    ]),
+    'recent-loss': Object.freeze([
+      { from: 1, text: '次はきっと勝てるよ！' },
+      { from: 1, text: '負けても、私は{call}の味方！' },
+    ]),
+    'recent-draw': Object.freeze([
+      { from: 1, text: '千日手って、ドキドキしたね！' },
+      { from: 1, text: '引き分けも、いい勝負だった！' },
+    ]),
+    'time-morning': Object.freeze([
+      { from: 1, text: 'おはよう！ 今日もがんばろう！' },
+      { from: 1, text: 'おはよう！ 朝ごはん食べた？' },
+    ]),
+    'time-day': Object.freeze([
+      { from: 1, text: 'こんにちは！ お昼は食べた？' },
+      { from: 1, text: 'お昼休みに1局、どう？' },
+    ]),
+    'time-evening': Object.freeze([
+      { from: 1, text: 'おつかれさま！ 来てくれた！' },
+      { from: 1, text: 'こんばんは！ 今日はどうだった？' },
+    ]),
+    'time-night': Object.freeze([
+      { from: 1, text: '夜ふかしだね！ 私も起きてる！' },
+      { from: 1, text: '夜の将棋って、わくわくする！' },
+    ]),
+    'season-spring': Object.freeze([
+      { from: 1, text: '春だね！ 桜、見に行きたいな！' },
+      { from: 1, text: '新しい季節、わくわくするね！' },
+    ]),
+    'season-summer': Object.freeze([
+      { from: 1, text: '暑いね！ アイス食べたいな……！' },
+      { from: 1, text: '夏祭り、一緒に行きたいな！' },
+    ]),
+    'season-autumn': Object.freeze([
+      { from: 1, text: '秋だね！ 読書と将棋の秋！' },
+      { from: 1, text: '焼きいも、おいしい季節だね！' },
+    ]),
+    'season-winter': Object.freeze([
+      { from: 1, text: '寒いね！ 手、冷たくない？' },
+      { from: 1, text: '雪、降らないかなあ……！' },
+    ]),
+    'season-newyear': Object.freeze([
+      { from: 1, text: 'あけおめ！ 今年もよろしくね！' },
+      { from: 1, text: 'おみくじ、大吉だったよ！' },
+    ]),
+    away: Object.freeze([
+      { from: 1, text: '{call}、おかえり！ 待ってたよ！' },
+      { from: 1, text: '久しぶり！ 会えてうれしい！' },
+    ]),
+    bond: Object.freeze([
+      { from: 2, text: '{call}と将棋すると楽しい！' },
+      { from: 3, text: '私も少し強くなったんだよ！' },
+      { from: 4, text: '{call}の隣が、私の特等席！' },
+      { from: 5, text: 'これからも一緒に指そうね！' },
+    ]),
+  }),
+});
+
+/**
+ * ホームの相棒どうしのやりとり(2行)。1行目は立っている相棒、2行目は相手。from: 立っている相棒の絆の段。
+ * 羽音と百花だけ(やこび姫と百花・羽音のやりとりは作らない。22章)。2行目は顔と名前の札が付くので12字まで。
+ * @type {readonly { from: number, lines: readonly (readonly [string, string])[] }[]}
+ */
+export const PARTNER_HOME_TALKS = Object.freeze([
+  { from: 1, lines: [['hanane', '百花、今日のお弁当なに？'], ['momoka', 'たまご焼き！ 半分こ！']] },
+  { from: 1, lines: [['hanane', '百花、この局面どう思う？'], ['momoka', 'えっ、私！？ 銀……？']] },
+  { from: 2, lines: [['hanane', '百花、それマヨネーズ入ってる？'], ['momoka', '大丈夫、入ってない！']] },
+  { from: 3, lines: [['hanane', '百花、最近また強くなったね。'], ['momoka', 'ほんと！？ うれしい！']] },
+  { from: 1, lines: [['momoka', '羽音ちゃん、一緒に応援しよう！'], ['hanane', 'うん。私は読み筋を見る。']] },
+  { from: 1, lines: [['momoka', '羽音ちゃん、果物持ってきたよ！'], ['hanane', 'ありがと。…いちご好き。']] },
+  { from: 2, lines: [['momoka', '羽音ちゃん、何手先まで読めるの？'], ['hanane', '局面による、かな。']] },
+  { from: 3, lines: [['momoka', '{call}、今日も強そうだね！'], ['hanane', 'うん。顔つきが違う。']] },
+]);

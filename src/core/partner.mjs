@@ -46,12 +46,14 @@ export const TOURNAMENT_LINE_LEVEL = 4;
 export const MIN_BOND_PLIES = 10;
 
 /**
- * @typedef {{ selected: string, met: Record<string, boolean>, bonds: Record<string, number> }} PartnerState
+ * last: 最後のCPUとの対局(ホームの相棒が話題にする。docs/jantama-reference-design.mdの22-4)。
+ * @typedef {{ at: number, outcome: 'win' | 'loss' | 'draw', mate: number, god: number, feat: string }} PartnerLastGame
+ * @typedef {{ selected: string, met: Record<string, boolean>, bonds: Record<string, number>, last?: PartnerLastGame | null }} PartnerState
  */
 
 /** @returns {PartnerState} */
 export function emptyPartnerState() {
-  return { selected: DEFAULT_PARTNER, met: {}, bonds: {} };
+  return { selected: DEFAULT_PARTNER, met: {}, bonds: {}, last: null };
 }
 
 /** @param {string} id */
@@ -162,6 +164,40 @@ export function recordPartnerGame(state, { partner, plies, won, tournament = fal
 }
 
 /**
+ * 最後のCPUとの対局を1つだけ残す(ホームの相棒の「最近の対局」。22-4)。10手未満の対局は残さない。
+ * @param {PartnerState} state
+ * @param {{ at: number, outcome: string, plies: number, mate?: number, god?: number, feat?: string }} game
+ * @returns {PartnerState}
+ */
+export function rememberLastGame(state, { at, outcome, plies, mate = 0, god = 0, feat = '' }) {
+  if (!(plies >= MIN_BOND_PLIES) || !['win', 'loss', 'draw'].includes(outcome)) return state;
+  return {
+    ...state,
+    last: {
+      at: Math.floor(Number(at) || 0),
+      outcome: /** @type {'win' | 'loss' | 'draw'} */ (outcome),
+      mate: Math.max(0, Math.floor(Number(mate) || 0)),
+      god: Math.max(0, Math.floor(Number(god) || 0)),
+      feat: typeof feat === 'string' ? feat : '',
+    },
+  };
+}
+
+/** 保存から読んだ最後の対局を確かめる。 */
+function readLastGame(value) {
+  if (!value || typeof value !== 'object') return null;
+  const at = Math.floor(Number(value.at));
+  if (!Number.isFinite(at) || at <= 0 || !['win', 'loss', 'draw'].includes(value.outcome)) return null;
+  return {
+    at,
+    outcome: value.outcome,
+    mate: Math.max(0, Math.floor(Number(value.mate) || 0)),
+    god: Math.max(0, Math.floor(Number(value.god) || 0)),
+    feat: typeof value.feat === 'string' ? value.feat : '',
+  };
+}
+
+/**
  * やこびノートの「相棒」の札。
  * @param {PartnerState} state
  */
@@ -199,7 +235,7 @@ export function loadPartner(storage) {
         if (Number.isFinite(n) && n > 0) bonds[id] = n;
       }
     }
-    const state = { ...base, met: { ...met }, bonds };
+    const state = { ...base, met: { ...met }, bonds, last: readLastGame(parsed?.last) };
     const selected = typeof parsed?.selected === 'string' ? parsed.selected : DEFAULT_PARTNER;
     return choosePartner(state, selected);
   } catch {

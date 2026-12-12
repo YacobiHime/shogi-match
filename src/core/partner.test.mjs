@@ -13,6 +13,7 @@ import {
   PARTNER_KEY,
   partnerCards,
   recordPartnerGame,
+  rememberLastGame,
   savePartner,
 } from './partner.mjs';
 import { PARTNER_LINES, PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from '../data/partner-lines.mjs';
@@ -90,11 +91,24 @@ describe('相棒(docs/jantama-reference-design.mdの11章)', () => {
     const storage = memoryStorage();
     const state = choosePartner(meetPartners(emptyPartnerState(), { playedHanane: true }).state, 'hanane');
     savePartner(storage, { ...state, bonds: { hanane: 7 } });
-    expect(loadPartner(storage)).toEqual({ selected: 'hanane', met: { hanane: true }, bonds: { hanane: 7 } });
+    expect(loadPartner(storage)).toEqual({ selected: 'hanane', met: { hanane: true }, bonds: { hanane: 7 }, last: null });
     storage.setItem(PARTNER_KEY, JSON.stringify({ selected: 'momoka', met: {}, bonds: { momoka: 'x' } }));
     expect(loadPartner(storage)).toEqual(emptyPartnerState());
     storage.setItem(PARTNER_KEY, '{');
     expect(loadPartner(storage)).toEqual(emptyPartnerState());
+  });
+
+  it('最後のCPUとの対局を1つだけ残し、10手未満は残さない(ホームの相棒。22-4)', () => {
+    const storage = memoryStorage();
+    const short = rememberLastGame(emptyPartnerState(), { at: 1000, outcome: 'win', plies: MIN_BOND_PLIES - 1 });
+    expect(short.last).toBeNull();
+    const won = rememberLastGame(emptyPartnerState(), { at: 1000, outcome: 'win', plies: 80, mate: 9, god: 1, feat: '桂馬で詰み' });
+    const lost = rememberLastGame(won, { at: 2000, outcome: 'loss', plies: 60 });
+    expect(lost.last).toEqual({ at: 2000, outcome: 'loss', mate: 0, god: 0, feat: '' });
+    savePartner(storage, won);
+    expect(loadPartner(storage).last).toEqual({ at: 1000, outcome: 'win', mate: 9, god: 1, feat: '桂馬で詰み' });
+    storage.setItem(PARTNER_KEY, JSON.stringify({ ...won, last: { at: 'x', outcome: 'win' } }));
+    expect(loadPartner(storage).last).toBeNull();
   });
 });
 

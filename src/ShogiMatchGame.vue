@@ -36,13 +36,39 @@
       -->
       <div class="shogi-title__hero">
         <h1 class="shogi-title__logo">shogi-match</h1>
-        <p class="shogi-title__bubble" aria-hidden="true">{{ homeGreeting }}</p>
-        <img
-          class="shogi-title__chara"
-          :src="`${assetBaseUrl}/characters/yakobihime-mini.webp?v=4`"
-          alt=""
-          aria-hidden="true"
+        <!-- ホームの相棒(docs/jantama-reference-design.mdの22章)。絵と吹き出しを押すと一言話す。吹き出しは1行(一言は20字まで)。 -->
+        <p
+          class="shogi-title__bubble"
+          :class="{ 'shogi-title__bubble--other': homeBubbleOther }"
+          aria-live="polite"
+          data-home-bubble
+          @click="tapHomePartner"
         >
+          <span v-if="homeBubbleOther" class="shogi-title__bubble-who" :data-home-bubble-speaker="homeBubbleOther.id">
+            <img
+              class="shogi-game__partner-face"
+              :class="`shogi-game__partner-face--${homeBubbleOther.faceKind}`"
+              :src="homeBubbleOther.face"
+              alt=""
+            ><b>{{ homeBubbleOther.name }}</b>
+          </span>{{ homeBubble.text }}
+        </p>
+        <button
+          type="button"
+          class="shogi-title__chara-button"
+          :class="{ 'shogi-title__chara-button--hop': homeHop }"
+          :aria-label="`${homePartnerArt.name}と話す`"
+          :data-home-partner="homePartnerId"
+          @click="tapHomePartner"
+        >
+          <img
+            class="shogi-title__chara"
+            :class="`shogi-title__chara--${homePartnerArt.kind}`"
+            :src="homePartnerArt.src"
+            alt=""
+            aria-hidden="true"
+          >
+        </button>
       </div>
       <nav class="shogi-title__menu" aria-label="メニュー">
         <!--
@@ -3177,9 +3203,12 @@ import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "./core/my-gam
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "./core/mate-finish.mjs";
 import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "./core/rare-feats.mjs";
 import {
-  activePartner, bondLevel, enteredSchoolTeam, loadPartner, meetPartners, partnerEntry, recordPartnerGame, savePartner,
-  TOURNAMENT_LINE_LEVEL,
+  activePartner, bondLevel, DEFAULT_PARTNER, enteredSchoolTeam, loadPartner, meetPartners, partnerEntry, partnerUnlocked, recordPartnerGame,
+  rememberLastGame, savePartner, TOURNAMENT_LINE_LEVEL,
 } from "./core/partner.mjs";
+import {
+  dayNumber, daysAway, HOME_TALK_REPLY_MS, homeGreetingTalk, homeTapTalk, nextTopic, recentTopic, type HomeTalk,
+} from "./core/home-partner.mjs";
 import { PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "./data/partner-lines.mjs";
 import { blipPlan } from "./core/novel-sound.mjs";
 import { createNovelAudio, type NovelAudio } from "./novel-audio";
@@ -3666,7 +3695,7 @@ import {
 } from "./core/move-waza.mjs";
 import { addRecentGame, loadRecentGames, saveRecentGames } from "./core/recent-games.mjs";
 import { CHUNK_FAIL_TEXT, claimChunkReload, isChunkLoadError } from "./core/chunk-reload.mjs";
-import { currentStreak, loadPlayStreak, recordPlay, savePlayStreak, streakGreeting } from "./core/play-streak.mjs";
+import { currentStreak, loadPlayStreak, localDay, recordPlay, savePlayStreak, streakGreeting } from "./core/play-streak.mjs";
 import { discoveryPlan, loadSeenFeatures, markFeatureSeen, todayPlan } from "./core/home-extras.mjs";
 import hiraganaFormationMaster from "./data/hiragana_suisho_formations.json";
 import { evolvedFrom, formationCatalog, formationGlowSquares, formationShapes } from "./core/formation-catalog.mjs";
@@ -6938,7 +6967,16 @@ function recordPartnerOutcome(matchResult: MatchResult, outcome: string) {
   const recorded = recordPartnerGame(state, {
     partner: id, plies: moveHistory.length, won: outcome === "win", tournament: matchKind.value === "tournament" && Boolean(ryuoGame.value),
   });
-  state = recorded.state;
+  // ホームの相棒が「最近の対局」で話題にする(docs/jantama-reference-design.mdの22-4)。
+  const checkmateWin = outcome === "win" && matchResult.reason === "checkmate";
+  state = rememberLastGame(recorded.state, {
+    at: Date.now(),
+    outcome: outcome === "win" || outcome === "loss" ? outcome : "draw",
+    plies: moveHistory.length,
+    mate: checkmateWin ? finishingMate([...moveHistory], { initialSfen: matchInitialSfen.value })?.plies ?? 0 : 0,
+    god: outcome === "win" ? matchGodMoves : 0,
+    feat: outcome === "win" ? matchFeats.value[0]?.label ?? "" : "",
+  });
   savePartner(store, state);
   partnerState.value = state;
   const face = id ? partnerFace(id) : null;
@@ -11135,6 +11173,115 @@ const homeGreeting = computed(() => {
     case 4: return "腕だめしに、竜王戦に出てみよう！";
     default: return streakGreeting(homeStreak.value) || "今日はなにをする？";
   }
+});
+/*
+ * ホームの相棒(docs/jantama-reference-design.mdの22章)。ノートで選んだ相棒がホームに立ち、押すと一言話す。
+ * 押した回数は保存しない(ホームを開き直すと1つ目の話題から)。押しても強さと絆は変わらない。
+ */
+/** ホームの絵。百花はミニドット絵が届くまで全身の立ち絵(docs/team-battle-design.mdの0章)。 */
+const HOME_PARTNER_ART: { [id: string]: { file: string; kind: "sprite" | "portrait" } } = {
+  yakobihime: { file: "yakobihime-mini.webp?v=4", kind: "sprite" },
+  hanane: { file: `${HANANE_SPRITE.file}?v=${HANANE_SPRITE.version}`, kind: "sprite" },
+  momoka: { file: "sakurano-momoka-320.webp", kind: "portrait" },
+};
+/** ホームを開いた時刻(時刻・季節・最近の対局を決める。開き直すたび、押すたびに読み直す)。 */
+const homeNow = ref(Date.now());
+/** 押して出した一言。linesは1行か、やりとりの2行。shownはいま見せている行。 */
+const homeTalk = ref<(HomeTalk & { shown: number }) | null>(null);
+let homeTapCount = 0;
+let homeTalkTimer: ReturnType<typeof setTimeout> | null = null;
+/** 押したときに絵が跳ねる(D:3-1)。押すたびに動きを始め直すため、いったん外してから付ける。 */
+const homeHop = ref(false);
+let homeHopTimer: ReturnType<typeof setTimeout> | null = null;
+const homePartnerId = computed(() => {
+  const state = partnerState.value;
+  return HOME_PARTNER_ART[state.selected] && partnerUnlocked(state, state.selected) ? state.selected : DEFAULT_PARTNER;
+});
+const homePartnerArt = computed(() => {
+  const art = HOME_PARTNER_ART[homePartnerId.value];
+  return { src: `${props.assetBaseUrl}/characters/${art.file}`, kind: art.kind, name: partnerEntry(homePartnerId.value).short };
+});
+/** ホームで話すための材料(core/home-partner.mjs)。 */
+const homeTalkContext = computed(() => {
+  const now = homeNow.value;
+  const date = new Date(now);
+  const state = partnerState.value;
+  const pending = ryuoView.value?.pending?.opponent;
+  // 続けて遊んだ日の記録は、ホームの記録の帯と同じとき(refreshHomeProgress)に読み直す。
+  void homeStreak.value;
+  return {
+    partner: homePartnerId.value,
+    bond: state.bonds?.[homePartnerId.value] ?? 0,
+    met: state.met ?? {},
+    hour: date.getHours(),
+    month: date.getMonth() + 1,
+    date: date.getDate(),
+    away: homeStreak.value.playedToday ? 0 : daysAway(loadPlayStreak(browserStorage()).days, localDay(now)),
+    next: nextTopic({ nextId: homeNext.value.id, opponent: pending?.name ?? "", opponentStory: pending?.story ?? "" }),
+    recent: recentTopic(state.last ?? null, now),
+    call: momokaCallName(playerProfile.value),
+    day: dayNumber(now),
+  };
+});
+/** ホームを開いたときの羽音・百花の一言(やこび姫は今の吹き出しのまま。22-2)。 */
+const homeGreetingByPartner = computed(() => homeGreetingTalk(homeTalkContext.value));
+/** 吹き出しに出す行。読み込みの知らせがいちばん先。 */
+const homeBubble = computed<{ speaker: string; text: string }>(() => {
+  if (loadNotice.value) return { speaker: homePartnerId.value, text: loadNotice.value };
+  const talk = homeTalk.value;
+  if (talk) return talk.lines[talk.shown] ?? talk.lines[0];
+  return homeGreetingByPartner.value?.lines[0] ?? { speaker: homePartnerId.value, text: homeGreeting.value };
+});
+/** 吹き出しで話しているのが立っている相棒でないとき(やりとりの2行目)、その顔と名前。 */
+const homeBubbleOther = computed(() => {
+  const speaker = homeBubble.value.speaker;
+  if (speaker === homePartnerId.value) return null;
+  const face = partnerFace(speaker);
+  return face ? { id: speaker, name: partnerEntry(speaker).short, ...face } : null;
+});
+function clearHomeTalkTimer() {
+  if (homeTalkTimer) clearTimeout(homeTalkTimer);
+  homeTalkTimer = null;
+}
+/** 行を見せて、声を鳴らす(文の頭の数字だけ。効果音のオン/オフに従う)。 */
+function showHomeLine(shown: number) {
+  const talk = homeTalk.value;
+  if (!talk) return;
+  homeTalk.value = { ...talk, shown };
+  const line = talk.lines[shown];
+  if (line) speakPartner(line.speaker, line.text);
+  clearHomeTalkTimer();
+  // やりとりは、押さなくても少しして2行目に替わる(押せばすぐ。U:6)。
+  if (shown + 1 < talk.lines.length) homeTalkTimer = setTimeout(() => showHomeLine(shown + 1), HOME_TALK_REPLY_MS);
+}
+/** ホームの相棒を押す。やりとりの1行目なら2行目へ、それ以外は次の話題の一言へ。 */
+function tapHomePartner() {
+  if (homeHopTimer) clearTimeout(homeHopTimer);
+  homeHop.value = false;
+  requestAnimationFrame(() => { homeHop.value = true; });
+  homeHopTimer = setTimeout(() => { homeHop.value = false; }, 420);
+  const talk = homeTalk.value;
+  if (talk && talk.shown + 1 < talk.lines.length) {
+    showHomeLine(talk.shown + 1);
+    return;
+  }
+  homeNow.value = Date.now();
+  homeTapCount += 1;
+  homeTalk.value = { ...homeTapTalk(homeTalkContext.value, homeTapCount, homeBubble.value.text), shown: 0 };
+  showHomeLine(0);
+}
+/** ホームを開き直したとき・ノートを閉じたときに、相棒を読み直して1つ目の話題に戻す(ノートで替えた相棒を立たせる)。 */
+watch(() => homeOpen.value && !yakobiNoteOpen.value, (shown) => {
+  clearHomeTalkTimer();
+  homeTalk.value = null;
+  homeTapCount = 0;
+  if (!shown) return;
+  homeNow.value = Date.now();
+  partnerState.value = loadPartner(browserStorage());
+});
+onBeforeUnmount(() => {
+  clearHomeTalkTimer();
+  if (homeHopTimer) clearTimeout(homeHopTimer);
 });
 /** ホームの記録の帯の称号。ノートの代表の称号と同じ(棋士の1年の称号がなければ、前の大会の称号)。 */
 const homeAffiliation = computed(() => featuredProTitle.value?.label ?? currentAffiliation(profileState.value)?.label ?? "");

@@ -4285,15 +4285,75 @@
   white-space: nowrap;
 }
 .shogi-title__chara {
-  grid-area: chara;
   height: 7.5em;
   width: auto;
   image-rendering: pixelated;
   animation: shogi-title-chara-float 4.5s ease-in-out infinite;
 }
+/* 百花はミニドット絵が届くまで全身の立ち絵(ドット絵の拡大のしかたを付けない)。 */
+.shogi-title__chara--portrait { image-rendering: auto; }
 @keyframes shogi-title-chara-float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-0.3em); }
+}
+/*
+ * ホームの相棒(docs/jantama-reference-design.mdの22章)。絵は押せるボタン(44px以上。U:7-4)。
+ * 全体のボタンの書式(枠・面・影・浮き上がり)に負けないよう、.shogi-gameの中に書く。
+ */
+.shogi-game .shogi-title__chara-button {
+  grid-area: chara;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6em;
+  background: none;
+  box-shadow: none;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-title__chara-button:not(:disabled):hover {
+    border-color: transparent;
+    background: none;
+    transform: none;
+  }
+}
+/* 押したら小さく跳ねる(押したことへの反応。D:3-1)。 */
+.shogi-game .shogi-title__chara-button--hop { animation: shogi-title-chara-hop 0.36s ease-out; }
+@keyframes shogi-title-chara-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-0.45em) scale(1.03); }
+  70% { transform: translateY(0.05em); }
+  100% { transform: translateY(0); }
+}
+.shogi-title__bubble {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* やりとりの2行目は、話す相手の顔と名前を吹き出しの頭に出す(行の高さは変えない)。 */
+.shogi-title__bubble-who {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+  margin: -0.3em 0.4em -0.3em -0.35em;
+  vertical-align: middle;
+}
+.shogi-title__bubble-who .shogi-game__partner-face {
+  width: 1.4em;
+  height: 1.4em;
+  border-width: 0.08em;
+  border-color: rgba(23, 38, 50, 0.35);
+}
+.shogi-title__bubble-who b {
+  color: #9a5414;
+  font-size: 0.85em;
+  font-weight: 900;
 }
 .shogi-title__menu {
   display: grid;
@@ -5135,6 +5195,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shogi-title__chara { animation: none; }
+  .shogi-game .shogi-title__chara-button--hop { animation: none; }
 }
 /*
  * 広い横向きの画面で、ホームから開いたノートは左のタブの列の右に置き、列を残す(docs/home-roadmap-design.mdの7章)。
