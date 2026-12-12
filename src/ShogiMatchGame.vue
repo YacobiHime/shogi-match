@@ -692,6 +692,8 @@
       @team-finale-seen="teamFinaleSeen"
       @team-ceremony-seen="teamCeremonySeen"
       @team-celebrate="teamCelebrated"
+      :tsume-component="TsumeChampionship"
+      @tsume-award="addTsumeAward"
       @team-close="closeTeam"
       :pro-year-state="proYearState"
       :pro-year-settings="proYearState?.settings ?? proYearLastSettings"
@@ -3359,7 +3361,7 @@ import {
   saveCareer,
   saveSeason,
 } from "./core/ryuo-career.mjs";
-import { addAward, kenshukaiAward, loadAwards, meijinAward, proYearAward, ryuoAward, shoreikaiAward, teamAward, teamStageAward } from "./core/season-award.mjs";
+import { addAward, kenshukaiAward, loadAwards, meijinAward, proYearAward, ryuoAward, shoreikaiAward, teamAward, teamStageAward, tsumeAward } from "./core/season-award.mjs";
 import {
   SCHOOL_SEATS, USER_TEAM as TEAM_USER_TEAM, addTeamTrophy, chooseTeamPlayer, createTeamRun, currentTeamMatch, draftCandidates, finishTeamRun, hananeNextPlayer,
   loadTeamBattle, markTeamCelebrated, markTeamCeremonySeen, markTeamFinaleSeen, markTeamScene, recordTeamGame, saveTeamBattle, teamFormat, teamRunView, withdrawTeamRun,
@@ -3695,6 +3697,8 @@ const ShogiOpeningDex = lazyScreen(loadOpeningDex);
 const ShogiReferenceDex = lazyScreen(loadReferenceDex);
 const ShogiTutorial = lazyScreen(loadTutorial);
 const ShogiProblemSet = lazyScreen(loadProblemSet);
+/** 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。大会の画面の中に出すが、問題のデータを読むので遅れて読む。 */
+const TsumeChampionship = lazyScreen(() => import("./TsumeChampionship.vue"));
 const ShogiBrainTraining = lazyScreen(loadBrainTraining);
 const ShogiStory = lazyScreen(() => import("./ShogiStory.vue"));
 const ShogiDisciple = lazyScreen(() => import("./ShogiDisciple.vue"));
@@ -9072,6 +9076,10 @@ const suspendedTeamMoves = computed(() => {
   return suspended?.event === "team" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
 });
 /** 名簿(棋士の世界)がなければ作る(研修会・団体戦の入口から)。 */
+/** 詰将棋解答選手権の3位までの賞状を賞状帳に足す(表彰式は大会の画面が開く)。 */
+function addTsumeAward(input: Parameters<typeof tsumeAward>[0]) {
+  seasonAwards.value = addAward(browserStorage(), tsumeAward(input, { playerName: playerDisplayName(playerName.value) }));
+}
 function ensureRyuoRoster() {
   if (ryuoRoster.value) return;
   ryuoRoster.value = createRoster({ seed: Date.now(), userGroup: ryuoCareer.value.group });

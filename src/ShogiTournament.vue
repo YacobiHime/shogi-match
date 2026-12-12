@@ -130,6 +130,22 @@
                 <span class="shogi-title__label">団体戦</span>
                 <small class="shogi-title__desc">{{ teamCardNote }}</small>
               </button>
+              <!-- 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。 -->
+              <button v-if="tsumeComponent" type="button" class="shogi-title__tile" data-tournament="tsume" @click="screen = 'tsume'">
+                <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <g fill="#f1a54c">
+                    <rect x="3" y="1" width="10" height="2" />
+                    <rect x="2" y="3" width="12" height="9" />
+                    <rect x="6" y="12" width="4" height="3" />
+                  </g>
+                  <g fill="#1e2d3d">
+                    <rect x="7" y="4" width="2" height="5" />
+                    <rect x="5" y="6" width="6" height="1" />
+                  </g>
+                </svg>
+                <span class="shogi-title__label">詰将棋選手権</span>
+                <small class="shogi-title__desc">{{ tsumeCardNote }}</small>
+              </button>
             </div>
           </section>
         </div>
@@ -162,7 +178,7 @@
 
     <template v-else>
       <!-- 期の画面は、上の帯を1本にする(戻るボタンは期の画面の帯に置く。docs/ryuo-stages-design.mdの5章)。 -->
-      <header v-if="screen !== 'season' && screen !== 'meijin' && screen !== 'shoreikai' && screen !== 'kenshukai' && screen !== 'team' && screen !== 'pro-year'" class="shogi-dex__header">
+      <header v-if="screen !== 'season' && screen !== 'meijin' && screen !== 'shoreikai' && screen !== 'kenshukai' && screen !== 'team' && screen !== 'pro-year' && screen !== 'tsume'" class="shogi-dex__header">
         <button type="button" class="shogi-dex__back" @click="goBack">
           <span aria-hidden="true">←</span> {{ backText }}
         </button>
@@ -266,6 +282,16 @@
           @close-run="emit('team-close')"
           @measure="emit('measure', 'team')"
           @ceremony="openCeremony(`team-${teamView?.id ?? ''}`)"
+          @back="backToSelect"
+        />
+        <component
+          :is="tsumeComponent"
+          v-else-if="screen === 'tsume' && tsumeComponent"
+          ref="tsumeEl"
+          :asset-base-url="assetBaseUrl"
+          :player-name="playerName"
+          :roster="teamRoster"
+          @award="onTsumeAward"
           @back="backToSelect"
         />
         <ShogiKenshukai
@@ -1034,7 +1060,7 @@
       v-if="awardShown"
       :award="awardShown"
       :ceremony="awardCeremony"
-      :button-text="awardCeremony ? (screen === 'kenshukai' ? '研修会へ' : screen === 'team' ? '団体戦へ' : '大会の選択へ') : '閉じる'"
+      :button-text="awardCeremony ? (screen === 'kenshukai' ? '研修会へ' : screen === 'team' ? '団体戦へ' : screen === 'tsume' ? '選手権へ' : '大会の選択へ') : '閉じる'"
       :asset-base-url="assetBaseUrl"
       @done="finishAward"
     />
@@ -1053,6 +1079,7 @@ import ShogiMeijin, { type MeijinView } from "./ShogiMeijin.vue";
 import ShogiShoreikai, { type ShoreikaiView } from "./ShogiShoreikai.vue";
 import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
+import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
 import ShogiProYear from "./ShogiProYear.vue";
 import RelayGameList from "./RelayGameList.vue";
 import RelayViewer from "./RelayViewer.vue";
@@ -1263,6 +1290,8 @@ const props = defineProps({
   /** 名簿(出場の画面で羽音とドラフトの棋士のステータスを見せる)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamRoster: { type: Object as PropType<any>, default: null },
+  /** 詰将棋解答選手権の画面(対局画面のlazyScreen。読み込みに失敗したときの知らせもそちら)。 */
+  tsumeComponent: { type: [Object, Function] as PropType<any>, default: null },
   teamSuspendedMoves: { type: Number as PropType<number | null>, default: null },
   teamNews: { type: String, default: "" },
   // ---- 棋士の1年(docs/pro-year-design.md)
@@ -1347,6 +1376,8 @@ const emit = defineEmits<{
   "team-choose": [memberId: string];
   "team-invited": [format: "school" | "pro"];
   "team-roster": [];
+  /** 詰将棋解答選手権で3位までに入った(tsume-champ.mjsのchampAwardInput)。 */
+  "tsume-award": [input: any];
   "team-scene-seen": [id: string];
   "team-finale-seen": [];
   "team-ceremony-seen": [];
@@ -1387,7 +1418,7 @@ const ROAD = [{ id: "kenshukai", label: "研修会" }, { id: "shoreikai", label:
 
 const charaUrl = computed(() => `${props.assetBaseUrl}/characters/yakobihime-mini.webp?v=4`);
 const inProgress = computed(() => Boolean(props.view && !props.view.result));
-const screen = ref<"select" | "ryuo" | "season" | "result" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year">(
+const screen = ref<"select" | "ryuo" | "season" | "result" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "tsume">(
   props.startAt === "pro-year" ? "pro-year"
   : props.startAt === "team" ? "team"
   : props.startAt === "kenshukai" ? "kenshukai"
@@ -1433,6 +1464,19 @@ const teamCardNote = computed(() => {
 });
 function chooseTeam() {
   screen.value = "team";
+}
+// ---- 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。画面は対局画面から遅れて読む部品を受け取る(問題のデータを大会の画面に入れない)。
+const tsumeEl = ref<{ goBack: () => boolean } | null>(null);
+const tsumeRecord = ref(loadChampRecord(typeof localStorage === "undefined" ? null : localStorage));
+const tsumeCardNote = computed(() => champCardNote(tsumeRecord.value));
+watch(screen, (next) => {
+  if (next === "select") tsumeRecord.value = loadChampRecord(typeof localStorage === "undefined" ? null : localStorage);
+});
+/** 3位までに入った。賞状は対局画面が賞状帳に足し、足し終えてから表彰式を開く。 */
+async function onTsumeAward(input: { runNo: number }) {
+  emit("tsume-award", input);
+  await nextTick();
+  openCeremony(`tsume-${input.runNo}`);
 }
 // ---- 棋士の1年(docs/pro-year-design.md)
 const proYearEl = ref<{ goBack: () => boolean } | null>(null);
@@ -1569,6 +1613,7 @@ function goBack() {
   else if (screen.value === "shoreikai" && shoreikaiEl.value?.goBack()) return;
   else if (screen.value === "kenshukai" && kenshukaiEl.value?.goBack()) return;
   else if (screen.value === "team" && teamEl.value?.goBack()) return;
+  else if (screen.value === "tsume" && tsumeEl.value?.goBack()) return;
   else if (screen.value === "pro-year" && proYearEl.value?.goBack()) return;
   else if (screen.value === "select") emit("close");
   else backToSelect();
@@ -2943,7 +2988,7 @@ function finishAward() {
 /** 表彰式を終えた。期の結果は見終えたことにして、大会の選択へ(次の期は、そこから自分で選ぶ)。 */
 function finishCeremony() {
   // 研修会の修了証は、受け取ったあとも頂点の画面に戻る(編入するか、終えるかを選ぶ)。団体戦も結果の画面に戻る。
-  if (screen.value === "kenshukai" || screen.value === "team") return;
+  if (screen.value === "kenshukai" || screen.value === "team" || screen.value === "tsume") return;
   if (screen.value === "shoreikai") {
     // 四段の免状を受け取ったら、挑戦を終えて(経歴に残して)棋士の1年の入口へ(奨励会からデビューする。docs/pro-year-design.mdの18章)。
     // 棋士の1年がもう始まっていれば、前と同じく大会の選択へ(進行中の1年は上書きしない)。

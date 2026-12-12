@@ -405,7 +405,7 @@ describe("match screen regressions", () => {
     // 番勝負では「第3局を指す」(docs/ryuo-stages-design.mdの4章)。
     expect(tournament).toMatch(/pending && pending\.kind !== "game" \? `第\$\{pending\.gameNo\}局を指す` : "対局する"/);
     // 期の画面は3つの段階(① 組・② 決勝トーナメント・③ 番勝負)。上の帯は1本で、段階の道のりを押すと、その段階の表を見る。
-    expect(tournament).toMatch(/<header v-if="screen !== 'season' && screen !== 'meijin' && screen !== 'shoreikai' && screen !== 'kenshukai' && screen !== 'team' && screen !== 'pro-year'" class="shogi-dex__header">/);
+    expect(tournament).toMatch(/<header v-if="screen !== 'season' && screen !== 'meijin' && screen !== 'shoreikai' && screen !== 'kenshukai' && screen !== 'team' && screen !== 'pro-year' && screen !== 'tsume'" class="shogi-dex__header">/);
     // 名人戦は大会の選択の札から入り、大会の画面の中に出す(docs/meijin-design.md)。
     expect(tournament).toMatch(/data-tournament="meijin" @click="chooseMeijin"/);
     expect(tournament).toMatch(/<ShogiMeijin\s+v-(?:else-)?if="screen === 'meijin'"/);
@@ -452,9 +452,9 @@ describe("match screen regressions", () => {
     // 期の結果の主役は「表彰式へ」。賞状(縦書き・判子)をわたし、閉じると期を見終えて大会の選択へ(docs/season-award-design.md)。
     expect(tournament).toMatch(/data-award-open @click="openCeremony\(`ryuo-\$\{seasonNo\}`\)">表彰式へ</);
     expect(tournament).toMatch(/@ceremony="openCeremony\(`meijin-\$\{meijinView\?\.no \?\? 0\}`\)"/);
-    // 研修会の修了証は、受け取ったあとも研修会の頂点の画面へ戻る(編入するか、終えるかを選ぶ)。団体戦の賞状も、団体戦の結果の画面へ戻る。
-    expect(tournament).toMatch(/:button-text="awardCeremony \? \(screen === 'kenshukai' \? '研修会へ' : screen === 'team' \? '団体戦へ' : '大会の選択へ'\) : '閉じる'"/);
-    expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "kenshukai" \|\| screen\.value === "team"\) return;/);
+    // 研修会の修了証は、受け取ったあとも研修会の頂点の画面へ戻る(編入するか、終えるかを選ぶ)。団体戦の賞状も、団体戦の結果の画面へ戻る。詰将棋解答選手権も選手権の結果へ戻る。
+    expect(tournament).toMatch(/:button-text="awardCeremony \? \(screen === 'kenshukai' \? '研修会へ' : screen === 'team' \? '団体戦へ' : screen === 'tsume' \? '選手権へ' : '大会の選択へ'\) : '閉じる'"/);
+    expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "kenshukai" \|\| screen\.value === "team" \|\| screen\.value === "tsume"\) return;/);
     // 名人戦の結果を見終えたら、読んでいない棋界ニュースを開いてから大会の選択へ(docs/tournament-design.mdの案A)。
     expect(tournament).toMatch(/function finishCeremony\(\) \{[\s\S]*?if \(screen\.value === "meijin"\) \{\s*meijinResultSeen\(\);\s*screen\.value = "select";[\s\S]*?backToSelect\(\);/);
     expect(tournament).toMatch(/function meijinResultSeen\(\) \{\s*emit\("meijin-result-seen"\);\s*showFreshNews\("meijin"\);/);

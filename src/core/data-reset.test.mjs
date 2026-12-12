@@ -143,7 +143,7 @@ describe('物語(docs/data-reset-design.mdの7章)', () => {
 describe('大会ごとに消す(docs/data-reset-design.mdの6章)', () => {
   it('大会ごとの鍵は「大会の進み具合」の鍵の中にあり、名簿と世界は消さない', () => {
     const tournament = new Set(RESET_GROUPS.find((group) => group.id === 'tournament').keys);
-    expect(TOURNAMENT_PARTS.map(({ label }) => label)).toEqual(['竜王戦', '名人戦', '奨励会', '研修会', '団体戦', '棋士の1年']);
+    expect(TOURNAMENT_PARTS.map(({ label }) => label)).toEqual(['竜王戦', '名人戦', '奨励会', '研修会', '団体戦', '棋士の1年', '詰将棋選手権']);
     for (const part of TOURNAMENT_PARTS) {
       for (const key of part.keys) expect(tournament.has(key), key).toBe(true);
       expect(part.keys).not.toContain('yacobihime:shogi-match:ryuo-roster');

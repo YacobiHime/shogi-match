@@ -174,6 +174,20 @@ export function proYearAward(win, { playerName = 'あなた', at = Date.now() } 
   return { ...award, id: `pro-year-${win.cycle}` };
 }
 
+/**
+ * 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)の賞状。3位まで。大会ごとに1枚(runNoで分ける)。
+ * @param {{ runNo: number, division: string, divisionLabel: string, seal: string, prize: string, grade: string, total: number, solved: number, count: number }} input tsume-champ.mjsのchampAwardInput
+ * @param {{ playerName?: string, at?: number }} [options]
+ */
+export function tsumeAward(input, { playerName = 'あなた', at = Date.now() } = {}) {
+  const award = makeAward({
+    tournament: 'tsume', name: '詰将棋解答選手権', seal: input.seal, no: input.runNo, grade: input.grade,
+    prize: `${input.divisionLabel} ${input.prize}`, notes: [`${input.total}点`, `${input.count}問中${input.solved}問正解`], entry: input.divisionLabel,
+    wins: input.solved, losses: input.count - input.solved, playerName, at,
+  });
+  return { ...award, id: `tsume-${input.runNo}`, division: input.division, total: input.total };
+}
+
 /** @param {{ tournament: string, name: string, seal: string, no: number, grade: string, prize: string, notes: string[], entry: string, wins: number, losses: number, playerName: string, at: number }} fields */
 function makeAward(fields) {
   return {
@@ -263,6 +277,18 @@ export function awardText(award) {
       date: kanjiDate(award.at),
     };
   }
+  if (award.tournament === 'tsume') {
+    const prize = award.prize.replace(`${award.entry} `, '');
+    return {
+      heading: '賞状',
+      title: `${award.name} ${award.entry}`,
+      prize,
+      notes: award.notes.map(kanjiText),
+      name: `${award.playerName} 殿`,
+      body: kanjiText(`あなたは${award.name}の${award.entry}において、${award.wins + award.losses}問中${award.wins}問を解き、${award.total ?? 0}点を挙げて${prize}に輝きました。よってここに、これを賞します。`),
+      date: kanjiDate(award.at),
+    };
+  }
   const fight = award.grade === 'fight';
   const title = `第${award.no}期${award.name}`;
   const games = record(award.wins, award.losses);
@@ -287,6 +313,7 @@ export function awardTalk(award) {
   if (award.tournament === 'team-stage') return `${award.prize}、おめでとう！ 3人でつかんだ入賞だね`;
   if (award.tournament === 'team-player') return `${award.prize}、おめでとう！ あなたの白星がたくさん並んだね`;
   if (award.tournament === 'pro-year') return `${award.name.replace(/戦$/, '')}${award.prize}、ほんとうにおめでとう！`;
+  if (award.tournament === 'tsume') return award.prize.endsWith('優勝') ? `${award.prize}、おめでとう！ 速くて正確な読みだったね` : `${award.prize}、おめでとう！ 最後まで読み切ったね`;
   if (award.tournament === 'kenshukai') return award.grade === 'gold'
     ? 'Sクラス、研修会のいちばん上！ ほんとうによく頑張ったね'
     : 'A2クラス昇級、おめでとう！ 奨励会への扉が開いたよ';
@@ -306,6 +333,7 @@ export const awardLine = (award) => {
   if (award.tournament === 'team') return `${award.name} ${award.prize}（${award.entry}）`;
   if (award.tournament === 'team-stage' || award.tournament === 'team-player') return `${award.name} ${award.prize}（${award.entry}）`;
   if (award.tournament === 'pro-year') return `${award.no}年度 ${award.name} ${award.prize}`;
+  if (award.tournament === 'tsume') return `${award.name} ${award.prize}（${award.total ?? 0}点）`;
   return `第${award.no}期 ${award.name} ${award.prize}`;
 };
 

@@ -19,15 +19,15 @@ export const RESET_GROUPS = Object.freeze([
   Object.freeze({
     id: "tournament",
     label: "大会の進み具合",
-    summary: "竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年・師匠の1年を最初から",
-    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、師匠の1年の育成、棋士の世界（名簿・順位戦）、大会の難易度、推しと予想、中継の記録、棋界ニュースと棋士人生の目標の判子、大会の中断した対局",
+    summary: "竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年・師匠の1年・詰将棋選手権を最初から",
+    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、師匠の1年の育成、詰将棋選手権の自己ベスト、棋士の世界（名簿・順位戦）、大会の難易度、推しと予想、中継の記録、棋界ニュースと棋士人生の目標の判子、大会の中断した対局",
     keeps: "賞状・観戦記・勝負メシ帳・研究ノート、物語の読んだ話、レーティング・コレクションは残ります。",
     keys: Object.freeze([
       `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-roster`, `${Y}ryuo-counter:v1`, `${Y}ryuo-oshi`, `${Y}ryuo-prediction`,
       `${Y}ryuo-watch:v1`, `${Y}meijin-season`, `${Y}meijin-career`, `${Y}shoreikai:v1`, `${Y}kenshukai:v1`,
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
-      `${Y}world-news:v1`, `${Y}tournament-goals:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`,
     ]),
     snapshots: "tournament",
   }),
@@ -161,6 +161,11 @@ export const TOURNAMENT_PARTS = Object.freeze([
     id: "tournament:pro-year", label: "棋士の1年", summary: "棋士の1年の暦と記録",
     erases: "棋士の1年の暦・対局・賞金と暮らしの記録（すべての記録の枠）、棋士の1年の中断した対局", keeps: PART_KEEPS,
     keys: Object.freeze([`${Y}pro-year:v1`, `${Y}pro-year-slots:v1`]), snapshots: "tournament", events: Object.freeze(["pro-year"]),
+  }),
+  Object.freeze({
+    id: "tournament:tsume", label: "詰将棋選手権", summary: "詰将棋解答選手権の自己ベストと優勝の回数",
+    erases: "詰将棋解答選手権の部門ごとの自己ベストと優勝の回数", keeps: PART_KEEPS,
+    keys: Object.freeze([`${Y}tsume-champ:v1`]),
   }),
 ]);
 
