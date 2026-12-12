@@ -106,6 +106,7 @@
 | iframe・ノベル連携 | `src/novel-bridge.ts`、RPGは`integrations/shogi-rpg.js` |
 | 文章の推敲 | yomiyasuを`.claude/skills/yomiyasu/`に写して使う（出どころ`VENDOR.md`、決まりは下の「文章の推敲（yomiyasu）」、直さない語は`.yomiyasu-words/`）。lintが1行に3か所までしか出さない読点の候補を全部出すのは`scripts/polish-commas.py`（直さない。決め方は`docs/text-polish-design.md`の5章）。道具の比べと見本の結果は`docs/text-polish-design.md` |
 | 手動検証履歴 | `docs/yakobihime-opening-guide-verification.md` |
+| いずれ作る案（やりたいことリスト） | `docs/wishlist.md`（各設計文書で出して、まだ作っていない案の目次。くわしい中身は各行の文書と章） |
 | 遊び・演出・ご褒美・難易度・教え方の設計 | 設計するときは`docs/nintendo-design/Game_Nintendo_Design.md`、実装するときは`docs/nintendo-design/Game_Nintendo_Implementation.md` |
 | 画面・操作・文言の設計 | 設計するときは`docs/nintendo-design/UI_Nintendo_Design.md`、実装するときは`docs/nintendo-design/UI_Nintendo_Implementation.md`、根拠は`docs/nintendo-design/UI_Nintendo.md` |
 
@@ -280,6 +281,7 @@ git diff --check
 - ローカルでの起動方法や、定跡エディターの操作が変わったら、`docs/local-development.md`を更新します。
 - 難易度の実際の値を変えたら、`docs/difficulty-calibration.md`を更新します。必要なら`docs/fujii-sota-strength-calibration.md`も更新します。
 - やこび姫の補助の実装を変えたら、検証記録へ「実装・自動テスト済み」として追記します。実際の対局で確認されるまでは、手動検証済みとは区別します。
+- 案を出して作らなかったもの、作らずに残した「まだ作っていないもの」は、`docs/wishlist.md`に1行足します。作ったら、その行を消します。
 - 依頼を終えたら、下の「いまの状態と次の候補」を直します。
 
 ## いまの状態と次の候補（引き継ぎ）
@@ -434,6 +436,7 @@ git diff --check
 - プレイヤーが開発者に意見を送れるようにした（2026-12-10。ユーザーの「プレイヤーが開発者に意見を送れるようにしたい」。`docs/feedback-design.md`）。やこびノートの設定と対局中のメニューから、種類と文（と今の局面）をFirestoreの`feedback`へ送り、作者は`node scripts/feedback.mjs`で読む。公開ページの`exhibit`のせいで止まっていた棋力テストの答えと自作の定跡の送り物も、公開先の名前だけで決めるように直した（3章）。ルールとHostingはmainに公開済み（2026-12-11）。本物のFirestoreへ届くかと実際に遊んでの確かめは未確認。
 - 大会（竜王戦・名人戦）の強化を点検し、案A〜Eを出した（2026-12-11。`docs/tournament-design.md`の「大会の強化：点検と案」）。6組の規模「中」は1回戦で負けると期が1局で終わる・期のあいだに棋界の1年を見せていない・羽音の出番が一言だけ、など。ユーザーが「AとBとDを作って」と選び、作った（2026-12-11。同じ文書の「決めたこと」と「実装」）：案B 6組の昇級者決定戦（6組で1局で終わる期が32%→0%）、案A 期を終えたあとの棋界ニュース、案D 竜王戦・名人戦・二冠の棋士人生の目標と判子。mainに公開済み（2026-12-11）。実際に遊んでの確かめは未確認。案Cの新しい場面の筋と台詞はこちらから書かない。案Eは作らない。
 - 雀魂を参考に、もっと面白くする案を出した（2026-12-12。ユーザーの「もっと面白いゲームにしたい。雀魂を参考に、面白くできないか考えてみよう。」。`docs/jantama-reference-design.md`）。案A 決め手の演出を選ぶ・B 相棒を選んで一緒に指す・C 珍しい出来事の称号・D 週替わりのお祭り・E 礼とひとこと・F 段位戦（おすすめしない）。ユーザーが「ABCを作ろう」と選び、C→A→Bの順に作った（2026-12-12。決めたことは8章、実装は13章）：C 珍しい出来事14種類（結果の窓の行・ノートの「珍しい」のページ）、A 決め手の演出（墨の一筆・桜吹雪・雷・紅葉・金の光。詰ませて勝った一手に盤の上で流す。ノートの着せ替えで選ぶ）、B 相棒（やこび姫・羽音・百花。吹き出しに顔と名前で掛け声、結果の窓のひとこと、絆Lv1〜5。台詞は仮にこちらで書いた`src/data/partner-lines.mjs`。絆Lv5の絆の場面は場所だけ）。DとEは作っていない。mainに公開済み（2026-12-12）。実際に遊んでの確かめは未確認。続けて「次はどうしよう？ 雀魂やバンドリアワーノーツを参考に、面白いゲームにしたい。」と頼まれ、バンドリ！アワーノーツを記事で調べて次の案を出した（2026-12-12。同じ文書の14〜20章）：案G 詰将棋解答選手権（5人で同じ詰将棋を同時に解き、早解き・連続・読み切りの3つの区間で順位が入れ替わる）・H 相棒とペアで指す（相棒と1手ずつ交代で指す）・I ホームの相棒（押すと話す）・J 名場面の札・K 大盤解説会で当て合う。おすすめはGとI、次にH。どれを作るかはユーザーが決める。
+- いずれ作る案は`docs/wishlist.md`（やりたいことリスト。2026-12-12に作った）にまとめた。次に何を作るか聞かれたら、ここから選ぶ。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の最近の行のうち「未確認」と書いたもの。
 
 観戦の解説者は`relay-commentary.mjs`の`relayCast`、期と共通名簿の候補は`ShogiTournament.vue`の`relayPool`。候補不足と対局切り替えの仕様は`docs/tournament-relay-design.md`51章。
