@@ -9771,7 +9771,10 @@ function decideSkillDataConsent(value: "yes" | "no") {
  * 公式の公開先だけで送り、やこびノートの設定で止められる。
  */
 const playStatsOptOut = ref(loadPlayStatsOptOut(browserStorage()));
-const playStatsAllowed = computed(() => canSendPlayStats({ hostname: typeof location === "undefined" ? "" : location.hostname }));
+const playStatsAllowed = computed(() => canSendPlayStats({
+  hostname: typeof location === "undefined" ? "" : location.hostname,
+  webdriver: typeof navigator !== "undefined" && navigator.webdriver === true,
+}));
 function decidePlayStatsOptOut(optOut: boolean) {
   playStatsOptOut.value = optOut;
   savePlayStatsOptOut(browserStorage(), optOut);

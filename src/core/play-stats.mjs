@@ -46,8 +46,11 @@ export function savePlayStatsOptOut(storage, optOut) {
 /**
  * 送ってよい場所か(公式の公開先だけ)。公開ページはexhibitの属性を既定で付けている(game.html)ので、展示用かどうかでは分けない。
  * インターネットなしの展示用のパッケージは手元のサーバーで開くので、ここで外れる。
+ * 自動で動くブラウザ(navigator.webdriverが真。公開したサイトの確かめや巡回)は人ではないので数えない。
+ * @param {{ hostname?: string, webdriver?: boolean }} [where]
  */
-export function canSendPlayStats({ hostname = '' } = {}) {
+export function canSendPlayStats({ hostname = '', webdriver = false } = {}) {
+  if (webdriver) return false;
   return SKILL_DATA_HOSTS.includes(hostname);
 }
 

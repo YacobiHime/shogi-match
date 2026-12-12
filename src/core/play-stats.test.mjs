@@ -19,6 +19,8 @@ describe('遊んでいる人の数え方', () => {
     expect(canSendPlayStats({ hostname: 'shogi-64125.web.app' })).toBe(true);
     expect(canSendPlayStats({ hostname: 'shogi-64125.firebaseapp.com' })).toBe(true);
     expect(canSendPlayStats({ hostname: '127.0.0.1' })).toBe(false);
+    // 自動で動くブラウザは、公開先でも数えない。
+    expect(canSendPlayStats({ hostname: 'shogi-64125.web.app', webdriver: true })).toBe(false);
   });
 
   it('はじめて開いた日からの段と画面の大きさの段', () => {
