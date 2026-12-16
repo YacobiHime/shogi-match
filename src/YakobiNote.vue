@@ -1183,6 +1183,8 @@ const props = defineProps({
   showBack: { type: Boolean, default: true },
   /** 開いたときの項目(大会の結果の画面からは「大会」)。空なら最後に開いた項目。覚えている項目は変えない。 */
   initialTab: { type: String, default: "" },
+  /** コレクションを開いたときの見出し(ホームの「相棒」のボタンからは相棒)。 */
+  initialAlbum: { type: String, default: "" },
   state: { type: Object as PropType<RatingState>, required: true },
   /** 並べる称号(棋士の1年のもの。39章)と、代表の候補・選んだ代表のid。 */
   titles: { type: Array as PropType<NoteTitle[]>, default: () => [] },
@@ -1287,7 +1289,7 @@ const formationFanRows = computed(() => PLAN_COLLECTION_CATALOG
 
 // ---- アルバム(docs/player-world-note-design.mdの4章)
 /** 印のアルバムか、着せ替えか。 */
-const albumView = ref<"album" | "themes" | "partners">("album");
+const albumView = ref<"album" | "themes" | "partners">(props.initialAlbum === "partners" || props.initialAlbum === "themes" ? props.initialAlbum : "album");
 const ALBUM_PAGE_KEY = "yacobihime:shogi-match:note-album-page";
 const albumPage = ref((() => {
   try {

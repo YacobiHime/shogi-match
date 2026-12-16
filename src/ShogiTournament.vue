@@ -7,6 +7,8 @@
     <template v-if="screen === 'select'">
       <span v-for="star in HOME_STARS" :key="star.id" class="shogi-home__star" :style="star.style" aria-hidden="true"></span>
       <span class="shogi-home__moon" aria-hidden="true"></span>
+      <!-- スマホの縦向きでは、大会の選択はホームの「あそぶ」のタブにある。ここには何も並べず、シートだけを出す。 -->
+      <template v-if="!homeSelect">
       <button type="button" class="shogi-dex__back shogi-tournament__home-back" @click="emit('close')">
         <span aria-hidden="true">←</span> {{ backLabel }}
       </button>
@@ -174,6 +176,7 @@
           <small v-else-if="worldResetDone" role="status" data-world-reset-done>棋士の世界を最初に戻したよ。</small>
         </p>
       </nav>
+      </template>
     </template>
 
     <template v-else>
@@ -1080,6 +1083,7 @@ import ShogiShoreikai, { type ShoreikaiView } from "./ShogiShoreikai.vue";
 import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
 import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
+import { kenshukaiCardNote as kenshukaiNote, meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, shoreikaiCardNote as shoreikaiNote, teamCardNote as teamNote } from "./core/tournament-cards.mjs";
 import ShogiProYear from "./ShogiProYear.vue";
 import RelayGameList from "./RelayGameList.vue";
 import RelayViewer from "./RelayViewer.vue";
@@ -1099,7 +1103,6 @@ import {
 } from "./core/relay-live.mjs";
 import { rateVerdict } from "./core/relay-game.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
-import { CLASSES as KENSHUKAI_CLASSES } from "./core/kenshukai.mjs";
 import YakobiSays from "./YakobiSays.vue";
 import SeasonAward, { type SeasonAwardData } from "./SeasonAward.vue";
 import WorldNews from "./WorldNews.vue";
@@ -1225,7 +1228,17 @@ const props = defineProps({
   userLevel: { type: Number, default: 20 },
   ratingText: { type: String, default: "" },
   /** 開いたときの画面。ryuoは竜王戦の入口(期の途中なら期の画面)。棋力測定の結果の「竜王戦に出る」から。 */
-  startAt: { type: String as PropType<"select" | "season" | "meijin" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year">, default: "select" },
+  startAt: { type: String as PropType<"select" | "season" | "meijin" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "tsume">, default: "select" },
+  /**
+   * 大会の選択をホームの「あそぶ」のタブに置く画面(スマホの縦向き。docs/home-roadmap-design.mdの9章)。
+   * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
+   */
+  homeSelect: { type: Boolean, default: false },
+  /**
+   * 開いてすぐ出すもの(ホームの丸いボタン・あそぶのタブから)。シートは book・news・goals・world-reset・withdraw:<大会>。
+   * choose:<大会> は、大会の選択でその大会の札を押したのと同じ。
+   */
+  startSheet: { type: String, default: "" },
   /** 棋士の世界を最初に戻すボタン(名簿があれば出す。blockedは、戻せない理由「竜王戦の期の途中」など)。 */
   worldReset: { type: Object as PropType<{ available: boolean; blocked: string | null }>, default: () => ({ available: false, blocked: null }) },
   /** いま途中でやめられる大会(docs/tournament-withdraw-design.md。core/tournament-withdraw.mjsのwithdrawOptions)。 */
@@ -1378,6 +1391,8 @@ const emit = defineEmits<{
   "team-roster": [];
   /** 詰将棋解答選手権で3位までに入った(tsume-champ.mjsのchampAwardInput)。 */
   "tsume-award": [input: any];
+  /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
+  "to-select": [notice: string];
   "team-scene-seen": [id: string];
   "team-finale-seen": [];
   "team-ceremony-seen": [];
@@ -1424,6 +1439,7 @@ const screen = ref<"select" | "ryuo" | "season" | "result" | "meijin" | "shoreik
   : props.startAt === "kenshukai" ? "kenshukai"
   : props.startAt === "shoreikai" ? "shoreikai"
   : props.startAt === "meijin" ? "meijin"
+  : props.startAt === "tsume" && props.tsumeComponent ? "tsume"
     : props.startAt === "season" && props.view ? (props.view.result ? "result" : "season")
       : props.startAt === "ryuo" ? (props.view && !props.view.result ? "season" : "ryuo")
         : "select",
@@ -1433,12 +1449,7 @@ const meijinEl = ref<{ goBack: () => boolean; closeLiveSheet: () => boolean } | 
 const shoreikaiEl = ref<{ goBack: () => boolean } | null>(null);
 /** 対局から奨励会へ戻ってきた(判子と最終日の結果発表を1回だけ出す)。大会の選択から選び直したら出さない。 */
 const shoreikaiFromGame = ref(props.fromGame && props.startAt === "shoreikai");
-const shoreikaiCardNote = computed(() => {
-  const view = props.shoreikaiView;
-  if (view && (view.phase === "exam" || view.phase === "reikai" || view.phase === "league")) return `${view.rankLabel}・挑戦中`;
-  if (props.shoreikaiCareer.pro) return `棋士番号${props.shoreikaiCareer.pro.kishiNumber}号`;
-  return "入会試験から四段へ";
-});
+const shoreikaiCardNote = computed(() => shoreikaiNote(props.shoreikaiView, props.shoreikaiCareer));
 function chooseShoreikai() {
   shoreikaiFromGame.value = false;
   screen.value = "shoreikai";
@@ -1455,13 +1466,7 @@ function leaveShoreikaiTo(target: "ryuo" | "meijin" | "kenshukai") {
 }
 // ---- 団体戦(docs/team-battle-design.md)
 const teamEl = ref<{ goBack: () => boolean } | null>(null);
-const teamCardNote = computed(() => {
-  const view = props.teamView;
-  if (view && view.phase !== "done") return `${view.short}・出場中`;
-  const best = props.teamCareer.best ?? {};
-  const top = Object.values(best).sort((a, b) => a.place - b.place)[0];
-  return top ? `最高 ${top.label}` : "羽音と組んで出る";
-});
+const teamCardNote = computed(() => teamNote(props.teamView, props.teamCareer));
 function chooseTeam() {
   screen.value = "team";
 }
@@ -1494,15 +1499,7 @@ const kenshukaiFromGame = ref(props.fromGame && props.startAt === "kenshukai");
 const kenshukaiFromFailed = ref(false);
 /** 奨励会の挑戦の途中(研修会からの編入は、それを終えてから)。 */
 const shoreikaiBusy = computed(() => ["exam", "reikai", "league"].includes(props.shoreikaiView?.phase ?? ""));
-const kenshukaiCardNote = computed(() => {
-  const view = props.kenshukaiView;
-  if (view?.phase === "exam") return `${view.exam.label}受験・挑戦中`;
-  if (view?.phase === "top") return "Sクラス・研修会の頂点";
-  if (view) return `${view.classLabel}クラス・挑戦中`;
-  const best = props.kenshukaiCareer.best;
-  if (best !== null && best !== undefined) return `最高 ${KENSHUKAI_CLASSES[best]}クラス`;
-  return "F2からA2・Sクラスへ";
-});
+const kenshukaiCardNote = computed(() => kenshukaiNote(props.kenshukaiView, props.kenshukaiCareer));
 function chooseKenshukai({ fromFailed = false }: { fromFailed?: boolean } = {}) {
   kenshukaiFromGame.value = false;
   kenshukaiFromFailed.value = fromFailed;
@@ -1516,11 +1513,7 @@ function transferToShoreikai() {
   screen.value = "shoreikai";
 }
 /** 名人戦の札の小さな説明(いまのクラス・期・名人の期数)。 */
-const meijinCardNote = computed(() => {
-  const cls = props.meijinEntryClass === "meijin" ? "名人" : ({ C2: "C級2組", C1: "C級1組", B2: "B級2組", B1: "B級1組", A: "A級" } as Record<string, string>)[props.meijinEntryClass] ?? "";
-  const progress = props.meijinView && !props.meijinView.result ? "・進行中" : "";
-  return props.meijinCareer.no || progress ? `${cls}${progress}` : "順位戦から名人へ";
-});
+const meijinCardNote = computed(() => meijinNote({ entryClass: props.meijinEntryClass, view: props.meijinView, careerNo: props.meijinCareer.no }));
 /** 対局から名人戦へ戻ってきた(期の画面から開く)。大会の選択から選び直したら、入口の五重塔から。 */
 const meijinFromGame = ref(props.fromGame && props.startAt === "meijin");
 /** 名人戦を選ぶ。 */
@@ -1540,12 +1533,7 @@ watch(screen, () => {
 }, { flush: "post" });
 
 const entry = computed(() => nextEntry(props.career));
-const ryuoCardNote = computed(() => {
-  const { career } = props;
-  const status = career.champion ? "竜王" : `${career.group}組`;
-  const progress = inProgress.value ? "・進行中" : "";
-  return `${status}・参加${career.seasons}期${career.titles ? `・竜王${career.titles}期` : ""}${progress}`;
-});
+const ryuoCardNote = computed(() => ryuoNote(props.career, inProgress.value));
 
 /** 竜王戦を選ぶ。進行中なら表へ、見ていない結果があれば結果へ、そうでなければ、説明とエントリーへ。 */
 function chooseRyuo() {
@@ -3182,6 +3170,39 @@ const statTiles = computed(() => {
   }
   if (s.averagePlies) tiles.push({ label: "平均手数", value: `${s.averagePlies}手` });
   return tiles;
+});
+/*
+ * スマホの縦向きでは、大会の選択はホームの「あそぶ」のタブ(docs/home-roadmap-design.mdの9章)。
+ * 選択の画面に戻ったら、上に開いたものがなくなりしだい閉じて、対局画面にあそぶのタブ(か来たタブ)を見せてもらう。
+ */
+const selectOverlayOpen = computed(() => Boolean(
+  relayEntry.value || relayList.value || live.value || afterWatch.value || meijinAfter.value
+  || awardShown.value || worldNewsOpen.value || goalsOpen.value || worldResetOpen.value
+  || withdrawItem.value || bookOpen.value,
+));
+function leaveToHomeSelect() {
+  if (!props.homeSelect || screen.value !== "select" || selectOverlayOpen.value) return;
+  emit("to-select", withdrawDone.value || (worldResetDone.value ? "棋士の世界を最初に戻したよ。" : ""));
+}
+watch([screen, selectOverlayOpen], () => void nextTick(leaveToHomeSelect));
+onMounted(() => {
+  const start = props.startSheet;
+  // あそぶのタブの札から開いた大会は、大会の選択でその札を押したのと同じにする。
+  if (start === "choose:ryuo") chooseRyuo();
+  else if (start === "choose:meijin") chooseMeijin();
+  else if (start === "choose:shoreikai") chooseShoreikai();
+  else if (start === "choose:kenshukai") chooseKenshukai();
+  else if (start === "choose:team") chooseTeam();
+  else if (start === "choose:tsume" && props.tsumeComponent) screen.value = "tsume";
+  else if (start === "book") bookOpen.value = true;
+  else if (start === "news") openNews(latestNewsEvent.value, false);
+  else if (start === "goals" && props.goals) goalsOpen.value = true;
+  else if (start === "world-reset" && props.worldReset.available && !props.worldReset.blocked) openWorldReset();
+  else if (start.startsWith("withdraw:")) {
+    const item = props.withdraw.find((option) => option.id === start.slice("withdraw:".length));
+    if (item) openWithdraw(item);
+  }
+  void nextTick(leaveToHomeSelect);
 });
 </script>
 

@@ -1201,7 +1201,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/\.shogi-game__presence-line \{\s*display: block;\s*min-height: 1\.4em;/);
   });
   it("ホームは下のタブ(広い画面は左の列)で、ホーム・まなぶ・しらべるを切り替え、ノートはやこびノートを開く(docs/home-roadmap-design.mdの6章)", () => {
-    expect(source).toMatch(/const HOME_TABS = \[\s*\{ id: "home", label: "ホーム" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "dex", label: "しらべる" \},\s*\{ id: "note", label: "ノート" \},/);
+    expect(source).toMatch(/const HOME_TABS(?:: [^=]+)? = \[\s*\{ id: "home", label: "ホーム" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "dex", label: "しらべる" \},\s*\{ id: "note", label: "ノート" \},/);
     expect(source).toMatch(/if \(id === "note"\) \{\s*if \(!yakobiNoteOpen\.value\) openYakobiNote\(\);\s*return;\s*\}/);
     // 戻る操作: まなぶ・しらべるのタブからはホームのタブへ。
     expect(source).toMatch(/\} else if \(homeOpen\.value && homeTab\.value !== "home"\) \{\s*\/\/[^\n]*\n\s*homeTab\.value = "home";/);
@@ -1211,6 +1211,16 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/:inert="homeTab !== 'learn'"/);
     // 主役の2枚と、あそぶの3つ。
     expect(source).toMatch(/shogi-title__tiles--pillars[\s\S]*?data-home-pillar="tournament"[\s\S]*?data-story-tile[\s\S]*?shogi-title__tiles--play/);
+  });
+  it("スマホの縦向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/home-roadmap-design.mdの9章)", () => {
+    expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
+    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && homePortrait\.value\)/);
+    // 横向きは前のホームのまま(PCの配置は9-13の案A・Bを選んでから)。
+    expect(source).toMatch(/v-if="homeStage"[\s\S]*?data-home-group="play-tab"/);
+    // 大会の画面の選択は、縦向きではあそぶのタブへ戻す。
+    expect(source).toMatch(/:home-select="homeStage"[\s\S]{0,200}?@to-select="onTournamentToSelect"/);
+    // 眺めるとメニューは戻る操作で閉じる。
+    expect(source).toMatch(/homeMenuOpen\.value \|\| homeViewing\.value/);
   });
   it("ホームのあそぶのタイルは、どの大きさでもアイコンの下に名前を置き、名前の大きさをタイルの幅から決める(docs/home-roadmap-design.mdの5-7)", () => {
     expect(source).toMatch(/\.shogi-game \.shogi-title__tiles--play \.shogi-title__tile \{\s*container-type: inline-size;\s*grid-template-columns: minmax\(0, 1fr\);\s*grid-template-areas: "icon" "label" "desc";/);

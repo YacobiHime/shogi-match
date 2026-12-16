@@ -18,7 +18,21 @@
     :style="uiLayoutStyle"
     aria-label="将棋対局"
   >
-    <div v-if="homeOpen" class="shogi-home shogi-home--title" aria-label="ホーム">
+    <div
+      v-if="homeOpen"
+      class="shogi-home shogi-home--title"
+      :class="{ 'shogi-home--stage': homeStage, 'shogi-home--viewing': homeStage && homeViewing }"
+      aria-label="ホーム"
+    >
+      <!-- 相棒が立つホームの部屋(docs/home-roadmap-design.mdの9-10)。絵がまだないので、窓と床をCSSで描き、時刻で色を替える。ほかのタブでは暗くする。 -->
+      <div
+        v-if="homeStage"
+        class="shogi-stage__room"
+        :class="[`shogi-stage__room--${homeDaypart}`, { 'shogi-stage__room--dim': homeTab !== 'home' }]"
+        :data-home-daypart="homeDaypart"
+        aria-hidden="true"
+      ></div>
+      <template v-if="!homeStage">
       <span
         v-for="star in HOME_STARS"
         :key="star.id"
@@ -27,6 +41,7 @@
         aria-hidden="true"
       ></span>
       <span class="shogi-home__moon" aria-hidden="true"></span>
+      </template>
       <!--
         タイトル画面。いまの状態に合った「つぎはこれ」を1枚だけ大きく出し、その下に記録の帯と、
         あそぶ・まなぶ・しらべるの3つの入口を並べる。広い画面ではタイトルとやこび姫を左の列に置く。
@@ -34,7 +49,7 @@
         行の中のタイルは、どの画面でも横1列に並べる(区分を横に並べたり、タイルを折り返したりしない)。
         区分は枠で囲まず(囲むとごちゃつく)、行の上の小さな見出しと余白で分ける。
       -->
-      <div class="shogi-title__hero">
+      <div v-if="!homeStage" class="shogi-title__hero">
         <h1 class="shogi-title__logo">shogi-match</h1>
         <!-- ホームの相棒(docs/jantama-reference-design.mdの22章)。絵と吹き出しを押すと一言話す。吹き出しは1行(一言は20字まで)。 -->
         <p
@@ -76,7 +91,129 @@
           ホームをスマホのブラウザで1画面に収めるため(docs/home-roadmap-design.mdの5章)。
         -->
         <div class="shogi-title__panels" :data-home-tab="homeTab">
-        <div class="shogi-title__panel shogi-title__panel--home" :class="{ 'shogi-title__panel--off': homeTab !== 'home' }" :inert="homeTab !== 'home'" data-home-panel="home">
+        <!--
+          相棒が立つホーム(スマホの縦向き。docs/home-roadmap-design.mdの9章)。相棒を太ももから上で大きく立たせ、
+          四隅と左右の端に小さな札とボタン、下の中央に「つぎはこれ」の大きなボタンを置く。眺めるあいだは相棒と文の窓だけ。
+        -->
+        <div
+          v-if="homeStage"
+          class="shogi-title__panel shogi-stage"
+          :class="{ 'shogi-title__panel--off': homeTab !== 'home' }"
+          :inert="homeTab !== 'home'"
+          data-home-panel="home"
+          data-home-stage
+        >
+          <h1 class="shogi-title__sr">shogi-match</h1>
+          <button
+            type="button"
+            class="shogi-stage__partner"
+            :class="[`shogi-stage__partner--${homeStageArt.kind}`, { 'shogi-stage__partner--hop': homeHop }]"
+            :aria-label="`${homePartnerArt.name}と話す`"
+            :data-home-partner="homePartnerId"
+            @click="tapHomePartner"
+          >
+            <img :src="homeStageArt.src" alt="" aria-hidden="true">
+          </button>
+          <template v-if="!homeViewing">
+            <!-- 左上の自分の札。押すとやこびノートのまとめ(名前がまだなら、名前を入れる)。 -->
+            <button
+              type="button"
+              class="shogi-stage__me"
+              :aria-label="playerName ? `${playerName}。${homeMeLine}。押すとやこびノート` : '名前を入れる'"
+              data-home-me
+              @click="playerName ? openYakobiNoteAt('summary') : openNameDialog()"
+            >
+              <b>{{ playerName || "名前を入れる" }}</b>
+              <span v-if="homeAffiliation" class="shogi-stage__me-badge">{{ homeAffiliation }}</span>
+              <small>{{ homeMeLine }}</small>
+            </button>
+            <!-- 右上のメニュー(9-8)。同期で選んでほしいときは琥珀の印。 -->
+            <button type="button" class="shogi-stage__round shogi-stage__menu-button" aria-label="メニュー" data-home-menu-open @click="homeMenuOpen = true">
+              <HomeIcon name="menu" />
+              <span v-if="homeSyncMark === 'choose'" class="shogi-stage__mark" data-sync-mark="choose" aria-hidden="true"></span>
+            </button>
+            <p v-if="cloudSyncToast" class="shogi-stage__toast" role="status" data-sync-toast>{{ cloudSyncToast }}</p>
+            <!-- おしらせのバナー(9-6)。 -->
+            <button
+              v-if="homeBanner"
+              type="button"
+              class="shogi-stage__banner"
+              :data-home-banner="homeBanner.id"
+              @click="openHomeBanner(homeBanner.id)"
+              @pointerenter="holdHomeBanner(true)"
+              @pointerleave="holdHomeBanner(false)"
+            >
+              <HomeIcon :name="homeBanner.icon" />
+              <span><b>{{ homeBanner.title }}</b><small>{{ homeBanner.text }}</small></span>
+              <i v-if="homeBanners.length > 1" aria-hidden="true">
+                <span v-for="(item, index) in homeBanners" :key="item.id" :class="{ 'is-on': homeBanner.id === item.id }"></span>
+              </i>
+            </button>
+            <!-- 左の列は大会の記録、右の列は相棒(9-6)。 -->
+            <div class="shogi-stage__col shogi-stage__col--left">
+              <button type="button" class="shogi-stage__rb" :disabled="!tournamentGoalsView" data-home-goals @click="openTournamentSheet('goals')">
+                <HomeIcon name="goals" /><span>目標</span>
+              </button>
+              <button type="button" class="shogi-stage__rb" data-home-awards @click="openTournamentSheet('book')">
+                <HomeIcon name="award" /><span>賞状帳</span>
+              </button>
+              <button type="button" class="shogi-stage__rb" :class="{ 'shogi-stage__rb--new': homeNewsFresh }" :disabled="!homeNewsAny" data-home-news @click="openTournamentSheet('news')">
+                <HomeIcon name="news" /><span>ニュース</span>
+              </button>
+            </div>
+            <div class="shogi-stage__col shogi-stage__col--right">
+              <button type="button" class="shogi-stage__rb" data-home-partner-pick @click="openYakobiNoteAt('collection', 'partners')">
+                <HomeIcon name="partner" /><span>相棒</span>
+              </button>
+              <button type="button" class="shogi-stage__rb" data-home-view @click="homeViewing = true">
+                <HomeIcon name="view" /><span>眺める</span>
+              </button>
+            </div>
+          </template>
+          <!-- 下に積む: 相棒の話(9-5。押すと相棒を押したのと同じく次の話)と、つぎはこれのまとまり。 -->
+          <div class="shogi-stage__bottom">
+          <div class="shogi-stage__talk" aria-live="polite" data-home-bubble @click="tapHomePartner">
+            <span class="shogi-stage__talk-who" :data-home-bubble-speaker="homeBubble.speaker">{{ homeTalkName }}</span>
+            <p>{{ homeBubble.text }}</p>
+          </div>
+          <div v-if="!homeViewing" class="shogi-stage__cluster">
+            <div class="shogi-stage__cluster-top">
+              <p class="shogi-stage__callout">{{ homeNext.description }}</p>
+              <button
+                v-if="homeNextHandicap"
+                type="button"
+                class="shogi-stage__sub"
+                data-next-handicap
+                @click="startQuickMatch({ level: homeNext.handicapLevel, handicapId: homeNext.handicapId?.id ?? 'lance' })"
+              >{{ homeNext.handicapId?.label ?? "香落ち" }}でLv.{{ homeNext.handicapLevel }}に挑む</button>
+              <button
+                v-else-if="homeNext.sub"
+                type="button"
+                class="shogi-stage__sub"
+                :data-next-sub="homeNext.sub.id"
+                @click="startHomeNextSub"
+              >{{ homeNext.sub.label }}</button>
+            </div>
+            <div class="shogi-stage__row">
+              <button type="button" class="shogi-stage__side" :class="homeTileClass('tournament')" data-home-pillar="tournament" @click="homeTab = 'play'">
+                <HomeIcon name="tournament" /><span>大会</span>
+              </button>
+              <button type="button" class="shogi-stage__next" :data-next="homeNext.id" @click="startHomeNext">
+                <span class="shogi-stage__next-icon"><HomeIcon :name="homeNext.id === 'resume' ? 'resume' : homeNextIcon" /></span>
+                <span class="shogi-stage__next-text"><small>つぎはこれ</small><b>{{ homeNext.label }}</b></span>
+                <span class="shogi-stage__next-go" aria-hidden="true">▶</span>
+              </button>
+              <button type="button" class="shogi-stage__side shogi-stage__side--story" data-story-tile @click="openStory">
+                <HomeIcon name="story" /><span>物語</span>
+              </button>
+            </div>
+          </div>
+          </div>
+          <button v-if="homeViewing" type="button" class="shogi-stage__restore" data-home-view-end @click="homeViewing = false">
+            <HomeIcon name="view" /><span>もどす</span>
+          </button>
+        </div>
+        <div v-else class="shogi-title__panel shogi-title__panel--home" :class="{ 'shogi-title__panel--off': homeTab !== 'home' }" :inert="homeTab !== 'home'" data-home-panel="home">
         <div class="shogi-title__next-wrap" :class="{ 'shogi-title__next-wrap--sub': homeNextHasSub }">
         <button
           type="button"
@@ -401,6 +538,90 @@
           </section>
         </div>
         </div>
+          <!--
+            あそぶのタブ(スマホの縦向き。docs/home-roadmap-design.mdの9-7)。大会の選択の画面の中身をここへ移した。
+            大会の札を押すと、大会の選択でその札を押したのと同じ画面を開く。戻るとこのタブへ戻る。
+          -->
+          <section
+            v-if="homeStage"
+            class="shogi-title__panel shogi-play"
+            :class="{ 'shogi-title__panel--off': homeTab !== 'play' }"
+            :inert="homeTab !== 'play'"
+            aria-labelledby="shogi-play-tournaments"
+            data-home-group="play-tab"
+          >
+            <h2 id="shogi-play-tournaments" class="shogi-play__head">大会</h2>
+            <div class="shogi-play__titles">
+              <button type="button" class="shogi-play__card shogi-play__card--big" data-tournament="ryuo" @click="openTournamentFromPlay('ryuo')">
+                <span v-if="playRyuoGoing" class="shogi-play__tag">つづき</span>
+                <HomeIcon name="tournament" />
+                <span class="shogi-play__name">竜王戦</span>
+                <small>{{ playCardNotes.ryuo }}</small>
+              </button>
+              <button type="button" class="shogi-play__card shogi-play__card--big" data-tournament="meijin" @click="openTournamentFromPlay('meijin')">
+                <span v-if="playMeijinGoing" class="shogi-play__tag">つづき</span>
+                <HomeIcon name="meijin" />
+                <span class="shogi-play__name">名人戦</span>
+                <small>{{ playCardNotes.meijin }}</small>
+              </button>
+            </div>
+            <div class="shogi-play__minis">
+              <button type="button" class="shogi-play__card" data-tournament="kenshukai" @click="openTournamentFromPlay('kenshukai')">
+                <HomeIcon name="road" /><span class="shogi-play__name">研修会</span><small>{{ playCardNotes.kenshukai }}</small>
+              </button>
+              <button type="button" class="shogi-play__card" data-tournament="shoreikai" @click="openTournamentFromPlay('shoreikai')">
+                <HomeIcon name="road" /><span class="shogi-play__name">奨励会</span><small>{{ playCardNotes.shoreikai }}</small>
+              </button>
+              <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
+                <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small>{{ playCardNotes.team }}</small>
+              </button>
+              <button type="button" class="shogi-play__card" data-tournament="tsume" @click="openTournamentFromPlay('tsume')">
+                <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small>{{ playCardNotes.tsume }}</small>
+              </button>
+            </div>
+            <h2 class="shogi-play__head">物語</h2>
+            <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory">
+              <HomeIcon name="story" />
+              <span class="shogi-play__name">物語</span>
+              <small>羽音や百花たちの話を読む</small>
+            </button>
+            <h2 class="shogi-play__head">ひとりで遊ぶ</h2>
+            <div class="shogi-play__minis shogi-play__minis--solo">
+              <button type="button" class="shogi-play__card" :class="homeTileClass('match')" data-play-match @click="openMatchSetup('normal')">
+                <span v-if="homeTile('match').recommended" class="shogi-play__tag">おすすめ</span>
+                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span>
+              </button>
+              <button type="button" class="shogi-play__card" :class="homeTileClass('endgame')" data-endgame-tile @click="startEndgameMatch">
+                <span v-if="homeTile('endgame').recommended" class="shogi-play__tag">おすすめ</span>
+                <HomeIcon name="endgame" /><span class="shogi-play__name">終盤戦</span>
+              </button>
+              <button type="button" class="shogi-play__card" data-disciple-tile @click="openDisciple">
+                <HomeIcon name="disciple" /><span class="shogi-play__name">師匠の1年</span>
+              </button>
+              <button type="button" class="shogi-play__card" data-pro-year-tile @click="openTournamentAt('pro-year')">
+                <HomeIcon name="pro-year" /><span class="shogi-play__name">棋士の1年</span>
+              </button>
+            </div>
+            <!-- 取り消せない操作は小さく奥に(UD:5-2)。確認は大会の画面のシートのまま。 -->
+            <p v-if="tournamentWithdraw.length || worldResetState.available || playTabNotice" class="shogi-play__danger" data-withdraw>
+              <button
+                v-for="item in tournamentWithdraw"
+                :key="item.id"
+                type="button"
+                :data-withdraw-open="item.id"
+                @click="openTournamentSheet(`withdraw:${item.id}`)"
+              >{{ item.label }}を{{ item.action }}</button>
+              <button
+                v-if="worldResetState.available"
+                type="button"
+                data-world-reset
+                :disabled="Boolean(worldResetState.blocked)"
+                :title="worldResetState.blocked ? `${worldResetState.blocked}なので、終わるか、途中でやめてから戻せるよ。` : undefined"
+                @click="openTournamentSheet('world-reset')"
+              >棋士の世界を最初に戻す</button>
+              <small v-if="playTabNotice" role="status" data-play-notice>{{ playTabNotice }}</small>
+            </p>
+          </section>
           <section class="shogi-title__panel shogi-title__group shogi-title__group--learn" :class="{ 'shogi-title__panel--off': homeTab !== 'learn' }" :inert="homeTab !== 'learn'" aria-labelledby="shogi-home-school" data-home-group="learn">
             <h2 id="shogi-home-school" class="shogi-title__group-title">まなぶ</h2>
             <div class="shogi-title__tiles shogi-title__tiles--learn">
@@ -514,11 +735,11 @@
       <!-- 下のタブ(広い画面は左の列)。まなぶにおすすめがあれば点を付ける(6章)。 -->
       <div ref="homeTabsEl" class="shogi-title__tabs" role="tablist" aria-label="ホームの切り替え">
         <button
-          v-for="tab in HOME_TABS"
+          v-for="tab in homeTabs"
           :key="tab.id"
           type="button"
           class="shogi-title__tab"
-          :class="{ 'shogi-title__tab--on': homeTabOn(tab.id) }"
+          :class="{ 'shogi-title__tab--on': homeTabOn(tab.id), 'shogi-title__tab--center': homeStage && tab.id === 'home' }"
           :role="tab.id === 'note' ? undefined : 'tab'"
           :aria-selected="tab.id === 'note' ? undefined : homeTabOn(tab.id)"
           :aria-current="tab.id === 'note' && (noteBesideRail || noteAboveBar) ? 'page' : undefined"
@@ -526,7 +747,10 @@
           @click="selectHomeTab(tab.id)"
         >
           <svg class="shogi-title__tab-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-            <template v-if="tab.id === 'home'">
+            <template v-if="tab.id === 'play'">
+              <g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g>
+            </template>
+            <template v-else-if="tab.id === 'home'">
               <g fill="#f1a54c"><rect x="7" y="1" width="2" height="1" /><rect x="5" y="2" width="6" height="1" /><rect x="3" y="3" width="10" height="2" /><rect x="1" y="5" width="14" height="2" /></g>
               <g fill="#fffcf4"><rect x="3" y="7" width="10" height="8" /></g>
               <g fill="#1d303f"><rect x="7" y="10" width="2" height="5" /></g>
@@ -551,6 +775,28 @@
           <span class="shogi-title__tab-label">{{ tab.label }}</span>
           <span v-if="tab.id === 'learn' && homeLearnRecommended && homeTab !== 'learn'" class="shogi-title__tab-dot" data-home-tab-dot aria-label="おすすめあり"></span>
         </button>
+      </div>
+      <!-- ≡のメニュー(docs/home-roadmap-design.mdの9-8)。下から出るシート。名前・引き継ぎ・意見・設定はホームの札からここへ移した。 -->
+      <div v-if="homeStage && homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
+        <div class="shogi-stage__sheet" role="dialog" aria-modal="true" aria-label="メニュー">
+          <p class="shogi-stage__sheet-logo">shogi-match</p>
+          <button type="button" class="shogi-stage__sheet-row" data-player-name @click="openFromHomeMenu(openNameDialog)">
+            <HomeIcon name="name" /><span>名前を変える<small>{{ playerName || "まだ入れていない" }}</small></span><i aria-hidden="true">›</i>
+          </button>
+          <button type="button" class="shogi-stage__sheet-row" data-save-transfer-open :data-sync-status="cloudSyncStatus" @click="openFromHomeMenu(openSaveTransfer)">
+            <HomeIcon name="sync" />
+            <span>引き継ぎと同期<small>{{ cloudSyncStatusText || "別の端末へ記録を運ぶ" }}</small></span>
+            <em v-if="homeSyncMark === 'choose'" class="shogi-stage__sheet-badge">選んでね</em>
+            <i aria-hidden="true">›</i>
+          </button>
+          <button v-if="feedbackAllowed" type="button" class="shogi-stage__sheet-row" data-feedback-open @click="openFromHomeMenu(() => openFeedback('note'))">
+            <HomeIcon name="mail" /><span>意見を送る<small>開発者に届く</small></span><i aria-hidden="true">›</i>
+          </button>
+          <button type="button" class="shogi-stage__sheet-row" data-home-settings @click="openYakobiNoteAt('settings')">
+            <HomeIcon name="settings" /><span>設定<small>やこびノートの設定</small></span><i aria-hidden="true">›</i>
+          </button>
+          <button type="button" class="shogi-stage__sheet-close" @click="homeMenuOpen = false">閉じる</button>
+        </div>
       </div>
     </div>
 
@@ -647,6 +893,9 @@
       :user-level="ratingLevel(ratingState.rating)"
       :rating-text="`R${ratingState.rating}`"
       :start-at="tournamentStartAt"
+      :home-select="homeStage"
+      :start-sheet="tournamentStartSheet"
+      @to-select="onTournamentToSelect"
       :from-game="tournamentFromGame && playedBoard?.event !== 'ryuo'"
       :ryuo-holder="ryuoHolder"
       :player-name="playerDisplayName(playerName)"
@@ -767,6 +1016,7 @@
       :back-label="'戻る'"
       :show-back="noteShowsBack"
       :initial-tab="noteInitialTab"
+      :initial-album="noteInitialAlbum"
       :state="ratingState"
       :titles="noteTitles"
       :title-choices="noteTitleChoices"
@@ -3306,6 +3556,9 @@ import EvaluationGraph from "./EvaluationGraph.vue";
 import { useResponsiveLayout } from "./composables/useResponsiveLayout";
 import { useAssistTools } from "./composables/useAssistTools";
 import DexIcon from "./DexIcon.vue";
+import HomeIcon from "./HomeIcon.vue";
+import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
+import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
 import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
 import { WELCOME_SEEN_KEY } from "./core/welcome.mjs";
@@ -3930,7 +4183,10 @@ function openNoteFromTournament() {
 }
 // 項目は開いたときに1回だけ読むので、閉じたら忘れる(図鑑・対局準備から戻ったときは、最後に見た項目で開く)。
 watch(yakobiNoteOpen, (open) => {
-  if (!open) noteInitialTab.value = "";
+  if (!open) {
+    noteInitialTab.value = "";
+    noteInitialAlbum.value = "";
+  }
 });
 function closeYakobiNote() {
   yakobiNoteOpen.value = false;
@@ -10381,6 +10637,12 @@ function openTournamentAt(startAt: "ryuo" | "meijin" | "shoreikai" | "kenshukai"
   if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
 }
 function openTournamentScreen() {
+  // スマホの縦向きでは、大会の選択はホームのあそぶのタブ(docs/home-roadmap-design.mdの9-7)。
+  if (homeStage.value) {
+    homeTab.value = "play";
+    if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
+    return;
+  }
   tournamentStartAt.value = "select";
   tournamentFromGame.value = false;
   tournamentOpen.value = true;
@@ -10745,15 +11007,137 @@ function homeTile(id: string) {
   return roadmapTile(id, homeRoadmapState.value.current);
 }
 /** ホームのタブ(docs/home-roadmap-design.mdの6章、案B)。ノートはやこびノートを開くだけで、タブは切り替えない。 */
-const HOME_TABS = [
+type HomeTabId = "play" | "home" | "learn" | "dex" | "note";
+const HOME_TABS: readonly { id: HomeTabId; label: string }[] = [
   { id: "home", label: "ホーム" },
   { id: "learn", label: "まなぶ" },
   { id: "dex", label: "しらべる" },
   { id: "note", label: "ノート" },
-] as const;
-type HomeTab = "home" | "learn" | "dex";
+];
+/** スマホの縦向きのタブ(docs/home-roadmap-design.mdの9-3)。あそぶを足して5つにし、ホームを中央に置く。 */
+const HOME_STAGE_TABS: readonly { id: HomeTabId; label: string }[] = [
+  { id: "play", label: "あそぶ" },
+  { id: "learn", label: "まなぶ" },
+  { id: "home", label: "ホーム" },
+  { id: "dex", label: "しらべる" },
+  { id: "note", label: "ノート" },
+];
+type HomeTab = Exclude<HomeTabId, "note">;
 const homeTab = ref<HomeTab>("home");
-function selectHomeTab(id: (typeof HOME_TABS)[number]["id"]) {
+/*
+ * 相棒が立つホーム(docs/home-roadmap-design.mdの9章)。いまはスマホ版(縦向きの画面。タブレットの縦も同じ並び)だけ。
+ * 横向きの画面(PC・タブレットの横・スマホの横)は、PCの配置を決めるまで今までのホームのまま。
+ */
+const PORTRAIT_QUERY = "(orientation: portrait)";
+const portraitMedia = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PORTRAIT_QUERY) : null;
+const homePortrait = ref(Boolean(portraitMedia?.matches));
+function syncHomePortrait() {
+  homePortrait.value = Boolean(portraitMedia?.matches);
+}
+portraitMedia?.addEventListener?.("change", syncHomePortrait);
+onBeforeUnmount(() => portraitMedia?.removeEventListener?.("change", syncHomePortrait));
+const homeStage = computed(() => props.showHome && homePortrait.value);
+const homeTabs = computed(() => (homeStage.value ? HOME_STAGE_TABS : HOME_TABS));
+/** 眺める(9-4)。札とボタンをしまい、相棒だけを大きく出す。戻る操作か「もどす」で戻す。 */
+const homeViewing = ref(false);
+/** 右上の≡のメニュー(9-8)。 */
+const homeMenuOpen = ref(false);
+watch(homeStage, (stage) => {
+  // 横向きにしたら、あそぶのタブ・眺める・メニューはないので、ホームのタブへ。
+  if (!stage) {
+    if (homeTab.value === "play") homeTab.value = "home";
+    homeViewing.value = false;
+    homeMenuOpen.value = false;
+  }
+});
+watch([homeOpen, homeTab], ([open, tab]) => {
+  if (!open || tab !== "home") homeViewing.value = false;
+  if (!open) homeMenuOpen.value = false;
+});
+/** 朝・昼・夕・夜(相棒の時刻の話と同じ区切り)。部屋の窓の色を替える(9-10)。 */
+const homeDaypart = computed(() => {
+  const hour = new Date(homeNow.value).getHours();
+  if (hour >= 5 && hour <= 10) return "morning";
+  if (hour >= 11 && hour <= 16) return "day";
+  if (hour >= 17 && hour <= 19) return "evening";
+  return "night";
+});
+/** 大きな相棒の絵(太ももから上で切る。百花・羽音は立ち絵、やこび姫はドット絵。9-4)。 */
+const HOME_STAGE_ART: { [id: string]: { file: string; kind: "sprite" | "portrait" } } = {
+  yakobihime: { file: "yakobihime-mini.webp?v=4", kind: "sprite" },
+  hanane: { file: "hanane.webp", kind: "portrait" },
+  momoka: { file: "sakurano-momoka.webp", kind: "portrait" },
+};
+const homeStageArt = computed(() => {
+  const art = HOME_STAGE_ART[homePartnerId.value] ?? HOME_STAGE_ART.yakobihime;
+  return { src: `${props.assetBaseUrl}/characters/${art.file}`, kind: art.kind };
+});
+/** 文の窓の名前の札。やりとりの2行目は、話している人の名前。 */
+const homeTalkName = computed(() => homeBubbleOther.value?.name ?? homePartnerArt.value.name);
+/** 自分の札の2行目(段級・レーティング・続けた日)。 */
+const homeMeLine = computed(() => {
+  const grade = recommendedStrengthPreset.value.label.replace(/程度$/, "");
+  const streak = homeStreak.value.current >= 2 ? ` ・ 続けて${homeStreak.value.current}日` : "";
+  return `${grade} R${ratingState.value.rating}${streak}`;
+});
+/** あそぶのタブの大会の札の一言(大会の選択と同じ。core/tournament-cards.mjs)。 */
+const playTsumeRecord = shallowRef(loadChampRecord(browserStorage()));
+const playCardNotes = computed(() => ({
+  ryuo: ryuoCardNote(ryuoCareer.value, Boolean(ryuoView.value && !ryuoView.value.result)),
+  meijin: meijinCardNote({ entryClass: meijinEntryClass.value, view: meijinView.value, careerNo: meijinCareer.value.no }),
+  shoreikai: shoreikaiCardNote(shoreikaiView.value, shoreikaiCareer.value),
+  kenshukai: kenshukaiCardNote(kenshukaiView.value, kenshukaiCareer.value),
+  team: teamCardNote(teamView.value, teamCareer.value),
+  tsume: champCardNote(playTsumeRecord.value),
+}));
+const playRyuoGoing = computed(() => Boolean(ryuoView.value && !ryuoView.value.result));
+const playMeijinGoing = computed(() => Boolean(meijinView.value && !meijinView.value.result));
+/** あそぶのタブで、やめた・戻したときの一言(大会の画面から受け取る)。 */
+const playTabNotice = ref("");
+watch(homeTab, (tab) => {
+  if (tab === "play") playTsumeRecord.value = loadChampRecord(browserStorage());
+  else playTabNotice.value = "";
+});
+/** 大会の画面を、あそぶのタブの札から開く(大会の選択でその札を押したのと同じ)。 */
+function openTournamentFromPlay(id: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "tsume") {
+  openTournamentSheet(`choose:${id}`);
+}
+/** 大会の画面のシート(賞状帳・棋界ニュース・目標・やめる・世界を戻す)だけを開く。閉じると来たタブへ戻る。 */
+const tournamentStartSheet = ref("");
+function openTournamentSheet(sheet: string) {
+  tournamentStartAt.value = "select";
+  tournamentStartSheet.value = sheet;
+  tournamentFromGame.value = false;
+  tournamentOpen.value = true;
+  if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
+}
+watch(tournamentOpen, (open) => {
+  if (!open) tournamentStartSheet.value = "";
+});
+/** 大会の画面が大会の選択へ戻った(スマホの縦向き)。閉じて、来たタブ(多くはあそぶ)を見せる。 */
+function onTournamentToSelect(notice: string) {
+  tournamentOpen.value = false;
+  if (notice) {
+    playTabNotice.value = notice;
+    homeTab.value = "play";
+  }
+}
+/** 左の列の丸いボタン(9-6)。ニュースは読んでいない号があれば点を付ける。 */
+const homeNewsFresh = computed(() => [worldNews.value?.ryuo, worldNews.value?.meijin].some((news) => news && !news.seen));
+const homeNewsAny = computed(() => Boolean(worldNews.value?.ryuo || worldNews.value?.meijin));
+/** やこびノートを、決めた項目で開く(自分の札はまとめ、相棒のボタンはコレクションの相棒、メニューの設定は設定)。 */
+const noteInitialAlbum = ref("");
+function openYakobiNoteAt(tab: string, album = "") {
+  homeMenuOpen.value = false;
+  noteInitialTab.value = tab;
+  noteInitialAlbum.value = album;
+  openYakobiNote();
+}
+function openFromHomeMenu(action: () => void) {
+  homeMenuOpen.value = false;
+  action();
+}
+function selectHomeTab(id: HomeTabId) {
   if (id === "note") {
     if (!yakobiNoteOpen.value) openYakobiNote();
     return;
@@ -10810,7 +11194,7 @@ const noteFrameStyle = computed(() => noteBesideRail.value
   ? { "--note-rail": `${homeRailWidth.value}px` }
   : noteAboveBar.value ? { "--note-bar": `${homeBarHeight.value}px` } : undefined);
 /** タブを光らせるか。左の列を残してノートを開いているあいだは、ノートのタブを光らせる。 */
-function homeTabOn(id: (typeof HOME_TABS)[number]["id"]) {
+function homeTabOn(id: HomeTabId) {
   return noteBesideRail.value || noteAboveBar.value ? id === "note" : homeTab.value === id;
 }
 /*
@@ -11175,6 +11559,43 @@ const homeGreeting = computed(() => {
   }
 });
 /*
+ * おしらせのバナー(9-6)。つぎはこれ以外に勧めたいことを3枚まで、6秒ごとにめくる。指を乗せているあいだと、
+ * 動きを減らす設定ではめくらない。出すものがなければ出さない。
+ */
+const homeBanners = computed(() => {
+  const list: { id: string; icon: string; title: string; text: string }[] = [];
+  const pick = homeTabStatsValue.value?.brain?.pick;
+  if (pick) list.push({ id: "brain", icon: "brain", title: "今日の稽古", text: pick === "memory" ? "記憶力の部屋で10分" : "計算力の部屋で10分" });
+  if (homeReviewDueId.value && homeNext.value.id !== "practice") list.push({ id: "review", icon: "problems", title: "復習の1問", text: "前に間違えた問題をもう一度" });
+  return list.slice(0, 3);
+});
+const homeBannerIndex = ref(0);
+let homeBannerHold = false;
+let homeBannerTimer: ReturnType<typeof setInterval> | undefined;
+const homeBanner = computed(() => homeBanners.value[homeBannerIndex.value % Math.max(1, homeBanners.value.length)] ?? null);
+function holdHomeBanner(hold: boolean) {
+  homeBannerHold = hold;
+}
+function openHomeBanner(id: string) {
+  if (id === "brain") openBrainTraining();
+  else if (id === "review" && homeReviewDueId.value) {
+    problemSetStart.value = { id: homeReviewDueId.value, review: true };
+    problemSetOpen.value = true;
+  }
+}
+watch(() => homeStage.value && homeOpen.value && homeTab.value === "home" && homeBanners.value.length > 1, (rotate) => {
+  if (homeBannerTimer) clearInterval(homeBannerTimer);
+  homeBannerTimer = undefined;
+  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!rotate || reduced) return;
+  homeBannerTimer = setInterval(() => {
+    if (!homeBannerHold) homeBannerIndex.value += 1;
+  }, 6000);
+}, { immediate: true });
+onBeforeUnmount(() => {
+  if (homeBannerTimer) clearInterval(homeBannerTimer);
+});
+/*
  * ホームの相棒(docs/jantama-reference-design.mdの22章)。ノートで選んだ相棒がホームに立ち、押すと一言話す。
  * 押した回数は保存しない(ホームを開き直すと1つ目の話題から)。押しても強さと絆は変わらない。
  */
@@ -11360,6 +11781,11 @@ function navigateBack() {
     // 研究は、重ねて開いたもの(シート・読み筋・局面編集)から閉じ、最後に研究を閉じる。
     if (researchView.value) researchView.value.goBack();
     else closeResearch();
+  } else if (homeOpen.value && homeMenuOpen.value) {
+    homeMenuOpen.value = false;
+  } else if (homeOpen.value && homeViewing.value) {
+    // 眺めるをやめて、札とボタンを戻す(9-4)。
+    homeViewing.value = false;
   } else if (homeOpen.value && homeTab.value !== "home") {
     // まなぶ・しらべるのタブからは、ホームのタブへ戻る(6章)。
     homeTab.value = "home";
@@ -11393,7 +11819,7 @@ function navigateBack() {
 // ホームを出す単体表示のときだけ、ブラウザの戻るをアプリ内の戻るにする。埋め込み先の履歴には触れない。
 useBackNavigation({
   enabled: props.showHome,
-  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
+  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || homeMenuOpen.value || homeViewing.value || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
   goBack: navigateBack,
 });
 
