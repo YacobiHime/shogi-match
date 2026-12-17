@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shogi-match 新ホーム画面モックアップ（ブルアカ風・学マス風）</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f2f5f9;
+      color: #1c2938;
+      font-family: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+    }
+    button:focus-visible {
+      outline: 2px solid #2b8be6;
+      outline-offset: 2px;
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    /* ===== 上部モックアップ操作パネル ===== */
+    .toolbar {
+      background: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: grid;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(16, 36, 62, 0.05);
+    }
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .toolbar-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #5b6d82;
+    }
+    .tab-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #eef3f8;
+      border: 1px solid #d8e1eb;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #4f6278;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .tab-btn:hover {
+      color: #1c2938;
+    }
+    .tab-btn.is-active {
+      background: #1d3557;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 53, 87, 0.25);
+    }
+    .stage-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid #e6edf5;
+      font-size: 12px;
+    }
+    .stage-label {
+      font-weight: 700;
+      color: #5b6d82;
+      margin-right: 4px;
+    }
+    .stage-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #d5dfe9;
+      background: #f8fafc;
+      color: #485b70;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 140ms ease;
+    }
+    .stage-btn:hover {
+      border-color: #9fb3c8;
+      color: #1c2938;
+    }
+    .stage-btn.is-active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .stage-host {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding: 4px 0 12px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .game-ui {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pixelated {
+      image-rendering: pixelated;
+    }
+
+    /* 共通縁取り・アニメーション */
+    .stroke-white {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 3.5px #ffffff;
+      text-shadow: 0 2px 4px rgba(20, 38, 64, 0.28);
+    }
+    .stroke-brown {
+      paint-order: stroke fill;
+      -webkit-text-stroke: 3px #ffffff;
+      text-shadow: 0 1px 3px rgba(60, 40, 20, 0.35);
+    }
+
+    @keyframes sheenMove {
+      0%, 72% { transform: translateX(-160%) skewX(-22deg); }
+      100% { transform: translateX(280%) skewX(-22deg); }
+    }
+    .sheen-anim::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+      animation: sheenMove 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes hopAnim {
+      0% { transform: scale(1) translateY(0); }
+      38% { transform: scale(1.015) translateY(-5px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .hop-once {
+      animation: hopAnim 240ms cubic-bezier(.2, 1.2, .35, 1);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-badge {
+      animation: floatSlow 2.8s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       【1】ブルアカ風（PC横画面 16:9 メモリアルロビー）
+       ===================================================================== */
+    .ba-frame {
+      position: relative;
+      width: 100%;
+      min-width: 960px;
+      max-width: 1180px;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #dce9f6;
+      border: 1px solid rgba(180, 200, 222, 0.8);
+      box-shadow: 0 20px 44px rgba(18, 38, 68, 0.22);
+    }
+    .ba-bg-click {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .ba-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+    }
+    .ba-top-mist {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 80px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .ba-skew { transform: skewX(-12deg); }
+    .ba-unskew { transform: skewX(12deg); }
+
+    .ba-restore-btn {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #3bc6ff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      box-shadow: 0 4px 14px rgba(20, 45, 80, 0.2);
+    }
+    .ba-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .ba-top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ba-left-col {
+      display: grid;
+      gap: 12px;
+    }
+    .ba-rank-card {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      min-width: 256px;
+      padding: 10px 20px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #1a3154 0%, #264573 100%);
+      border-bottom: 3px solid #43d4ff;
+      box-shadow: 0 6px 18px rgba(22, 45, 82, 0.32);
+      text-align: left;
+    }
+    .ba-rank-dots {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 64px;
+      opacity: 0.16;
+      background-image: radial-gradient(#ffffff 1.2px, transparent 1.2px);
+      background-size: 6px 6px;
+      pointer-events: none;
+    }
+    .ba-rank-inner {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .ba-rank-eyebrow {
+      font-size: 12px;
+      font-weight: 900;
+      font-style: italic;
+      color: #58dcff;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+    .ba-rank-grade {
+      font-size: 25px;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+    .ba-rank-meta {
+      flex: 1;
+      min-width: 140px;
+      padding-bottom: 2px;
+    }
+    .ba-rank-meta-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .ba-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #0e1e36;
+      overflow: hidden;
+    }
+    .ba-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #31c5ff, #8cf0ff);
+    }
+    .ba-rank-goal {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 3px;
+    }
+
+    .ba-float-grid {
+      pointer-events: auto;
+      padding-left: 4px;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 10px 14px;
+      width: fit-content;
+    }
+    .ba-float-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 140ms ease;
+    }
+    .ba-float-btn:hover {
+      transform: scale(1.08);
+    }
+    .ba-float-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1d3557;
+      line-height: 1.1;
+    }
+    .ba-badge-count {
+      position: absolute;
+      top: -2px;
+      right: 0;
+      z-index: 5;
+      background: #ff6a3d;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 0 6px;
+      border-radius: 3px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    }
+
+    .ba-right-top {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .ba-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ba-white-pill {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 4px;
+      border-bottom: 2px solid #dce6f2;
+      box-shadow: 0 3px 10px rgba(20, 45, 80, 0.14);
+      font-size: 12px;
+      font-weight: 900;
+      color: #1d3557;
+    }
+    .ba-pill-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ba-util-group {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-radius: 4px;
+      border-bottom: 2px solid #dce6f2;
+      box-shadow: 0 3px 10px rgba(20, 45, 80, 0.14);
+      display: flex;
+    }
+    .ba-util-btn {
+      padding: 7px 12px;
+      color: #254470;
+      border-left: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ba-util-btn:first-child { border-left: none; }
+    .ba-util-btn:hover { background: #f0f9ff; }
+
+    .ba-mid {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .ba-bubble {
+      pointer-events: auto;
+      position: absolute;
+      left: 47%;
+      top: 19%;
+      max-width: 325px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      border-left: 4px solid #39c5ff;
+      padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(24, 52, 92, 0.2);
+    }
+    .ba-bubble-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .ba-bubble-name { font-weight: 900; color: #2276c9; }
+    .ba-bubble-room { font-weight: 700; color: #94a3b8; }
+    .ba-bubble-text {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: #1d3557;
+      line-height: 1.55;
+    }
+
+    .ba-guide-badge {
+      pointer-events: auto;
+      position: absolute;
+      right: 12px;
+      top: 22%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .ba-guide-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e8f8ff 0%, #89ddff 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(32, 120, 190, 0.32);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms ease;
+    }
+    .ba-guide-badge:hover .ba-guide-circle { transform: scale(1.06); }
+    .ba-guide-pill {
+      margin-top: -10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #1b3254;
+      border: 2px solid #ffffff;
+      color: #ffd84d;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .ba-bottom {
+      display: grid;
+      gap: 10px;
+    }
+    .ba-cta-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-right: 4px;
+    }
+    .ba-cta-wrap {
+      pointer-events: auto;
+      position: relative;
+      padding-top: 18px;
+    }
+    .ba-cta-folder {
+      width: 96px;
+      height: 46px;
+      margin: 0 auto -12px;
+      border-radius: 8px 8px 0 0;
+      background: linear-gradient(180deg, #4fd2ff 0%, #1f9be8 100%);
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(20, 60, 110, 0.22);
+      transition: transform 150ms ease;
+    }
+    .ba-cta-wrap:hover .ba-cta-folder {
+      transform: skewX(-12deg) translateY(-4px);
+    }
+    .ba-cta-plate {
+      position: relative;
+      overflow: hidden;
+      min-width: 232px;
+      padding: 8px 24px;
+      border-radius: 5px;
+      background: #1a3154;
+      border: 2px solid #ffffff;
+      border-bottom: 4px solid #43d4ff;
+      box-shadow: 0 8px 22px rgba(18, 38, 70, 0.38);
+      text-align: center;
+    }
+    .ba-cta-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #67dcff;
+      line-height: 1.1;
+    }
+    .ba-cta-main {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .ba-dock {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid #ffffff;
+      border-radius: 9px;
+      padding: 6px 12px;
+      box-shadow: 0 6px 24px rgba(22, 48, 84, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ba-dock-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .ba-dock-btn {
+      position: relative;
+      padding: 4px 8px;
+      border-left: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 140ms ease;
+    }
+    .ba-dock-btn:first-child { border-left: none; }
+    .ba-dock-btn:hover { background: rgba(56, 189, 248, 0.1); }
+    .ba-dock-dot {
+      position: absolute;
+      top: 2px;
+      right: 16px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ff5a36;
+      box-shadow: 0 0 0 2px #ffffff;
+    }
+    .ba-dock-label {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #1d3557;
+      white-space: nowrap;
+    }
+    .ba-clock-box {
+      padding-left: 12px;
+      border-left: 1px solid rgba(148, 163, 184, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .ba-stripes {
+      display: flex;
+      gap: 4px;
+      opacity: 0.35;
+    }
+    .ba-stripes span {
+      display: block;
+      width: 6px;
+      height: 28px;
+      background: #2997e8;
+    }
+    .ba-stripes span:last-child { background: #1d3557; }
+
+    /* =====================================================================
+       【2】学マス風（スマホ縦 390×780 ＆ PC横ワイド 1080×608）
+       ===================================================================== */
+    .gm-frame {
+      position: relative;
+      overflow: hidden;
+      background: #f7efe6;
+      border: 4px solid #e8dfd5;
+      box-shadow: 0 20px 44px rgba(60, 42, 24, 0.22);
+      transition: width 240ms ease, height 240ms ease;
+    }
+    .gm-bg-click {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .gm-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .gm-sun-flare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 18%, rgba(255, 250, 235, 0.42) 0%, transparent 48%);
+      pointer-events: none;
+    }
+    .gm-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .gm-top {
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .gm-plv-btn {
+      pointer-events: auto;
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 14px rgba(90, 60, 30, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms ease;
+    }
+    .gm-plv-btn:hover { transform: scale(1.05); }
+    .gm-plv-core {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f6a756 0%, #e47c28 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+    .gm-switch-pill {
+      pointer-events: auto;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(90, 78, 68, 0.62);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .gm-top-right {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .gm-stat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gm-dark-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(74, 64, 57, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .gm-banner {
+      width: 160px;
+      height: 48px;
+      border-radius: 9px;
+      border: 2px solid #ffffff;
+      padding: 4px 10px;
+      background: linear-gradient(125deg, #2856a3 0%, #4696e6 58%, #ffd166 100%);
+      box-shadow: 0 4px 12px rgba(40, 60, 90, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+    .gm-dots {
+      display: flex;
+      gap: 4px;
+      padding-right: 8px;
+      margin-top: 3px;
+    }
+    .gm-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+    .gm-dots span:first-child { background: #f28b30; }
+
+    .gm-mid {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .gm-side-col {
+      pointer-events: auto;
+      position: absolute;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+    .gm-side-left { left: 12px; }
+    .gm-side-right { right: 12px; }
+
+    .gm-glass-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(8px);
+      border: 1.8px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(70, 45, 20, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3c322b;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .gm-glass-circle:hover {
+      background: rgba(255, 255, 255, 0.78);
+      transform: scale(1.05);
+    }
+    .gm-glass-circle--lg {
+      width: 56px;
+      height: 56px;
+    }
+    .gm-orange-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffc069 0%, #f28b30 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(200, 100, 20, 0.32);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gm-side-label {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #3c322b;
+      line-height: 1.1;
+    }
+    .gm-mini-tag {
+      margin-top: -6px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(74, 64, 57, 0.88);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .gm-ribbon-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #ff5e8e, #ff8566);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      box-shadow: 0 2px 6px rgba(200, 60, 90, 0.28);
+    }
+    .gm-bubble {
+      pointer-events: auto;
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #ffffff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px rgba(70, 45, 20, 0.18);
+      text-align: left;
+    }
+    .gm-bubble-text {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #3c322b;
+      line-height: 1.55;
+    }
+
+    .gm-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4px;
+    }
+    .gm-mission-wrap {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .gm-mission-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: -6px;
+      z-index: 2;
+    }
+    .gm-tap-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #3cd070;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .gm-step-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fff6d6, #ffe3f1, #dff4ff);
+      border: 1px solid #ffffff;
+      color: #4a3b31;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .gm-mission-bar {
+      max-width: 300px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(70, 60, 53, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 16px rgba(40, 28, 18, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .gm-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid #9be870;
+      color: #9be870;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gm-mission-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gm-koma-medal {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe28a, #f0932b);
+      color: #3c2814;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gm-produce-btn {
+      pointer-events: auto;
+      position: relative;
+      overflow: hidden;
+      width: 236px;
+      height: 58px;
+      margin-bottom: 6px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      background: linear-gradient(118deg, #cceaff 0%, #eef9ff 25%, #ffffff 47%, #ffe7f3 72%, #d5efff 100%);
+      box-shadow: 0 8px 24px rgba(85, 130, 175, 0.34), 0 0 18px rgba(255, 255, 255, 0.85), inset 0 1px 2px #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms ease;
+    }
+    .gm-produce-btn:hover { transform: scale(1.03); }
+    .gm-produce-ring {
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(126, 168, 204, 0.48);
+      pointer-events: none;
+    }
+    .gm-sparkle-top, .gm-sparkle-bottom {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .gm-sparkle-top { top: 2px; color: #6fa4d8; }
+    .gm-sparkle-bottom { bottom: 2px; color: #d48ab8; }
+    .gm-produce-label {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #2e2925;
+    }
+
+    .gm-dock-row {
+      pointer-events: auto;
+      width: 100%;
+      padding: 4px 8px 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .gm-corner-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #8c5425;
+      border: 2px solid #f8ebd8;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(70, 40, 15, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .gm-arch-dock {
+      flex: 1;
+      background: rgba(250, 234, 221, 0.96);
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffffff;
+      border-radius: 28px;
+      padding: 6px 8px;
+      box-shadow: 0 6px 20px rgba(80, 50, 20, 0.24);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+    }
+    .gm-dock-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #4a3b2f;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .gm-dock-tab:hover { color: #e87924; }
+    .gm-dock-tab.is-home {
+      color: #e87924;
+      font-weight: 900;
+      transform: translateY(-2px);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.93);
+      color: #ffffff;
+      border: 2px solid #38bdf8;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      white-space: nowrap;
+    }
+    .toast.is-open { opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sheen-anim::after, .hop-once, .float-badge { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+
+    <!-- 操作ヘッダー -->
+    <header class="toolbar">
+      <div class="toolbar-top">
+        <div>
+          <h1 class="toolbar-title">shogi-match 新ホーム画面モックアップ（ブルアカ風 ／ 学マス風）</h1>
+          <p class="toolbar-sub">キャラクター背景やボタンをクリックして会話・導線・「強くなる道」の変化を確認できます</p>
+        </div>
+        <div class="tab-group" role="tablist" aria-label="UIスタイル切替">
+          <button id="tab-ba" type="button" class="tab-btn is-active" onclick="setSkin('ba')">PC横：ブルアカ風</button>
+          <button id="tab-gakumas" type="button" class="tab-btn" onclick="setSkin('gakumas')">スマホ縦：学マス風</button>
+          <button id="tab-gakumas-pc" type="button" class="tab-btn" onclick="setSkin('gakumas-pc')">PC横：学マス風ワイド</button>
+        </div>
+      </div>
+      <div class="stage-row">
+        <span class="stage-label">強くなる道（状態切替）:</span>
+        <div id="stage-bar" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </header>
+
+    <!-- モックアップ表示領域 -->
+    <main class="stage-host">
+
+      <!-- =========================================================
+           【1】PC横画面：ブルアカ風（メモリアルロビー）
+           ========================================================= -->
+      <section id="skin-ba" class="game-ui ba-frame" aria-label="ブルアカ風PCホーム画面">
+        <div class="ba-bg-click" onclick="nextLine('ba')" title="クリックで台詞を切り替え">
+          <img id="ba-bg" class="ba-bg-img" src="./yakobi-lobby-landscape.webp" alt="部室のやこび姫" />
+          <div class="ba-top-mist"></div>
+        </div>
+
+        <button id="ba-restore" type="button" class="ba-restore-btn ba-skew hidden" onclick="setClean(false)">
+          <span class="ba-unskew" style="display:block; font-size:12px; font-weight:900; color:#1d3557;">UI表示に戻す</span>
+        </button>
+
+        <div id="ba-hud" class="ba-hud">
+          <!-- 上段 -->
+          <div class="ba-top-bar">
+            <div class="ba-left-col">
+              <!-- 左上斜めネイビー棋力プレート -->
+              <button type="button" class="ba-rank-card ba-skew" onclick="toast('やこびノート（プロフィール・棋力推移）を開く')">
+                <div class="ba-rank-dots"></div>
+                <div class="ba-rank-inner ba-unskew">
+                  <div>
+                    <div class="ba-rank-eyebrow">RANK</div>
+                    <div id="ba-grade" class="ba-rank-grade">3級</div>
+                  </div>
+                  <div class="ba-rank-meta">
+                    <div class="ba-rank-meta-top">
+                      <span id="ba-affil">竜王戦 6組</span>
+                      <span id="ba-rating" style="color:#7ee3ff;">R1,240</span>
+                    </div>
+                    <div class="ba-bar-track">
+                      <div id="ba-bar" class="ba-bar-fill" style="width:68%;"></div>
+                    </div>
+                    <div id="ba-goal" class="ba-rank-goal">2級まで あとR60</div>
+                  </div>
+                </div>
+              </button>
+
+              <!-- 左サイド透過アイコン群 -->
+              <div class="ba-float-grid">
+                <button type="button" class="ba-float-btn" onclick="toast('はじめての案内・遊び方ガイドを開く')">
+                  <svg viewBox="0 0 40 40" width="40" height="40">
+                    <circle cx="20" cy="20" r="17" fill="#ffffff" fill-opacity="0.9" stroke="#3aaeff" stroke-width="2"/>
+                    <path d="M13 22l12-6v12l-12-6zm12-3a3 3 0 010 6" fill="#2b7de9"/>
+                    <rect x="11" y="21" width="4" height="7" rx="1.5" fill="#1d3557"/>
+                  </svg>
+                  <span class="ba-float-label stroke-white">案内</span>
+                </button>
+
+                <button type="button" class="ba-float-btn" onclick="nextLine('ba')">
+                  <span class="ba-badge-count ba-skew"><span class="ba-unskew" style="display:block;">3</span></span>
+                  <svg viewBox="0 0 40 40" width="40" height="40">
+                    <rect x="7" y="6" width="26" height="28" rx="5" fill="#ff8fa3" stroke="#ffffff" stroke-width="2.5"/>
+                    <circle cx="20" cy="18" r="6" fill="#ffffff"/>
+                    <path d="M14 28c1.5-3 10.5-3 12 0" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  </svg>
+                  <span class="ba-float-label stroke-white">ひとこと</span>
+                </button>
+
+                <button type="button" class="ba-float-btn" onclick="toast('やこび姫の戦法占いを開く')">
+                  <svg viewBox="0 0 40 40" width="40" height="40">
+                    <rect x="8" y="7" width="24" height="27" rx="4" fill="#ffffff" stroke="#2d4c78" stroke-width="2.2"/>
+                    <rect x="14" y="4" width="12" height="6" rx="2" fill="#47c8ff"/>
+                    <path d="M14 18l3 3 8-7M14 26h12" stroke="#ff8a3d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  </svg>
+                  <span class="ba-float-label stroke-white">戦法占い</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 右上ホワイト斜めカプセル＋ユーティリティ -->
+            <div class="ba-right-top">
+              <div class="ba-pill-row">
+                <div class="ba-white-pill ba-skew">
+                  <div class="ba-pill-inner ba-unskew">
+                    <svg viewBox="0 0 20 20" width="16" height="16"><path d="M11 2L4 11h5l-1 7 8-10h-5l0-6z" fill="#46d160"/></svg>
+                    <span id="ba-streak">連続4日</span>
+                  </div>
+                </div>
+                <button type="button" class="ba-white-pill ba-skew" onclick="toast('コレクション（獲得した戦法・手筋の印 14/42）を開く')">
+                  <div class="ba-pill-inner ba-unskew">
+                    <svg viewBox="0 0 20 20" width="16" height="16"><polygon points="10,2 16,6 18,17 2,17 4,6" fill="#ffbe3b" stroke="#d48317" stroke-width="1.3"/></svg>
+                    <span>印 14 / 42</span>
+                  </div>
+                </button>
+                <button type="button" class="ba-white-pill ba-skew" onclick="toast('やこびノート（戦績・グラフ）を開く')">
+                  <div class="ba-pill-inner ba-unskew">
+                    <svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="8" fill="#38c6ff"/><path d="M6 12l3-3 2 2 3-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                    <span id="ba-rate-pill">R 1,240</span>
+                  </div>
+                </button>
+
+                <div class="ba-util-group ba-skew">
+                  <button type="button" class="ba-util-btn" title="やこびノート" onclick="toast('プロフィール・称号を開く')">
+                    <svg class="ba-unskew" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                      <rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                      <circle cx="7" cy="10" r="2.2"/><path d="M11 8h4M11 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="ba-util-btn" title="効果音" onclick="toast('駒音・効果音の切り替え')">
+                    <svg class="ba-unskew" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                      <path d="M3 8h3l4-4v12l-4-4H3V8zm10.5-2.5a5 5 0 010 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="ba-util-btn" title="全メニュー" onclick="toast('全機能メニューを開く')">
+                    <svg class="ba-unskew" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+                      <circle cx="5" cy="5" r="1.7"/><circle cx="10" cy="5" r="1.7"/><circle cx="15" cy="5" r="1.7"/>
+                      <circle cx="5" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="15" cy="10" r="1.7"/>
+                      <circle cx="5" cy="15" r="1.7"/><circle cx="10" cy="15" r="1.7"/><circle cx="15" cy="15" r="1.7"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ba-pill-row">
+                <button type="button" class="ba-white-pill ba-skew" style="padding:6px 11px;" title="台詞切替" onclick="nextLine('ba')">
+                  <svg class="ba-unskew" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="#254470" stroke-width="2">
+                    <path d="M4 7h11l-3-3M16 13H5l3 3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button type="button" class="ba-white-pill ba-skew" style="padding:6px 11px;" title="鑑賞モード" onclick="setClean(true)">
+                  <svg class="ba-unskew" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="#254470" stroke-width="2">
+                    <path d="M13 3h4v4M7 17H3v-4M17 3l-5 5M3 17l5-5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中段 -->
+          <div class="ba-mid">
+            <button type="button" class="ba-bubble" onclick="nextLine('ba')">
+              <div class="ba-bubble-head">
+                <span class="ba-bubble-name">やこび姫</span>
+                <span style="color:#cbd5e1;">|</span>
+                <span class="ba-bubble-room">将棋部室</span>
+              </div>
+              <p id="ba-speech" class="ba-bubble-text"></p>
+            </button>
+
+            <!-- 右側ちびやこび「強くなる道」バッジ -->
+            <button type="button" class="ba-guide-badge float-badge" onclick="triggerMain()">
+              <div class="ba-guide-circle">
+                <img class="pixelated" src="../../../public/characters/yakobihime-mini.webp" alt="" style="height:62px; width:auto; transform:translateY(3px);" />
+              </div>
+              <div id="ba-road-badge" class="ba-guide-pill">強くなる道 3/5</div>
+              <span id="ba-road-title" class="ba-float-label stroke-white" style="margin-top:3px;">詰みを覚える</span>
+            </button>
+          </div>
+
+          <!-- 下段 -->
+          <div class="ba-bottom">
+            <div class="ba-cta-row">
+              <button type="button" class="ba-cta-wrap" onclick="triggerMain()">
+                <div class="ba-cta-folder ba-skew">
+                  <svg class="ba-unskew" viewBox="0 0 36 30" width="32" height="27">
+                    <polygon points="18,2 29,7 32,26 4,26 7,7" fill="#fffdf7" stroke="#1a3154" stroke-width="2"/>
+                    <text x="18" y="21" text-anchor="middle" font-size="12" font-weight="900" fill="#1a3154">王</text>
+                  </svg>
+                </div>
+                <div class="ba-cta-plate ba-skew sheen-anim">
+                  <div class="ba-unskew">
+                    <div class="ba-cta-sub">つぎはこれ</div>
+                    <div id="ba-cta-label" class="ba-cta-main">教室で詰みを学ぶ</div>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <nav class="ba-dock" aria-label="メインメニュー">
+              <div id="ba-dock-items" class="ba-dock-grid"></div>
+              <div class="ba-clock-box">
+                <div class="ba-stripes">
+                  <span class="ba-skew"></span>
+                  <span class="ba-skew"></span>
+                  <span class="ba-skew"></span>
+                </div>
+                <div style="text-align:right; line-height:1.2;">
+                  <div style="font-size:12px; font-weight:900; color:#3399e6; letter-spacing:0.04em;">AI READY</div>
+                  <div id="ba-clock" style="font-size:12px; font-weight:900; color:#1d3557;">15:30</div>
+                </div>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           【2】学マス風（スマホ縦 390×780 ＆ PC横ワイド 1080×608）
+           ========================================================= -->
+      <section id="skin-gakumas" class="game-ui gm-frame hidden" aria-label="学マス風ホーム画面">
+        <div class="gm-bg-click" onclick="nextLine('gm')" title="クリックで台詞を切り替え">
+          <img id="gm-bg" class="gm-bg-img" src="./yakobi-lobby-portrait.webp" alt="放課後のやこび姫" />
+          <div class="gm-sun-flare"></div>
+        </div>
+
+        <div class="gm-hud">
+          <!-- 上段 -->
+          <div class="gm-top">
+            <div>
+              <button type="button" class="gm-plv-btn" onclick="toast('やこびノート（現在の棋力・昇級ゲージ）を開く')">
+                <svg viewBox="0 0 64 64" style="position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg);">
+                  <circle cx="32" cy="32" r="28" fill="none" stroke="#eee4d8" stroke-width="4.5"/>
+                  <circle id="gm-ring" cx="32" cy="32" r="28" fill="none" stroke="#f28b30" stroke-width="4.5"
+                    stroke-dasharray="176" stroke-dashoffset="56" stroke-linecap="round"/>
+                </svg>
+                <div class="gm-plv-core">
+                  <span style="font-size:12px; font-weight:700;">棋力</span>
+                  <strong id="gm-grade" style="font-size:14px; font-weight:900;">3級</strong>
+                </div>
+              </button>
+              <div>
+                <button type="button" class="gm-switch-pill" onclick="nextLine('gm')">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M2 5h11l-2.5-2.5M14 11H3l2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>会話</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="gm-top-right">
+              <div class="gm-stat-row">
+                <button type="button" class="gm-dark-pill" onclick="toast('レーティング推移を開く')">
+                  <span style="width:9px; height:9px; border-radius:999px; background:#ffb347; display:inline-block;"></span>
+                  <span id="gm-rating">R1,240</span>
+                </button>
+                <div class="gm-dark-pill">
+                  <span>◆</span>
+                  <span id="gm-streak">連続4日</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:flex-end;">
+                <button type="button" class="gm-banner" onclick="toast('第12期 竜王戦トーナメントへ移動')">
+                  <span style="font-size:12px; font-weight:800; color:#ffe999; line-height:1;">開催中</span>
+                  <span style="font-size:13px; font-weight:900; color:#ffffff; margin-top:2px;">第12期 竜王戦</span>
+                </button>
+                <div class="gm-dots"><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中段 -->
+          <div class="gm-mid">
+            <!-- 左端丸グラスボタン -->
+            <div class="gm-side-col gm-side-left">
+              <button type="button" style="display:flex; flex-direction:column; align-items:center;" onclick="toast('やこび姫の戦法占い（3つの質問）を開く')">
+                <div class="gm-glass-circle">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9"/>
+                  </svg>
+                </div>
+                <span class="gm-mini-tag">3問</span>
+                <span class="gm-side-label stroke-brown">戦法占い</span>
+              </button>
+
+              <button type="button" style="display:flex; flex-direction:column; align-items:center;" onclick="toast('名局の終盤戦をすぐ開始')">
+                <div class="gm-glass-circle gm-glass-circle--lg">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>
+                  </svg>
+                </div>
+                <span class="gm-side-label stroke-brown">終盤戦</span>
+              </button>
+            </div>
+
+            <!-- 右端丸グラスボタン -->
+            <div class="gm-side-col gm-side-right">
+              <button type="button" style="display:flex; flex-direction:column; align-items:center;" onclick="toast('定跡・駒・手筋・将棋界・用語の5図鑑シートを開く')">
+                <div class="gm-glass-circle">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z"/><path d="M8 7h6M8 11h6"/>
+                  </svg>
+                </div>
+                <span class="gm-side-label stroke-brown">図鑑</span>
+              </button>
+
+              <button type="button" style="display:flex; flex-direction:column; align-items:center;" onclick="toast('コレクション（獲得した戦法・手筋の印）を開く')">
+                <div class="gm-glass-circle">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="10" r="6"/><path d="M9 15.5L7 22l5-2.5L17 22l-2-6.5"/>
+                  </svg>
+                </div>
+                <span class="gm-side-label stroke-brown">実績・印</span>
+              </button>
+
+              <div style="display:flex; flex-direction:column; align-items:center; margin-top:4px;">
+                <span class="gm-ribbon-tag">着せ替え可</span>
+                <button type="button" class="gm-orange-circle" onclick="toast('やこびノート（盤・駒の着せ替え・成績）を開く')">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M6 4h11a2 2 0 012 2v14H6a2 2 0 01-2-2V6a2 2 0 012-2z"/><path d="M9 9h6M9 13h4"/>
+                  </svg>
+                </button>
+                <span class="gm-side-label stroke-brown">ノート</span>
+              </div>
+            </div>
+
+            <!-- 吹き出し -->
+            <button type="button" id="gm-bubble" class="gm-bubble" onclick="nextLine('gm')">
+              <p id="gm-speech" class="gm-bubble-text"></p>
+            </button>
+          </div>
+
+          <!-- 下段：TAP課題バー＋ホログラムピルCTA＋スマイルアーチドック -->
+          <div class="gm-bottom">
+            <button type="button" class="gm-mission-wrap" onclick="triggerMain()">
+              <div class="gm-mission-tags">
+                <span class="gm-tap-pill">TAP</span>
+                <span id="gm-step-tag" class="gm-step-pill">強くなる道 3 / 5</span>
+              </div>
+              <div class="gm-mission-bar">
+                <span class="gm-check">✓</span>
+                <span id="gm-mission-desc" class="gm-mission-text">教室の第2巻で玉のつかまえ方を学ぶ</span>
+                <span class="gm-koma-medal">歩</span>
+              </div>
+            </button>
+
+            <button type="button" class="gm-produce-btn sheen-anim" onclick="triggerMain()">
+              <span class="gm-produce-ring"></span>
+              <span class="gm-sparkle-top">✦</span>
+              <span class="gm-sparkle-bottom">✦</span>
+              <span id="gm-cta-label" class="gm-produce-label">将棋教室</span>
+            </button>
+
+            <div class="gm-dock-row">
+              <button type="button" class="gm-corner-btn" style="font-family:Georgia,serif;" onclick="toast('お知らせ・遊び方ヒントを開く')">i</button>
+              <nav class="gm-arch-dock" aria-label="ボトムドック">
+                <button type="button" class="gm-dock-tab" onclick="toast('将棋教室を開く')">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v10H8l-4 4V6z"/></svg>
+                  <span>教室</span>
+                </button>
+                <button type="button" class="gm-dock-tab" onclick="toast('将棋問題集を開く')">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,3 19,7 21,20 3,20 5,7"/></svg>
+                  <span>問題集</span>
+                </button>
+                <button type="button" class="gm-dock-tab is-home" onclick="toast('現在ホーム画面です')">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+                  <span>ホーム</span>
+                </button>
+                <button type="button" class="gm-dock-tab" onclick="toast('大会（竜王戦）を開く')">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 01-10 0V4zM4 5h3v3H4zM17 5h3v3h-3zM12 14v5M8 19h8"/></svg>
+                  <span>竜王戦</span>
+                </button>
+                <button type="button" class="gm-dock-tab" onclick="toast('自由対局（対局準備）を開く')">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg>
+                  <span>対局</span>
+                </button>
+              </nav>
+              <button type="button" class="gm-corner-btn" onclick="toast('設定・メニューを開く')">≡</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="global-toast" class="toast"></div>
+
+  <script>
+    const STEP_NAMES = ["駒を覚える", "初対局", "詰みを覚える", "竜王戦", "昇級・昇段"];
+
+    const STAGES = [
+      {
+        pill: "段1: 駒を覚える",
+        current: 1,
+        grade: "入門",
+        rating: "800",
+        affil: "教室 第1巻",
+        pct: 32,
+        goal: "9級まで あとR100",
+        streak: "1日目",
+        shortLabel: "将棋教室",
+        baCta: "将棋教室をはじめる",
+        mission: "教室の第1巻で駒の動かし方を覚えよう",
+        lines: [
+          "知ってる？ 最初に飛車と角の通り道を開けると、一気に攻めやすくなるんだよ！",
+          "はじめまして！ まずは将棋教室で、駒の動かし方からいっしょに覚えよう！"
+        ]
+      },
+      {
+        pill: "段2: 初対局",
+        current: 2,
+        grade: "8級",
+        rating: "920",
+        affil: "第1巻クリア",
+        pct: 58,
+        goal: "7級まで あとR40",
+        streak: "連続2日",
+        shortLabel: "初対局",
+        baCta: "はじめての対局へ",
+        mission: "CPUと振り駒で1局指してみよう（助言つき）",
+        lines: [
+          "駒の動き、ばっちり覚えたね！ さっそく振り駒で1局指してみよう！",
+          "困ったときは盤の横からそっと助言するから、思いきって指してみてね。"
+        ]
+      },
+      {
+        pill: "段3: 詰みを覚える",
+        current: 3,
+        grade: "3級",
+        rating: "1,240",
+        affil: "竜王戦 6組",
+        pct: 68,
+        goal: "2級まで あとR60",
+        streak: "連続4日",
+        shortLabel: "将棋教室",
+        baCta: "教室で詰みを学ぶ",
+        mission: "教室の第2巻で三手の読みと玉のつかまえ方を学ぶ",
+        lines: [
+          "知ってる？ 朝いちばんに3手詰を1問解くと、終盤の読みがとっても冴えるんだよ！",
+          "次は玉のつかまえ方を覚えよう！ 頭金が決まるとすごく気持ちいいよ！"
+        ]
+      },
+      {
+        pill: "段4: 竜王戦",
+        current: 4,
+        grade: "1級",
+        rating: "1,460",
+        affil: "竜王戦 6組",
+        pct: 82,
+        goal: "初段まで あとR40",
+        streak: "連続7日",
+        shortLabel: "竜王戦",
+        baCta: "竜王戦に出場する",
+        mission: "6組トーナメントに出場して昇級をめざそう",
+        lines: [
+          "いよいよ竜王戦デビューだね！ 個性豊かな棋士たちが待ってるよ！",
+          "棋士名鑑で『推しの棋士』を見つけて、優勝予想をするのもおすすめだよ。"
+        ]
+      },
+      {
+        pill: "段5: 昇級・昇段",
+        current: 5,
+        grade: "初段",
+        rating: "1,540",
+        affil: "竜王戦 4組",
+        pct: 48,
+        goal: "二段まで あとR110",
+        streak: "連続12日",
+        shortLabel: "すぐ対局",
+        baCta: "振り駒ですぐ対局",
+        mission: "通常対局でレーティングを上げて二段をめざそう",
+        lines: [
+          "初段おめでとう！ 今日は自由対局にする？ それとも名局の終盤戦？",
+          "集めた戦法コレクションで、盤や駒の見た目も着せ替えられるよ！"
+        ]
+      },
+      {
+        pill: "中断対局あり",
+        current: 3,
+        grade: "3級",
+        rating: "1,240",
+        affil: "竜王戦 5組",
+        pct: 68,
+        goal: "2級まで あとR60",
+        streak: "連続4日",
+        shortLabel: "対局再開",
+        baCta: "中断した対局を再開",
+        mission: "中断した対局（42手目・四間飛車）の続きから指す",
+        lines: [
+          "さっきの対局、42手目の勝負どころで中断してあるよ。続きを指そう！"
+        ]
+      }
+    ];
+
+    const BA_DOCK = [
+      { id: "tutorial",   step: 1, label: "教室",     svg: '<path d="M12 4L3 9l9 5 9-5-9-5z" fill="#48c6ff"/><path d="M6 12v5c3 2 9 2 12 0v-5" stroke="#1d3557" stroke-width="2" fill="none"/>' },
+      { id: "problems",   step: 3, label: "問題集",   svg: '<polygon points="12,3 19,7 21,20 3,20 5,7" fill="#7ad8ff" stroke="#1d3557" stroke-width="1.8"/>' },
+      { id: "match",      step: 2, label: "自由対局", svg: '<rect x="4" y="4" width="16" height="16" rx="2" fill="#9be4ff" stroke="#1d3557" stroke-width="1.8"/><path d="M4 10h16M10 4v16" stroke="#1d3557" stroke-width="1.5"/>' },
+      { id: "endgame",    step: 3, label: "終盤戦",   svg: '<circle cx="12" cy="13" r="7" fill="#6fd2ff" stroke="#1d3557" stroke-width="1.8"/><path d="M12 9v4l3 2M9 3h6" stroke="#1d3557" stroke-width="1.8" stroke-linecap="round"/>' },
+      { id: "tournament", step: 4, label: "竜王戦",   svg: '<path d="M7 4h10v5a5 5 0 01-10 0V4z" fill="#ffcf4d" stroke="#1d3557" stroke-width="1.8"/><path d="M12 14v5M8 19h8" stroke="#1d3557" stroke-width="2" stroke-linecap="round"/>' },
+      { id: "opening",    step: 0, label: "定跡図鑑", svg: '<path d="M4 5h7v14H4z" fill="#b4ecff" stroke="#1d3557" stroke-width="1.8"/><path d="M11 5h9v14h-9z" fill="#ffffff" stroke="#1d3557" stroke-width="1.8"/>' },
+      { id: "dex",        step: 0, label: "用語・駒", svg: '<circle cx="11" cy="11" r="6" fill="#9be4ff" stroke="#1d3557" stroke-width="1.8"/><path d="M15.5 15.5L20 20" stroke="#1d3557" stroke-width="2.2" stroke-linecap="round"/>' }
+    ];
+
+    let state = {
+      skin: "ba",
+      stageIdx: 2,
+      lineIdx: 0
+    };
+    let toastTimer = null;
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const el = document.getElementById("ba-clock");
+      if (el) el.textContent = hh + ":" + mm;
+    }
+
+    function init() {
+      document.getElementById("stage-bar").innerHTML = STAGES.map((s, i) => (
+        '<button type="button" id="st-btn-' + i + '" class="stage-btn" onclick="setStage(' + i + ')">' + s.pill + "</button>"
+      )).join("");
+      updateClock();
+      setInterval(updateClock, 30000);
+      render();
+    }
+
+    function setSkin(skin) {
+      state.skin = skin;
+      setClean(false);
+      render();
+    }
+
+    function setStage(idx) {
+      state.stageIdx = idx;
+      state.lineIdx = 0;
+      render();
+    }
+
+    function setClean(clean) {
+      document.getElementById("ba-hud").classList.toggle("hidden", clean);
+      document.getElementById("ba-restore").classList.toggle("hidden", !clean);
+    }
+
+    function nextLine(prefix) {
+      const st = STAGES[state.stageIdx];
+      state.lineIdx = (state.lineIdx + 1) % st.lines.length;
+      render();
+      const img = document.getElementById(prefix === "ba" ? "ba-bg" : "gm-bg");
+      if (img) {
+        img.classList.remove("hop-once");
+        void img.offsetWidth;
+        img.classList.add("hop-once");
+      }
+    }
+
+    function triggerMain() {
+      const st = STAGES[state.stageIdx];
+      toast("▶ " + st.baCta + "（" + st.mission + "）");
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("global-toast");
+      el.textContent = msg;
+      el.classList.add("is-open");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("is-open"), 2100);
+    }
+
+    function render() {
+      ["ba", "gakumas", "gakumas-pc"].forEach((k) => {
+        document.getElementById("tab-" + k).classList.toggle("is-active", state.skin === k);
+      });
+      STAGES.forEach((_, i) => {
+        document.getElementById("st-btn-" + i).classList.toggle("is-active", state.stageIdx === i);
+      });
+
+      const elBa = document.getElementById("skin-ba");
+      const elGm = document.getElementById("skin-gakumas");
+      elBa.classList.toggle("hidden", state.skin !== "ba");
+      elGm.classList.toggle("hidden", !state.skin.startsWith("gakumas"));
+
+      const st = STAGES[state.stageIdx];
+      const line = st.lines[state.lineIdx] || st.lines[0];
+
+      // ブルアカ風
+      document.getElementById("ba-grade").textContent = st.grade;
+      document.getElementById("ba-affil").textContent = st.affil;
+      document.getElementById("ba-rating").textContent = "R" + st.rating;
+      document.getElementById("ba-rate-pill").textContent = "R " + st.rating;
+      document.getElementById("ba-bar").style.width = st.pct + "%";
+      document.getElementById("ba-goal").textContent = st.goal;
+      document.getElementById("ba-streak").textContent = st.streak;
+      document.getElementById("ba-speech").textContent = line;
+      document.getElementById("ba-road-badge").textContent = "強くなる道 " + st.current + "/5";
+      document.getElementById("ba-road-title").textContent = STEP_NAMES[st.current - 1];
+      document.getElementById("ba-cta-label").textContent = st.baCta;
+
+      document.getElementById("ba-dock-items").innerHTML = BA_DOCK.map((d) => {
+        const rec = d.step === st.current || (st.current === 5 && (d.id === "match" || d.id === "endgame"));
+        return (
+          '<button type="button" class="ba-dock-btn" onclick="toast(\'' + d.label + 'を開く\')">' +
+          (rec ? '<span class="ba-dock-dot"></span>' : "") +
+          '<svg viewBox="0 0 24 24" width="24" height="24">' + d.svg + "</svg>" +
+          '<span class="ba-dock-label">' + d.label + "</span>" +
+          "</button>"
+        );
+      }).join("");
+
+      // 学マス風（縦／PCワイド切替）
+      const gmBg = document.getElementById("gm-bg");
+      const gmBubble = document.getElementById("gm-bubble");
+      if (state.skin === "gakumas-pc") {
+        elGm.style.width = "1080px";
+        elGm.style.height = "608px";
+        elGm.style.borderRadius = "20px";
+        gmBg.src = "./yakobi-lobby-landscape.webp";
+        gmBg.style.objectPosition = "center center";
+        gmBubble.style.left = "48%";
+        gmBubble.style.top = "18%";
+        gmBubble.style.maxWidth = "310px";
+      } else {
+        elGm.style.width = "390px";
+        elGm.style.height = "780px";
+        elGm.style.borderRadius = "34px";
+        gmBg.src = "./yakobi-lobby-portrait.webp";
+        gmBg.style.objectPosition = "center 16%";
+        gmBubble.style.left = "12px";
+        gmBubble.style.top = "10px";
+        gmBubble.style.maxWidth = "235px";
+      }
+
+      document.getElementById("gm-grade").textContent = st.grade;
+      document.getElementById("gm-rating").textContent = "R" + st.rating;
+      document.getElementById("gm-streak").textContent = st.streak;
+      document.getElementById("gm-ring").style.strokeDashoffset = String(Math.round(176 * (1 - st.pct / 100)));
+      document.getElementById("gm-speech").textContent = line;
+      document.getElementById("gm-step-tag").textContent = "強くなる道 " + st.current + " / 5";
+      document.getElementById("gm-mission-desc").textContent = st.mission;
+      document.getElementById("gm-cta-label").textContent = st.shortLabel;
+    }
+
+    init();
+  </script>
+</body>
+</html>
