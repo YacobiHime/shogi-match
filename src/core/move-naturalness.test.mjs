@@ -240,4 +240,20 @@ describe('指し手の自然さ', () => {
     expect(evaluate('5a5b').tags).toContain('early-king');
     expect(evaluate('5a4b').tags).toContain('castle-build');
   });
+
+  test('序盤の角打ち・飛車打ちは、駒組みの手より目に付きにくくする(角換わりの▽9五角など)', () => {
+    const moves = ['7g7f', '3c3d', '8h2b+', '3a2b', '7i8h'];
+    const position = positionAfter(moves);
+    const early = createNaturalnessEvaluator(position.sfen, { moveHistory: moves });
+    for (const usi of ['B*9e', 'B*9d', 'B*2d']) {
+      expect(early(usi).tags, usi).toContain('early-big-drop');
+      expect(early(usi).weight, usi).toBeLessThan(early('2b3c').weight);
+    }
+    // ▽9五角は王手なので候補には入る(目に付きにくいだけ)。
+    expect(early('B*9e').purposeful).toBe(true);
+    // 30手目からは、同じ角打ちを今までどおりの重さで見る。
+    const later = createNaturalnessEvaluator(position.sfen, { moveHistory: moves, ply: 40 });
+    expect(later('B*9d').tags).not.toContain('early-big-drop');
+    expect(later('B*9d').weight).toBeCloseTo(early('B*9d').weight * 2);
+  });
 });

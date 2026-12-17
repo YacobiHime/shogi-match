@@ -26,6 +26,9 @@ export const OBVIOUS_MOVE_TAGS = new Set([
 export const LOW_NATURALNESS_THRESHOLD = 0.3;
 
 const OPENING_KING_PLY = 30;
+/** この手数までの角打ち・飛車打ちは、駒組みの手より目に付きにくくする(docs/cpu-human-model-design.mdの15章)。 */
+const OPENING_BIG_DROP_PLY = 30;
+const EARLY_BIG_DROP_FACTOR = 0.5;
 const CASTLE_BUILD_PLY = 40;
 const BIG_PIECES = new Set(["B", "R", "+B", "+R"]);
 /** 優勢側が駒の交換を好み始める評価値。 */
@@ -320,6 +323,8 @@ export function createNaturalnessEvaluator(sfen, { moveHistory = [], ply, simpli
           if (next && !isKingAttacked(next.board, me)) apply(1.2, "develop");
         }
       }
+      // 序盤の大駒は手に持っておくのがふつう。狙いがあっても、駒組みの手より目に付きにくくする(王手の角打ちも同じ)。
+      if (BIG_PIECES.has(drop) && currentPly < OPENING_BIG_DROP_PLY) apply(EARLY_BIG_DROP_FACTOR, "early-big-drop");
       if (!givesCheck && !threatensPiece && !defends && !tags.includes("develop")) {
         if (relativeRank(to, me) >= 7) {
           const edge = [1, 9].includes(relativeFile(to, me));

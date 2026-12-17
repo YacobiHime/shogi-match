@@ -11,6 +11,7 @@ import { isOwnShuffle } from './move-shuffle.mjs';
 import { FastBoard } from './fast-board.mjs';
 import { HAND_SHAPE_WEIGHTS, MATE, evaluateTerms, scoreMoves, searchBestMove, magicCandidates, visibleSacrificeUsi } from './logic-search.mjs';
 import { playLight, stateFromSfen } from './logic-position.mjs';
+import { isKingAttacked } from './piece-movement.mjs';
 import { QUIET_ORDER, quietKind, situationalOrder } from './reason-move.mjs';
 import { legalMoves } from './light-moves.mjs';
 import { createRng } from './ryuo-random.mjs';
@@ -124,6 +125,14 @@ function priorsOf(context, usiList) {
 
 /** 定跡の手を外れる、最善との差。 */
 const BOOK_MARGIN = 120;
+/**
+ * 序盤(PHASE_OPEN_PLYまで)の角打ち・飛車打ちは、打たない手よりこれ以上よいときだけ指す(docs/cpu-human-model-design.mdの15章)。
+ * 人は序盤の大駒を手に持っておく。前は角換わりのあと、浅い読みでは王手の▽9五角、深い読みでは▽6五角を毎回打っていた。
+ */
+export const EARLY_BIG_DROP_MARGIN = 150;
+/** 角打ちとほかの手を比べる読みの手数の上限(深く読むと時間内に点が出ない)。 */
+const EARLY_DROP_DEPTH = 3;
+const isBigDrop = (usi) => /^[BR]\*/.test(usi);
 /** 心得に当たる手を確かめる時間の下限(ミリ秒。52-3のK4)。 */
 const RULE_CHECK_MS = 150;
 
@@ -153,11 +162,12 @@ function bestReason(sfen, usi, score) {
  * 考えて1手を選ぶ。
  * lastMoveは直前の相手の手(人の好みの「取り返し」を見る。なくてもよい)。
  * rulesは心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。最善との差が小さい手のあいだだけで効かせる。
+ * plyは次に指すのが何手目か(序盤の角打ち・飛車打ちを控える。docs/cpu-human-model-design.mdの15章)。なければSFENの手数。
  * historyは初めからの手(USI)。何もない局面で、自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)。
  * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null, magicChance?: number }, planMove?: string | null, random?: () => number, lastMove?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null, history?: readonly string[] | null }} options
  * @returns {{ move: string, stage: string, reason: string, score: number, line: string[], skipped: string[], mate?: number, rule?: string, ruleGood?: boolean, base?: string } | null}
  */
-export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null, rules = null, history = null }) {
+export function chooseThinkingMove({ sfen, profile, planMove = null, random = Math.random, lastMove = null, rules = null, history = null, ply = null }) {
   const skipped = [];
   // プロの序盤の手(40-9): 作戦の手がないときは、プロが何局も指した手を、育った時代の手を多めに選ぶ。駒の損得の確かめは作戦の手と同じ(下の3)。
   // 前の版(classic)と、比べ用の選手(noBook)では使わない。
@@ -215,6 +225,25 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
   // 3. 定跡: 最善より大きく劣らなければ定跡の手。
   const checkDepth = Math.max(1, depth - 1);
   const scoreOpts = () => ({ depth: checkDepth, qdepth, maxTimeMs: Math.max(30, Math.min(Math.round(profile.timeMs / 3), deadline - Date.now())), shapeScale: profile.shapeScale, shape, classic, weights, prior, basicFloor });
+  // 序盤の大駒は手に持っておく(15章): 読みの最善が角打ち・飛車打ちなら、打たない手のうち差がEARLY_BIG_DROP_MARGIN以内の手を指す。
+  // 王手をかけられている局面(合い駒)と詰みの手では使わない。前の版(classic)でも使わない。
+  // 手数はSFENの4つめでなく、呼ぶ側が渡す本当の手数(対局・観戦の局面のSFENは手数がいつも1。渡されなければSFENの手数)。
+  const earlyGame = !ending && (Number.isInteger(ply) ? ply : plyOf(sfen)) <= PHASE_OPEN_PLY;
+  const here = stateFromSfen(sfen);
+  /** 角打ち・飛車打ちを控える局面か。控えるなら、人が指しそうな手・往復の言い換えの候補からも外す。 */
+  const holdDrops = !classic && earlyGame && !isKingAttacked(here.board, here.turn);
+  if (holdDrops && isBigDrop(best.move) && Math.abs(best.score) < MATE - 100) {
+    const quick = scoreMoves(sfen, legalMoves(here).filter((usi) => !isBigDrop(usi)), { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: 60 });
+    const tried = [...quick].sort((x, y) => y[1].score - x[1].score).slice(0, 4).map(([usi]) => usi);
+    if (tried.length) {
+      // 読みで時間を使い切っていても比べられるよう、決まった時間で、角打ちも同じ深さ(3手まで)で読み直して比べる。
+      const scores = scoreMoves(sfen, [best.move, ...tried], { ...scoreOpts(), depth: Math.min(EARLY_DROP_DEPTH, checkDepth), maxTimeMs: Math.max(120, Math.round(profile.timeMs / 3)) });
+      const reference = scores.get(best.move)?.score ?? best.score;
+      const kept = tried.filter((usi) => (scores.get(usi)?.score ?? -Infinity) >= reference - EARLY_BIG_DROP_MARGIN)
+        .sort((x, y) => scores.get(y).score - scores.get(x).score)[0];
+      if (kept) best = { ...best, move: kept, score: scores.get(kept).score, pv: scores.get(kept).pv };
+    }
+  }
   if (planMove && planMove !== best.move) {
     // 定跡の手は、駒の損得と詰みだけで比べる(形の点では外さない。docs/disciple-mode-design.mdの35-6)。
     // 前は形の点も入れて比べ、強い棋士ほど5手目あたりで定跡を外れていた。
@@ -274,7 +303,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
       const context = human();
       const legal = legalMoves(state);
       const priors = priorsOf(context, legal);
-      const top = legal.filter((usi) => usi !== best.move && !(shuffles && isOwnShuffle(history, usi))).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
+      const top = legal.filter((usi) => usi !== best.move && !(shuffles && isOwnShuffle(history, usi)) && !(holdDrops && isBigDrop(usi))).sort((a, b) => priors.get(b) - priors.get(a)).slice(0, HUMAN_CANDIDATES);
       const bestPrior = priors.get(best.move) ?? -Infinity;
       const tried = top.filter((usi) => priors.get(usi) > bestPrior);
       if (tried.length) {
@@ -290,7 +319,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
     }
     // 最善が往復なら、ほかの手で最善との差が手順表の幅に収まる手を探す(人は差が小さければ往復しない)。
     if (shuffles && isOwnShuffle(history, best.move) && Date.now() < deadline - 30) {
-      const quick = scoreMoves(sfen, legalMoves(state).filter((usi) => !isOwnShuffle(history, usi)), { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: 60 });
+      const quick = scoreMoves(sfen, legalMoves(state).filter((usi) => !isOwnShuffle(history, usi) && !(holdDrops && isBigDrop(usi))), { ...scoreOpts(), depth: 1, qdepth: 2, maxTimeMs: 60 });
       const tried = [...quick].sort((x, y) => y[1].score - x[1].score).slice(0, 4).map(([usi]) => usi);
       if (tried.length) {
         const scores = scoreMoves(sfen, [best.move, ...tried], scoreOpts());
@@ -365,7 +394,7 @@ export function budgetProfile(profile, budgetMs) {
  * budgetMsは1手の時間の上限(観戦の本局。38章)。
  * @param {{ sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null, history?: readonly string[] | null, magic?: number }} request
  */
-export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null, rules = null, history = null, magic = 0 }) {
+export async function thinkHere({ sfen, levels, planMove, seed, budgetMs = 0, lastMove = null, era = null, rules = null, history = null, magic = 0, ply = null }) {
   const rng = createRng(seed >>> 0);
-  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era, magicChance: magic }, planMove, random: () => rng.next(), lastMove, rules, history });
+  return chooseThinkingMove({ sfen, profile: { ...budgetProfile(thinkProfile(levels), budgetMs), era, magicChance: magic }, planMove, random: () => rng.next(), lastMove, rules, history, ply });
 }

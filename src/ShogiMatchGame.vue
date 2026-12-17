@@ -14933,6 +14933,7 @@ async function reasonCpuMove(planMove: string | null, legalMoves: string[]) {
     lastMove,
     history: moveHistory.slice(-8),
     era: "reiwa",
+    ply: plyAfter,
   });
   const move = typeof thought?.move === "string" && legalMoves.includes(thought.move) ? thought.move : "";
   if (move) void noteReasonThought(sfen, thought, lastMove, plyAfter);

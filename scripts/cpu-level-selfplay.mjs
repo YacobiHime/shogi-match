@@ -248,7 +248,7 @@ async function playGame(engines, players, seed, openingPlies = 0) {
       const found = chooseGuidedMove({ sfen, candidates: result?.candidates ?? [], ply, legalMoves: moves });
       return found && moves.includes(found.move) ? { move: found.move } : { move: result?.move && moves.includes(result.move) ? result.move : moves[0] };
     })() : strength.thinkProfile ? (() => {
-      const found = chooseThinkingMove({ sfen, profile: strength.thinkProfile, random, lastMove: history.at(-1) ?? null, history: strength.thinkProfile.keepShuffle ? null : history.slice(-8) });
+      const found = chooseThinkingMove({ sfen, profile: strength.thinkProfile, random, lastMove: history.at(-1) ?? null, history: strength.thinkProfile.keepShuffle ? null : history.slice(-8), ply: ply + 1 });
       return found && moves.includes(found.move) ? { move: found.move } : { move: moves[0] };
     })() : strength.fullSearch ? (() => {
       const found = searchBestMove(sfen, { ...strength.fullSearch, maxNodes: 2e6 });

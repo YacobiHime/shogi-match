@@ -242,4 +242,24 @@ describe("気づきと評価値から選ぶCPU", () => {
     }
     expect(shallowSacrifices).toBeGreaterThan(0);
   }, 20000);
+
+  test("駒をただで渡す王手が、目に付いた手の枠を埋めない(角換わりの▽9五角だけが残らない)", async () => {
+    const position = Position.newBySFEN(STANDARD_SFEN);
+    for (const usi of ["7g7f", "3c3d", "8h2b+", "3a2b", "7i8h"]) position.doMove(position.createMoveByUSI(usi));
+    const legalMoves = legal(position.sfen);
+    const evaluate = createNaturalnessEvaluator(position.sfen, { moveHistory: ["7g7f", "3c3d", "8h2b+", "3a2b", "7i8h"] });
+    // 王手になる角打ちのうち、9五のほかはただで取られる。
+    expect(evaluate("B*7g").tags).toContain("piece-sacrifice");
+    const values = { "7a6b": 40, "2b3c": 30, "6a5b": 10, "B*9e": -550 };
+    let checkDrops = 0;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const choice = await chooseAwareMove({ strength: { ...strength(20), engineBestVisibility: 0, engineTopVisibility: 0 },
+        sfen: position.sfen, moveHistory: ["7g7f", "3c3d", "8h2b+", "3a2b", "7i8h"], legalMoves,
+        search: fakeSearch(["7a6b", "2b3c", "6a5b"], values), verify: fakeVerify(values), random: createRng(seed).next });
+      expect(choice.consideredMoves.length).toBeGreaterThan(1);
+      for (const move of ["B*8f", "B*7g", "B*6h", "B*4h"]) expect(choice.consideredMoves).not.toContain(move);
+      checkDrops += Number(choice.move === "B*9e");
+    }
+    expect(checkDrops).toBeLessThan(20);
+  }, 30000);
 });

@@ -13,6 +13,8 @@ type ThinkRequest = {
   history?: readonly string[] | null;
   /** 妙手のスキルが働く確率(docs/magic-move-design.mdの5章)。 */
   magic?: number;
+  /** 次に指すのが何手目か(序盤の角打ちを控える。docs/cpu-human-model-design.mdの15章)。 */
+  ply?: number | null;
 };
 
 export function createThinker() {

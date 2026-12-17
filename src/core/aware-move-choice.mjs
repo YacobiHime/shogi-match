@@ -175,7 +175,12 @@ export async function chooseAwareMove({ strength, sfen, legalMoves, moveHistory 
   for (const chance of awareness.chances) {
     const seen = ["free-capture", "winning-capture"].includes(chance.kind) ? noticed.freeCapture
       : chance.kind === "fork" ? noticed.threat : chance.kind === "mate" ? noticed.mate1 : true;
-    if (seen) for (const move of chance.moves) add(move, chance.kind, chance.kind === "mate" ? 10 : 5, chance.value);
+    // 駒をただで渡す王手は、目に付いた手の枠を使わない(詰みは別のmateで、最善手はengineで足す)。
+    // 使うと、序盤の角打ちの王手(▽9五角など)が枠を埋め、ほかの手が残らない(docs/cpu-human-model-design.mdの15章)。
+    if (seen) for (const move of chance.moves) {
+      if (chance.kind === "check" && naturalness.isSacrifice(move)) continue;
+      add(move, chance.kind, chance.kind === "mate" ? 10 : 5, chance.value);
+    }
     else if (!missed.includes(chance.kind)) missed.push(chance.kind);
   }
   if (plan) add(plan, "plan", 6);

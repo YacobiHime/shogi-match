@@ -107,7 +107,7 @@ const phaseOf = (ply) => (ply <= 30 ? 'opening' : ply <= 80 ? 'middle' : 'ending
           const profile = playerProfile(player);
           const seeded = createRng((Number(options.seed) * 7919 + ply * 31 + k) >>> 0);
           // 棋士の育った時代は、その棋譜の時代にする(プロの序盤の手。40-9)。
-          const thought = chooseThinkingMove({ sfen, profile: { ...profile, era: group }, random: () => seeded.next(), lastMove: ply > 0 ? parsed.moves[ply - 1] : null });
+          const thought = chooseThinkingMove({ sfen, profile: { ...profile, era: group }, random: () => seeded.next(), lastMove: ply > 0 ? parsed.moves[ply - 1] : null, ply: ply + 1 });
           const hit = thought?.move === pro;
           add(player, `phase:${phaseOf(ply + 1)}`, hit);
           add(player, `group:${group}`, hit);

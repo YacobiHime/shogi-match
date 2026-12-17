@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseThinkingMove, thinkProfile } from './reason-think.mjs';
 import { FastBoard } from './fast-board.mjs';
+import { createRng } from './ryuo-random.mjs';
 
 const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
 const strong = thinkProfile({ reading: 49, plan: 49, steady: 49, mate: 49 });
@@ -82,4 +83,16 @@ describe('自分の駒の往復を選ばない(docs/magic-move-design.mdの6章�
     }
     expect(shuffles).toBe(0);
   });
+  it('序盤は角を手に持っておき、角換わりのあとの▽9五角・▽6五角を毎回は打たない(cpu-human-model-designの15章)', () => {
+    // ▲7六歩▽3四歩▲2二角成▽同銀▲8八銀のあと(後手番)。前は能力Lv12が王手の▽9五角、Lv40〜49が▽6五角を打っていた。
+    const sfen = 'lnsgkg1nl/1r5s1/pppppp1pp/6p2/9/2P6/PP1PPPPPP/1S5R1/LN1GKGSNL w Bb 1';
+    for (const lv of [12, 49]) {
+      const profile = { ...thinkProfile({ reading: lv, plan: lv, steady: lv, mate: lv }), bookUse: 0, skip: 0, skipOpen: 0 };
+      for (let seed = 1; seed <= 3; seed += 1) {
+        const rng = createRng(seed);
+        const got = chooseThinkingMove({ sfen, profile, random: () => rng.next(), ply: 6 });
+        expect(got.move, `Lv${lv}`).not.toMatch(/^[BR]\*/);
+      }
+    }
+  }, 60000);
 });
