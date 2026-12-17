@@ -6124,6 +6124,8 @@
 .shogi-stage__next-text { display: grid; min-width: 0; }
 .shogi-stage__next-text small { color: #7a4512; font-size: 0.82em; font-weight: 900; letter-spacing: 0.12em; }
 .shogi-stage__next-text b { overflow: hidden; font-size: 1.3em; font-weight: 900; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+/* 7字以上の名前(「将棋教室ではじめる」など)は少し小さくし、2行まで折り返して切らない。 */
+.shogi-stage__next-text b.shogi-stage__next-long { display: -webkit-box; font-size: 1.1em; line-height: 1.15; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .shogi-stage__next-go { font-size: 1.35em; font-weight: 900; }
 .shogi-game .shogi-stage__restore {
   position: absolute;

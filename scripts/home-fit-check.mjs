@@ -66,7 +66,8 @@ function stress() {
   const top = document.querySelector('.shogi-stage__cluster-top');
   if (top && !top.querySelector('.shogi-stage__sub')) top.insertAdjacentHTML('beforeend', '<button type="button" class="shogi-stage__sub"></button>');
   set('.shogi-stage__sub', '続きを指す（決勝T1回戦）');
-  set('.shogi-stage__next-text b', '天鷺羽音対策');
+  set('.shogi-stage__next-text b', '将棋教室ではじめる');
+  document.querySelector('.shogi-stage__next-text b')?.classList.add('shogi-stage__next-long');
   set('.shogi-stage__me b', 'やこびひめ');
   const wrap = document.querySelector('.shogi-title__next-wrap');
   let sub = document.querySelector('.shogi-title__next-sub');

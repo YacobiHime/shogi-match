@@ -200,7 +200,7 @@
               </button>
               <button type="button" class="shogi-stage__next" :data-next="homeNext.id" @click="startHomeNext">
                 <span class="shogi-stage__next-icon"><HomeIcon :name="homeNext.id === 'resume' ? 'resume' : homeNextIcon" /></span>
-                <span class="shogi-stage__next-text"><small>つぎはこれ</small><b>{{ homeNext.label }}</b></span>
+                <span class="shogi-stage__next-text"><small>つぎはこれ</small><b :class="{ 'shogi-stage__next-long': homeNext.label.length > 6 }">{{ homeNext.label }}</b></span>
                 <span class="shogi-stage__next-go" aria-hidden="true">▶</span>
               </button>
               <button type="button" class="shogi-stage__side shogi-stage__side--story" data-story-tile @click="openStory">
