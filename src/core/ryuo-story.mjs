@@ -249,14 +249,17 @@ export const HANANE_LINES = Object.freeze({
 const pick = (lines, count) => lines[Math.abs(count) % lines.length];
 
 /**
- * 対局前の羽音の一言。vsUserは、これまでのプレイヤーとの対戦成績(プレイヤーから見た勝ち・負け)。
- * @param {{ wins: number, losses: number } | null | undefined} vsUser
+ * 対局前の羽音の一言。vsUserは、これまでのプレイヤーとの対戦成績(プレイヤーから見た勝ち・負け。lastWinは直前の対局でプレイヤーが勝ったか)。
+ * @param {{ wins: number, losses: number, lastWin?: boolean | null } | null | undefined} vsUser
  */
 export function hananeBeforeLine(vsUser) {
   const wins = vsUser?.wins ?? 0;
   const losses = vsUser?.losses ?? 0;
   if (!wins && !losses) return pick(HANANE_LINES.first, 0);
-  if (wins > 0) return pick(HANANE_LINES.againGrudge, wins + losses);
+  // 期をまたいで成績で選ぶ(案C)。直前の対局で羽音が負けていれば雪辱の一言、勝っていれば落ち着いた一言。
+  // 直前の勝ち負けを持たない前の記録は、1度でも負けていれば雪辱の一言(前の版と同じ)。
+  const grudge = typeof vsUser?.lastWin === 'boolean' ? vsUser.lastWin : wins > 0;
+  if (grudge) return pick(HANANE_LINES.againGrudge, wins + losses);
   return pick(HANANE_LINES.againAhead, losses);
 }
 
@@ -322,14 +325,14 @@ export function yoshihikoIntro({ held = [], totalTitles = 0 } = {}) {
 
 /**
  * やこび姫が、羽音と当たる対局の前に言う紹介(攻略の手がかりつき)。羽音は自分の弱点を言わない。
- * @param {{ wins: number, losses: number } | null} vsUser
+ * @param {{ wins: number, losses: number, lastWin?: boolean | null } | null} vsUser
  * @param {{ dan?: string, held?: string[], rookie?: boolean }} [standing] 羽音のいまの立場(hananeStanding)
  */
 export function hananeCoachIntro(vsUser, standing = {}) {
   if (!vsUser || !(vsUser.wins + vsUser.losses)) {
     return `次の相手は天鷺羽音さん。天鷺善彦さんの娘で、${hananeStanding(standing)}だよ。読みがすごく深くて、力戦でも崩れない。終盤ほど強くなるから、序盤のうちにリードを取ろう。`;
   }
-  if (vsUser.wins > 0) return '羽音さん、前の負けが悔しかったみたい。今日も本気で来るよ。序盤でリードを取って、終盤は1手ずつ確かめよう。';
+  if (typeof vsUser.lastWin === 'boolean' ? vsUser.lastWin : vsUser.wins > 0) return '羽音さん、前の負けが悔しかったみたい。今日も本気で来るよ。序盤でリードを取って、終盤は1手ずつ確かめよう。';
   return 'また羽音さんだね。終盤の正確さは折り紙つき。勝負は序盤だよ。';
 }
 

@@ -27,7 +27,7 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}ryuo-watch:v1`, `${Y}meijin-season`, `${Y}meijin-career`, `${Y}shoreikai:v1`, `${Y}kenshukai:v1`,
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
-      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`, `${Y}hanane-rivalry:v1`,
     ]),
     snapshots: "tournament",
   }),
@@ -126,20 +126,20 @@ const PART_KEEPS = "ほかの大会、棋士の世界（名簿・順位戦）、
 export const TOURNAMENT_PARTS = Object.freeze([
   Object.freeze({
     id: "tournament:ryuo", label: "竜王戦", summary: "竜王戦の期と経歴",
-    erases: "竜王戦の期と経歴、期の途中の続き、観戦の記録、勝敗の予想、棋界ニュースと棋士人生の目標の判子、竜王戦の中断した対局",
+    erases: "竜王戦の期と経歴、期の途中の続き、観戦の記録、勝敗の予想、棋界ニュースと棋士人生の目標の判子、羽音との因縁の記録、竜王戦の中断した対局",
     keeps: PART_KEEPS,
     // 棋界ニュースと目標の判子(docs/tournament-design.mdの案A・D)も消す。判子は、残った名人戦の経歴から判子なしで記録し直す。
     keys: Object.freeze([
       `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-counter:v1`, `${Y}ryuo-watch:v1`, `${Y}ryuo-prediction`, `${Y}engine-game:v1`,
-      `${Y}world-news:v1`, `${Y}tournament-goals:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}hanane-rivalry:v1`,
     ]),
     snapshots: "tournament", events: Object.freeze(["ryuo"]),
   }),
   Object.freeze({
     id: "tournament:meijin", label: "名人戦", summary: "名人戦の期と経歴",
-    erases: "名人戦の期と経歴、棋界ニュースと棋士人生の目標の判子、名人戦の中断した対局",
+    erases: "名人戦の期と経歴、棋界ニュースと棋士人生の目標の判子、羽音との因縁の記録、名人戦の中断した対局",
     keeps: `${PART_KEEPS}順位戦のクラスは棋士の世界に残ります（最初に戻すには、大会の選択の「棋士の世界を最初に戻す」）。`,
-    keys: Object.freeze([`${Y}meijin-season`, `${Y}meijin-career`, `${Y}engine-game:v1`, `${Y}world-news:v1`, `${Y}tournament-goals:v1`]),
+    keys: Object.freeze([`${Y}meijin-season`, `${Y}meijin-career`, `${Y}engine-game:v1`, `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}hanane-rivalry:v1`]),
     snapshots: "tournament", events: Object.freeze(["meijin"]),
   }),
   Object.freeze({

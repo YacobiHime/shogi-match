@@ -969,6 +969,9 @@
       @team-celebrate="teamCelebrated"
       :tsume-component="TsumeChampionship"
       @tsume-award="addTsumeAward"
+      :hanane-rivalry="hananeRivalry"
+      @rivalry-scene-seen="seeRivalryScene"
+      @lazy-error="onLazyLoadError"
       @team-close="closeTeam"
       :pro-year-state="proYearState"
       :pro-year-settings="proYearState?.settings ?? proYearLastSettings"
@@ -3559,6 +3562,7 @@ import DexIcon from "./DexIcon.vue";
 import HomeIcon from "./HomeIcon.vue";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
 import { champCardNote, champTitle, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
+import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "./core/hanane-rivalry.mjs";
 import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
 import { WELCOME_SEEN_KEY } from "./core/welcome.mjs";
@@ -4499,6 +4503,8 @@ const ryuoCareer = ref(loadCareer(browserStorage()));
 /** 竜王戦に出る架空の棋士の名簿。期をまたいで残り、期が終わるたびに更新する。最初の期に作る。 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ryuoRoster = shallowRef<any>(loadRoster(browserStorage()));
+/** 羽音との因縁(どちらが先に上の組・クラス・竜王へ。案C)。 */
+const hananeRivalry = shallowRef(loadRivalry(browserStorage()));
 /** 推しの棋士(やこびノートの棋士名鑑で選ぶ)。大会の画面を開くたびに読み直す。 */
 const ryuoOshi = ref<{ id: string; name: string } | null>(null);
 watch(tournamentOpen, (open) => {
@@ -8702,6 +8708,18 @@ function applyRyuoWatchRound(next: any) {
   ryuoSeason.value = next;
   saveSeason(browserStorage(), next);
 }
+/** 羽音との因縁の記録を書き換えて保存する(案C)。 */
+function noteHananeRivalry(update: (rivalry: ReturnType<typeof loadRivalry>) => ReturnType<typeof loadRivalry>) {
+  const store = browserStorage();
+  hananeRivalry.value = update(loadRivalry(store));
+  saveRivalry(store, hananeRivalry.value);
+}
+/** 節目の場面を見た(大会の画面から)。 */
+function seeRivalryScene(id: string) {
+  const store = browserStorage();
+  hananeRivalry.value = markRivalrySeen(loadRivalry(store), id);
+  saveRivalry(store, hananeRivalry.value);
+}
 /** 期の結果で、名簿(棋士の組・竜王)と棋界の1年を進める。推しの棋士の、この期の一言を返す。 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function applyRyuoWorld(season: any, userGroup: number) {
@@ -8723,6 +8741,8 @@ function applyRyuoWorld(season: any, userGroup: number) {
       storeWorldNews(ryuoWorldNews({
         before, after: ryuoRoster.value, season, userGroup, userChampion: Boolean(ryuoCareer.value.champion), oshiId, goals: noteGoalsCrossed("ryuo"),
       }));
+      // 羽音との因縁(案C): どちらが先に上の組・竜王になったかを書きとめる。
+      noteHananeRivalry((rivalry) => noteRyuoRivalry(rivalry, { roster: ryuoRoster.value, no: Number(season.no) || 0, userGroup, userChampion: Boolean(ryuoCareer.value.champion) }));
     }
   }
   const oshiAfter = oshiBefore ? ryuoRoster.value?.players?.[oshiId] ?? null : null;
@@ -9168,6 +9188,7 @@ function applyMeijinWorld(season: any) {
     storeWorldNews(meijinWorldNews({
       before, after: ryuoRoster.value, season, userClass: meijinEntryClass.value, oshiId: loadOshi(browserStorage()), goals: noteGoalsCrossed("meijin"),
     }));
+    noteHananeRivalry((rivalry) => noteJunniRivalry(rivalry, { roster: ryuoRoster.value, no: Number(season.no) || 0, userClass: meijinEntryClass.value }));
   }
 }
 /**
@@ -10048,6 +10069,9 @@ function resetTournamentWorld() {
   saveRoster(browserStorage(), ryuoRoster.value);
   saveOshi(browserStorage(), null);
   ryuoOshi.value = null;
+  // 羽音との因縁(案C)も、作り直した世界の対戦成績と一緒に最初から。
+  hananeRivalry.value = emptyRivalry();
+  saveRivalry(browserStorage(), hananeRivalry.value);
 }
 /**
  * 大会を途中でやめる(docs/tournament-withdraw-design.md)。竜王戦・名人戦は棄権(残りは不戦敗で、期はほかの棋士どうしで最後まで決まる。

@@ -1076,6 +1076,8 @@ function vsUserSoFar(season, pid, count = season.userGames.length) {
   return {
     wins: (base?.wins ?? 0) + games.filter(({ win }) => win).length,
     losses: (base?.losses ?? 0) + games.filter(({ win }) => !win).length,
+    // 直前の対局の勝ち負け(期をまたいで台詞を選ぶ。案C)。不戦敗は名簿に数えないので、この期の盤で指した局だけ。
+    lastWin: games.filter((game) => !game.forfeit).at(-1)?.win ?? base?.lastWin ?? null,
   };
 }
 

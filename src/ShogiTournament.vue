@@ -429,6 +429,7 @@
             <template v-if="inProgress && !reEntry">
               <p class="shogi-tournament__hud-role">進行中の大会</p>
               <p class="shogi-tournament__hud-name">{{ view?.title }} <small>{{ view?.phaseText }}</small></p>
+              <button v-if="rivalry" type="button" class="shogi-tournament__goal-next shogi-tournament__rival-next" data-rival-line @click="rivalOpen = true">{{ rivalryLineText }}</button>
               <button type="button" class="shogi-tournament__sub" @click="reEntry = true">破棄して、新しくエントリー</button>
               <button type="button" class="shogi-tournament__start" data-tournament-continue @click="screen = 'season'">続きから参加する</button>
             </template>
@@ -437,6 +438,8 @@
                 <small>この期の目標</small><span data-entry-goal>{{ entryGoal }}</span>
                 <!-- 棋士人生の目標(案D)の次の段。押すと3つの道のシート(D:5-2)。 -->
                 <button v-if="ryuoGoalLine" type="button" class="shogi-tournament__goal-next" data-goal-line="ryuo" @click="goalsOpen = true">{{ ryuoGoalLine }}</button>
+                <!-- 羽音との因縁(案C)。押すと札のシート。 -->
+                <button v-if="rivalry" type="button" class="shogi-tournament__goal-next shogi-tournament__rival-next" data-rival-line @click="rivalOpen = true">{{ rivalryLineText }}</button>
               </p>
               <button type="button" class="shogi-tournament__tip-line" data-entry-about @click="openGuide">
                 <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
@@ -757,6 +760,7 @@
                   <div><dt>得意戦法</dt><dd class="shogi-tournament__tile-text">{{ opponentFavorite }}</dd></div>
                   <div><dt>手番</dt><dd class="shogi-tournament__tile-text">{{ view.pending.color === "black" ? "先手" : "後手" }}</dd><span class="shogi-tournament__tile-note">振り駒</span></div>
                 </dl>
+                <HananeRivalryCard v-if="rivalry && view.pending.opponent.story === 'hanane'" :view="rivalry" />
                 <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/player-world-note-design.mdの3-5)。能力の図はこの期の相手のもの。 -->
                 <RosterMemberDetail v-if="opponentBookMember" :member="opponentBookMember" :ability="opponentAbility" data-tournament-opponent-book />
                 <template v-else>
@@ -783,6 +787,8 @@
               </template>
               <aside v-else-if="sheet === 'coach'" class="shogi-tournament__coach" aria-label="やこび姫" data-coach>
                 <YakobiSays :lines="seasonSays" size="md" merged :asset-base-url="assetBaseUrl" />
+                <!-- 期の途中も、羽音との因縁を見られる(案C)。期の画面の枠は高さを変えないので、話の続きに置く。 -->
+                <HananeRivalryCard v-if="rivalry" :view="rivalry" />
               </aside>
               <!--
                 組優勝の予想。ランキング戦の1局目が決まる前だけ選べる。当たっても見返りは小さく(記録に残るだけ)、
@@ -933,6 +939,8 @@
                 <li v-for="step in view.result.path" :key="step.stage + step.label"><span>{{ step.label }}</span><strong>{{ step.text }}</strong></li>
               </ol>
               <YakobiSays v-if="view.lastGame?.rivalLine" person="hanane" :lines="[view.lastGame.rivalLine]" size="md" bust name-tag :notice="view.lastGame.rivalNotice" :asset-base-url="assetBaseUrl" data-rival-after />
+              <!-- 羽音との因縁(案C)。この期で当たったときだけ。 -->
+              <HananeRivalryCard v-if="rivalry && metHananeThisSeason" :view="rivalry" data-result-rival />
               <aside class="shogi-tournament__coach" aria-label="やこび姫の解説" data-commentary>
                 <YakobiSays size="xl" name-tag :asset-base-url="assetBaseUrl" :lines="[...resultSays, ...commentarySays]">
                   <div class="yakobi-says__bubble shogi-tournament__result-talk">
@@ -1035,6 +1043,16 @@
       @job-done="relayJobHits = $event"
       @close="relayEntry = null"
     />
+    <!-- 羽音との因縁(案C)。 -->
+    <div v-if="rivalOpen && rivalry" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="羽音との因縁" data-rival-sheet @click.self="rivalOpen = false">
+      <div class="shogi-tournament__sheet-panel shogi-tournament__detail">
+        <h2>羽音との因縁</h2>
+        <HananeRivalryCard :view="rivalry" />
+        <button type="button" class="shogi-tournament__sub shogi-tournament__sheet-close" @click="rivalOpen = false">閉じる</button>
+      </div>
+    </div>
+    <!-- 羽音との節目の場面。台本のファイル(src/story/scenes/ryuo-rival-<節目>.md)があるときだけ出す(案C。台本はユーザーが書く)。 -->
+    <RivalNovelScene v-if="rivalScene" ref="rivalSceneEl" :scene="rivalScene.scene" :asset-base-url="assetBaseUrl" @done="closeRivalScene" />
     <!-- 棋士人生の目標(案D)。竜王戦・名人戦・二冠の3つの道。越えた段に判子、次の段に枠(D:4-4・D:5-1)。 -->
     <div v-if="goalsOpen && goals" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="棋士人生の目標" data-goals-sheet @click.self="goalsOpen = false">
       <div class="shogi-tournament__sheet-panel shogi-tournament__detail shogi-tournament__goals">
@@ -1076,7 +1094,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
 import RyuoBracket, { type BracketView, type LiveCard } from "./RyuoBracket.vue";
 import RyuoSeries, { type SeriesView } from "./RyuoSeries.vue";
 import RadarChart from "./RadarChart.vue";
@@ -1144,6 +1162,10 @@ import { describeCharacter } from "./core/player-character.mjs";
 import { repertoireText } from "./core/ryuo-repertoire.mjs";
 import { memberAbilityView, memberProfile, vsUserText } from "./core/ryuo-book.mjs";
 import RosterMemberDetail from "./RosterMemberDetail.vue";
+import HananeRivalryCard from "./HananeRivalryCard.vue";
+import { dueRivalryScene, emptyRivalry, rivalryView, ryuoMilestones } from "./core/hanane-rivalry.mjs";
+import { parseNovelScript } from "./core/novel-script.mjs";
+import { fillScene } from "./core/novel-direction.mjs";
 import {
   loadPrediction,
   oshiSeasonLine,
@@ -1309,6 +1331,9 @@ const props = defineProps({
   /** 名簿(出場の画面で羽音とドラフトの棋士のステータスを見せる)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamRoster: { type: Object as PropType<any>, default: null },
+  /** 羽音との因縁の記録(core/hanane-rivalry.mjs。案C)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  hananeRivalry: { type: Object as PropType<any>, default: null },
   /** 詰将棋解答選手権の画面(対局画面のlazyScreen。読み込みに失敗したときの知らせもそちら)。 */
   tsumeComponent: { type: [Object, Function] as PropType<any>, default: null },
   teamSuspendedMoves: { type: Number as PropType<number | null>, default: null },
@@ -1395,6 +1420,9 @@ const emit = defineEmits<{
   "team-choose": [memberId: string];
   "team-invited": [format: "school" | "pro"];
   "team-roster": [];
+  "rivalry-scene-seen": [id: string];
+  /** 節目の場面の台本が読めなかった(対局画面のonLazyLoadErrorが読み込み直すか知らせる)。 */
+  "lazy-error": [error: unknown];
   /** 詰将棋解答選手権で3位までに入った(tsume-champ.mjsのchampAwardInput)。 */
   "tsume-award": [input: any];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
@@ -1563,6 +1591,11 @@ const worldChip = ref<{ goBack: () => boolean } | null>(null);
 /** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 function goBack() {
+  // 羽音との節目の場面(案C)は、場面の中の重ねたもの(ログなど)から閉じ、最後に場面を閉じる。
+  if (rivalScene.value) {
+    if (!rivalSceneEl.value?.goBack?.()) closeRivalScene();
+    return;
+  }
   if (relayEntry.value) {
     // 中継の中で開いたもの(投了図からの詰将棋)を先に閉じる。
     if (relayViewerEl.value?.goBack()) return;
@@ -1595,6 +1628,7 @@ function goBack() {
     awardCeremony.value = false;
   } else if (worldNewsOpen.value) newsEl.value?.goBack();
   else if (goalsOpen.value) goalsOpen.value = false;
+  else if (rivalOpen.value) rivalOpen.value = false;
   else if (worldResetOpen.value) worldResetOpen.value = false;
   else if (withdrawItem.value) withdrawItem.value = null;
   else if (bookOpen.value) bookOpen.value = false;
@@ -3042,6 +3076,61 @@ function meijinResultSeen() {
   showFreshNews("meijin");
 }
 const goalsOpen = ref(false);
+// ---- 羽音との因縁(docs/tournament-design.mdの案C)
+const rivalOpen = ref(false);
+const rivalry = computed(() => rivalryView({
+  roster: props.teamRoster,
+  rivalry: props.hananeRivalry ?? emptyRivalry(),
+  userGroup: props.career.group,
+  userChampion: Boolean(props.career.champion),
+  userRyuoTitles: props.career.titles ?? 0,
+  userClass: props.meijinView || props.meijinCareer.no ? props.meijinEntryClass : null,
+}));
+/** この期に羽音と当たったか(くわしい結果に因縁の札を出す)。 */
+const metHananeThisSeason = computed(() => {
+  const id = rivalry.value?.id;
+  const vs = id ? props.teamRoster?.vsUser?.[id] : null;
+  return Boolean(vs && vs.lastEvent === "ryuo" && vs.lastNo === seasonNo.value);
+});
+/** 入口の1行(例: 羽音と3勝2敗・羽音は2組)。 */
+const rivalryLineText = computed(() => {
+  const view = rivalry.value;
+  if (!view) return "";
+  return `羽音と${view.games ? view.record : "まだ対戦していない"}・羽音は${view.ryuo.hanane}`;
+});
+/** 節目の場面の台本(src/story/scenes/ryuo-rival-*.md)。読むのは出すときだけ。 */
+const RIVAL_SCENE_FILES = import.meta.glob("./story/scenes/ryuo-rival-*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
+const rivalSceneFile = (id: string) => `./story/scenes/${id}.md`;
+const RivalNovelScene = defineAsyncComponent(() => import("./NovelScene.vue"));
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const rivalScene = shallowRef<{ id: string; scene: any } | null>(null);
+const rivalSceneEl = ref<{ goBack?: () => boolean } | null>(null);
+/** 出す時になった節目(まだ見ていなくて、台本のファイルがあるもの)。 */
+const dueRival = computed(() => {
+  const record = props.hananeRivalry ?? emptyRivalry();
+  const has = (id: string) => Object.hasOwn(RIVAL_SCENE_FILES, rivalSceneFile(id));
+  const pending = props.view?.pending;
+  if (screen.value === "season" && pending?.opponent?.story === "hanane") {
+    return dueRivalryScene(record, { when: "before", firstMeet: !rivalry.value?.games, series: pending.kind === "playoff" || pending.kind === "finals" }, has);
+  }
+  if (screen.value === "result") return dueRivalryScene(record, { when: "result", ...ryuoMilestones(record) }, has);
+  return null;
+});
+watch(dueRival, async (milestone) => {
+  if (!milestone || rivalScene.value) return;
+  try {
+    const source = await RIVAL_SCENE_FILES[rivalSceneFile(milestone.scene)]();
+    const parsed = parseNovelScript(source);
+    if (parsed.problems.some((problem: { level: string }) => problem.level === "error")) return;
+    rivalScene.value = { id: milestone.id, scene: fillScene(parsed.scene, { playerName: props.playerName }) };
+  } catch (error) {
+    emit("lazy-error", error);
+  }
+}, { immediate: true });
+function closeRivalScene() {
+  if (rivalScene.value) emit("rivalry-scene-seen", rivalScene.value.id);
+  rivalScene.value = null;
+}
 const ryuoGoalLine = computed(() => (props.goals ? nextGoalLine(props.goals, "ryuo") : ""));
 const meijinGoalLine = computed(() => (props.goals ? nextGoalLine(props.goals, "meijin") : ""));
 
@@ -3189,7 +3278,7 @@ const statTiles = computed(() => {
  */
 const selectOverlayOpen = computed(() => Boolean(
   relayEntry.value || relayList.value || live.value || afterWatch.value || meijinAfter.value
-  || awardShown.value || worldNewsOpen.value || goalsOpen.value || worldResetOpen.value
+  || awardShown.value || worldNewsOpen.value || goalsOpen.value || rivalOpen.value || worldResetOpen.value
   || withdrawItem.value || bookOpen.value,
 ));
 function leaveToHomeSelect() {
@@ -4504,6 +4593,12 @@ onMounted(() => {
 /* 棋士人生の目標の次の段(案D)。目標の枠の下の端の1行。押すと3つの道のシート。 */
 .shogi-game .shogi-tournament__goal-box .shogi-tournament__goal-next {
   justify-self: start; min-height: 32px; margin: 0.1rem 0 0; padding: 0 0.1rem; border: 0; color: #d8d0ff; background: none;
+  font: inherit; font-size: 0.78em; font-weight: 800; text-align: left; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: pointer;
+}
+/* 羽音との因縁の1行(案C)。紫は羽音の色(トーナメント表の羽音の行と同じ)。 */
+.shogi-game .shogi-tournament__hud .shogi-tournament__rival-next,
+.shogi-game .shogi-tournament__goal-box .shogi-tournament__rival-next {
+  justify-self: start; min-height: 32px; margin: 0.1rem 0 0; padding: 0 0.1rem; border: 0; color: #d9c4ff; background: none; box-shadow: none;
   font: inherit; font-size: 0.78em; font-weight: 800; text-align: left; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: pointer;
 }
 .shogi-game .shogi-tournament__goals { gap: 0.6rem; }
