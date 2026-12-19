@@ -81,36 +81,7 @@
           </div>
           <button v-if="!side" type="button" class="shogi-note__book-close" aria-label="閉じる" data-book-close @click="closeMember"><span aria-hidden="true">×</span></button>
         </header>
-        <!-- 物語の人物の紹介。 -->
-        <p v-if="selected.intro" class="shogi-note__book-intro" data-book-intro><span><small>{{ selected.reading }}</small>{{ selected.intro }}</span></p>
-        <dl class="shogi-note__book-places">
-          <div><dt>竜王戦</dt><dd>{{ selected.ryuoHolder ? "竜王" : `${selected.group}組` }}</dd></div>
-          <div><dt>順位戦</dt><dd>{{ selected.junniText || "—" }}</dd></div>
-          <div data-book-vs><dt>あなたと</dt><dd>{{ selected.record ? `${selected.record.wins}勝${selected.record.losses}敗` : "まだ対戦していない" }}</dd></div>
-        </dl>
-        <p v-if="selected.vsEvents.length" class="shogi-note__book-vs-events" data-book-vs-events>
-          <span v-for="entry in selected.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
-        </p>
-        <!-- 能力値(レーダーチャートとランク)・特殊能力・戦法の使用率。 -->
-        <PlayerAbilityPanel v-if="selected.ability" class="shogi-note__book-ability" :view="selected.ability" />
-        <dl class="shogi-note__book-profile">
-          <div><dt>立場</dt><dd>{{ selected.kind }}・{{ selected.age }}歳</dd></div>
-          <div><dt>得意戦法</dt><dd>{{ selected.repertoire }}</dd></div>
-          <div><dt>棋風</dt><dd>{{ selected.style }}</dd></div>
-          <div data-book-resign><dt>投了</dt><dd>{{ selected.resign }}</dd></div>
-          <div v-if="selected.strengths.length"><dt>得意</dt><dd>{{ selected.strengths.join("・") }}</dd></div>
-          <div v-if="selected.weaknesses.length"><dt>苦手</dt><dd>{{ selected.weaknesses.join("・") }}</dd></div>
-          <div v-if="selected.titleCounts.length"><dt>タイトル</dt><dd>{{ selected.titleCounts.join("・") }}（通算{{ selected.totalTitles }}期）</dd></div>
-          <div v-if="selected.lastSeason"><dt>昨年度</dt><dd>{{ selected.lastSeason }}</dd></div>
-          <div v-if="selected.total"><dt>通算</dt><dd>{{ selected.total }}</dd></div>
-          <div v-if="selected.stats.blackTotal || selected.stats.whiteTotal" data-book-colors>
-            <dt>先手・後手</dt><dd>先手 {{ selected.stats.blackTotal || "—" }}・後手 {{ selected.stats.whiteTotal || "—" }}</dd>
-          </div>
-          <div v-if="selected.stats.howsTotal.length" data-book-hows><dt>勝ち方</dt><dd>{{ selected.stats.howsTotal.join("・") }}</dd></div>
-          <div v-if="selected.stats.bestOpening"><dt>勝率の高い戦法</dt><dd>{{ selected.stats.bestOpening }}</dd></div>
-          <div v-if="selected.awards.length"><dt>将棋大賞</dt><dd>{{ selected.awards.join("・") }}</dd></div>
-          <div v-if="sharedFormations(selected).length" data-book-shared><dt>あなたも組んだ形</dt><dd>{{ sharedFormations(selected).join("・") }}</dd></div>
-        </dl>
+        <RosterMemberDetail :member="selected" />
         <template v-for="member in [selected]" :key="member.id">
           <button
             type="button"
@@ -127,13 +98,11 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, type PropType } from "vue";
-import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
+import RosterMemberDetail from "./RosterMemberDetail.vue";
 import { vScrollMore } from "./composables/vScrollMore";
 import { BOOK_FILTERS, BOOK_JUNNI_TABS, bookMembers, rosterBook } from "./core/ryuo-book.mjs";
 import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
 import { loadOshi, saveOshi } from "./core/ryuo-oshi.mjs";
-import { loadCollection } from "./core/collection.mjs";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
 
 type Profile = {
   id: string; name: string; dan: string; kind: string; age: number; group: number; ryuoHolder: boolean; junni: string | null;
@@ -225,13 +194,6 @@ const storage = (() => {
 })();
 const oshiId = ref(loadOshi(storage));
 const oshiName = computed(() => (oshiId.value ? props.roster?.players?.[oshiId.value]?.name ?? "" : ""));
-/** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
-const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
-function sharedFormations(member: Profile) {
-  return member.formations
-    .map(({ kind, id }) => (kind === "strategy" ? OPENING_STRATEGIES : OPENING_CASTLES).find((entry: { id: string }) => entry.id === id)?.label ?? "")
-    .filter((label: string) => label && collectedLabels.has(label));
-}
 function toggleOshi(id: string) {
   oshiId.value = oshiId.value === id ? "" : id;
   saveOshi(storage, oshiId.value);
@@ -369,13 +331,6 @@ function toggleOshi(id: string) {
   line-height: 1;
   cursor: pointer;
 }
-.shogi-game .shogi-note__book-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0; }
-.shogi-game .shogi-note__book-places > div { display: grid; gap: 0.1rem; padding: 0.35rem 0.5rem; border-radius: 0.3rem; background: var(--note-deep); }
-.shogi-game .shogi-note__book-places dt { color: var(--note-gold); font-size: 0.75em; font-weight: 800; }
-.shogi-game .shogi-note__book-places dd { margin: 0; font-weight: 800; font-size: 0.92em; overflow-wrap: anywhere; }
-.shogi-game .shogi-note__book-vs-events { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; color: rgba(255, 252, 244, 0.8); font-size: 0.82em; font-weight: 700; }
-.shogi-game .shogi-note__book-intro { display: flex; gap: 0.7rem; align-items: flex-start; margin: 0; line-height: 1.6; }
-.shogi-game .shogi-note__book-intro small { display: block; opacity: 0.75; }
 .shogi-game .shogi-note__book-oshi-toggle {
   justify-self: start;
   min-height: 44px;
@@ -391,11 +346,6 @@ function toggleOshi(id: string) {
   cursor: pointer;
 }
 .shogi-game .shogi-note__book-oshi-toggle[aria-pressed="true"] { color: #172632; background: var(--note-gold); }
-.shogi-game .shogi-note__book-ability { padding: 0.6rem; border-radius: 0.3rem; background: rgba(255, 252, 244, 0.05); }
-.shogi-game .shogi-note__book-profile { display: grid; gap: 0.3rem; margin: 0; }
-.shogi-game .shogi-note__book-profile > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5rem; }
-.shogi-game .shogi-note__book-profile dt { color: rgba(255, 252, 244, 0.65); font-size: 0.82em; font-weight: 700; }
-.shogi-game .shogi-note__book-profile dd { margin: 0; font-size: 0.9em; overflow-wrap: anywhere; }
 /* 横向きのスマホ(背の低い画面): 見出しは左の項目の名前と同じなので省き、絞り込みは1行にして(はみ出す分は横に動かす)、一覧を広く取る。 */
 @media (orientation: landscape) and (max-height: 500px) {
   .shogi-game .shogi-note__book-main > h2 { display: none; }

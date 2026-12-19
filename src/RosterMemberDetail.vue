@@ -1,0 +1,97 @@
+<template>
+  <!--
+    棋士のくわしい情報の中身(docs/player-world-note-design.mdの3-5)。棋士名鑑のくわしい情報と、大会の次の相手の「くわしく」で共通。
+    紹介・竜王戦と順位戦の場所・あなたとの対戦・能力の図・棋風から「あなたも組んだ形」まで。見出しと閉じるボタンは使う側が持つ。
+  -->
+  <div class="roster-member-detail" :data-member-detail="member.id">
+    <!-- 物語の人物の紹介。 -->
+    <p v-if="member.intro" class="shogi-note__book-intro" data-book-intro><span><small>{{ member.reading }}</small>{{ member.intro }}</span></p>
+    <dl class="shogi-note__book-places">
+      <div><dt>竜王戦</dt><dd>{{ member.ryuoHolder ? "竜王" : `${member.group}組` }}</dd></div>
+      <div><dt>順位戦</dt><dd>{{ member.junniText || "—" }}</dd></div>
+      <div data-book-vs><dt>あなたと</dt><dd>{{ member.record ? `${member.record.wins}勝${member.record.losses}敗` : "まだ対戦していない" }}</dd></div>
+    </dl>
+    <p v-if="member.vsEvents.length" class="shogi-note__book-vs-events" data-book-vs-events>
+      <span v-for="entry in member.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
+    </p>
+    <!-- 能力値(レーダーチャートとランク)・特殊能力・戦法の使用率。 -->
+    <PlayerAbilityPanel v-if="abilityView" class="shogi-note__book-ability" :view="abilityView" />
+    <dl class="shogi-note__book-profile">
+      <div><dt>立場</dt><dd>{{ member.kind }}・{{ member.age }}歳</dd></div>
+      <div><dt>得意戦法</dt><dd>{{ member.repertoire }}</dd></div>
+      <div><dt>棋風</dt><dd>{{ member.style }}</dd></div>
+      <div data-book-resign><dt>投了</dt><dd>{{ member.resign }}</dd></div>
+      <div v-if="member.strengths.length"><dt>得意</dt><dd>{{ member.strengths.join("・") }}</dd></div>
+      <div v-if="member.weaknesses.length"><dt>苦手</dt><dd>{{ member.weaknesses.join("・") }}</dd></div>
+      <div v-if="member.titleCounts.length"><dt>タイトル</dt><dd>{{ member.titleCounts.join("・") }}（通算{{ member.totalTitles }}期）</dd></div>
+      <div v-if="member.lastSeason"><dt>昨年度</dt><dd>{{ member.lastSeason }}</dd></div>
+      <div v-if="member.total"><dt>通算</dt><dd>{{ member.total }}</dd></div>
+      <div v-if="member.stats.blackTotal || member.stats.whiteTotal" data-book-colors>
+        <dt>先手・後手</dt><dd>先手 {{ member.stats.blackTotal || "—" }}・後手 {{ member.stats.whiteTotal || "—" }}</dd>
+      </div>
+      <div v-if="member.stats.howsTotal.length" data-book-hows><dt>勝ち方</dt><dd>{{ member.stats.howsTotal.join("・") }}</dd></div>
+      <div v-if="member.stats.bestOpening"><dt>勝率の高い戦法</dt><dd>{{ member.stats.bestOpening }}</dd></div>
+      <div v-if="member.awards.length"><dt>将棋大賞</dt><dd>{{ member.awards.join("・") }}</dd></div>
+      <div v-if="shared.length" data-book-shared><dt>あなたも組んだ形</dt><dd>{{ shared.join("・") }}</dd></div>
+    </dl>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, type PropType } from "vue";
+import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
+import { loadCollection } from "./core/collection.mjs";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
+
+type Member = {
+  id: string; kind: string; age: number; group: number; ryuoHolder: boolean; junniText: string;
+  titleCounts: string[]; totalTitles: number; repertoire: string; style: string; resign: string;
+  formations: { kind: "strategy" | "castle"; id: string }[];
+  strengths: string[]; weaknesses: string[]; lastSeason: string; total: string; awards: string[];
+  reading: string; intro: string;
+  record: { wins: number; losses: number } | null; vsEvents: { event: string; label: string; wins: number; losses: number }[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ability: any;
+  stats: { blackTotal: string; whiteTotal: string; howsTotal: string[]; bestOpening: string };
+};
+
+const props = defineProps({
+  /** core/ryuo-book.mjsのmemberProfileの形。 */
+  member: { type: Object as PropType<Member>, required: true },
+  /** 能力の図を差し替える(大会では、その期の相手の能力)。なければ名簿の能力。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ability: { type: Object as PropType<any>, default: null },
+});
+
+const abilityView = computed(() => props.ability ?? props.member.ability ?? null);
+
+const storage = (() => {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+})();
+/** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
+const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
+const shared = computed(() => props.member.formations
+  .map(({ kind, id }) => (kind === "strategy" ? OPENING_STRATEGIES : OPENING_CASTLES).find((entry: { id: string }) => entry.id === id)?.label ?? "")
+  .filter((label: string) => label && collectedLabels.has(label)));
+</script>
+
+<style>
+/* 名鑑(やこびノート)の色が無い大会の画面でも読めるよう、色は大会の金と暗い面へ落とす。 */
+.shogi-game .roster-member-detail { display: grid; gap: 0.8rem; min-width: 0; }
+.shogi-game .shogi-note__book-places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; margin: 0; }
+.shogi-game .shogi-note__book-places > div { display: grid; gap: 0.1rem; padding: 0.35rem 0.5rem; border-radius: 0.3rem; background: var(--note-deep, rgba(0, 0, 0, 0.28)); }
+.shogi-game .shogi-note__book-places dt { color: var(--note-gold, var(--tr-gold, #f1a54c)); font-size: 0.75em; font-weight: 800; }
+.shogi-game .shogi-note__book-places dd { margin: 0; font-weight: 800; font-size: 0.92em; overflow-wrap: anywhere; }
+.shogi-game .shogi-note__book-vs-events { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; color: rgba(255, 252, 244, 0.8); font-size: 0.82em; font-weight: 700; }
+.shogi-game .shogi-note__book-intro { display: flex; gap: 0.7rem; align-items: flex-start; margin: 0; line-height: 1.6; }
+.shogi-game .shogi-note__book-intro small { display: block; opacity: 0.75; }
+.shogi-game .shogi-note__book-ability { padding: 0.6rem; border-radius: 0.3rem; background: rgba(255, 252, 244, 0.05); }
+.shogi-game .shogi-note__book-profile { display: grid; gap: 0.3rem; margin: 0; }
+.shogi-game .shogi-note__book-profile > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5rem; }
+.shogi-game .shogi-note__book-profile dt { color: rgba(255, 252, 244, 0.65); font-size: 0.82em; font-weight: 700; }
+.shogi-game .shogi-note__book-profile dd { margin: 0; font-size: 0.9em; overflow-wrap: anywhere; }
+</style>

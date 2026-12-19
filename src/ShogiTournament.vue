@@ -376,6 +376,7 @@
           :asset-base-url="assetBaseUrl"
           :player-name="playerName"
           :rating-text="ratingText"
+          :roster="teamRoster"
           :suspended-moves="meijinSuspendedMoves"
           :open-season="meijinFromGame"
           @enter="emit('meijin-enter', $event)"
@@ -756,17 +757,21 @@
                   <div><dt>得意戦法</dt><dd class="shogi-tournament__tile-text">{{ opponentFavorite }}</dd></div>
                   <div><dt>手番</dt><dd class="shogi-tournament__tile-text">{{ view.pending.color === "black" ? "先手" : "後手" }}</dd><span class="shogi-tournament__tile-note">振り駒</span></div>
                 </dl>
-                <PlayerAbilityPanel v-if="opponentAbility" :view="opponentAbility" data-tournament-opponent-ability />
-                <dl class="shogi-tournament__profile" data-tournament-opponent-profile>
-                  <div v-if="opponentProfile.repertoire"><dt>戦型</dt><dd>{{ opponentProfile.repertoire }}</dd></div>
-                  <div><dt>棋風</dt><dd>{{ opponentProfile.style }}</dd></div>
-                  <div v-if="opponentProfile.strengths.length"><dt>得意</dt><dd>{{ opponentProfile.strengths.join("・") }}</dd></div>
-                  <div v-if="opponentProfile.weaknesses.length"><dt>苦手</dt><dd>{{ opponentProfile.weaknesses.join("・") }}</dd></div>
-                  <div v-if="opponentProfile.titles"><dt>タイトル</dt><dd>{{ opponentProfile.titles }}</dd></div>
-                  <div v-if="opponentProfile.junni"><dt>順位戦</dt><dd>{{ opponentProfile.junni }}</dd></div>
-                  <div v-if="opponentProfile.lastSeason"><dt>昨年度</dt><dd>{{ opponentProfile.lastSeason }}</dd></div>
-                  <div><dt>対戦</dt><dd>{{ opponentProfile.vsUser }}</dd></div>
-                </dl>
+                <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/player-world-note-design.mdの3-5)。能力の図はこの期の相手のもの。 -->
+                <RosterMemberDetail v-if="opponentBookMember" :member="opponentBookMember" :ability="opponentAbility" data-tournament-opponent-book />
+                <template v-else>
+                  <PlayerAbilityPanel v-if="opponentAbility" :view="opponentAbility" data-tournament-opponent-ability />
+                  <dl class="shogi-tournament__profile" data-tournament-opponent-profile>
+                    <div v-if="opponentProfile.repertoire"><dt>戦型</dt><dd>{{ opponentProfile.repertoire }}</dd></div>
+                    <div><dt>棋風</dt><dd>{{ opponentProfile.style }}</dd></div>
+                    <div v-if="opponentProfile.strengths.length"><dt>得意</dt><dd>{{ opponentProfile.strengths.join("・") }}</dd></div>
+                    <div v-if="opponentProfile.weaknesses.length"><dt>苦手</dt><dd>{{ opponentProfile.weaknesses.join("・") }}</dd></div>
+                    <div v-if="opponentProfile.titles"><dt>タイトル</dt><dd>{{ opponentProfile.titles }}</dd></div>
+                    <div v-if="opponentProfile.junni"><dt>順位戦</dt><dd>{{ opponentProfile.junni }}</dd></div>
+                    <div v-if="opponentProfile.lastSeason"><dt>昨年度</dt><dd>{{ opponentProfile.lastSeason }}</dd></div>
+                    <div><dt>対戦</dt><dd>{{ opponentProfile.vsUser }}</dd></div>
+                  </dl>
+                </template>
                 <!-- 相手のこの期の対局を、中継で見て対策を考える(docs/tournament-relay-design.mdの7章)。 -->
                 <button
                   v-if="opponentRelayCount && relayEngineFactory"
@@ -1137,7 +1142,8 @@ import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mj
 import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
 import { describeCharacter } from "./core/player-character.mjs";
 import { repertoireText } from "./core/ryuo-repertoire.mjs";
-import { memberAbilityView, vsUserText } from "./core/ryuo-book.mjs";
+import { memberAbilityView, memberProfile, vsUserText } from "./core/ryuo-book.mjs";
+import RosterMemberDetail from "./RosterMemberDetail.vue";
 import {
   loadPrediction,
   oshiSeasonLine,
@@ -2617,6 +2623,12 @@ const opponentProfile = computed(() => {
     lastSeason: career?.season && (career.season.wins || career.season.losses) ? `${career.season.wins}勝${career.season.losses}敗` : "",
     vsUser: opponent ? vsUserText(opponent.vsUser ?? null) : "",
   };
+});
+/** 次の相手を名簿(棋士名鑑と同じもの)から引いた、名鑑のくわしい情報の形。名簿にいない相手(研修会・団体戦の仲間など)はnull。 */
+const opponentBookMember = computed(() => {
+  const id = props.view?.pending?.opponent?.id;
+  const member = id ? props.teamRoster?.players?.[id] : null;
+  return member ? memberProfile(props.teamRoster, member) : null;
 });
 /** 次の相手の能力値・特殊能力・使用率(core/ryuo-book.mjs)。能力のない古い期の棋士はnull。 */
 const opponentAbility = computed(() => memberAbilityView(props.view?.pending?.opponent ?? null));

@@ -253,7 +253,9 @@
       <div v-if="detailOpen && view.pending" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="相手のくわしい情報" @click.self="detailOpen = false">
         <div class="shogi-tournament__sheet-panel shogi-tournament__detail">
           <h2>{{ view.pending.opponent.name }} <small>{{ view.pending.opponent.dan }}</small></h2>
-          <PlayerAbilityPanel v-if="ability" :view="ability" />
+          <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/player-world-note-design.mdの3-5)。 -->
+          <RosterMemberDetail v-if="opponentBookMember" :member="opponentBookMember" :ability="ability" data-meijin-opponent-book />
+          <PlayerAbilityPanel v-else-if="ability" :view="ability" />
           <!-- 相手のこの期の対局を、中継で見て対策を考える。 -->
           <button
             v-if="relayAvailable"
@@ -314,6 +316,7 @@ import RelayLivePanel, { type LivePanelView } from "./RelayLivePanel.vue";
 import RyuoSeries, { type SeriesView } from "./RyuoSeries.vue";
 import RyuoVersus from "./RyuoVersus.vue";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
+import RosterMemberDetail from "./RosterMemberDetail.vue";
 import RadarChart from "./RadarChart.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
@@ -324,7 +327,7 @@ import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/ryuo-strength.mjs";
 import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
 import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
 import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mjs";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
+import { memberAbilityView, memberProfile } from "./core/ryuo-book.mjs";
 
 type Brief = { id: string; name: string; dan: string; level: number; story?: string | null; character?: { attack: number } | null; style?: { label?: string } | null; repertoire?: unknown };
 type Pending = {
@@ -350,6 +353,9 @@ const props = defineProps({
   /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<MeijinView | null>, default: null },
+  /** 棋士の名簿(名鑑と同じもの)。次の相手の「くわしく」に名鑑の中身を出す。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  roster: { type: Object as PropType<any>, default: null },
   career: { type: Object as PropType<{ no: number; best: string; titles: number; eternal: boolean; history?: unknown[] }>, required: true },
   /** 次の期(か進行中の期)のプレイヤーのクラス。名人ならmeijin。 */
   entryClass: { type: String as PropType<"C2" | "C1" | "B2" | "B1" | "A" | "meijin">, default: "C2" },
@@ -600,6 +606,12 @@ const journeySteps = computed(() => {
   return [{ key: "group", label: "A級順位戦", record: `${view.me?.wins ?? 0}勝${view.me?.losses ?? 0}敗`, note: "1位で挑戦", state: "done" }];
 });
 const ability = computed(() => memberAbilityView(props.view?.pending?.opponent ?? null));
+/** 次の相手を名簿から引いた、名鑑のくわしい情報の形。名簿にいなければnull。 */
+const opponentBookMember = computed(() => {
+  const id = props.view?.pending?.opponentId ?? props.view?.pending?.opponent?.id;
+  const member = id ? props.roster?.players?.[id] : null;
+  return member ? memberProfile(props.roster, member) : null;
+});
 const radarAxes = computed(() => (ability.value?.abilities ?? []).map(({ key, label, value }) => ({ key, label, value })));
 const SPECIAL_MARK: Record<string, string> = Object.freeze({ gold: "★", blue: "＋", red: "−" });
 /** 次の相手の今期の成績(リーグ表の行から)。 */
