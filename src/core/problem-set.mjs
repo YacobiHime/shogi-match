@@ -1,6 +1,7 @@
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../game-state";
 import { JISSEN_TSUME_PROBLEMS } from "../data/jissen-tsume-problems.mjs";
 import { TSUME_PROBLEMS } from "../data/tsume-problems.mjs";
+import { LONG_TSUME_PROBLEMS } from "../data/long-tsume-problems.mjs";
 import { ZUKOU_PROBLEMS } from "../data/zukou-problems.mjs";
 import { formatHintMove } from "./match-assists.mjs";
 import { analyzeProblem, findEscapeReply, findMateLine, judgeMateStep } from "./problem-solver";
@@ -176,6 +177,12 @@ function tsumeSet(entries, source, prefix) {
 /** 詰将棋（駒の少ない問題）。 */
 export const TSUME_SET = tsumeSet(TSUME_PROBLEMS, "tsume", "");
 
+/**
+ * 9〜15手詰め（駒の少ない詰将棋）。いまは詰将棋解答選手権の一般戦だけで出す(docs/jantama-reference-design.mdの21-7)。
+ * 問題集の一覧(TSUME_PLIES)には入れない。
+ */
+export const LONG_TSUME_SET = tsumeSet(LONG_TSUME_PROBLEMS, "tsume", "");
+
 /** 実戦詰将棋（対局に出た、盤に駒がたくさんある局面）。 */
 export const JISSEN_SET = tsumeSet(JISSEN_TSUME_PROBLEMS, "jissen", "実戦");
 
@@ -284,6 +291,7 @@ export function problemById(id) {
     ?? TSUME_SET.find((problem) => problem.id === id)
     ?? JISSEN_SET.find((problem) => problem.id === id)
     ?? ZUKOU_SET.find((problem) => problem.id === id)
+    ?? LONG_TSUME_SET.find((problem) => problem.id === id)
     ?? null;
 }
 

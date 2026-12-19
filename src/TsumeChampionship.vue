@@ -144,6 +144,9 @@
         <p v-if="final.rank <= 3" class="tsume-champ__big-rank" data-tsume-rank>{{ final.rank === 1 ? "優勝" : `${final.rank}位` }}</p>
         <p class="tsume-champ__lead">{{ resultLead }}</p>
         <p v-if="newBest" class="tsume-champ__best" data-tsume-new-best>{{ division.label }}の自己ベスト {{ final.total }}点</p>
+        <!-- 優勝の称号と、はじめて使えるようになった決め手の演出(21-7)。 -->
+        <p v-if="titleLine" class="tsume-champ__best" data-tsume-title>{{ titleLine }}</p>
+        <p v-if="unlockLine" class="tsume-champ__best" data-tsume-unlock>{{ unlockLine }}</p>
       </div>
       <ol class="tsume-champ__table tsume-champ__table--final">
         <li class="tsume-champ__table-head" aria-hidden="true">
@@ -237,6 +240,8 @@ import {
   sectionResult,
   unsolvedProblems,
 } from "./core/tsume-champ.mjs";
+import { champTitle, longMateWins } from "./core/tsume-champ-record.mjs";
+import { announceUnlocks, finishEffect, loadFinishEffects, saveFinishEffects } from "./core/finish-effects.mjs";
 
 type Run = ReturnType<typeof createChampRun>;
 type Problem = { id: string; kind: string; title: string; sfen: string; plies?: number; line?: readonly string[]; source?: string };
@@ -535,6 +540,8 @@ function startRun(divisionId: string) {
 }
 const final = ref<ReturnType<typeof champFinal> | null>(null);
 const newBest = ref(false);
+const titleLine = ref("");
+const unlockLine = ref("");
 const timeline = computed(() => (run.value ? champTimeline(run.value) : []));
 const unsolved = computed(() => (run.value && stage.value !== "play" ? unsolvedProblems(run.value) : []));
 function finishRun() {
@@ -546,6 +553,18 @@ function finishRun() {
   record.value = noted.record;
   newBest.value = noted.newBest && noted.before.played > 0;
   saveChampRecord(storage, noted.record);
+  // 優勝したら称号(対局画面が賞状と一緒に渡す)。一般戦以上の優勝は決め手の演出「雷」の解放にも数え、ここで1回だけ知らせる。
+  const title = result.rank === 1 ? champTitle(run.value.division, noted.record.divisions[run.value.division]?.wins ?? 0) : null;
+  titleLine.value = title ? `称号「${title.label}」` : "";
+  unlockLine.value = "";
+  if (title && longMateWins(noted.record) > 0) {
+    const effects = loadFinishEffects(storage);
+    // ほかの演出の知らせは対局の結果の窓に残すため、雷だけを知らせ済みにする。
+    if (announceUnlocks(effects, { tsumeWins: longMateWins(noted.record) }).fresh.includes("kaminari")) {
+      saveFinishEffects(storage, { ...effects, known: [...(effects.known ?? ["plain"]), "kaminari"] });
+      unlockLine.value = `決め手の演出「${finishEffect("kaminari")?.label}」が使えるようになったよ`;
+    }
+  }
   stage.value = "result";
   const input = champAwardInput(run.value, result, noted.record.runs);
   if (input) emit("award", input);

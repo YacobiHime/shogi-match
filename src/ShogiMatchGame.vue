@@ -3558,7 +3558,7 @@ import { useAssistTools } from "./composables/useAssistTools";
 import DexIcon from "./DexIcon.vue";
 import HomeIcon from "./HomeIcon.vue";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
-import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
+import { champCardNote, champTitle, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
 import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
 import { WELCOME_SEEN_KEY } from "./core/welcome.mjs";
@@ -7048,7 +7048,7 @@ const effectUnlocks = ref<string[]>([]);
 let finishFxTimer: ReturnType<typeof setTimeout> | undefined;
 /** 解放に使う、この記録の外の数(珍しい出来事の種類の数と、大会の目標の判子)。 */
 function finishEffectCtx() {
-  return { feats: rareFeatCount(loadRareFeats(browserStorage())), goalMarks: goalMarks.value };
+  return { feats: rareFeatCount(loadRareFeats(browserStorage())), goalMarks: goalMarks.value, tsumeWins: longMateWins(loadChampRecord(browserStorage())) };
 }
 /**
  * 終局したら、詰ませて勝った数を数え、新しく使えるようになった演出を控える。詰ませて勝った一手なら演出を流し、長さを返す(流さなければ0)。
@@ -9373,6 +9373,12 @@ const suspendedTeamMoves = computed(() => {
 /** 詰将棋解答選手権の3位までの賞状を賞状帳に足す(表彰式は大会の画面が開く)。 */
 function addTsumeAward(input: Parameters<typeof tsumeAward>[0]) {
   seasonAwards.value = addAward(browserStorage(), tsumeAward(input, { playerName: playerDisplayName(playerName.value) }));
+  // 優勝したら部門の称号(docs/jantama-reference-design.mdの21-7)。通算の回数は選手権の画面が先に保存した記録から。
+  const title = input.prize === "優勝" ? champTitle(input.division, loadChampRecord(browserStorage()).divisions[input.division]?.wins ?? 0) : null;
+  if (title) {
+    profileState.value = grantTitle(profileState.value, title);
+    saveProfile(browserStorage(), profileState.value);
+  }
 }
 function ensureRyuoRoster() {
   if (ryuoRoster.value) return;

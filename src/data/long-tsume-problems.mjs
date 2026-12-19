@@ -1,0 +1,73 @@
+// 詰将棋解答選手権の一般戦の9〜15手詰め。元データから選んで生成したもので、手で書き換えない(scripts/build-long-tsume.py)。
+//
+// 出典: Shinta Nakayama, "Generated Tsume-Shogi" v6 (2026), Hugging Face, https://huggingface.co/datasets/tokoroten-jp/generated-tsume-shogi
+// ライセンス: CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）。局面と手順はそのまま使っている。
+//
+// 選び方（2026-12-19）: v6のtestの完全作(default)の代表問題(is_representative)のうち、生成器が作った問題(own_generated)で、
+// 最後の手にも別解がなく、無駄合いのない問題を候補にした。盤上の駒が12枚以下・攻め方の持ち駒が3枚以下に絞り、
+// 探索の手間(solver_nodes)の少ない順に、初手の駒と玉の位置が偏らないように手数ごとに15問選んだ。
+// v6は別の長さの詰みも余詰と数える規約で判定してあり、攻め方の正解は最後の手を除く各手で1つだけ。
+// idは元データのidの先頭12文字。lineは作意手順（USI、空白区切り）。
+
+export const LONG_TSUME_PROBLEMS = Object.freeze([
+  { id: "gtl-24b7e888837b", sfen: "6b1k/7+p1/5r+LPp/9/9/6N2/9/2B6/9 b r4g4s3n3l15p 1", line: "2c2b+ 3a2b 7h1b+ 1a1b 3f2d 1b1a P*1b 1a2a 3c3b" },
+  { id: "gtl-d3934d2a214d", sfen: "9/9/9/9/9/9/5S3/3ggg3/3skS+P+L1 b G2r2bs4n3l17p 1", line: "4i4h 5h4h G*4i 4h4i 3i4i 5i4i G*3i 4i5i G*4i" },
+  { id: "gtl-465e876a13a6", sfen: "4g2k1/4g1g2/5snp+L/4P3R/9/9/9/9/8L b Sr2bg2s3n2l16p 1", line: "S*2b 3b2b 1c2b 2a2b 1d1a+ 2b3b G*2b 3b4b 1a3a" },
+  { id: "gtl-ba357721a7dd", sfen: "9/9/9/9/9/6S2/5B+P1p/5GSk1/7+sg b 2rb2gs4n4l16p 1", line: "3g2g 2h1h 3h2i 1i2i 4g2i 1h1i S*2h 1i2i G*1i" },
+  { id: "gtl-6c2055b0f3fd", sfen: "5k1+B1/4g2S1/7r1/3LN4/3B5/9/9/9/9 b r3g3s3n3l18p 1", line: "2a3a 4a5a 3a4b 5b4b 6d6b+ 5a4a 5d4b+ 4a4b G*5b" },
+  { id: "gtl-a28da08615cc", sfen: "9/9/9/9/9/9/6n1+L/6+P1+s/5+BB1k b 2r4g3s3n3l17p 1", line: "1g1h 1i1h S*2g 1h2i 3h2h 2i1i 2h1h 1i2i 4i3h" },
+  { id: "gtl-91b0cc712819", sfen: "8s/7ln/1+R5+s1/6Ppk/6R2/9/9/9/9 b P2b4g2s3n3l15p 1", line: "P*1e 1d1c 8c2c 2b2c S*1d 1c2b 3d3c+ 2b2a 3c3b" },
+  { id: "gtl-098c8c3c0e4f", sfen: "9/9/9/9/9/5B3/5g+P2/5Gs2/5Skg1 b G2rb2s4n4l17p 1", line: "3g3h 4g3h 4h3h 3i4i G*4h 4i5i S*6h 5i6i G*7i" },
+  { id: "gtl-3f8f9ae43b57", sfen: "6sgk/6sg1/5+R1B1/6B2/9/9/9/9/9 b Sr2gs4n4l18p 1", line: "S*1b 2a1b 2c1b+ 2b1b 3d1b+ 1a1b G*1c 1b1a G*1b" },
+  { id: "gtl-3027a59b92ee", sfen: "9/9/9/8p/5B1p1/R7g/7gk/6G2/9 b rbg4s4n4l16p 1", line: "9f1f 1g1f 3h2g 1f1e G*1f 1e2d G*3d 2d1c 3d2c" },
+  { id: "gtl-ccccea6bacfe", sfen: "9/9/8g/8k/6Bp1/5Bpn1/8p/9/9 b 2S2r3g2s3n4l15p 1", line: "3e1c+ 1d1e 1c2d 1e1f S*2g 1f2g G*2h 2g1f S*2g" },
+  { id: "gtl-1f94cd0097e7", sfen: "9/9/9/9/9/9/6S+Sg/6+P+rp/6+L1k b r2b3g2s4n3l16p 1", line: "3g2h 1g2h R*2i 2h2i 3i2i 1i2i 2g2h 2i1i G*2i" },
+  { id: "gtl-97e7aedfc9a4", sfen: "7l1/7G1/8k/5B1N1/6S2/7G1/9/9/+B8 b 2r2g3s3n3l18p 1", line: "2d1b+ 1c1d 1b1c 1d1c 3e2d 1c2d 4d3c+ 2d1c 3c2c" },
+  { id: "gtl-bc393152f2da", sfen: "5bsk1/5+BP1p/5+S1g1/7+N1/9/9/9/9/9 b 2r3g2s3n4l16p 1", line: "4b3a 2a1a S*2b 2c2b 3a2b 1a2b 4c3c 2b1a G*2b" },
+  { id: "gtl-3299b935b6ac", sfen: "9/9/9/2B6/9/5n3/3RSGB2/4kg3/5g3 b rg3s3n4l18p 1", line: "6g6h 5h5i 3g4h 4i4h G*6i 5i4i 4g4h 4i3i G*2i" },
+  { id: "gtl-0ca1aac4f30f", sfen: "9/9/9/6+N2/6r1k/3+R5/9/7GP/7LL b 2b3g4s3n2l17p 1", line: "6f1f 1e1f 2h1g 1f1e 1g1f 1e1f 1h1g 1f1e 1g1f 1e1d 3d2d" },
+  { id: "gtl-cb4a8664d23c", sfen: "6g1k/6Bsp/5+N1p1/7+B1/9/9/9/9/9 b G2r2g3s3n4l16p 1", line: "G*2a 3a2a 3b2a+ 1a2a G*3b 2a1a 3b2b 1a2b 4c3c 2b1a S*2b" },
+  { id: "gtl-8c741104f3e7", sfen: "9/9/9/9/9/7l1/4Br+LGr/7+L1/6Ssk b b3g2s4nl18p 1", line: "2h2i 1i2i 3i3h 2i1h S*2i 1h1i 2i2h 1i1h 2g1g 1h2h R*1h" },
+  { id: "gtl-f100d54de398", sfen: "9/6Bnb/8k/6gN1/7GS/9/9/9/9 b 2r2g3s2n4l18p 1", line: "1e1d 2b1d 3b1d+ 1c2b 1d3b 2b1a 2d1b+ 1a1b B*2a 1b1a N*2c" },
+  { id: "gtl-336afd762e99", sfen: "4B4/5+B3/7n1/6+P2/6S1+p/7Pk/9/7+P1/9 b P2r4g3s3n4l13p 1", line: "4b1e 2c1e 5a1e+ 1f1e P*1f 1e1f P*1g 1f1e N*2g 1e1d 3d2d" },
+  { id: "gtl-a33ff7c3c19d", sfen: "9/9/9/9/9/5b3/6R1+N/5G1kp/5S1g1 b rb2g3s3n4l17p 1", line: "3g2g 2h1i 2g2i 1i2i 4i3h 2i3i 4h4i 3i2h 1g2g 2h1i G*2i" },
+  { id: "gtl-2d84ec7c8453", sfen: "9/9/9/9/6g+N1/6kS1/4Bg2B/9/9 b 2r2g3s3n4l18p 1", line: "2e3e 3f2g G*2h 2g1f 2f2e 1f1e 1g2f 1e2f 3e3f 2f1e 5g2d" },
+  { id: "gtl-7ba2711ba246", sfen: "9/9/9/9/2+B6/7R1/5n+L+N1/7+sp/6gk1 b rb3g3s2n3l17p 1", line: "2g2h 2i1i 2h2i 3i2i 2f2i 1i2i S*3h 2i2h G*2i 2h1g 3g2g" },
+  { id: "gtl-08bbf14eefb4", sfen: "6k2/7p1/3BN4/6SN1/9/9/9/9/9 b 2rb4g3s2n4l17p 1", line: "6c4a+ 3a2a 2d3b+ 2a1a 3b2b 1a2b 3d2c+ 2b1a P*1b 1a2a 4a3b" },
+  { id: "gtl-5a8857ea229f", sfen: "7sl/7pk/7g1/7B1/8+B/9/9/9/9 b 2P2r3g3s4n3l15p 1", line: "P*1c 2c1c 2d1c+ 1b1c P*1d 1c2c G*2d 2c3b 2d3c 3b3a 3c4b" },
+  { id: "gtl-078a11dc4cac", sfen: "9/9/9/9/9/8B/5bS1g/7g1/6kS1 b GS2rgs4n4l18p 1", line: "2i2h 1g2h G*4i 3i2i G*3i 2h3i 4i3i 2i3i S*2h 3i2i G*1i" },
+  { id: "gtl-fa6e15ffa18d", sfen: "9/5+rSn1/6+S2/5BN1k/6SN1/6S2/9/9/9 b rb4gn4l18p 1", line: "2e1c+ 1d1c 3c2c 1c1d 2c2d 1d1e 3e2f 1e1f 2f1g 1f1e 2d2e" },
+  { id: "gtl-e5221e62bac4", sfen: "6g1n/9/5rNPk/5BGL1/9/7N1/9/9/9 b Grbg4sn3l17p 1", line: "G*1d 1c1b 2c2b+ 3a2b 2d2b+ 1b2b 3d2c 1a2c 2f3d 2b1a G*2b" },
+  { id: "gtl-9d95e986fa78", sfen: "7sk/8g/5BPp1/7G1/9/6R2/9/9/9 b rb2g3s4n4l16p 1", line: "4c2a+ 1a2a 3c3b+ 2a1a S*2b 1b2b 3b2b 1a2b 3f3c+ 2b1a G*2b" },
+  { id: "gtl-de77f41c2bee", sfen: "s8/9/kB7/gL7/lpL6/P8/9/L8/9 b 2rb3g3s4n16p 1", line: "8c9d+ 9c9d 9f9e 9d8d G*7d 8d9c L*9d 9c8b 7d7c 8b7a 7c7b" },
+  { id: "gtl-adf1df15a3d5", sfen: "6+P+sk/7l1/7pl/6L2/9/9/9/9/9 b GS2r2b3g2s4nl16p 1", line: "3a2a 1a2a G*3b 2a1a S*1b 1a1b S*2a 1b1a 3b2b 1a2b 3d3b+ 2b1a L*1b" },
+  { id: "gtl-2ef583b9e8ea", sfen: "9/9/9/9/5p3/6pp1/5N1gb/4+P1B1k/6R1g b r2g4s3n4l14p 1", line: "3i1i 1h2h G*3i 2h3g 3i4h 3g2h 1i2i 2h1h 3h2g 1h2i 2g3h 2i1h G*2i" },
+  { id: "gtl-3a7e6e1dd40c", sfen: "5+Pg1k/5pPsl/6Nps/9/5N+B2/9/9/9/9 b GS2rb2gs2n3l14p 1", line: "G*2a 3a2a 3c2a+ 1a2a 4e3c 2a3b S*2a 3b4c G*4d 4c5b 4d5c 5b6a 5c6b" },
+  { id: "gtl-0aad1aceaf3e", sfen: "7+p1/6g2/9/4+LSkp1/4R3P/9/9/9/9 b Gr2b2g3s4n3l15p 1", line: "G*3c 3b3c 5e3e 3d2c 4d3c+ 2c1b G*2c 1b1a 3c2b 2a2b 3e3a+ 2b2a 2c2b" },
+  { id: "gtl-30d6ec7ee919", sfen: "7+P1/9/6nBk/7L1/6Sg1/6bR1/9/9/9 b r3g3s3n3l17p 1", line: "2c1b+ 1c1b 2a2b 1b1c 2d2c+ 1c1d 2c2d 1d1e 2f2e 1e1f 2e2f 1f1e G*1f" },
+  { id: "gtl-dc50215ee4a7", sfen: "1BSl1+s3/4k4/3NpN3/3P1L3/9/9/9/9/9 b 2rb4g2s2n2l16p 1", line: "4c5a+ 4a5a 6c5a+ 5b5a S*6b 6a6b 7a6b+ 5a6b 6d6c+ 6b5a L*5b 5a6a 8a7b+" },
+  { id: "gtl-620456317cd3", sfen: "9/9/9/9/9/9/4gB+Sn1/4+L1s+L1/6k2 b 2rb3g2s3n2l18p 1", line: "3g3h 3i4i 3h4h 5g4h 5h4h 4i5i G*6i 5i4h 6i5h 4h3i 2h2i 3i4i S*3h" },
+  { id: "gtl-b2035e874128", sfen: "9/9/9/9/7l1/6rGG/5b2g/6+L1k/6Sg1 b Srb2s4n2l18p 1", line: "1f1g 1h1g G*2g 1g1h 2g2h 1h1i 2h2i 1i2i S*1h 2i1h 3h2h 1h1i G*1h" },
+  { id: "gtl-23eb11acb4d3", sfen: "9/9/9/9/9/6l1+B/9/6+Lgg/3r1+SGSk b rbg2s4n2l18p 1", line: "2i2h 1h2h G*2i 2h2i 3i2i 1i2i G*2h 2i1i 2h1h 1i1h 1f2g 1h1i 2g2h" },
+  { id: "gtl-a95c2981174c", sfen: "4r+NS2/6k2/9/6+S1+P/9/8N/9/9/9 b Nr2b4g2sn4l17p 1", line: "4a4b 3b2a 3a2b+ 2a2b 3d2c 2b1a 2c1b 1a1b 1f2d 1b1a N*2c 1a2a 4b3b" },
+  { id: "gtl-6075a1c6aeaa", sfen: "5+B2l/6nbk/6L2/9/6sSS/9/9/9/9 b G2r3gs3n2l18p 1", line: "G*2c 1b2c 4a3b 2c1b N*2d 3e2d 3b2c 1b2c 1e2d 2c1b S*2c 1b2a 3c3b+" },
+  { id: "gtl-cd9429123b4b", sfen: "9/9/5S1pp/5+SB2/6p2/6k2/6B1P/5G3/8L b P2r3g2s4n3l13p 1", line: "3d4e 3f2e 4c3d 2e2d P*2e 2d1d 3d2c 1d2e P*2f 2e1e 1g1f 1e2d 4d3d" },
+  { id: "gtl-fe03b9513834", sfen: "9/9/9/3+R5/4b4/4g+L3/4kB3/5R3/9 b 3g4s4n3l18p 1", line: "4f5f 5g4h G*3h 4h4i 6d6i G*5i 3h3i 4i3i 6i5i 3i2h 5i2i 2h1g G*2g" },
+  { id: "gtl-4d1423530950", sfen: "9/9/9/9/7G1/5+R2g/6ggk/8N/7R1 b 2b4s3n4l18p 1", line: "4f1f 1g1f 2e2f 1f1g 2f2g 3g2g G*1f 1g1f G*2f 2g2f 2i2f 1f1e G*2e" },
+  { id: "gtl-0f3a8dc77bc4", sfen: "2g1g4/3gk4/2+PN5/4+PL3/3b5/9/9/9/9 b 2rbg4s3n3l16p 1", line: "4d4c+ 5b4a 6c5a+ 4a5a 7c6b 7a6b G*5b 6b5b 4c5b 5a5b G*5c 5b4a G*4b" },
+  { id: "gtl-bac83c85e144", sfen: "6p1k/6gs+s/8R/5bs1P/7P1/7N1/9/9/9 b LPrb3gs3n3l14p 1", line: "1c1b+ 1a1b L*1c 2b1c 1d1c+ 1b1c S*2d 1c2b 2f3d 2b1a S*1b 1a1b P*1c 1b1a S*1b" },
+  { id: "gtl-62398b78f9a5", sfen: "9/9/9/9/9/6sg1/6R1S/5BG+N+s/7sk b rb2g3n4l18p 1", line: "2h1h 1i1h 3h2h 1h1i 2h2i 1i2i S*3h 2i1i S*2h 1i1h 3h2i 1h2i 3g3i 2i1h 3i1i" },
+  { id: "gtl-341dd59951b6", sfen: "6b2/7s1/6P1k/7n1/7G1/6N2/9/9/9 b SP2rb3g2s2n4l16p 1", line: "S*1d 1c1b 3f2d 1b2a 2d3b+ 2a1a P*1b 1a1b N*2d 1b1a 3b2b 1a2b 3c3b+ 2b1a S*1b" },
+  { id: "gtl-0ed7387c96d8", sfen: "5k3/4P4/5Gg1S/5B1N1/6N2/9/9/9/9 b 2rb2g3s2n4l17p 1", line: "2d3b+ 3c3b 4c3b 4a3b 1c2b+ 3b4a 5b5a+ 4a5a 3e4c 5a4a 2b3a 4a5b G*5c 5b6a 5c6b" },
+  { id: "gtl-37a7ce341edf", sfen: "3gks3/3n5/4ppG+P1/9/2N6/9/9/9/9 b 2S2r2b2gs2n4l15p 1", line: "S*4b 4a4b 3c4b 5a4b S*3c 4b5a S*4b 5a5b 4b4a 5b5a 3c4b+ 5a4b 2c3b 4b5a 7e6c" },
+  { id: "gtl-79817f2f53dd", sfen: "3B3s1/7Bk/9/9/7G1/8P/9/9/9 b S2r3g2s4n4l17p 1", line: "S*1c 1b2c 2e3d 2c3b 3d4c 3b2c 4c3c 2c1d 1c2d+ 1d2d 6a3d+ 2d1d 2b1c+ 1d1c 3d2c" },
+  { id: "gtl-50b42d59cac0", sfen: "6k2/6gl1/4+N2pl/5Ng2/9/9/9/9/9 b G2S2r2bg2s2n2l17p 1", line: "4d3b+ 3a3b G*4c 3b2a G*3b 2a1a S*1b 1a1b S*2a 1b1a 3b2b 1a2b 4c3b 2b1a L*1b" },
+  { id: "gtl-829dc445e80f", sfen: "4B1+B1k/6s2/6Lgp/8g/9/9/9/9/9 b G2rg3s4n3l17p 1", line: "G*2b 2c2b 3a2b 1a2b 3c3b+ 2b3b G*3c 3b2a S*2b 2a1b 3c2c 1b2c 5a3c+ 2c1b 2b1a+" },
+  { id: "gtl-38878021294e", sfen: "9/9/6+N2/5+Bg1k/6S1g/8+L/9/7G1/9 b 2rbg3s3n3l18p 1", line: "1f1e 1d1e 3e2f 1e1d G*2e 3d2e 2f2e 1d2e 4d3d 2e2f G*2g 2f1e 2g1f 1e1d 3d2c" },
+  { id: "gtl-13405e2acb50", sfen: "2s+p5/kB1S5/g1+L6/9/N8/9/9/9/9 b 2rb3g2s3n3l17p 1", line: "9e8c+ 9c8c 7c8c 9b8c 8b7c+ 8c9d G*9e 9d9c 9e8d 9c9b 8d8c 9b8a 6b7a+ 6a7a S*9b" },
+  { id: "gtl-2e9b253f6060", sfen: "5gGp1/6s2/5k3/5p1+P1/5B3/9/9/4L4/9 b 2rb2g3s4n3l15p 1", line: "4e3d 4c4b 3a4a 3b4a G*5b 4b3a 5b4a 3a4a 5h5b+ 4a3a S*4b 3a2b 2d2c 2b1a 2c1b" },
+  { id: "gtl-ee0fb7c52473", sfen: "7k1/5S+sl1/5+B1pp/9/4N4/9/9/9/9 b 2S2rb4g3n3l16p 1", line: "4c3b 2a3b S*3c 3b2a 4b3a+ 2a1a S*1b 1a1b S*2a 1b1a 3c2b+ 1a2b 3a3b 2b1a L*1b" },
+  { id: "gtl-db501c0818ef", sfen: "9/9/9/9/9/3+B5/3+SS1+S2/2G1kg3/3s1g3 b 2rbg4n4l18p 1", line: "6g6h 5h5i 5g4h 4i4h 6h6i 5i6i G*6h 6i5i 6f4h 5i4h G*3h 4h4i S*5h 4i5i 6h6i" },
+  { id: "gtl-15e89e91d9e3", sfen: "5nk2/4Gg1g1/5S2s/6S2/9/8r/9/9/9 b Gr2bs3n4l18p 1", line: "5b4b 3a2a 4b3b 2a1a 3b2b 1c2b G*2a 1a2a G*3b 2a1a 3b2b 1a2b G*2c 2b1a S*2b" },
+  { id: "gtl-fc6721bf58e6", sfen: "9/8p/5+L3/5B1pk/9/9/7G1/9/9 b GS2rb2g3s4n3l16p 1", line: "G*1e 1d1e 2g2f 1e1d S*1e 1d1c 1e2d 1c2d 4d3c+ 2d1c P*1d 1c1d 2f1e 1d1c 1e2d" },
+]);

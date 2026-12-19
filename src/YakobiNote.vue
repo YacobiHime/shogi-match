@@ -556,6 +556,22 @@
               </template>
               <p v-else class="shogi-note__hint">まだデビューしていません<span class="shogi-note__event-where">（タイトル画面の「大会」の「ほかの大会」の「棋士の1年」から）</span></p>
             </section>
+            <section
+              :class="['shogi-note__card', 'shogi-note__event', eventClass('tsume')]"
+              :style="{ order: eventOrder.tsume }"
+              aria-labelledby="shogi-note-tsume"
+              data-note-tsume
+            >
+              <h2 id="shogi-note-tsume">詰将棋選手権</h2>
+              <dl v-if="tsumeRows.length" class="shogi-note__event-stats">
+                <div v-for="row in tsumeRows" :key="row.id" :data-note-tsume-division="row.id">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.best }}<small>点</small></dd>
+                  <small class="shogi-note__event-sub">{{ row.wins ? `優勝${row.wins}回・` : "" }}{{ row.played }}回出場</small>
+                </div>
+              </dl>
+              <p v-else class="shogi-note__hint">まだ出ていません<span class="shogi-note__event-where">（タイトル画面の「大会」の「ほかの大会」の「詰将棋選手権」から）</span></p>
+            </section>
           </div>
 
           <section v-else-if="tournamentView === 'awards'" class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-awards" data-note-awards>
@@ -1128,6 +1144,7 @@ import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects }
 import { choosePartner, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, savePartner } from "./core/partner.mjs";
 import { loadTeamBattle } from "./core/team-battle.mjs";
 import { loadGoalMarks } from "./core/tournament-goals.mjs";
+import { champNoteRows, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
 import { learnedTips, loadTutorialProgress } from "./core/tutorial-progress.mjs";
 import { loadNotes, removeNote, saveNotes } from "./core/relay-fun.mjs";
 import { loadRelayStore, recallRelayGame } from "./core/relay-store.mjs";
@@ -1397,7 +1414,7 @@ const themeGroups = computed(() => ([
  * 決め手の演出(docs/jantama-reference-design.mdの10章)。着せ替えの盤・駒の下に並べて選ぶ。
  * まだ使えない演出も、名前と解放の条件を見せる(D:5-1)。
  */
-const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [] };
+const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [], tsumeWins: longMateWins(loadChampRecord(safeStorage())) };
 const finishEffects = ref(loadFinishEffects(safeStorage()));
 const finishEffectRows = computed(() => finishEffectCards(finishEffects.value, finishEffectCtx));
 /** 相棒(docs/jantama-reference-design.mdの11章)。団体戦で出会った相棒は、ノートを開いたときにも拾う。 */
@@ -1497,6 +1514,8 @@ const awardShown = ref<SeasonAwardData | null>(null);
 const shoreikai = ref(loadShoreikai(typeof localStorage === "undefined" ? null : localStorage));
 /** 棋士の1年(保存をそのまま読む。12章)。始めていなければnull。 */
 const proYear = ref(loadProYearNote(typeof localStorage === "undefined" ? null : localStorage));
+/** 詰将棋解答選手権の部門ごとの記録(docs/jantama-reference-design.mdの21-7)。出た部門だけ、上の部門から。 */
+const tsumeRows = ref(champNoteRows(loadChampRecord(safeStorage())));
 const shoreikaiNow = computed(() => {
   const run = shoreikai.value.run;
   if (run?.phase === "exam" || run?.phase === "failed") return `${rankLabel(run.exam?.rank ?? run.rank)}受験`;
@@ -1879,7 +1898,7 @@ wideMedia?.addEventListener("change", onWideChange);
 onBeforeUnmount(() => wideMedia?.removeEventListener("change", onWideChange));
 
 // ---- 棋戦の札(大会の項目の「棋戦」)。出た棋戦は大きな札を先に、出ていない棋戦は1行の札を後に並べる。
-const EVENT_IDS = ["ryuo", "meijin", "kenshukai", "shoreikai", "proyear"] as const;
+const EVENT_IDS = ["ryuo", "meijin", "kenshukai", "shoreikai", "proyear", "tsume"] as const;
 type EventId = typeof EVENT_IDS[number];
 const eventJoined = computed<Record<EventId, boolean>>(() => ({
   ryuo: props.career.seasons > 0 || props.career.history.length > 0,
@@ -1887,6 +1906,7 @@ const eventJoined = computed<Record<EventId, boolean>>(() => ({
   kenshukai: kenshukai.value.history.length > 0 || Boolean(kenshukai.value.run),
   shoreikai: shoreikai.value.history.length > 0 || Boolean(shoreikai.value.run) || Boolean(shoreikai.value.pro),
   proyear: Boolean(proYear.value),
+  tsume: tsumeRows.value.length > 0,
 }));
 const eventOrder = computed(() => {
   const order = [...EVENT_IDS.filter((id) => eventJoined.value[id]), ...EVENT_IDS.filter((id) => !eventJoined.value[id])];

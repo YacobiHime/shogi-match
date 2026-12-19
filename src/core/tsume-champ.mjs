@@ -3,7 +3,7 @@
 // 画面に依存しない処理: 部門と問題の選び方・相手の解く時間・区間の点と順位・記録の帯・自己ベストの保存。
 // 相手の時間と間違いは大会のはじめに種から決め、区間の途中で変えない(D:4-9)。数字はどれも初期値(D:4-10)。
 
-import { JISSEN_SET, TSUME_SET, ZUKOU_SET, problemById } from './problem-set.mjs';
+import { JISSEN_SET, LONG_TSUME_SET, TSUME_SET, ZUKOU_SET, problemById } from './problem-set.mjs';
 import { createRng, gauss, pick } from './ryuo-random.mjs';
 import { solveTimeText } from './problem-progress.mjs';
 
@@ -15,7 +15,7 @@ export const CHAMP_SECTIONS = Object.freeze([
 ]);
 
 /**
- * 部門。slotsは区間ごとの問題の枠(pool: tsume・jissen・mix(詰将棋か実戦詰将棋)・zukou、plies: 手数の候補)。
+ * 部門。slotsは区間ごとの問題の枠(pool: tsume・jissen・mix(詰将棋か実戦詰将棋)・long(9〜15手詰め)・zukou、plies: 手数の候補)。
  * 1区間の時間はlimitMs。hintは、やこび姫のヒントを使えるか(初級戦だけ)。
  */
 export const CHAMP_DIVISIONS = Object.freeze([
@@ -28,11 +28,12 @@ export const CHAMP_DIVISIONS = Object.freeze([
     ],
   }),
   Object.freeze({
-    id: 'general', label: '一般戦', note: '5・7手詰め', limitMs: 300000, hint: false, seal: '般',
+    id: 'general', label: '一般戦', note: '5〜15手詰め', limitMs: 480000, hint: false, seal: '般',
+    // 早解きは短く、連続で9手へ、読み切りで長い手数(21-7)。
     slots: [
-      [['mix', [5]], ['mix', [5]], ['mix', [5]]],
-      [['mix', [5]], ['mix', [7]], ['mix', [7]]],
-      [['mix', [7]], ['mix', [7]]],
+      [['mix', [5]], ['mix', [5]], ['mix', [7]]],
+      [['mix', [7]], ['long', [9]], ['long', [9]]],
+      [['long', [11]], ['long', [13, 15]]],
     ],
   }),
   Object.freeze({
@@ -91,7 +92,8 @@ const between = (rng, [low, high]) => low + (high - low) * rng.next();
 
 /** 枠に合う問題の候補。 */
 function slotPool(pool, plies) {
-  const sets = pool === 'tsume' ? [TSUME_SET] : pool === 'jissen' ? [JISSEN_SET] : pool === 'zukou' ? [ZUKOU_SET] : [TSUME_SET, JISSEN_SET];
+  const sets = pool === 'tsume' ? [TSUME_SET] : pool === 'jissen' ? [JISSEN_SET] : pool === 'zukou' ? [ZUKOU_SET]
+    : pool === 'long' ? [LONG_TSUME_SET] : [TSUME_SET, JISSEN_SET];
   return sets.flat().filter((problem) => plies.includes(problem.plies));
 }
 

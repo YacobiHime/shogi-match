@@ -55,3 +55,40 @@ export function champCardNote(record) {
   const item = record.divisions[top];
   return item.wins ? `${labels[top]} 優勝${item.wins}回` : `${labels[top]} 最高${item.best}点`;
 }
+
+const DIVISION_LABELS = Object.freeze({ beginner: '初級戦', general: '一般戦', champion: 'チャンピオン戦' });
+/** 称号の重さ(player-profile.mjsのrank)。所属を上書きしないよう、大会の優勝(団体戦8・9)より軽くする。 */
+const TITLE_RANKS = Object.freeze({ beginner: 2, general: 4, champion: 7 });
+
+/**
+ * 部門の優勝の称号(21-7)。優勝したことがなければnull。
+ * @param {string} division
+ * @param {number} wins 通算の優勝の回数
+ */
+export function champTitle(division, wins) {
+  const label = DIVISION_LABELS[division];
+  if (!label || !(wins > 0)) return null;
+  return {
+    id: `tsume-champ-${division}`,
+    label: `詰将棋選手権${label}優勝`,
+    detail: `詰将棋解答選手権の${label}で優勝（通算${wins}回）`,
+    rank: TITLE_RANKS[division],
+  };
+}
+
+/** 記録にある部門の称号をすべて(記録を消したあとや、前の版で優勝していた人に渡し直す)。 */
+export function champTitles(record) {
+  return CHAMP_DIVISION_IDS.map((id) => champTitle(id, record?.divisions?.[id]?.wins ?? 0)).filter(Boolean);
+}
+
+/** やこびノートの「大会」の札の行。出た部門だけ、上の部門から。 */
+export function champNoteRows(record) {
+  return [...CHAMP_DIVISION_IDS].reverse()
+    .filter((id) => record?.divisions?.[id]?.played)
+    .map((id) => ({ id, label: DIVISION_LABELS[id], ...record.divisions[id] }));
+}
+
+/** 決め手の演出「雷」の解放に数える優勝(9手以上の詰将棋が出る一般戦とチャンピオン戦。finish-effects.mjs)。 */
+export function longMateWins(record) {
+  return (record?.divisions?.general?.wins ?? 0) + (record?.divisions?.champion?.wins ?? 0);
+}

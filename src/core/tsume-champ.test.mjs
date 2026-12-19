@@ -245,3 +245,17 @@ describe('記録と賞状', () => {
     expect(champAwardInput(createChampRun({ division: 'general', seed: 1 }), { ...final, rank: 3 }, 6).grade).toBe('fight');
   });
 });
+
+describe('優勝の称号とノートの記録(21-7)', () => {
+  it('優勝した部門だけ称号。所属を上書きしない重さ', async () => {
+    const { champTitle, champTitles, champNoteRows, longMateWins } = await import('./tsume-champ-record.mjs');
+    expect(champTitle('general', 0)).toBeNull();
+    expect(champTitle('champion', 2)).toMatchObject({ id: 'tsume-champ-champion', label: '詰将棋選手権チャンピオン戦優勝', detail: '詰将棋解答選手権のチャンピオン戦で優勝（通算2回）' });
+    expect(champTitle('champion', 1).rank).toBeLessThan(8);
+    const record = { runs: 4, divisions: { beginner: { best: 120, wins: 2, played: 3 }, general: { best: 90, wins: 0, played: 1 } } };
+    expect(champTitles(record).map(({ id }) => id)).toEqual(['tsume-champ-beginner']);
+    expect(champNoteRows(record).map(({ id }) => id)).toEqual(['general', 'beginner']);
+    expect(longMateWins(record)).toBe(0);
+    expect(longMateWins({ runs: 1, divisions: { general: { best: 1, wins: 1, played: 1 } } })).toBe(1);
+  });
+});

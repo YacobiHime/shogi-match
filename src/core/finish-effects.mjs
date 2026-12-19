@@ -17,7 +17,7 @@ export const FINISH_EFFECTS = Object.freeze([
   { id: 'plain', label: 'いつもの', look: '盤の縁が光る', unlock: 'はじめから' },
   { id: 'sumi', label: '墨の一筆', look: '墨の線と筆の「詰」', unlock: `CPUに詰ませて勝つ（${SUMI_MATES}回）` },
   { id: 'sakura', label: '桜吹雪', look: '詰ませた升から花びらが舞う', unlock: '珍しい出来事を1つ集める' },
-  { id: 'kaminari', label: '雷', look: '詰ませた升へ稲妻が落ちる', unlock: `${KAMINARI_PLIES}手以上の寄せで詰ませる` },
+  { id: 'kaminari', label: '雷', look: '詰ませた升へ稲妻が落ちる', unlock: `${KAMINARI_PLIES}手以上の寄せで詰ませるか、詰将棋選手権の一般戦以上で優勝する` },
   { id: 'momiji', label: '紅葉', look: '詰ませた升から紅葉が散る', unlock: '竜王戦で5組、または順位戦でC級1組へ昇級する' },
   { id: 'kin', label: '金の光', look: '金の光の筋と盤の縁の光', unlock: '竜王か名人になる' },
 ]);
@@ -30,17 +30,18 @@ export const finishEffect = (id) => FINISH_EFFECTS.find((effect) => effect.id ==
 export const emptyFinishEffects = () => ({ selected: 'plain', mates: 0, bestMate: 0, known: ['plain'] });
 
 /**
- * 解放の様子。ctxはこの記録の外の数(珍しい出来事の種類の数と、大会の目標の判子のid)。
+ * 解放の様子。ctxはこの記録の外の数(珍しい出来事の種類の数・大会の目標の判子のid・
+ * 詰将棋選手権の一般戦とチャンピオン戦の優勝の回数(tsume-champ-record.mjsのlongMateWins))。
  * @param {ReturnType<typeof emptyFinishEffects>} state
- * @param {{ feats?: number, goalMarks?: readonly string[] }} [ctx]
+ * @param {{ feats?: number, goalMarks?: readonly string[], tsumeWins?: number }} [ctx]
  * @returns {Set<string>}
  */
-export function unlockedEffects(state, { feats = 0, goalMarks = [] } = {}) {
+export function unlockedEffects(state, { feats = 0, goalMarks = [], tsumeWins = 0 } = {}) {
   const marks = new Set(goalMarks);
   const done = new Set(['plain']);
   if ((state?.mates ?? 0) >= SUMI_MATES) done.add('sumi');
   if (feats >= 1) done.add('sakura');
-  if ((state?.bestMate ?? 0) >= KAMINARI_PLIES) done.add('kaminari');
+  if ((state?.bestMate ?? 0) >= KAMINARI_PLIES || tsumeWins > 0) done.add('kaminari');
   if (marks.has('ryuo-g5') || marks.has('meijin-C1')) done.add('momiji');
   if (marks.has('ryuo-title') || marks.has('meijin-title')) done.add('kin');
   return done;
@@ -49,7 +50,7 @@ export function unlockedEffects(state, { feats = 0, goalMarks = [] } = {}) {
 /**
  * ノートの着せ替えに並べる札。progressは数で進む条件の残り(「あと2回」)。
  * @param {ReturnType<typeof emptyFinishEffects>} state
- * @param {{ feats?: number, goalMarks?: readonly string[] }} [ctx]
+ * @param {{ feats?: number, goalMarks?: readonly string[], tsumeWins?: number }} [ctx]
  */
 export function finishEffectCards(state, ctx = {}) {
   const unlocked = unlockedEffects(state, ctx);
