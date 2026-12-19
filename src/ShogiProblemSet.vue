@@ -58,7 +58,7 @@
       <!-- 詰将棋: まず種類（詰将棋・実戦詰将棋）を選ぶ。 -->
       <ol v-if="section === 'tsume' && !tsumeKind" class="shogi-problems__list">
         <li v-for="kind in TSUME_KINDS" :key="kind.id">
-          <button type="button" class="shogi-tutorial__lesson" @click="selectTsumeKind(kind.id)">
+          <button type="button" class="shogi-tutorial__lesson" :data-tsume-kind="kind.id" @click="selectTsumeKind(kind.id)">
             <span class="shogi-tutorial__lesson-badge" aria-hidden="true">{{ kind.id === "jissen" ? "実" : "詰" }}</span>
             <span class="shogi-tutorial__lesson-text">
               <strong>{{ kind.label }}</strong>
@@ -72,10 +72,11 @@
         <h2 class="shogi-problems__group-title">{{ tsumeKindLabel }}</h2>
         <div class="shogi-problems__plies" role="tablist" aria-label="手数">
           <button
-            v-for="plies in TSUME_PLIES"
+            v-for="plies in availablePlies"
             :key="plies"
             type="button"
             role="tab"
+            :data-tsume-ply="plies"
             :aria-selected="tsumePlies === plies"
             :class="{ 'shogi-problems__ply--active': tsumePlies === plies }"
             @click="tsumePlies = plies"
@@ -219,6 +220,7 @@ import {
   recordProblemSolved,
   saveProblemProgress,
   sectionProblems,
+  tsumeKindPlies,
   tsumeKindProblems,
 } from "./core/problem-set.mjs";
 import { formatHintMove } from "./core/match-assists.mjs";
@@ -315,6 +317,8 @@ const currentProblem = computed(() => (problemId.value ? findProblem(problemId.v
 /** 後手で詰ませる問題(あなたの対局で後手を持っていたとき)は、盤を反転して、詰ませる側を手前にする。 */
 const boardFlipped = computed(() => (currentProblem.value?.sfen ?? "").split(" ")[1] === "w");
 const tsumeKindLabel = computed(() => TSUME_KINDS.find(({ id }) => id === tsumeKind.value)?.label ?? "");
+/** 選んでいる種類にある手数(詰将棋は1〜15手、実戦詰将棋は1〜7手)。問題がない手数の空ボタンは出さない。 */
+const availablePlies = computed(() => (tsumeKind.value ? tsumeKindPlies(tsumeKind.value) : [...TSUME_PLIES]));
 /** 一覧に並べる問題。詰将棋は、選んだ種類と手数の問題だけ。 */
 const listedProblems = computed(() => {
   if (section.value === "tsume") return tsumeKind.value ? tsumeKindProblems(tsumeKind.value, tsumePlies.value) as Problem[] : [];
@@ -356,8 +360,9 @@ function selectSection(id: SectionId) {
 }
 function selectTsumeKind(id: TsumeKindId) {
   tsumeKind.value = id;
+  const pliesList = tsumeKindPlies(id);
   // 最初は、まだ解き終えていない最も短い手数を選んでおく。
-  tsumePlies.value = TSUME_PLIES.find((plies) => solvedCount(tsumeKindProblems(id, plies) as Problem[]) < tsumeKindProblems(id, plies).length) ?? TSUME_PLIES[0];
+  tsumePlies.value = pliesList.find((plies) => solvedCount(tsumeKindProblems(id, plies) as Problem[]) < tsumeKindProblems(id, plies).length) ?? pliesList[0] ?? TSUME_PLIES[0];
 }
 // ブラウザの戻るからも、ヘッダーの戻るボタンと同じ段だけ戻す。
 defineExpose({ goBack });
@@ -935,7 +940,7 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
 }
-/* 詰将棋の手数ボタン。4つの手数を1行に並べ、ランダム出題はその下に横いっぱいに置く。 */
+/* 詰将棋の手数ボタン。4列で並べ(詰将棋は1〜15手で2段、実戦詰将棋は1〜7手で1段)、ランダム出題はその下に横いっぱいに置く。 */
 .shogi-game .shogi-problems__plies {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -948,6 +953,7 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   justify-content: center;
   gap: 0.1rem;
   min-height: 3.2rem;
+  min-width: 0;
   padding: 0.35rem 0.3rem;
   border: 1px solid rgba(255, 252, 244, 0.5);
   border-radius: 0.6rem;
@@ -959,7 +965,7 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   background: rgba(255, 252, 244, 0.14);
 }
 .shogi-game .shogi-problems__plies strong {
-  font-size: 0.9rem;
+  font-size: clamp(0.78rem, 3.6vw, 0.9rem);
   white-space: nowrap;
 }
 .shogi-game .shogi-problems__plies small {

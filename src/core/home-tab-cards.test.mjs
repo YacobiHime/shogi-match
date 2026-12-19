@@ -4,7 +4,7 @@ import { homeTabStats } from './home-tab-stats.mjs';
 import { TUTORIAL_LESSONS } from './tutorial-curriculum.mjs';
 import { TUTORIAL_PROGRESS_KEY, nextLesson } from './tutorial-progress.mjs';
 import { PROBLEM_PROGRESS_KEY } from './problem-progress.mjs';
-import { PROBLEMS } from './problem-set.mjs';
+import { LONG_TSUME_SET, PROBLEMS, PROBLEM_SECTIONS } from './problem-set.mjs';
 import { BRAIN_TRAINING_KEY, emptyBrainRecord, stampRoom } from './brain-training.mjs';
 import { RESEARCH_KEY } from './research-record.mjs';
 
@@ -45,7 +45,7 @@ describe('ホームのまなぶ・しらべるの札(docs/home-roadmap-design.md
     brain = stampRoom(brain, 'calc', '2026-11-24');
     const storage = memoryStorage({
       [TUTORIAL_PROGRESS_KEY]: { lessons },
-      [PROBLEM_PROGRESS_KEY]: { solved: { [PROBLEMS[0].id]: { firstTry: true }, [PROBLEMS[1].id]: { firstTry: false } } },
+      [PROBLEM_PROGRESS_KEY]: { solved: { [PROBLEMS[0].id]: { firstTry: true }, [LONG_TSUME_SET[0].id]: { firstTry: false } } },
       [BRAIN_TRAINING_KEY]: brain,
       [RESEARCH_KEY]: { current: '', items: [{ sfen: 'x', root: {}, path: [] }, { sfen: 'y', root: {}, path: [] }] },
     });
@@ -56,6 +56,7 @@ describe('ホームのまなぶ・しらべるの札(docs/home-roadmap-design.md
     expect(cards.tutorial.line).toMatch(/^つぎは 第\d+巻\d+章/);
     expect(cards.tutorial.bar?.text).toBe(`3/${stats.tutorial.total}`);
     expect(cards.problems.line).toBe('解いた問題 2問');
+    expect(stats.problems.total).toBe(PROBLEM_SECTIONS.reduce((sum, section) => sum + section.problems.length, 0));
     expect(cards.problems.bar?.ratio).toBeGreaterThan(0);
     expect(cards.brain.weekText).toBe('今週 1日');
     expect(cards.brain.week?.find((cell) => cell.today)?.label).toBe('水');
