@@ -261,7 +261,7 @@ git diff --check
     node scripts/browser-check.mjs --out <一時の置き場所> --tile 大会 --click '[data-tournament="ryuo"]'
     ```
 
-    - 写真や一時の確認用スクリプトは、リポジトリの外（作業用の一時フォルダー）に置きます。
+    - 写真や一時の確認用スクリプトは、リポジトリの外（作業用の一時フォルダー）に置きます。`browser-check.mjs`は`--out`を省くとOSの一時フォルダーの`shogi-browser-check`に置きます。リポジトリの直下の`*.png`と`browser-check/`は`.gitignore`で外しています。
     - 途中の状態（竜王戦の期の途中など）から見るときは、`--seed`に保存の中身のJSON（`{ "ryuo-career": …, "ryuo-roster": … }`。キーは`yacobihime:shogi-match:`の後ろで、`:v1`などの版も含める）を渡します。保存の名前は各モジュールの`*_KEY`（`export const …_KEY`）にあります。
     - 込み入った操作は、`browser-check.mjs`を写して一時の置き場所で書き換えます。押す場所は、なるべく`data-*`の属性（`[data-watch-enter]`など）で指します。
     - 大会はホームのタイル「大会」→`[data-tournament="ryuo"]`（竜王戦）・`"meijin"`（名人戦）などで入ります。
@@ -310,6 +310,7 @@ git diff --check
 - 2026-12-20: 問題集の「詰将棋」の一覧でも9〜15手詰めを解けるようにした（`docs/jantama-reference-design.md`の21-8）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
 - 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
+- 2026-12-21: リポジトリの直下にコミットされていた確認用の写真（`name-*.png`・`browser-check/`）を消し、`browser-check.mjs`の写真の既定の置き場所をOSの一時フォルダーにした。
 
 ### 次の候補
 

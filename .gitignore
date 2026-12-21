@@ -7,3 +7,7 @@ firebase-debug.log
 .kifu-cache/
 .yomiyasu/
 firestore-debug.log
+
+# 確認用の写真(リポジトリの直下には置かない。browser-check.mjsの既定はOSの一時フォルダー)
+/browser-check/
+/*.png
