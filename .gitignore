@@ -7,3 +7,7 @@ firebase-debug.log
 .kifu-cache/
 .yomiyasu/
 firestore-debug.log
+
+# 効果音の生成の出力（docs/stable-audio-brief.md）
+stable-audio-raw/
+scripts/sfx-gen/.venv/

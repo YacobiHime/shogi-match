@@ -1,0 +1,6 @@
+# torch は CUDA の版に合ったものを先に入れる（指示書の2章）。
+diffusers>=0.30
+transformers>=4.40
+accelerate
+soundfile
+sentencepiece

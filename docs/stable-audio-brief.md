@@ -1,20 +1,56 @@
-# Stable Audioで効果音を作る指示書（Muse向け）
+# Stable Audio Openで効果音を作る指示書
 
-この文書は、ブラウザを操作してStable Audioで効果音を作ってもらうための指示書です。読む人はこのゲームを知らない前提で書いています。上から順に進めてください。
+この文書は、手元のGPUで効果音を作ってもらうための指示書です。読む人はこのゲームを知らない前提で書いています。上から順に進めてください。
 
-背景と決まりは`docs/sound-design.md`（1章の決まり・4章の案・5章の決めたこと）にあります。作った音をゲームに入れる作業（切り詰め・変換・組み込み）は、受け取ったあとにこのリポジトリの側で行います。Museがやるのは「音を作って、決めた名前で保存して、記録を書く」までです。
+背景と決まりは`docs/sound-design.md`（1章の決まり・4章の案・5章と6章の決めたこと）にあります。作った音をゲームに入れる作業（切り詰め・変換・組み込み）は、受け取ったあとにこのリポジトリの側で行います。作る人がやるのは「音を作って、決めた名前で保存して、記録を残す」までです。
+
+はじめはStable Audioのサイトで作る予定でしたが、無料の回数が少ないので、公開されているモデルStable Audio Open 1.0を手元のGPUで動かします（2026-12-21）。
 
 ## 1. やること
 
-1. Stable Audio（https://stableaudio.com）を開き、ユーザーのアカウントでログイン済みの状態を使う。ログインできていなければ止めて、ユーザーに頼む。パスワードや支払い情報を自分で入れない。
-2. 3章の表の音を、1つにつき3つずつ（テイクA・B・C）作る。
-3. 作った音をダウンロードし（形式は2章の「書き出し」）、4章の名前で保存する。
-4. 5章の記録（`provenance.csv`）を書く。
-5. 6章の「止めて聞くこと」に当たったら、作るのを止めてユーザーに聞く。
+1. 2章の準備をする（GPUのマシン・Pythonの環境・モデルの利用規約への同意）。
+2. 5章のコマンドで、4章の表の音を作る。表は道具（`scripts/sfx-gen/generate.py`）がこの文書から直接読みます。
+3. できたフォルダ`stable-audio-raw/`を`stable-audio-raw.zip`にまとめ、ユーザーに渡す（6章）。
+4. 7章の「止めて聞くこと」に当たったら、作るのを止めてユーザーに聞く。
 
-作るのは全部で53種類（作り直し40・新しい音13）、テイクは159個です。生成の回数に上限があるプランなら、3章の「優先」がAの音から作り、残りが足りないときはBとCの音のテイクを2つに減らしてください。
+作るのは全部で53種類（作り直し40・新しい音13）です。回数の上限がないので、1つの音に6テイク（A〜F）作り、良いものを選びます（全部で318個）。時間が足りなければ、4章の「優先」がAの音から作ります。
 
-## 2. どの音にも共通の決まり
+## 2. 準備
+
+### マシン
+
+| マシン | GPU | 使い方 |
+|---|---|---|
+| cyprus・panama・hampton | RTX 4060 Ti | どれか1台で作る（いつでも使える）。空いていれば2〜3台で分ける |
+| alexandria | RTX 4060 Ti × 2 | 空いていれば2つのGPUで分ける |
+| ananke | RTX 4090 | 空いていればいちばん速い。なくてもよい |
+| madagascar | RTX 3060 × 2 | 予備 |
+| ulysses | RX 7900 XTX | 使わない（AMDのGPUは準備に手間がかかるため） |
+
+- どれもProxmox（PVE）なので、GPUを渡したVMかコンテナの中で動かします。`nvidia-smi`でGPUが見えることを先に確かめます。
+- ほかの人がGPUを使っていたら（`nvidia-smi`でメモリが埋まっていたら）、そのマシンは使いません。
+- VRAMは8GBで足りる見込みです。足りないと言われたら、5章の`--cpu-offload`を付けます。
+
+### Pythonの環境
+
+```sh
+git clone https://github.com/YacobiHime/shogi-match.git   # すでにあれば git pull
+cd shogi-match/scripts/sfx-gen
+python3 -m venv .venv && . .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu124   # CUDAの版に合わせる
+pip install -r requirements.txt
+```
+
+- Pythonは3.11以上です（いまのdiffusersが3.11以上を求めるため）。
+- `torch`は、マシンのドライバが対応するCUDAの版のものを入れます（`nvidia-smi`の右上の「CUDA Version」以下の版）。
+
+### モデルの利用規約（ユーザーが行う）
+
+- Stable Audio Open 1.0は、Hugging Faceで利用規約に同意した人だけが落とせます。
+- **ユーザー本人が**Hugging Faceにログインし、モデルのページ（https://huggingface.co/stabilityai/stable-audio-open-1.0）で同意します。そのあと、マシンで`hf auth login`（古い版は`huggingface-cli login`）を流し、ユーザーがトークンを入れます。作る人はトークンを自分で作らず、チャットや文書にも貼りません。
+- 同意したときのライセンスの名前と、商用利用・再配布について書いてある部分の文を、`stable-audio-raw/license-notes.txt`に写します（作り始める前に1回）。
+
+## 3. どの音にも共通の決まり
 
 ### 音の性格（このゲームらしさ）
 
@@ -23,41 +59,35 @@
 - 声（人の声・掛け声・笑い声・合唱）を入れません。メロディのある音楽（BGM）にしません。
 - 1つの音は1つの出来事だけを鳴らします。前後に無音や余計な音を入れません。
 
-### プロンプトの書き方
+### プロンプト（道具が自動で付ける）
 
-- 3章の英語のプロンプトをそのまま貼ります。表の「長さ」はStable Audioの長さの設定に入れます。設定できるいちばん短い長さが表より長いときは、その最短の長さで作ります（あとでこちらで切り詰めます）。
-- 毎回、プロンプトの最後に次の共通の文を足します（表のプロンプトには含めていません）。
+- 4章の英語のプロンプトの最後に、次の共通の文を付けます。
 
   ```
   , single isolated sound effect, clean studio recording, dry, no music, no melody, no vocals, no background noise, starts immediately, short natural decay
   ```
 
-- 「ネガティブプロンプト」の欄がある画面なら、次を入れます。
+- ネガティブプロンプトは次の文です。
 
   ```
   music, melody, drums loop, vocals, speech, singing, crowd chatter, reverb tail, hiss, hum, distortion, 8-bit, chiptune, synth bass, EDM
   ```
 
-- テイクB・Cは、同じプロンプトでシード（seed）だけを変えて作ります。シードを選べない画面なら、もう一度生成します。
-- 結果が明らかに外れたとき（声が入った・音楽になった・違う音が鳴っている）は、そのテイクを捨てて作り直します。3回作り直しても外れるなら、その音は飛ばして記録の`note`に「外れが続いた」と書きます。プロンプトを自分で大きく書き換えません（小さな言い換えは`note`に書けば可）。
+- 道具は、この2つの文がこの文書と同じかを毎回確かめます。文を変えるときは、この文書と`generate.py`の両方を直します。
+- 長さは表の秒数です。1秒より短い音も1秒で作り、どの音も後ろに0.5秒の余白を足します（短すぎる長さはモデルが苦手なため。切り詰めはこちらで行います）。
+- テイクごとのシードは、idとテイクの文字から決まります。どのマシンで作っても、同じテイクは同じ音になります。
+- プロンプトを自分で大きく書き換えません。外れが多い音は、聞き比べのあとにこちらで言い換えます。
 
-### 書き出し
-
-- 形式はWAV・FLAC・M4A（AAC）・MP3のどれでもかまいません。選べるなら、WAV、FLAC、M4A、MP3の順に選びます。サンプリング周波数・チャンネルは既定のままでかまいません。
-- 自分でM4Aに変換するなら、AACの256kbps以上にします。MP3からM4Aへの変換はしません（音が2回劣化するため。MP3のまま渡します）。
-- 1つの音のテイクA・B・Cは、同じ形式にそろえます。
-- 音の切り詰め・大きさの調整・圧縮はしなくてかまいません（こちらで行います）。
-
-## 3. 作る音の一覧
+## 4. 作る音の一覧
 
 表の見方:
 
 - `id`はファイルの名前に使う英数字です。変えないでください。
-- 「いまの音」は、いまゲームの中で鳴っている音の作り方（ブラウザの中で数字から作った音）の場所です。Museは見なくてかまいません。
+- 「いまの音」は、いまゲームの中で鳴っている音の作り方（ブラウザの中で数字から作った音）の場所です。作る人は見なくてかまいません。
 - 「長さ」は秒です。主な部分は1.5秒以内に鳴り終わる決まりがあります（重い出来事ほど長く、軽い操作ほど短く）。
-- 「優先」はA（先に作る）・B・C（回数が足りなければ後回し）です。
+- 「優先」はA（先に作る）・B・C（時間が足りなければ後回し）です。
 
-### 3-1. お祝いの音（重さの5段。作り直し）
+### 4-1. お祝いの音（重さの5段。作り直し）
 
 軽い順に、同じ楽器の仲間で大きく・長く・華やかにしていきます。5つを聞き比べたとき「段が上がった」と分かることがいちばん大事です。
 
@@ -69,7 +99,7 @@
 | `cele-title` | タイトルの獲得・防衛 | `rising arpeggio of koto plucks into a shimmering bell chord, Japanese festive fanfare without brass, triumphant but short` | 2.5 | A | 同`title` |
 | `cele-legend` | 永世称号・全冠制覇 | `grand rising koto and bell arpeggio, deep resonant temple gong underneath, long shimmering chime chord, majestic Japanese celebration` | 3 | A | 同`legend` |
 
-### 3-2. 操作と育成の音（作り直し）
+### 4-2. 操作と育成の音（作り直し）
 
 小さく、短く、何度鳴っても耳が疲れない音にします。お祝いの音より必ず控えめです。
 
@@ -86,7 +116,7 @@
 | `ui-grow2` | 能力がそこそこ伸びた | `four quick rising wooden marimba notes with a tiny bell on top, growth` | 0.8 | A | 同`grow2` |
 | `ui-grow3` | 能力が大きく伸びた | `six quick rising marimba notes ending with a bright small bell sparkle, big growth` | 1 | A | 同`grow3` |
 
-### 3-3. 技の演出の音（手筋・囲い・戦法の名前の帯。作り直し）
+### 4-3. 技の演出の音（手筋・囲い・戦法の名前の帯。作り直し）
 
 | id | どんなときに鳴るか | プロンプト | 長さ | 優先 | いまの音 |
 |---|---|---|---|---|---|
@@ -95,7 +125,7 @@
 | `waza-rare` | 自分の技（めずらしい） | `quick rising three-note koto phrase with bell shimmer, special skill activated` | 0.8 | A | 同`rare` |
 | `waza-legend` | 自分の技（伝説） | `rising four-note koto phrase ending in a high bright bell and soft taiko hit, legendary skill activated` | 1.2 | A | 同`legend` |
 
-### 3-4. 決め手の演出の音（詰ませた一手。作り直し）
+### 4-4. 決め手の演出の音（詰ませた一手。作り直し）
 
 盤の上に絵が流れるあいだ鳴ります。絵に合う音にします。
 
@@ -107,7 +137,7 @@
 | `finish-momiji` | 紅葉 | `autumn wind gust with rustling leaves and two soft low bells` | 1.5 | A | 同`momiji` |
 | `finish-kin` | 金の光 | `bright golden shimmering bell chord, magical gold sparkle` | 1.5 | A | 同`kin` |
 
-### 3-5. ノベルの場面の効果音（作り直し）
+### 4-5. ノベルの場面の効果音（作り直し）
 
 台本で`sfx:<名前>`と書いた場面で鳴ります（`docs/novel-authoring-guide.md`）。
 
@@ -120,7 +150,7 @@
 | `novel-door` | 戸（戸を開ける・人が来る） | `Japanese sliding wooden door opening, fusuma sliding on its track` | 1 | A | 同`door` |
 | `novel-bell` | チャイム（学校） | `Japanese school chime, two slow soft bell tones, distant and gentle` | 2.5 | A | 同`bell` |
 
-### 3-6. 脳トレ道場の音（作り直し）
+### 4-6. 脳トレ道場の音（作り直し）
 
 | id | どんなときに鳴るか | プロンプト | 長さ | 優先 | いまの音 |
 |---|---|---|---|---|---|
@@ -135,7 +165,7 @@
 | `brain-best` | 自己ベスト | `sparkling rising chime with a small gong, personal best` | 1.5 | B | 同`best` |
 | `brain-lantern` | 灯籠がともる | `soft warm whoosh of a lantern flame lighting up, gentle glow` | 0.8 | C | 同`lantern` |
 
-### 3-7. 新しい音（いまは鳴っていない場面）
+### 4-7. 新しい音（いまは鳴っていない場面）
 
 | id | どんなときに鳴るか | プロンプト | 長さ | 優先 |
 |---|---|---|---|---|
@@ -153,39 +183,47 @@
 | `new-crowd` | 大盤解説会・会場のざわめき（音の背景） | `murmur of a quiet audience in a hall before an event, no clear words` | 6 | C |
 | `new-tsume-start` | 詰将棋解答選手権の区間の始まり | `single clear bell strike followed by a short wooden knock, competition start` | 1 | B |
 
-`new-rain`・`new-cicada`・`new-crowd`は背景に繰り返し流す音です。始まりと終わりがつながるよう、途中で大きな音が鳴らないテイクを選んでください（選べなければ3つ作るだけでかまいません）。
+`new-rain`・`new-cicada`・`new-crowd`は背景に繰り返し流す音です。始まりと終わりがつながるよう、途中で大きな音が鳴らないテイクがあるか、聞き比べのときに見ます。
 
-## 4. ファイルの名前と置き場所
+- 表を直すときは、行の形（先頭のセルが`` `id` ``、プロンプトをバッククォートで囲む、長さは数字、優先はA・B・C）を保ちます。生成の道具がこの表を直接読みます。
 
-- 名前は`<id>__<テイク>.wav`（例: `cele-win__A.wav`・`cele-win__B.wav`・`cele-win__C.wav`）。M4Aなら拡張子を`.m4a`、MP3なら`.mp3`にします。
-- 全部を1つのフォルダ`stable-audio-raw/`に入れ、終わったら`stable-audio-raw.zip`にまとめます。
-- このリポジトリには直接入れません（受け取ったあと、こちらで選んで縮めたものだけを`public/audio/sfx/`に置きます）。zipはユーザーに渡します。
+## 5. 作る
 
-## 5. 記録（provenance.csv）
+`scripts/sfx-gen/`で、仮想環境に入ってから流します。できたファイルは作り直さないので、途中で止めても、同じコマンドをもう一度流せば続きから作ります。
 
-配ってよいかを後から確かめられるよう、作った音ごとに1行書きます。フォルダ`stable-audio-raw/`に`provenance.csv`として入れます。
-
-```csv
-file,id,take,prompt,negative,duration_s,seed,model,created_at,plan,note
-cele-win__A.wav,cele-win,A,"<貼ったプロンプト全文>","<ネガティブ>",1.5,12345,"Stable Audio 2.x",2026-12-20T10:00:00+09:00,"<プランの名前>",""
+```sh
+python generate.py --dry-run                     # 作る予定と数だけを出す（GPUは使わない）
+python generate.py --ids cele-win,ui-select --takes 2   # はじめに2つだけ作って、聞いて確かめる
+python generate.py --priority A                  # 優先Aの音を6テイクずつ
+python generate.py                               # 残りの全部
 ```
 
-- `prompt`は共通の文を足したあとの全文です。
-- `model`と`plan`は、画面に出ている名前をそのまま書きます。
-- そのとき開いていた利用規約・ライセンスのページのURLと、商用利用・再配布について書いてある部分の文を、`license-notes.txt`に写して同じフォルダに入れます（作り始める前に1回）。
+- 出力は`--out`で変えられます（既定はいまいるフォルダの`stable-audio-raw/`）。
+- 2つのGPU、または2台のマシンで分けるときは、`--shard 0/2`と`--shard 1/2`を別々に流します（GPUは`--device cuda:0`・`cuda:1`）。分けたフォルダは、最後に1つにまとめます（`provenance.csv`は見出しの行を1つにしてつなぎます）。
+- そのほかの設定: `--takes`（テイクの数）・`--steps`（既定100。増やすと丁寧で遅い）・`--cfg`（既定7。プロンプトに従う強さ）・`--seed-base`（変えると全部のテイクが別の音になる）。
+- はじめの2つは、聞いて次を確かめてから先へ進みます。声や音楽が入っていないこと、和の音（鈴・拍子木）に聞こえること。ひどく外れていたら、作るのを止めてユーザーに聞きます。
 
-## 6. 止めて聞くこと
+## 6. ファイルと記録
+
+- 名前は`<id>__<テイク>.wav`です（例: `cele-win__A.wav`〜`cele-win__F.wav`）。44.1kHz・ステレオ・24bitのWAVで、道具がこの名前で保存します。
+- 道具は、作った音ごとに`stable-audio-raw/provenance.csv`へ1行書きます（ファイル・id・テイク・プロンプト全文・ネガティブ・長さ・作った長さ・シード・ステップ・cfg・モデル・作った時刻・`local`・GPUの名前）。
+- 終わったら、`stable-audio-raw/`（WAV・`provenance.csv`・`license-notes.txt`）を`stable-audio-raw.zip`にまとめ、ユーザーに渡します。
+- このリポジトリには入れません（`.gitignore`で除いています）。受け取ったあと、こちらで選んで縮めたものだけを`public/audio/sfx/`に置きます。
+
+## 7. 止めて聞くこと
 
 次のときは作るのを止め、ユーザーに聞いてください。
 
-- ログインが切れた、プランの選択・支払い・利用規約への同意を求められた。
-- いまのプランで、作った音を「公開のウェブサイトとソースコード（誰でも見られるリポジトリ）で配る」ことが許されているか、規約からはっきり読めない（このゲームは無料で公開していますが、音のファイルは誰でもダウンロードできます）。
-- 生成の回数・クレジットが、1章の数の半分より少ない。
-- サイトの画面が、この指示書と大きく違う（長さを設定できない、WAV・FLAC・M4A・MP3のどれでも書き出せない、など）。
+- Hugging Faceのログイン・トークン・利用規約への同意を求められた。
+- ライセンスの文から、作った音を「公開のウェブサイトとソースコード（誰でも見られるリポジトリ）で配る」ことが許されるか、はっきり読めない（このゲームは無料で公開していますが、音のファイルは誰でもダウンロードできます）。
+- 使えるGPUがない（どのマシンもほかの人が使っている）。
+- はじめの2つが、声や音楽が入るなど、ひどく外れていた。
+- 道具がエラーで止まり、1回流し直しても同じところで止まる。
 
-## 7. 受け取ったあと（こちらで行うこと。Museはしなくてよい）
+## 8. 受け取ったあと（こちらで行うこと。作る人はしなくてよい）
 
 - テイクを聞き比べるページを作り、ユーザーが1つずつ選ぶ（選ぶのは耳で聞ける人）。
 - 選んだ音を、頭の無音を切り、長さを表に合わせて切り詰め、大きさをそろえ（お祝い＞技・決め手＞操作の順）、モノラルのMP3（小さく）にして`public/audio/sfx/<id>.mp3`に置く。
 - 鳴らす部品は、いまの表の名前（`CELEBRATION_SOUNDS`・`UI_SOUNDS`など）からファイルを引き、読めないときはいまの作った音で鳴らす。効果音のオン/オフに従う。
 - モールス信号の音とノベルの文字の音は、作った音のまま残す（押す長さ・話す人ごとの高さに合わせて鳴らすため。`docs/sound-design.md`の5章）。
+- 外れが多かった音は、プロンプトを言い換えて、その音だけ作り直してもらう（`--ids`）。
