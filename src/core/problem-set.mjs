@@ -22,11 +22,11 @@ import { analyzeProblem, findEscapeReply, findMateLine, judgeMateStep } from "./
  * 相手は、まちがえた逃げ方なら詰んでいた王手を指し、プレイヤーはもう一度逃げる。
  *
  * 問題集は「練習問題」「詰将棋」「詰将棋図巧」の3区分。練習問題（PROBLEMS）だけが上の探索で正解を決める。
- * 詰将棋は、駒の少ない「詰将棋」（src/data/tsume-problems.mjs）と、対局に出た局面の「実戦詰将棋」
- * （src/data/jissen-tsume-problems.mjs）の2種類で、どちらも1・3・5・7手詰めに分ける。
+ * 詰将棋は、駒の少ない「詰将棋」（src/data/tsume-problems.mjs・long-tsume-problems.mjs、1〜15手詰め）と、
+ * 対局に出た局面の「実戦詰将棋」（src/data/jissen-tsume-problems.mjs、1〜7手詰め）の2種類で、手数ごとに分ける。
  * 詰将棋と図巧（src/data/zukou-problems.mjs）は外部データの手順（kind: "line"）で判定する。
- * - 長い図巧はブラウザの探索では読み切れないため、データ作成側が検証した手順を正とする。
- * - 詰将棋は7手詰め以下で余詰めがない（攻め方の正解が各手で1つ）問題だけを選んでいる。
+ * - 長い図巧や9〜15手詰めはブラウザの探索では読み切れないため、データ作成側が検証した手順を正とする。
+ * - 詰将棋は余詰めがない（攻め方の正解が最後の手を除いて各手で1つ）問題だけを選んでいる。
  * - どちらも、最後の1手は詰ませる手ならどれでも正解にする。
  */
 
@@ -162,8 +162,8 @@ function lineProblem({ id, source, title, sfen, line, number }) {
   return Object.freeze({ id, kind: "line", source, title, sfen, line: Object.freeze(moves), plies: moves.length, number });
 }
 
-/** 詰将棋の手数。一覧では、この手数ごとのボタンで分ける。 */
-export const TSUME_PLIES = Object.freeze([1, 3, 5, 7]);
+/** 詰将棋の手数。一覧では、その種類にある手数ごとのボタンで分ける。 */
+export const TSUME_PLIES = Object.freeze([1, 3, 5, 7, 9, 11, 13, 15]);
 
 /** 詰将棋の問題を作る。手数ごとに、データの並び（やさしい順）で番号を振る。 */
 function tsumeSet(entries, source, prefix) {
@@ -177,10 +177,7 @@ function tsumeSet(entries, source, prefix) {
 /** 詰将棋（駒の少ない問題）。 */
 export const TSUME_SET = tsumeSet(TSUME_PROBLEMS, "tsume", "");
 
-/**
- * 9〜15手詰め（駒の少ない詰将棋）。いまは詰将棋解答選手権の一般戦だけで出す(docs/jantama-reference-design.mdの21-7)。
- * 問題集の一覧(TSUME_PLIES)には入れない。
- */
+/** 9〜15手詰め（駒の少ない詰将棋。各手数15問・計60問。docs/jantama-reference-design.mdの21-7・21-8）。 */
 export const LONG_TSUME_SET = tsumeSet(LONG_TSUME_PROBLEMS, "tsume", "");
 
 /** 実戦詰将棋（対局に出た、盤に駒がたくさんある局面）。 */
@@ -188,7 +185,7 @@ export const JISSEN_SET = tsumeSet(JISSEN_TSUME_PROBLEMS, "jissen", "実戦");
 
 /** 詰将棋の種類。idは問題のsourceと同じ。 */
 export const TSUME_KINDS = Object.freeze([
-  { id: "tsume", label: "詰将棋", problems: TSUME_SET },
+  { id: "tsume", label: "詰将棋", problems: Object.freeze([...TSUME_SET, ...LONG_TSUME_SET]) },
   { id: "jissen", label: "実戦詰将棋", problems: JISSEN_SET },
 ]);
 
@@ -200,6 +197,16 @@ export const TSUME_KINDS = Object.freeze([
 export function tsumeKindProblems(kindId, plies = null) {
   const problems = TSUME_KINDS.find(({ id }) => id === kindId)?.problems ?? [];
   return plies === null ? problems : problems.filter((problem) => problem.plies === plies);
+}
+
+/**
+ * 詰将棋の種類にある手数（TSUME_PLIESの順）。実戦詰将棋は7手詰めまでなので、問題のない手数は含めない。
+ * @param {string} kindId
+ * @returns {number[]}
+ */
+export function tsumeKindPlies(kindId) {
+  const problems = tsumeKindProblems(kindId);
+  return TSUME_PLIES.filter((plies) => problems.some((problem) => problem.plies === plies));
 }
 
 /** 「つぎはこれ」の練習の一区切りの問題数(play-coach.mjsのDRILL_PROBLEMSと同じ)。 */
@@ -220,10 +227,11 @@ export function drillProblems(drill, solvedIds) {
   const unsolvedFirst = (problems) => [...problems.filter(({ id }) => !solved.has(id)), ...problems.filter(({ id }) => solved.has(id))];
   if (drill?.section !== "tsume") return { problems: unsolvedFirst(PROBLEMS), plies: null };
   const kind = drill.kind === "jissen" ? "jissen" : "tsume";
+  const pliesList = tsumeKindPlies(kind);
   const left = (plies) => tsumeKindProblems(kind, plies).some(({ id }) => !solved.has(id));
-  let plies = Number.isFinite(drill.plies) ? Number(drill.plies) : (TSUME_PLIES.find(left) ?? TSUME_PLIES[0]);
+  let plies = Number.isFinite(drill.plies) ? Number(drill.plies) : (pliesList.find(left) ?? pliesList[0] ?? TSUME_PLIES[0]);
   if (plies === 5 && tsumeKindProblems(kind, 5).filter(({ id }) => solved.has(id)).length >= DRILL_SEVEN_AFTER) plies = 7;
-  if (!left(plies)) plies = TSUME_PLIES.find((other) => other > plies && left(other)) ?? plies;
+  if (!left(plies)) plies = pliesList.find((other) => other > plies && left(other)) ?? plies;
   return { problems: unsolvedFirst(tsumeKindProblems(kind, plies)), plies };
 }
 
@@ -494,7 +502,7 @@ function judgeLineMove(problem, usi, sfen, step) {
   if (usi === expected && index + 1 < problem.line.length) {
     const line = [usi, problem.line[index + 1]];
     const [, replied] = moveLabels(sfen, line);
-    const progress = problem.source === "zukou" || (problem.source === "game" && problem.plies > 3) ? `（${index + 2}/${problem.plies}手）` : "";
+    const progress = problem.source === "zukou" || (problem.source === "game" && problem.plies > 3) || problem.plies >= 9 ? `（${index + 2}/${problem.plies}手）` : "";
     return {
       correct: true,
       solved: false,

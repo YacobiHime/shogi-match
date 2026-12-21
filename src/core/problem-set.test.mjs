@@ -2,16 +2,19 @@ import { describe, expect, it } from "vitest";
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../game-state";
 import {
   DRILL_SEVEN_AFTER,
+  LONG_TSUME_SET,
   PROBLEMS,
   drillProblems,
   JISSEN_SET,
   PROBLEM_SECTIONS,
   TSUME_KINDS,
+  TSUME_PLIES,
   TSUME_SET,
   ZUKOU_SET,
   judgeProblemMove,
   pickRandomProblem,
   problemSectionId,
+  tsumeKindPlies,
   tsumeKindProblems,
   problemHint,
   sectionProblems,
@@ -173,14 +176,18 @@ function checkMateLine(problem) {
 }
 
 describe("将棋問題集の区分", () => {
-  it("練習問題・詰将棋・詰将棋図巧の3区分で、詰将棋は2種類とも1・3・5・7手詰めが30問ずつ、図巧は全100問", () => {
+  it("練習問題・詰将棋・詰将棋図巧の3区分で、詰将棋は1〜7手が30問ずつ・9〜15手が15問ずつ、実戦詰将棋は1〜7手が30問ずつ、図巧は全100問", () => {
     expect(PROBLEM_SECTIONS.map(({ label }) => label)).toEqual(["練習問題", "詰将棋", "詰将棋図巧"]);
     expect(sectionProblems("practice")).toEqual([...PROBLEMS]);
+    expect(TSUME_PLIES).toEqual([1, 3, 5, 7, 9, 11, 13, 15]);
     expect(TSUME_KINDS.map(({ label }) => label)).toEqual(["詰将棋", "実戦詰将棋"]);
-    for (const { id } of TSUME_KINDS) {
-      expect([1, 3, 5, 7].map((plies) => tsumeKindProblems(id, plies).length), id).toEqual([30, 30, 30, 30]);
-    }
-    expect(sectionProblems("tsume")).toEqual([...TSUME_SET, ...JISSEN_SET]);
+    expect(tsumeKindPlies("tsume")).toEqual([1, 3, 5, 7, 9, 11, 13, 15]);
+    expect(tsumeKindPlies("jissen")).toEqual([1, 3, 5, 7]);
+    expect(tsumeKindPlies("tsume").map((plies) => tsumeKindProblems("tsume", plies).length)).toEqual([30, 30, 30, 30, 15, 15, 15, 15]);
+    expect(tsumeKindPlies("jissen").map((plies) => tsumeKindProblems("jissen", plies).length)).toEqual([30, 30, 30, 30]);
+    expect(sectionProblems("tsume")).toEqual([...TSUME_SET, ...LONG_TSUME_SET, ...JISSEN_SET]);
+    expect(LONG_TSUME_SET[0].title).toBe("9手詰め 第1問");
+    expect(problemSectionId(LONG_TSUME_SET[0])).toBe("tsume");
     expect(JISSEN_SET[0].title).toBe("実戦1手詰め 第1問");
     expect(problemSectionId(JISSEN_SET[0])).toBe("tsume");
     expect(problemSectionId(ZUKOU_SET[0])).toBe("zukou");
@@ -194,13 +201,13 @@ describe("将棋問題集の区分", () => {
     expect(ZUKOU_SET.filter(({ title }) => title.includes("『")).map(({ title }) => title)).toEqual([
       "第6番『朝霧』（81手）", "第94番『襷詰』（23手）", "第98番『裸玉』（31手）", "第99番『煙詰』（117手）", "第100番『寿』（611手）",
     ]);
-    const ids = [...PROBLEMS, ...TSUME_SET, ...JISSEN_SET, ...ZUKOU_SET].map(({ id }) => id);
+    const ids = [...PROBLEMS, ...TSUME_SET, ...LONG_TSUME_SET, ...JISSEN_SET, ...ZUKOU_SET].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("詰将棋と図巧の手順は、どれも王手の連続で最後に詰む（図巧の3問は無駄合いが残る）", () => {
     const futile = [];
-    for (const problem of [...TSUME_SET, ...JISSEN_SET, ...ZUKOU_SET]) {
+    for (const problem of [...TSUME_SET, ...LONG_TSUME_SET, ...JISSEN_SET, ...ZUKOU_SET]) {
       expect(problem.plies % 2, problem.id).toBe(1);
       const id = checkMateLine(problem);
       if (id) futile.push(id);
@@ -261,12 +268,18 @@ describe("手順で判定する問題（詰将棋・図巧）", () => {
     return results;
   }
 
-  it("詰将棋は、作意手順どおりに指すと相手が応じ、最後の手で正解になる", () => {
+  it("詰将棋は、作意手順どおりに指すと相手が応じ、最後の手で正解になる（9手詰め以上は途中の手数も伝える）", () => {
     const problem = TSUME_SET.find(({ plies }) => plies === 3);
     const results = playLine(problem);
     expect(results.map(({ solved }) => solved)).toEqual([false, true]);
     expect(results[0].line).toEqual(problem.line.slice(0, 2));
+    expect(results[0].speech).not.toContain("（2/3手）");
     expect(results[1].speech).toMatch(/^正解！ .+で詰みだよ。3手詰め、クリア！$/);
+
+    const longProblem = LONG_TSUME_SET[0];
+    const longResults = playLine(longProblem);
+    expect(longResults[0].speech).toContain("（2/9手）");
+    expect(longResults.at(-1).speech).toMatch(/^正解！ .+で詰みだよ。9手詰め、クリア！$/);
   });
 
   it("図巧は、作意手順どおりに解ききれ、途中で何手目かを伝える", () => {
@@ -344,12 +357,14 @@ describe("詰将棋のランダム出題", () => {
   });
 
   it("手数を問わず、種類の中の全手数から選ぶ", () => {
-    const picked = new Set();
-    const list = tsumeKindProblems("jissen");
-    for (let index = 0; index < list.length; index += 1) {
-      picked.add(pickRandomProblem(list, { random: () => index / list.length }).plies);
+    for (const [kindId, expected] of [["tsume", [1, 3, 5, 7, 9, 11, 13, 15]], ["jissen", [1, 3, 5, 7]]]) {
+      const picked = new Set();
+      const list = tsumeKindProblems(kindId);
+      for (let index = 0; index < list.length; index += 1) {
+        picked.add(pickRandomProblem(list, { random: () => index / list.length }).plies);
+      }
+      expect([...picked].sort((a, b) => a - b)).toEqual(expected);
     }
-    expect([...picked].sort()).toEqual([1, 3, 5, 7]);
   });
 });
 
@@ -386,9 +401,14 @@ describe("「つぎはこれ」の5問の練習(docs/first-play-design.mdの6-1)
     expect(drillProblems({ section: "tsume", kind: "jissen", plies: 1 }, []).problems.every(({ source, plies }) => source === "jissen" && plies === 1)).toBe(true);
   });
 
-  it("5手詰めを10問解いていたら7手詰め", () => {
+  it("5手詰めを10問解いていたら7手詰め、7手詰めを全部解いていたら詰将棋は9手詰め・実戦詰将棋は7手詰めのまま", () => {
     const five = ids(tsumeKindProblems("tsume", 5));
     expect(drillProblems({ section: "tsume", kind: "tsume", plies: 5 }, five.slice(0, DRILL_SEVEN_AFTER - 1)).plies).toBe(5);
     expect(drillProblems({ section: "tsume", kind: "tsume", plies: 5 }, five.slice(0, DRILL_SEVEN_AFTER)).plies).toBe(7);
+    const seven = ids(tsumeKindProblems("tsume", 7));
+    expect(drillProblems({ section: "tsume", kind: "tsume", plies: 7 }, seven).plies).toBe(9);
+    const jissenAll = ids(tsumeKindProblems("jissen"));
+    expect(drillProblems({ section: "tsume", kind: "jissen", plies: 7 }, jissenAll).plies).toBe(7);
+    expect(drillProblems({ section: "tsume", kind: "jissen", plies: 7 }, jissenAll).problems.length).toBe(30);
   });
 });

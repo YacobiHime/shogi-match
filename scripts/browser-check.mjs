@@ -2,11 +2,14 @@
 // 使い方(先に npm run build と node scripts/serve-static.mjs を起動しておく):
 //   node scripts/browser-check.mjs --out <写真の置き場所> [--tile 大会] [--click '[data-tournament="ryuo"]'] [--wait 800]
 //     [--sizes 390x844,820x1180,1366x768] [--seed seed.json] [--url http://127.0.0.1:8766/game.html]
+// --outを省くと、OSの一時フォルダーのshogi-browser-checkに置く(リポジトリに写真を残さない)。
 // --clickはくり返せる(書いた順に押す)。--seedは { "保存の名前の後ろ(ryuo-careerなど)": 値 } のJSON。
 // Playwrightはリポジトリの依存に入れない。入っている環境(require('playwright')か/opt/node-tools)のものを使う。
 
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -17,7 +20,7 @@ function loadPlaywright() {
 }
 
 function parseArgs(argv) {
-  const options = { sizes: '390x844,820x1180,1366x768', out: 'browser-check', url: 'http://127.0.0.1:8766/game.html', wait: 800, clicks: [], tile: null, seed: null };
+  const options = { sizes: '390x844,820x1180,1366x768', out: join(tmpdir(), 'shogi-browser-check'), url: 'http://127.0.0.1:8766/game.html', wait: 800, clicks: [], tile: null, seed: null };
   for (let i = 0; i < argv.length; i += 1) {
     const [key, value] = [argv[i], argv[i + 1]];
     if (key === '--click') options.clicks.push(value);

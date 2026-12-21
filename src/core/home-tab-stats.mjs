@@ -5,7 +5,7 @@
 import { TIPS_LESSONS, TUTORIAL_LESSONS, TUTORIAL_VOLUMES } from "./tutorial-curriculum.mjs";
 import { learnedTips, lessonsProgress, loadTutorialProgress, nextLesson } from "./tutorial-progress.mjs";
 import { chapterMedal } from "./tutorial-map.mjs";
-import { JISSEN_SET, PROBLEMS, TSUME_SET, ZUKOU_SET } from "./problem-set.mjs";
+import { PROBLEM_SECTIONS } from "./problem-set.mjs";
 import { loadProblemProgress } from "./problem-progress.mjs";
 import { loadReviewProblems } from "./review-problems.mjs";
 import { dayKey, loadBrainRecord } from "./brain-training.mjs";
@@ -44,7 +44,7 @@ export function tutorialStats(progress) {
  * @param {unknown[]} review あなたの対局の問題
  */
 export function problemStats(progress, review = []) {
-  const all = [...PROBLEMS, ...TSUME_SET, ...JISSEN_SET, ...ZUKOU_SET];
+  const all = PROBLEM_SECTIONS.flatMap(({ problems }) => problems);
   const solved = progress?.solved ?? {};
   return { solved: all.filter(({ id }) => solved[id]).length, total: all.length, review: review.length };
 }
