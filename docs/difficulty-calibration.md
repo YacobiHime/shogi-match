@@ -197,10 +197,10 @@ Game Nintendo D:4-9に従い、目的のない手を候補から除外し、弱�
 その後、ユーザー承認により目的判定を拡張した。静かな受け・桂の経路・具体的な攻めの準備を拾い、
 取得済みの読み筋で初手とのつながりを確かめる（`cpu-purposeful-moves-design.md`10章）。
 拡張後の局面集14,400選択も目的のない手・無関係な歩打ちは0%、最大95.76msだった
-（別エンジンの校正も同時に実行した負荷での参考値）。生データは`cpu-purposeful-stage4-logic-results.json`。
+（別エンジンの校正も同時に実行した負荷での参考値）。生データは`results/cpu-purposeful-stage4-logic-results.json`。
 飛車取りへの応答は別の駒へのguardを含めず、飛車の逃げ・補強・遮断または攻め駒への新しい当たりで集計した。
 Lv1/5/10で元局面78.5%/86%/93.5%、反転79%/86%/93%。以前の一般的なguardの集計とは定義が異なる。
-Lv11以上の校正途中の結果は`cpu-purposeful-calibration-attempts.json`へ保存し、未達の設定は既定に採用しない。
+Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempts.json`へ保存し、未達の設定は既定に採用しない。
 
 | 局面の目的のない手（調査→新、各200回） | Lv2 | Lv5 | Lv8 | Lv10 |
 |---|---|---|---|---|
@@ -209,7 +209,7 @@ Lv11以上の校正途中の結果は`cpu-purposeful-calibration-attempts.json`�
 | center-trade | 62%→0% | 33%→0% | 20%→0% | 12%→0% |
 
 新しい計測はLv1/2/3/5/8/10・6局面・反転の14,400選択（各200回）。最大59.11ms。
-`cpu-purposeful-stage2-results.json`に全分布と時間、`cpu-purposeful-stage2-selfplay.json`に全棋譜を保存した。
+`results/cpu-purposeful-stage2-results.json`に全分布と時間、`results/cpu-purposeful-stage2-selfplay.json`に全棋譜を保存した。
 
 自己対局は固定種20260927、先後交代、各10局、256手まで。結果の数値は生データを参照。
 校正前（温度220/170）はLv10対Lv1が7勝3敗、Lv10対Lv5が8勝2敗、Lv5対Lv1が6勝4敗。
@@ -360,10 +360,10 @@ Lv35〜39の最善手の信頼率は99%→94%。目的と評価が取得済み�
 | 35 | 10・0・14 | 41.7% |
 | 39 | 11・0・21 | 34.4% |
 
-生データは[stage4-selfplay](cpu-purposeful-stage4-selfplay.json)。各調整時点の条件と棋譜を併記した。24〜32局ではR約80単位の精度や、全Lvの厳密な同等性は主張しない。
+生データは[stage4-selfplay](results/cpu-purposeful-stage4-selfplay.json)。各調整時点の条件と棋譜を併記した。24〜32局ではR約80単位の精度や、全Lvの厳密な同等性は主張しない。
 Lv11〜13の最終の隣接比較も上記の生データに保存した。Lv11はLv10に19勝5敗、Lv12はLv11に15勝9敗、Lv13はLv12に24勝0敗。旧方式のLv11〜12は近く、Lv13で読まない手と損失上限を無視する手番がなくなる段差があるため、一律R80には並べ直さない。Lv12の過度の強化とLv13の過度の弱化を避け、別の校正点を設けた。
 
-校正途中の隣接比較は[neighbors](cpu-purposeful-stage4-neighbors.json)に598局を保存したが、未完了かつ採用前の設定であり、採用後の全Lvの均等な間隔の証明には使わない。
+校正途中の隣接比較は[neighbors](results/cpu-purposeful-stage4-neighbors.json)に598局を保存したが、未完了かつ採用前の設定であり、採用後の全Lvの均等な間隔の証明には使わない。
 
 局面集は6局面・先後反転・4Lv・新旧各100回、合計9,600選択。新CPUの4,800選択で目的なし・無関係な歩打ちは0。
 
@@ -374,7 +374,7 @@ Lv11〜13の最終の隣接比較も上記の生データに保存した。Lv11�
 | 30 | 19/1200→0/1200 | 33.1→36 | 133.4→91.2 |
 | 39 | 0/1200→0/1200 | 903.7→820.6 | 1,983.4→2,065.9 |
 
-生データは[stage4-results](cpu-purposeful-stage4-results.json)。新旧を交互に初期化して読み、初期化時間を除く。並列の校正処理もある環境での測定値。
+生データは[stage4-results](results/cpu-purposeful-stage4-results.json)。新旧を交互に初期化して読み、初期化時間を除く。並列の校正処理もある環境での測定値。
 上位の平均時間は短縮した。一部の低位の平均と、負荷による最大値には増加もあり、全Lvでの厳密な時間非増加を確認したとは扱わない。
 当たりだけの照会、利きの再利用、玉周辺への利きの一括集計、不要な詰み探索の省略で処理を削減した。
 JavaScriptの重い処理の上限は600ms、浅い手番120ms、方針判定30ms。時間条件の残差と実際の体感は手動検証へ残す。
@@ -391,7 +391,7 @@ JavaScriptの重い処理の上限は600ms、浅い手番120ms、方針判定30m
 | 35 | 46→141 | 0%→6.9% | 0%→0% |
 | 39 | 20→41 | 0%→0% | 0%→0% |
 
-生データは[旧](cpu-purposeful-stage4-humanlike-legacy.json)・[新](cpu-purposeful-stage4-humanlike-hybrid.json)。損失は浅い読みと深い基準の差であり、対局勝率と同じ指標ではない。
+生データは[旧](results/cpu-purposeful-stage4-humanlike-legacy.json)・[新](results/cpu-purposeful-stage4-humanlike-hybrid.json)。損失は浅い読みと深い基準の差であり、対局勝率と同じ指標ではない。
 Lv15には静的な自然さが低い桂の成りが1/72残った。目的の有無と自然さの重みを混同せず、実戦の確認対象として残す。
 
 Lv40は720,000nodes・2スレッド・MultiPV1・最善手選択を維持。校正関数の対象外とし、設定の全項目と、目的フィルターや追加評価が介入しないことを回帰テストで確かめる。
