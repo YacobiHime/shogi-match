@@ -307,11 +307,11 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-20: 問題集の「詰将棋」の一覧でも9〜15手詰めを解けるようにした（`docs/jantama-reference-design.md`の21-8）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
 - 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
 - 2026-12-21: リポジトリの直下にコミットされていた確認用の写真（`name-*.png`・`browser-check/`）を消し、`browser-check.mjs`の写真の既定の置き場所をOSの一時フォルダーにした。
 - 2026-12-21: `docs/`の直下の測定の結果のJSON（18ファイル・約4MB）を`docs/results/`へ移し、設計文書の参照を直した。
+- 2026-12-21: Windowsで落ちていたテストを直した（ソースの改行がCRLFでも合う正規表現に・重い模擬のテストの時間の上限を`vite.config.js`の`test.testTimeout`で30秒に）。全3617件が通る。
 
 ### 次の候補
 

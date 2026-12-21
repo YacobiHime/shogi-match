@@ -50,6 +50,11 @@ export default defineConfig({
     alias: [{ find: "@", replacement: resolve(import.meta.dirname, "src") }],
   },
   plugins: [vue(), engineVersionPlugin()],
+  // テスト(Vitest)。1年分の模擬などの重いテストは、単独では数秒でも、全体を並列で流すと3倍ほど遅くなる。
+  // 既定の5秒では負荷の高い端末で時間切れになるため、上限を30秒にする(処理の誤りは時間切れではなく失敗で分かる)。
+  test: {
+    testTimeout: 30000,
+  },
   server: {
     headers: {
       "Cross-Origin-Opener-Policy": "same-origin",

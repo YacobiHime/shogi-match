@@ -84,7 +84,7 @@ describe('師匠の1年の育成の進み(23章)', () => {
     turns.sort((a, b) => a - b);
     expect(turns[Math.floor(turns.length / 2)]).toBeLessThan(MAX_TURNS);
     expect(turns[0]).toBeGreaterThan(30);
-  }, 15000);
+  }, 60000); // 単独で約5秒。全体を並列で流すと15秒を超えることがある。
 
   it('休んでばかりでは強くならず、四段にはなれずに終わる', () => {
     let s = createDiscipleRun({ seed: 5, discipleId: 'tsumugi' });
