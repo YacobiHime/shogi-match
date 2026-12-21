@@ -2,7 +2,7 @@
 
 このリポジトリは、Vue Custom Elementとして配布する将棋対局ランタイムです。
 ふだん変更するのは`src/`です。公開の入口は`game.html`、Firebase Hostingの設定は`firebase.json`にあります。
-利用者向けの説明は`README.md`、ローカルでの起動と定跡編集の手順は`docs/local-development.md`にあります。
+人間向けの入口の案内は`README.md`（短く保つ）、機能のくわしい説明は`docs/features.md`、組み込みの説明は`docs/embedding.md`、ローカルでの起動と定跡編集の手順は`docs/local-development.md`にあります。
 遊びとUIの設計の指針（桜井政博・任天堂のゲーム論とUI論）は`docs/nintendo-design/`にあります。ゲームデザインやUIデザインに関わる作業では、必ずこれを読んでから始めます（下の「遊びとUIの設計指針」）。
 
 ## このゲームの柱
@@ -38,7 +38,7 @@
 2. **設計する**: 新しい遊びや画面は、その機能の設計文書（`docs/*-design.md`）に章を足して、「機能設計メモのテンプレート」の形で決めたことと原則を書きます。続きの依頼は同じ文書に章を足します（例: `docs/tournament-relay-design.md`の11〜13章）。
 3. **作る**: 画面に依存しない処理は`src/core/*.mjs`に置き、テスト（`*.test.mjs`）を書きます。画面はVueの部品、対局画面とのつなぎは`ShogiMatchGame.vue`か`src/composables/match/`。
 4. **確かめる**: `npm test`・`npm run typecheck`・`npm run build`・`git diff --check`と、画面を変えたらブラウザで3つの大きさ（下の「検証」）。
-5. **文書を直す**: 設計文書に「実装（日付、実装・自動テスト済み）」の節、`README.md`の機能の説明、`docs/agents/code-map.md`の行（新しい分野ならこの`AGENTS.md`の索引にも1行）、検証記録の1行。
+5. **文書を直す**: 設計文書に「実装（日付、実装・自動テスト済み）」の節、`docs/features.md`の機能の説明（新しいモードならREADMEの「できること」にも1行）、`docs/agents/code-map.md`の行（新しい分野ならこの`AGENTS.md`の索引にも1行）、検証記録の1行。
 6. **コミットしてpush**し、ユーザーに日本語で短く報告します（何ができたか、確かめたこと、確かめていないこと）。
 
 ### コミットの本文と、設計原則の書き方
@@ -142,7 +142,7 @@
 ### 文章の推敲（yomiyasu）
 
 - 日本語の文章を推敲するときは、このリポジトリに写したyomiyasu（`.claude/skills/yomiyasu/`。出どころは`VENDOR.md`）の手順を使います（2026-11-29のユーザーの指定。`docs/text-polish-design.md`の3章）。写したフォルダの中身は書き換えず、このゲームの決まりはこの節と`.yomiyasu-words/`（直さない語の`allow.txt`、見直す語の`flag.txt`）に書きます。
-- 推敲してよいのは、設計文書・README・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
+- 推敲してよいのは、設計文書・README・`docs/features.md`・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
   - 台詞の最後の「。」は外さない（このゲームの台本は台詞に句点を打つ書き方でそろえている。yomiyasuの`script`の型は、指定がないと外す）。
   - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/hanane-character.md`。やこび姫・百花の「！」も残す）。
   - 識別子・保存の鍵・設計の章の番号・数字は変えない。
@@ -280,7 +280,8 @@ git diff --check
 
 ## 文書の保守
 
-- 公開API、URLパラメーター、Custom Elementの属性とイベント、保存の動作、配布物が変わったら、`README.md`を更新します。
+- 機能を足したり変えたりしたら、`docs/features.md`の説明を直します。`README.md`は人間向けの入口の案内なので、新しいモードを足したときに「できること」へ1行足すだけにし、くわしい説明や識別子は書きません。
+- 公開API、URLパラメーター、Custom Elementの属性とイベント、配布物が変わったら、`docs/embedding.md`を更新します（READMEの「組み込む」の要約も合わなくなったら直す）。
 - ローカルでの起動方法や、定跡エディターの操作が変わったら、`docs/local-development.md`を更新します。
 - 難易度の実際の値を変えたら、`docs/difficulty-calibration.md`を更新します。必要なら`docs/fujii-sota-strength-calibration.md`も更新します。
 - やこび姫の補助の実装を変えたら、検証記録へ「実装・自動テスト済み」として追記します。実際の対局で確認されるまでは、手動検証済みとは区別します。
@@ -308,6 +309,7 @@ git diff --check
 - 2026-12-19: 大会の次の相手の「くわしく」を棋士名鑑と同じ中身に、詰将棋解答選手権の一般戦に9〜15手詰め・優勝の称号・ノートの札、羽音との因縁を期をまたいで積む。
 - 2026-12-20: 問題集の「詰将棋」の一覧でも9〜15手詰めを解けるようにした（`docs/jantama-reference-design.md`の21-8）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
+- 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
 
 ### 次の候補
 
