@@ -86,9 +86,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/const stageUserName = computed\(\(\) => \{[\s\S]*?: playerName\.value;/);
     expect(source).toMatch(/cpuColor\.value === Color\.WHITE && stageUserName\.value \? stageUserName\.value : props\.blackPlayerName/);
     expect(source).toMatch(/userName: playerDisplayName\(playerName\.value\)/);
-    // 重ねて開く札は、ブラウザの戻る操作で閉じる。
-    expect(source).toMatch(/else if \(nameDialogOpen\.value\) \{\s*nameDialogOpen\.value = false;/);
-    expect(source).toMatch(/canGoBack: [^\n]*nameDialogOpen\.value/);
   });
   it("shows a measuring card with one forward-only bar while the measurement is analyzed", () => {
     // 結果は少し遅れて出るので、測定中だと分かる札を盤の上に出す。閉じても状態表示の細い棒は残る。
@@ -248,15 +245,9 @@ describe("match screen regressions", () => {
     // 棋力測定は、確認のあとに最初の相手を選ぶ札を開く。
     expect(source).toMatch(/confirmDiscardSuspended\(\(\) => openMeasureStart\(yakobiNoteOpen\.value \? "note" : "home"\)\)/);
     expect(source).toContain("confirmDiscardSuspended(() => startMatchFromTutorialNow(request))");
-    // ブラウザの戻る操作で、確認ダイアログも閉じられる。
-    expect(source).toMatch(/function navigateBack\(\)[\s\S]*?discardSuspendedPending[\s\S]*?suspendConfirmOpen/);
     // 竜王戦の対局を中断したら、竜王戦の画面の次の一局の枠からも再開できる(同じ相手のときだけ)。
     expect(source).toMatch(/ryuoOpponentId: ryuoGame\.value\?\.opponentId \?\? null/);
-    expect(source).toMatch(/suspended\.ryuoOpponentId === pending\.opponentId/);
-    expect(source).toMatch(/function resumeRyuoGame\(\)[\s\S]*?tournamentOpen\.value = false;[\s\S]*?resumeSuspendedMatch\(\);/);
-    expect(source).toMatch(/:suspended-moves="suspendedRyuoMoves"[\s\S]*?@resume="resumeRyuoGame"/);
     // エントリーの「対局: 観戦」の期(17章)は、自分では指さず、期の画面の「観戦する」で分身の対局を見る。
-    expect(source).toMatch(/function startRyuoGameNow\(\) \{[\s\S]*?if \(season\.spectator\) \{\s*openRyuoSeasonScreen\(\);/);
     expect(source).toMatch(/:spectating="Boolean\(ryuoSeason\?\.spectator\)"[\s\S]*?@watch-play="playRyuoWatchGame"/);
     // 名人戦の自分の出ない番勝負(23章): 名簿は残りを確定してから進める。結果を見終えた・次の名人戦の始めにも確定する。
     expect(source).toMatch(/if \(!meijinRestOpen\(next\)\) applyMeijinWorld\(next\);/);
@@ -290,7 +281,7 @@ describe("match screen regressions", () => {
     const kindOptions = source.slice(kindStart, source.indexOf("\n];", kindStart));
     expect(kindOptions).toContain("learning");
     expect(kindOptions).not.toContain("tournament");
-    expect(source).toMatch(/<ShogiTournament[\s\S]*?@enter="enterRyuoSeason"[\s\S]*?@play="startRyuoGame"/);
+    expect(source).toMatch(/<ShogiTournament[\s\S]*?@enter="enterRyuoSeason"[\s\S]*?@play="startTournamentGame\('ryuo'\)"/);
     // 大会の対局は内部の種類「tournament」で動かし、通常の結果ダイアログとは別に、大会専用の結果を出す。
     expect(source).toContain('type MatchKind = "normal" | "learning" | "tournament";');
     expect(source).toMatch(/v-if="resultDialogOpen && result && resultPresentation && !ryuoGame"/);
@@ -298,11 +289,9 @@ describe("match screen regressions", () => {
     // 対局準備を開くときは、通常対局へ戻す(大会の対局準備はない)。
     expect(source).toMatch(/if \(matchKind\.value === "tournament"\) matchKind\.value = "normal";/);
     // 終局を記録してから保存し、保存と復元に、いま指している大会の対局を含める。
-    expect(source).toMatch(/recordRyuoOutcome\(matchResult\);[\s\S]*?persistMatchState\(\);/);
+    expect(source).toMatch(/recordTournamentOutcome\(matchResult\);[\s\S]*?persistMatchState\(\);/);
     expect(source).toContain("ryuoGame: ryuoGame.value,");
     expect(source).toMatch(/const savedRyuo = snapshot\.ryuoGame;/);
-    // 期とキャリアは、1局ごとに別のキーへ保存する。終わった期は、1回だけキャリアと称号に反映する。
-    expect(source).toMatch(/const next = recordUserGame\(rawRyuoSeason\(\), outcome\);[\s\S]*?saveSeason\(browserStorage\(\), next\);/);
     // 終えた対局は、統計のために、別のエンジンで裏で解析する(保存して、リロードしても続ける)。
     expect(source).toMatch(/next\.analysisQueue = \[/);
     expect(source).toMatch(/async function processQueue\(\)/);
@@ -312,12 +301,6 @@ describe("match screen regressions", () => {
     // 結果の画面を見終えたら記録し、次に竜王戦を選ぶと次の期のエントリーになる。
     expect(source).toMatch(/@result-seen="markRyuoResultSeen"/);
     expect(source).toMatch(/season\.phase !== "done" \|\| season\.applied/);
-    // 千日手は、結果に数えず、先後を入れ替えて指し直す。
-    expect(source).toMatch(/if \(!matchResult\.winner\) \{[\s\S]*?next\.pending\.color = next\.pending\.color === "black" \? "white" : "black";/);
-    // 重ねて開く画面なので、ブラウザの戻る操作で閉じられる(大会の画面の中の戻りを先に行う)。中断した対局を消す確認も挟む。
-    expect(source).toMatch(/function navigateBack\(\)[\s\S]*?tournamentView\.value\.goBack\(\)/);
-    expect(source).toMatch(/canGoBack: \(\) =>[^\n]*tournamentOpen\.value/);
-    expect(source).toMatch(/function startRyuoGame\(\) \{\s*confirmDiscardSuspended\(startRyuoGameNow\);/);
     // 大会の閃き・待ったの回数は、エントリー設定で決める。
     expect(source).toMatch(/matchKind\.value === "tournament"\) return assistAllowance\(Number\(tournamentSeasonOf\(ryuoGame\.value\)\?\.settings\?\.hintLimit/);
     // 竜王戦の対局も、自由対局と同じくレーティングとやこびノートに数え、棋戦・相手・段階を残す。千日手は指し直した対局だけを数える。
@@ -343,8 +326,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/if \(backToTournament\) \{\s*tournamentStartAt\.value = backEvent === "meijin" \|\| backEvent === "shoreikai" \|\| backEvent === "kenshukai" \|\| backEvent === "team" \|\| backEvent === "pro-year" \? backEvent : "season";\s*tournamentFromGame\.value = true;\s*tournamentOpen\.value = true;/);
     // 名人戦の対局も同じ道を通る(大会の対局のevent: "meijin")。終えたら名人戦の画面へ。
     expect(source).toMatch(/const backEvent = ryuoGame\.value\?\.event;\s*stopGuidedReview\(\);\s*openPregame\(\);/);
-    expect(source).toMatch(/function recordRyuoOutcome\(matchResult: MatchResult\) \{\s*if \(ryuoGame\.value\?\.event === "kenshukai"\) \{\s*recordKenshukaiOutcome\(matchResult\);\s*return;\s*\}\s*if \(ryuoGame\.value\?\.event === "shoreikai"\) \{\s*recordShoreikaiOutcome\(matchResult\);\s*return;\s*\}\s*if \(ryuoGame\.value\?\.event === "meijin"\) \{\s*recordMeijinOutcome\(matchResult\);/);
-    expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "meijin" \};\s*startRyuoMatch\(\);/);
     expect(source).toMatch(/:from-game="tournamentFromGame[^"]*"/);
     expect(source).toMatch(/@click="leaveFinishedMatch\(\{ toHome: true \}\)"/);
   });
@@ -465,8 +446,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/saveCareer\(browserStorage\(\), career\);\s*awardRyuoSeason\(season\);/);
     expect(source).toMatch(/saveMeijinCareer\(browserStorage\(\), meijinCareer\.value\);\s*awardMeijinSeason\(next\);/);
     expect(source).toContain('{{ tournamentResult.done ? "結果を見る" : tournamentResult.back }}');
-    expect(source).toMatch(/back: "竜王戦へ戻る"/);
-    expect(source).toMatch(/back: "名人戦へ戻る"/);
     // 節目の判子(段階3): 対局から戻ったときだけ出し、押すと閉じる。判子の音を鳴らすときは、登る音を鳴らさない。
     expect(tournament).toMatch(/const milestoneOpen = ref\(props\.fromGame && Boolean\(props\.view\?\.milestone\)/);
     expect(tournament).toMatch(/data-milestone\s*@click="milestoneOpen = false"/);
@@ -564,7 +543,6 @@ describe("match screen regressions", () => {
   it("「なぜ？」で理由を1行足し、顔を押すとさっきの話(N11)。戻る操作で閉じる", () => {
     expect(source).toMatch(/v-if="adviceReasonText && !hintText && !reasonShown"[\s\S]{0,120}data-coach-why/);
     expect(source).toMatch(/data-coach-talk\s+@click="talkOpen = !talkOpen"/);
-    expect(source).toMatch(/\} else if \(talkOpen\.value\) \{\s*talkOpen\.value = false;/);
     expect(source).toMatch(/currentAdviceKey\.value = advice\.key;\s*currentAdviceReason\.value = advice\.reason \?\? "";\s*currentAdviceDex\.value = advice\.reasonDex \?\? null;\s*guideText\.value = advice\.text;/);
     // 理由が手筋の名前なら、隣の「？」で図鑑のその項目を対局の上に開く(docs/coach-advice-expansion-design.mdの13章)。
     expect(source).toMatch(/v-if="adviceReasonDex"[\s\S]{0,120}data-coach-reason-dex[\s\S]{0,200}@click="openAdviceDex"/);
@@ -644,8 +622,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/@fortune-result="onFortuneResult"/);
     expect(source).toMatch(/extraIds: \[\.\.\.fortunePlanIds\.value,/);
     expect(source).toMatch(/@play-plan="playPlanFromDex"/);
-    // 戻る操作で作戦カードのシートを閉じる。
-    expect(source).toMatch(/else if \(planSheet\.value\) \{\s*closePlanSheet\(\);/);
     // 対局準備のCPUの作戦も「項目: 値 [変更]」の1行で、作戦カードのシート(大まかな方針と全部のカード)で選ぶ。
     expect(source).toMatch(/id: "cpuPlan",\s*label: "作戦"/);
     expect(source).toMatch(/if \(id === "cpuPlan"\) openPlanSheet\("cpu"\)/);
@@ -913,7 +889,6 @@ describe("match screen regressions", () => {
     // 札を選んだら、棋力テストを始める(札の幅はカルテにも残す)。対局で確かめるのは、テストの結果の札から(docs/skill-assessment-design.mdの4章)。
     expect(source).toMatch(/function chooseMeasureStart\([^)]*\) \{[\s\S]{0,300}?setProfileBand\(skillProfile\.value, \[choice\.band\[0\], choice\.band\[1\]\]\)[\s\S]{0,120}?openSkillTest\(choice\.band, from === "home" \? "" : from\);/);
     expect(source).toMatch(/function confirmSkillByGame\(\) \{[\s\S]{0,200}?startMeasureMatchNow\(\{ level \}\)/);
-    expect(source).toMatch(/\} else if \(measureStartFrom\.value\) \{\s*cancelMeasureStart\(\);/);
     // 続けて測るときは、案内の答えを引き継ぐ。対局準備へ戻ると捨てる。
     expect(source).toMatch(/measureWelcome\.value = options\.welcome \?\? \(options\.carry \? measureWelcome\.value : ""\);/);
     expect(source).toMatch(/measureSession\.value = false;\s*measureWelcome\.value = "";/);
@@ -939,7 +914,6 @@ describe("match screen regressions", () => {
     // 大会の進み具合は、まず大会ごとの札(竜王戦・団体戦などと「大会すべて」)を出す(6章)。
     expect(source).toMatch(/if \(id === "tournament" && !confirmNow\) \{\s*resetTournamentList\.value = true;/);
     expect(source).toMatch(/v-for="part in TOURNAMENT_PARTS"[\s\S]{0,200}?@click="chooseDataReset\(part\.id\)"/);
-    expect(source).toMatch(/\} else if \(exhibitResetOpen\.value\) \{\s*if \(resetChoice\.value\) resetChoice\.value = "";\s*else if \(resetTournamentList\.value\) resetTournamentList\.value = false;\s*else closeExhibitReset\(\);/);
     expect(source).toMatch(/function acceptExhibitReset\(\) \{\s*const id = resetChoice\.value \|\| "all";\s*resetData\(browserStorage\(\), id\);/);
   });
 
@@ -966,12 +940,6 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/data-tournament="team" @click="chooseTeam"/);
     expect(tournament).toMatch(/<ShogiTeamBattle\s+v-else-if="screen === 'team'"/);
     expect(tournament).toMatch(/else if \(screen\.value === "team" && teamEl\.value\?\.goBack\(\)\) return;/);
-    expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "team" \};\s*teamResultLine\.value = "";\s*startRyuoMatch\(\);/);
-    expect(source).toMatch(/if \(ryuoGame\.value\?\.event === "team"\) \{\s*recordTeamOutcome\(matchResult\);\s*return;\s*\}/);
-    expect(source).toMatch(/if \(game\?\.event === "team"\) return teamCareer\.value\.current;/);
-    // 千日手は指し直し。自分の局で試合を決めたら決勝点の判子。
-    expect(source).toMatch(/if \(!matchResult\.winner\) \{\s*setTeamCareer\(\{ \.\.\.teamCareer\.value, current: recordTeamGame\(run, "draw"\)\.run \}\);/);
-    expect(source).toMatch(/finishMilestone = result\.clinched/);
     // 仲間の局の速報(決めておいた手数で)。
     const presence = readFileSync(new URL("./match-presence.mjs", import.meta.url), "utf8");
     expect(presence).toMatch(/if \(event === 'team'\) return teamNews\(season\);/);
@@ -987,12 +955,7 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/const proYearPick = ref\(props\.startAt === "pro-year" && !props\.fromGame\);/);
     expect(tournament).toMatch(/<ShogiProYear\s+v-if="screen === 'pro-year'"/);
     expect(tournament).toMatch(/else if \(screen\.value === "pro-year" && proYearEl\.value\?\.goBack\(\)\) return;/);
-    expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "pro-year", practice: !pending\.gameId \};\s*proYearResultLine\.value = "";\s*startRyuoMatch\(\);/);
-    expect(source).toMatch(/if \(ryuoGame\.value\?\.event === "pro-year"\) \{\s*recordProYearOutcome\(matchResult\);\s*return;\s*\}/);
-    // 相手のLvは保存の棋士に書かず、期の形(proYearSeason)で付ける。
-    expect(source).toMatch(/if \(game\?\.event === "pro-year"\) return proYearSeason\(proYearState\.value\);/);
     // 千日手は指し直し。分身に任せた対局はレーティングに数えない(対局しないので記録の道を通らない)。
-    expect(source).toMatch(/if \(!matchResult\.winner\) \{\s*setProYear\(recordProGame\(state, "draw"\)\.state\);/);
     expect(source).toMatch(/function autoProYearGame\(\) \{[\s\S]{0,600}?recordProGame\(state, "auto"\)/);
     // 分身に任せるは取り消せないので、はじめに「自分で指す」を選んでおく(UD:5-2)。
     const year = readFileSync(new URL("../ShogiProYear.vue", import.meta.url), "utf8");
@@ -1008,7 +971,6 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/@life="emit\('pro-year-life', \$event\)"/);
     expect(source).toMatch(/@pro-year-life="proYearLife"/);
     expect(source).toMatch(/function proYearLife\(action[\s\S]{0,400}?buyProYearGear\(state\)[\s\S]{0,300}?joinProYearStudy\(state, action\.date\)[\s\S]{0,500}?leaveProYearStudy\(state\)/);
-    expect(source).toMatch(/if \(state\.pending\.kind === "study"\) \{[\s\S]{0,300}?recordProYearStudy\(state, outcome\)/);
     // 中断から戻しても、公式戦でない印は残る。
     expect(source).toMatch(/practice: savedRyuo\.practice === true,/);
     const year = readFileSync(new URL("../ShogiProYear.vue", import.meta.url), "utf8");
@@ -1026,8 +988,7 @@ describe("match screen regressions", () => {
     expect(year).toMatch(/data-pro-buy-gear @click="emit\('life', \{ kind: 'buy-gear' \}\)"/);
     // 将棋まつり: まつりの画面は指導対局のあいだは閉じ、指導対局は対局画面で指してファンを記録する(10-2の6)。
     expect(year).toMatch(/<ProFestival\s+v-if="view\.festival && !view\.pending"/);
-    expect(source).toMatch(/setProYear\(startProYearShidou\(state\)\);\s*if \(proYearState\.value\?\.pending\?\.kind === "shidou"\) startProYearGame\(\);/);
-    expect(source).toMatch(/if \(state\.pending\.kind === "shidou"\) \{[\s\S]{0,300}?recordProYearShidou\(state, outcome\)/);
+    expect(source).toMatch(/setProYear\(startProYearShidou\(state\)\);\s*if \(proYearState\.value\?\.pending\?\.kind === "shidou"\) startTournamentGame\("pro-year"\);/);
   });
 
   it('高校の団体戦は、対局中に仲間の盤をのぞける。棋譜は開いたときに作り始め、対局が終わったら止める(docs/team-battle-design.mdの14章)', () => {
@@ -1037,8 +998,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/const \{ useTeamPeek \} = await import\("\.\/composables\/match\/useTeamPeek"\);/);
     expect(source).toMatch(/const TeamPeekSheet = lazyScreen\(\(\) => import\("\.\/TeamPeekSheet\.vue"\)\);/);
     expect(source).toMatch(/teamPeek\?\.stop\(\);\s*teamPeekOpen\.value = false;/);
-    // 戻る操作で閉じる。
-    expect(source).toMatch(/\} else if \(teamPeekOpen\.value\) \{\s*teamPeekOpen\.value = false;/);
   });
 
   it('団体戦の仲間の局は、速報の札で知らせ、仲間のボタンに○●を出す。結果発表がまだなら終局の窓でチームの結果を言わない(docs/team-battle-design.mdの19章)', () => {
@@ -1048,17 +1007,11 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/data-team-news-open @click="openTeamPeekAt\(teamNewsCard\.seat\)"/);
     // ボタンは対局のはじめからあり、○●は中身だけが変わる。
     expect(source).toMatch(/>仲間<span v-if="teamPeekMarks" class="shogi-game__team-peek-marks"/);
-    // 自分の局の手数で、仲間の局が先に終わったかを決める。
-    expect(source).toMatch(/recordTeamGame\(run, outcome, \{ ply: teamNewsPly\(\) \}\)/);
-    expect(source).toMatch(/if \(teamFinalePending\.value && !ryuoGame\.value\?\.replay\) return \{ done: false, doneText: "", next: "", back: "チームの結果発表へ" \};/);
   });
 
   it('ホームの主役の2枚の物語は、押すとストーリー選択を開く(docs/story-mode-design.md・docs/home-roadmap-design.mdの6章)', () => {
     expect(source).toMatch(/class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory"/);
     expect(source).toMatch(/const ShogiStory = lazyScreen\(\(\) => import\("\.\/ShogiStory\.vue"\)\);/);
-    // 戻る操作: 話を読んでいるときは話を閉じ、一覧ならホームへ。
-    expect(source).toMatch(/\} else if \(storyOpen\.value\) \{\s*\/\/[^\n]*\n\s*if \(!storyView\.value\?\.goBack\(\)\) storyOpen\.value = false;/);
-    expect(source).toMatch(/brainTrainingOpen\.value \|\| storyOpen\.value \|\|/);
     // 団体戦で見た場面は、物語のサブの話として開く(物語の処理は押したときに読み込む)。
     expect(source).toMatch(/import\("\.\/core\/story-mode\.mjs"\)/);
     expect(source).toMatch(/unlockStorySceneLater\(format === "school" \? "invite-school" : "invite-pro"\);/);
@@ -1070,9 +1023,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/class="shogi-title__tile" data-disciple-tile @click="openDisciple"/);
     expect(source).toMatch(/const ShogiDisciple = lazyScreen\(\(\) => import\("\.\/ShogiDisciple\.vue"\)\);/);
     // 研究で開いた棋譜を見ているあいだは、戻る操作は研究へ(docs/disciple-mode-design.mdの33-4)。
-    expect(source).toMatch(/\} else if \(discipleOpen\.value && !researchOpen\.value\) \{\s*\/\/[^\n]*\n\s*if \(!discipleView\.value\?\.goBack\(\)\) discipleOpen\.value = false;/);
     expect(source).toMatch(/<ShogiDisciple v-if="discipleOpen" v-show="!researchOpen"[^>]*@research="openResearch\(\$event\)"/);
-    expect(source).toMatch(/storyOpen\.value \|\| discipleOpen\.value \|\|/);
     expect(source).toMatch(/:not\(\.shogi-story\):not\(\.disciple\)/);
   });
 
@@ -1110,7 +1061,6 @@ describe("match screen regressions", () => {
     // 対局は残したまま隠す。
     expect(source).toMatch(/'shogi-game--dex-over-match': dexOverMatch/);
     expect(source).toMatch(/\.shogi-game--dex-over-match > :not\(\.shogi-dex\)(?::not\(\.opening-maker\))? \{\s*visibility: hidden;/);
-    expect(source).toMatch(/\} else if \(dexShelfOpen\.value\) \{\s*dexShelfOpen\.value = false;/);
   });
   it("ホームのしらべるは5つの図鑑と研究の6枚で、図鑑のタイルは棚を挟まずにその図鑑を開く(docs/home-roadmap-design.mdの7章)", () => {
     expect(source).not.toMatch(/shogi-title__tile--small/);
@@ -1143,8 +1093,6 @@ describe("match screen regressions", () => {
   it("まなぶは将棋教室・問題集・脳トレの3枚。脳トレは遅れて読み込み、戻る操作で閉じる", () => {
     expect(source).toMatch(/class="shogi-title__tiles shogi-title__tiles--learn"[\s\S]*?将棋教室[\s\S]*?問題集[\s\S]*?data-brain-tile @click="openBrainTraining"/);
     expect(source).toMatch(/const ShogiBrainTraining = lazyScreen\(loadBrainTraining\);/);
-    expect(source).toMatch(/canGoBack: \(\) => [^\n]*brainTrainingOpen\.value/);
-    expect(source).toMatch(/\} else if \(brainTrainingOpen\.value\) \{\s*if \(brainTrainingView\.value\) brainTrainingView\.value\.goBack\(\);/);
   });
   it("やこび姫の作戦の助言は、危険の知らせのあと・ほかの助言の前に、確かめの読みを通してから出す(docs/coach-plan-advice-design.md)", () => {
     // 王手・詰まされる知らせ → 終盤の方針(N3) → 詰めろ・評価の崖 → 相手の狙い → 作戦の提案 → ほかの知らせ。
@@ -1205,9 +1153,6 @@ describe("match screen regressions", () => {
   it("ホームは下のタブ(広い画面は左の列)で、ホーム・まなぶ・しらべるを切り替え、ノートはやこびノートを開く(docs/home-roadmap-design.mdの6章)", () => {
     expect(source).toMatch(/const HOME_TABS(?:: [^=]+)? = \[\s*\{ id: "home", label: "ホーム" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "dex", label: "しらべる" \},\s*\{ id: "note", label: "ノート" \},/);
     expect(source).toMatch(/if \(id === "note"\) \{\s*if \(!yakobiNoteOpen\.value\) openYakobiNote\(\);\s*return;\s*\}/);
-    // 戻る操作: まなぶ・しらべるのタブからはホームのタブへ。
-    expect(source).toMatch(/\} else if \(homeOpen\.value && homeTab\.value !== "home"\) \{\s*\/\/[^\n]*\n\s*homeTab\.value = "home";/);
-    expect(source).toMatch(/canGoBack: \(\) => !homeOpen\.value \|\| homeTab\.value !== "home" \|\|/);
     // タブの中身は同じ場所に重ね、見えないタブは隠す(タブを替えてもタイトルが動かない)。
     expect(source).toMatch(/\.shogi-title__panel \{ grid-area: 1 \/ 1;/);
     expect(source).toMatch(/:inert="homeTab !== 'learn'"/);
@@ -1228,11 +1173,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/:home-select="homeStage[^"]*"[\s\S]{0,240}?@to-select="onTournamentToSelect"/);
     // 棋士の道の地図は、駅を閉じると地図へ戻り、戻る操作で閉じる(docs/pro-road-design.mdの4章)。
     expect(source).toMatch(/:home-select="homeStage \|\| proRoadOpen"/);
-    expect(source).toMatch(/\} else if \(homeOpen\.value && proRoadOpen\.value\) \{\s*proRoadOpen\.value = false;/);
-    expect(source).toMatch(/\|\| proRoadOpen\.value \|\| homeMenuOpen\.value/);
-    // 眺めるとメニューは戻る操作で閉じる。
-    expect(source).toMatch(/homeMenuOpen\.value \|\| homeViewing\.value \|\| homeDressOpen\.value/);
-    expect(source).toMatch(/\} else if \(homeOpen\.value && homeDressOpen\.value\) \{\s*homeDressOpen\.value = false;/);
   });
   it("相棒が立つホームは、11の入口をどれも本物の行き先につなぐ(docs/home-roadmap-design.mdの9-19・docs/pro-road-design.md)", () => {
     const lobby = readFileSync(new URL("../HomeLobby.vue", import.meta.url), "utf8");
@@ -1271,8 +1211,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/matchStage\?\.scenery === 'sky' && !homeOpen \? `shogi-game--sky-\$\{matchSky\}`/);
     expect(source).toMatch(/v-if="matchStage\.longestDay"[^>]*>将棋界の一番長い日/);
     // 判子は期の結果を記録した節目から決め、1.2秒で結果の窓へ。負けは判子を押さない。
-    expect(source).toMatch(/finishMilestone = lastGameMilestone\(next,/);
-    expect(source).toMatch(/recordRyuoOutcome\(matchResult\);\s*(?:if \(tournamentFinish\) \{\s*writeTournamentKansenki\([^;]*\);\s*recordTitleMeal\([^;]*\);\s*\}\s*)?if \(tournamentFinish\) showFinishStamp\(outcome === "win",/);
+    expect(source).toMatch(/recordTournamentOutcome\(matchResult\);\s*(?:if \(tournamentFinish\) \{\s*writeTournamentKansenki\([^;]*\);\s*recordTitleMeal\([^;]*\);\s*\}\s*)?if \(tournamentFinish\) showFinishStamp\(outcome === "win",/);
     // 決め手の演出が判子より長ければ、演出を見終えてから開く(docs/jantama-reference-design.mdの10章)。
     expect(source).toMatch(/resultRevealTimer = setTimeout\(revealResult, Math\.max\(FINISH_STAMP_MS, finishFxMs\)\);/);
     expect(source).toMatch(/v-if="finishStampShown && !resultDialogOpen && !reviewMode"/);
@@ -1351,7 +1290,6 @@ describe("match screen regressions", () => {
   it("ノート・図鑑から開いた画面は、閉じると来た場所へ戻る(docs/return-path-design.md)", () => {
     // 対局準備の「←」と戻る操作は、開いた元(ノート・図鑑)へ。開き直したら忘れる。
     expect(source).toMatch(/data-pregame-back\s*@click="leavePregame"/);
-    expect(source).toMatch(/\} else if \(pregameOpen\.value\) \{\s*leavePregame\(\);/);
     expect(source).toMatch(/pregameOpen\.value = true;\s*\/\/[^\n]*\n\s*pregameReturn\.value = null;/);
     expect(source).toMatch(/function openPlanFromNote\(planId: string\) \{[\s\S]*?closeHome\(\);\s*pregameReturn\.value = \{ to: "note" \};\s*planSheetFromNote = true;/);
     expect(source).toMatch(/function startMatchFromNote\(\) \{[\s\S]*?closeHome\(\);\s*pregameReturn\.value = \{ to: "note" \};/);
@@ -1367,7 +1305,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/@close="closeSkillTest"/);
     expect(source).toMatch(/if \(skillTestFrom\.value === "note"\) return "ノートへ戻る";/);
     expect(source).toMatch(/data-skill-report-close @click="closeSkillTestReport">\{\{ skillTestBackLabel \}\}/);
-    expect(source).toMatch(/(?:\} else )?if \(kansenkiShown\.value\) \{\s*kansenkiShown\.value = null;\s*\} else if \(talkOpen\.value\) \{\s*talkOpen\.value = false;\s*\} else if \(daySummaryOpen\.value\) \{/);
     expect(source).toMatch(/\|\| daySummaryOpen\.value(?: \|\| sealPending\.value \|\| Boolean\(sealConfirm\.value\))?,/);
   });
   it("封じ手で1日目を区切る: 予告・帯・確認・盤に出さない・休憩の画面・2日目の朝(docs/seal-break-design.md)", () => {
@@ -1384,7 +1321,6 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/!sealPending\.value &&\s*!sealConfirm\.value &&/);
     // 休憩の画面は、まとめを必ず出し、2日目を始める・中断を選べる。戻る操作は段を進める。
     expect(source).toMatch(/<SealBreak[\s\S]*?@start="startSecondDay"[\s\S]*?@suspend="suspendAtSealBreak"/);
-    expect(source).toMatch(/\} else if \(sealBreakShown\.value\) \{[\s\S]{0,120}?sealBreakView\.value\?\.goBack\(\);/);
     // 2日目の朝に、封じ手をpendingから外して盤に指す。リロードはまとめから(④なら④から)。
     expect(source).toMatch(/function playSealedMove\(\) \{[\s\S]*?pending: false[\s\S]*?onPlayerMove\(seal\.move\);/);
     expect(source).toMatch(/const step = resumeSealBreakStep\(ryuoGame\.value\.day\.sealBreak\);/);
@@ -1407,15 +1343,6 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/if \(id === "kenshukai"\) chooseKenshukai\(\);\s*else if \(id === "shoreikai"\) chooseShoreikai\(\);/);
     // 戻る操作は、奨励会の画面の中で重ねたものから閉じる。
     expect(tournament).toMatch(/shoreikaiEl\.value\?\.goBack\(\)/);
-    // 新しい対局を始めるときは、中断した対局を消す確認を挟む。
-    expect(source).toMatch(/function startShoreikaiGame\(\) \{\s*confirmDiscardSuspended\(startShoreikaiGameNow\);/);
-    expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "shoreikai" \};/);
-    // 千日手は先後を入れ替えて指し直す。判子は勝って昇級・合格・三段・四段のときだけ。四段で免状を賞状帳へ。
-    expect(source).toMatch(/if \(!matchResult\.winner\) \{\s*const next = \{ \.\.\.run, pending: \{ \.\.\.run\.pending, color: run\.pending\.color === "black" \? "white" : "black" \} \};/);
-    expect(source).toMatch(/finishMilestone = outcome === "win" && stamp\?\.tone === "good"/);
-    expect(source).toMatch(/if \(next\.phase === "pro"\) \{\s*const wins[\s\S]*?shoreikaiAward\(/);
-    // 中断した奨励会の対局は、同じ相手の対局が残っているときだけ「対局を再開」。
-    expect(source).toMatch(/suspended\?\.event === "shoreikai" && suspended\.ryuoOpponentId && pending && suspended\.ryuoOpponentId === pending\.opponentId/);
   });
 
   it("研修会は大会の画面から入り、指導対局は駒落ちで始め、A2で奨励会へ編入できる(docs/kenshukai-design.md)", () => {
@@ -1424,8 +1351,6 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/kenshukaiEl\.value\?\.goBack\(\)/);
     // 奨励会の挑戦の途中は、編入できない(終えてから)。
     expect(tournament).toMatch(/function transferToShoreikai\(\) \{\s*if \(shoreikaiBusy\.value\) return;\s*emit\("kenshukai-transfer"\);/);
-    expect(source).toMatch(/function startKenshukaiGame\(\) \{\s*confirmDiscardSuspended\(startKenshukaiGameNow\);/);
-    expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "kenshukai" \};/);
     // 指導対局は駒落ちの開始局面(上手のCPUが先に指す)。作戦の指定はしない。平手でないので、レーティングには数えない。
     // 棋士の1年の将棋まつりの指導対局だけ、あなたが上手(handicapGiver: "player")。
     expect(source).toMatch(/learningStartPosition\(\{ startType: "handicap", handicapId: pending\.handicap, handicapGiver: pending\.handicapGiver === "player" \? "player" : "cpu"/);
@@ -1433,17 +1358,13 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/const gameStyle = handicapStart \|\| cutStart \? null : pending\.style \?\? opponent\.style;/);
     expect(source).toMatch(/matchInitialSfen\.value = handicapStart\?\.sfen \?\? cutStart\?\.sfen \?\? props\.initialSfen;/);
     expect(source).toMatch(/&& matchInitialSfen\.value === STANDARD_SFEN\s*\/\/ Lv0/);
-    // 千日手は、駒落ちなら同じ手合いのまま指し直す。
-    expect(source).toMatch(/const color = run\.pending\.handicap \? run\.pending\.color : run\.pending\.color === "black" \? "white" : "black";/);
     // A2・Sに上がったら賞状。編入は奨励会のキャリアに資格を書く。
-    expect(source).toMatch(/kenshukaiAward\(\{/);
     expect(source).toMatch(/setShoreikaiCareer\(\{ \.\.\.base, run: null, transfer: \{ from: "kenshukai", label \} \}\);/);
-    expect(source).toMatch(/suspended\?\.event === "kenshukai" && suspended\.ryuoOpponentId && pending && suspended\.ryuoOpponentId === pending\.opponentId/);
   });
 
   it("大会で詰ませて勝ったら、寄せの手数を判子と結果の窓に出し、棋譜を残して中継で振り返れる(docs/mate-finish-design.md)", () => {
     // 期を記録する前(相手と回戦が次の局に変わる前)に、寄せを数えて棋譜を残す。
-    expect(source).toMatch(/finishMate\.value = tournamentFinish && outcome === "win" && matchResult\.reason === "checkmate" \? noteMateFinish\(\) : null;\s*lastMyRelayKey\.value = tournamentFinish \? saveOwnGame\(matchResult\) : "";\s*pendingPlayed = null;\s*recordRyuoOutcome\(matchResult\);/);
+    expect(source).toMatch(/finishMate\.value = tournamentFinish && outcome === "win" && matchResult\.reason === "checkmate" \? noteMateFinish\(\) : null;\s*lastMyRelayKey\.value = tournamentFinish \? saveOwnGame\(matchResult\) : "";\s*pendingPlayed = null;\s*recordTournamentOutcome\(matchResult\);/);
     expect(source).toMatch(/mateTier: win \? finishMate\.value\?\.tier \?\? null : null/);
     expect(source).toMatch(/v-if="finishMate"[^>]*data-finish-mate/);
     expect(source).toMatch(/data-result-mate/);
@@ -1454,9 +1375,6 @@ describe("match screen regressions", () => {
   });
   it("ふつうの期も、対局後に同じ回戦のほかの対局を中継ボードで見て、本局の結果で回戦を決める(docs/tournament-relay-design.mdの35章)", () => {
     const tournament = readFileSync(new URL("../ShogiTournament.vue", import.meta.url), "utf8");
-    // 期が続くときだけ、記録する前の期と勝ち負けを控える(分身の期・敗退・順位戦の最終回戦は対象にしない)。
-    expect(source).toMatch(/if \(!season\.spectator && before\.pending\?\.kind === "game" && !next\.result\) notePlayedRound\("ryuo", before, outcome\);/);
-    expect(source).toMatch(/notePlayedRound\("meijin", before, outcome\)/);
     // 速報で伝えた対局は、ボードではじめから終局した札にする。
     expect(source).toMatch(/const settled = matchNews\.slice\(0, matchNewsShown\)\.map\(\(item\) => \[\.\.\.item\.pair\]\);/);
     // 大会の画面へ戻るときだけボードを開く。ボードのあいだは記録する前の期を見せ、見終えたら決め直す。
@@ -1494,9 +1412,6 @@ describe('遅れて読み込む部分が読めなかったとき(docs/chunk-relo
     expect(source).toMatch(/function returnToResearch\(\) \{[\s\S]{0,400}researchMatchReturn\.value = \{ researchId: match\.researchId, path: match\.path, moves \};/);
     // 対局準備へ戻ると(研究の対局から離れると)、研究の前の強さに戻す。
     expect(source).toMatch(/if \(researchMatch\.value && researchStrengthBefore !== null\) searchNodes\.value = researchStrengthBefore;\s*researchMatch\.value = null;/);
-    // ブラウザの戻るは、研究の中のシート・読み筋・局面編集から閉じる。
-    expect(source).toMatch(/\} else if \(researchOpen\.value\) \{[\s\S]{0,200}researchView\.value\.goBack\(\)/);
-    expect(source).toMatch(/canGoBack: \(\) => [^\n]*researchOpen\.value/);
     // 研究の画面: 新しい局面を読む前に前の探索を止め、編集のあいだは読まない。
     expect(research).toMatch(/if \(!analyzing\.value \|\| editing\.value \|\| kifuAnalysisBlocksEngine\.value\) \{\s*void engine\.stop\(\);/);
     expect(research).toMatch(/defineExpose\(\{ goBack \}\)/);
@@ -1509,8 +1424,6 @@ describe('遅れて読み込む部分が読めなかったとき(docs/chunk-relo
     expect(source).toMatch(/const cloudSync = useCloudSync\(\{ enabled: props\.showHome, onChoose: \(\) => openCloudChoice\(\), canApply: \(\) => canApplyCloudSave\(\) \}\);/);
     expect(source).toMatch(/data-sync-status-text>\{\{ cloudSyncStatusText \}\}/);
     expect(source).toMatch(/saveTransferStep\.value = cloudSync\.status\.value === "choose" && cloudSync\.choice\.value \? "cloud-choice" : "menu";/);
-    expect(source).toMatch(/\} else if \(saveTransferOpen\.value\) \{\s*if \(!saveTransferView\.value\?\.goBack\(\)\) saveTransferOpen\.value = false;/);
-    expect(source).toMatch(/canGoBack: \(\) => [^\n]*saveTransferOpen\.value/);
     expect(source).toMatch(/if \(saveTransferOpen\.value && !saveTransferView\.value\?\.goBack\(\)\) saveTransferOpen\.value = false;/);
     // 引き継ぎコードは公式の公開先で、暗号が使えるときだけ。
     expect(source).toMatch(/canUseSaveCloud\(\{\s*hostname: window\.location\.hostname,[\s\S]{0,160}secure: window\.isSecureContext/);
@@ -1536,8 +1449,6 @@ describe('棋士の1年の結果の札と防衛(docs/pro-year-design.mdの19章)
   const results = readFileSync(new URL('../ProYearResults.vue', import.meta.url), 'utf8');
 
   it('終局の窓は、見ていない結果の札があれば「結果を見る」、判子は防衛を「獲得」と言わない', () => {
-    expect(source).toMatch(/proYearState\.value\?\.results\?\.length \? "結果を見る" : "棋士の1年へ戻る"/);
-    expect(source).toMatch(/crown\?\.kind === "defend" \? "防衛"/);
     expect(source).toMatch(/action\.kind === "results-seen"[\s\S]{0,120}clearProYearResults\(state\)/);
   });
 
@@ -1556,5 +1467,76 @@ describe('防衛戦の夜(docs/pro-year-design.mdの20章)', () => {
   it('封じ手の夜は防衛戦を見分け、節目の夜は結果の札のあと・絆の場面より先に出す', () => {
     expect(source).toMatch(/defense: Boolean\(stage\.sides\?\.some\(\(side: \{ you: boolean; role: string \}\) => side\.you && side\.role !== "挑戦者"\)\)/);
     expect(year).toMatch(/const queued = queuedProYearScene\(state\);\s*if \(queued\) openScene\(queued, null\);\s*else \{/);
+  });
+});
+
+describe("画面の一覧と大会の進め方(docs/tournament-parts-design.md)", () => {
+  /** 対局画面の「画面の一覧」を、手前に出る順の行に分ける。 */
+  const block = /const screens = createScreenStack\(\[([\s\S]*?)\n\], \{ home: \(\) => homeOpen\.value \}\);/.exec(source)?.[1] ?? "";
+  const rows = block.split(/\n {2}(?=\{ id: ")/).slice(1).map((text) => ({
+    id: /^\{ id: "([^"]+)"/.exec(text)?.[1] ?? "", on: /, on: "([^"]+)"/.exec(text)?.[1] ?? "", text,
+  }));
+  const row = (id) => rows.find((item) => item.id === id)?.text ?? "";
+
+  it("戻る操作は、手前に重なる順の1つの一覧から閉じる", () => {
+    expect(rows.map(({ id }) => id)).toEqual([
+      // 対局の上の札(手前ほど先)。
+      "seal-confirm", "seal-break", "kansenki", "talk", "day-summary", "assist-tools",
+      // どの画面の上にも重なる窓。
+      "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
+      // ホームから開く画面。
+      "opening-maker", "tournament", "note", "reference-dex", "opening-dex", "tutorial", "problem-set", "brain-training", "disciple", "story", "research",
+      "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
+      // 対局画面と対局準備。
+      "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "pregame-picker", "pregame", "guided-review", "analysis",
+    ]);
+    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
+    // ブラウザの戻るも同じ一覧を読む。
+    expect(source).toMatch(/useBackNavigation\(\{ enabled: props\.showHome, canGoBack: screens\.canGoBack, goBack: screens\.back \}\);/);
+  });
+
+  it("中に画面を持つものは、中を1段戻してから閉じる", () => {
+    for (const [id, view] of Object.entries({
+      feedback: "feedbackView", "save-transfer": "saveTransferView", "opening-maker": "openingMakerView", tournament: "tournamentView", note: "noteView",
+      "reference-dex": "referenceDexView", tutorial: "tutorialView", "problem-set": "problemSetView", "brain-training": "brainTrainingView",
+      disciple: "discipleView", story: "storyView", research: "researchView",
+    })) expect(row(id), id).toMatch(new RegExp(`${view}\\.value\\??\\.goBack\\(\\)`));
+    // データのリセットは、選んだもの・大会の一覧・窓の順に閉じる。
+    expect(row("data-reset")).toMatch(/if \(resetChoice\.value\) resetChoice\.value = "";\s*else if \(resetTournamentList\.value\) resetTournamentList\.value = false;\s*else closeExhibitReset\(\);/);
+    // 休憩の画面は、対局から離れずに段を進める(docs/seal-break-design.mdの2-3)。研究を重ねているあいだは、師匠の1年は数えない。
+    expect(row("seal-break")).toMatch(/sealBreakView\.value\?\.goBack\(\)/);
+    expect(row("disciple")).toMatch(/discipleOpen\.value && !researchOpen\.value/);
+    expect(row("pregame")).toMatch(/leavePregame\(\)/);
+    expect(row("measure-start")).toMatch(/cancelMeasureStart\(\)/);
+    expect(row("plan-sheet")).toMatch(/closePlanSheet\(\)/);
+  });
+
+  it("どの大会も、確認を挟んで同じ流れで始め、中断した対局は同じ大会の画面から再開する", () => {
+    expect(source).toMatch(/function startTournamentGame\(event: TournamentEvent\) \{\s*confirmDiscardSuspended\(\(\) => startTournamentGameNow\(event\)\);/);
+    expect(source).toMatch(/function resumeTournamentGame\(\) \{\s*tournamentOpen\.value = false;\s*resumeSuspendedMatch\(\);/);
+    expect(source).toMatch(/:suspended-moves="suspendedMoves\.ryuo"\s*@play="startTournamentGame\('ryuo'\)"\s*@resume="resumeTournamentGame"/);
+    for (const event of ["meijin", "shoreikai", "kenshukai", "team", "pro-year"]) {
+      expect(source, event).toContain(`@${event}-play="startTournamentGame('${event}')"`);
+      expect(source, event).toContain(`@${event}-resume="resumeTournamentGame"`);
+      expect(source, event).toContain(event === "pro-year" ? `:pro-year-suspended-moves="suspendedMoves['pro-year']"` : `:${event}-suspended-moves="suspendedMoves.${event}"`);
+    }
+    // 観戦の期(17章)は、自分では指さず、期の画面の「観戦する」で分身の対局を見る。
+    expect(source).toMatch(/instead\(\) \{[\s\S]{0,120}?if \(!ryuoSeason\.value\?\.spectator\) return false;\s*openRyuoSeasonScreen\(\);\s*return true;/);
+  });
+
+  it("記録は、保存してから大会だけの後始末をし、賞状を足す。千日手は指し直しだけを保存する", () => {
+    const record = /function recordTournamentOutcome\(matchResult: MatchResult\) \{([\s\S]*?)\n\}\n/.exec(source)?.[1] ?? "";
+    expect(record).toMatch(/if \(result\.replay\) \{\s*host\.save\(result\.state\);\s*ryuoGame\.value = \{ \.\.\.game, replay: true \};\s*return;/);
+    expect(record).toMatch(/host\.prepare\?\.\([\s\S]*?host\.save\(result\.state\);[\s\S]*?host\.recorded\?\.\(played\);[\s\S]*?addAward\(browserStorage\(\), award\)/);
+    // 自分の局の手数で、団体戦の仲間の局が先に終わったかを決める。勝負どころから指した対局は、分身の育ち方が違う。
+    expect(record).toMatch(/ply: teamNewsPly\(\),\s*way: learningStartLabel\.value === PRO_YEAR_CUT_LABEL \? "cut" : "full",/);
+    // 期が続くときだけ、記録する前の期と勝ち負けを控える(分身の期・敗退・順位戦の最終回戦は対象にしない)。
+    expect(source).toMatch(/if \(!before\.spectator && before\.pending\.kind === "game" && !next\.result\) notePlayedRound\("ryuo", before,/);
+    expect(source).toMatch(/if \(!before\.spectator && before\.pending\.kind === "league" && next\.phase === "league" && next\.pending\?\.kind === "league"\) \{\s*notePlayedRound\("meijin", before,/);
+    // 表彰式が決まったら、入賞と個人賞の賞状も入れる。
+    expect(source).toMatch(/recorded\(\{ next \}\) \{\s*teamNews\.value = "";\s*issueTeamCeremonyAwards\(next\.current\);/);
+    // 棄権した期は、観戦を待たずに名簿まで確定する。
+    expect(source).toMatch(/withdrawn\(\) \{\s*finalizeRyuoSeason\(\);[\s\S]{0,80}?settleRyuoSeason\(\);/);
+    expect(source).toMatch(/withdrawn\(\) \{\s*finalizeMeijinSeason\(meijinSeason\.value\);\s*settleMeijinSeason\(\);/);
   });
 });

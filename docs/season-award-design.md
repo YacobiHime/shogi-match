@@ -95,7 +95,7 @@
   - `localStorage`のキーは`yacobihime:shogi-match:awards`。古い順の配列で、最大200枚。
   - 同じ大会の同じ期（`id`が`ryuo-2`・`meijin-1`の形）は1枚だけで、先にあるほうを残す。
 - **渡すとき（`src/ShogiMatchGame.vue`）：**
-  - 期が終わってキャリアに反映するとき（`finalizeRyuoSeason`、`recordMeijinOutcome`の期の終わり）に賞状帳へ足す。名前と日付はそのときのものを書く。
+  - 期が終わってキャリアに反映するとき（`finalizeRyuoSeason`、`recordTournamentOutcome`の期の終わり）に賞状帳へ足す。名前と日付はそのときのものを書く。
   - 賞状帳を作る前に終えて、まだ結果を見ていない期にも、読み込んだときに賞状を足す。
   - 賞状帳は`awards`として大会の画面に渡す。
 - **展示の「最初から」：** アプリのキーをまとめて消すので、賞状帳も消える。

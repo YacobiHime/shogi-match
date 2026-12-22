@@ -143,7 +143,7 @@
 
 - 後の物語モードでも使う部品。台本は`{ id, background, cast, lines: [{ who, face, text }] }`。
 - 見た目：背景（教室の夕方・会場・控室などをCSSのグラデーションで）、話す人の立ち絵（羽音`hanane*.webp`、百花`sakurano-momoka*.webp`。話していない人は少し暗く）、下に名前の札と文の窓。
-- 操作：押す（クリック・Enter・Space）と、文の出かけは全部出し、出ていれば次の行。右上の「飛ばす」で最後まで。ブラウザの戻る操作も「飛ばす」と同じ（`navigateBack`）。
+- 操作：押す（クリック・Enter・Space）と、文の出かけは全部出し、出ていれば次の行。右上の「飛ばす」で最後まで。ブラウザの戻る操作も「飛ばす」と同じ（`screens`）。
 - 文は1文字ずつ出す（1文字30ms）。動きを減らす設定（`prefers-reduced-motion`）では全部すぐ出す。
 - 読み上げ：文の窓は`aria-live="polite"`。
 - 台本の決まりはテストで見張る：羽音の行に敬語（です・ます・ございます・よろしくお願いします）と「！」がない、どの場面も12行以内（8-2）。
@@ -159,7 +159,7 @@
 ## 8. 対局画面とのつなぎ（`ShogiMatchGame.vue`）
 
 - `ryuoGame.event`を`team`にする。`tournamentSeasonOf`が団体戦の大会（`pending`・`players`・`settings`）を返す。
-- `startTeamGame`・`recordTeamOutcome`・大会の画面へ戻る（`tournamentStartAt`に`team`）。
+- `startTournamentGame`・`recordTournamentOutcome`・大会の画面へ戻る（`tournamentStartAt`に`team`）。
 - 対局の札（`match-stage.mjs`）：「全国高校将棋団体戦 予選2回戦 副将戦」「早指し団体戦 本戦 準決勝 第4局」。重さは決勝が`big`。
 - 速報（`match-presence.mjs`）：仲間の局の結果。
 - 中断と再開、棄権（`tournament-withdraw.mjs`）、世界のリセットの止め（`world-reset.mjs`。プロの大会の途中は名簿を戻せない）、データリセット、賞状。
@@ -205,7 +205,7 @@
   - 自分の局の前の試合の札は仲間の局の結果と星を伏せる（`matchView`の`revealAll`）。結果は対局の途中の速報で知らせる。
 - **場面**：`src/NovelScene.vue`と`src/core/team-story.mjs`（`TEAM_SCENES`・`teamScene`・`momentScene`・`portraitUrl`）。テストは`team-story.test.mjs`（12行まで・話す人と表情・羽音の敬語と「！」・呼び方・立ち絵のファイル）。
 - **画面**：`src/ShogiTeamBattle.vue`（入口・ドラフトのシート・設定・大会中・結果）。大会の選択の「ほかの大会」の「団体戦」のタイル（`ShogiTournament.vue`の`chooseTeam`・`teamCardNote`）。
-- **対局画面**：`ShogiMatchGame.vue`の`teamCareer`・`enterTeam`・`startTeamGame`・`chooseTeam`・`recordTeamOutcome`（千日手は指し直し、自分の局で試合を決めたら終局の判子「決勝点！」、優勝で賞状`teamAward`）、終局の窓の`teamResultLine`（「チームは2勝1敗で勝ち（対 ○○高校）」）、名簿がなければ作る`ensureRyuoRoster`。対局の札は`match-stage.mjs`の`team`、速報は`match-presence.mjs`の`teamNews`（決めておいた手数`at`で出す。`newsDue`）、棄権は`tournament-withdraw.mjs`、レーティングは`RATED_EVENTS`の`team`、データリセットは「大会の進み具合」。
+- **対局画面**：`ShogiMatchGame.vue`の`teamCareer`・`enterTeam`・`startTournamentGame`・`chooseTeam`・`recordTournamentOutcome`（千日手は指し直し、自分の局で試合を決めたら終局の判子「決勝点！」、優勝で賞状`teamAward`）、終局の窓の`tournamentLine`（「チームは2勝1敗で勝ち（対 ○○高校）」）、名簿がなければ作る`ensureRyuoRoster`。対局の札は`match-stage.mjs`の`team`、速報は`match-presence.mjs`の`teamNews`（決めておいた手数`at`で出す。`newsDue`）、棄権は`tournament-withdraw.mjs`、レーティングは`RATED_EVENTS`の`team`、データリセットは「大会の進み具合」。
 - **ブラウザ**（390×844・820×1180・1366×768）：大会の選択→団体戦→羽音の誘いの場面（1行進めて飛ばす）→入口→出場する→予選の初めの場面→大会中の画面→対局する→投了→終局の窓→団体戦へ戻る（予選2回戦・1勝0敗）まで。プロは誘いの場面→ドラフトのシート（16人・羽音のおすすめ）→羽音に任せる→出場する→第1局に羽音を出して速報→第2局に自分を出して「対局する（第2局）」まで。どれも横にはみ出さない。
 - **まだ確かめていないこと**：実際に1つの大会を最後まで指して優勝・敗退の場面と賞状を見ること、プロの試合の9局目まで、スマホ横向き、実際に遊んでの手ざわり（未確認）。
 - 保存の大きさは高校の大会で約150KB（48校の選手の棋風と得意戦法を持つため）。
@@ -261,7 +261,7 @@
 
 - **処理**：`src/core/team-peek.mjs`。`peekBoards`（高校の団体戦の`pending.teamBoards`から、席の順に中継の局の設定を作る。先後は種で決め、勝ち負けは決めてあるとおり）、`peekShownPlies`（見せる手数）、`peekVoice`・`peekScene`・`peekThought`（心の声）。テストは`team-peek.test.mjs`。
 - **棋譜**：`src/composables/match/useTeamPeek.ts`。はじめて開いたときに、見ている席から順に1局ずつ作る（`useRelayGenerator`、読む量は少ない側）。作り終えた局は中継の保存に残るので、開き直すとすぐ見える。自分の対局が終わる（仲間の盤の組が変わる）と止める。
-- **画面**：`src/TeamPeekSheet.vue`。席のタブ（決着後は○●）・触れない盤（仲間の側を下）・「主将戦 ○手目」・形勢のバー（青が仲間、赤が相手。「羽音 優勢」）・仲間と相手の心の声（羽音はドット絵、百花は立ち絵の顔の切り抜き、相手は名前の1文字）・「自分の盤へ戻る」。対局画面の`teamPeekBoards`・`openTeamPeek`・`teamPeekPrefer`、ボタンは`data-team-peek-open`（狭い画面の上の欄が窮屈なので、文字は「仲間」、読み上げは「仲間の盤」）。シートと棋譜を作る処理は開いたときに読み込む（最初に読むJSに入れない）。戻る操作で閉じる（`navigateBack`）。
+- **画面**：`src/TeamPeekSheet.vue`。席のタブ（決着後は○●）・触れない盤（仲間の側を下）・「主将戦 ○手目」・形勢のバー（青が仲間、赤が相手。「羽音 優勢」）・仲間と相手の心の声（羽音はドット絵、百花は立ち絵の顔の切り抜き、相手は名前の1文字）・「自分の盤へ戻る」。対局画面の`teamPeekBoards`・`openTeamPeek`・`teamPeekPrefer`、ボタンは`data-team-peek-open`（狭い画面の上の欄が窮屈なので、文字は「仲間」、読み上げは「仲間の盤」）。シートと棋譜を作る処理は開いたときに読み込む（最初に読むJSに入れない）。戻る操作で閉じる（`screens`）。
 - **作りながら決めたこと**：作り終える前は見込みの長さ（110手）で進め、作れたところまで見せる。速報の手数までは終局の手（最後の1手）を見せない。羽音はプレイヤーを「君」と呼ぶ（`docs/hanane-character.md`の4章）。
 - **ブラウザ**（390×844・820×1180・1366×768）：高校の団体戦の副将戦を始めて「仲間」を押す→主将（羽音）の盤が作られて進む（数手目）→三将（百花）のタブ→Escで閉じる。はみ出しなし。盤の着せ替えの欄が出て盤が切れていたのを直した。
 - **まだ確かめていないこと**：対局を最後まで指しながら、仲間の盤が速報の手数で終局するところ、スマホ・タブレットの実機での棋譜を作る速さと、自分の対局の相手の考える時間への影響、実際に遊んでのぞきたくなるか（14-1の確かめ方）。いずれも未確認。

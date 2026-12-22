@@ -320,8 +320,8 @@
           </div>
           <button type="button" class="shogi-tournament__start" data-team-auto @click="emit('choose', '')">羽音に任せる</button>
         </template>
-        <button v-else type="button" class="shogi-tournament__start" data-team-play @click="suspendedMoves ? emit('resume') : emit('play')">
-          {{ suspendedMoves ? `対局を再開（${suspendedMoves}手目から）` : `対局する（${view.pending?.label?.split(" ").at(-1) ?? ""}）` }}
+        <button v-else type="button" class="shogi-tournament__start" data-team-play @click="suspendedMoves !== null ? emit('resume') : emit('play')">
+          {{ suspendedMoves !== null ? `対局を再開（${suspendedMoves}手目から）` : `対局する（${view.pending?.label?.split(" ").at(-1) ?? ""}）` }}
         </button>
       </section>
     </div>

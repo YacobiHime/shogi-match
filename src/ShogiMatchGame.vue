@@ -821,9 +821,9 @@
       @measure="openMeasureFromTournament"
       @close="tournamentOpen = false"
       @enter="enterRyuoSeason"
-      :suspended-moves="suspendedRyuoMoves"
-      @play="startRyuoGame"
-      @resume="resumeRyuoGame"
+      :suspended-moves="suspendedMoves.ryuo"
+      @play="startTournamentGame('ryuo')"
+      @resume="resumeTournamentGame"
       @open-note="openNoteFromTournament"
       @result-seen="markRyuoResultSeen"
       :world-news="worldNews"
@@ -836,29 +836,29 @@
       :meijin-entry-no="meijinEntryNo"
       :meijin-holder-name="meijinHolderName"
       :meijin-settings="meijinCareer.settings ?? null"
-      :meijin-suspended-moves="suspendedMeijinMoves"
+      :meijin-suspended-moves="suspendedMoves.meijin"
       @meijin-enter="enterMeijinSeason"
-      @meijin-play="startMeijinGame"
-      @meijin-resume="resumeMeijinGame"
+      @meijin-play="startTournamentGame('meijin')"
+      @meijin-resume="resumeTournamentGame"
       @meijin-result-seen="markMeijinResultSeen"
       :awards="seasonAwards"
       :shoreikai-view="shoreikaiView"
       :shoreikai-career="shoreikaiCareer"
       :shoreikai-mentors="shoreikaiMentors"
       :shoreikai-recommended-rank="shoreikaiRecommendedRank"
-      :shoreikai-suspended-moves="suspendedShoreikaiMoves"
+      :shoreikai-suspended-moves="suspendedMoves.shoreikai"
       @shoreikai-enter="enterShoreikai"
-      @shoreikai-play="startShoreikaiGame"
-      @shoreikai-resume="resumeShoreikaiGame"
+      @shoreikai-play="startTournamentGame('shoreikai')"
+      @shoreikai-resume="resumeTournamentGame"
       @shoreikai-retry="retryShoreikai"
       @shoreikai-close="closeShoreikai"
       :kenshukai-view="kenshukaiView"
       :kenshukai-career="kenshukaiCareer"
       :kenshukai-recommended-class="kenshukaiRecommendedClass"
-      :kenshukai-suspended-moves="suspendedKenshukaiMoves"
+      :kenshukai-suspended-moves="suspendedMoves.kenshukai"
       @kenshukai-enter="enterKenshukai"
-      @kenshukai-play="startKenshukaiGame"
-      @kenshukai-resume="resumeKenshukaiGame"
+      @kenshukai-play="startTournamentGame('kenshukai')"
+      @kenshukai-resume="resumeTournamentGame"
       @kenshukai-transfer="transferKenshukai"
       @kenshukai-close="closeKenshukai"
       :team-view="teamView"
@@ -867,11 +867,11 @@
       :team-my-abilities="teamMyAbilities"
       :team-my-profile="avatarProfile"
       :team-roster="ryuoRoster"
-      :team-suspended-moves="suspendedTeamMoves"
+      :team-suspended-moves="suspendedMoves.team"
       :team-news="teamNews"
       @team-enter="enterTeam"
-      @team-play="startTeamGame"
-      @team-resume="resumeTeamGame"
+      @team-play="startTournamentGame('team')"
+      @team-resume="resumeTournamentGame"
       @team-choose="chooseTeam"
       @team-invited="teamInvited"
       @team-roster="ensureRyuoRoster"
@@ -887,7 +887,7 @@
       @team-close="closeTeam"
       :pro-year-state="proYearState"
       :pro-year-settings="proYearState?.settings ?? proYearLastSettings"
-      :pro-year-suspended-moves="suspendedProYearMoves"
+      :pro-year-suspended-moves="suspendedMoves['pro-year']"
       :pro-year-cut-busy="proYearCutBusy"
       :pro-year-write-back="proYearWriteBackItems"
       :pro-year-slots="proYearSlotCards"
@@ -895,10 +895,10 @@
       @world-change="changeTournamentWorld"
       @pro-year-enter="enterProYear"
       @pro-year-advance="advanceProYear"
-      @pro-year-play="startProYearGame"
+      @pro-year-play="startTournamentGame('pro-year')"
       @pro-year-cut="startProYearCut"
       @pro-year-cut-cancel="cancelProYearCut"
-      @pro-year-resume="resumeProYearGame"
+      @pro-year-resume="resumeTournamentGame"
       @pro-year-auto="autoProYearGame"
       @pro-year-next-year="nextProYear"
       @pro-year-life="proYearLife"
@@ -3144,10 +3144,8 @@
         <p v-if="resultMeal" class="shogi-game__result-meal" data-result-meal>
           <b>勝ちメシ</b><span aria-hidden="true">★</span>{{ resultMeal.meal }}<small>{{ resultMeal.venue }}</small>
         </p>
-        <!-- 団体戦は、自分の局の勝ち負けのほかに、チームの試合の結果(docs/team-battle-design.mdの3章)。 -->
-        <p v-if="!ryuoGame.replay && ryuoGame.event === 'team' && teamResultLine" class="shogi-game__tournament-title" data-result-team>{{ teamResultLine }}</p>
-        <!-- 棋士の1年は、この1局で決まった節目(予選突破・敗退・タイトル獲得。docs/pro-year-design.md)。 -->
-        <p v-if="!ryuoGame.replay && ryuoGame.event === 'pro-year' && proYearResultLine" class="shogi-game__tournament-title" data-result-pro-year>{{ proYearResultLine }}</p>
+        <!-- この1局で決まったことの1行。団体戦はチームの試合の結果(docs/team-battle-design.mdの3章)、棋士の1年は予選突破・敗退・タイトル獲得など(docs/pro-year-design.md)。 -->
+        <p v-if="!ryuoGame.replay && tournamentLine" class="shogi-game__tournament-title" data-result-line>{{ tournamentLine }}</p>
         <!-- 相手が師匠の1年で育てた弟子なら、恩返しか師匠の壁(docs/disciple-mode-design.mdの31章)。 -->
         <p v-if="!ryuoGame.replay && ongaeshiText" class="shogi-game__tournament-title" data-result-ongaeshi>{{ ongaeshiText }}</p>
         <p v-if="ryuoGame.replay" class="shogi-game__tournament-title">千日手になりました。先後を入れ替えて、指し直します。</p>
@@ -3368,7 +3366,6 @@ import {
   announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
 } from "./core/home-skin.mjs";
 import { HANANE, HANANE_SPRITE, storyMemberId } from "./core/ryuo-story.mjs";
-import { lastGameMilestone } from "./core/ryuo-milestone.mjs";
 import { writeGameKansenki } from "./core/game-kansenki.mjs";
 import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "./core/my-games.mjs";
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "./core/mate-finish.mjs";
@@ -3404,33 +3401,23 @@ import { byoyomiSeconds } from "./core/byoyomi.mjs";
 import { clockEffect, tournamentTimeControl } from "./core/time-control.mjs";
 import {
   closeShoreikaiRun,
-  withdrawShoreikaiRun,
   createShoreikaiRun,
   describeShoreikai,
   loadShoreikai,
   mentorCandidates,
-  rankLabel as shoreikaiRankLabel,
   recommendedExamRank,
-  recordShoreikaiGame,
   retryExam,
   saveShoreikai,
-  retuneShoreikaiWorld,
 } from "./core/shoreikai.mjs";
-import { eventStamp } from "./core/shoreikai-speech.mjs";
 import {
-  A2 as KENSHUKAI_A2,
-  TOP as KENSHUKAI_TOP,
   classLabel as kenshukaiClassLabel,
   closeKenshukaiRun,
   createKenshukaiRun,
   describeKenshukai,
   loadKenshukai,
   recommendedEntryClass,
-  recordKenshukaiGame,
   saveKenshukai,
-  retuneKenshukaiWorld,
 } from "./core/kenshukai.mjs";
-import { eventStamp as kenshukaiEventStamp } from "./core/kenshukai-speech.mjs";
 import {
   LUNCH_PLY,
   daySummary,
@@ -3488,6 +3475,7 @@ import { peekDisciple, proRoad } from "./core/pro-road.mjs";
 import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "./core/hanane-rivalry.mjs";
 import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
+import { createScreenStack } from "./core/screen-stack.mjs";
 import { WELCOME_SEEN_KEY } from "./core/welcome.mjs";
 import { VOLUME_2_LAST_LESSON, homeRoadmap, roadmapTile, welcomeChoiceFrom } from "./core/home-roadmap.mjs";
 import { loadProblemProgress } from "./core/problem-progress.mjs";
@@ -3550,7 +3538,7 @@ import {
   measureStatistics,
   restoredMeasureState,
 } from "./core/skill-estimate.mjs";
-import { USER_ID, asAvatarSeason, createRng, createSeason, describeSeason, playSpectatorGame, recommendedDifficulty, recordUserGame, replayUserRound, restOpen, scaleById, settleRest, withRosterAbilities } from "./core/ryuo.mjs";
+import { USER_ID, asAvatarSeason, createRng, createSeason, describeSeason, playSpectatorGame, recommendedDifficulty, replayUserRound, restOpen, scaleById, settleRest, withRosterAbilities } from "./core/ryuo.mjs";
 import { loadWatchStore, noteWatchProgress, saveWatchStore } from "./core/ryuo-watch-store.mjs";
 import { myAbilityProfile, myRepertoire, myStyleAttack, worldRatingFor } from "./core/my-abilities.mjs";
 import { worldRating } from "./core/ryuo-strength.mjs";
@@ -3570,26 +3558,24 @@ import {
   saveCareer,
   saveSeason,
 } from "./core/ryuo-career.mjs";
-import { addAward, kenshukaiAward, loadAwards, meijinAward, proYearAward, ryuoAward, shoreikaiAward, teamAward, teamStageAward, tsumeAward } from "./core/season-award.mjs";
+import { addAward, loadAwards, meijinAward, proYearAward, ryuoAward, teamStageAward, tsumeAward } from "./core/season-award.mjs";
 import {
-  SCHOOL_SEATS, USER_TEAM as TEAM_USER_TEAM, addTeamTrophy, chooseTeamPlayer, createTeamRun, currentTeamMatch, draftCandidates, finishTeamRun, hananeNextPlayer,
-  loadTeamBattle, markTeamCelebrated, markTeamCeremonySeen, markTeamFinaleSeen, markTeamScene, recordTeamGame, saveTeamBattle, teamFormat, teamRunView, withdrawTeamRun,
-  retuneTeamWorld,
+  USER_TEAM as TEAM_USER_TEAM, addTeamTrophy, chooseTeamPlayer, createTeamRun, currentTeamMatch, draftCandidates, finishTeamRun, hananeNextPlayer,
+  loadTeamBattle, markTeamCelebrated, markTeamCeremonySeen, markTeamFinaleSeen, markTeamScene, saveTeamBattle, teamRunView,
 } from "./core/team-battle.mjs";
 import { teamCeremonyView } from "./core/team-ceremony.mjs";
-import { championBanner, championNewspaper, championTitle, teamStreak, teamTrophy } from "./core/team-celebration.mjs";
+import { championNewspaper, championTitle, teamStreak, teamTrophy } from "./core/team-celebration.mjs";
 import { peekBoards, peekThought, peekVoice } from "./core/team-peek.mjs";
 import {
   advanceToNextGame as advanceProYearToNextGame, advanceWeek as advanceProYearWeek, autoWeeks as autoProYearWeeks, answerInterview as answerProYearInterview, finishWork as finishProYearWork,
   startWorkShidou as startProYearWorkShidou, chooseWeekAction as chooseProYearWeekAction, pushWeekAction as pushProYearWeekAction, clearWeekActions as clearProYearWeekActions, setYearGoals as setProYearGoals, buyGear as buyProYearGear, cancelShidou as cancelProYearShidou, createProYear, finishFestival as finishProYearFestival,
-  fiscalYearOf, joinFestival as joinProYearFestival, joinStudy as joinProYearStudy, leaveStudy as leaveProYearStudy, loadProYear, proYearSeason, proYearView,
-  recordFestivalEvent as recordProYearFestivalEvent, recordProGame, recordShidou as recordProYearShidou, recordStudyGame as recordProYearStudy, saveProYear,
-  startNextYear as startNextProYear, startShidou as startProYearShidou, retuneProYearWorld, closeYearEarly as closeProYearEarly, seeBondScene as seeProYearBondScene, markWriteBack as markProYearWriteBack,
+  fiscalYearOf, joinFestival as joinProYearFestival, joinStudy as joinProYearStudy, leaveStudy as leaveProYearStudy, loadProYear, proYearView,
+  recordFestivalEvent as recordProYearFestivalEvent, recordProGame, saveProYear,
+  startNextYear as startNextProYear, startShidou as startProYearShidou, closeYearEarly as closeProYearEarly, seeBondScene as seeProYearBondScene, markWriteBack as markProYearWriteBack,
   clearProYearResults,
 } from "./core/pro-year.mjs";
 import { applyWriteBack, writeBackPlan } from "./core/pro-writeback.mjs";
-import { currentDifficulty, retuneSeasonWorld } from "./core/world-change.mjs";
-import { moneyText } from "./core/pro-life.mjs";
+import { EVENT_PARTS, TOURNAMENT_EVENTS, activeDifficulty, suspendedMovesOf } from "./core/events/index.mjs";
 import { STAGE_CARD_MS, describeMatchStage, skyPhase, stageDayLabel, stageSealPly } from "./core/match-stage.mjs";
 import { currentAffiliation, grantTitle, loadProfile, saveProfile, setFeaturedTitle } from "./core/player-profile.mjs";
 import { featuredChoices, featuredTitle, noteTitleBadges, proYearProfileTitles } from "./core/pro-year-note.mjs";
@@ -3828,7 +3814,7 @@ import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as
 import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "./core/ryuo-next.mjs";
 import {
   CLASS_LABELS, advanceLeague, applyMeijinSeason, asAvatarMeijinSeason, createMeijinSeason, meijinRestOpen, settleMeijinRest, describeMeijinSeason, loadMeijinCareer, loadMeijinSeason, meijinDan,
-  playMeijinSpectatorGame, recordMeijinGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
+  playMeijinSpectatorGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
 } from "./core/meijin.mjs";
 import { applyMeijinSeasonToRoster, autoJunniYear, ensureJunniWorld, joinJunni } from "./core/junni-world.mjs";
 import { crossGoals, ensureGoalMarks, nextGoalLine, saveGoalMarks, tournamentGoals } from "./core/tournament-goals.mjs";
@@ -3868,7 +3854,7 @@ import {
 import { themeName } from "./core/themes.mjs";
 import { loadOshi, oshiSeasonResultLine, saveOshi } from "./core/ryuo-oshi.mjs";
 import { resetRoster, worldResetBlocker } from "./core/world-reset.mjs";
-import { withdrawMeijinSeason, withdrawOptions, withdrawRyuoSeason } from "./core/tournament-withdraw.mjs";
+import { withdrawOptions } from "./core/tournament-withdraw.mjs";
 import { detectTesuji } from "./core/move-tesuji.mjs";
 import {
   WAZA_EFFECT_KEY, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaPresentation, wazaRepeatKey,
@@ -4406,9 +4392,10 @@ const profileState = ref(loadProfile(browserStorage()));
 // 竜王戦(大会)。キャリア(いま何組か、竜王の期数)と、進行中の期は、1局ごとに端末へ保存する。
 /** 大会の対局。eventは大会(竜王戦・名人戦・奨励会・研修会)。省くと竜王戦。 */
 type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year";
-const TOURNAMENT_EVENTS: readonly TournamentEvent[] = ["ryuo", "meijin", "shoreikai", "kenshukai", "team", "pro-year"];
+
 /** 保存や対局から読んだ大会の名前を確かめる(知らない名前は竜王戦)。 */
 const tournamentEventOf = (value: unknown): TournamentEvent => (TOURNAMENT_EVENTS.includes(value as TournamentEvent) ? value as TournamentEvent : "ryuo");
+type EventMilestone = import("./core/events/shared.mjs").EventMilestone;
 type MatchStage = NonNullable<ReturnType<typeof describeMatchStage>>;
 type RyuoGame = {
   opponentId: string;
@@ -4502,7 +4489,7 @@ const finishStampShown = ref<null | { id: number; seal: string; title: string; s
  */
 type FinishMate = { plies: number; from: number; tier: string; label: string; text: string; best: boolean };
 const finishMate = ref<FinishMate | null>(null);
-let finishMilestone: ReturnType<typeof lastGameMilestone> = null;
+let finishMilestone: EventMilestone | null = null;
 let finishCrowned = false;
 let roomSaid: string[] = [];
 let roomWinRate: number | null = null;
@@ -4626,7 +4613,7 @@ watch(tournamentOpen, (open) => {
 function notePlayedRound(event: "ryuo" | "meijin", before: any, outcome: "win" | "loss") {
   const user = lastOwnGame && lastMyRelayKey.value === myRelayKey(lastOwnGame) ? myRelaySpec(lastOwnGame) : null;
   const settled = matchNews.slice(0, matchNewsShown).map((item) => [...item.pair]);
-  pendingPlayed = { event, before, outcome, user: user ? { ...user, relayKey: user.key } : null, settled };
+  pendingPlayed = { event, before: JSON.parse(JSON.stringify(before)), outcome, user: user ? { ...user, relayKey: user.key } : null, settled };
 }
 /** 回戦の中継ボードを見終えた(途中で戻ったときも)。終わった本局の結果で、回戦を決め直して保存する。 */
 function applyPlayedRound(results: any[]) {
@@ -4901,11 +4888,9 @@ const meijinHolderName = computed(() => {
 });
 /** 大会の対局の期(竜王戦・名人戦・奨励会の挑戦)。 */
 function tournamentSeasonOf(game: RyuoGame | null) {
-  if (game?.event === "shoreikai") return shoreikaiCareer.value.run;
-  if (game?.event === "kenshukai") return kenshukaiCareer.value.run;
-  if (game?.event === "team") return teamCareer.value.current;
-  if (game?.event === "pro-year") return proYearSeason(proYearState.value);
-  return game?.event === "meijin" ? meijinSeason.value : ryuoSeason.value;
+  if (!game) return ryuoSeason.value;
+  const event = tournamentEventOf(game.event);
+  return EVENT_PARTS[event].season(tournamentHosts[event].state());
 }
 /**
  * 竜王戦の次の相手の対策(学習対局。docs/home-next-adaptive-design.mdの13-5)。レーティングにも竜王戦にも数えない。
@@ -8697,50 +8682,6 @@ function applyRyuoWorld(season: any, userGroup: number) {
 
 const rawRyuoSeason = () => JSON.parse(JSON.stringify(ryuoSeason.value));
 
-/**
- * 中断した竜王戦の対局が、いまの期の次の一局と同じ相手なら、その手数。竜王戦の画面の次の一局の枠で「対局を再開」にする。
- * ほかの対局を中断しているときはnull(「対局する」で、確認のうえ新しく始める)。
- */
-const suspendedRyuoMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = ryuoSeason.value?.pending;
-  return suspended?.ryuoOpponentId && (suspended.event ?? "ryuo") === "ryuo" && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
-});
-/** 名人戦の画面で「対局を再開」を押したとき。 */
-function resumeMeijinGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
-}
-/** 竜王戦の画面で「対局を再開」を押したとき。大会の画面を閉じて、中断した対局を続ける(VS画面は出さない)。 */
-function resumeRyuoGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
-}
-
-/** 大会の画面で「対局開始」を押したとき。対局設定を通さずに、次の1局を始める。 */
-function startRyuoGame() {
-  confirmDiscardSuspended(startRyuoGameNow);
-}
-function startRyuoGameNow() {
-  const season = ryuoSeason.value;
-  const pending = season?.pending;
-  if (!season || !pending) return;
-  // 観戦の期は自分では指さない(分身の対局は、大会の画面の「観戦する」で見る)。
-  if (season.spectator) {
-    openRyuoSeasonScreen();
-    return;
-  }
-  const label = ryuoView.value?.pending?.label ?? "";
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(season.settings.coachLevel) ? season.settings.coachLevel : "detailed";
-  ryuoGame.value = { opponentId: pending.opponentId, label };
-  startRyuoMatch();
-}
-
 /** 保留中の大会の対局を始める。相手の棋力・得意戦法・囲いと、手番(振り駒)は、シーズンが決めている。 */
 function startRyuoMatch() {
   ongaeshiText.value = "";
@@ -8778,14 +8719,12 @@ function startRyuoMatch() {
   }
   const game: RyuoGame = ryuoGame.value ?? { opponentId: opponent.id, label: "" };
   const event = tournamentEventOf(game.event);
-  const stakesView = event === "pro-year" ? proYearView(proYearState.value) : event === "team" ? teamView.value : event === "kenshukai" ? kenshukaiView.value
-    : event === "shoreikai" ? shoreikaiView.value : event === "meijin" ? meijinView.value : ryuoView.value;
   const stage = describeMatchStage({
     event,
     season,
     label: game.label,
     userName: playerName.value,
-    stakes: stakesView?.pending?.stakes ?? null,
+    stakes: tournamentHosts[event].view()?.pending?.stakes ?? null,
   });
   ryuoGame.value = { ...game, outcome: undefined, replay: false, stage, day: stage?.twoDay ? emptyDay() : undefined };
   resetTitleDay();
@@ -8870,65 +8809,6 @@ function goToRyuoFromCounter() {
   openRyuoSeasonScreen();
 }
 
-/** 終局を大会に記録する。勝敗は、トーナメント表を進める。千日手(引き分け)は、先後を入れ替えて指し直す。 */
-function recordRyuoOutcome(matchResult: MatchResult) {
-  if (ryuoGame.value?.event === "kenshukai") {
-    recordKenshukaiOutcome(matchResult);
-    return;
-  }
-  if (ryuoGame.value?.event === "shoreikai") {
-    recordShoreikaiOutcome(matchResult);
-    return;
-  }
-  if (ryuoGame.value?.event === "meijin") {
-    recordMeijinOutcome(matchResult);
-    return;
-  }
-  if (ryuoGame.value?.event === "team") {
-    recordTeamOutcome(matchResult);
-    return;
-  }
-  if (ryuoGame.value?.event === "pro-year") {
-    recordProYearOutcome(matchResult);
-    return;
-  }
-  const game = ryuoGame.value;
-  const season = ryuoSeason.value;
-  if (!game || !season?.pending) return;
-  if (!matchResult.winner) {
-    const next = rawRyuoSeason();
-    next.pending.color = next.pending.color === "black" ? "white" : "black";
-    ryuoSeason.value = next;
-    saveSeason(browserStorage(), next);
-    ryuoGame.value = { ...game, replay: true };
-    return;
-  }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  const before = rawRyuoSeason();
-  const next = recordUserGame(rawRyuoSeason(), outcome);
-  // 期が続くなら、大会の画面に戻ったときに、同じ回戦のほかの対局を中継ボードで見る(35章)。
-  if (!season.spectator && before.pending?.kind === "game" && !next.result) notePlayedRound("ryuo", before, outcome);
-  finishMilestone = lastGameMilestone(next, { promote: scaleById(next.settings.scale).promote });
-  // 相手の特徴が手の選び方に表れた場面を、この対局の記録に残す(大会の画面で、やこび姫が話す)。
-  const last = next.userGames[next.userGames.length - 1];
-  if (last) last.traitMoments = summarizeTraitMoments(ryuoCpuMoves);
-  ryuoCpuMoves = [];
-  // この対局を、統計のために、あとで別のエンジンで解析する(保存しておき、リロードしても続ける)。
-  next.analysisQueue = [...(next.analysisQueue ?? []), {
-    seasonId: next.id,
-    index: next.userGames.length - 1,
-    moves: [...moveHistory],
-    color: humanColor.value === Color.WHITE ? "white" : "black",
-    win: outcome === "win",
-    opponentId: game.opponentId,
-  }];
-  ryuoSeason.value = next;
-  saveSeason(browserStorage(), next);
-  ryuoGame.value = { ...game, outcome, replay: false };
-  finalizeRyuoSeason();
-  void ryuoStats.processQueue();
-}
-
 // ---- 大会の統計のための、対局の裏での解析。対局用のエンジンとは別の、軽いエンジンで読む。
 const ryuoStats = useRyuoStatsAnalysis({
   season: ryuoSeason,
@@ -8956,60 +8836,6 @@ function markRyuoResultSeen() {
   saveSeason(browserStorage(), ryuoSeason.value);
   settleRyuoSeason();
 }
-
-/** 大会の対局の終局画面の文(竜王戦か名人戦)。 */
-const tournamentResult = computed(() => {
-  if (ryuoGame.value?.event === "pro-year") {
-    // 見ていない結果の札があれば、1年の画面でその札から見せる(19-3の7・8)。
-    return { done: false, doneText: "", next: "", back: proYearState.value?.results?.length ? "結果を見る" : "棋士の1年へ戻る" };
-  }
-  if (ryuoGame.value?.event === "team") {
-    const view = teamView.value;
-    // 結果発表がまだなら、大会の成績と次の対局も言わない(結果発表で明かす。docs/team-battle-design.mdの19章の5)。
-    if (teamFinalePending.value && !ryuoGame.value?.replay) return { done: false, doneText: "", next: "", back: "チームの結果発表へ" };
-    return {
-      done: view?.phase === "done",
-      doneText: view?.result?.place === 1 ? `${view.name} 優勝！ 3人で取った優勝です！` : `${view?.name ?? "団体戦"}は${view?.result?.label ?? "ここまで"}でした。`,
-      next: view?.next?.label ?? "",
-      back: "団体戦へ戻る",
-    };
-  }
-  if (ryuoGame.value?.event === "kenshukai") {
-    const view = kenshukaiView.value;
-    return {
-      done: view?.phase === "top",
-      doneText: "Sクラスに昇級！ 研修会の頂点に立ちました！",
-      next: view?.pending?.label ?? "",
-      back: "研修会へ戻る",
-    };
-  }
-  if (ryuoGame.value?.event === "shoreikai") {
-    const view = shoreikaiView.value;
-    const phase = view?.phase;
-    const done = phase === "pro" || phase === "retired" || phase === "failed";
-    return {
-      done,
-      doneText: phase === "pro" ? "四段昇段！ プロ棋士になりました！" : phase === "failed" ? "入会試験は不合格でした。すぐに受け直せます。" : "奨励会を退会しました。",
-      next: view?.pending?.label ?? "",
-      back: "奨励会へ戻る",
-    };
-  }
-  if (ryuoGame.value?.event === "meijin") {
-    const view = meijinView.value;
-    return {
-      done: Boolean(view?.result),
-      doneText: view?.result?.outcome === "meijin" ? "名人になりました！" : "この期の対局は、すべて終わりました。",
-      next: view?.pending?.label ?? "",
-      back: "名人戦へ戻る",
-    };
-  }
-  return {
-    done: Boolean(ryuoView.value?.result),
-    doneText: ryuoView.value?.result?.outcome === "champion" ? "竜王になりました！" : "この期の対局は、すべて終わりました。",
-    next: ryuoView.value?.pending?.label ?? "",
-    back: "竜王戦へ戻る",
-  };
-});
 
 /** 大会の対局から離れて、トーナメント表(大会の画面)へ戻る。 */
 function leaveToTournamentScreen() {
@@ -9061,46 +8887,6 @@ function markMeijinResultSeen() {
   meijinSeason.value = { ...season, resultSeen: true };
   saveMeijinSeason(browserStorage(), meijinSeason.value);
   settleMeijinSeason();
-}
-function startMeijinGame() {
-  confirmDiscardSuspended(startMeijinGameNow);
-}
-function startMeijinGameNow() {
-  const season = meijinSeason.value;
-  const pending = season?.pending;
-  if (!season || !pending) return;
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(season.settings.coachLevel) ? season.settings.coachLevel : "detailed";
-  ryuoGame.value = { opponentId: pending.opponentId, label: pending.label ?? "", event: "meijin" };
-  startRyuoMatch();
-}
-/** 名人戦の終局を期に記録する。千日手は、先後を入れ替えて指し直す。期が終わったら、キャリアに足す。 */
-function recordMeijinOutcome(matchResult: MatchResult) {
-  const game = ryuoGame.value;
-  const season = meijinSeason.value;
-  if (!game || !season?.pending) return;
-  if (!matchResult.winner) {
-    const next = structuredClone(season);
-    next.pending.color = next.pending.color === "black" ? "white" : "black";
-    meijinSeason.value = next;
-    saveMeijinSeason(browserStorage(), next);
-    ryuoGame.value = { ...game, replay: true };
-    return;
-  }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  const before = JSON.parse(JSON.stringify(season));
-  const next = recordMeijinGame(season, outcome);
-  // 順位戦が続くなら(最終回戦ではないなら)、同じ回戦のほかの対局を中継ボードで見る(35章)。
-  if (!season.spectator && before.pending?.kind === "league" && next.phase === "league" && next.pending?.kind === "league") notePlayedRound("meijin", before, outcome);
-  finishCrowned = outcome === "win" && season.pending.kind === "finals" && next.phase === "done" && next.finals?.winner === USER_ID;
-  meijinSeason.value = next;
-  saveMeijinSeason(browserStorage(), next);
-  ryuoGame.value = { ...game, outcome, replay: false };
-  finalizeMeijinSeason(next);
 }
 /**
  * 終わった名人戦の期を、キャリア・賞状・名簿(順位戦の世界)に反映する。
@@ -9162,13 +8948,6 @@ function playMeijinWatchGame(real: any = null, round: any[] = []) {
   saveMeijinSeason(browserStorage(), next);
   finalizeMeijinSeason(next);
 }
-/** 中断した名人戦の対局が、いまの期の次の一局と同じ相手なら、その手数。 */
-const suspendedMeijinMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = meijinSeason.value?.pending;
-  return suspended?.event === "meijin" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
-});
-
 // ---- 奨励会(docs/shoreikai-design.md)。入会試験から四段まで。挑戦(run)は1つずつ、端末に保存する(竜王戦・名人戦とは別の暦)。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const shoreikaiCareer = shallowRef<any>(loadShoreikai(browserStorage()));
@@ -9182,12 +8961,6 @@ function setShoreikaiCareer(career: any) {
 const shoreikaiMentors = computed(() => mentorCandidates(ryuoRoster.value, (shoreikaiCareer.value.history?.length ?? 0) + 1));
 /** おすすめの受験級(いまの棋力から)。 */
 const shoreikaiRecommendedRank = computed(() => recommendedExamRank(ratingLevel(ratingState.value.rating)));
-/** 中断した奨励会の対局が、いまの次の一局と同じ相手なら、その手数。 */
-const suspendedShoreikaiMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = shoreikaiCareer.value.run?.pending;
-  return suspended?.event === "shoreikai" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
-});
 /** 入口の「受験する」。師匠の候補を出すため、名簿がなければ作る(竜王戦・名人戦と同じ名簿)。 */
 function enterShoreikai({ settings, examRank, mentorId, transfer = false }: { settings: { [key: string]: unknown }; examRank: number; mentorId: string; transfer?: boolean }) {
   if (!ryuoRoster.value) {
@@ -9208,27 +8981,6 @@ function enterShoreikai({ settings, examRank, mentorId, transfer = false }: { se
   });
   setShoreikaiCareer({ ...shoreikaiCareer.value, settings: { ...settings }, run, transfer: transfer ? null : shoreikaiCareer.value.transfer ?? null });
 }
-function startShoreikaiGame() {
-  confirmDiscardSuspended(startShoreikaiGameNow);
-}
-function startShoreikaiGameNow() {
-  const run = shoreikaiCareer.value.run;
-  const pending = run?.pending;
-  if (!run || !pending) return;
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(run.settings.coachLevel) ? run.settings.coachLevel : "detailed";
-  ryuoGame.value = { opponentId: pending.opponentId, label: pending.label ?? "", event: "shoreikai" };
-  startRyuoMatch();
-}
-/** 奨励会の画面で「対局を再開」を押したとき。 */
-function resumeShoreikaiGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
-}
 /** 入会試験に落ちたあと、受け直す(受験級を選び直せる)。 */
 function retryShoreikai(rank: number) {
   const run = shoreikaiCareer.value.run;
@@ -9241,35 +8993,6 @@ function closeShoreikai() {
   if (!run || (run.phase !== "pro" && run.phase !== "retired")) return;
   setShoreikaiCareer(closeShoreikaiRun(shoreikaiCareer.value));
 }
-/** 奨励会の終局を挑戦に記録する。千日手は、先後を入れ替えて指し直す。四段になったら免状を賞状帳に足す。 */
-function recordShoreikaiOutcome(matchResult: MatchResult) {
-  const game = ryuoGame.value;
-  const run = shoreikaiCareer.value.run;
-  if (!game || !run?.pending) return;
-  if (!matchResult.winner) {
-    const next = { ...run, pending: { ...run.pending, color: run.pending.color === "black" ? "white" : "black" } };
-    setShoreikaiCareer({ ...shoreikaiCareer.value, run: next });
-    ryuoGame.value = { ...game, replay: true };
-    return;
-  }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  const next = recordShoreikaiGame(run, outcome, { userLevel: ratingLevel(ratingState.value.rating) });
-  // 終局の判子は、昇級・合格・三段・四段のときだけ(期の画面の判子と同じ言葉)。負けたときは押さない。
-  const stamp = eventStamp(next.events);
-  finishMilestone = outcome === "win" && stamp?.tone === "good"
-    ? { kind: "shoreikai", weight: stamp.weight, seal: stamp.seal, title: stamp.title, sub: stamp.sub, line: "" }
-    : null;
-  setShoreikaiCareer({ ...shoreikaiCareer.value, run: next });
-  ryuoGame.value = { ...game, outcome, replay: false };
-  if (next.phase === "pro") {
-    const wins = next.games.filter((item: { win: boolean }) => item.win).length;
-    seasonAwards.value = addAward(browserStorage(), shoreikaiAward({
-      id: next.id, kishiNumber: next.kishiNumber, entryRank: shoreikaiRankLabel(next.entryRank),
-      wins, losses: next.games.length - wins, mentor: next.mentor ? `${next.mentor.name}${next.mentor.dan}` : "",
-    }, { playerName: playerDisplayName(playerName.value) }));
-  }
-}
-
 // ---- 研修会(docs/kenshukai-design.md)。入会試験からクラスを上げ、A2で奨励会6級へ編入できる。挑戦(run)は1つずつ、端末に保存する。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const kenshukaiCareer = shallowRef<any>(loadKenshukai(browserStorage()));
@@ -9308,8 +9031,6 @@ watch(() => teamPeekBoards.value.map((board) => board.spec.key).join(","), (now,
   teamPeek?.stop();
   teamPeekOpen.value = false;
 });
-/** 終局の窓に出す、チームの試合の結果(「チームは2勝1敗で勝ち」)。 */
-const teamResultLine = ref("");
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function setTeamCareer(career: any) {
   teamCareer.value = career;
@@ -9321,12 +9042,6 @@ const teamDraftMembers = computed(() => (ryuoRoster.value ? draftCandidates(ryuo
 const teamMyAbilities = computed(() => {
   const profile = avatarProfile.value;
   return profile.ready ? Object.fromEntries(profile.view.abilities.map(({ key, value }: { key: string; value: number }) => [key, value])) : null;
-});
-/** 中断した団体戦の対局が、いまの自分の局と同じ相手なら、その手数。 */
-const suspendedTeamMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = teamCareer.value.current?.pending;
-  return suspended?.event === "team" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
 });
 /** 名簿(棋士の世界)がなければ作る(研修会・団体戦の入口から)。 */
 /** 詰将棋解答選手権の3位までの賞状を賞状帳に足す(表彰式は大会の画面が開く)。 */
@@ -9382,27 +9097,6 @@ function enterTeam({ format, settings, userSeat, draftPick, draftReason }: { for
   });
   teamNews.value = "";
   setTeamCareer({ ...teamCareer.value, settings: { ...settings }, current: run });
-}
-function startTeamGame() {
-  confirmDiscardSuspended(startTeamGameNow);
-}
-function startTeamGameNow() {
-  const run = teamCareer.value.current;
-  const pending = run?.pending;
-  if (!run || !pending) return;
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(run.settings.coachLevel) ? run.settings.coachLevel : "detailed";
-  ryuoGame.value = { opponentId: pending.opponentId, label: pending.label ?? "", event: "team" };
-  teamResultLine.value = "";
-  startRyuoMatch();
-}
-function resumeTeamGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
 }
 /** プロの試合の次の局に出す棋士(空なら羽音に任せる)。仲間なら結果だけ決め、大会の画面に速報を出す。 */
 function chooseTeam(memberId: string) {
@@ -9492,64 +9186,11 @@ function issueTeamCeremonyAwards(run: any) {
     seasonAwards.value = addAward(browserStorage(), teamStageAward({ ...entry, kind: entry.kind }, { playerName: playerDisplayName(playerName.value) }));
   }
 }
-/** まだ見ていない結果発表があるか(終局の窓で、チームの結果を先に言わない。19章の5)。 */
-const teamFinalePending = computed(() => Boolean(teamCareer.value.current?.finale && !teamCareer.value.current.finale.seen));
 /** 大会を終える(経歴に残して、次は入口から)。 */
 function closeTeam() {
   if (!teamCareer.value.current) return;
   teamNews.value = "";
   setTeamCareer(finishTeamRun(teamCareer.value, teamCareer.value.current));
-}
-/** 団体戦の終局を大会に記録する。千日手は先後を入れ替えて指し直す。優勝したら賞状を足す。 */
-function recordTeamOutcome(matchResult: MatchResult) {
-  const game = ryuoGame.value;
-  const run = teamCareer.value.current;
-  if (!game || !run?.pending) return;
-  if (!matchResult.winner) {
-    setTeamCareer({ ...teamCareer.value, current: recordTeamGame(run, "draw").run });
-    ryuoGame.value = { ...game, replay: true };
-    return;
-  }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  // 自分の局の手数で、仲間の局が先に終わったかを決める(決勝点と結果発表の順番。docs/team-battle-design.mdの19章の4)。
-  const result = recordTeamGame(run, outcome, { ply: teamNewsPly() });
-  const next = result.run;
-  teamNews.value = "";
-  const finished = result.match;
-  if (finished) {
-    const side = finished.a === TEAM_USER_TEAM ? "a" : "b";
-    const us = finished.score[side];
-    const them = finished.score[side === "a" ? "b" : "a"];
-    const rival = next.teams[finished[side === "a" ? "b" : "a"]]?.name ?? "";
-    // 高校で、まだ知らせていない仲間の局があれば、チームの結果は言わず、結果発表で明かす(19章の5)。
-    const playing = next.format === "school" && next.finale && !next.finale.seen
-      ? next.finale.rows.filter((row: any) => !row.user && Number.isFinite(row.reveal) && row.reveal >= next.finale.userPly)
-      : [];
-    teamResultLine.value = playing.length
-      ? `${playing.map((row: any) => `${SCHOOL_SEATS[row.seat]}戦（${String(next.players[row.us]?.name ?? "").replace(/^天鷺|^桜乃/, "")}）`).join("と")}は、まだ対局中。チームの結果は、このあと発表します`
-      : result.decided
-        ? `チームは${us}勝${them}敗で${result.teamWon ? "勝ち" : "負け"}（対 ${rival}）`
-        : `チームは${us}勝${them}敗（${teamFormat(next.format).winsToTake}勝で勝ち）`;
-  }
-  // 自分の局で試合が決まった(決勝点)ら、終局の判子でたたえる。
-  // 優勝を決めた決勝点は「優勝決定！」(21章の3の1)。
-  finishMilestone = result.clinched
-    ? result.champion
-      ? { kind: "team", weight: "big", seal: "優", title: "優勝決定！", sub: `${next.teams[TEAM_USER_TEAM]?.name ?? ""} ${championBanner(next, result.champion)}`, line: "" }
-      : { kind: "team", weight: "big", seal: "勝", title: "決勝点！", sub: `${next.teams[TEAM_USER_TEAM]?.name ?? ""}の勝ちを決めた`, line: "" }
-    : null;
-  setTeamCareer({ ...teamCareer.value, current: next });
-  issueTeamCeremonyAwards(next);
-  ryuoGame.value = { ...game, outcome, replay: false };
-  if (next.result?.place === 1) {
-    const games = Object.values(next.matches).flatMap((match: any) => match.games.filter((entry: any) => entry.user && entry.winner)
-      .map((entry: any) => (match.a === TEAM_USER_TEAM ? entry.winner === "a" : entry.winner === "b")));
-    const wins = games.filter(Boolean).length;
-    const members = next.teams[TEAM_USER_TEAM].members.filter((id: string) => id !== "user").map((id: string) => next.players[id]?.name ?? "");
-    seasonAwards.value = addAward(browserStorage(), teamAward({
-      id: next.id, name: teamFormat(next.format).name, team: next.teams[TEAM_USER_TEAM].name, members, wins, losses: games.length - wins,
-    }, { playerName: playerDisplayName(playerName.value) }));
-  }
 }
 // ---- 棋士の1年(docs/pro-year-design.md)。新四段として4月1日から、カレンダーの対局日に12の棋戦を指す。名簿は読むだけ。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -9557,58 +9198,7 @@ const proYearState = shallowRef<any>(loadProYear(browserStorage(), ryuoRoster.va
 /** やめたあとの入口の初期値(前の1年の設定)。 */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const proYearLastSettings = ref<any>(null);
-/** 終局の窓に出す、この1局で決まった節目(「棋聖戦 一次予選を突破」)。 */
-const proYearResultLine = ref("");
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-/**
- * 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。docs/tournament-strength-spread-design.mdの11章)。
- * 終わった期・挑戦のない大会はnull(札を出さない)。
- */
-const tournamentWorldDifficulty = computed<{ [event: string]: number | null }>(() => {
-  const active = (holder: any, done: boolean) => (holder && !done ? currentDifficulty(holder) : null);
-  return {
-    ryuo: active(ryuoSeason.value, ryuoSeason.value?.phase === "done"),
-    meijin: active(meijinSeason.value, meijinSeason.value?.phase === "done"),
-    shoreikai: active(shoreikaiCareer.value?.run, !shoreikaiCareer.value?.run),
-    kenshukai: active(kenshukaiCareer.value?.run, !kenshukaiCareer.value?.run),
-    team: active(teamCareer.value?.run, Boolean(teamCareer.value?.run?.result)),
-    "pro-year": active(proYearState.value, Boolean(proYearState.value?.yearDone)),
-  };
-});
-/**
- * 期・挑戦の途中で難易度を変える(11章)。世界を決め直し(分身の期は「いつもの世界」を変えない)、
- * 次の対局から新しい強さで指す。ここまでの勝ち負けはそのまま。
- */
-function changeTournamentWorld({ event, difficulty }: { event: string; difficulty: number }) {
-  const userLevel = ratingLevel(ratingState.value.rating);
-  if (event === "ryuo" && ryuoSeason.value) {
-    const avatar = Boolean(ryuoSeason.value.spectator);
-    const world = commitTournamentWorld(difficulty, { keep: !avatar });
-    let next = retuneSeasonWorld(ryuoSeason.value, { difficulty, world, userLevel });
-    if (avatar) next = asAvatarSeason(next, avatarMember(difficulty, world), { live: Boolean(next.live) });
-    ryuoSeason.value = next;
-    saveSeason(browserStorage(), next);
-  } else if (event === "meijin" && meijinSeason.value) {
-    const avatar = Boolean(meijinSeason.value.spectator);
-    const world = commitTournamentWorld(difficulty, { keep: !avatar });
-    let next = retuneSeasonWorld(meijinSeason.value, { difficulty, world, userLevel });
-    if (avatar) next = asAvatarMeijinSeason(next, avatarMember(difficulty, world));
-    meijinSeason.value = next;
-    saveMeijinSeason(browserStorage(), next);
-  } else if (event === "shoreikai" && shoreikaiCareer.value?.run) {
-    const world = commitTournamentWorld(difficulty);
-    setShoreikaiCareer({ ...shoreikaiCareer.value, run: retuneShoreikaiWorld(shoreikaiCareer.value.run, { difficulty, world, userLevel }) });
-  } else if (event === "kenshukai" && kenshukaiCareer.value?.run) {
-    const world = commitTournamentWorld(difficulty);
-    setKenshukaiCareer({ ...kenshukaiCareer.value, run: retuneKenshukaiWorld(kenshukaiCareer.value.run, { difficulty, world, userLevel }) });
-  } else if (event === "team" && teamCareer.value?.run) {
-    const world = commitTournamentWorld(difficulty);
-    setTeamCareer({ ...teamCareer.value, run: retuneTeamWorld(teamCareer.value.run, { difficulty, world }) });
-  } else if (event === "pro-year" && proYearState.value) {
-    const world = commitTournamentWorld(difficulty);
-    setProYear(retuneProYearWorld(proYearState.value, { difficulty, world }));
-  }
-}
 function setProYear(state: any) {
   if (proYearState.value?.settings) proYearLastSettings.value = proYearState.value.settings;
   proYearState.value = state;
@@ -9638,7 +9228,7 @@ function proYearSlot({ kind, index }: { kind: "open" | "delete"; index: number }
   if (!switchSlot(storage, index)) return;
   if (proYearState.value?.settings) proYearLastSettings.value = proYearState.value.settings;
   proYearState.value = loadProYear(storage, ryuoRoster.value);
-  proYearResultLine.value = "";
+  tournamentLine.value = "";
   proYearSlotsTick.value += 1;
 }
 /**
@@ -9671,12 +9261,6 @@ function chooseFeaturedTitle(id: string) {
   profileState.value = setFeaturedTitle(profileState.value, id);
   saveProfile(browserStorage(), profileState.value);
 }
-/** 中断した棋士の1年の対局が、いまの次の対局と同じ相手なら、その手数。 */
-const suspendedProYearMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = proYearState.value?.pending;
-  return suspended?.event === "pro-year" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
-});
 /**
  * 入口の「デビューする」。今日の年度の4月1日から(名簿がなければ作る)。
  * 「奨励会から」を選んだら、奨励会の四段の記録でデビューの日を決める(後期の三段リーグは4月1日、前期は前の年度の10月1日。
@@ -9707,28 +9291,6 @@ function enterProYear({ settings }: { settings: { [key: string]: unknown } }) {
 function advanceProYear() {
   if (!proYearState.value) return;
   setProYear(advanceProYearToNextGame(proYearState.value));
-}
-function startProYearGame() {
-  confirmDiscardSuspended(startProYearGameNow);
-}
-function startProYearGameNow() {
-  const state = proYearState.value;
-  const pending = state?.pending;
-  if (!state || !pending) return;
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(state.settings.coachLevel) ? state.settings.coachLevel : "detailed";
-  // 研究会・将棋まつりの対局は公式戦でない(観戦記を書かない。docs/pro-year-design.mdの10章)。
-  ryuoGame.value = { opponentId: pending.opponentId, label: pending.label ?? "", event: "pro-year", practice: !pending.gameId };
-  proYearResultLine.value = "";
-  startRyuoMatch();
-}
-function resumeProYearGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
 }
 // ---- 勝負どころから指す(docs/pro-year-design.mdの13-3の6)
 const PRO_YEAR_CUT_LABEL = "勝負どころから";
@@ -9780,7 +9342,7 @@ async function prepareProYearCut() {
   // やめた・ほかの操作で状態が変わったら始めない。
   if (ticket !== proYearCutTicket || proYearState.value !== state || !state.pending) return;
   proYearCutStart = sfen ? { sfen } : null;
-  startProYearGameNow();
+  startTournamentGameNow("pro-year");
   if (!sfen && coachLevel.value !== "off") guideText.value = "勝負どころの局面を作れなかったから、最初から指そう。";
 }
 /** 「控室で準備しています」の「やめる」。 */
@@ -9825,7 +9387,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
   } else if (action.kind === "festival-shidou") {
     // 将棋まつりの駒落ち指導対局(あなたが上手)。すぐ対局画面で指す。
     setProYear(startProYearShidou(state));
-    if (proYearState.value?.pending?.kind === "shidou") startProYearGame();
+    if (proYearState.value?.pending?.kind === "shidou") startTournamentGame("pro-year");
   } else if (action.kind === "festival-event" && typeof action.id === "string") {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setProYear(recordProYearFestivalEvent(state, action.id as "simul" | "talk" | "kigou", (action.result ?? {}) as any).state);
@@ -9863,7 +9425,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
   } else if (action.kind === "work-play" && state.work?.id === "shidou") {
     // 指導の仕事: 将棋サロンのお客と駒落ちの指導対局(あなたが上手)。
     setProYear(startProYearWorkShidou(state));
-    if (proYearState.value?.pending?.kind === "shidou") startProYearGame();
+    if (proYearState.value?.pending?.kind === "shidou") startTournamentGame("pro-year");
   } else if (action.kind === "work-play" && state.work?.id === "tsume") {
     // 詰将棋の仕事: 問題集の練習の出し方で3問。閉じたら解けた数で仕事を終え、棋士の1年へ戻る。
     proYearTsumeJob = true;
@@ -9927,66 +9489,6 @@ function awardProYear(champions: { cycle: string; name: string; short: string; t
     seasonAwards.value = addAward(browserStorage(), proYearAward(win, { playerName: playerDisplayName(playerName.value) }));
   }
 }
-/** 棋士の1年の終局を記録する。千日手は先後を入れ替えて指し直す。節目(突破・タイトル獲得)は終局の判子でたたえる。 */
-function recordProYearOutcome(matchResult: MatchResult) {
-  const game = ryuoGame.value;
-  const state = proYearState.value;
-  if (!game || !state?.pending) return;
-  // 将棋まつりの駒落ち指導対局(公式戦でない。勝っても負けてもファンが増える。10-2の6)。
-  if (state.pending.kind === "shidou") {
-    const outcome = !matchResult.winner ? "draw" : matchResult.winner === humanColor.value ? "win" : "loss";
-    const result = recordProYearShidou(state, outcome);
-    proYearResultLine.value = `指導対局 ${result.text}（ファン＋${result.fans}）`;
-    finishMilestone = null;
-    setProYear(result.state);
-    ryuoGame.value = { ...game, outcome: outcome === "draw" ? undefined : outcome, replay: false };
-    return;
-  }
-  // 研究会の練習対局(公式戦でない。千日手は引き分けのまま。10-2の5)。
-  if (state.pending.kind === "study") {
-    const outcome = !matchResult.winner ? "draw" : matchResult.winner === humanColor.value ? "win" : "loss";
-    const result = recordProYearStudy(state, outcome);
-    proYearResultLine.value = `${result.text}（公式戦には数えない）`;
-    finishMilestone = null;
-    setProYear(result.state);
-    ryuoGame.value = { ...game, outcome: outcome === "draw" ? undefined : outcome, replay: false };
-    return;
-  }
-  if (!matchResult.winner) {
-    setProYear(recordProGame(state, "draw").state);
-    ryuoGame.value = { ...game, replay: true };
-    return;
-  }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  // 勝負どころから指した対局は、分身の育ち方が違う(docs/pro-year-design.mdの14-3の2)。
-  const result = recordProGame(state, outcome, { way: learningStartLabel.value === PRO_YEAR_CUT_LABEL ? "cut" : "full" });
-  const milestones: { kind: string; text: string; event: string }[] = result.milestones ?? [];
-  const champions = result.champions ?? [];
-  const advanced = milestones.filter((item) => item.kind === "advance");
-  // この1局の対局料(と賞金)も添える(10-2の3)。
-  const goalsDone: { label: string }[] = result.goalsDone ?? [];
-  // 番勝負の途中なら「2勝1敗 防衛まであと1勝」(19-3の8)。
-  const gameItem = (result.state?.results ?? []).find((item: { type: string; gameId?: string }) => item.type === "game" && item.gameId === result.game?.id);
-  const seriesLine = gameItem?.series ? `${gameItem.series.me}勝${gameItem.series.them}敗 ${gameItem.series.status}` : "";
-  proYearResultLine.value = [seriesLine, ...milestones.map((item) => item.text), result.earned ? `獲得 ${moneyText(result.earned)}` : "", ...goalsDone.map((goal) => `目標達成「${goal.label}」`)].filter(Boolean).join("・");
-  // 判子: タイトル(防衛・獲得・奪還) > 棋戦優勝 > 段階の突破(G:3 出来事の重さ)。防衛を「獲得」と言わない(19-3の3)。
-  const crown = champions.find((item) => item.title);
-  const cup = champions.find((item) => !item.title);
-  const crownWord = crown?.kind === "defend" ? "防衛" : crown?.kind === "retake" ? "奪還" : "獲得";
-  finishMilestone = crown
-    ? {
-      kind: "pro-year", weight: "max", seal: crown.kind === "defend" ? "防" : "冠", title: `${crown.short}${crownWord}！`,
-      sub: [`${crown.fy}年度 ${crown.name}`, crown.kind === "defend" && (crown.streak ?? 0) >= 2 ? `${crown.streak}連覇` : "", crown.eternal ? `${crown.eternal}` : ""].filter(Boolean).join("・"), line: "",
-    }
-    : cup
-      ? { kind: "pro-year", weight: "big", seal: "優", title: `${cup.name} 優勝！`, sub: `${cup.fy}年度`, line: "" }
-      : advanced.length
-        ? { kind: "pro-year", weight: "mid", seal: "突", title: "突破！", sub: advanced[0].text, line: "" }
-        : null;
-  setProYear(result.state);
-  ryuoGame.value = { ...game, outcome, replay: false };
-  awardProYear(champions);
-}
 /**
  * 棋士の世界を最初に戻す(docs/player-world-note-design.mdの7章)。名簿があれば出し、期・挑戦の途中は戻せない。
  * 戻すと、名簿を作り直し(プレイヤーの竜王・順位戦のクラスはそのまま)、推しを外す。キャリアと賞状帳は変えない。
@@ -10021,36 +9523,6 @@ const tournamentWithdraw = computed(() => withdrawOptions({
   teamRun: teamCareer.value?.current ?? null,
   proYear: proYearState.value,
 }));
-function withdrawTournament(id: TournamentEvent) {
-  if (!tournamentWithdraw.value.some((item) => item.id === id)) return;
-  // 中断しているこの大会の対局は、続けられなくなるので消す。
-  const suspended = suspendedMatch.value;
-  if (suspended?.ryuoOpponentId && (suspended.event ?? "ryuo") === id) {
-    suspendedMatch.value = null;
-    discardPersistedMatch();
-  }
-  if (id === "ryuo") {
-    ryuoSeason.value = withdrawRyuoSeason(rawRyuoSeason());
-    saveSeason(browserStorage(), ryuoSeason.value);
-    finalizeRyuoSeason();
-    // 棄権した期は、このあとの対局の観戦を待たずに確定する。
-    settleRyuoSeason();
-  } else if (id === "meijin") {
-    const next = withdrawMeijinSeason(JSON.parse(JSON.stringify(meijinSeason.value)));
-    meijinSeason.value = next;
-    saveMeijinSeason(browserStorage(), next);
-    finalizeMeijinSeason(next);
-    settleMeijinSeason();
-  } else if (id === "shoreikai") {
-    setShoreikaiCareer(withdrawShoreikaiRun(shoreikaiCareer.value));
-  } else if (id === "team") {
-    setTeamCareer(withdrawTeamRun(teamCareer.value));
-  } else if (id === "pro-year") {
-    setProYear(null);
-  } else {
-    setKenshukaiCareer(closeKenshukaiRun(kenshukaiCareer.value));
-  }
-}
 const kenshukaiView = computed(() => describeKenshukai(kenshukaiCareer.value.run));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function setKenshukaiCareer(career: any) {
@@ -10059,12 +9531,6 @@ function setKenshukaiCareer(career: any) {
 }
 /** おすすめの受験クラス(いまの棋力から)。 */
 const kenshukaiRecommendedClass = computed(() => recommendedEntryClass(ratingLevel(ratingState.value.rating)));
-/** 中断した研修会の対局が、いまの次の一局と同じ相手なら、その手数。 */
-const suspendedKenshukaiMoves = computed(() => {
-  const suspended = suspendedMatch.value;
-  const pending = kenshukaiCareer.value.run?.pending;
-  return suspended?.event === "kenshukai" && suspended.ryuoOpponentId && pending && suspended.ryuoOpponentId === pending.opponentId ? suspended.moves : null;
-});
 /** 入口の「受験する」。指導対局の先生は竜王戦の名簿の棋士なので、名簿がなければ作る。 */
 function enterKenshukai({ settings, entryClass }: { settings: { [key: string]: unknown }; entryClass: number }) {
   if (!ryuoRoster.value) {
@@ -10082,27 +9548,6 @@ function enterKenshukai({ settings, entryClass }: { settings: { [key: string]: u
     roster: ryuoRoster.value,
   });
   setKenshukaiCareer({ ...kenshukaiCareer.value, settings: { ...settings }, run });
-}
-function startKenshukaiGame() {
-  confirmDiscardSuspended(startKenshukaiGameNow);
-}
-function startKenshukaiGameNow() {
-  const run = kenshukaiCareer.value.run;
-  const pending = run?.pending;
-  if (!run || !pending) return;
-  tournamentOpen.value = false;
-  openPregame();
-  matchKind.value = "tournament";
-  homeOpen.value = false;
-  void initializeEngine();
-  coachLevel.value = ["off", "encourage", "detailed"].includes(run.settings.coachLevel) ? run.settings.coachLevel : "detailed";
-  ryuoGame.value = { opponentId: pending.opponentId, label: pending.label ?? "", event: "kenshukai" };
-  startRyuoMatch();
-}
-/** 研修会の画面で「対局を再開」を押したとき。 */
-function resumeKenshukaiGame() {
-  tournamentOpen.value = false;
-  resumeSuspendedMatch();
 }
 /** 研修会を終える(経歴に残して、次は入口から)。 */
 function closeKenshukai() {
@@ -10123,36 +9568,207 @@ function transferKenshukai() {
   const base = shoreikaiRun?.phase === "pro" || shoreikaiRun?.phase === "retired" ? closeShoreikaiRun(shoreikaiCareer.value) : shoreikaiCareer.value;
   setShoreikaiCareer({ ...base, run: null, transfer: { from: "kenshukai", label } });
 }
-/** 研修会の終局を挑戦に記録する。千日手は指し直す(平手は先後を入れ替える。駒落ちは同じ手合いのまま)。A2・Sで賞状を足す。 */
-function recordKenshukaiOutcome(matchResult: MatchResult) {
+// ---- 大会の進め方(docs/tournament-parts-design.md)。どの大会も同じ流れで始め・記録し・やめる。大会ごとの決まりは部品(src/core/events/)、
+// ここに書くのは、保存する場所と、その大会だけの後始末(名簿の更新・統計の解析・速報など)。
+/** 終局の窓に添える、この1局で決まったことの1行(「チームは2勝1敗で勝ち」「棋聖戦 一次予選を突破」)。 */
+const tournamentLine = ref("");
+type TournamentPlayed = { before: any; next: any; outcome: "win" | "loss" | "draw" };
+type TournamentHost = {
+  /** 保存の中身(部品のstate)。 */
+  state: () => any;
+  save: (state: any) => void;
+  /** その大会の画面が読む形。 */
+  view: () => any;
+  /** 対局のかわりに別の画面を開いたら真(観戦の期)。 */
+  instead?: () => boolean;
+  /** 対局を始めた・記録した・やめたあとの、この大会だけの後始末。prepareは保存する前に、記録へ足すもの。 */
+  prepare?: (played: TournamentPlayed & { game: RyuoGame }) => void;
+  recorded?: (played: TournamentPlayed) => void;
+  withdrawn?: () => void;
+  /** 分身の期の難易度を変えたとき、分身の強さも決め直す。 */
+  avatar?: (season: any, member: any) => any;
+};
+const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
+  ryuo: {
+    state: () => ryuoSeason.value,
+    view: () => ryuoView.value,
+    save(season) {
+      ryuoSeason.value = season;
+      saveSeason(browserStorage(), season);
+    },
+    instead() {
+      // 観戦の期は自分では指さない(分身の対局は、大会の画面の「観戦する」で見る)。
+      if (!ryuoSeason.value?.spectator) return false;
+      openRyuoSeasonScreen();
+      return true;
+    },
+    prepare({ next, game, outcome }) {
+      // 相手の特徴が手の選び方に表れた場面を、この対局の記録に残す(大会の画面で、やこび姫が話す)。
+      const last = next.userGames[next.userGames.length - 1];
+      if (last) last.traitMoments = summarizeTraitMoments(ryuoCpuMoves);
+      ryuoCpuMoves = [];
+      // この対局を、統計のために、あとで別のエンジンで解析する(保存しておき、リロードしても続ける)。
+      next.analysisQueue = [...(next.analysisQueue ?? []), {
+        seasonId: next.id,
+        index: next.userGames.length - 1,
+        moves: [...moveHistory],
+        color: humanColor.value === Color.WHITE ? "white" : "black",
+        win: outcome === "win",
+        opponentId: game.opponentId,
+      }];
+    },
+    recorded({ before, next, outcome }) {
+      // 期が続くなら、大会の画面に戻ったときに、同じ回戦のほかの対局を中継ボードで見る(35章)。
+      if (!before.spectator && before.pending.kind === "game" && !next.result) notePlayedRound("ryuo", before, outcome === "win" ? "win" : "loss");
+      finalizeRyuoSeason();
+      void ryuoStats.processQueue();
+    },
+    withdrawn() {
+      finalizeRyuoSeason();
+      // 棄権した期は、このあとの対局の観戦を待たずに確定する。
+      settleRyuoSeason();
+    },
+    avatar: (season, member) => asAvatarSeason(season, member, { live: Boolean(season.live) }),
+  },
+  meijin: {
+    state: () => meijinSeason.value,
+    view: () => meijinView.value,
+    save(season) {
+      meijinSeason.value = season;
+      saveMeijinSeason(browserStorage(), season);
+    },
+    recorded({ before, next, outcome }) {
+      // 順位戦が続くなら(最終回戦ではないなら)、同じ回戦のほかの対局を中継ボードで見る(35章)。
+      if (!before.spectator && before.pending.kind === "league" && next.phase === "league" && next.pending?.kind === "league") {
+        notePlayedRound("meijin", before, outcome === "win" ? "win" : "loss");
+      }
+      finalizeMeijinSeason(next);
+    },
+    withdrawn() {
+      finalizeMeijinSeason(meijinSeason.value);
+      settleMeijinSeason();
+    },
+    avatar: asAvatarMeijinSeason,
+  },
+  shoreikai: { state: () => shoreikaiCareer.value, view: () => shoreikaiView.value, save: setShoreikaiCareer },
+  kenshukai: { state: () => kenshukaiCareer.value, view: () => kenshukaiView.value, save: setKenshukaiCareer },
+  team: {
+    state: () => teamCareer.value,
+    view: () => teamView.value,
+    save: setTeamCareer,
+    recorded({ next }) {
+      teamNews.value = "";
+      issueTeamCeremonyAwards(next.current);
+    },
+  },
+  "pro-year": { state: () => proYearState.value, view: () => proYearView(proYearState.value), save: setProYear },
+};
+
+/**
+ * 中断した大会の対局が、いまの次の一局と同じ相手なら、その手数(大会の画面の次の一局の枠で「対局を再開」にする)。
+ * ほかの対局を中断しているときはnull(「対局する」で、確認のうえ新しく始める)。
+ */
+const suspendedMoves = computed(() => Object.fromEntries(TOURNAMENT_EVENTS.map((event) => (
+  [event, suspendedMovesOf(suspendedMatch.value, event, tournamentHosts[event].state())]))) as { [event in TournamentEvent]: number | null });
+/** 大会の画面で「対局を再開」を押したとき。大会の画面を閉じて、中断した対局を続ける(VS画面は出さない)。 */
+function resumeTournamentGame() {
+  tournamentOpen.value = false;
+  resumeSuspendedMatch();
+}
+/** 大会の画面で「対局開始」を押したとき。対局設定を通さずに、次の1局を始める。 */
+function startTournamentGame(event: TournamentEvent) {
+  confirmDiscardSuspended(() => startTournamentGameNow(event));
+}
+function startTournamentGameNow(event: TournamentEvent) {
+  const host = tournamentHosts[event];
+  const part = EVENT_PARTS[event];
+  const season = part.season(host.state());
+  const pending = season?.pending;
+  if (!pending || host.instead?.()) return;
+  const label = pending.label ?? host.view()?.pending?.label ?? "";
+  tournamentOpen.value = false;
+  openPregame();
+  matchKind.value = "tournament";
+  homeOpen.value = false;
+  void initializeEngine();
+  coachLevel.value = ["off", "encourage", "detailed"].includes(season.settings.coachLevel) ? season.settings.coachLevel : "detailed";
+  ryuoGame.value = { opponentId: pending.opponentId, label, event, practice: part.practice?.(pending) ?? false };
+  tournamentLine.value = "";
+  startRyuoMatch();
+}
+
+/** 終局を大会に記録する。千日手は、同じ相手と指し直す(公式戦でない対局は引き分けのまま)。 */
+function recordTournamentOutcome(matchResult: MatchResult) {
   const game = ryuoGame.value;
-  const run = kenshukaiCareer.value.run;
-  if (!game || !run?.pending) return;
-  if (!matchResult.winner) {
-    const color = run.pending.handicap ? run.pending.color : run.pending.color === "black" ? "white" : "black";
-    setKenshukaiCareer({ ...kenshukaiCareer.value, run: { ...run, pending: { ...run.pending, color } } });
+  if (!game) return;
+  const event = tournamentEventOf(game.event);
+  const host = tournamentHosts[event];
+  const part = EVENT_PARTS[event];
+  const before = host.state();
+  if (!part.season(before)?.pending) return;
+  const outcome = !matchResult.winner ? "draw" : matchResult.winner === humanColor.value ? "win" : "loss";
+  const result = part.record(before, outcome, {
+    playerName: playerDisplayName(playerName.value),
+    userLevel: ratingLevel(ratingState.value.rating),
+    ply: teamNewsPly(),
+    way: learningStartLabel.value === PRO_YEAR_CUT_LABEL ? "cut" : "full",
+  });
+  if (result.replay) {
+    host.save(result.state);
     ryuoGame.value = { ...game, replay: true };
     return;
   }
-  const outcome = matchResult.winner === humanColor.value ? "win" : "loss";
-  const next = recordKenshukaiGame(run, outcome, { userLevel: ratingLevel(ratingState.value.rating) });
-  // 終局の判子は、入会・昇級・A2・Sのときだけ(研修会の画面の判子と同じ言葉)。負けたときは押さない。
-  const stamp = kenshukaiEventStamp(next.events);
-  finishMilestone = outcome === "win" && stamp?.tone === "good"
-    ? { kind: "kenshukai", weight: stamp.weight, seal: stamp.seal, title: stamp.title, sub: stamp.sub, line: "" }
-    : null;
-  setKenshukaiCareer({ ...kenshukaiCareer.value, run: next });
-  ryuoGame.value = { ...game, outcome, replay: false };
-  const reached = next.events.find((event: { kind: string }) => event.kind === "qualify" || event.kind === "top");
-  if (reached) {
-    const wins = next.games.filter((item: { win: boolean }) => item.win).length;
-    const cls = reached.kind === "top" ? KENSHUKAI_TOP : KENSHUKAI_A2;
-    seasonAwards.value = addAward(browserStorage(), kenshukaiAward({
-      id: next.id, cls, label: kenshukaiClassLabel(cls), entry: kenshukaiClassLabel(next.joinClass ?? next.entryClass),
-      wins, losses: next.games.length - wins,
-    }, { playerName: playerDisplayName(playerName.value) }));
-  }
+  const played = { before, next: result.state, outcome } as const;
+  finishMilestone = result.milestone ?? null;
+  finishCrowned = Boolean(result.crowned);
+  tournamentLine.value = result.line ?? "";
+  host.prepare?.({ ...played, game });
+  host.save(result.state);
+  ryuoGame.value = { ...game, outcome: outcome === "draw" ? undefined : outcome, replay: false };
+  host.recorded?.(played);
+  for (const award of result.awards ?? []) seasonAwards.value = addAward(browserStorage(), award);
 }
+/** 大会の対局の終局画面の文。 */
+const tournamentResult = computed(() => {
+  const event = tournamentEventOf(ryuoGame.value?.event);
+  const host = tournamentHosts[event];
+  const part = EVENT_PARTS[event];
+  return { back: part.back, ...part.ending(host.view(), host.state()) };
+});
+
+/**
+ * 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。docs/tournament-strength-spread-design.mdの11章)。
+ * 終わった期・挑戦のない大会はnull(札を出さない)。
+ */
+const tournamentWorldDifficulty = computed<{ [event: string]: number | null }>(() => Object.fromEntries(
+  TOURNAMENT_EVENTS.map((event) => [event, activeDifficulty(event, tournamentHosts[event].state())])));
+/**
+ * 期・挑戦の途中で難易度を変える(11章)。世界を決め直し(分身の期は「いつもの世界」を変えない)、
+ * 次の対局から新しい強さで指す。ここまでの勝ち負けはそのまま。
+ */
+function changeTournamentWorld({ event: name, difficulty }: { event: string; difficulty: number }) {
+  const event = tournamentEventOf(name);
+  const host = tournamentHosts[event];
+  const part = EVENT_PARTS[event];
+  if (!part.holder(host.state())) return;
+  const avatar = Boolean(host.avatar && part.season(host.state())?.spectator);
+  const world = commitTournamentWorld(difficulty, { keep: !avatar });
+  const next = part.retune(host.state(), { difficulty, world, userLevel: ratingLevel(ratingState.value.rating) });
+  host.save(avatar && host.avatar ? host.avatar(next, avatarMember(difficulty, world)) : next);
+}
+function withdrawTournament(event: TournamentEvent) {
+  if (!tournamentWithdraw.value.some((item) => item.id === event)) return;
+  // 中断しているこの大会の対局は、続けられなくなるので消す。
+  const suspended = suspendedMatch.value;
+  if (suspended?.ryuoOpponentId && tournamentEventOf(suspended.event) === event) {
+    suspendedMatch.value = null;
+    discardPersistedMatch();
+  }
+  const host = tournamentHosts[event];
+  host.save(EVENT_PARTS[event].withdraw(host.state()));
+  host.withdrawn?.();
+}
+
 
 function beginMatch() {
   ownsKikiGlasses.value = hasKikiGlasses(loadTutorialProgress(browserStorage()));
@@ -11901,124 +11517,94 @@ const homeLobbyView = computed(() => {
 });
 
 /*
- * ブラウザの戻るで、手前に重なった画面から1段ずつ閉じる。対局準備はホームへ戻る。
+ * 重ねて開く画面の一覧(手前に出る順。docs/tournament-parts-design.mdの4章)。ブラウザの戻る・画面の戻るは、この並びの手前から1段ずつ閉じる。
+ * 新しい画面を足したら、ここに1行足す(ホームの上なら戻れるかの判定も、この一覧から決まる)。
  * 対局中と振り返り中は、保存を消さないよう対局画面から離れない。ホームでは元のページへ戻る。
  */
-function navigateBack() {
-  if (sealConfirm.value) {
-    // 封じ手の確認は「考え直す」と同じ。
-    sealConfirm.value = null;
-  } else if (sealBreakShown.value) {
-    // 休憩の画面は、段を進める(対局から離れない。docs/seal-break-design.mdの2-3)。
-    sealBreakView.value?.goBack();
-  } else if (kansenkiShown.value) {
-    kansenkiShown.value = null;
-  } else if (talkOpen.value) {
-    talkOpen.value = false;
-  } else if (daySummaryOpen.value) {
-    daySummaryOpen.value = false;
-  } else if (assistToolsCollapsed.value && assistToolsOpen.value) {
-    closeAssistTools(true);
-  } else if (ladderNoticeOpen.value) {
-    dismissLadderNoticeDialog();
-  } else if (feedbackOpen.value) {
-    if (!feedbackView.value?.goBack()) closeFeedback();
-  } else if (saveTransferOpen.value) {
-    if (!saveTransferView.value?.goBack()) saveTransferOpen.value = false;
-  } else if (exhibitResetOpen.value) {
+const screens = createScreenStack([
+  // 封じ手の確認は「考え直す」と同じ。
+  { id: "seal-confirm", on: "match", open: () => Boolean(sealConfirm.value), back: () => { sealConfirm.value = null; } },
+  // 休憩の画面は、段を進める(対局から離れない。docs/seal-break-design.mdの2-3)。
+  { id: "seal-break", on: "match", open: () => sealBreakShown.value, back: () => { sealBreakView.value?.goBack(); } },
+  { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
+  { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
+  { id: "day-summary", on: "match", open: () => daySummaryOpen.value, back: () => { daySummaryOpen.value = false; } },
+  { id: "assist-tools", on: "match", open: () => assistToolsCollapsed.value && assistToolsOpen.value, back: () => { closeAssistTools(true); } },
+  { id: "ladder-notice", open: () => ladderNoticeOpen.value, back: () => { dismissLadderNoticeDialog(); } },
+  { id: "feedback", open: () => feedbackOpen.value, back: () => { if (!feedbackView.value?.goBack()) closeFeedback(); } },
+  { id: "save-transfer", open: () => saveTransferOpen.value, back: () => { if (!saveTransferView.value?.goBack()) saveTransferOpen.value = false; } },
+  { id: "data-reset", open: () => exhibitResetOpen.value, back: () => {
     if (resetChoice.value) resetChoice.value = "";
     else if (resetTournamentList.value) resetTournamentList.value = false;
     else closeExhibitReset();
-  } else if (discardSuspendedPending.value) {
-    discardSuspendedPending.value = null;
-  } else if (nameDialogOpen.value) {
-    nameDialogOpen.value = false;
-  } else if (skillTestReport.value) {
-    closeSkillTestReport();
-  } else if (skillTestOpen.value) {
-    closeSkillTest();
-  } else if (measureStartFrom.value) {
-    cancelMeasureStart();
-  } else if (openingMakerOpen.value) {
-    if (!openingMakerView.value?.goBack()) closeOpeningMaker();
-  } else if (tournamentOpen.value) {
-    // 大会の画面は、中の画面(説明・トーナメント表)から、大会の選択へ、そして閉じる、の順に戻る。
+  } },
+  { id: "discard-suspended", open: () => Boolean(discardSuspendedPending.value), back: () => { discardSuspendedPending.value = null; } },
+  { id: "player-name", open: () => nameDialogOpen.value, back: () => { nameDialogOpen.value = false; } },
+  { id: "skill-report", open: () => Boolean(skillTestReport.value), back: () => { closeSkillTestReport(); } },
+  { id: "skill-test", open: () => skillTestOpen.value, back: () => { closeSkillTest(); } },
+  { id: "measure-start", open: () => Boolean(measureStartFrom.value), back: () => { cancelMeasureStart(); } },
+  { id: "opening-maker", open: () => openingMakerOpen.value, back: () => { if (!openingMakerView.value?.goBack()) closeOpeningMaker(); } },
+  // 大会の画面は、中の画面(説明・トーナメント表)から、大会の選択へ、そして閉じる、の順に戻る。
+  { id: "tournament", open: () => tournamentOpen.value, back: () => {
     if (tournamentView.value) tournamentView.value.goBack();
     else tournamentOpen.value = false;
-  } else if (yakobiNoteOpen.value) {
-    // やこびノートは、重ねて開いたもの(賞状・棋士名鑑のくわしい情報)から閉じる。
-    if (!noteView.value?.goBack()) closeYakobiNote();
-  } else if (referenceDexKind.value) {
-    // 駒の説明へ飛んできたときは、先に元の表へ戻す。
+  } },
+  // やこびノートは、重ねて開いたもの(賞状・棋士名鑑のくわしい情報)から閉じる。
+  { id: "note", open: () => yakobiNoteOpen.value, back: () => { if (!noteView.value?.goBack()) closeYakobiNote(); } },
+  // 駒の説明へ飛んできたときは、先に元の表へ戻す。
+  { id: "reference-dex", open: () => Boolean(referenceDexKind.value), back: () => {
     if (referenceDexView.value) referenceDexView.value.goBack();
     else referenceDexKind.value = "";
-  } else if (dexOpen.value) {
+  } },
+  { id: "opening-dex", open: () => dexOpen.value, back: () => {
     dexOpen.value = false;
     openingDexInitialId.value = "";
-  } else if (tutorialOpen.value) {
+  } },
+  { id: "tutorial", open: () => tutorialOpen.value, back: () => {
     if (tutorialView.value) tutorialView.value.goBack();
     else tutorialOpen.value = false;
-  } else if (problemSetOpen.value) {
+  } },
+  { id: "problem-set", open: () => problemSetOpen.value, back: () => {
     if (problemSetView.value) problemSetView.value.goBack();
     else problemSetOpen.value = false;
-  } else if (brainTrainingOpen.value) {
+  } },
+  { id: "brain-training", open: () => brainTrainingOpen.value, back: () => {
     if (brainTrainingView.value) brainTrainingView.value.goBack();
     else brainTrainingOpen.value = false;
-  } else if (discipleOpen.value && !researchOpen.value) {
-    // 師匠の1年は、稽古の札を開いていれば閉じ、なければホームへ。
-    if (!discipleView.value?.goBack()) discipleOpen.value = false;
-  } else if (storyOpen.value) {
-    // 話を読んでいるときは話(のログ・設定)を閉じ、一覧ならホームへ。
-    if (!storyView.value?.goBack()) storyOpen.value = false;
-  } else if (researchOpen.value) {
-    // 研究は、重ねて開いたもの(シート・読み筋・局面編集)から閉じ、最後に研究を閉じる。
+  } },
+  // 師匠の1年は、稽古の札を開いていれば閉じ、なければホームへ。研究を重ねて開いているときは、研究が手前。
+  { id: "disciple", open: () => discipleOpen.value && !researchOpen.value, back: () => { if (!discipleView.value?.goBack()) discipleOpen.value = false; } },
+  // 話を読んでいるときは話(のログ・設定)を閉じ、一覧ならホームへ。
+  { id: "story", open: () => storyOpen.value, back: () => { if (!storyView.value?.goBack()) storyOpen.value = false; } },
+  // 研究は、重ねて開いたもの(シート・読み筋・局面編集)から閉じ、最後に研究を閉じる。
+  { id: "research", open: () => researchOpen.value, back: () => {
     if (researchView.value) researchView.value.goBack();
     else closeResearch();
-  } else if (homeOpen.value && proRoadOpen.value) {
-    proRoadOpen.value = false;
-  } else if (homeOpen.value && homeMenuOpen.value) {
-    homeMenuOpen.value = false;
-  } else if (homeOpen.value && homeDressOpen.value) {
-    homeDressOpen.value = false;
-  } else if (homeOpen.value && homeViewing.value) {
-    // 眺めるをやめて、札とボタンを戻す(9-4)。
-    homeViewing.value = false;
-  } else if (homeOpen.value && homeTab.value !== "home") {
-    // まなぶ・しらべるのタブからは、ホームのタブへ戻る(6章)。
-    homeTab.value = "home";
-  } else if (homeOpen.value) {
-    // ホームが最下段。
-  } else if (dexShelfOpen.value) {
-    dexShelfOpen.value = false;
-  } else if (teamPeekOpen.value) {
-    teamPeekOpen.value = false;
-  } else if (suspendConfirmOpen.value) {
-    suspendConfirmOpen.value = false;
-  } else if (resignConfirmOpen.value) {
-    resignConfirmOpen.value = false;
-  } else if (planSheet.value) {
-    closePlanSheet();
-  } else if (analysisMenuOpen.value) {
-    analysisMenuOpen.value = false;
-  } else if (settingsOpen.value) {
-    closeSettings();
-  } else if (pregamePicker.value) {
-    pregamePicker.value = "";
-  } else if (pregameOpen.value) {
-    leavePregame();
-  } else if (guidedReview.value) {
-    stopGuidedReview();
-  } else if (reviewMode.value && analysisOpen.value) {
-    analysisOpen.value = false;
-  }
-}
+  } },
+  { id: "pro-road", on: "home", open: () => proRoadOpen.value, back: () => { proRoadOpen.value = false; } },
+  { id: "home-menu", on: "home", open: () => homeMenuOpen.value, back: () => { homeMenuOpen.value = false; } },
+  { id: "home-dress", on: "home", open: () => homeDressOpen.value, back: () => { homeDressOpen.value = false; } },
+  // 眺めるをやめて、札とボタンを戻す(9-4)。
+  { id: "home-viewing", on: "home", open: () => homeViewing.value, back: () => { homeViewing.value = false; } },
+  // まなぶ・しらべるのタブからは、ホームのタブへ戻る(6章)。
+  { id: "home-tab", on: "home", open: () => homeTab.value !== "home", back: () => { homeTab.value = "home"; } },
+  { id: "dex-shelf", on: "match", open: () => dexShelfOpen.value, back: () => { dexShelfOpen.value = false; } },
+  { id: "team-peek", on: "match", open: () => teamPeekOpen.value, back: () => { teamPeekOpen.value = false; } },
+  { id: "suspend-confirm", on: "match", open: () => suspendConfirmOpen.value, back: () => { suspendConfirmOpen.value = false; } },
+  { id: "resign-confirm", on: "match", open: () => resignConfirmOpen.value, back: () => { resignConfirmOpen.value = false; } },
+  { id: "plan-sheet", on: "match", open: () => Boolean(planSheet.value), back: () => { closePlanSheet(); } },
+  { id: "analysis-menu", on: "match", open: () => analysisMenuOpen.value, back: () => { analysisMenuOpen.value = false; } },
+  { id: "settings", on: "match", open: () => settingsOpen.value, back: () => { closeSettings(); } },
+  { id: "pregame-picker", on: "match", open: () => Boolean(pregamePicker.value), back: () => { pregamePicker.value = ""; } },
+  // 対局準備はホームへ戻る。
+  { id: "pregame", on: "match", open: () => pregameOpen.value, back: () => { leavePregame(); } },
+  { id: "guided-review", on: "match", open: () => Boolean(guidedReview.value), back: () => { stopGuidedReview(); } },
+  { id: "analysis", on: "match", open: () => reviewMode.value && analysisOpen.value, back: () => { analysisOpen.value = false; } },
+], { home: () => homeOpen.value });
 
 // ホームを出す単体表示のときだけ、ブラウザの戻るをアプリ内の戻るにする。埋め込み先の履歴には触れない。
-useBackNavigation({
-  enabled: props.showHome,
-  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || proRoadOpen.value || homeMenuOpen.value || homeViewing.value || homeDressOpen.value || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
-  goBack: navigateBack,
-});
+useBackNavigation({ enabled: props.showHome, canGoBack: screens.canGoBack, goBack: screens.back });
+
 
 function openPregame() {
   freeOpponent.value = props.mode === "local" ? "local" : "cpu";
@@ -14322,7 +13908,7 @@ function recordRatedGame(matchResult: MatchResult) {
     && matchInitialSfen.value === STANDARD_SFEN
     // Lv0(駒の動きを覚えたて)は練習相手で、レーティングに数えない(docs/level-ladder-design.md)。
     && isRatedLevel(level);
-  // 竜王戦の千日手は、先後を入れ替えて指し直す(recordRyuoOutcome)ので、指し直した対局の結果だけを数える。
+  // 竜王戦の千日手は、先後を入れ替えて指し直す(recordTournamentOutcome)ので、指し直した対局の結果だけを数える。
   if (!rated || (tournament && !matchResult.winner)) return;
   const outcome = !matchResult.winner ? "draw" : matchResult.winner === humanColor.value ? "win" : "loss";
   // 棋力測定の指導対局は、相手が加減したので勝ち負けをレーティングに数えない。中身(場面採点)だけ裏で解析して、棋力カルテに入れる
@@ -14449,7 +14035,7 @@ function finish(matchResult: MatchResult) {
   finishMate.value = tournamentFinish && outcome === "win" && matchResult.reason === "checkmate" ? noteMateFinish() : null;
   lastMyRelayKey.value = tournamentFinish ? saveOwnGame(matchResult) : "";
   pendingPlayed = null;
-  recordRyuoOutcome(matchResult);
+  recordTournamentOutcome(matchResult);
   if (tournamentFinish) {
     writeTournamentKansenki(outcome === "win", matchResult.moveCount, matchResult.reason);
     recordTitleMeal(outcome === "win");

@@ -42,7 +42,7 @@
 
 - 種類と消し方は`src/core/data-reset.mjs`（`RESET_GROUPS`・`resetData`・`resetGroup`・`isMatchSnapshotKey`）。鍵の名前はここに直接書く（各モジュールを読み込むと最初に読むJSが重くなるため）。「すべて」は今までの`clearExhibitRecords`を使う。
 - `src/core/data-reset.test.mjs`は、`src/`の中の`…KEY… = "…"`の形の保存の鍵を全部集め、どれかの種類か「消さない設定」（テストの`SETTING_KEYS`）に入っていることを確かめる。新しい保存の鍵を足したら、どちらかに入れないとテストが落ちる。
-- 画面は`src/ShogiMatchGame.vue`の`resetChoice`・`chooseDataReset`・`acceptExhibitReset`、戻る操作は`navigateBack`（確認の窓→一覧→閉じる）。
+- 画面は`src/ShogiMatchGame.vue`の`resetChoice`・`chooseDataReset`・`acceptExhibitReset`、戻る操作は`screens`（確認の窓→一覧→閉じる）。
 - ブラウザ（390×844・820×1180・1366×768）で、一覧が1画面に収まり、横にはみ出さないこと、「大会の進み具合」の確認の文、「戻る」で一覧へ戻ること、消したあと竜王戦の期が消えてレーティングと名前が残ることを見た。
 - 実際に遊んでの確かめは未確認。
 
@@ -63,7 +63,7 @@
 - 中断した対局はその大会の対局だけ消す（保存の`ryuoGame.event`。竜王戦は印がないこともあるので、印がなければ竜王戦とみなす）。
 - 棋士の世界（名簿・順位戦）・大会の難易度・推し・中継の記録は、どの大会でも使うので、大会ごとには消さない（「大会すべて」で消す）。名人戦だけ消しても順位戦のクラスは名簿に残るので、確認の窓に「最初に戻すには、大会の選択の『棋士の世界を最初に戻す』」と添える。思い出（賞状など）は残す（2章と同じ）。
 - 原則：選ぶものは見出しの下にまとめ、1つの札に並べすぎない（UD:3-1 選択肢は3つ程度・グループ分け、N:2-1）。取り消せない操作は動詞のボタンと「戻る」の初期フォーカス（UD:5-2）。
-- 実装（2026-11-01、実装・自動テスト済み）：`data-reset.mjs`の`TOURNAMENT_PARTS`・`resetGroup`・`resetData`（`events`）、テスト`data-reset.test.mjs`、画面は`ShogiMatchGame.vue`の`resetTournamentList`・`chooseDataReset`、戻る操作は`navigateBack`（確認→大会の札→種類の札→閉じる）。ブラウザ（390×844・820×1180・1366×768）で、大会の札が1画面に収まり、団体戦だけ消すと団体戦の保存だけ消えて竜王戦・棋士の1年の保存が残ることを確かめた。実際に遊んでの確かめは未確認。
+- 実装（2026-11-01、実装・自動テスト済み）：`data-reset.mjs`の`TOURNAMENT_PARTS`・`resetGroup`・`resetData`（`events`）、テスト`data-reset.test.mjs`、画面は`ShogiMatchGame.vue`の`resetTournamentList`・`chooseDataReset`、戻る操作は`screens`（確認→大会の札→種類の札→閉じる）。ブラウザ（390×844・820×1180・1366×768）で、大会の札が1画面に収まり、団体戦だけ消すと団体戦の保存だけ消えて竜王戦・棋士の1年の保存が残ることを確かめた。実際に遊んでの確かめは未確認。
 
 ## 7. 物語（2026-11-01、物語モードの画面を作ったとき）
 

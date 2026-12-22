@@ -136,7 +136,7 @@
 | 対局後の検討の「研究で開く」 | その対局の棋譜（いま見ている手） | 検討の画面 |
 | 研究の「この局面から対局」 | 対局画面 | 研究（指した手を分岐に入れて） |
 
-- 画面の間を移る入口を足したので、戻り先も足します（`docs/return-path-design.md`、`navigateBack`と`useBackNavigation`の`canGoBack`）。
+- 画面の間を移る入口を足したので、戻り先も足します（`docs/return-path-design.md`、画面の一覧`screens`）。
 - 研究の画面はほかの大きな画面と同じく`defineAsyncComponent`で開いたときに読み込みます（`ShogiResearch.vue`）。対局画面から重いモジュールを静的にimportしません。
 
 ## 5. 機能設計メモ

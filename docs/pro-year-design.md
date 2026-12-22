@@ -158,7 +158,7 @@
   - 棋戦の一覧は保持者（「天鷺善彦棋王」）と自分の位置（「予選」「予選で敗退」「一次予選から 5/1〜」「優勝」）。押すと段階ごとの表（時期と「終わり・いま・これから」、今年度の外の時期は「前年度」「来年度」、ブロックの対局の歩み・リーグ表・順位戦の順位・番勝負の星）。
   - 成績は、今年度の勝ち負け・連勝・順位戦のクラス・タイトル、羽音の今年度の成績とあなたとの対戦、できごと（突破・敗退・獲得）、これまでの年度。
   - やこび姫の一言は`proYearTalk`（今日の対局の結果か節目と、次の対局日）。羽音と当たる日は羽音の一言（`hananeBeforeLine`）。言葉は`PRO_YEAR_TEXT`にまとめた（U:4）。
-- **対局画面**：`ShogiMatchGame.vue`の`proYearState`・`enterProYear`（今日の年度の4月1日から。名簿がなければ作る）・`advanceProYear`・`startProYearGame`・`autoProYearGame`（分身に任せる。レーティングに数えない）・`nextProYear`・`recordProYearOutcome`（千日手は指し直し。タイトル獲得は判子「冠」、棋戦優勝は「優」、段階の突破は「突」。終局の窓に`proYearResultLine`）。対局の札と舞台は`match-stage.mjs`の`pro-year`（「2026年度 棋聖戦」、タイトル戦は肩書と星、五番勝負は1日制、予選は道場・ほかは暮れていく空）、速報は同じ回戦のほかの対局（`match-presence.mjs`の`sameRoundGames`）、賞状は`season-award.mjs`の`proYearAward`（「2026年度 棋王戦 棋王獲得」）、レーティングは`RATED_EVENTS`の`pro-year`、大会を途中でやめるは`tournament-withdraw.mjs`の「棋士の1年をやめる」（記録が消える。賞状は残る）、データリセットは「大会の進み具合」。
+- **対局画面**：`ShogiMatchGame.vue`の`proYearState`・`enterProYear`（今日の年度の4月1日から。名簿がなければ作る）・`advanceProYear`・`startTournamentGame`・`autoProYearGame`（分身に任せる。レーティングに数えない）・`nextProYear`・`recordTournamentOutcome`（千日手は指し直し。タイトル獲得は判子「冠」、棋戦優勝は「優」、段階の突破は「突」。終局の窓に`tournamentLine`）。対局の札と舞台は`match-stage.mjs`の`pro-year`（「2026年度 棋聖戦」、タイトル戦は肩書と星、五番勝負は1日制、予選は道場・ほかは暮れていく空）、速報は同じ回戦のほかの対局（`match-presence.mjs`の`sameRoundGames`）、賞状は`season-award.mjs`の`proYearAward`（「2026年度 棋王戦 棋王獲得」）、レーティングは`RATED_EVENTS`の`pro-year`、大会を途中でやめるは`tournament-withdraw.mjs`の「棋士の1年をやめる」（記録が消える。賞状は残る）、データリセットは「大会の進み具合」。
 - **ブラウザ**（390×844・820×1180・1366×768）：大会の選択→棋士の1年→入口→デビューする（約0.25秒）→4月のカレンダー→次の対局日へ（約0.1秒）→その日のシート→棋戦の一覧→名人戦の表→成績→分身に任せる（確認のはじめのフォーカスは「自分で指す」）→次の対局日へ→対局する→投了→終局の窓（「新人王戦 トーナメントで敗退」）→棋士の1年へ戻る、まで。1年を全部勝った保存から、年度のまとめ（65勝0敗・棋王獲得・将棋大賞・順位戦の昇級・羽音）→次の年度へ（4月1日・C級1組）と、タイトル戦の第1局の対局画面（「2026年度 棋王戦」「五番勝負 第1局」「棋王まであと3勝」、相手の肩書）。どれも横にはみ出さない。
 - **まだ確かめていないこと**：実際に1年を自分で指して通すこと、二日制のタイトル戦（封じ手・勝負メシ）を棋士の1年で指すこと、スマホ横向き、実際に遊んでの手ざわり（未確認）。
 - **後の段階**（7章に足す）：やこびノートの大会の項目に棋士の1年の札、ほかの棋士の対局の中継（日のシートから）、デビューの日・羽音との対局・タイトル戦の前夜の場面（ノベルの部品`NovelScene.vue`を使う）。
@@ -554,7 +554,7 @@
 - **S2 分身**（`src/core/pro-avatar.mjs`）：経験からLv`avatarLevel`・次まで`avatarNext`・能力の差`avatarDevs`・強さの上乗せ`avatarEdge`・経験を足す`gainAvatar`・行動ごとの経験`AVATAR_GAINS`・シートの形`avatarView`。`pro-year.mjs`の`grow`が、研究・休む（週の始め）、研究会（練習対局のあと）、まつり（終えたとき）、仕事、自分で指した公式戦（`recordProGame`の`way`。最初からと勝負どころから）で足す。分身に任せた対局では足さない。上乗せは分身に任せる対局（`recordProGame`の`auto`）・勝つ見込み（`proYearView`の`pending.autoChance`）・勝負どころの局面（`pro-cut.mjs`の`cutSpec`）に効く。
 - **S3 仕事**（`src/core/pro-work.mjs`）：目録`WORKS`・その週の依頼`workOffers`・出来高`workReward`。`pro-year.mjs`の`weekView`が行動のシートに仕事の行（`work-<id>`）と解説の鍵`lockedWork`を足し、`chooseWeekAction`が週に1つまでにし、`applyWeek`が仕事の日を止まる日にし、`advanceWeek`の`openWork`で`state.work`を出す（そのあいだは週を進めない）。終えるのは`finishWork`（遊んだ出来・さっと済ませる）、指導の仕事は`startWorkShidou`で駒落ちの指導対局を始め、`recordShidou`が仕事として終える。解説の注目局は`kaisetsuGame`（この2週に決着した、ほかの棋士どうしの対局。タイトル戦を先に）。詰将棋の基本の謝礼は0問でも5万円にした（失敗しても基本の分は出る。7-1）。
 - **S4 画面**（`src/ShogiProYear.vue`）：今週の札の上にニュースの札（`data-pro-news`。押すと紙面のシート`data-pro-news-sheet`）と取材の札（`data-pro-interview`・シート`data-pro-interview-sheet`）、行動の枠の下に分身の1行（`data-pro-avatar`・シート`data-pro-avatar-sheet`。レーダーチャートは`RadarChart.vue`の形だけ）。行動のシートに分身の経験・仕事の依頼の見出し・解説の鍵。下の欄に仕事の札（`data-pro-workcard`。「さっと済ませる」`data-pro-work-quick`・遊ぶ`data-pro-work-play`）。成績のタブに記録のランキング（`data-pro-ranks`）とファンレター（`data-pro-letters`）。年度のまとめに今年の見出し。
-- **S5 仕事の遊び**：指導は対局画面の`proYearLife`の`work-play`→`startProYearWorkShidou`→`startProYearGame`。詰将棋は問題集の練習の出し方（`ShogiProblemSet.vue`の`drill`に`count`・`title`・`doneLabel`を足し、閉じるときに解けた数を`drill-result`で知らせる）を3問で開き、対局画面の`onProblemDrillResult`が仕事を終えて棋士の1年へ戻る。解説は中継の画面（`RelayViewer.vue`の`job`。次の一手を5問・当たった数を`job-done`で知らせる）を大会の画面が開き、閉じたら`relayJobHits`で仕事を終える（`ShogiTournament.vue`）。
+- **S5 仕事の遊び**：指導は対局画面の`proYearLife`の`work-play`→`startProYearWorkShidou`→`startTournamentGame`。詰将棋は問題集の練習の出し方（`ShogiProblemSet.vue`の`drill`に`count`・`title`・`doneLabel`を足し、閉じるときに解けた数を`drill-result`で知らせる）を3問で開き、対局画面の`onProblemDrillResult`が仕事を終えて棋士の1年へ戻る。解説は中継の画面（`RelayViewer.vue`の`job`。次の一手を5問・当たった数を`job-done`で知らせる）を大会の画面が開き、閉じたら`relayJobHits`で仕事を終える（`ShogiTournament.vue`）。
 - **確かめたこと**：単体テスト（`pro-stage2.test.mjs`。分身のLv・仕事の依頼と出来高・仕事の日の流れ・ニュース・ランキング・取材・手紙・保存と前の保存・1年を通した流れ）、型、ビルド。ブラウザ（390×844・820×1180・1366×768・844×390）で、ニュースの札と紙面・取材に答える・分身のシート・行動のシートの仕事・仕事の札とさっと済ませる・成績のタブを開いてはみ出しがないことと、詰将棋の仕事（3問の練習→戻ると仕事が終わる）・指導の仕事（駒落ちの対局が始まる）・解説の仕事（中継の次の一手→終えると謝礼）を操作して確かめた。実際に1年を遊んでの手ざわり（仕事と研究・休むの取り合い、分身の育つ速さ）は未確認。
 
 ## 15. 人との関係と、何期も続く棋士人生（第3段階。2026-11-07、設計とモックアップ）
@@ -886,7 +886,7 @@
 1. **タイトルを持っている人が、そのタイトルの予選・挑戦者決定戦に出ていた。** `stageEntrants`がタイトル保持者を除くのは期を作った時点の保持者（`cycle.holder`）だけで、あとから自分が保持者になってもプレイヤーを入れていた。2年度目は7つのタイトルを持ったまま、7つの挑戦者決定戦を指していた。
 2. **挑戦者まで自分で勝ち上がると、防衛戦が0局で終わる。** 番勝負の2人が同じ（保持者＝挑戦者）なので「相手がいないときの防衛」で黙って終わり、防衛も通算期数も数えなかった（3年目の`titleCounts`が全部1のまま）。
 3. **防衛しても「○○を獲得」**（`finishStage`の節目の言葉・終局の判子「冠 ○○獲得！」・ニュース・賞状・ノート・年度のまとめ「○○ 獲得」）。失冠も「○○戦七番勝負で敗退」で、取られた重さが伝わらない。
-4. **結果は終局の窓の1行だけ**（`proYearResultLine`。節目を「・」でつないだ1行）。ボタンを押せば1年の画面へ戻り、その後どこにも出ない。続けて押すと、タイトル獲得も読み飛ばせてしまう。分身に任せた対局・週を進めるあいだに決まった結果は、ニュースの見出しにしか残らない。
+4. **結果は終局の窓の1行だけ**（`tournamentLine`。節目を「・」でつないだ1行）。ボタンを押せば1年の画面へ戻り、その後どこにも出ない。続けて押すと、タイトル獲得も読み飛ばせてしまう。分身に任せた対局・週を進めるあいだに決まった結果は、ニュースの見出しにしか残らない。
 5. （ついでに見つけた）竜王戦のランキング戦で昇級しても、組が変わるのが次の年度の4月で、次の期のランキング戦（12月から）は前の組のまま指していた（1期遅れて効く）。
 
 ### 19-2. 機能設計メモ（Game_Nintendo_Design.mdの14章の形）

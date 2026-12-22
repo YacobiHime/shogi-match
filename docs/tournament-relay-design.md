@@ -427,7 +427,7 @@
   - エントリーの設定の行に「対局：自分で指す／観戦（分身が指す）」を足す（「項目: 値 [変更]」の行と選択シート。U:2-2）。観戦にすると、要約の先頭に「観戦」、設定の欄の下に分身の能力（ノートの「能力」と同じ）を出す。選んだ値は次の期にも残る（キャリアの`settings.watch`）。
   - 観戦で出場した期はふつうの期（`ryuoSeason`）の自分の席を分身にしただけのもの（`ryuo.mjs`の`asAvatarSeason`）。組・昇級降級・竜王・称号・賞状・名簿・推し・予想・結果の画面・表彰式・「このあとの対局を観戦」は、ふつうの期と同じ。
   - 違うのは次の一局の枠だけ：「対局する」が「観戦する」（番勝負は「第N局を観戦」）になり、横に「結果だけ見る」。VS画面は「○○の分身」。観戦するで分身の対局を自動対局で決め（`playSpectatorGame`）、その中継を開き、閉じると対局から戻ったときと同じく竜王への道を登る（17章の前の13-6と同じ）。
-  - 自分で指していないので、レーティング・対局の記録（やこびノートの成績・弱点の見立て）・統計の解析には数えない。ホームの「つぎはこれ」は期の画面へ（対策の練習は出さない）。自分で指す入口（`startRyuoGame`）は期の画面を開くだけ。
+  - 自分で指していないので、レーティング・対局の記録（やこびノートの成績・弱点の見立て）・統計の解析には数えない。ホームの「つぎはこれ」は期の画面へ（対策の練習は出さない）。自分で指す入口（`startTournamentGame`）は期の画面を開くだけ。
   - 入口の「観戦で参加」「観戦の続き」と確認の札はなくした。前の版の観戦の期（`ryuo-watch:v1`の`season`）は、もう開かない（回戦ごとの観戦のめくった数の保存は、敗退後の観戦で使う）。
 - 実装（2026-10-28、実装・自動テスト済み）：`ryuo.mjs`の`asAvatarSeason`、`ShogiMatchGame.vue`の`enterRyuoSeason`（`settings.watch`）・`avatarMember`・`playRyuoWatchGame`・`startRyuoGameNow`の観戦の期の扱い・`homeNext`、`ShogiTournament.vue`の`watchMode`・`PLAY_OPTIONS`（設定の行「対局」）・`spectating`（いまの期が観戦の期か）。ブラウザで、スマホ縦・タブレット縦・PCの3つで、設定の「対局」を観戦にして出場→期の画面（予想・中継もふつうどおり）→観戦する→中継→結果だけ見るで最後まで→結果の画面（表彰式へ・このあとの対局を観戦）→表彰式、キャリアに期が数えられレーティングが変わらないことを確かめた。実際に遊んでの確認は未確認。
 
@@ -1162,7 +1162,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 35-2. 実装（2026-10-29、実装・自動テスト済み）
 
 - 純粋な処理：`src/core/ryuo.mjs`の`replayUserRound`・`siblingNodeId`（次の相手が決まる札）・`applyRoundResults`の`played`、`src/core/meijin.mjs`の`replayMeijinUserRound`・`applyMeijinRoundResults`の`played`、`src/core/relay-live.mjs`の`playedRound`・`meijinPlayedRound`（記録する前の期を分身の期の形にした写しで並べる。はじめから終局した札は`ended`。`liveGame`・`liveState`・`liveDuration`が扱う）、`src/core/match-presence.mjs`の`roundNews`の`pair`（速報の[勝者, 敗者]）。テストは`relay-live.test.mjs`の「ふつうの期の回戦の中継ボード(35章)」と「名人戦のふつうの期の回戦の中継ボード(35章)」。
-- 対局画面（`src/ShogiMatchGame.vue`）：`recordRyuoOutcome`・`recordMeijinOutcome`で記録する前の期を控える（`notePlayedRound`・`pendingPlayed`）。`leaveFinishedMatch`で大会の画面へ戻るときだけ`playedBoard`にし、そのあいだ大会の画面へ記録する前の期と表示（`playedRyuoView`・`playedMeijinView`）を渡す。見終えたら`applyPlayedRound`。
+- 対局画面（`src/ShogiMatchGame.vue`）：`recordTournamentOutcome`で記録する前の期を控える（`notePlayedRound`・`pendingPlayed`）。`leaveFinishedMatch`で大会の画面へ戻るときだけ`playedBoard`にし、そのあいだ大会の画面へ記録する前の期と表示（`playedRyuoView`・`playedMeijinView`）を渡す。見終えたら`applyPlayedRound`。
 - 大会の画面（`src/ShogiTournament.vue`）：`playedBoard`を受け取り、開いたらすぐ`startPlayedLive`（ボードの種類`played`・`meijin-played`）。伏せる札（`hiddenMap`・名人戦の中継の一覧）、名前（`liveName`）、欄の「あなたの対局」、自分の札は自分の対局の中継で開く（`relayKey`）、戻る操作と`finishLive`で`played-round`を渡す。
 - 確かめたこと：`npm test`・型・ビルド・`git diff --check`。ブラウザ（この作業環境のChromium）で、竜王戦（5組で負けても敗者復活戦へ進む期を作った）の対局を投了して「竜王戦へ戻る」→中継ボード（自分の対局は終局、羽音の対局が本局で進む）→自分の札から自分の対局の中継→結果まで進める→この回戦の結果へ→竜王への道（次の相手は回戦の結果から）を、390×844・820×1180・1366×768で通した。名人戦（C級2組1回戦）を投了して「名人戦へ戻る」→リーグ表で24局が進む→戻る操作で回戦が決まり2回戦へ、を390×844・1366×768で通した。
 - 確かめていないこと：速報で結果を伝えた対局が終局した札で出ること（20手以上指してからの終局は、ブラウザでは通していない。処理のテストだけ）。上の世界（基準Lv40以上）での本局の時間、本物のスマホ・タブレットでの速さ、実際に遊んでの確認は未確認。

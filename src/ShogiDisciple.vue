@@ -917,6 +917,8 @@ const storage = (): Storage | null => {
 };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const state = shallowRef<any>(null);
+/** いま見ている観戦(形は下のWatch)。教えの窓・盤の監視が先に読むので、ここに置く。 */
+const watch = ref<Watch | null>(null);
 
 // ---- PCの舞台(50-3の案A)。広い横長の画面では、ホームを1280×720で作って画面に合わせて拡大し、真ん中に置く。
 const rootEl = ref<HTMLElement | null>(null);
@@ -1607,7 +1609,6 @@ type Watch = {
   goodSel: number;
   praised: string;
 };
-const watch = ref<Watch | null>(null);
 /** 観戦の番号(やめたり次の観戦を始めたりしたら変わる。古い本局の知らせは捨てる)。 */
 let watchTicket = 0;
 const engineGame = useEngineGame({ engineFactory: () => props.engineFactory!(), storage });

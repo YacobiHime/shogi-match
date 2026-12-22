@@ -44,7 +44,7 @@
 
 - 送る処理は`src/core/feedback.mjs`、テストは`feedback.test.mjs`。
 - シートは`src/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
-- 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（`navigateBack`・`canGoBack`・Escで閉じる）、メニューの`data-feedback-open`。
+- 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（画面の一覧`screens`・Escで閉じる）、メニューの`data-feedback-open`。
 - ノートの1行は`YakobiNote.vue`の`data-note-feedback`（`feedback`のイベント）。
 - ルールは`firestore.rules`の`feedback`。読む道具は`scripts/feedback.mjs`（`--all`・`--done <id>`・`--json`）。
 - 公開（ルールとHostingのデプロイ）はまだ。公開するまで届かない。

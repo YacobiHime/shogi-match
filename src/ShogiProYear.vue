@@ -617,7 +617,7 @@
           </div>
         </template>
         <!-- 公式戦の3つの指し方(13-3の5・6)。既定は重さで決め(小は勝負どころから)、その1つだけ琥珀色。分身には勝率の見込み(D:2-1) -->
-        <template v-else-if="view.pending && view.pending.gameId && !suspendedMoves">
+        <template v-else-if="view.pending && view.pending.gameId && suspendedMoves === null">
           <!-- 分身に任せるの確認は、押した段のその場で答える(16-3の4)。「分身に任せる」は押した場所と同じ右の端。 -->
           <div v-if="autoOpen" class="pro-year__confirm" role="group" aria-label="分身に任せる" data-pro-auto-confirm-row>
             <p>この対局を分身に任せます。<small>{{ autoChance !== null ? `勝つ見込み ${autoChance}%・` : "" }}レーティングには数えない</small></p>
@@ -641,8 +641,8 @@
             <button v-if="view.pending.kind === 'study'" type="button" class="shogi-tournament__sub" data-pro-leave-study @click="emit('life', { kind: 'leave-study' })">{{ STUDY_TEXT.leave }}</button>
             <button v-else-if="view.pending.kind === 'shidou'" type="button" class="shogi-tournament__sub" data-pro-cancel-shidou @click="emit('life', { kind: 'cancel-shidou' })">まつりへ戻る</button>
             <button v-else type="button" class="shogi-tournament__sub" data-pro-auto @click="openAuto">分身に任せる</button>
-            <button type="button" class="shogi-tournament__start" data-pro-play @click="suspendedMoves ? emit('resume') : playWithScene()">
-              {{ suspendedMoves ? `対局を再開（${suspendedMoves}手目から）` : view.pending.kind === "study" ? "練習対局を指す" : view.pending.kind === "shidou" ? "指導対局を指す" : "対局する" }}
+            <button type="button" class="shogi-tournament__start" data-pro-play @click="suspendedMoves !== null ? emit('resume') : playWithScene()">
+              {{ suspendedMoves !== null ? `対局を再開（${suspendedMoves}手目から）` : view.pending.kind === "study" ? "練習対局を指す" : view.pending.kind === "shidou" ? "指導対局を指す" : "対局する" }}
             </button>
           </div>
         </template>

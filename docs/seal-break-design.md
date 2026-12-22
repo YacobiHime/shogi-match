@@ -195,7 +195,7 @@
   - 中身は、封じ手の札、1日目のまとめ、ノベル（台本があるときだけ）、「2日目を始める・ここで中断・まとめをもう一度」。
   - まとめは `TitleDaySheet.vue` を `embedded` で中に出す（背景と閉じるボタンなし）。やこび姫の助言の欄（`advice`、`data-day-advice`）は、このとき足した。
   - 段はゲームの記録の `sealBreak` に保存する（`setSealBreakStep`）。
-  - 戻る操作（`navigateBack` → `goBack`）は段を進めるだけで、対局からは離れない。
+  - 戻る操作（`screens` → `goBack`）は段を進めるだけで、対局からは離れない。
 - やこび姫の助言：`src/core/title-day.mjs` の `sealAdvice`（`sealGrade`）。
   - 総評、2日目の方針、励ましの3行。
   - 形勢の段は4つ。勝率40%以下は「少し苦しい形」と言う（責めない言い方）。

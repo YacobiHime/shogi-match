@@ -342,7 +342,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 ### 11-2. 実装（2026-10-28、実装・自動テスト済み）
 
 - `src/core/coach-insight.mjs`：`COACH_PROVERBS`・`proverbAdvice`（N6）、`storyAdvice`（N9）、`adviceReason`・`addRecentTalk`（N11）、`MISSED_MATE_MAX_PLIES`。優先度は`coach-advice-scheduler.mjs`（`proverb-`は40、`story-`は30）。
-- 画面：対局画面の`updateDedicatedCoachAdvice`の`proverbLine`・`storyLine`（`quietTurn`のときだけ）、格言帳は`tutorial-progress.mjs`の`recordProverb`、`currentAdviceKey`・`reasonShown`・`adviceReasonText`（`data-coach-why`・`data-coach-reason`）、`recentTalk`・`talkOpen`（`data-coach-talk`・`data-coach-talk-list`）、`navigateBack`で閉じる。
+- 画面：対局画面の`updateDedicatedCoachAdvice`の`proverbLine`・`storyLine`（`quietTurn`のときだけ）、格言帳は`tutorial-progress.mjs`の`recordProverb`、`currentAdviceKey`・`reasonShown`・`adviceReasonText`（`data-coach-why`・`data-coach-reason`）、`recentTalk`・`talkOpen`（`data-coach-talk`・`data-coach-talk-list`）、`screens`で閉じる。
 - 出る回数（同じ12局）：N6は1人1局あたり0.13回（代表局は玉を早く囲うので少ない。初心者の対局では居玉が増える見込み）。N9は大会の対局だけなので、この測定では数えていない。
 - ブラウザ（この作業環境のChromium）で、3つの大きさとも：悪手の一言・最善手の種類の一言に「なぜ？」が出て、押すと理由の1行が足される。顔を押すと「さっきの話」（2つ、何手目つき）が台詞の欄の上に出る。横にはみ出しなし。格言と大会の物語は、ブラウザでは出る局面を作れず見ていない（テストで確かめた）。
 - まだのこと：実際の対局で、方針の一言・格言・物語が場面に合っているか、「なぜ？」を押すか、うるさくないかを人に遊んでもらって見ること。

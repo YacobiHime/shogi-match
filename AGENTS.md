@@ -66,7 +66,7 @@
 | ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home-skin.mjs`・`src/core/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/HomeIcon.vue`。足したら`node scripts/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
 | 対局中の棋譜の書き出し | `src/core/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/PregamePicker.vue` | `local-two-player-design.md` |
-| 戻る操作と来た場所へ戻る | `src/composables/useBackNavigation.ts`、対局画面の`navigateBack` | `return-path-design.md` |
+| 戻る操作と来た場所へ戻る | `src/core/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
 | 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/layout-resize-check.mjs` | `stable-board-layout-design.md` |
 | 戦法・囲いの手順・完成条件・分類 | `src/core/opening-guide.mjs`・`opening-audit.mjs`、`scripts/opening-guide-audit.mjs` | `opening-guide-integrity-design.md` |
 | 作戦カード・囲いのおすすめ | `src/core/opening-catalog.mjs`・`opening-unlocks.mjs`・`opening-formation.mjs`・`castle-advice.mjs`、`src/OpeningPlanSheet.vue` | `opening-guide-ux-design.md` |
@@ -81,6 +81,7 @@
 | リロード復元 | `src/core/match-persistence.mjs` | — |
 | プレイヤー名 | `src/core/player-name.mjs` | `player-name-design.md` |
 | 棋力測定・棋力テスト | `src/core/skill-estimate.mjs`・`player-rating.mjs`・`guided-play.mjs`・`skill-profile.mjs`・`skill-test.mjs`、`src/ShogiSkillTest.vue`（問題の束は`scripts/build-skill-test-items.mjs`で作る。手で書き換えない） | `skill-measure-design.md`・`skill-assessment-design.md` |
+| 大会の部品（どの大会も同じ流れで始め・記録し・やめる。足し方は3章） | `src/core/events/`、対局画面の`tournamentHosts` | `tournament-parts-design.md` |
 | 竜王戦・名人戦・棋士の世界 | `src/core/ryuo*.mjs`・`meijin.mjs`・`tournament-world.mjs`・`time-control.mjs`・`match-stage.mjs`・`match-presence.mjs`、`src/ShogiTournament.vue`・`ShogiMeijin.vue` | `tournament-design.md`・`meijin-design.md`・`tournament-strength-spread-design.md`・`tournament-match-presence-design.md`・`player-abilities-design.md`・`player-world-note-design.md` |
 | 中継（観戦）・本局 | `src/core/relay-*.mjs`・`engine-game.mjs`、`src/RelayViewer.vue`・`RelayLivePanel.vue` | `tournament-relay-design.md` |
 | 寄せの記録・観戦記・自分の対局の中継 | `src/core/mate-finish.mjs`・`game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
@@ -203,8 +204,7 @@
   - `<select>`は直接置かず、`pregameSides`か`pregameCommonRows`に行を足します。
   - `pregamePickerConfig`と`onPregamePick`に、選択肢と反映先を足します。
 - ホーム画面がある表示（`show-home`）では、ブラウザの戻る操作をアプリ内の戻る操作として扱います。
-  - 重ねて開く画面やダイアログを増やしたら、`navigateBack`に閉じ方を足します。
-  - ホームの上に開く画面なら、`useBackNavigation`の`canGoBack`にも足します。
+  - 重ねて開く画面やダイアログを増やしたら、対局画面の画面の一覧`screens`の、手前に出る順の場所に1行足します（`docs/tournament-parts-design.md`の4章。ホームで戻れるかの判定も、この一覧から決まる）。
   - 対局中と検討中は、戻る操作で対局画面から離れないでください。離れると保存した対局が消えるためです。
 
 ## 盤面の色の使い分け
@@ -301,18 +301,18 @@ git diff --check
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/novel-authoring-guide.md`と`story-mode.mjs`の`STORY_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/portrait-height.mjs`）。`docs/home-roadmap-design.md`の9-19。
-- 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/sound-design.md`の6章、指示書`docs/stable-audio-brief.md`）。
+- 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/sound-design.md`の6章、指示書`docs/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 - 雀魂を参考にした案のD・E、詰将棋以外の14〜20章の案（H・J・K）は、ユーザーが選ぶまで作らない（`docs/jantama-reference-design.md`）。大会の強化の案Eは作らない。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
 ### 最近の依頼
 
+- 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
 - 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/home-roadmap-design.md`の9-20）。
 - 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/pro-road-design.md`）。
 - 2026-12-22: ホームを見本（`docs/mockups/home-lobby-2/`）のとおりに作り替えた。4つの色と4つの背景のきせかえ、PC・タブレット横の相棒のホームと12の入口、遊ぶと開く仕組み（`docs/home-roadmap-design.md`の9-19）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
-- 2026-12-21: 効果音を手元のGPUのStable Audio Openで作る指示書と生成の道具に替えた（`docs/stable-audio-brief.md`・`scripts/sfx-gen/generate.py`。GPUでは流していない）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 
 ### 次の候補
 

@@ -115,7 +115,7 @@
 - **情報の優先順位**：1. あそぶ（大会・自由対局・終盤戦） 2. まなぶ（教室・問題集・脳トレ） 3. 図鑑。
 - **操作の流れ（手数）**：図鑑は1回増えて2回（ホーム → 図鑑 → 駒図鑑）。図鑑はふだん対局から開くことが多く（対局の「図鑑」のボタン）、ホームから毎回開くものではないので、1回増えても主な導線を遅くしない（UD:2の2「手数が少ない」より1「迷わない」を優先）。脳トレは2回（ホーム → 脳トレ → 今日の3種目）。
 - **確認ダイアログ**：出さない（何も消さない）。
-- **戻る操作**：図鑑の棚のシートはブラウザの戻る操作で閉じる（`navigateBack`と`canGoBack`に足す。`AGENTS.md`の「画面と状態」）。図鑑から戻ると、棚ではなくホームへ戻る（今の`openDex`と同じ）。
+- **戻る操作**：図鑑の棚のシートはブラウザの戻る操作で閉じる（画面の一覧`screens`に足す。`AGENTS.md`の「画面と状態」）。図鑑から戻ると、棚ではなくホームへ戻る（今の`openDex`と同じ）。
 - **作らないと決めたこと**：ホームの並べ替えの設定、図鑑の「最近見た」。
 
 ### 4-2. 脳トレのタイル
@@ -137,7 +137,7 @@
 - **見ている人への配慮**：問いの文は大きく、答えの○×は盤の上に出す（UD:8）。
 - **根拠のシート**：入口の右上の「?」から、1章の「言ってよいこと」を短く並べたシートを開く（出典つき）。種目の中には出さない（遊びを止めない。D:8-2）。
 - **画面の大きさ**：スマホ縦（390×844）で1画面に収める（盤は幅いっぱい、答えのボタンは盤の下に2列）。タブレット縦・デスクトップは盤を中央に、幅を止める。
-- **戻る操作**：ホームの上に開く画面なので、`navigateBack`と`canGoBack`に足す。種目の中では戻るで種目の選択へ、選択で戻るとホームへ。
+- **戻る操作**：ホームの上に開く画面なので、画面の一覧`screens`に足す。種目の中では戻るで種目の選択へ、選択で戻るとホームへ。
 - **読み込み**：`ShogiMatchGame.vue`から`defineAsyncComponent`で開く（`AGENTS.md`の「生成物と公開」。入口のJSを重くしない）。
 - **作らないと決めたこと**：音声だけで答える種目、ほかの人との対戦、ランキング、通知。
 
@@ -206,7 +206,7 @@
 | 記憶の宮殿 | `src/core/memory-palace.mjs`（`CASTLE_LOCI`・`PALACE_LESSONS`・`palaceWordSet`・`nextPracticeCount`・`shogiSequence`・`cleanCustomLoci`）、言葉と格言`src/data/memory-palace-words.mjs`、画面`src/brain/BrainPalace.vue` |
 | 盤の部品 | `src/brain/BrainBoard.vue`（駒・薄い駒・緑と赤の升の印・座標・押せる盤）。駒の字は盤の幅に合わせる（`container-type`）ので、駒が増えても升の高さが変わらない |
 | 道場の入口・結果・根拠のシート | `src/ShogiBrainTraining.vue`（遊べる種目`AVAILABLE`、根拠の文`EVIDENCE`は1章の「言ってよいこと」だけ） |
-| ホーム | `src/ShogiMatchGame.vue`の脳トレのタイル（`data-brain-tile`・`openBrainTraining`）、図鑑のタイル（`data-dex-tile`。2026-11-24に5つの図鑑のタイルに分け、棚はやめた。`docs/home-roadmap-design.md`の7章）、`navigateBack`・`canGoBack`、まだ見ていない遊びの`brain`（`home-extras.mjs`） |
+| ホーム | `src/ShogiMatchGame.vue`の脳トレのタイル（`data-brain-tile`・`openBrainTraining`）、図鑑のタイル（`data-dex-tile`。2026-11-24に5つの図鑑のタイルに分け、棚はやめた。`docs/home-roadmap-design.md`の7章）、画面の一覧`screens`、まだ見ていない遊びの`brain`（`home-extras.mjs`） |
 
 設計から変えたこと・決めたこと:
 

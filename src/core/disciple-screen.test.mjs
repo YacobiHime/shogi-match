@@ -27,6 +27,14 @@ describe('観戦の結果発表の順番(docs/disciple-mode-design.mdの33-3)', 
   });
 });
 
+describe('監視を始める順番', () => {
+  it('観戦の変数は、それを見る監視より先に作る(あとに置くと、監視が作る前の変数を読んで止まる)', () => {
+    const made = source.indexOf('const watch = ref<Watch | null>(null);');
+    expect(made).toBeGreaterThan(0);
+    expect(made).toBeLessThan(source.search(/vueWatch\(\(\) => watch\.value/));
+  });
+});
+
 describe('検討の盤(docs/disciple-mode-design.mdの33-4)', () => {
   it('検討の段は、1手ずつのボタン・手の一覧・グラフで好きな手へ動かせる', () => {
     expect(source).toMatch(/data-disciple-nav-first @click="goPly\(0\)"/);
