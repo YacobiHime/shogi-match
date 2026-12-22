@@ -299,7 +299,7 @@ git diff --check
 
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/novel-authoring-guide.md`と`story-mode.mjs`の`STORY_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
-- ホームの横向き・PC版は、ユーザーが案を選んでから作る（`docs/home-roadmap-design.md`の9-13の案A・B、9-15の4つの見本）。
+- ホームの横向き・PC版は、ユーザーが案を選んでから作る（`docs/home-roadmap-design.md`の9-13・9-15・9-16。2026-12-22に「部室のロビー型の色・素材・ぼかし・配置が良い」と答え、9-16で作り直した見本の返事を待つ）。
 - 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/sound-design.md`の6章、指示書`docs/stable-audio-brief.md`）。
 - 雀魂を参考にした案のD・E、詰将棋以外の14〜20章の案（H・J・K）は、ユーザーが選ぶまで作らない（`docs/jantama-reference-design.md`）。大会の強化の案Eは作らない。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
@@ -307,12 +307,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-22: 部室のロビー型ホームの2回目の見本を作った（`docs/mockups/home-lobby-2/`、設計は`docs/home-roadmap-design.md`の9-16）。この形で作るかと色はユーザーの答えを待つ。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
 - 2026-12-21: 効果音を手元のGPUのStable Audio Openで作る指示書と生成の道具に替えた（`docs/stable-audio-brief.md`・`scripts/sfx-gen/generate.py`。GPUでは流していない）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 - 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
 - 2026-12-21: リポジトリの直下にコミットされていた確認用の写真（`name-*.png`・`browser-check/`）を消し、`browser-check.mjs`の写真の既定の置き場所をOSの一時フォルダーにした。
-- 2026-12-21: `docs/`の直下の測定の結果のJSON（18ファイル・約4MB）を`docs/results/`へ移し、設計文書の参照を直した。
-- 2026-12-21: Windowsで落ちていたテストを直した（ソースの改行がCRLFでも合う正規表現に・重い模擬のテストの時間の上限を`vite.config.js`の`test.testTimeout`で30秒に）。全3617件が通る。
 
 ### 次の候補
 
