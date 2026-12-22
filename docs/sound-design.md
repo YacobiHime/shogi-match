@@ -1,7 +1,7 @@
 # 効果音の設計
 
 このゲームの効果音の決まりと、ファイルを使わずに作る音（お祝いの音・操作の音）の設計です。
-駒音・判子の音などのファイルの音は`src/core/move-sound.ts`（`public/audio/`）、ノベルの文字の音と場面の効果音は`docs/novel-scene-design.md`の11〜13章、技の演出の音は`docs/move-waza-design.md`、脳トレの音は`docs/brain-training-design.md`の14章にあります。
+駒音・判子の音などのファイルの音は`src/core/effects/move-sound.ts`（`public/audio/`）、ノベルの文字の音と場面の効果音は`docs/novel-scene-design.md`の11〜13章、技の演出の音は`docs/move-waza-design.md`、脳トレの音は`docs/brain-training-design.md`の14章にあります。
 
 ## 1. 決まり（2026-12-02）
 
@@ -27,7 +27,7 @@
 
 ### 2-1. 音の段
 
-もとにしたのは、師匠の1年の昇級の場面（`disciple-promote`）で鳴るノベルの効果音「きらり」（`novel-sound.mjs`の`SFX.chime`。三角波の1320・1760・2640Hzを70ミリ秒ずつずらして重ねる）です。表は`src/core/celebration-sound.mjs`の`CELEBRATION_SOUNDS`。
+もとにしたのは、師匠の1年の昇級の場面（`disciple-promote`）で鳴るノベルの効果音「きらり」（`novel-sound.mjs`の`SFX.chime`。三角波の1320・1760・2640Hzを70ミリ秒ずつずらして重ねる）です。表は`src/core/effects/celebration-sound.mjs`の`CELEBRATION_SOUNDS`。
 
 | 段 | 出来事 | 音 | 長さ |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@
 
 ### 3-1. 音の段
 
-表は`src/core/ui-sound.mjs`の`UI_SOUNDS`。お祝いの音と同じ三角波・正弦波の家族です。
+表は`src/core/effects/ui-sound.mjs`の`UI_SOUNDS`。お祝いの音と同じ三角波・正弦波の家族です。
 
 | 名前 | 出来事 | 音 |
 | --- | --- | --- |
@@ -96,7 +96,7 @@
 
 ユーザーの「現在、htmlで鳴らしているような効果音があまり良くないため、Stable Audioで音声を作り直す」。ブラウザの中で数字から作っている音（Web Audioの発振器の音）を、Stable Audioで作った音のファイルに替える案です。やりたいことリスト（`docs/wishlist.md`の5章）に載せました。
 
-- 替える候補：お祝いの音・操作と育成の音（`src/sfx-audio.ts`と`src/core/celebration-sound.mjs`・`ui-sound.mjs`の表）、技の演出の音（`src/waza-audio.ts`）、ノベルの場面の効果音（`src/novel-audio.ts`の`sfx`）、脳トレの合図・正解の音（`src/brain-audio.ts`）。
+- 替える候補：お祝いの音・操作と育成の音（`src/sfx-audio.ts`と`src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`の表）、技の演出の音（`src/waza-audio.ts`）、ノベルの場面の効果音（`src/novel-audio.ts`の`sfx`）、脳トレの合図・正解の音（`src/brain-audio.ts`）。
 - 発振器のまま残す候補：モールス信号の音（押している長さ・相手の信号の時間割に合わせて鳴らすため）と、ノベルの文字の音（話す人ごとに高さを変えるため）。作り直すときに、ファイルで同じことができるかを決める。
 - 1章の決まりはそのまま守る：重い出来事ほど長く・主な部分は1.5秒以内・音だけで意味を伝えない・効果音のオン/オフに従う。
 - ファイルは駒音と同じ`public/audio/`に置き、鳴らす部品は今の表の名前（`CELEBRATION_SOUNDS`・`UI_SOUNDS`など）からファイルを引く形にする。ファイルを読めないときは今の作った音で鳴らす（音が出ないより良い）。

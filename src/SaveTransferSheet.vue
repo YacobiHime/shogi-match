@@ -186,15 +186,15 @@
 import { computed, nextTick, onMounted, ref, watch, type PropType } from "vue";
 import {
   SAVE_TRANSFER_TEXT as T, applySave, collectSave, decodeSave, encodeSave, formatSaveTime, saveFileName, summarizeSave, summaryLines,
-} from "./core/save-transfer.mjs";
-import { SaveCloudError, deleteSave, downloadSave, formatTransferCode, normalizeTransferCode, rememberTransferCode, uploadSave } from "./core/save-cloud.mjs";
-import { CLOUD_SYNC_TEXT as S } from "./core/cloud-sync.mjs";
+} from "./core/save/save-transfer.mjs";
+import { SaveCloudError, deleteSave, downloadSave, formatTransferCode, normalizeTransferCode, rememberTransferCode, uploadSave } from "./core/save/save-cloud.mjs";
+import { CLOUD_SYNC_TEXT as S } from "./core/save/cloud-sync.mjs";
 import type { CloudSyncApi } from "./composables/useCloudSync";
 
 type Step = "menu" | "busy" | "code" | "enter" | "confirm" | "cloud-choice" | "cloud-delete";
 
 const props = defineProps({
-  /** 引き継ぎコードを使えるか(公式の公開先だけ。core/save-cloud.mjsのcanUseSaveCloud)。 */
+  /** 引き継ぎコードを使えるか(公式の公開先だけ。core/save/save-cloud.mjsのcanUseSaveCloud)。 */
   cloud: { type: Boolean, default: false },
   /** Googleアカウントの同期(公式の公開先だけ。composables/useCloudSync.ts)。使えないときはnull。 */
   sync: { type: Object as PropType<CloudSyncApi | null>, default: null },

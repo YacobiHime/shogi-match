@@ -238,9 +238,9 @@ import {
   morseTimeline,
   morseWord,
   placedLetters,
-} from "../core/palace-morse.mjs";
-import { REVIEW_DAYS } from "../core/memory-box.mjs";
-import { talkRoomOpen } from "../core/morse-talk.mjs";
+} from "../core/brain/palace-morse.mjs";
+import { REVIEW_DAYS } from "../core/brain/memory-box.mjs";
+import { talkRoomOpen } from "../core/brain/morse-talk.mjs";
 import { brainAudio } from "../brain-audio";
 import BrainMorseTalk, { type TalkFinish } from "./BrainMorseTalk.vue";
 

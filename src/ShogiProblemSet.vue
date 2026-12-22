@@ -200,7 +200,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
 import {
   PROBLEMS,
   PROBLEM_SECTIONS,
@@ -222,12 +222,12 @@ import {
   sectionProblems,
   tsumeKindPlies,
   tsumeKindProblems,
-} from "./core/problem-set.mjs";
-import { formatHintMove } from "./core/match-assists.mjs";
-import { dueReviewId, loadReviewQueue, recordReviewResult, saveReviewQueue } from "./core/review-queue.mjs";
-import { isReviewProblemId, loadReviewProblems, reviewProblemById } from "./core/review-problems.mjs";
-import { loadPlayStreak, recordPlay, savePlayStreak } from "./core/play-streak.mjs";
-import { clockDigits, solveTimeResult, solveTimeText } from "./core/problem-progress.mjs";
+} from "./core/problems/problem-set.mjs";
+import { formatHintMove } from "./core/coach/match-assists.mjs";
+import { dueReviewId, loadReviewQueue, recordReviewResult, saveReviewQueue } from "./core/problems/review-queue.mjs";
+import { isReviewProblemId, loadReviewProblems, reviewProblemById } from "./core/problems/review-problems.mjs";
+import { loadPlayStreak, recordPlay, savePlayStreak } from "./core/progress/play-streak.mjs";
+import { clockDigits, solveTimeResult, solveTimeText } from "./core/problems/problem-progress.mjs";
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "./game-state";
 import { JISSEN_TSUME_SOURCE } from "./data/jissen-tsume-problems.mjs";
 import { TSUME_PROBLEM_SOURCE } from "./data/tsume-problems.mjs";
@@ -270,10 +270,10 @@ const emit = defineEmits<{ close: []; "drill-result": [solved: number] }>();
 const charaUrl = computed(() => `${props.assetBaseUrl}/characters/yakobihime-mini.webp?v=4`);
 const storage = typeof localStorage === "undefined" ? null : localStorage;
 const progress = ref(loadProblemProgress(storage));
-/** 復習の箱(core/review-queue.mjs)。一発で解けなかった問題を、日をあけて「やこび姫からの1問」に出す。 */
+/** 復習の箱(core/problems/review-queue.mjs)。一発で解けなかった問題を、日をあけて「やこび姫からの1問」に出す。 */
 const reviewQueue = ref(loadReviewQueue(storage));
 /**
- * 対局で見逃した詰みの「あなたの対局から」の問題(core/review-problems.mjs)。問題集の問題と同じように開け、
+ * 対局で見逃した詰みの「あなたの対局から」の問題(core/problems/review-problems.mjs)。問題集の問題と同じように開け、
  * 「あなたの対局」の棚に新しい順に並べる(docs/missed-mate-problems-design.md)。
  */
 const reviewProblems = loadReviewProblems(storage);

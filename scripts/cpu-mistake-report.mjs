@@ -11,13 +11,13 @@ import path from "node:path";
 import "./lib/ts-register.mjs";
 import { Position } from "tsshogi";
 import { chooseLegacyCpuMove } from "./lib/legacy-cpu-move-choice.mjs";
-import { comparableScore } from "../src/core/move-selection.mjs";
-import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf, searchSettingsForSkill } from "../src/core/strength-settings.mjs";
-import { material, playLight, replyLoss, stateFromSfen } from "../src/core/logic-position.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
+import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf, searchSettingsForSkill } from "../src/core/ai/strength-settings.mjs";
+import { material, playLight, replyLoss, stateFromSfen } from "../src/core/ai/logic-position.mjs";
 import { STANDARD_SFEN, createNodeEngine, legalMoves, projectRoot, search, seededRandom } from "./lib/node-engine.mjs";
-const { chooseAwareMove } = await import("../src/core/aware-move-choice.mjs");
-const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
-const { findMateLine } = await import("../src/core/problem-solver.ts");
+const { chooseAwareMove } = await import("../src/core/ai/aware-move-choice.mjs");
+const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
+const { findMateLine } = await import("../src/core/problems/problem-solver.ts");
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

@@ -160,7 +160,7 @@ import {
   messageTimeline,
   tapMark,
   textCodes,
-} from "../core/morse-key.mjs";
+} from "../core/brain/morse-key.mjs";
 import {
   CLUE_AFTER_MISSES,
   completeTalk,
@@ -172,8 +172,8 @@ import {
   talkById,
   talkList,
   talkNode,
-} from "../core/morse-talk.mjs";
-import { TALK_CAPTIONS, TALK_KEY_MODES, TALK_SPEED_VALUES } from "../core/palace-morse.mjs";
+} from "../core/brain/morse-talk.mjs";
+import { TALK_CAPTIONS, TALK_KEY_MODES, TALK_SPEED_VALUES } from "../core/brain/palace-morse.mjs";
 import { brainAudio } from "../brain-audio";
 
 type TalkProgress = { done: string[]; ears: Record<string, { ears: number; total: number }>; sent: number; speed: string; keyMode: string; caption: string };

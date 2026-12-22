@@ -69,7 +69,7 @@ import {
   graphScoreRatio,
   graphTickValues,
   nearestPlyFromPlotPoint,
-} from "./core/evaluation-graph-selection.mjs";
+} from "./core/analysis/evaluation-graph-selection.mjs";
 
 type AnalysisPoint = {
   ply: number;

@@ -49,7 +49,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
 import BrainBoard from "./BrainBoard.vue";
-import { nextStair } from "../core/brain-training.mjs";
+import { nextStair } from "../core/brain/brain-training.mjs";
 import {
   MENTAL_MAX_LEVEL,
   MENTAL_MOVE_MS,
@@ -57,7 +57,7 @@ import {
   mentalProblem,
   mentalSummary,
   scoreMental,
-} from "../core/brain-mental-board.mjs";
+} from "../core/brain/brain-mental-board.mjs";
 
 type Problem = ReturnType<typeof mentalProblem>;
 

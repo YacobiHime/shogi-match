@@ -170,9 +170,9 @@
 
 | 段階 | 中身 | 主なファイル |
 | --- | --- | --- |
-| RM2 | 研究の土台: 棋譜（`Record`）と分岐の操作、研究帳の保存（`research:v1`。データリセットに「研究」を足す）、読み筋の表の形（評価値の向き・勝率・日本語の手・詰み）、矢印の形、エンジンの`go infinite` | `src/core/research-record.mjs`・`src/core/research-analysis.mjs`・`src/core/engine.js`（テストつき） |
+| RM2 | 研究の土台: 棋譜（`Record`）と分岐の操作、研究帳の保存（`research:v1`。データリセットに「研究」を足す）、読み筋の表の形（評価値の向き・勝率・日本語の手・詰み）、矢印の形、エンジンの`go infinite` | `src/core/analysis/research-record.mjs`・`src/core/analysis/research-analysis.mjs`・`src/core/ai/engine.js`（テストつき） |
 | RM3 | 研究の画面: 3列とスマホの5段、検討の欄、棋譜と分岐、ホームのタイル、戻り先 | `src/ShogiResearch.vue`、`ShogiMatchGame.vue`（入口・エンジンを貸す・戻る） |
-| RM4 | 局面編集: 駒箱・向き・はじめの形・手番・確かめ | `src/core/position-editor.mjs`（テストつき）、`ShogiResearch.vue` |
+| RM4 | 局面編集: 駒箱・向き・はじめの形・手番・確かめ | `src/core/rules/position-editor.mjs`（テストつき）、`ShogiResearch.vue` |
 | RM5 | この局面から対局: シート、局面から始める対局（閃き∞・待った∞・記録しない）、分岐で戻る | `ShogiMatchGame.vue`（`researchMatch`） |
 | RM6 | 棋譜解析: 検討の評価値をグラフへ、ボタンで全体を読む、検討との並べ方 | `ShogiResearch.vue`、`analysisEngines.ts` |
 | RM7 | 読み込みと書き出し、対局後の検討の「研究で開く」 | `research-record.mjs`、`ShogiMatchGame.vue` |
@@ -206,7 +206,7 @@
 
 | 段階 | 実装したもの |
 | --- | --- |
-| RM2 | `src/core/research-record.mjs`（分岐つきの棋譜・研究帳・設定・読み込みと書き出し）、`src/core/research-analysis.mjs`（読み筋の表・矢印・勝率の一言・やこび姫の一言）、`src/core/position-editor.mjs`（局面編集）、エンジンの`go`の`infinite`・`depth`。データリセットに「研究」を足した |
+| RM2 | `src/core/analysis/research-record.mjs`（分岐つきの棋譜・研究帳・設定・読み込みと書き出し）、`src/core/analysis/research-analysis.mjs`（読み筋の表・矢印・勝率の一言・やこび姫の一言）、`src/core/rules/position-editor.mjs`（局面編集）、エンジンの`go`の`infinite`・`depth`。データリセットに「研究」を足した |
 | RM3・RM4 | `src/ShogiResearch.vue`（PCの3列・スマホのタブ・横向きのスマホの2列、検討の欄、棋譜と分岐、局面編集）、`src/composables/useResearchEngine.ts`（止めるまで読む検討）、盤の部品の順位つきの矢印と局面編集のイベント、ホームの「しらべる」の「研究」のタイル |
 | RM5 | 対局画面の`researchMatch`（閃き・待った∞、記録に数えない、リロードしても研究の対局のまま、「研究へ」で指した手を分岐に入れて戻る） |
 | RM6 | 研究の画面の「棋譜解析」（追加のエンジンで読み、検討は止めない。追加できない端末は検討を止めて読む）。検討で深さ12以上まで読めた評価値を棋譜とグラフに残す |
@@ -287,7 +287,7 @@
 
 ### 11-3. 実装（2026-11-06、実装・自動テスト済み）
 
-- 置き方と目録は`src/core/edit-formation.mjs`の`placeFormation`・`formationChoices`・`mirrorSquare`（テストは`edit-formation.test.mjs`。目録のすべての作戦を平手の両方の側に置き、二歩・行き所のない駒・玉の数の反則が出ないことを確かめる。同じびっくり作戦を両方に置くと角の筋で王手になることがあり、それは編集の反則の知らせに出る）。
+- 置き方と目録は`src/core/analysis/edit-formation.mjs`の`placeFormation`・`formationChoices`・`mirrorSquare`（テストは`edit-formation.test.mjs`。目録のすべての作戦を平手の両方の側に置き、二歩・行き所のない駒・玉の数の反則が出ないことを確かめる。同じびっくり作戦を両方に置くと角の筋で王手になることがあり、それは編集の反則の知らせに出る）。
 - 画面は`ShogiResearch.vue`の「作戦の形…」（`data-research-formation-open`）とシート`formation`（`openFormationSheet`・`pickFormation`・`placeFormationNow`、置いたあとの一言は`formationNotice`）。
 
 確かめたこと: 単体テスト、型チェック、ビルド。ブラウザ（1366×768・390×844・820×1180・844×390）で、局面編集の「作戦の形…」から▲先手にノーマル四間飛車・本美濃、△後手に居飛車・舟囲いを置き、盤に並ぶこと・やこび姫の一言・はみ出しがないことを見ました。実際に研究で使ってもらっての確かめは未確認です。

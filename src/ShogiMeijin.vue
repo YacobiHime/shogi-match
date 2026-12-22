@@ -308,7 +308,7 @@
 </template>
 
 <script setup lang="ts">
-import { difficultyName, difficultyOptions, rankTag } from "./core/tournament-world.mjs";
+import { difficultyName, difficultyOptions, rankTag } from "./core/world/tournament-world.mjs";
 import { computed, ref, watch, type PropType } from "vue";
 import MeijinPagoda from "./MeijinPagoda.vue";
 import MeijinLeagueTable, { type LeagueRow, type LiveRow } from "./MeijinLeagueTable.vue";
@@ -321,13 +321,13 @@ import RadarChart from "./RadarChart.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { CLASS_LABELS, CLASS_RULES, MEIJIN_OUTCOME_TEXT, MEIJIN_SCALES, meijinGoalLine, meijinScale } from "./core/meijin.mjs";
-import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/ryuo-strength.mjs";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mjs";
-import { memberAbilityView, memberProfile } from "./core/ryuo-book.mjs";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { CLASS_LABELS, CLASS_RULES, MEIJIN_OUTCOME_TEXT, MEIJIN_SCALES, meijinGoalLine, meijinScale } from "./core/events/meijin.mjs";
+import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/events/ryuo/ryuo-strength.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/match/byoyomi.mjs";
+import { memberAbilityView, memberProfile } from "./core/events/ryuo/ryuo-book.mjs";
 
 type Brief = { id: string; name: string; dan: string; level: number; story?: string | null; character?: { attack: number } | null; style?: { label?: string } | null; repertoire?: unknown };
 type Pending = {
@@ -364,7 +364,7 @@ const props = defineProps({
   rivalClass: { type: String, default: "" },
   holderName: { type: String, default: "" },
   defaultDifficulty: { type: Number, default: 9 },
-  /** 世界の物差しが決まっているか(core/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
+  /** 世界の物差しが決まっているか(core/world/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
   usualWorld: { type: Boolean, default: false },
   /** 保存した世界の物差し(難易度の選択肢の強さの目安に使う)。 */
   world: { type: Object as PropType<{ level: number; difficulty: number; playerLevel: number; at: number } | null>, default: null },

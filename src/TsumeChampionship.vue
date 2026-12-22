@@ -216,11 +216,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
 import { createSfxAudio } from "./sfx-audio";
-import { uiSoundPlan } from "./core/ui-sound.mjs";
-import { judgeProblemMove, lineSfens, problemById, problemHint } from "./core/problem-set.mjs";
-import { clockDigits } from "./core/problem-progress.mjs";
+import { uiSoundPlan } from "./core/effects/ui-sound.mjs";
+import { judgeProblemMove, lineSfens, problemById, problemHint } from "./core/problems/problem-set.mjs";
+import { clockDigits } from "./core/problems/problem-progress.mjs";
 import {
   CHAMP_DIVISIONS,
   CHAMP_SECTIONS,
@@ -239,9 +239,9 @@ import {
   saveChampRecord,
   sectionResult,
   unsolvedProblems,
-} from "./core/tsume-champ.mjs";
-import { champTitle, longMateWins } from "./core/tsume-champ-record.mjs";
-import { announceUnlocks, finishEffect, loadFinishEffects, saveFinishEffects } from "./core/finish-effects.mjs";
+} from "./core/problems/tsume-champ.mjs";
+import { champTitle, longMateWins } from "./core/problems/tsume-champ-record.mjs";
+import { announceUnlocks, finishEffect, loadFinishEffects, saveFinishEffects } from "./core/effects/finish-effects.mjs";
 
 type Run = ReturnType<typeof createChampRun>;
 type Problem = { id: string; kind: string; title: string; sfen: string; plies?: number; line?: readonly string[]; source?: string };

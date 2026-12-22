@@ -653,16 +653,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
 import EvaluationGraph from "./EvaluationGraph.vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { formatHintMove } from "./core/match-assists.mjs";
+import { formatHintMove } from "./core/coach/match-assists.mjs";
 import { appendUsiMove, createGameRecord } from "./game-state";
-import { attackMap } from "./core/learning-setup.mjs";
-import { controlCount, kingEscapeMap, unsafeDestinations } from "./core/board-insight.mjs";
-import { CAPTURE_POP_MS, materialLabel, materialPops, materialSwing, materialTotals } from "./core/piece-points.mjs";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
-import { CPU_STRENGTH_PRESETS } from "./core/strength-settings.mjs";
-import { PLACEMENT_CHECK_LESSON, SIEGE_LESSONS, SIEGE_VOLUMES, TIPS_LESSONS, TIPS_VOLUMES, TUTORIAL_COURSES, TUTORIAL_LESSONS, TUTORIAL_TITLE, TUTORIAL_VOLUMES, tutorialLesson } from "./core/tutorial-curriculum.mjs";
-import { loadPlayStreak, recordPlay, savePlayStreak } from "./core/play-streak.mjs";
+import { attackMap } from "./core/match/learning-setup.mjs";
+import { controlCount, kingEscapeMap, unsafeDestinations } from "./core/coach/board-insight.mjs";
+import { CAPTURE_POP_MS, materialLabel, materialPops, materialSwing, materialTotals } from "./core/rules/piece-points.mjs";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening/opening-guide.mjs";
+import { CPU_STRENGTH_PRESETS } from "./core/ai/strength-settings.mjs";
+import { PLACEMENT_CHECK_LESSON, SIEGE_LESSONS, SIEGE_VOLUMES, TIPS_LESSONS, TIPS_VOLUMES, TUTORIAL_COURSES, TUTORIAL_LESSONS, TUTORIAL_TITLE, TUTORIAL_VOLUMES, tutorialLesson } from "./core/school/tutorial-curriculum.mjs";
+import { loadPlayStreak, recordPlay, savePlayStreak } from "./core/progress/play-streak.mjs";
 import {
   INTERACTIVE_STEP_TYPES,
   STANDARD_SFEN,
@@ -686,7 +686,7 @@ import {
   tutorialHint,
   tutorialMatchSettings,
   tutorialStepMarks,
-} from "./core/tutorial-runner.mjs";
+} from "./core/school/tutorial-runner.mjs";
 import {
   chapterWeakSteps,
   clearWeakSteps,
@@ -719,8 +719,8 @@ import {
   recordSkipAhead,
   tutorialCourse,
   withTutorialCourse,
-} from "./core/tutorial-progress.mjs";
-import { referenceDexEntries } from "./core/reference-dex.mjs";
+} from "./core/school/tutorial-progress.mjs";
+import { referenceDexEntries } from "./core/dex/reference-dex.mjs";
 import {
   chapterPosition,
   chapterSummary,
@@ -731,7 +731,7 @@ import {
   reviewLessonBefore,
   TUTORIAL_PLACEMENTS,
   tutorialMap,
-} from "./core/tutorial-map.mjs";
+} from "./core/school/tutorial-map.mjs";
 import {
   attackResultLabel,
   attackStepHint,
@@ -743,14 +743,14 @@ import {
   recordTutorialProblem,
   tutorialProblem,
   tutorialProblemSpeech,
-} from "./core/tutorial-problem.mjs";
+} from "./core/school/tutorial-problem.mjs";
 import FormationThumb from "./FormationThumb.vue";
-import { openingFormationSteps } from "./core/opening-formation.mjs";
-import { placeCallout, speechSegments, splitLeadPhrase, stepCallout } from "./core/tutorial-callout.mjs";
-import { loadTutorialVoiceOn, pickJapaneseVoice, saveTutorialVoiceOn, voiceText } from "./core/tutorial-voice.mjs";
-import { loadTipUses } from "./core/tip-moments.mjs";
-import { nextSiegeGoal, siegeCastle, siegeStars, siegeStartSfen } from "./core/castle-siege.mjs";
-import { playSiegeMove, siegeStatus, siegeThreat } from "./core/castle-siege-ai.mjs";
+import { openingFormationSteps } from "./core/opening/opening-formation.mjs";
+import { placeCallout, speechSegments, splitLeadPhrase, stepCallout } from "./core/school/tutorial-callout.mjs";
+import { loadTutorialVoiceOn, pickJapaneseVoice, saveTutorialVoiceOn, voiceText } from "./core/school/tutorial-voice.mjs";
+import { loadTipUses } from "./core/school/tip-moments.mjs";
+import { nextSiegeGoal, siegeCastle, siegeStars, siegeStartSfen } from "./core/school/castle-siege.mjs";
+import { playSiegeMove, siegeStatus, siegeThreat } from "./core/school/castle-siege-ai.mjs";
 import { createSiegeThinker } from "./composables/useSiegeWorker";
 
 type Lesson = (typeof TUTORIAL_LESSONS)[number] & { steps?: any[]; comingSoon?: boolean; summary?: string; boss?: boolean; review?: boolean; placementCheck?: boolean };

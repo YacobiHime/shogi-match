@@ -1,8 +1,8 @@
 // 理由で指す棋士(docs/disciple-mode-design.mdの34-16)の1手の時間を、能力値ごとに測る。
 // 同じ能力値どうしで1局指し、理由の手の時間の中央・最大・1局の合計を出す。
 // 使い方: npx vite-node scripts/reason-think-timing.mjs -- [--levels 20,30,40,49] [--plies 120]
-import { FastBoard } from '../src/core/fast-board.mjs';
-import { thinkHere } from '../src/core/reason-think.mjs';
+import { FastBoard } from '../src/core/rules/fast-board.mjs';
+import { thinkHere } from '../src/core/ai/reason-think.mjs';
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

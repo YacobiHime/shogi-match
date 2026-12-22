@@ -203,9 +203,9 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { portraitAspect, portraitScale, portraitUrl } from "./core/team-story.mjs";
-import { EMOTE_MS, NOVEL_EMOTES, NOVEL_SCREEN, lineDirection, lineMotionMs, lineStartDelayMs, speedFactor, stageAt } from "./core/novel-direction.mjs";
-import { sfxPlan } from "./core/novel-sound.mjs";
+import { portraitAspect, portraitScale, portraitUrl } from "./core/events/team/team-story.mjs";
+import { EMOTE_MS, NOVEL_EMOTES, NOVEL_SCREEN, lineDirection, lineMotionMs, lineStartDelayMs, speedFactor, stageAt } from "./core/story/novel-direction.mjs";
+import { sfxPlan } from "./core/story/novel-sound.mjs";
 import {
   AUTO_SPEEDS,
   FAST_FORWARD_MS,
@@ -225,12 +225,12 @@ import {
   saveNovelRead,
   saveNovelSettings,
   shouldShowSummary,
-} from "./core/novel-ui.mjs";
-import { VOICE_STYLES, VOICE_VOLUMES, blipPlan, clickPlan } from "./core/novel-sound.mjs";
+} from "./core/story/novel-ui.mjs";
+import { VOICE_STYLES, VOICE_VOLUMES, blipPlan, clickPlan } from "./core/story/novel-sound.mjs";
 import { createNovelAudio } from "./novel-audio";
 
 type SceneChoice = { label: string; value?: string; reply?: SceneLine[] };
-/** 行。演出の欄(act・emote・enter・bgなど)はcore/novel-direction.mjsのDIRECTION_KEYS(12章)。 */
+/** 行。演出の欄(act・emote・enter・bgなど)はcore/story/novel-direction.mjsのDIRECTION_KEYS(12章)。 */
 type SceneLine = { who: string; face: string; name: string; text: string; choices?: SceneChoice[]; [direction: string]: unknown };
 type Scene = { id: string; title: string; summary?: string; background: string; cast: string[]; start?: string[]; lines: SceneLine[] };
 type NovelSettings = ReturnType<typeof loadNovelSettings>;
@@ -335,7 +335,7 @@ const backlog = computed(() => backlogEntries(lines.value, index.value, complete
 /** オートで次の行を待っているところ(待ちの線を出す)。 */
 const autoWaiting = computed(() => autoOn.value && complete.value && !choosing.value && !overlayOpen.value && !hidden.value);
 
-/** いまの行の舞台(出ている人・席・表情・背景・色。core/novel-direction.mjsのstageAt)。 */
+/** いまの行の舞台(出ている人・席・表情・背景・色。core/story/novel-direction.mjsのstageAt)。 */
 const stage = computed(() => stageAt(props.scene, lines.value, index.value));
 /** その行の文の見せ方(大きさ)。 */
 const lineStyle = computed(() => lineDirection(line.value));
@@ -751,7 +751,7 @@ defineExpose({ finish, goBack });
   outline: none;
   background: #1d303f;
 }
-/* 背景はCSSで描く(教室の夕方・会館・会場・夜)。色はcore/novel-ui.mjsのNOVEL_BACKGROUND_CSS(ストーリー選択のカードと同じ)。 */
+/* 背景はCSSで描く(教室の夕方・会館・会場・夜)。色はcore/story/novel-ui.mjsのNOVEL_BACKGROUND_CSS(ストーリー選択のカードと同じ)。 */
 
 /* 場所の札: はじめは大きな帯で出て、少しして左上の小さな札になる(4-3)。押して読むのは止めない。 */
 .novel__place {
@@ -844,7 +844,7 @@ defineExpose({ finish, goBack });
 .novel__person--active { filter: none; transform: translateY(-0.6%); }
 .novel__person--hop { animation: novel-hop 240ms ease-out; }
 
-/* キャラの動き(core/novel-direction.mjsのNOVEL_ACTS。長さはmsと同じ)。絵だけを動かし、席は動かさない */
+/* キャラの動き(core/story/novel-direction.mjsのNOVEL_ACTS。長さはmsと同じ)。絵だけを動かし、席は動かさない */
 .novel__figure--hop { animation: novel-act-hop 260ms ease-out; }
 .novel__figure--jump { animation: novel-act-jump 620ms ease-out; }
 .novel__figure--nod { animation: novel-act-nod 420ms ease-in-out; }

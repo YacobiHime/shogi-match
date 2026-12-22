@@ -126,15 +126,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
 import SeasonAward, { type SeasonAwardData } from "./SeasonAward.vue";
-import { createMoveSoundPlayer } from "./core/move-sound";
-import { CEREMONY_STEP_MS } from "./core/team-ceremony.mjs";
-import { portraitUrl } from "./core/team-story.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
+import { CEREMONY_STEP_MS } from "./core/events/team/team-ceremony.mjs";
+import { portraitUrl } from "./core/events/team/team-story.mjs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type View = any;
 
 const props = defineProps({
-  /** 表彰式の画面の形(core/team-ceremony.mjsのteamCeremonyView)。 */
+  /** 表彰式の画面の形(core/events/team/team-ceremony.mjsのteamCeremonyView)。 */
   view: { type: Object as PropType<View>, required: true },
   /** 賞状帳(表彰式で渡す賞状を、ここから探して開く)。 */
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },

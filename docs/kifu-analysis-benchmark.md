@@ -3,7 +3,7 @@
 最終更新: 2026-10-02
 
 棋譜解析はNPSではなく「同じ時間で、強いエンジンの深い解析にどれだけ近づけるか」で評価する。
-実装は`src/core/kifu-analysis-pipeline.mjs`、測定は`scripts/kifu-analysis-benchmark.mjs`にある。
+実装は`src/core/analysis/kifu-analysis-pipeline.mjs`、測定は`scripts/kifu-analysis-benchmark.mjs`にある。
 
 ## 解析の方法(段階解析)
 

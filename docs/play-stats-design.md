@@ -30,7 +30,7 @@
 - 書き込みの量：1人1日に多くて数件。2万／日の上限には、1日に数千人が遊ぶまで届かない。
 - 引き継ぎ・同期では運ばない（運ぶと2台が1台に数えられる）。`save-transfer.mjs`の`TRANSFER_SKIP_KEYS`。データリセットでは「すべて」でだけ消える設定の鍵。
 - 作らないと決めたこと：Google Analytics（Cookieの説明が要り、最初に読むJSが増える）。1日ごとに同じ端末を結び付ける番号。滞在時間・対局の中身。古い記録の自動の削除（TTLは無料のプランで使えない。増え方を見て、要るなら道具に足す）。
-- 検証方法：`src/core/play-stats.test.mjs`、エミュレーターでルール（作れる・2回目は409・違う種類・余計な項目・名前の形は403・読めない）、ブラウザで公開先の名前で開き4つの大きさで送る中身と設定の1行。
+- 検証方法：`src/core/save/play-stats.test.mjs`、エミュレーターでルール（作れる・2回目は409・違う種類・余計な項目・名前の形は403・読めない）、ブラウザで公開先の名前で開き4つの大きさで送る中身と設定の1行。
 - 根拠：UD:2（手数が少ない）・UD:3-1（設定は奥に最小限）・UD:5-2（取り返しのつく操作に確認を出さない）。
 
 ## 3. 数える道具
@@ -39,7 +39,7 @@
 
 ## 4. 実装（2026-12-10、実装・自動テスト済み）
 
-- 送る処理は`src/core/play-stats.mjs`（`recordPlayStat`・`playStatDocId`・`ageBucket`・`deviceKind`・`canSendPlayStats`・保存`play-stats:v1`と`play-stats-optout:v1`）。
+- 送る処理は`src/core/save/play-stats.mjs`（`recordPlayStat`・`playStatDocId`・`ageBucket`・`deviceKind`・`canSendPlayStats`・保存`play-stats:v1`と`play-stats-optout:v1`）。
 - 対局画面は`ShogiMatchGame.vue`の`notePlay`・`PLAY_SCREENS`・`playStatsOptOut`・`decidePlayStatsOptOut`（開いたときは`onMounted`、自由対局は`beginMatch`、大会は`ryuoGame`の見張り）。
 - 設定の1行は`YakobiNote.vue`の`data-note-play-stats`。
 - 気づいたこと：公開ページは`exhibit`の属性を既定で付けているので、棋力テストの答えを送る仕組み（`skill-data.mjs`の`canSendSkillData`）は公開ページでも送っていなかった（同意のシートも出なかった）。意見を送る機能のときに直した（`docs/feedback-design.md`の3章）。

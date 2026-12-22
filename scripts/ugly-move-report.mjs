@@ -6,12 +6,12 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
 import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/game-state';
-import { createNaturalnessEvaluator } from '../src/core/move-naturalness.mjs';
-import { moveContext } from '../src/core/god-move.mjs';
-import { chooseLogicMove } from '../src/core/logic-ai.mjs';
-import { chooseThinkingMove, thinkProfile } from '../src/core/reason-think.mjs';
-import { createRng } from '../src/core/ryuo.mjs';
-import { comparableScore } from '../src/core/move-selection.mjs';
+import { createNaturalnessEvaluator } from '../src/core/ai/move-naturalness.mjs';
+import { moveContext } from '../src/core/coach/god-move.mjs';
+import { chooseLogicMove } from '../src/core/ai/logic-ai.mjs';
+import { chooseThinkingMove, thinkProfile } from '../src/core/ai/reason-think.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo.mjs';
+import { comparableScore } from '../src/core/ai/move-selection.mjs';
 import { createNodeEngine, search } from './lib/node-engine.mjs';
 
 const JUDGE = process.argv.includes('--judge');

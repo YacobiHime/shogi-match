@@ -282,7 +282,7 @@ import {
   removeBox,
   restoreBox,
   sinceText,
-} from "../core/memory-box.mjs";
+} from "../core/brain/memory-box.mjs";
 import {
   addTreasureBox,
   boxBlocker,
@@ -298,7 +298,7 @@ import {
   treasurePalaceOf,
   treasureScenes,
   treasureSets,
-} from "../core/memory-palace.mjs";
+} from "../core/brain/memory-palace.mjs";
 
 type Store = ReturnType<typeof loadMemoryStore>;
 type Box = Store["boxes"][number];

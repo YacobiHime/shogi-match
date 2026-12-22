@@ -77,9 +77,9 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import { STANDARD_SFEN, appendUsiMove, createGameRecord } from "./game-state";
-import { blackWinRate, rateVerdict } from "./core/relay-game.mjs";
-import { peekScene, peekShownPlies, peekThought, peekVoice } from "./core/team-peek.mjs";
-import { portraitUrl } from "./core/team-story.mjs";
+import { blackWinRate, rateVerdict } from "./core/relay/relay-game.mjs";
+import { peekScene, peekShownPlies, peekThought, peekVoice } from "./core/events/team/team-peek.mjs";
+import { portraitUrl } from "./core/events/team/team-story.mjs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Board = any;

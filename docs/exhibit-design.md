@@ -20,7 +20,7 @@
 - 押すと確認を出す。取り消せない操作なので、確認を出す（`UI_Nintendo_Design.md`5-2の「学習の進み具合をリセット」に当たる）。
   - 「記録を消して、最初からにします。」／「名前・成績・教室の進み具合・大会・中断した対局が消えます。音と盤・駒の見た目は残ります。」
   - ボタンは「最初からにする」「やめる」。最初のフォーカスは「やめる」。背景を押す・Esc・ブラウザの戻るは「やめる」。ボタンの並びはアプリのほかの確認（投了・中断した対局）と同じにした（実行が左、やめるが右）。`UI_Nintendo_Implementation.md`3-1の「実行は右」とは逆だが、アプリの中でそろえることを優先した。
-- 「最初からにする」で、このゲームの保存（`yacobihime:shogi-match:`・`shogi-match:`・`shogi-match-`・`shogiMatch`で始まる鍵）を`localStorage`と`sessionStorage`から消し、ページを読み直す。展示する人の設定（音、盤・駒の見た目）は残す（`src/core/exhibit-reset.mjs`の`EXHIBIT_KEEP_KEYS`）。
+- 「最初からにする」で、このゲームの保存（`yacobihime:shogi-match:`・`shogi-match:`・`shogi-match-`・`shogiMatch`で始まる鍵）を`localStorage`と`sessionStorage`から消し、ページを読み直す。展示する人の設定（音、盤・駒の見た目）は残す（`src/core/save/exhibit-reset.mjs`の`EXHIBIT_KEEP_KEYS`）。
 - はじめての案内（`welcome.mjs`）は、残した設定を「遊んだ記録」に数えない。消したあと、次の来場者には案内が出る。前は、盤・駒の見た目を変えただけの端末も「遊んだことのある人」として案内を出さなかったが、設定だけで記録のない端末には案内を出すように変えた（`welcome.test.mjs`）。
 - 確認は閉じずに読み直す。閉じると、ブラウザの戻る操作の見張り（`useBackNavigation`）を外す`history.back()`が走り、読み直しが取り消されるため。
 

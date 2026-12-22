@@ -10,11 +10,11 @@
 //
 // 使い方: node scripts/engine-world-sim.mjs --ladder <自己対局のJSON> [--worlds 12,20,28,36,42] [--seed 52] [--trials 4000]
 import fs from 'node:fs';
-import { createRoster } from '../src/core/ryuo-roster.mjs';
-import { createRng } from '../src/core/ryuo.mjs';
+import { createRoster } from '../src/core/events/ryuo/ryuo-roster.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo.mjs';
 import {
   GROUP_MEAN_RATING, MAX_CPU_LEVEL, MIN_CPU_LEVEL, RATING_PER_LEVEL, WORLD_BASE_RATING, WORLD_SPREAD, winProbability, worldRating,
-} from '../src/core/ryuo-strength.mjs';
+} from '../src/core/events/ryuo/ryuo-strength.mjs';
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);

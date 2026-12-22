@@ -110,7 +110,7 @@
   2. 2日目の方針：今の作戦の助言（`docs/coach-plan-advice-design.md`）の方針の文を1つ。例：「玉を固めてから攻めよう」。
   3. 励まし：段に合わせて1文。苦しいときも責めない（UI 8：評価で人を良い・悪いと判定しない）。
 - 封じ手の良し悪しと、2日目の最善手は言わない。
-- 文は `src/core/title-day.mjs` に `sealAdvice({ summary, plan, userColor })` として置く（画面に依存しない）。
+- 文は `src/core/match/title-day.mjs` に `sealAdvice({ summary, plan, userColor })` として置く（画面に依存しない）。
 
 ### 2-5. ノベルの場面（物語モード・棋士の1年）
 
@@ -151,11 +151,11 @@
 
 | もの | ファイル |
 |---|---|
-| 予告の文（あと○手・次の手が封じ手）、封じ手の番かどうか | `src/core/match-stage.mjs`（`sealCountdown(ply, userColor)` を足す） |
-| 休憩のやこび姫の助言の文 | `src/core/title-day.mjs`（`sealAdvice`） |
+| 予告の文（あと○手・次の手が封じ手）、封じ手の番かどうか | `src/core/match/match-stage.mjs`（`sealCountdown(ply, userColor)` を足す） |
+| 休憩のやこび姫の助言の文 | `src/core/match/title-day.mjs`（`sealAdvice`） |
 | 休憩の画面（①〜④） | 新しい `src/SealBreak.vue`。中で `TitleDaySheet.vue` の `summary` の中身と `NovelScene.vue` を使う。`TitleDaySheet.vue` は、まとめの本文を部品に分けて両方から使う |
 | 封じ手の記入（確認・盤に出さない・止める）、2日目の朝の再開 | `src/ShogiMatchGame.vue`（`sealTitleDay`・`hideStageCard`・`stageDayText` のまわり） |
-| 棋士の1年の封じ手の夜の台本 | `src/core/pro-year.mjs`（`proYearSealScene`）と台本ファイル |
+| 棋士の1年の封じ手の夜の台本 | `src/core/pro-year/pro-year.mjs`（`proYearSealScene`）と台本ファイル |
 
 ## 6. テスト
 
@@ -177,7 +177,7 @@
 
 ## 8. 実装（2026-11-10、実装・自動テスト済み）
 
-- 予告：`src/core/match-stage.mjs` の `sealCountdown`（`SEAL_COUNTDOWN_FROM` = 3）と、対局の札の日付の言葉 `stageDayLabel`。
+- 予告：`src/core/match/match-stage.mjs` の `sealCountdown`（`SEAL_COUNTDOWN_FROM` = 3）と、対局の札の日付の言葉 `stageDayLabel`。
   - 残りの数は、プレイヤーがあと何回指すか（封じ手の手を含む）を `ceil((sealPly - ply) / 2)` で数える。2-1の式とは、相手の手番のときだけ1少なくなる。相手の手番では、次に自分が指す手がもう封じ手なので、「あと1手」と出るほうが正しいため。
 - 帯とやこび姫の一言：対局画面の `sealTurn`・`data-seal-band`・`SEAL_TURN_LINE`。
   - 帯は盤の上の端の右に寄せた。名札と相手の時計が左上と中央に並ぶので、重ならないようにするため。
@@ -196,11 +196,11 @@
   - まとめは `TitleDaySheet.vue` を `embedded` で中に出す（背景と閉じるボタンなし）。やこび姫の助言の欄（`advice`、`data-day-advice`）は、このとき足した。
   - 段はゲームの記録の `sealBreak` に保存する（`setSealBreakStep`）。
   - 戻る操作（`screens` → `goBack`）は段を進めるだけで、対局からは離れない。
-- やこび姫の助言：`src/core/title-day.mjs` の `sealAdvice`（`sealGrade`）。
+- やこび姫の助言：`src/core/match/title-day.mjs` の `sealAdvice`（`sealGrade`）。
   - 総評、2日目の方針、励ましの3行。
   - 形勢の段は4つ。勝率40%以下は「少し苦しい形」と言う（責めない言い方）。
   - 1日目の流れは20手目あたりの勝率と封じ手のときの勝率の差で言う。
-- ノベル：`src/core/pro-year-story.mjs` に、封じ手の夜の場面を3本足した（`pro-seal-lead`・`pro-seal-tie`・`pro-seal-kado`）。
+- ノベル：`src/core/pro-year/pro-year-story.mjs` に、封じ手の夜の場面を3本足した（`pro-seal-lead`・`pro-seal-tie`・`pro-seal-kado`）。
   - どれを出すかは `proYearSealSceneId` が決める。
   - 対局画面の `sealBreakScene` は、棋士の1年の二日制の番勝負のときだけ場面を渡す。
   - 竜王戦・名人戦ではまだ出さない。

@@ -5,13 +5,13 @@
 //   各手の評価値（先手から見た値）と最善手を表示するので、解説を付ける場面選びに使う。
 import fs from "node:fs";
 import "./lib/ts-register.mjs";
-const { chooseAwareMove } = await import("../src/core/aware-move-choice.mjs");
-const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
+const { chooseAwareMove } = await import("../src/core/ai/aware-move-choice.mjs");
+const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
 import { Position } from "tsshogi";
-import { chooseCpuMove } from "../src/core/cpu-move-choice.mjs";
-import { comparableScore } from "../src/core/move-selection.mjs";
-import { formatHintMove } from "../src/core/match-assists.mjs";
-import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from "../src/core/strength-settings.mjs";
+import { chooseCpuMove } from "../src/core/ai/cpu-move-choice.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
+import { formatHintMove } from "../src/core/coach/match-assists.mjs";
+import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from "../src/core/ai/strength-settings.mjs";
 import { STANDARD_SFEN, createNodeEngine, legalMoves, search, seededRandom } from "./lib/node-engine.mjs";
 
 const MAX_PLY = 200;

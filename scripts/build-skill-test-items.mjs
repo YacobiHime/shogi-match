@@ -36,15 +36,15 @@ import fs from "node:fs";
 import path from "node:path";
 import "./lib/ts-register.mjs";
 import { Position } from "tsshogi";
-import { comparableScore } from "../src/core/move-selection.mjs";
-import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from "../src/core/strength-settings.mjs";
-import { material, playLight, replyLoss, stateFromSfen } from "../src/core/logic-position.mjs";
-import { SAVE_LOSS_MAX, TAKE_GAIN_MIN, THREAT_LOSS_MIN, isCaptureMove, materialSwing, passLoss, profitableCaptures, savingMoves } from "../src/core/skill-test-promise.mjs";
-import { detectTesujiShape, tesujiShape } from "../src/core/tesuji-shape.mjs";
-import { OPENING_CASTLES } from "../src/core/opening-guide.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
+import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from "../src/core/ai/strength-settings.mjs";
+import { material, playLight, replyLoss, stateFromSfen } from "../src/core/ai/logic-position.mjs";
+import { SAVE_LOSS_MAX, TAKE_GAIN_MIN, THREAT_LOSS_MIN, isCaptureMove, materialSwing, passLoss, profitableCaptures, savingMoves } from "../src/core/skill/skill-test-promise.mjs";
+import { detectTesujiShape, tesujiShape } from "../src/core/coach/tesuji-shape.mjs";
+import { OPENING_CASTLES } from "../src/core/opening/opening-guide.mjs";
 import { STANDARD_SFEN, createNodeEngine, legalMoves, projectRoot, search, seededRandom } from "./lib/node-engine.mjs";
-const { chooseAwareMove } = await import("../src/core/aware-move-choice.mjs");
-const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
+const { chooseAwareMove } = await import("../src/core/ai/aware-move-choice.mjs");
+const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

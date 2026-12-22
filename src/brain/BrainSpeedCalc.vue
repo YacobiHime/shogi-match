@@ -53,7 +53,7 @@ import {
   nextSpeedLevel,
   perProblemText,
   speedProblems,
-} from "../core/brain-calc.mjs";
+} from "../core/brain/brain-calc.mjs";
 
 const props = defineProps({
   /** train(コース・自由練習)か、measure(前と後をくらべる測定。いつも段1)。 */

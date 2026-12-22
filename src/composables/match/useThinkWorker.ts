@@ -1,7 +1,7 @@
 // 理由で指す棋士の考え方(reason-think.mjs)を、Workerで動かす(docs/disciple-mode-design.mdの34-17)。
 // 1手に1〜2秒かかるので、画面の糸で動かすと観戦の盤が止まる。Workerが使えない環境では、その場で考える。
-import ThinkWorker from "../../core/reason-think-worker.mjs?worker&inline";
-import { thinkHere } from "../../core/reason-think.mjs";
+import ThinkWorker from "../../core/ai/reason-think-worker.mjs?worker&inline";
+import { thinkHere } from "../../core/ai/reason-think.mjs";
 
 type ThinkRequest = {
   sfen: string; levels: Record<string, number>; planMove: string | null; seed: number; budgetMs?: number; lastMove?: string | null;

@@ -5,9 +5,9 @@
 //   research: 熟練度が上限になるまで研究ばかり(上限のあとは train)
 // 比べるのは、研修会の入会・奨励会の編入・四段になった割合と早さ、終わったときの評価。
 // 使い方: npx vite-node scripts/disciple-research-balance.mjs -- [--runs 60] [--every 3]
-import { DISCIPLES, STAT_KEYS } from '../src/core/disciple-strength.mjs';
-import { chooseAction, chooseWords, createDiscipleRun, playEvent, turnKind } from '../src/core/disciple-run.mjs';
-import { bookHeadline } from '../src/core/disciple-plans.mjs';
+import { DISCIPLES, STAT_KEYS } from '../src/core/disciple/disciple-strength.mjs';
+import { chooseAction, chooseWords, createDiscipleRun, playEvent, turnKind } from '../src/core/disciple/disciple-run.mjs';
+import { bookHeadline } from '../src/core/disciple/disciple-plans.mjs';
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

@@ -106,7 +106,7 @@
 
 | もの | 置き場所 |
 | --- | --- |
-| まとめ・控室の声・封じ手予想・勝負メシの献立・観戦記の文と保存 | `src/core/title-day.mjs`（画面に依存しない） |
+| まとめ・控室の声・封じ手予想・勝負メシの献立・観戦記の文と保存 | `src/core/match/title-day.mjs`（画面に依存しない） |
 | 記録・札・シート | `src/ShogiMatchGame.vue`の`titleDay`・`daySummaryOpen`・`lunchOffer`、まとめと観戦記のシートは`src/TitleDaySheet.vue` |
 | ノートの観戦記 | `src/YakobiNote.vue`の「大会」の項目 |
 
@@ -121,7 +121,7 @@
 
 ## 7. 実装（2026-10-23）
 
-- **純粋な処理**：`src/core/title-day.mjs`（記録`emptyDay`・`normalizeDay`・`noteDayRate`・`noteDayThink`・`trimDay`、まとめ`daySummary`・`ratePoints`、控室の顔ぶれ`roomMembers`と声`roomVoices`、開封`unsealCard`、勝負メシ`lunchMenu`・`opponentMeal`、観戦記`turningPoint`・`writeKansenki`・`loadKansenki`・`saveKansenki`）。テストは`title-day.test.mjs`。
+- **純粋な処理**：`src/core/match/title-day.mjs`（記録`emptyDay`・`normalizeDay`・`noteDayRate`・`noteDayThink`・`trimDay`、まとめ`daySummary`・`ratePoints`、控室の顔ぶれ`roomMembers`と声`roomVoices`、開封`unsealCard`、勝負メシ`lunchMenu`・`opponentMeal`、観戦記`turningPoint`・`writeKansenki`・`loadKansenki`・`saveKansenki`）。テストは`title-day.test.mjs`。
 - **画面**：`src/ShogiMatchGame.vue`の`titleDay`（`ryuoGame.day`）・`sealTitleDay`・`unsealView`・`lunchOffer`・`daySummaryView`・`writeTitleKansenki`。シートは`src/TitleDaySheet.vue`（`mode`が`summary`か`kansenki`）。やこびノートの「大会」の項目に「観戦記」を足した（新しい順に3局、「すべて見る」で全部）。
 - **封じ手予想**：助言の読み（`updateDedicatedCoachAdvice`）の最善手を`roomPick`に覚えておき、封じ手の1手前の局面のものを予想にする。新しい探索は足さない。助言が「なし」のとき（読みがないとき）は予想を出さない。
 - **設計から変えたこと**：
@@ -185,13 +185,13 @@
 
 | もの | 置き場所 |
 | --- | --- |
-| 料理の一言・札・やこび姫と相手の一言・控室の注文・パワー・勝負メシ帳 | `src/core/title-day.mjs`（`MEAL_NOTES`・`lunchCard`・`lunchCoachLine`・`lunchOpponentLine`・`lunchRushLine`・`mealPowerLine`・`loadMealBook`・`noteMealBook`・`mealBookView`） |
+| 料理の一言・札・やこび姫と相手の一言・控室の注文・パワー・勝負メシ帳 | `src/core/match/title-day.mjs`（`MEAL_NOTES`・`lunchCard`・`lunchCoachLine`・`lunchOpponentLine`・`lunchRushLine`・`mealPowerLine`・`loadMealBook`・`noteMealBook`・`mealBookView`） |
 | 札・一言・おまかせ・控室・パワー・勝ちメシ | `src/ShogiMatchGame.vue`の`chooseLunch`・`withMealPower`・`recordTitleMeal`・`resultMeal` |
 | 勝負メシ帳 | `src/YakobiNote.vue`の「大会」 |
 
 ### 8-7. 実装（2026-10-27）
 
-- **純粋な処理**：`src/core/title-day.mjs`に`MEAL_NOTES`（45品の一言）・`lunchCoachLine`・`lunchOpponentLine`・`lunchCard`・`lunchRushLine`・`mealPowerLine`・`lunchAutoDue`・`lunchRushDue`・`mealPowerDue`と、勝負メシ帳（`emptyMealBook`・`loadMealBook`・`saveMealBook`・`noteMealBook`・`winningMeals`・`mealBookView`）を足した。1局の記録（`emptyDay`）に`mealAt`・`power`・`rush`を足した（前の保存は`normalizeDay`で0・falseにする）。観戦記は、勝った局に勝負メシがあれば最後の段落に「昼の○○は、○○の勝ちメシになった。」を足す。テストは`title-day.test.mjs`。
+- **純粋な処理**：`src/core/match/title-day.mjs`に`MEAL_NOTES`（45品の一言）・`lunchCoachLine`・`lunchOpponentLine`・`lunchCard`・`lunchRushLine`・`mealPowerLine`・`lunchAutoDue`・`lunchRushDue`・`mealPowerDue`と、勝負メシ帳（`emptyMealBook`・`loadMealBook`・`saveMealBook`・`noteMealBook`・`winningMeals`・`mealBookView`）を足した。1局の記録（`emptyDay`）に`mealAt`・`power`・`rush`を足した（前の保存は`normalizeDay`で0・falseにする）。観戦記は、勝った局に勝負メシがあれば最後の段落に「昼の○○は、○○の勝ちメシになった。」を足す。テストは`title-day.test.mjs`。
 - **画面**：`ShogiMatchGame.vue`の`chooseLunch`（札`lunch`・やこび姫の一言・相手の一言）、手数の見張りでおまかせ（`lunchAutoDue`）と控室の注文（`lunchRushDue`。中継を切っているときは出さずに済ませる）、ほめ言葉の`withMealPower`、終局の`recordTitleMeal`と結果の窓の`resultMeal`。勝負メシの札のボタンは勝ちメシの品に★（読み上げは「○○（勝ちメシ）」）。やこびノートの「大会」に勝負メシ帳。
 - **設計から変えたこと**：相手の一言の口調は`match-presence.mjs`の`opponentVoice`（攻め・受け・バランス・羽音・善彦）を使う。控室の注文は、中継の1行で、ほかの控室の一言と同じく新しいものが上書きする（重なると先の一言はすぐ消える）。
 - **確かめたこと**：390×844・820×1180・1366×768で、竜王戦の防衛戦の七番勝負第1局を、手を1手ずつ流し込んで進めた。22手目の札（前に勝った品に★）から選ぶと、お昼の休憩の札（器・海鮮丼・「海の幸たっぷり」・「天鷺善彦九段は ジンギスカン定食」）、やこび姫の「海鮮丼、海の幸たっぷりだね！ 午後もがんばろう！」、中継の1行に相手（善彦）の「ジンギスカン定食か。ここの名物だよ」が出て、盤は動かないこと。4手後に「控室：海鮮丼の注文が相次いでいます」、ほめ言葉に「海鮮丼パワーだね！」が1回だけ付くこと。選ばずに指すと28手目に「お昼の休憩・おまかせ」の札が出ること。投了すると勝負メシ帳に食べた回数が残り、観戦記に勝ちメシは書かれないこと。勝ちメシの行（結果の窓）は、表示だけを確かめた。やこびノートの勝負メシ帳は3つの大きさで見た。実際に勝って勝ちメシになる流れと、実際に指して確かめるのは、まだ。

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const fake = vi.hoisted(() => ({ mounted: [] as (() => void)[], unmounted: [] as (() => void)[], refresh: vi.fn(), head: vi.fn(), upload: vi.fn(), download: vi.fn(), remove: vi.fn() }));
 vi.mock("vue", async () => ({ ...await vi.importActual("vue"), onMounted: (fn: () => void) => fake.mounted.push(fn), onBeforeUnmount: (fn: () => void) => fake.unmounted.push(fn) }));
-vi.mock("../core/cloud-sync.mjs", async () => ({ ...await vi.importActual("../core/cloud-sync.mjs"), refreshSession: fake.refresh, readCloudHead: fake.head, uploadCloudSave: fake.upload, downloadCloudSave: fake.download, deleteCloudSave: fake.remove }));
+vi.mock("../core/save/cloud-sync.mjs", async () => ({ ...await vi.importActual("../core/save/cloud-sync.mjs"), refreshSession: fake.refresh, readCloudHead: fake.head, uploadCloudSave: fake.upload, downloadCloudSave: fake.download, deleteCloudSave: fake.remove }));
 import { useCloudSync } from "./useCloudSync";
-import { CLOUD_SYNC_KEY, CloudSyncError, newCloudState, saveCloudState, saveFingerprint } from "../core/cloud-sync.mjs";
-import { collectSave, encodeSave } from "../core/save-transfer.mjs";
+import { CLOUD_SYNC_KEY, CloudSyncError, newCloudState, saveCloudState, saveFingerprint } from "../core/save/cloud-sync.mjs";
+import { collectSave, encodeSave } from "../core/save/save-transfer.mjs";
 const KEY = "yacobihime:shogi-match:player-rating";
 function memory(): Storage {
   const data = new Map<string, string>();

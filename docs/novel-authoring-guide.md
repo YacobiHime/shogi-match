@@ -3,8 +3,8 @@
 この文書は、物語モード・団体戦・棋士の1年などのノベルの場面（会話の場面）を書く人のための手引きです。人でもAIでも、この文書だけを読めば、正しい台本を書いて、検査を通し、試し読みできるように書いてあります。
 
 - エンジンの設計と決めた理由は`docs/novel-scene-design.md`（演出と台本の形は12章）。
-- 画面は`src/NovelScene.vue`、演出の語彙と検査は`src/core/novel-direction.mjs`、台本の読み込みは`src/core/novel-script.mjs`。
-- 語彙（動き・漫符など）を足したら、この文書の表も直します。`src/core/novel-library.test.mjs`が、表に全部のidがあるかを見張ります。
+- 画面は`src/NovelScene.vue`、演出の語彙と検査は`src/core/story/novel-direction.mjs`、台本の読み込みは`src/core/story/novel-script.mjs`。
+- 語彙（動き・漫符など）を足したら、この文書の表も直します。`src/core/story/novel-library.test.mjs`が、表に全部のidがあるかを見張ります。
 
 ## 1. いちばん短い台本
 
@@ -29,10 +29,10 @@ summary: 放課後の空き教室で、羽音と少し話す。
 1. **書く**：`src/story/scenes/<id>.md`に台本を書く（この文書の3〜6章）。
 2. **試し読み**：`npm run novel-editor`で開くページに台本を貼り、「再生」を押す。検査の結果も右に出る（9章）。
 3. **検査**：`npm run novel:check`（ファイルを指定してもよい：`npm run novel:check -- src/story/scenes/first-talk.md`）。まちがいが0件になるまで直す。
-4. **物語の目録に載せる**（メインの話のとき）：`src/core/story-mode.mjs`の`STORY_EPISODES`のメインの行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。
+4. **物語の目録に載せる**（メインの話のとき）：`src/core/story/story-mode.mjs`の`STORY_EPISODES`のメインの行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。
 5. **テスト**：`npm test`。`novel-library.test.mjs`が`src/story/scenes/`の台本を全部検査し、まちがいがあると落ちる。
 
-大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/team-story.mjs`・`src/core/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
+大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/events/team/team-story.mjs`・`src/core/pro-year/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
 
 ## 3. 台本の形
 
@@ -283,7 +283,7 @@ npm run novel-editor
 
 ## 10. JavaScriptの台本（組み込みの場面）に演出を書く
 
-団体戦（`src/core/team-story.mjs`）と棋士の1年（`src/core/pro-year-scenes.mjs`）の台本は`line(who, face, text, fx)`の4つめに演出を書きます。名前はidで書きます。
+団体戦（`src/core/events/team/team-story.mjs`）と棋士の1年（`src/core/pro-year/pro-year-scenes.mjs`）の台本は`line(who, face, text, fx)`の4つめに演出を書きます。名前はidで書きます。
 
 ```js
 line('momoka', 'neutral', '優勝……！ 私たち、日本一だよ！', { act: 'jump', emote: 'sparkle' }),
@@ -331,7 +331,7 @@ docs/novel-authoring-guide.md のきまりに従って、src/story/scenes/<id>.m
 - 長さ：12行まで。1行60字まで。
 - 演出：大事な行にだけ付け、大きい演出は1〜2回まで。演出と同じ意味を文でも書く。
 - 書いたら npm run novel:check -- src/story/scenes/<id>.md を実行し、まちがいと注意が0件になるまで直す。
-- 物語の目録に載せるときは、src/core/story-mode.mjs の STORY_EPISODES の行に scene を書き、npm test を通す。
+- 物語の目録に載せるときは、src/core/story/story-mode.mjs の STORY_EPISODES の行に scene を書き、npm test を通す。
 ```
 
 書けたら、試し読みのページで実際に読んで、気持ちと演出が合っているかを人が確かめます。検査は書きまちがいを見つけますが、面白いかどうかは見つけられません。

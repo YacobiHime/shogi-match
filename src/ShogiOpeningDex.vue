@@ -221,19 +221,19 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import OpeningFortune, { type FortuneAction } from "./OpeningFortune.vue";
-import { openingPlanById } from "./core/opening-catalog.mjs";
+import { openingPlanById } from "./core/opening/opening-catalog.mjs";
 import { STANDARD_SFEN } from "./game-state";
 import {
   OPENING_CASTLES,
   OPENING_CASTLE_GROUPS,
   OPENING_GUIDE_ROUTINES,
   OPENING_STRATEGIES,
-} from "./core/opening-guide.mjs";
-import { developableBases } from "./core/my-openings.mjs";
-import { openingExplanation } from "./core/opening-explanations.mjs";
-import { formatHintMove } from "./core/match-assists.mjs";
-import { buildOpeningDexSteps } from "./core/opening-dex-replay.mjs";
-import { loadCollection } from "./core/collection.mjs";
+} from "./core/opening/opening-guide.mjs";
+import { developableBases } from "./core/opening/my-openings.mjs";
+import { openingExplanation } from "./core/opening/opening-explanations.mjs";
+import { formatHintMove } from "./core/coach/match-assists.mjs";
+import { buildOpeningDexSteps } from "./core/dex/opening-dex-replay.mjs";
+import { loadCollection } from "./core/progress/collection.mjs";
 
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },
@@ -328,7 +328,7 @@ function toListItem(item: any) {
     : "";
   return { id: item.id, label: item.label, sideTag, collected: collection.formations[item.label]?.count ?? 0 };
 }
-// 対局で組んだことのある戦法・囲いには★を付ける(core/collection.mjsのコレクション)。
+// 対局で組んだことのある戦法・囲いには★を付ける(core/progress/collection.mjsのコレクション)。
 const collection = loadCollection((() => {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

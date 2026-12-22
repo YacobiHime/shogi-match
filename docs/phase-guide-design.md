@@ -93,13 +93,13 @@
 
 - やこび姫の助言の読み（`updateDedicatedCoachAdvice`）が終わったとき、その局面の印（SFENと手数）と一緒に、評価値・自玉の詰めろ・最善手・最善手が詰めろかを残す（`phaseReading`）。
 - 欄は、残した読みが今の局面のものであるときだけ使う。違えば、局面から数えられるもの（玉の堅さ・攻める筋・駒の損得・王手・迫っている）だけで出す。読み終える前に過ぎた局面の読みは使わない（`coach-advice-scheduler.mjs`の`isStaleAdvice`と同じ考え）。
-- 画面に依存しない計算は`src/core/phase-guide.mjs`に置き、テストを書く。
+- 画面に依存しない計算は`src/core/opening/phase-guide.mjs`に置き、テストを書く。
 
 ## 7. 置き場所
 
 | 何 | どこ |
 |---|---|
-| 段階の判定・方針・玉の堅さ・攻める筋・速度計・今やること・言葉 | `src/core/phase-guide.mjs`（`guidePhase`・`middleBoard`・`endgameGauge`・`kingSafety`・`attackFile`・`PHASE_GUIDE_TEXT`） |
+| 段階の判定・方針・玉の堅さ・攻める筋・速度計・今やること・言葉 | `src/core/opening/phase-guide.mjs`（`guidePhase`・`middleBoard`・`endgameGauge`・`kingSafety`・`attackFile`・`PHASE_GUIDE_TEXT`） |
 | はじめての1行を見た印 | `phase-guide:v1`（データリセットの設定の鍵） |
 | 欄 | `src/ShogiMatchGame.vue`の定跡の案内の欄（`shogi-game__opening-guide`）の中に、`phaseGuide`が出す`shogi-game__phase-guide` |
 | 読みを残す | `ShogiMatchGame.vue`の`phaseReading`（`updateDedicatedCoachAdvice`の中で書く） |

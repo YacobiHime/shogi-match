@@ -91,7 +91,7 @@
 - 例の台詞はそのまま場面へ割り当てず、口ぐせと話し方の型を借りる。
 - 将棋の場面では、「へえ」「なるほど」で相手の手を認め、「〜だね」「〜だよ」「〜でしょ」で短く言い切らずに伝える。
 - 負けても取り乱さない。悔しさは「悔しいけど」と短く言い、「次は勝つから」と不器用な負けず嫌いを見せる。
-- 台詞の置き場所：対局前後の一言`src/core/ryuo-story.mjs`の`HANANE_LINES`、対局中の一言`src/core/match-presence.mjs`の`LINES.hanane`、中継の解説`src/core/relay-commentary.mjs`の`ha`と心の声`THOUGHTS.hanane`、勝負メシの一言と封じ手の休憩の解説`src/core/title-day.mjs`、奨励会の一言`src/core/shoreikai-speech.mjs`の`HANANE_SHOREIKAI_LINES`。
+- 台詞の置き場所：対局前後の一言`src/core/events/ryuo/ryuo-story.mjs`の`HANANE_LINES`、対局中の一言`src/core/match/match-presence.mjs`の`LINES.hanane`、中継の解説`src/core/relay/relay-commentary.mjs`の`ha`と心の声`THOUGHTS.hanane`、勝負メシの一言と封じ手の休憩の解説`src/core/match/title-day.mjs`、奨励会の一言`src/core/events/shoreikai-speech.mjs`の`HANANE_SHOREIKAI_LINES`。
 
 ## 5. 履歴
 

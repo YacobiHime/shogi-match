@@ -90,7 +90,7 @@
 
 <script setup lang="ts">
 import { ref, type PropType } from "vue";
-import { PREDICT_UNTIL_PLY } from "./core/relay-fun.mjs";
+import { PREDICT_UNTIL_PLY } from "./core/relay/relay-fun.mjs";
 
 export type LivePanelView = {
   label: string;

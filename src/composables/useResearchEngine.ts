@@ -1,5 +1,5 @@
 import { ref, shallowRef } from "vue";
-import type { ShogiEngine } from "../core/engine.js";
+import type { ShogiEngine } from "../core/ai/engine.js";
 
 /**
  * 研究モードの検討(docs/research-mode-design.mdの3-3)。1つのエンジンで今の局面を読み続け、途中の候補と読みの情報を出す。

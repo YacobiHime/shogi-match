@@ -30,8 +30,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, type PropType } from "vue";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
-import { teamUserLine } from "./core/team-battle.mjs";
+import { memberAbilityView } from "./core/events/ryuo/ryuo-book.mjs";
+import { teamUserLine } from "./core/events/team/team-battle.mjs";
 
 type Status = {
   id: string; name: string; you: boolean; story: string | null; seat: string; dan: string; school?: string; vsText?: string;

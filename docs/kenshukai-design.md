@@ -131,12 +131,12 @@
 
 ## 10. 実装（2026-10-24）
 
-- **処理**：`src/core/kenshukai.mjs`（画面・保存の仕組み・暦に依存しない）。昇級の記録（`addToRecord`・`promotionReached`・`promotionProgress`）と降級点（`addToSlump`・`slumpWarning`）は、奨励会の関数をそのまま使う。テストは`kenshukai.test.mjs`。
+- **処理**：`src/core/events/kenshukai.mjs`（画面・保存の仕組み・暦に依存しない）。昇級の記録（`addToRecord`・`promotionReached`・`promotionProgress`）と降級点（`addToSlump`・`slumpWarning`）は、奨励会の関数をそのまま使う。テストは`kenshukai.test.mjs`。
   - 規定：`KENSHUKAI_SCALES`・`promotionRule`（上がった先のクラスで、F1へ・E2〜C1へ・B2〜Sへの3段階）、`examJoinClass`（入会試験の成績で入るクラス）、`shidoHandicap`（クラスで決まる手合い）、`kenshukaiLevel`（7章の換算）、`recommendedEntryClass`。
   - 世界：`createWorld`（クラスごとに規模の人数。A2以上は少し少なく）。ほかの研修会員は才能による伸びで上がり、A2・A1・Sの人は1か月に6%・12%・25%で奨励会へ移る（便り）。21歳で卒業。3か月ごとに入会。例会1回は半月。
   - 挑戦：`createKenshukaiRun`（入会試験から。竜王戦の名簿から指導対局の先生の候補を10人写す）、`recordKenshukaiGame`（1局を記録し、試験・例会を進めて次の1局を決める）、`describeKenshukai`（画面に出す形）、`nameboard`、`closeKenshukaiRun`（`transfer`は資格があるときだけ「編入」として残す）、`loadKenshukai`・`saveKenshukai`。
   - 例会の相手は、クラスが1つ上下までの研修会員。同じクラスに同期がいれば6割で当てる。ほかの研修会員の例会の結果はプレイヤーの局ごとに、同じ回の対局を前に決めて速報に使う。
-- **台詞と判子**：`src/core/kenshukai-speech.mjs`。判子は、S・A2（最大）、入会・昇級（Bから上は大きめ）、指導対局で勝った、降級点が消えた、降級、降級点。
+- **台詞と判子**：`src/core/events/kenshukai-speech.mjs`。判子は、S・A2（最大）、入会・昇級（Bから上は大きめ）、指導対局で勝った、降級点が消えた、降級、降級点。
 - **画面**：`src/ShogiKenshukai.vue`（大会の画面の中に出す）。奨励会の画面の部品と名札掛け（`ShoreikaiNameboard.vue`を、列の数といちばん上の列を選べるようにした）を使う。入口・入会試験（○●と、どの勝ち数でどのクラスから入るかの3つの札）・例会（編入の札・名札掛け・昇級までの残り・今日の4局の○●と「指導」の印・便り）・Sクラス（修了証の飾り・「修了証を受け取る」・「奨励会へ編入」・「研修会を終える」）。
 - **対局との連携**（`src/ShogiMatchGame.vue`）：`ryuoGame.event`に`kenshukai`を足し（大会の名前は`tournamentEventOf`で確かめる）、竜王戦・名人戦・奨励会と同じ`startRyuoMatch`で始める。指導対局は`learningStartPosition`の駒落ちの開始局面で、プレイヤーは下手（先手の側）、上手のCPUが先に指し、作戦の指定はしない。平手でないので、レーティングとLvの壁には数えない（`recordRatedGame`の平手の条件のまま）。千日手は、平手なら先後を入れ替え、駒落ちなら同じ手合いで指し直す。A2・Sに上がったら賞状を賞状帳に足す（`kenshukaiAward`）。対局の札は「研修会 D2クラス」「研修会 入会試験（D2受験）」、背景は道場。
 - **奨励会とのつながり**：研修会の「編入する」で、研修会を閉じて、奨励会のキャリアに編入の資格を書き、奨励会の入口へ移る（`docs/shoreikai-design.md`の16章）。奨励会の挑戦の途中は編入のボタンを押せない（「終えたら編入できるよ」）。奨励会の不合格の画面の「研修会へ」で、研修会の入口へ（やこび姫が編入の道を話す）。

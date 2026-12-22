@@ -6,11 +6,11 @@
 import { Position } from 'tsshogi';
 import { createNodeEngine } from './lib/node-engine.mjs';
 import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/game-state';
-import { chooseFollowMove, chooseReasonMove, reasonProfile, REASON_TEXT } from '../src/core/reason-move.mjs';
-import { createBookTracker, followUpTurn, noteBook } from '../src/core/strategy-mastery.mjs';
-import { nextOpeningPlanMove } from '../src/core/opening-guide.mjs';
-import { rankedCandidates } from '../src/core/relay-game.mjs';
-import { createRng } from '../src/core/ryuo.mjs';
+import { chooseFollowMove, chooseReasonMove, reasonProfile, REASON_TEXT } from '../src/core/ai/reason-move.mjs';
+import { createBookTracker, followUpTurn, noteBook } from '../src/core/disciple/strategy-mastery.mjs';
+import { nextOpeningPlanMove } from '../src/core/opening/opening-guide.mjs';
+import { rankedCandidates } from '../src/core/relay/relay-game.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo.mjs';
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

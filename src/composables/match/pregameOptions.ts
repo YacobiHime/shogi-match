@@ -1,6 +1,6 @@
 import type { PickerValue } from "../../PregamePicker.vue";
-import { LEARNING_ASSIST_LIMITS, LEARNING_HANDICAPS } from "../../core/learning-setup.mjs";
-import { CPU_STRENGTH_PRESETS } from "../../core/strength-settings.mjs";
+import { LEARNING_ASSIST_LIMITS, LEARNING_HANDICAPS } from "../../core/match/learning-setup.mjs";
+import { CPU_STRENGTH_PRESETS } from "../../core/ai/strength-settings.mjs";
 
 // 対局準備の選択肢と、それを選択シートの項目・行の表示へ変える関数。
 // どの行を出すか(pregameSides・pregameCommonRows)と選んだ値の反映(onPregamePick)は、ShogiMatchGame.vueにある。

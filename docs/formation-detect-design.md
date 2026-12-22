@@ -303,7 +303,7 @@
 
 ## 9. 精度の確かめ方
 
-1. **名前ごとの正解の束**（`src/core/formation-catalog.test.mjs`）。名前ごとに次の局面を持つ。
+1. **名前ごとの正解の束**（`src/core/opening/formation-catalog.test.mjs`）。名前ごとに次の局面を持つ。
    - **付く局面**：
      - 初めの配置から、その形を組む手順を指した局面。定跡補助に手順があればそれを使い、なければ手順を書く。
      - 先手と後手の両方で確かめる。
@@ -371,7 +371,7 @@
     - ★（1〜5の初期値）
     - 進化のもと
   - 同じ作戦の2つの呼び方は`FORMATION_SAME_NAMES`。定跡エディターの上書きで作戦カードの名前が変わるもの（鬼殺し・原始鬼殺しなど）。
-  - 目録をまとめるのは`src/core/formation-catalog.mjs`の`formationCatalog`。作戦カードの目録に★と進化のもとを足し、作戦カードのない名前を`catalogOnly`のカードとして後ろに足す。
+  - 目録をまとめるのは`src/core/opening/formation-catalog.mjs`の`formationCatalog`。作戦カードの目録に★と進化のもとを足し、作戦カードのない名前を`catalogOnly`のカードとして後ろに足す。
   - アルバムの戦法・囲いは72枚から140枚になった。
 - **作戦カードのない名前のカード**：
   - 小さな盤は規則の形の駒で描く（`formationShapes`、`FormationThumb.vue`の`shape`）。

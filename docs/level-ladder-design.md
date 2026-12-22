@@ -166,10 +166,10 @@
 
 ## 11. 段階1の実装（2026-10-22）
 
-- 表: `src/core/strength-settings.mjs`の`CPU_STRENGTH_PRESETS`（41個。各Lvに`source`）。もとの校正は`CALIBRATION_PRESETS`に残し、設定はすべて`sourceLevelSettings(source)`で作る（Lv0とLv40は技量の曲線の両端のまま。Lv40は変えていない）。
+- 表: `src/core/ai/strength-settings.mjs`の`CPU_STRENGTH_PRESETS`（41個。各Lvに`source`）。もとの校正は`CALIBRATION_PRESETS`に残し、設定はすべて`sourceLevelSettings(source)`で作る（Lv0とLv40は技量の曲線の両端のまま。Lv40は変えていない）。
 - `source`は自己対局で測って決めた（`docs/difficulty-calibration.md`の2026-10-22の節）。5級（Lv11）からタイトル保持者（Lv39）までを等しい間隔（自己対局で1Lvあたり約69）にした。結果として、段位の名前は前の表とほぼ同じ強さに並んだ。
 - レーティング: `player-rating.mjs`の`levelRating`（`60 × Lv − 30`、Lv0は0）、`ratingLevel`、`recommendedLevel`（Lv1から）、`isRatedLevel`（Lv0は数えない）、`INITIAL_RATING = 30`。
-- 移しかえ: `src/core/level-ladder.mjs`（前の表のLv↔新しい表のLv、レーティング、名前、期の棋士のLv）。レーティングは`migrateRatingSnapshot`（`ladder: 2`、知らせ`ladderNotice`）、コレクションは`loadCollection`（解放していた着せ替えを`grantedThemes`に残す）、竜王戦・名人戦の期は`migrateSeasonLevels`。
+- 移しかえ: `src/core/ai/level-ladder.mjs`（前の表のLv↔新しい表のLv、レーティング、名前、期の棋士のLv）。レーティングは`migrateRatingSnapshot`（`ladder: 2`、知らせ`ladderNotice`）、コレクションは`loadCollection`（解放していた着せ替えを`grantedThemes`に残す）、竜王戦・名人戦の期は`migrateSeasonLevels`。
 - 竜王戦の難易度: `ryuo-strength.mjs`は前の表のLvで校正した表のまま、出入りで`ladderLevelFromOld`・`oldLevelFromLadder`を通す。大会の棋士はLv1（15級）から（`MIN_CPU_LEVEL = 1`）。前の16級より弱かった難易度1〜4の6組は15級にそろう（難易度の幅を新しい表で見直すのは、あとで）。
 - 棋力測定: `skill-estimate.mjs`の平均損失からのLvを、新しい表のLvで返す（診断の上端は約Lv27.75）。続けて測るときの幅は6。
 - 安全網: 15級（Lv1）に3連敗したら、Lv0（練習相手）と飛車落ちを勧める（`play-coach.mjs`の`handicapForLevel`、`player-rating.mjs`の`retrySuggestion`）。Lv0に勝ったら「Lv.1に挑戦」、飛車落ち・香落ちで勝ったら「平手で」。

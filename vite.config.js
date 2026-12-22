@@ -32,7 +32,7 @@ function engineVersionPlugin() {
     name: "shogi-match:engine-version",
     apply: "build",
     transform(code, id) {
-      if (!/[\/]core[\/]engine-loader\.mjs$/.test(id)) return null;
+      if (!/[\/]core[\/]ai[\/]engine-loader\.mjs$/.test(id)) return null;
       let result = code;
       for (const [profile, version] of versions) {
         result = result.replaceAll(`${profile}.js?v=${ENGINE_SOURCE_VERSION}`, `${profile}.js?v=${version}`);

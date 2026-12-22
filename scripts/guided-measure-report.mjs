@@ -9,10 +9,10 @@ import fs from "node:fs";
 import { Position } from "tsshogi";
 import "./lib/ts-register.mjs";
 import { STANDARD_SFEN, createNodeEngine } from "./lib/node-engine.mjs";
-const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/kifu-analysis-pipeline.mjs");
-const { contentEstimate, contentEvents } = await import("../src/core/play-content.mjs");
-const { GUIDE_BAND } = await import("../src/core/guided-play.mjs");
-const { comparableScore } = await import("../src/core/move-selection.mjs");
+const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/analysis/kifu-analysis-pipeline.mjs");
+const { contentEstimate, contentEvents } = await import("../src/core/skill/play-content.mjs");
+const { GUIDE_BAND } = await import("../src/core/skill/guided-play.mjs");
+const { comparableScore } = await import("../src/core/ai/move-selection.mjs");
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

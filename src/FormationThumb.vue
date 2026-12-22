@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { openingFormationSteps } from "./core/opening-formation.mjs";
+import { openingFormationSteps } from "./core/opening/opening-formation.mjs";
 
 const props = defineProps({
   strategyId: { type: String, default: "" },

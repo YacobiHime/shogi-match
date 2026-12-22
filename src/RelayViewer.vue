@@ -2,7 +2,7 @@
   <!--
     大会のほかの対局の中継(docs/tournament-relay-design.mdの6章)。将棋中継の記録を見るように、盤・残り時間・勝率・解説・
     視聴者のコメント・心の声を、1手ずつ再生する。見るだけで、閉じても何も失わない(確認は出さない)。
-    棋譜は開いたときに裏のエンジンで作り始め、再生より先の手を作り続ける(core/relay-game.mjs)。
+    棋譜は開いたときに裏のエンジンで作り始め、再生より先の手を作り続ける(core/relay/relay-game.mjs)。
   -->
   <div ref="rootEl" class="relay" role="dialog" aria-modal="true" :aria-label="`対局中継 ${spec.label}`" data-relay tabindex="-1" @keydown="onKey">
     <header class="relay__head">
@@ -315,24 +315,24 @@ import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from "./game-state";
 import {
   blackWinRate, clockText, rateVerdict, relayTimeControl, relayTimeline, remainingText, thinkTimeText, type RelayMoveEntry,
-} from "./core/relay-game.mjs";
+} from "./core/relay/relay-game.mjs";
 import {
   RELAY_HOST, RELAY_READER, createRelayScript, moveTextOf, pvTextOf, relayAudience, relayCast, relayCommentCount,
-} from "./core/relay-commentary.mjs";
+} from "./core/relay/relay-commentary.mjs";
 import {
   JUDGE_QUIZ_FROM, MOVE_QUIZ_FROM, addNote, highlightPlan, judgeOf, judgeReason, loadNotes, loadQuiz, markSeen, moveQuizFits, quizChoices,
   quizSpots, quizStars, saveNotes, saveQuiz, scoreQuiz, seenPly,
-} from "./core/relay-fun.mjs";
-import { judgeTsumeMove, resignTsume, shortestMate, tsumeHint } from "./core/relay-tsume.mjs";
-import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "./core/review-problems.mjs";
-import { loadRelayStore, markRelaySeen, saveRelayStore } from "./core/relay-store.mjs";
+} from "./core/relay/relay-fun.mjs";
+import { judgeTsumeMove, resignTsume, shortestMate, tsumeHint } from "./core/relay/relay-tsume.mjs";
+import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "./core/problems/review-problems.mjs";
+import { loadRelayStore, markRelaySeen, saveRelayStore } from "./core/relay/relay-store.mjs";
 import {
   COMMENT_FLOWS, DANMAKU_GAP_EM, createDanmaku, createStillBoard, estimateTextWidth, flowForFrameInterval, medianFrameInterval, normalizeCommentFlow,
   placeComment, placeStill, type CommentFlow,
-} from "./core/danmaku-lanes.mjs";
-import { createFormationState, detectFormationSnapshot, formationMove, updateFormationState } from "./core/formation-tracker.mjs";
-import { HANANE, HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
+} from "./core/relay/danmaku-lanes.mjs";
+import { createFormationState, detectFormationSnapshot, formationMove, updateFormationState } from "./core/opening/formation-tracker.mjs";
+import { HANANE, HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
 import { useRelayGenerator } from "./composables/match/useRelayGenerator";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 import hiraganaFormationMaster from "./data/hiragana_suisho_formations.json";
@@ -341,7 +341,7 @@ type Side = "black" | "white";
 type Card = { at: number; when: string; kind: string; tier: string; title: string; text: string };
 
 const props = defineProps({
-  /** 中継の局の設定(core/relay-games.mjsの項目)。 */
+  /** 中継の局の設定(core/relay/relay-games.mjsの項目)。 */
   spec: { type: Object as PropType<any>, required: true },
   /** 解説者を選ぶ棋士(期の棋士)。 */
   pool: { type: Array as PropType<any[]>, default: () => [] },

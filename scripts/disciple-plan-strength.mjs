@@ -5,8 +5,8 @@
 // 本番と同じ定跡(定跡エディターの上書きデータを含む)で測るため、環境変数を立ててからモジュールを読む。
 process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
 const { createNodeEngine } = await import('./lib/node-engine.mjs');
-const { playEngineGame } = await import('../src/core/engine-game.mjs');
-const { PLAN_TIER_LABELS, planCard, planSpec } = await import('../src/core/disciple-plans.mjs');
+const { playEngineGame } = await import('../src/core/ai/engine-game.mjs');
+const { PLAN_TIER_LABELS, planCard, planSpec } = await import('../src/core/disciple/disciple-plans.mjs');
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

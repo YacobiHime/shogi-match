@@ -27,7 +27,7 @@
 
 ### 2-1. 決めたこと
 
-1. **竜王戦・名人戦の棄権**（`src/core/tournament-withdraw.mjs`の`withdrawRyuoSeason`・`withdrawMeijinSeason`）
+1. **竜王戦・名人戦の棄権**（`src/core/events/tournament-withdraw.mjs`の`withdrawRyuoSeason`・`withdrawMeijinSeason`）
    - いつもの「負けを記録する」処理（`recordUserGame`・`recordMeijinGame`）を、自分の対局がなくなるまでくり返す。敗者復活戦・番勝負・順位戦の残りの回戦も、同じ仕組みで決まる。
    - 不戦敗には`forfeit: true`、期には`withdrawn`、結果には`withdrawn`と不戦敗の数`forfeits`を付ける。
    - 期が終わったあとはふつうと同じ流れに乗せる（キャリア・称号・賞状・名簿）。棄権した期はこのあとの対局の観戦を待たずに、すぐ確定する（`settleRyuoSeason`・`settleMeijinSeason`）。
@@ -43,7 +43,7 @@
 ## 3. 実装（2026-10-29、実装・自動テスト済み）
 
 - 処理：
-  - `src/core/tournament-withdraw.mjs`（`canWithdrawSeason`・`withdrawRyuoSeason`・`withdrawMeijinSeason`・`withdrawOptions`）と`tournament-withdraw.test.mjs`。
+  - `src/core/events/tournament-withdraw.mjs`（`canWithdrawSeason`・`withdrawRyuoSeason`・`withdrawMeijinSeason`・`withdrawOptions`）と`tournament-withdraw.test.mjs`。
   - `shoreikai.mjs`の`withdrawShoreikaiRun`（テストは`shoreikai.test.mjs`）。
   - `ryuo-roster.mjs`の`addVsUser`は不戦敗を数えない。
 - 画面：

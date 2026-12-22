@@ -46,7 +46,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
-import { powerText, rollingPower, scoutReading } from "./core/power-scouter.mjs";
+import { powerText, rollingPower, scoutReading } from "./core/events/power-scouter.mjs";
 import { createWazaAudio, type WazaNote } from "./waza-audio";
 
 const props = defineProps({

@@ -3,15 +3,15 @@
 // 使い方: node scripts/cpu-humanlike-report.mjs [--games 6] [--trials 6] [--levels 0,1,5,10,15] [--out report.json]
 import fs from "node:fs";
 import "./lib/ts-register.mjs";
-const { chooseAwareMove } = await import("../src/core/aware-move-choice.mjs");
-const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
+const { chooseAwareMove } = await import("../src/core/ai/aware-move-choice.mjs");
+const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
 import path from "node:path";
 import { Position } from "tsshogi";
 import { purposefulCalibration } from "./lib/purposeful-calibration.mjs";
 import { chooseLegacyCpuMove as chooseCpuMove } from "./lib/legacy-cpu-move-choice.mjs";
-import { comparableScore } from "../src/core/move-selection.mjs";
-import { createNaturalnessEvaluator, LOW_NATURALNESS_THRESHOLD } from "../src/core/move-naturalness.mjs";
-import { CPU_STRENGTH_PRESETS, LOGIC_HYBRID_DEFAULT, getStrengthSearchSettings, logicLevelOf, searchSettingsForSkill, strengthPresetFor } from "../src/core/strength-settings.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
+import { createNaturalnessEvaluator, LOW_NATURALNESS_THRESHOLD } from "../src/core/ai/move-naturalness.mjs";
+import { CPU_STRENGTH_PRESETS, LOGIC_HYBRID_DEFAULT, getStrengthSearchSettings, logicLevelOf, searchSettingsForSkill, strengthPresetFor } from "../src/core/ai/strength-settings.mjs";
 import {
   STANDARD_SFEN, createNodeEngine, legalMoves, projectRoot, search, seededRandom,
 } from "./lib/node-engine.mjs";
@@ -161,7 +161,7 @@ async function main() {
       Object.assign(row, {
         meanLoss: Math.round(mean),
         meanLossSe: Math.round(Math.sqrt(variance / losses.length)),
-        // 棋力診断(src/core/skill-estimate.mjs)と同じ、1手1000で打ち切った平均損失。
+        // 棋力診断(src/core/skill/skill-estimate.mjs)と同じ、1手1000で打ち切った平均損失。
         meanLossCap1000: Math.round(losses.reduce((sum, value) => sum + Math.min(1000, value), 0) / losses.length),
         medianLoss: percentile(sorted, 0.5),
         p90Loss: percentile(sorted, 0.9),

@@ -82,9 +82,9 @@ import { computed, ref, watch, type PropType } from "vue";
 import YakobiSays from "./YakobiSays.vue";
 import VerticalText from "./VerticalText.vue";
 import FormationThumb from "./FormationThumb.vue";
-import { FORTUNE_RESULTS, fortuneLayout, loadFortunePlans, recordFortunePlan, walkFortune } from "./core/opening-fortune.mjs";
-import { openingPlanById } from "./core/opening-catalog.mjs";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
+import { FORTUNE_RESULTS, fortuneLayout, loadFortunePlans, recordFortunePlan, walkFortune } from "./core/opening/opening-fortune.mjs";
+import { openingPlanById } from "./core/opening/opening-catalog.mjs";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening/opening-guide.mjs";
 
 export type FortuneAction = "play" | "practice" | "dex";
 

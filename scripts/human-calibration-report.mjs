@@ -4,7 +4,7 @@
 //   node scripts/human-calibration-report.mjs [--min-games 20] a.json b.json ...
 // 申告した段級位ごとに、勝率50%になるLvと、表示名のLvとの差をMarkdownの表で出す。
 import fs from "node:fs";
-import { calibrationReport, formatCalibrationReport } from "../src/core/human-calibration.mjs";
+import { calibrationReport, formatCalibrationReport } from "../src/core/ai/human-calibration.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

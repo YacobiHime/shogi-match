@@ -41,9 +41,9 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
-import { awardTalk, awardText } from "./core/season-award.mjs";
+import { awardTalk, awardText } from "./core/events/season-award.mjs";
 import VerticalText from "./VerticalText.vue";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
 
 export type SeasonAwardData = {
   id: string; tournament: string; name: string; seal: string; no: number; grade: string;

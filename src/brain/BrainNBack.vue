@@ -59,7 +59,7 @@ import {
   nbackRound,
   nbackText,
   nextNback,
-} from "../core/brain-calc.mjs";
+} from "../core/brain/brain-calc.mjs";
 
 const props = defineProps({
   mode: { type: String as PropType<"train" | "measure">, default: "train" },

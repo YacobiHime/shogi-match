@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
-import { createFormationState, detectFormationSnapshot, formationMove, formedNamesFromState, updateFormationState } from '../src/core/formation-tracker.mjs';
+import { createFormationState, detectFormationSnapshot, formationMove, formedNamesFromState, updateFormationState } from '../src/core/opening/formation-tracker.mjs';
 import { eraOf, ERAS } from './fetch-pro-kifu.mjs';
 
 const CACHE = '.kifu-cache';

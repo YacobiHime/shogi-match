@@ -249,8 +249,8 @@ import {
   shogiScenes,
   practicePalaces,
   walkQuiz,
-} from "../core/memory-palace.mjs";
-import { openingFormation } from "../core/opening-formation.mjs";
+} from "../core/brain/memory-palace.mjs";
+import { openingFormation } from "../core/opening/opening-formation.mjs";
 
 type Locus = { name: string; emoji: string; group?: string };
 type Palace = { id: string; name: string; place: string; loci: readonly Locus[] };

@@ -152,7 +152,7 @@ npm run import:opening-library
 
 ```sh
 node scripts/opening-guide-audit.mjs
-npx vitest run src/core/opening-guide-integrity.test.mjs
+npx vitest run src/core/opening/opening-guide-integrity.test.mjs
 ```
 
 監査の一覧は、4つの見出しの下がすべて空なら問題ありません。2026-10-27に、`opening-library-export.json`の6つの定義（居飛車穴熊・ひねり飛車・原始中飛車・森下システム・原始鬼殺し・松尾流穴熊）を直しました。手元のエディターの下書きは自動では直らないので、直した`opening-library-export.json`を「JSONを読み込む」で読み込み直してから編集を続けてください。

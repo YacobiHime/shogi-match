@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
-import { pieceName } from "../core/brain-mental-board.mjs";
+import { pieceName } from "../core/brain/brain-mental-board.mjs";
 
 type BoardPiece = { square: string; kind: string; color: "black" | "white" | string; promoted?: boolean };
 

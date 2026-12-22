@@ -2,7 +2,7 @@
 
 「定跡補助のUIとゲームデザインが分かりづらい。初心者は囲いや戦法の相性が分からないし、名前しか映らないので、どんな形でどんな特徴があるのかが分からない。戦法を徐々に解放してもいい」という声を受けた設計です（2026-10-18）。
 `docs/nintendo-design/`の`Game_Nintendo_Design.md`（D）・`UI_Nintendo_Design.md`（U）・`UI_Nintendo.md`（N）に基づきます。
-戦法・囲いの手順と判定（`src/core/opening-guide.mjs`、`AGENTS.md`の「戦法・囲いの案内」）は変えません。変えるのは、選び方・見せ方・解放の仕方です。
+戦法・囲いの手順と判定（`src/core/opening/opening-guide.mjs`、`AGENTS.md`の「戦法・囲いの案内」）は変えません。変えるのは、選び方・見せ方・解放の仕方です。
 
 ## 1. いまの問題
 
@@ -85,7 +85,7 @@
 | 原始中飛車 | 片美濃 | 本美濃 |
 | ノーマル向かい飛車 | 本美濃 | 金無双、振り飛車穴熊 |
 
-その他の戦法の組は解説の`castles`の文から起こし、テストで確かめて決めた（`src/core/opening-catalog.mjs`）。
+その他の戦法の組は解説の`castles`の文から起こし、テストで確かめて決めた（`src/core/opening/opening-catalog.mjs`）。
 
 - 右玉は戦法と一体の囲い（ほかの戦法と組み合わせない）なので、○から外した。
 - 角換わり＋金矢倉、角換わり4五桂速攻＋早囲い、筋違い角＋舟囲いは、先に指す角換わりの手順で銀が8八へ上がるなどして囲いまで指し進められないため、中住まいだけにした。
@@ -153,18 +153,18 @@
 | どこから攻めたい？ | ど真ん中から！／相手の飛車の正面から | 中飛車／向かい飛車 |
 
 - 結果の画面の行き先は、作戦カードのシートからは「この作戦で指す」（その作戦を選ぶ）だけ、定跡図鑑からは「この作戦で指す」（通常対局の対局準備の「あなたの作戦」に入れる）・「完成形から指してみる」（学習対局の完成形から）・「図鑑で手順を見る」（図鑑でその戦法を開く）の3つ。
-- 実装：質問の木と結果は`src/core/opening-fortune.mjs`（テストで、すべての道が3問で8つの作戦のどれかに着き、8つすべてに着けることを確かめる）、画面は`src/OpeningFortune.vue`。占いで出た作戦は`localStorage`のキー`yacobihime:shogi-match:opening-fortune:v1`に残し、解放の計算（`opening-unlocks.mjs`の`extraIds`）に渡す。
+- 実装：質問の木と結果は`src/core/opening/opening-fortune.mjs`（テストで、すべての道が3問で8つの作戦のどれかに着き、8つすべてに着けることを確かめる）、画面は`src/OpeningFortune.vue`。占いで出た作戦は`localStorage`のキー`yacobihime:shogi-match:opening-fortune:v1`に残し、解放の計算（`opening-unlocks.mjs`の`extraIds`）に渡す。
 
 ## 8. データと処理の置き場所
 
 | 追加・変更 | 置き場所 | 内容 |
 |---|---|---|
-| 作戦の目録 | `src/core/opening-catalog.mjs`（新） | 戦法ごとの一言・札・難しさ・段・推奨の囲い（id）、群（3つ）。対局画面から読むので軽く保つ（解説の長い文は`opening-explanations.mjs`のまま） |
-| 解放の判定 | `src/core/opening-unlocks.mjs`（新） | コレクション・教室の進み具合・竜王戦の成績・案内の答え・レーティング・スイッチから、使えるカードを計算する純粋な処理 |
+| 作戦の目録 | `src/core/opening/opening-catalog.mjs`（新） | 戦法ごとの一言・札・難しさ・段・推奨の囲い（id）、群（3つ）。対局画面から読むので軽く保つ（解説の長い文は`opening-explanations.mjs`のまま） |
+| 解放の判定 | `src/core/opening/opening-unlocks.mjs`（新） | コレクション・教室の進み具合・竜王戦の成績・案内の答え・レーティング・スイッチから、使えるカードを計算する純粋な処理 |
 | 完成形の小さな盤 | `src/FormationThumb.vue`（新） | SVGで駒の文字を描く軽い部品（盤の部品`ShogiMatchBoard`を何枚も並べると重いため） |
 | 作戦カードのシート | `src/OpeningPlanSheet.vue`（新） | 一覧・詳しい画面・囲いの替え・占いへの入口。対局準備・対局中・定跡図鑑で共通 |
-| 戦法占い | `src/core/opening-fortune.mjs`（新）と`src/OpeningFortune.vue`（新） | 質問の木と結果。木はテストで、すべての道が8戦法のどれかに着くことを確かめる |
-| 完成形 | `src/core/opening-formation.mjs`（新） | 作戦カードの小さな盤と、対局中の薄い駒・進み具合 |
+| 戦法占い | `src/core/opening/opening-fortune.mjs`（新）と`src/OpeningFortune.vue`（新） | 質問の木と結果。木はテストで、すべての道が8戦法のどれかに着くことを確かめる |
+| 完成形 | `src/core/opening/opening-formation.mjs`（新） | 作戦カードの小さな盤と、対局中の薄い駒・進み具合 |
 | 対局画面 | `src/ShogiMatchGame.vue` | 対局準備の「あなたの作戦」の行、補助の欄の置き換え、完成形の薄い駒、中断の札、終局画面の「NEW」の知らせ |
 
 ## 9. テスト
@@ -195,7 +195,7 @@
 
 | 項目 | 実装 | 基づいた原則 |
 |---|---|---|
-| 完成形の小さな盤 | `src/core/opening-formation.mjs`で、自分の駒だけを戦法→囲いの順に手順どおり動かして作る（相手の駒を置かないので、盤の作り直しより大幅に軽い。1枚あたり1ms未満）。自分の駒がいるマスへ動く手は、そこで駒を交換したとして、いた駒を外す。描くのは下5段で、動かす駒を緑のわくで示す（緑は「駒が動いた跡」） | 構図で理解させる（N:2-7）。待たせない（U実装:1） |
+| 完成形の小さな盤 | `src/core/opening/opening-formation.mjs`で、自分の駒だけを戦法→囲いの順に手順どおり動かして作る（相手の駒を置かないので、盤の作り直しより大幅に軽い。1枚あたり1ms未満）。自分の駒がいるマスへ動く手は、そこで駒を交換したとして、いた駒を外す。描くのは下5段で、動かす駒を緑のわくで示す（緑は「駒が動いた跡」） | 構図で理解させる（N:2-7）。待たせない（U実装:1） |
 | まだ使えないカード | 段ごとにまとめ、影を3つまでと「ほか◯つ」・条件を1枚の札で見せる。応用の段だけで20枚近くあり、1枚ずつ影を並べると入門の3枚が埋もれるため | 存在だけ見せる（G実装:6-1）、少なく見せる（N:2-1） |
 | 対局中の薄い駒 | 完成形で動かす駒のうち、まだ自分の駒が来ていない空きマスにだけ描く（駒の上には重ねない）。後手では盤を反転したマスに出す。完成したら消す | 溜めと解放（D:3）、主役の盤を隠さない（U実装:8） |
 | 進み具合 | 欄の小さな盤で、まだ来ていない駒を薄く・点線のわくで描き、「完成まで、あと◯マス」を出す | 次までの残りを見せる（G実装:6-1） |
@@ -360,7 +360,7 @@
 | 段階 | 実装 |
 |---|---|
 | G1 矢倉の直し | `opening-guide.mjs`の`yagura`の手順（14-8）と`earlyMoves`（`openingPlanCandidates`の順番どおりの手順で、条件がそろった手を先に出す）。自分の角が盤にないときは囲いの角の手を消化したことにする（`pendingPlanSteps`の`ownBishopOnBoard`）。左美濃の完成の条件から7七角を外した（早囲いは7九の角が形の一部なので残した）。戦法と囲いを合わせる`composeOpeningPlan`は、同じ升の手でも動かす駒が違えば別の手にし（矢倉戦法の銀の7九→6八と、矢倉の角の7九→6八）、戦法の駒がふさぐ囲いの歩の手（腰掛け銀の5六銀と5六歩）は外す。手順の消化も手順で先に並ぶ別の段の同じ升の手の分を引いて数える。これで角換わり・角換わり腰掛け銀・腰掛け銀・右四間飛車と矢倉が組める |
-| G2 おすすめ | `src/core/castle-advice.mjs`（`recommendCastle`・`castleAdviceApplies`・`AUTO_CASTLE`・`CASTLE_ADVICE_ORDER`）。作戦カードのくわしい画面のいちばん上に「★おすすめ 相手の飛車で決める（いまは金矢倉）」（`OpeningPlanSheet.vue`の`data-plan-castle-auto`・`shownCastle`・`cardCastle`）。居飛車の作戦の合う囲いに矢倉・左美濃・居飛車穴熊・エルモ囲いを足し、舟囲いを先頭から外した（`opening-catalog.mjs`）。名前のカード（矢倉）は`openingPlanFor`で先に引く |
+| G2 おすすめ | `src/core/opening/castle-advice.mjs`（`recommendCastle`・`castleAdviceApplies`・`AUTO_CASTLE`・`CASTLE_ADVICE_ORDER`）。作戦カードのくわしい画面のいちばん上に「★おすすめ 相手の飛車で決める（いまは金矢倉）」（`OpeningPlanSheet.vue`の`data-plan-castle-auto`・`shownCastle`・`cardCastle`）。居飛車の作戦の合う囲いに矢倉・左美濃・居飛車穴熊・エルモ囲いを足し、舟囲いを先頭から外した（`opening-catalog.mjs`）。名前のカード（矢倉）は`openingPlanFor`で先に引く |
 | G3 組み替え | 対局画面の`castleAuto`・`castleAdviceContext`（相手の飛車`inferOpeningRookStyle`と角換わり`bishopExchangeState`）・`checkCastleAdvice`（相手の手のあと）・`castleSwitch`（組み始める前は黙って替え、組み始めていたら`data-castle-switch`の札で1回だけ聞く）。欄の札は「囲い おすすめ：金矢倉」。`castleAuto`と聞いた節目`castleAdviceAsked`は対局の保存に入る |
 | G4 上の囲い | 11の囲いの定義と分類（`opening-guide.mjs`。`evolvesFrom`で進化のもと）、解説（`opening-explanations.mjs`）、囲いだけのカード（`opening-catalog.mjs`）、進化のもとを1回完成させると使える（`opening-unlocks.mjs`の`parentDone`）、もとの囲いが完成したら「この先の形」の札（対局画面の`castleEvolveOffer`・`data-castle-evolve`。残り手数つきで3つまで）。四枚美濃は三間飛車・向かい飛車とだけ組む（`rangingRookStrategyChoices`、学習の初形も`learning-setup.mjs`で組める振り先に振る）。矢倉穴熊は手順が遠回りするので中断の距離の上限`distanceLimit`を18にした。銀冠穴熊は振り飛車穴熊の判定の名前から外した |
 

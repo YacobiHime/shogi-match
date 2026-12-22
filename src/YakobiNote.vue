@@ -1078,8 +1078,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type PropType } from "vue";
 import { vScrollMore } from "./composables/vScrollMore";
-import { battleSplit, repertoireTable, rookSplit, usageTable } from "./core/style-usage.mjs";
-import { usageRows as openingUsageRows } from "./core/opening-usage.mjs";
+import { battleSplit, repertoireTable, rookSplit, usageTable } from "./core/progress/style-usage.mjs";
+import { usageRows as openingUsageRows } from "./core/opening/opening-usage.mjs";
 import RyuoLadder from "./RyuoLadder.vue";
 import RyuoRosterBook from "./RyuoRosterBook.vue";
 import YakobiSays from "./YakobiSays.vue";
@@ -1092,15 +1092,15 @@ import {
   ratingLevel,
   recommendedLevel,
   usageRows,
-} from "./core/player-rating.mjs";
+} from "./core/skill/player-rating.mjs";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
-import { myAbilityProfile, myRepertoire } from "./core/my-abilities.mjs";
-import { difficultyName, worldDifficultyText } from "./core/tournament-world.mjs";
-import { HOME_LAYOUTS, otherHomeLayout } from "./core/home-skin.mjs";
-import { ABILITIES, abilityRank, abilityValues } from "./core/player-abilities.mjs";
-import { HANANE } from "./core/ryuo-story.mjs";
-import { CPU_STRENGTH_PRESETS } from "./core/strength-settings.mjs";
-import { currentStreak, loadPlayStreak, streakLine } from "./core/play-streak.mjs";
+import { myAbilityProfile, myRepertoire } from "./core/progress/my-abilities.mjs";
+import { difficultyName, worldDifficultyText } from "./core/world/tournament-world.mjs";
+import { HOME_LAYOUTS, otherHomeLayout } from "./core/home/home-skin.mjs";
+import { ABILITIES, abilityRank, abilityValues } from "./core/world/player-abilities.mjs";
+import { HANANE } from "./core/events/ryuo/ryuo-story.mjs";
+import { CPU_STRENGTH_PRESETS } from "./core/ai/strength-settings.mjs";
+import { currentStreak, loadPlayStreak, streakLine } from "./core/progress/play-streak.mjs";
 import {
   ALBUM_PAGES,
   ALBUM_PAGE_GROUPS,
@@ -1118,15 +1118,15 @@ import {
   planCardsByFormation,
   saveCollectionSeen,
   themeUnlock,
-} from "./core/collection.mjs";
-import { ALL_OPENING_PLANS } from "./core/opening-catalog.mjs";
+} from "./core/progress/collection.mjs";
+import { ALL_OPENING_PLANS } from "./core/opening/opening-catalog.mjs";
 import FormationThumb from "./FormationThumb.vue";
-import { formationCatalog, formationShapes } from "./core/formation-catalog.mjs";
+import { formationCatalog, formationShapes } from "./core/opening/formation-catalog.mjs";
 import hiraganaFormationMaster from "./data/hiragana_suisho_formations.json";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening/opening-guide.mjs";
 // 手筋のページは技の演出と同じ目録(docs/move-waza-design.mdの4-3)。
-import { WAZA_TESUJI_NAMES as TESUJI_NAMES } from "./core/move-waza.mjs";
-import { formationFans } from "./core/ryuo-book.mjs";
+import { WAZA_TESUJI_NAMES as TESUJI_NAMES } from "./core/effects/move-waza.mjs";
+import { formationFans } from "./core/events/ryuo/ryuo-book.mjs";
 import {
   BOARD_THEMES,
   BOARD_THEME_KEY,
@@ -1135,30 +1135,30 @@ import {
   PIECE_THEMES,
   PIECE_THEME_KEY,
   saveTheme,
-} from "./core/themes.mjs";
-import { outcomeText } from "./core/ryuo-career.mjs";
-import { CLASS_LABELS, MEIJIN_OUTCOME_TEXT } from "./core/meijin.mjs";
-import { junniClassOf, junniPlaceOf } from "./core/ryuo-league.mjs";
-import { awardLine } from "./core/season-award.mjs";
+} from "./core/app/themes.mjs";
+import { outcomeText } from "./core/events/ryuo/ryuo-career.mjs";
+import { CLASS_LABELS, MEIJIN_OUTCOME_TEXT } from "./core/events/meijin.mjs";
+import { junniClassOf, junniPlaceOf } from "./core/events/ryuo/ryuo-league.mjs";
+import { awardLine } from "./core/events/season-award.mjs";
 import SeasonAward, { type SeasonAwardData } from "./SeasonAward.vue";
 import TitleDaySheet, { type KansenkiView } from "./TitleDaySheet.vue";
-import { loadKansenki, loadMealBook, mealBookView } from "./core/title-day.mjs";
-import { loadMateRecords } from "./core/mate-finish.mjs";
-import { TIP_MOMENTS, loadTipUses } from "./core/tip-moments.mjs";
-import { loadRareFeats, rareFeatCards, rareFeatCount } from "./core/rare-feats.mjs";
-import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects } from "./core/finish-effects.mjs";
-import { choosePartner, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, savePartner } from "./core/partner.mjs";
-import { loadTeamBattle } from "./core/team-battle.mjs";
-import { loadGoalMarks } from "./core/tournament-goals.mjs";
-import { champNoteRows, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
-import { learnedTips, loadTutorialProgress } from "./core/tutorial-progress.mjs";
-import { loadNotes, removeNote, saveNotes } from "./core/relay-fun.mjs";
-import { loadRelayStore, recallRelayGame } from "./core/relay-store.mjs";
+import { loadKansenki, loadMealBook, mealBookView } from "./core/match/title-day.mjs";
+import { loadMateRecords } from "./core/match/mate-finish.mjs";
+import { TIP_MOMENTS, loadTipUses } from "./core/school/tip-moments.mjs";
+import { loadRareFeats, rareFeatCards, rareFeatCount } from "./core/effects/rare-feats.mjs";
+import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects } from "./core/effects/finish-effects.mjs";
+import { choosePartner, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, savePartner } from "./core/progress/partner.mjs";
+import { loadTeamBattle } from "./core/events/team/team-battle.mjs";
+import { loadGoalMarks } from "./core/events/tournament-goals.mjs";
+import { champNoteRows, loadChampRecord, longMateWins } from "./core/problems/tsume-champ-record.mjs";
+import { learnedTips, loadTutorialProgress } from "./core/school/tutorial-progress.mjs";
+import { loadNotes, removeNote, saveNotes } from "./core/relay/relay-fun.mjs";
+import { loadRelayStore, recallRelayGame } from "./core/relay/relay-store.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
-import { loadShoreikai, rankLabel } from "./core/shoreikai.mjs";
-import { loadProYearNote } from "./core/pro-year-note.mjs";
-import { FEEDBACK_TEXT } from "./core/feedback.mjs";
-import { classLabel as kenshukaiClassLabel, loadKenshukai } from "./core/kenshukai.mjs";
+import { loadShoreikai, rankLabel } from "./core/events/shoreikai.mjs";
+import { loadProYearNote } from "./core/pro-year/pro-year-note.mjs";
+import { FEEDBACK_TEXT } from "./core/save/feedback.mjs";
+import { classLabel as kenshukaiClassLabel, loadKenshukai } from "./core/events/kenshukai.mjs";
 
 type Tally = { wins: number; losses: number; draws: number };
 type GameOutcome = "win" | "loss" | "draw";
@@ -1221,7 +1221,7 @@ const props = defineProps({
   },
   /** 名人戦のキャリア(プレイヤーの歩み。meijin.mjs)。 */
   meijinCareer: { type: Object as PropType<MeijinCareer>, default: () => ({ no: 0, best: "C2", titles: 0, eternal: false, history: [] }) },
-  /** 賞状帳(core/season-award.mjs。古い順)。 */
+  /** 賞状帳(core/events/season-award.mjs。古い順)。 */
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },
   /** 作戦カードで使える作戦のid(コレクションの「挑戦できる」)。 */
   unlockedPlanIds: { type: Array as PropType<string[]>, default: () => [] },
@@ -1230,16 +1230,16 @@ const props = defineProps({
   insightGames: { type: Array as PropType<any[]>, default: () => [] },
   /** 竜王戦の難易度(能力の物差し)。期を始めていなければnull(おすすめを使う)。 */
   ryuoDifficulty: { type: Number as PropType<number | null>, default: null },
-  /** 世界の物差し(6組の平均を指させるLv。core/tournament-world.mjs)。あれば、能力の全体の高さをこれで出す。 */
+  /** 世界の物差し(6組の平均を指させるLv。core/world/tournament-world.mjs)。あれば、能力の全体の高さをこれで出す。 */
   ryuoWorld: { type: Number as PropType<number | null>, default: null },
-  /** 棋力テストの答えを送るかの同意('yes'・'no'・'')と、送れる場所で開いているか(core/skill-data.mjs)。 */
+  /** 棋力テストの答えを送るかの同意('yes'・'no'・'')と、送れる場所で開いているか(core/skill/skill-data.mjs)。 */
   skillDataConsent: { type: String, default: "" },
   skillDataAvailable: { type: Boolean, default: false },
   playStatsOptOut: { type: Boolean, default: false },
   playStatsAvailable: { type: Boolean, default: false },
   /** 開発者に意見を送れるか(公式の公開先だけ。docs/feedback-design.md)。 */
   feedbackAvailable: { type: Boolean, default: false },
-  /** ホームの形(core/home-skin.mjsのHOME_LAYOUTS)。ホームのない表示では空。 */
+  /** ホームの形(core/home/home-skin.mjsのHOME_LAYOUTS)。ホームのない表示では空。 */
   homeLayout: { type: String, default: "" },
   /** 中継の棋譜を作るエンジン(研究ノートから中継を開くのに使う。24-5)。 */
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
@@ -1294,8 +1294,8 @@ function selectTab(id: TabId) {
 }
 
 /*
- * コレクション(core/collection.mjs)。開いたときに端末の保存から読む。
- * 着せ替えは、ここで選ぶと保存し、開いている盤にも知らせる(core/themes.mjsのsaveTheme)。
+ * コレクション(core/progress/collection.mjs)。開いたときに端末の保存から読む。
+ * 着せ替えは、ここで選ぶと保存し、開いている盤にも知らせる(core/app/themes.mjsのsaveTheme)。
  */
 // 得意戦法・棋士の得意は作戦カードの目録で数え、アルバムは作戦カードのない戦型も足した目録(docs/formation-detect-design.mdの4章)。
 const PLAN_COLLECTION_CATALOG = collectionCatalog({ strategies: OPENING_STRATEGIES, castles: OPENING_CASTLES });
@@ -1460,7 +1460,7 @@ function chooseTheme(kind: "board" | "piece", id: string) {
 }
 
 /**
- * 続けて遊んだ日(core/play-streak.mjs)。1局指す・1問解く・レッスンを終えると数える。
+ * 続けて遊んだ日(core/progress/play-streak.mjs)。1局指す・1問解く・レッスンを終えると数える。
  * 週に1日はおやすみしても続く。途切れても、いちばん長い記録は残る。
  */
 const playStreak = (() => {
@@ -1647,7 +1647,7 @@ const nearestPreset = computed(() => {
   return CPU_STRENGTH_PRESETS.find((preset) => preset.level === level)!;
 });
 
-/** 次の目標と、そこまでの残り。計算は結果画面と共通(core/player-rating.mjs)。 */
+/** 次の目標と、そこまでの残り。計算は結果画面と共通(core/skill/player-rating.mjs)。 */
 const nextGoal = computed(() => nextRatingGoal(props.state.rating));
 
 // ===== 能力(docs/player-abilities-design.mdの12章) =====
@@ -1816,7 +1816,7 @@ const recentGames = computed(() => {
     }));
 });
 
-// ---- 戦型(8-3)。使用率と勝率の表は core/style-usage.mjs。
+// ---- 戦型(8-3)。使用率と勝率の表は core/progress/style-usage.mjs。
 /** まとめに出す得意な戦法(振り飛車の戦法の中で「★得意」の札が付いたもの)。 */
 const favoriteStrategy = computed(() => usageTable(props.state, "rook").rows.find((row) => row.tag === "best") ?? null);
 const battleRows = computed(() => battleSplit(props.state));

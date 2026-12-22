@@ -1,9 +1,9 @@
-// 脳トレ道場の音を、その場で作って鳴らす(docs/brain-training-design.mdの14-8)。どの音を鳴らすかはcore/brain-sound.mjs。
-// ノベルの場面の音(novel-audio.ts)と同じ作り方。効果音のオン/オフ(core/move-sound.tsのloadSoundEnabled)がOFFなら鳴らさない。
+// 脳トレ道場の音を、その場で作って鳴らす(docs/brain-training-design.mdの14-8)。どの音を鳴らすかはcore/brain/brain-sound.mjs。
+// ノベルの場面の音(novel-audio.ts)と同じ作り方。効果音のオン/オフ(core/effects/move-sound.tsのloadSoundEnabled)がOFFなら鳴らさない。
 
-import { loadSoundEnabled } from "./core/move-sound";
-import { brainSoundPlan } from "./core/brain-sound.mjs";
-import { MORSE_UNIT_MS, morseTimeline } from "./core/palace-morse.mjs";
+import { loadSoundEnabled } from "./core/effects/move-sound";
+import { brainSoundPlan } from "./core/brain/brain-sound.mjs";
+import { MORSE_UNIT_MS, morseTimeline } from "./core/brain/palace-morse.mjs";
 
 export type BrainSoundKind = "tick" | "place" | "ready" | "go" | "correct" | "miss" | "finish" | "stamp" | "best" | "lantern";
 type Tone = { wave: "sine" | "triangle" | "noise"; freq: number; to?: number; at: number; ms: number; gain: number };

@@ -84,7 +84,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import HomeIcon from "./HomeIcon.vue";
-import { homePortraitPlacement } from "./core/portrait-height.mjs";
+import { homePortraitPlacement } from "./core/home/portrait-height.mjs";
 
 // 色・きせかえなど、この形で使わない値も一緒に渡される。
 defineOptions({ inheritAttrs: false });

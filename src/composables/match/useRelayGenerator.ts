@@ -1,6 +1,6 @@
-import type { ShogiEngine } from "../../core/engine.js";
-import { playRelayGame, replayKifuGame, type RelayGame, type RelayMoveEntry } from "../../core/relay-game.mjs";
-import { loadRelayStore, recallRelayGame, rememberRelayGame, saveRelayStore } from "../../core/relay-store.mjs";
+import type { ShogiEngine } from "../../core/ai/engine.js";
+import { playRelayGame, replayKifuGame, type RelayGame, type RelayMoveEntry } from "../../core/relay/relay-game.mjs";
+import { loadRelayStore, recallRelayGame, rememberRelayGame, saveRelayStore } from "../../core/relay/relay-store.mjs";
 import hiraganaFormationMaster from "../../data/hiragana_suisho_formations.json";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine } from "./scanAnalysis";

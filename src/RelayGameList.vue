@@ -49,11 +49,11 @@
 
 <script setup lang="ts">
 import { computed, ref, type PropType } from "vue";
-import { relayGamesOf, relaySections } from "./core/relay-games.mjs";
-import { openingLabel } from "./core/relay-commentary.mjs";
+import { relayGamesOf, relaySections } from "./core/relay/relay-games.mjs";
+import { openingLabel } from "./core/relay/relay-commentary.mjs";
 
 const props = defineProps({
-  /** 見られる対局(core/relay-games.mjsの項目。新しい順)。 */
+  /** 見られる対局(core/relay/relay-games.mjsの項目。新しい順)。 */
   entries: { type: Array as PropType<any[]>, required: true },
   /** 視聴済みの対局の鍵。 */
   seen: { type: Array as PropType<string[]>, default: () => [] },

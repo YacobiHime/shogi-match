@@ -1,4 +1,4 @@
-import { ShogiEngine } from "../../core/engine.js";
+import { ShogiEngine } from "../../core/ai/engine.js";
 
 export type EngineFactory = (options?: any) => Promise<any>;
 

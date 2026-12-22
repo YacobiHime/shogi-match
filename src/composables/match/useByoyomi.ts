@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { byoyomiRing, byoyomiSound } from "../../core/byoyomi.mjs";
+import { byoyomiRing, byoyomiSound } from "../../core/match/byoyomi.mjs";
 
 /*
  * 大会の秒読みの演出(docs/tournament-match-presence-design.mdの7章)。

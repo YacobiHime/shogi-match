@@ -91,8 +91,8 @@ import { computed, nextTick, ref, type PropType } from "vue";
 import FestivalKigou from "./FestivalKigou.vue";
 import FestivalSimul from "./FestivalSimul.vue";
 import NovelScene from "./NovelScene.vue";
-import { moneyText } from "./core/pro-life.mjs";
-import { talkScene } from "./core/pro-festival.mjs";
+import { moneyText } from "./core/pro-year/pro-life.mjs";
+import { talkScene } from "./core/pro-year/pro-festival.mjs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Festival = any;

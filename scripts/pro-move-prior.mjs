@@ -8,8 +8,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
-import { FastBoard } from '../src/core/fast-board.mjs';
-import { moveFeatures, priorPhase } from '../src/core/move-prior.mjs';
+import { FastBoard } from '../src/core/rules/fast-board.mjs';
+import { moveFeatures, priorPhase } from '../src/core/ai/move-prior.mjs';
 import { eraOf } from './fetch-pro-kifu.mjs';
 
 const CACHE = '.kifu-cache';

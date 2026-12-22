@@ -22,11 +22,11 @@
 - 正解の札に時間を足す。「正解！ 12.3秒」、前より速ければ「12.3秒・自己ベスト！（前は15.0秒）」（緑の字）、遅ければ「12.3秒（ベストは9.0秒）」。1分を超えたら「1分05秒」、60分以上は「60分以上」。数字だけでなく前の自分と比べた言葉にする（D:5-5）。
 - 一覧の各問題の行に「・ベスト12.3秒」を足す（UD:7-4。集めて眺めるとうれしい）。
 - 保存は今までの問題集の記録（`shogi-match:problem-set:v1`）の各問題に`bestMs`（自己ベスト）と`lastMs`（前回）を足すだけ。前の版の記録（`firstTry`だけ）はそのまま読める。答えを見て解いた回は今までのベストを消さずに残す。
-- 処理は`src/core/problem-progress.mjs`の`recordProblemSolved`（`ms`）・`solveTimeText`・`solveTimeResult`、画面は`src/ShogiProblemSet.vue`の`startClock`・`stopClock`・`clockElapsed`・`solveResult`・`answerSeen`。
+- 処理は`src/core/problems/problem-progress.mjs`の`recordProblemSolved`（`ms`）・`solveTimeText`・`solveTimeResult`、画面は`src/ShogiProblemSet.vue`の`startClock`・`stopClock`・`clockElapsed`・`solveResult`・`answerSeen`。
 
 ## 3. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/core/problem-progress.test.mjs`で、ベストの更新・前の版の記録・答えを見た回・時間の文を確かめた。`src/core/match-ui-regression.test.mjs`で、時計を止める場所（答えを見る・一覧へ戻る・画面を隠す）と、答えを見た回を記録しないことを確かめる。
+- `src/core/problems/problem-progress.test.mjs`で、ベストの更新・前の版の記録・答えを見た回・時間の文を確かめた。`src/core/app/match-ui-regression.test.mjs`で、時計を止める場所（答えを見る・一覧へ戻る・画面を隠す）と、答えを見た回を記録しないことを確かめる。
 - ブラウザ（390×844・820×1180・1366×768）で、1手詰めの第1問を解き（「正解！ 3.2秒」）、「もう一度解く」で解き直して「1.2秒・自己ベスト！（前は3.2秒）」、一覧で「一発で正解！・ベスト1.2秒」が出ることと、横にはみ出さないことを見た。
 - 実際に遊んでの確かめは未確認。
 

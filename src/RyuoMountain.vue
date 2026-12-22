@@ -147,16 +147,16 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
-import { mountainLayers, mountainLayersWide, mountainLayout, mountainLayoutWide } from "./core/ryuo-mountain-layout.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
+import { mountainLayers, mountainLayersWide, mountainLayout, mountainLayoutWide } from "./core/events/ryuo/ryuo-mountain-layout.mjs";
 
 type Step = {
   key: string; /** 段の進み(ranking・revival・main・playoff・finals・done)。段階の帯に使う。 */ phase: string; label: string; short: string; /** done・current・lost・skip・todo・won */ state: string;
   boss: boolean; mark: string; score: string;
   face: null | { id: string; name: string; char: string; story: string | null; tone: string };
 };
-/** 竜王への道(core/ryuo-road.mjsのseasonRoad・previewRoad)。 */
+/** 竜王への道(core/events/ryuo/ryuo-road.mjsのseasonRoad・previewRoad)。 */
 export type RoadView = { steps: Step[]; currentIndex: number; lastIndex: number };
 
 const props = defineProps({

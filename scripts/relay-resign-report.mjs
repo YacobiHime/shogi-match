@@ -4,8 +4,8 @@
 import './lib/ts-register.mjs';
 import { createNodeEngine } from './lib/node-engine.mjs';
 
-const { playRelayGame, blackWinRate, isMateCp, MATE_CP } = await import('../src/core/relay-game.mjs');
-const { resignStyleOf } = await import('../src/core/resign-style.mjs');
+const { playRelayGame, blackWinRate, isMateCp, MATE_CP } = await import('../src/core/relay/relay-game.mjs');
+const { resignStyleOf } = await import('../src/core/ai/resign-style.mjs');
 const formationMaster = (await import('../src/data/hiragana_suisho_formations.json', { with: { type: 'json' } })).default;
 
 const count = Number(process.argv[2] ?? 12);

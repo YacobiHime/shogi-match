@@ -26,7 +26,7 @@
 
 ## 3. 実装（2026-11-17、実装・自動テスト済み）
 
-- `src/core/kifu-export.mjs`の`currentKifuFile`が`Record.movesBefore`を新しい棋譜へ複製し、KIFの文字列・名前・手数を返す。名前の改行はヘッダーへ挿入させない。文言は`KIFU_EXPORT_TEXT`。
+- `src/core/rules/kifu-export.mjs`の`currentKifuFile`が`Record.movesBefore`を新しい棋譜へ複製し、KIFの文字列・名前・手数を返す。名前の改行はヘッダーへ挿入させない。文言は`KIFU_EXPORT_TEXT`。
 - `ShogiMatchGame.vue`の設定メニューの`data-kifu-export`・`exportCurrentKifu`がファイルをダウンロードし、結果を`data-kifu-export-notice`へ表示する。使った一時URLは解放する。設定メニューは背の低い画面で内部をスクロールできる。
 - 自動テスト：元の棋譜を変更しない・表示局面までに切る・現在の分岐だけ・駒落ち・任意局面と持ち駒・コメントと消費時間・0手と名前の改行を、KIFの再読み込みで確認（`kifu-export.test.mjs`の6件）。全体226ファイル・2,909件成功、型0件、ビルド成功。
 - ブラウザ：`scripts/kifu-export-check.mjs`で37項目成功。保存された二人対局を復元して4手目のKIFを実際にダウンロードし、再読み込みで局面と手数が一致。書き出した後に1手指して5手目を保存し、保存失敗の案内と再試行も確認。390×844・820×1180・1366×768・844×390でメニューが収まり、閉じるボタンまでスクロールして閉じられる。4サイズの画像も確認した。

@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RoadStation } from "./core/pro-road.mjs";
+import type { RoadStation } from "./core/pro-year/pro-road.mjs";
 
 const props = defineProps<{ road: { stations: RoadStation[]; here: string }; assetBaseUrl: string; map?: boolean }>();
 defineEmits<{ open: [id: string] }>();

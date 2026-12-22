@@ -52,10 +52,10 @@
 ## 4. データ構造
 
 ```text
-src/core/tutorial-curriculum.mjs   巻・章・レッスンの一覧（タイトル・順番・解放条件）
+src/core/school/tutorial-curriculum.mjs   巻・章・レッスンの一覧（タイトル・順番・解放条件）
 src/data/tutorial/volume1.mjs など  レッスンの中身（ステップの配列）
-src/core/tutorial-runner.mjs       ステップの進行と正誤判定（画面から独立した純粋関数）
-src/core/tutorial-progress.mjs     進捗の保存と読み込み
+src/core/school/tutorial-runner.mjs       ステップの進行と正誤判定（画面から独立した純粋関数）
+src/core/school/tutorial-progress.mjs     進捗の保存と読み込み
 src/ShogiTutorial.vue              入門モードの画面
 ```
 
@@ -74,7 +74,7 @@ src/ShogiTutorial.vue              入門モードの画面
 }
 ```
 
-- **盤面の書き方：** 盤面・色付け・矢印の書き方は、図鑑（`src/core/reference-dex.mjs`）と揃えます。盤は `ShogiMatchBoard` の `markSquares`・`candidates`・`attackMarks` をそのまま使います。
+- **盤面の書き方：** 盤面・色付け・矢印の書き方は、図鑑（`src/core/dex/reference-dex.mjs`）と揃えます。盤は `ShogiMatchBoard` の `markSquares`・`candidates`・`attackMarks` をそのまま使います。
 - **正誤判定の置き場所：** `tutorial-runner.mjs` に置き、画面から切り離します。これで、Vueを通さずに単体テストで正誤判定を確かめられます。
 - **既存データの参照：** 駒の動き・格言・定跡は既存データをIDで参照します（例：`{ type: "open-dex", kind: "tesuji", id: "head-gold" }`）。同じ解説を二重に持ちません。
 
@@ -139,7 +139,7 @@ src/ShogiTutorial.vue              入門モードの画面
 
 - 実装済みのステップ：`explain`・`move-piece`・`find-move`（`anyDropOf`対応）・`mate`・`choose`・`open-dex`・`play`・`replay`
 - 中身のあるレッスン：48（準備中なし）。
-- ファイル：`src/core/tutorial-curriculum.mjs`（カリキュラム）、`src/core/tutorial-runner.mjs`（正誤判定）、`src/core/tutorial-progress.mjs`（進捗）、`src/core/tutorial-watch-games.mjs`（観戦の棋譜）、`src/ShogiTutorial.vue`（画面）
+- ファイル：`src/core/school/tutorial-curriculum.mjs`（カリキュラム）、`src/core/school/tutorial-runner.mjs`（正誤判定）、`src/core/school/tutorial-progress.mjs`（進捗）、`src/core/school/tutorial-watch-games.mjs`（観戦の棋譜）、`src/ShogiTutorial.vue`（画面）
 - `replay`ステップは棋譜（`moves`）を`from`手目の局面から「戻る」「次の手」で1手ずつ再生する。`notes`は、その手を指した直後の手数をキーにした解説で、解説のない手は「▲7六歩と指したよ。」と表示する。最後の手まで見ると「次へ」を出す。棋譜の途中で「実力者の次の一手」を当てる問いは同じ棋譜の手順を`moves`に持つ`find-move`・`mate`ステップを間に挟んで作る。
 - 観戦の棋譜2局は8手目までを手で決め、先手（実力者）をやねうら王の15万nodes探索の最善手、後手（初心者）をCPU Lv12・Lv8で指し継いで作った（`scripts/tutorial-watch-game.mjs`。乱数の種を指定すれば同じ棋譜を再現できる）。後手の悪手の指摘はそのときの最善手をもとに書いている。自動テストで、解説の先頭に書いた指し手が棋譜の手と一致することを確かめている。
 - 「3手詰めに挑戦」の3題は、1手詰めがなく、正解の初手に相手がどう応じても次の1手で詰むことを自動テストで確かめている。
@@ -169,7 +169,7 @@ src/ShogiTutorial.vue              入門モードの画面
 
 | 変えたこと | 前 | 後 |
 |---|---|---|
-| 並び | 本棚（巻を選ぶ）→ 巻の中（章とレッスンの一覧）→ レッスン | 全レッスンを1本の道に並べた地図（`src/core/tutorial-map.mjs`）。巻の看板（進み具合と★）、章の看板（「この章をとばす」）、レッスンのマスを学ぶ順に縦に並べ、マスは左右にくねらせる。いまのマスに「ここから！」、開くとそこまでスクロール |
+| 並び | 本棚（巻を選ぶ）→ 巻の中（章とレッスンの一覧）→ レッスン | 全レッスンを1本の道に並べた地図（`src/core/school/tutorial-map.mjs`）。巻の看板（進み具合と★）、章の看板（「この章をとばす」）、レッスンのマスを学ぶ順に縦に並べ、マスは左右にくねらせる。いまのマスに「ここから！」、開くとそこまでスクロール |
 | マス | ▶・🔒・★の文字だけの一覧の行 | 丸いマス。済んだマスは琥珀色と★、いまのマスは大きく白く光る、閉じたマスは鍵。文字はレッスンの種類（駒のレッスンはその駒） |
 | レッスンの間 | 1つ終えるたびに結果の画面 →「次のレッスン」を押す | 同じ章は盤の上に「クリア！」と★を約1.7秒出して自動で次へ（押せば待たずに）。章の最後だけ「章クリア」の画面で、★とできるようになったことをまとめる |
 | 見出しの進み具合 | レッスンの中のステップの点 | 章のレッスンの区切りの帯。いまの区切りを、レッスンの中の進み具合で塗る（短いレッスンが続いて流れていくことを見せる） |
@@ -178,14 +178,14 @@ src/ShogiTutorial.vue              入門モードの画面
 - 対局のレッスン（`play`）は、終局後の結果の画面を残し、「次へ進む」で流れに戻る。
 - 実装・自動テスト済み。ブラウザ（ヘッドレスChrome）で、デスクトップ・スマホ縦・タブレット縦の地図・クリアの知らせ・次のレッスンへの自動の移り・章クリア・地図のスクロールを確認した。実機での手動確認は未実施。
 - `open-dex`で定跡図鑑を開くときは図鑑を教室の上に重ねて開き、閉じると教室へ戻る。`id`に戦法のIDを書くとその戦法を、囲いのIDを書くと「囲い」のタブでその囲いを最初に表示する。戦法の練習レッスンの最後では練習した戦法を開く。
-- 盤で指した手、詰将棋の相手の応手、観戦で進めた手には、対局画面と同じ駒音（大駒を取る手と王手は強い音）を鳴らす。再生処理は`src/core/move-sound.ts`で対局画面と共有する。
+- 盤で指した手、詰将棋の相手の応手、観戦で進めた手には、対局画面と同じ駒音（大駒を取る手と王手は強い音）を鳴らす。再生処理は`src/core/effects/move-sound.ts`で対局画面と共有する。
 - レッスン画面は画面の幅によらず台詞と操作を盤の真下に付けて置く（横に並べると視線が離れて読みにくいため）。盤の枠は台詞欄の高さを引いた残りに盤の縦横比で収まる大きさをスクリプトで決め、余った高さは台詞の下に残す。内容が多いときは隠さず画面ごとスクロールする。（2026-10-19に、台詞は盤の真上へ移した。18章）
 - 第1巻の駒・第4巻の定跡・第5巻の格言レッスンでは、図鑑の見出し向けの文（「〜すること！」など）をそのまま台詞につながず、やこび姫が話しかける文にしている。
 - 実装・自動テスト済み。ブラウザ（ヘッドレスChrome）で、スマホ縦（375×667・390×844）、タブレット縦（768×1024・820×1180）、タブレット横（1180×820）、デスクトップ（1366×768・1920×1080）の表示と、駒を動かして自動で次へ進むこと・駒音の再生が呼ばれることを確認した。実機での手動確認は未実施。
 - 第4巻の定跡ドリルは定跡図鑑の手順から、第5巻の格言レッスンは手筋図鑑の項目から自動で作る。
 - `play`ステップの対局条件（開始局面・手番・CPUのLv・閃き／待ったの回数・駒の利き・助言）はレッスンで固定し、対局準備画面を通さずに始める。条件は教室の画面に一覧で見せる。上書きした通常の対局設定は教室の対局を終えると元に戻す（中断保存にも控え、リロード後も戻す）。
 - 終局すると結果ダイアログの「教室へ戻る」（棋譜解析を完了したときも同様）から教室の結果画面へ戻り、勝敗とやこび姫の一言（レッスンごとの一言を添える）を見せてから★を1つずつ付ける。★は、閃き・待ったを使わずに勝つと3、勝つと2、負け・引き分けでも最後まで指すと1。★とクリアは終局後に記録する。
-- 自動テスト（`src/core/tutorial.test.mjs`）で、全ステップの盤面の合法性・正解手・到達可能性・詰み・参照先を検証している。
+- 自動テスト（`src/core/school/tutorial.test.mjs`）で、全ステップの盤面の合法性・正解手・到達可能性・詰み・参照先を検証している。
 
 ## 12. 教室の大改良（2026-10-18）
 
@@ -296,7 +296,7 @@ UI_Nintendo_Design.md 10章の形：
 - **合計の置き場所**：吹き出しの上の行（課題の種類の右）に「駒得 ＋1」（緑）、「駒損 −4」（赤）、「とりかえ ±0」（灰）。その課題で駒の取り合いが起きたときだけ出し、課題が変わると消す（必要なときだけ。U:4-1）。
 - **色だけに頼らない**：符号（＋／−）と言葉（駒得／駒損）を必ず添える（U:5-3、色の見分けにくさ）。数字には白い縁取りを付け、木目の上でも読めるようにする。
 - **メッセージ分類**：「通常」。大駒を取ったときだけ少し大きくする。「特別」は使わない（乱発しない。U:5-3）。
-- **値段**：駒図鑑の「駒の価値 tier表」と同じ値（歩1・香3・桂4・銀5・金6・角8・飛10）。成った駒を取ったときは持ち駒になる元の駒の値段にする（と金を取ったら＋1。2026-10-18にユーザーが決定）。tier表と教室で値を二重に持たないよう、値は1か所（`src/core/piece-points.mjs`）にまとめ、tier表もそこから読む。
+- **値段**：駒図鑑の「駒の価値 tier表」と同じ値（歩1・香3・桂4・銀5・金6・角8・飛10）。成った駒を取ったときは持ち駒になる元の駒の値段にする（と金を取ったら＋1。2026-10-18にユーザーが決定）。tier表と教室で値を二重に持たないよう、値は1か所（`src/core/rules/piece-points.mjs`）にまとめ、tier表もそこから読む。
 - **出す場所**：教室の盤と学習対局（教室から始めた対局を含む。2026-10-18にユーザーが決定）で駒が取られるすべての場面。教室では自分の手、詰将棋・問題集の相手の応手、下の「取り返しの再生」、観戦（観戦の合計は「▲先手 ＋3」のように先手から見た値で、戻る・進むに合わせて計算し直す）。
 - **見ている人への配慮**：数字は離れて見ても読める大きさにする（U:8）。
 
@@ -389,12 +389,12 @@ UI_Nintendo_Design.md 10章の形：
 
 | 追加・変更 | 置き場所 | 内容 |
 |---|---|---|
-| 駒の値段 | `src/core/piece-points.mjs`（新） | 値段の表と、1手で取った駒の値段（`captureValue(sfen, usi)`）。軽いので対局画面から読んでよい。駒図鑑のtier表もここから読む |
-| 利きの計算 | `src/core/piece-reach.mjs`か`learning-setup.mjs`の`attackMap` | 利きの地図は`attackMap`を使う。取られるマス（`unsafeDestinations`）と玉の逃げ道（`kingEscapeMap`）、いちばん安い取り返し（`cheapestRecapture`）を足す |
-| 攻めくらべ | `src/core/tutorial-problem.mjs` | 詰み探索を使うので、対局画面が読む`tutorial-runner.mjs`には入れない（12章と同じ） |
-| 囲いを組もう | `src/core/tutorial-runner.mjs` | 目標のマス・動かせる駒・完成の判定。囲いの定義は`opening-guide.mjs`から読む |
+| 駒の値段 | `src/core/rules/piece-points.mjs`（新） | 値段の表と、1手で取った駒の値段（`captureValue(sfen, usi)`）。軽いので対局画面から読んでよい。駒図鑑のtier表もここから読む |
+| 利きの計算 | `src/core/rules/piece-reach.mjs`か`learning-setup.mjs`の`attackMap` | 利きの地図は`attackMap`を使う。取られるマス（`unsafeDestinations`）と玉の逃げ道（`kingEscapeMap`）、いちばん安い取り返し（`cheapestRecapture`）を足す |
+| 攻めくらべ | `src/core/school/tutorial-problem.mjs` | 詰み探索を使うので、対局画面が読む`tutorial-runner.mjs`には入れない（12章と同じ） |
+| 囲いを組もう | `src/core/school/tutorial-runner.mjs` | 目標のマス・動かせる駒・完成の判定。囲いの定義は`opening-guide.mjs`から読む |
 | 新しいステップの種類 | `attack-test`（攻めくらべ）、`build`（囲いを組もう） | `INTERACTIVE_STEP_TYPES`に足す。`find-move`に相手の応手を決めた`line`、課題に`kiki`・`danger`・`refute`の指定を足す |
-| 利きメガネの所持と付け外し | `src/core/tutorial-progress.mjs` | 「利きを見よう」をクリア（またはスキップ）したら所持。付け外しは別の鍵に保存する |
+| 利きメガネの所持と付け外し | `src/core/school/tutorial-progress.mjs` | 「利きを見よう」をクリア（またはスキップ）したら所持。付け外しは別の鍵に保存する |
 | 画面 | `src/ShogiTutorial.vue` | 浮かぶ数字、合計の欄、メガネのボタン、半透明の駒、逃げ道の印。盤には`ShogiMatchBoard`の`attackMarks`・`markSquares`を使う。半透明の駒と赤い輪は`BoardView.vue`に足す |
 
 ### 13-10. テスト
@@ -476,7 +476,7 @@ UI_Nintendo_Design.md 10章の形：
 
 14-2をすべて実装した。
 
-- にがての記録は`src/core/tutorial-progress.mjs`（`TUTORIAL_WEAK_KEY`・`weakReviewLesson`）。復習のレッスンのIDは`review:<章のID>`で、地図の進捗（★・解放）には数えない。読み込むときに、番号が課題でなくなった記録は捨てる。
+- にがての記録は`src/core/school/tutorial-progress.mjs`（`TUTORIAL_WEAK_KEY`・`weakReviewLesson`）。復習のレッスンのIDは`review:<章のID>`で、地図の進捗（★・解放）には数えない。読み込むときに、番号が課題でなくなった記録は捨てる。
 - 駒を並べようは`build`に`drop: true`を付けたステップ。違うマスに打とうとしたらまちがいに数え、その駒を置くマスを「金は6九に置こう」のように伝える。盤の駒を動かそうとしたときはまちがいに数えない。
 - 対局の取られるマス・逃げ道・囲い完成の知らせは`src/ShogiMatchGame.vue`の`boardRiskDestinations`・`boardEscapeMarks`・`showCastleCallout`。利きメガネの所持は対局を始めるたびに読み直す。
 - 実装・自動テスト済み。ヘッドレスChromeで、駒を並べよう（違うマス→完成）→地図の「にがて1」→にがてをもう1回→「にがて克服！」と、学習対局で舟囲いを組むと「はじめて！ 舟囲い 完成！」が出ること、王手されたときに逃げ道（緑）と赤い×が出ることを確かめた。実機での手動確認は未実施。
@@ -501,7 +501,7 @@ UI_Nintendo_Design.md 10章の形：
 
 ### 15-2. 新しい課題の書き方
 
-すべて`find-move`の書き足しで、判定は`src/core/tutorial-runner.mjs`、損得の読みは`src/core/material-tactics.mjs`（駒の値段は`piece-points.mjs`）。
+すべて`find-move`の書き足しで、判定は`src/core/school/tutorial-runner.mjs`、損得の読みは`src/core/school/material-tactics.mjs`（駒の値段は`piece-points.mjs`）。
 
 | 書き方 | 内容 | 判定 |
 |---|---|---|
@@ -640,12 +640,12 @@ UI_Nintendo_Design.md 10章の形：
 
 | 追加・変更 | 置き場所 |
 |---|---|
-| `note`（例外の上書き）・`dex`・`proverb`の書き方、`open-dex`の廃止 | `src/core/tutorial-curriculum.mjs`（書き方の説明も先頭に足す） |
-| 盤の上のひとことの文とマス（16-3のきまり）と、位置の計算（印と駒を避ける） | `src/core/tutorial-callout.mjs`（新。画面から独立した純粋な処理にしてテストする） |
-| 読み上げの読み方の直し | `src/core/tutorial-voice.mjs`（新） |
+| `note`（例外の上書き）・`dex`・`proverb`の書き方、`open-dex`の廃止 | `src/core/school/tutorial-curriculum.mjs`（書き方の説明も先頭に足す） |
+| 盤の上のひとことの文とマス（16-3のきまり）と、位置の計算（印と駒を避ける） | `src/core/school/tutorial-callout.mjs`（新。画面から独立した純粋な処理にしてテストする） |
+| 読み上げの読み方の直し | `src/core/school/tutorial-voice.mjs`（新） |
 | 盤の上の札の描画 | 盤の部品（`BoardView.vue`の`float-label`と同じ重ね方）か、`ShogiTutorial.vue`の盤の上の重ね |
 | 色の札・図鑑の行めくり・格言札・読み上げのボタン | `src/ShogiTutorial.vue` |
-| 格言帳の★の記録 | `src/core/tutorial-progress.mjs`（新しいキー） |
+| 格言帳の★の記録 | `src/core/school/tutorial-progress.mjs`（新しいキー） |
 
 ### 16-7. テスト
 
@@ -677,7 +677,7 @@ UI_Nintendo_Design.md 10章の形：
 - **仕組み**：ブラウザの音声合成（Web Speech APIの`speechSynthesis`、日本語の声）を使う。新しい音声ファイルは作らない。
 - **切り替え**：教室の見出しの帯に「読み上げ」のボタン（スピーカーの印。押すたびにオン／オフ）。既定はオフ（急に声が出ると驚くため。音は最初の操作のあとに有効にする。U実装:5）。選んだ状態は`localStorage`に保存する（キーは`yacobihime:shogi-match:tutorial-voice:v1`の形。READMEに書く）。日本語の声がない端末ではボタンを出さない。
 - **読むもの**：ステップが変わったときの吹き出しの文と、正解・まちがいの一言。盤の上のひとことは読まない（吹き出しと重なるため）。新しい文を読むときは前の読み上げを止める（重ねない。U実装:5「同じ音の連打では前の音を止める」）。レッスンを離れたら止める。
-- **読み方の直し**：音声合成は将棋の符号や駒の名前を読み違えるので、読む前に読み方を直す（`src/core/tutorial-voice.mjs`の純粋な処理にしてテストする）。
+- **読み方の直し**：音声合成は将棋の符号や駒の名前を読み違えるので、読む前に読み方を直す（`src/core/school/tutorial-voice.mjs`の純粋な処理にしてテストする）。
   - 「▲７六歩」→「せんて、なな ろく ふ」、「△３四歩」→「ごて、さん よん ふ」。
   - 駒：歩→ふ、香→きょう、桂→けい、角→かく、飛→ひ（「飛車」は「ひしゃ」）、と→と、成→なり、打→うつ。
   - 「＋6」→「プラス6」、「−5」→「マイナス5」、「★」は読まない。
@@ -690,10 +690,10 @@ UI_Nintendo_Design.md 10章の形：
 
 | 項目 | 実装 |
 |---|---|
-| 盤の上のひとこと | `src/core/tutorial-callout.mjs`の`stepCallout`（16-3のきまり）と`placeCallout`（位置）。札の大きさはマスの幅を1として、1字0.3・余白0.4・高さ0.5。上→下→左右の順に、印のマス（重さ5）・駒（4）・利きの数字（1）に重ならない位置を選ぶ。すぐそばが駒で埋まっているときは、3マスまで離して置き（1マス離すごとに重さ0.7）、見るマスまで細い線でつなぐ（2026-10-19。駒が札の下に隠れて見えないという声を受けて、駒の重さを1から4にした）。描画は`BoardView.vue`の`.board-callout`（白地・濃い縁・しっぽ付き、160msで出る） |
+| 盤の上のひとこと | `src/core/school/tutorial-callout.mjs`の`stepCallout`（16-3のきまり）と`placeCallout`（位置）。札の大きさはマスの幅を1として、1字0.3・余白0.4・高さ0.5。上→下→左右の順に、印のマス（重さ5）・駒（4）・利きの数字（1）に重ならない位置を選ぶ。すぐそばが駒で埋まっているときは、3マスまで離して置き（1マス離すごとに重さ0.7）、見るマスまで細い線でつなぐ（2026-10-19。駒が札の下に隠れて見えないという声を受けて、駒の重さを1から4にした）。描画は`BoardView.vue`の`.board-callout`（白地・濃い縁・しっぽ付き、160msで出る） |
 | 色の札 | `speechSegments`で「緑のマス」「赤いマス」「青い点」「青い数字」「赤い数字」「赤い輪」「赤い×」「青い×」の前に札を付ける |
 | 文の短縮 | 60字を超えていた33ステップを短くした（第4巻の練習の締めと腕だめしの始まりは、作る関数の文を短くした）。図鑑の「端玉には端歩」の「意味」も短くした |
-| 読み上げ | `src/core/tutorial-voice.mjs`（読み方の直しと声の選び方）。見出しの「声」ボタン（狭い画面では印だけ）。キー`yacobihime:shogi-match:tutorial-voice:v1` |
+| 読み上げ | `src/core/school/tutorial-voice.mjs`（読み方の直しと声の選び方）。見出しの「声」ボタン（狭い画面では印だけ）。キー`yacobihime:shogi-match:tutorial-voice:v1` |
 | その場の図鑑 | `dexStep`・`openingDexStep`（`tutorial-curriculum.mjs`）。`open-dex`は12ステップ（第4巻の練習8つを含む）をすべて置き換えた。駒の価値は図鑑の行が5つあるので、めくるのは初めの2行まで。囲いは美濃・舟・金矢倉・居飛車穴熊の小さな盤を並べる |
 | 格言札 | 課題に`proverb`（と、言い回しを変えるときの`proverbLine`）。札が出たら自動では進めず、押して進む |
 
@@ -809,10 +809,10 @@ UI_Nintendo_Design.md 10章の形：
 
 | もの | 置き場所 |
 |---|---|
-| 札の定義（ID・見出し・小さな文・始めるレッスンのID） | `src/core/tutorial-map.mjs`（`TUTORIAL_PLACEMENTS`。画面から独立） |
-| 始めるところより前を「とばした」にする処理、「はじめから学ぶ」の行き先 | `src/core/tutorial-progress.mjs`（`applyPlacement`・`firstSkippedLesson`。今の`recordLessonSkipped`を使う） |
-| 問いを出すかの判定、ホームの案内の答えからおすすめを決める処理 | `src/core/tutorial-progress.mjs`（`shouldAskPlacement`・`recommendedPlacement`） |
-| 安全網を出すかの判定と、復習の行き先 | `src/core/tutorial-progress.mjs`（`shouldOfferReview`・`markReviewOffered`）、`src/core/tutorial-map.mjs`（`reviewLessonBefore`） |
+| 札の定義（ID・見出し・小さな文・始めるレッスンのID） | `src/core/school/tutorial-map.mjs`（`TUTORIAL_PLACEMENTS`。画面から独立） |
+| 始めるところより前を「とばした」にする処理、「はじめから学ぶ」の行き先 | `src/core/school/tutorial-progress.mjs`（`applyPlacement`・`firstSkippedLesson`。今の`recordLessonSkipped`を使う） |
+| 問いを出すかの判定、ホームの案内の答えからおすすめを決める処理 | `src/core/school/tutorial-progress.mjs`（`shouldAskPlacement`・`recommendedPlacement`） |
+| 安全網を出すかの判定と、復習の行き先 | `src/core/school/tutorial-progress.mjs`（`shouldOfferReview`・`markReviewOffered`）、`src/core/school/tutorial-map.mjs`（`reviewLessonBefore`） |
 | 画面 | `src/ShogiTutorial.vue`（問いのシート、地図の「はじめから学ぶ」、安全網の一言） |
 | ホームの案内の答え | 今の`welcome.mjs`の保存（`welcomeChoiceFrom`）を読むだけ。`ShogiMatchGame.vue`から教室へ渡す |
 
@@ -959,7 +959,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
   | 打ち込みの隙 | 相手が持ち駒を打って王手でき、しかも取り返されないマスに赤い輪（利きメガネの赤い輪と同じ意味の色） | 居玉 2 ／ 美濃囲い 0 | 「美濃囲いは、どこに打っても取られる。駒を打たれづらい」 |
   | ひも | 守りの金銀と玉のあいだに、守り合っている線（13-6の「金銀のひも」と同じ線）。だれにも守られていない守りの駒（浮き駒）に赤い× | ばらばらの玉 浮き駒2 ／ 美濃囲い 浮き駒0 | 「金銀が手をつないでいる。1枚取られても、すぐ取り返せる」 |
 
-- **将棋として正しく**：数はすべて局面から計算する（`src/core/castle-insight.mjs`、21-7）。台詞の数字も計算した値から作る。
+- **将棋として正しく**：数はすべて局面から計算する（`src/core/school/castle-insight.mjs`、21-7）。台詞の数字も計算した値から作る。
   - 逃げ道は「相手のいちばん厳しい王手のあと」で数える（相手の王手のうち、玉の逃げられるマスがいちばん少なくなる手。取られて損をする王手は除く）。王手のない局面ではそのめがねを出さない。
   - 打ち込みの隙は相手の持ち駒を玉のまわりに打つ王手のうち、取り合いの計算（`exchange-eval.mjs`）で取られて損をしない打ち場所。
   - ひもは居玉ではなく「攻めに出て金銀がばらばらになった玉」と比べる。居玉の金は玉のすぐ横にいて玉に守られているので、ひもの数では居玉は弱く見えない。居玉の弱さは「戦場に近い・自分の金が逃げ道をふさぐ」なので、ひもで比べると正しくない（2026-10-30に計算して確かめた。居玉の守りのひもは8本、美濃囲いは3本）。
@@ -1022,7 +1022,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 | もの | 置き場所 |
 |---|---|
-| 囲いの見くらべの計算（逃げ道・打ち込みの隙・ひも・浮き駒） | `src/core/castle-insight.mjs`（新。`board-insight.mjs`・`exchange-eval.mjs`・`piece-movement.mjs`を使う。対局画面からは読まない） |
+| 囲いの見くらべの計算（逃げ道・打ち込みの隙・ひも・浮き駒） | `src/core/school/castle-insight.mjs`（新。`board-insight.mjs`・`exchange-eval.mjs`・`piece-movement.mjs`を使う。対局画面からは読まない） |
 | `castle-compare`ステップ | `tutorial-curriculum.mjs`（局面の組と`lenses`）、画面は`ShogiTutorial.vue`（切り替え・めがねのボタン・表）、盤の線は`BoardView.vue`の今の線（13-6の金銀のひも）を使う |
 | コースとコツのカード | `tutorial-curriculum.mjs`に`TIPS_VOLUMES`・`TIPS_LESSONS`、`TUTORIAL_COURSES`。今の`TUTORIAL_LESSONS`はじっくり基礎だけのまま（解放・称号・強くなる道・札を変えないため）。`tutorialLesson(id)`は両方から探す |
 | 寄り道 | レッスンの`side: true`、章の`side: true`。`tutorial-progress.mjs`の`isLessonUnlocked`・`nextLesson`、`tutorial-map.mjs`の`tutorialMap`・`volumeTitle`・`skipAheadTargets`、`home-roadmap.mjs`の段の判定が寄り道を数えない |
@@ -1051,7 +1051,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 ### 21-10. 実装（T1 囲いの見くらべ、2026-10-30、実装・自動テスト済み）
 
-- 計算は`src/core/castle-insight.mjs`（`castleChecks`・`guardLinks`・`castleInsight`）。同じ攻め駒（5五の竜と持ち駒の金）で、居玉は取られずにかけられる王手が▲5三竜の1つ、いちばん厳しい王手のあと逃げられるマスが0（両どなりの金がふさぐ）。美濃囲いと舟囲いは取られずにかけられる王手が0、王手されても逃げられるマスがある（美濃囲いは▲9二金打のあと2つ）。攻めに出て金銀がばらばらになった玉（`SCATTERED_SFEN`）は5四の金が浮き駒で、竜にタダで取られる。美濃囲いの浮き駒は0。
+- 計算は`src/core/school/castle-insight.mjs`（`castleChecks`・`guardLinks`・`castleInsight`）。同じ攻め駒（5五の竜と持ち駒の金）で、居玉は取られずにかけられる王手が▲5三竜の1つ、いちばん厳しい王手のあと逃げられるマスが0（両どなりの金がふさぐ）。美濃囲いと舟囲いは取られずにかけられる王手が0、王手されても逃げられるマスがある（美濃囲いは▲9二金打のあと2つ）。攻めに出て金銀がばらばらになった玉（`SCATTERED_SFEN`）は5四の金が浮き駒で、竜にタダで取られる。美濃囲いの浮き駒は0。
 - ステップは`castle-compare`（`tutorial-curriculum.mjs`の`castleCompareStep`・`CASTLE_LENSES`）。局面ごとの盤・印・矢印・数・台詞を、データを作るときに計算する。画面は`ShogiTutorial.vue`の`compareSide`・`compareSeen`・`compareView`・`compareBetter`・`showCompareSide`。札（`data-compare-side`）で切り替え、まだ見ていない局面があるあいだは画面を押すとその局面へ（「タップで美濃囲いを見る」）、両方見たら次へ進む。両方見たあとで、数が良いほうの札を緑の縁にする（先に答えを言わない）。
 - 設計から変えたこと: ひもの矢印はAI候補の赤い実線と見分けるため、駒の動きと同じ青（`guideKind: "move"`）にした。めがねの説明（`intro`）は、最初の局面の台詞と合わせて60字までに短くした（16-3）。逃げ道が0のときは「逃げられるマスがない（0）」と言う。
 - 「囲いで玉を守ろう」の最初の攻めくらべ（美濃囲い、`hold`）と相手の利きの説明を、見くらべ3つ（逃げ道・打ち込みの隙・ひも）に置き換えた。最後のクイズは「美濃囲いが強いのはなぜ？」（逃げ道・打たれづらさ・守り合い）。第3巻1章の腕だめしの舟囲いの攻めくらべは、「取られずに王手できるマスはある？」の選択問題にした（答えは計算した隙の数で決める`FUNA_HOLES`）。
@@ -1140,7 +1140,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 | もの | 置き場所 |
 |---|---|
-| コツの形の判定・札の文・使った回数の保存 | `src/core/tip-moments.mjs`（新。対局画面から読む軽いモジュール。教室のカリキュラムは読まない） |
+| コツの形の判定・札の文・使った回数の保存 | `src/core/school/tip-moments.mjs`（新。対局画面から読む軽いモジュール。教室のカリキュラムは読まない） |
 | 対局の札 | `ShogiMatchGame.vue`の`syncPosition`（囲い完成の札と同じ流れ）、`castleCallout`に`tip`を足す |
 | 地図の枚数・回数・判子 | `ShogiTutorial.vue`（`tip-uses:v1`を読む） |
 | ホームの入口 | `ShogiMatchGame.vue`の`homeNext`（`sub`の`tips`）、`home-extras.mjs`の`DISCOVER_FEATURES`、コツに触れたかは`tutorial-progress.mjs`の`tipsTouched` |
@@ -1161,7 +1161,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 #### 21-14-8. 実装（2026-10-31、実装・自動テスト済み）
 
 - **カード**（K1）：`tip-fork`に金の両取り（`TIP_GOLD_FORK_SFEN`、▲5四金打）を足し、めあてを「両取りをかけられる」にした。新しいカード`tip-bottom`「玉は下段に落とせ」（`TIP_BOTTOM_SFEN`、▲2四金△2二玉▲2三金と選択問題。格言帳の`drop-to-bottom`）。▲2四金のあと玉の逃げ場は2二と1二の2つ（どちらも奥の段）で、どちらでも詰む。局面は詰み探索で、詰む1手目が▲2四金だけになるものを探して決めた。コツは12枚。
-- **対局の札**（K2）：判定は`src/core/tip-moments.mjs`（`tipMoment`・`tipShapesHolding`・`startTipMoments`、保存は`loadTipUses`・`noteTipUse`）。覚えたコツは`tutorial-progress.mjs`の`learnedTips`（「tip-」で始まるIDでクリアしたもの。対局画面からカリキュラムを読まない）。対局画面は`notePlayerTipMoment`・`showTipCallout`・`resetTipMoments`（対局の始めと復元のあとに、もうできている形を印にする）。札は囲い完成の札（`data-castle-callout`）に`tip`を足したもの（`data-tip-callout`、`shogi-game__castle-callout--tip`）。
+- **対局の札**（K2）：判定は`src/core/school/tip-moments.mjs`（`tipMoment`・`tipShapesHolding`・`startTipMoments`、保存は`loadTipUses`・`noteTipUse`）。覚えたコツは`tutorial-progress.mjs`の`learnedTips`（「tip-」で始まるIDでクリアしたもの。対局画面からカリキュラムを読まない）。対局画面は`notePlayerTipMoment`・`showTipCallout`・`resetTipMoments`（対局の始めと復元のあとに、もうできている形を印にする）。札は囲い完成の札（`data-castle-callout`）に`tip`を足したもの（`data-tip-callout`、`shogi-game__castle-callout--tip`）。
 - **地図と判子**（K3）：`ShogiTutorial.vue`の`tipsClearedCount`・`tipsComplete`・`tipsStampNew`・`tipUses`。看板の★の横に枚数（`data-tips-count`）、カードの下に「対局で×N」（`data-tip-uses`）、12枚そろったら看板に判子（`data-tips-stamp`）、最後の1枚を終えた章クリアの画面に判子（`data-tips-complete`）。章の途中のカードで12枚目を終えたときも章クリアの画面へ進める。看板の★の数が3段目の左に回り込んで左の巻の札を引き伸ばしていたので、1段目の右に置き直した（じっくり基礎の看板も同じ）。
 - **ホームの入口**（K4）：`ShogiMatchGame.vue`の`homeTipsInvite`と`homeNext`（もとの行き先は`homeNextMain`）、`openTutorialTips`、`sub`の`tips`（`data-next-sub="tips"`）。教室を初めて開く人には、はじめての問いの「すぐ使えるコツだけ見る」と同じ記録（`placement: "tips"`）を付けて問いを出さない。まだ見ていない遊び（`home-extras.mjs`の`DISCOVER_FEATURES`）に`tips`を足し、コツに触れたら見たことにする（`tutorial-progress.mjs`の`tipsTouched`）。
 - **テスト**：`tip-moments.test.mjs`（4つの形を先手・後手で、出ない局面、始めからできている形、覚えていないコツ・1局1回、回数の保存、`tipsTouched`・`learnedTips`）、`tutorial-tips.test.mjs`（12枚、金の両取りの答えが1つで金を取られない、下段の3手詰めの詰む1手目が1つで上からの王手では逃げられる）、`home-extras.test.mjs`、`match-ui-regression.test.mjs`（札は自分の手のあとだけ・対局の始めと復元で印を作り直す・小さな入口は1つまで）。`npm test`（2184件）・`npm run typecheck`（0件）・`npm run build`・`git diff --check`。
@@ -1214,7 +1214,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 | もの | 置き場所 |
 |---|---|
-| 判定・札の文・カードの名前 | `src/core/tip-moments.mjs`（`TIP_MOMENTS`を12枚にし、`tipMoments`（手の判定、全部）・`mateTipMoments`（詰ませた手の判定）・`TIP_CALLOUT_LIMIT`（札を出す回数の上限3）） |
+| 判定・札の文・カードの名前 | `src/core/school/tip-moments.mjs`（`TIP_MOMENTS`を12枚にし、`tipMoments`（手の判定、全部）・`mateTipMoments`（詰ませた手の判定）・`TIP_CALLOUT_LIMIT`（札を出す回数の上限3）） |
 | 対局の札・ほめ言葉の重なり・結果の窓 | `ShogiMatchGame.vue`の`notePlayerTipMoment`・`noteMateTips`・`matchTipsUsed`・`tipCalloutHistoryLength` |
 | アルバムのページ | `collection.mjs`の`ALBUM_PAGES`、`YakobiNote.vue`の`tipCards` |
 
@@ -1232,7 +1232,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 ### 22-6. 実装（2026-10-31、実装・自動テスト済み）
 
-- **判定**（L1）：`src/core/tip-moments.mjs`の`TIP_MOMENTS`を12枚（教室のカードと同じ並び。`short`は結果の窓とアルバムの名前、`mate`は詰ませた手のコツ）にし、手の判定`tipMoments`（全部返す。`tipMoment`は先の1つ）と詰ませた手の判定`mateTipMoments`を足した。手の判定の8つめまでは表の`MOVES`（飛車先の歩の交換・囲ってから戦う・味方の利き・タダの駒・両取り・垂れ歩）と`SHAPES`（局面の形の3つ）。詰ませた手は`finishingMate`の王手の連続と`detectTesuji`の頭金で決める。下段は、王手の連続のあいだに玉が奥へ下がり、奥の2段（相手から見て1・2段目）で詰んだときにした（教室のカードの3手詰めも2段目で詰むため）。札を出す回数の上限は`TIP_CALLOUT_LIMIT`（3）と`tipCalloutDue`。
+- **判定**（L1）：`src/core/school/tip-moments.mjs`の`TIP_MOMENTS`を12枚（教室のカードと同じ並び。`short`は結果の窓とアルバムの名前、`mate`は詰ませた手のコツ）にし、手の判定`tipMoments`（全部返す。`tipMoment`は先の1つ）と詰ませた手の判定`mateTipMoments`を足した。手の判定の8つめまでは表の`MOVES`（飛車先の歩の交換・囲ってから戦う・味方の利き・タダの駒・両取り・垂れ歩）と`SHAPES`（局面の形の3つ）。詰ませた手は`finishingMate`の王手の連続と`detectTesuji`の頭金で決める。下段は、王手の連続のあいだに玉が奥へ下がり、奥の2段（相手から見て1・2段目）で詰んだときにした（教室のカードの3手詰めも2段目で詰むため）。札を出す回数の上限は`TIP_CALLOUT_LIMIT`（3）と`tipCalloutDue`。
 - **対局画面**（L2）：`notePlayerTipMoment`がその手のコツを全部数え（`useTips`）、札はまだ3回目までの先の1つだけ出す。札を出した手は`tipCalloutHistoryLength`に残し、好手のほめ言葉に手筋を渡さない（`TESUJI_PRAISE`と重ねない）。詰ませて勝ったら`noteMateTips`。この対局で使えたコツは`matchTipsUsed`に並べ、ふつうの対局と大会の結果の窓に「教室のコツ」の行（`data-result-tips`）を出す。数える範囲は`tipsCounted`（対CPUの対局で、検討・棋力測定・教室の対局を除く）。
 - **やこびノート**（L3）：`collection.mjs`の`ALBUM_PAGES`に`tips`（そのほか・手筋の次）、`YakobiNote.vue`の`tipCards`（`data-album-tip`）。カードは押せない`div`（`shogi-note__album-card--static`）。
 - **テスト**：`tip-moments.test.mjs`（12枚がカードとそろう、8枚の出る局面と出ない局面、後手の桂の両取り、詰ませた手の3枚と出ないとき、札の上限）、`match-ui-regression.test.mjs`（数える範囲・札の上限・ほめ言葉の重なり・詰ませた手・結果の窓の2か所）、`collection.test.mjs`（ページの並び）。`npm test`（2192件）・`npm run typecheck`（0件）・`npm run build`・`git diff --check`。
@@ -1307,9 +1307,9 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 ### 23-6. データと処理の置き場所
 
-- 囲いの目録・はじめの局面・目標・★: `src/core/castle-siege.mjs`（`SIEGE_CASTLES`・`siegePieces`・`siegeStartSfen`・`siegeStars`・`nextSiegeGoal`）。教室のカリキュラムから読むので、探索を入れない。
-- 攻め手と、指す・詰みを見る処理: `src/core/castle-siege-ai.mjs`（`chooseSiegeMove`・`playSiegeMove`・`siegeStatus`・`siegeThreat`、測定用の受け手`chooseDefenseMove`）。
-- Worker: `src/core/castle-siege-worker.mjs`と`src/composables/useSiegeWorker.ts`。
+- 囲いの目録・はじめの局面・目標・★: `src/core/school/castle-siege.mjs`（`SIEGE_CASTLES`・`siegePieces`・`siegeStartSfen`・`siegeStars`・`nextSiegeGoal`）。教室のカリキュラムから読むので、探索を入れない。
+- 攻め手と、指す・詰みを見る処理: `src/core/school/castle-siege-ai.mjs`（`chooseSiegeMove`・`playSiegeMove`・`siegeStatus`・`siegeThreat`、測定用の受け手`chooseDefenseMove`）。
+- Worker: `src/core/school/castle-siege-worker.mjs`と`src/composables/useSiegeWorker.ts`。
 - レッスン: `tutorial-curriculum.mjs`の`SIEGE_VOLUMES`・`SIEGE_LESSONS`、コース`TUTORIAL_COURSES`の`siege`。
 - 自己ベスト: `tutorial-progress.mjs`の`siegeBest`・`recordSiegeResult`（教室の記録`tutorial`の中の`siege`）。
 - 画面: `ShogiTutorial.vue`の`siegeAttack`・`onSiegeMove`・`finishSiege`・`siegeChips`・`siegeReport`・`retryLesson`（結果の「もう一度」は説明を飛ばす）、地図のマスの自己ベスト`siegeNodeBest`。
@@ -1317,7 +1317,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 ### 23-7. 実装（2026-12-07、実装・自動テスト済み）
 
-- 23-2〜23-6のとおりに作った。テストは`src/core/castle-siege.test.mjs`（囲いの駒・はじめの局面・★と次の目標・攻め手の1手詰め・詰めろ・レッスンの形・自己ベストの保存）。
+- 23-2〜23-6のとおりに作った。テストは`src/core/school/castle-siege.test.mjs`（囲いの駒・はじめの局面・★と次の目標・攻め手の1手詰め・詰めろ・レッスンの形・自己ベストの保存）。
 - 持ち駒は後手なので小文字で書く（`rbgsnl4p`）。はじめに大文字で書いて受け側の持ち駒になり、居玉が30手もった測定があった（23-4の表はこの直しのあとの測定）。
 - コースのタブが3つになり、スマホ（390×844）で2行に折れたので、狭い画面ではタブの字を小さくして1行にした。
 - ブラウザ（ビルドしたgame.html）で、390×844・820×1180・1366×768の3つの大きさで、地図→ビッグ4の説明→相手の1手目→自分の1手→相手の2手目を確かめた（横のはみ出しなし）。390×844で銀冠を最後まで指し、詰み→結果（7手凌いだ・★1・自己ベスト更新）→記録の保存まで確かめた。

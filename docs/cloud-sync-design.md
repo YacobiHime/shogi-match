@@ -48,7 +48,7 @@
 - 検証方法：自動テスト（決め方・送る文書の形・食い違い・トークンの更新・掃除）、FirestoreとAuthenticationのエミュレーターでの通しの確認（2台をまねて、片方で遊ぶともう片方に届く・両方で遊ぶと選ぶ画面が出る・ルールがほかの人の記録を読ませない）、ブラウザの4つの大きさ。本物のGoogleログインは、ユーザーがコンソールで有効にしてから確かめる。
 - 根拠：N:2-3（メッセージ）、N:3-4・3-5（確認の文とボタンと初期フォーカス）。
 
-## 3. 同期の決まり（`src/core/cloud-sync.mjs`）
+## 3. 同期の決まり（`src/core/save/cloud-sync.mjs`）
 
 - **記録の単位**：引き継ぎと同じまとめ（`save-transfer.mjs`の`collectSave`。運ぶ鍵は`isTransferKey`）。同期のための鍵（ログインの印と、前に合わせた時点）は運ばない（`TRANSFER_SKIP_KEYS`に足す）。
 - **前に合わせた時点（base）**：この端末が最後にクラウドと同じだったときの、クラウドの版（Firestoreの更新時刻`updateTime`と番号`rev`）と、この端末の記録の指紋（鍵を並べた中身のハッシュ）。
@@ -129,7 +129,7 @@
 
 ## 10. 実装（2026-11-13、実装・自動テスト済み）
 
-- 処理：`src/core/cloud-sync.mjs`（`decideSync`・`saveFingerprint`・`isFreshSave`・`refreshSession`・`readCloudHead`・`downloadCloudSave`・`uploadCloudSave`・`deleteCloudSave`・言葉`CLOUD_SYNC_TEXT`）、設定`src/core/firebase-config.mjs`、縮め方`save-cloud.mjs`の`packText`・`unpackText`。テストは`cloud-sync.test.mjs`（Firestoreのまねで、条件つきのまとめ書き・食い違い・分ける・消す・ほかの人の印）と`src/auth/login-text.test.mjs`。
+- 処理：`src/core/save/cloud-sync.mjs`（`decideSync`・`saveFingerprint`・`isFreshSave`・`refreshSession`・`readCloudHead`・`downloadCloudSave`・`uploadCloudSave`・`deleteCloudSave`・言葉`CLOUD_SYNC_TEXT`）、設定`src/core/save/firebase-config.mjs`、縮め方`save-cloud.mjs`の`packText`・`unpackText`。テストは`cloud-sync.test.mjs`（Firestoreのまねで、条件つきのまとめ書き・食い違い・分ける・消す・ほかの人の印）と`src/auth/login-text.test.mjs`。
 - 進め方：`src/composables/useCloudSync.ts`。対局画面の準備の最初（`defineProps`の直後）で呼び、開いた直後の記録で「この端末が変わったか」を決める。読み込んで読み直した直後（20秒以内）にまた受け取ることになったら、繰り返さずに聞く（読み直しが続かないように）。
 - ログインのページ：`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`（`dist/auth/login.js`、縮めて約43KB）。`firebase.json`と`scripts/serve-static.mjs`は、このページだけCOOPを`same-origin-allow-popups`、COEPを`unsafe-none`にする。`build-hosting.mjs`が中身に版を付ける。
 - 画面：`SaveTransferSheet.vue`の同期の組（`data-sync-group`）・どちらを使うかの段（`cloud-choice`）・クラウドの記録を消す段（`cloud-delete`）、ホームの「引き継ぎ・同期」と状態（`data-sync-status-text`）と一言（`data-sync-toast`）、データリセットの確認の一言（`data-reset-cloud-note`）。どちらを使うかの札はこの端末を「最後に遊んだ日時」、クラウドを「保存した日時」で見分ける。

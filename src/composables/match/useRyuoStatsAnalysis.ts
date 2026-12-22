@@ -1,7 +1,7 @@
 import type { Ref } from "vue";
-import type { ShogiEngine } from "../../core/engine.js";
-import { addAnalyzedGame, loadPlayInsight, savePlayInsight, summarizePlayInsight } from "../../core/play-insight.mjs";
-import { summarizeGame } from "../../core/ryuo-stats.mjs";
+import type { ShogiEngine } from "../../core/ai/engine.js";
+import { addAnalyzedGame, loadPlayInsight, savePlayInsight, summarizePlayInsight } from "../../core/skill/play-insight.mjs";
+import { summarizeGame } from "../../core/events/ryuo/ryuo-stats.mjs";
 import { STANDARD_SFEN } from "../../game-state";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine, scanGameMoves } from "./scanAnalysis";
@@ -14,7 +14,7 @@ type RyuoStatsDeps = {
   saveSeason: (season: unknown) => void;
   engineFactory: () => Promise<EngineFactory>;
   compact: () => boolean;
-  /** 対局の中身の記録(core/play-insight.mjs)の保存先と、記録が変わったとき。同じ解析を、弱点の練習にも使う。 */
+  /** 対局の中身の記録(core/skill/play-insight.mjs)の保存先と、記録が変わったとき。同じ解析を、弱点の練習にも使う。 */
   storage: () => Storage | null;
   onInsight: (insight: ReturnType<typeof loadPlayInsight>) => void;
 };

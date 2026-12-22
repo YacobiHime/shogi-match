@@ -4,7 +4,7 @@
 
 ## 1. いまの作りと問題
 
-棋士の強さは名簿のレーティング（実物の棋士に合わせた尺度。`docs/rating-realism-design.md`）で持ち、プレイヤーと指すときだけCPUのLvに換算する（`src/core/ryuo-strength.mjs`）。名簿のレーティングには実物どおりの差がある（6組の平均1450、1組の平均1786、いちばん上の善彦2130）。**差が消えているのはLvへの換算**。
+棋士の強さは名簿のレーティング（実物の棋士に合わせた尺度。`docs/rating-realism-design.md`）で持ち、プレイヤーと指すときだけCPUのLvに換算する（`src/core/events/ryuo/ryuo-strength.mjs`）。名簿のレーティングには実物どおりの差がある（6組の平均1450、1組の平均1786、いちばん上の善彦2130）。**差が消えているのはLvへの換算**。
 
 - 2026-10-23から、新しい期は「おすすめ」の換算（`recommendedTournamentLevel`）を使う。これは、どの棋士も**プレイヤーの勝率が6〜8割に入るLvへ押し込む**。6組の平均で7割にし、それより強い棋士は全員が「6割」の上限に張り付く。
 - 同じ式を、名人戦（`seasonPlayerOf`）・奨励会（`shoreikai.mjs`の`setPending`）・研修会（`kenshukaiLevel`）も使っている。研修会は、全員が8割の下限に張り付くのを避けるために、別に0.6倍に縮めていた。
@@ -148,16 +148,16 @@
 
 ## 6. 確かめ方
 
-- `src/core/tournament-world.test.mjs`：おすすめで6組の平均に7割、組の順にLvが上がり竜王がいちばん上、1組・竜王の勝率の幅、Wを固定すれば棋力が伸びても相手のLvは変わらない、見直しの判定、格上・格下の札、期の組ごとのLvの順。
+- `src/core/world/tournament-world.test.mjs`：おすすめで6組の平均に7割、組の順にLvが上がり竜王がいちばん上、1組・竜王の勝率の幅、Wを固定すれば棋力が伸びても相手のLvは変わらない、見直しの判定、格上・格下の札、期の組ごとのLvの順。
 - `match-presence.test.mjs`（格上に勝った判子）・`ryuo-speech.test.mjs`（難易度の一言）。
 - キャリアのまね：`node scripts/tournament-career-sim.mjs --careers 30 --seasons 20 --level 20 --spread 0.6 --growth 0,0.3`（結果は3-3の表）。値を直したら測り直して、3-3の表を直す。
 
 ## 7. 変えた場所
 
-- `src/core/ryuo-strength.mjs`：世界の物差しの式（`WORLD_SPREAD`・`recommendedWorldLevel`・`worldExactLevel`・`worldCpuLevel`・`worldRating`）。前の換算は前の期のために残す。
-- `src/core/tournament-world.mjs`：Wの保存・難易度からの決め方・見直し・格上と格下の札。
-- `src/core/ryuo.mjs`（`seasonLevelFor`・`seasonUserRating`）・`src/core/meijin.mjs`・`src/core/shoreikai.mjs`・`src/core/kenshukai.mjs`：期の相手のLvとプレイヤーのレーティング。
-- `src/core/ryuo-speech.mjs`：難易度の一言（強さの山・いつもの世界・見直し）。`src/core/match-presence.mjs`：格上に勝った判子。`src/core/my-abilities.mjs`：保存したWで能力の高さを出す。
+- `src/core/events/ryuo/ryuo-strength.mjs`：世界の物差しの式（`WORLD_SPREAD`・`recommendedWorldLevel`・`worldExactLevel`・`worldCpuLevel`・`worldRating`）。前の換算は前の期のために残す。
+- `src/core/world/tournament-world.mjs`：Wの保存・難易度からの決め方・見直し・格上と格下の札。
+- `src/core/events/ryuo/ryuo.mjs`（`seasonLevelFor`・`seasonUserRating`）・`src/core/events/meijin.mjs`・`src/core/events/shoreikai.mjs`・`src/core/events/kenshukai.mjs`：期の相手のLvとプレイヤーのレーティング。
+- `src/core/events/ryuo/ryuo-speech.mjs`：難易度の一言（強さの山・いつもの世界・見直し）。`src/core/match/match-presence.mjs`：格上に勝った判子。`src/core/progress/my-abilities.mjs`：保存したWで能力の高さを出す。
 - `src/ShogiMatchGame.vue`：世界の読み書き（参加のときに保存）、入口への受け渡し、終局の判子。
 - `src/ShogiTournament.vue`・`src/ShogiMeijin.vue`・`src/ShogiShoreikai.vue`・`src/ShogiKenshukai.vue`：強さの山・いつもの世界・格上と格下の札・一度だけの知らせ。`src/YakobiNote.vue`：能力の高さ。
 - `scripts/tournament-career-sim.mjs`：キャリアのまね。
@@ -233,10 +233,10 @@
 
 ### 9-4. 実装（2026-10-29、実装・自動テスト済み）
 
-- `src/core/ryuo-strength.mjs`：`REAL_DIFFICULTY`（15）・`REAL_WORLD`（世界の基準Lvの値100。Lvの範囲の外）・`isRealWorld`・`REAL_WORLD_POINTS`・`realExactLevel`・`realRating`。`worldExactLevel`・`worldCpuLevel`・`worldRating`は本物の世界なら本物の換算にする（期の相手のLv・プレイヤーのレーティング・奨励会と研修会は、呼び出し側を変えずに本物の世界になる）。
-- `src/core/tournament-world.mjs`：`resolveWorld`の本物、`worldReview`（本物では出さない）、選択肢の`difficultyOptions`・`levelGradeName`・`difficultyName`。
-- `src/core/ryuo.mjs`：本物の世界の善彦はLv49（`seasonPlayer`）。`src/core/engine-game.mjs`：`realGameSpec`（本物は観戦用の読みにしない・段級位どおりのLv）・`realPlayerLevel`。`src/core/relay-games.mjs`：本物の世界の中継はプロ並みの読み。
-- `src/core/ryuo-speech.mjs`：難易度の一言にLvの段級位の名前と、本物の一言。
+- `src/core/events/ryuo/ryuo-strength.mjs`：`REAL_DIFFICULTY`（15）・`REAL_WORLD`（世界の基準Lvの値100。Lvの範囲の外）・`isRealWorld`・`REAL_WORLD_POINTS`・`realExactLevel`・`realRating`。`worldExactLevel`・`worldCpuLevel`・`worldRating`は本物の世界なら本物の換算にする（期の相手のLv・プレイヤーのレーティング・奨励会と研修会は、呼び出し側を変えずに本物の世界になる）。
+- `src/core/world/tournament-world.mjs`：`resolveWorld`の本物、`worldReview`（本物では出さない）、選択肢の`difficultyOptions`・`levelGradeName`・`difficultyName`。
+- `src/core/events/ryuo/ryuo.mjs`：本物の世界の善彦はLv49（`seasonPlayer`）。`src/core/ai/engine-game.mjs`：`realGameSpec`（本物は観戦用の読みにしない・段級位どおりのLv）・`realPlayerLevel`。`src/core/relay/relay-games.mjs`：本物の世界の中継はプロ並みの読み。
+- `src/core/events/ryuo/ryuo-speech.mjs`：難易度の一言にLvの段級位の名前と、本物の一言。
 - `src/ShogiTournament.vue`・`src/ShogiMeijin.vue`・`src/ShogiShoreikai.vue`・`src/ShogiKenshukai.vue`：難易度のシートの選択肢と、行の値（本物）・説明。`src/YakobiNote.vue`：能力の物差しの難易度の呼び名。
 - テスト：`tournament-world.test.mjs`（本物の換算・選び方・選択肢）、`engine-game.test.mjs`（本物の本局と善彦）、`ryuo.test.mjs`（本物の期の善彦Lv49）、`ryuo-speech.test.mjs`（段級位の名前と本物の一言）。
 
@@ -271,12 +271,12 @@
 1. **どこから**：竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年の、期・挑戦の画面の上の帯の右に「難易度 5」の札（`src/WorldDifficultyChip.vue`）。押すと入口と同じ選択肢（段級位の目安・いつもの世界・おすすめ・本物）の選択シート。終わった期・挑戦では出さない。竜王戦の敗退後の見届け（観戦）では出さない。
 2. **世界の決め直し**：入口と同じ`commitTournamentWorld`で、選んだ番号から世界の物差しを決め、「いつもの世界」も変える（次からの大会もその強さ）。分身を出場させた期はいつもの世界を変えない（40章と同じ）。
 3. **相手の強さ**：
-   - 竜王戦・名人戦の期は、期の初めに棋士の写しへLvを付けているので、写しのLvを新しい世界で付け直す（`src/core/world-change.mjs`の`retuneSeasonWorld`）。羽音の「一度負けた相手には強くなる」などの上乗せはそのまま残し、本物の世界の善彦はLv49。分身の期は分身の強さも新しい世界で出し直す（`asAvatarSeason`・`asAvatarMeijinSeason`）。
+   - 竜王戦・名人戦の期は、期の初めに棋士の写しへLvを付けているので、写しのLvを新しい世界で付け直す（`src/core/world/world-change.mjs`の`retuneSeasonWorld`）。羽音の「一度負けた相手には強くなる」などの上乗せはそのまま残し、本物の世界の善彦はLv49。分身の期は分身の強さも新しい世界で出し直す（`asAvatarSeason`・`asAvatarMeijinSeason`）。
    - 奨励会・研修会・団体戦・棋士の1年は、対局のたびに相手のLvを決めるので、設定を変え、もう決まっている次の相手のLvだけ付け直す（`retuneShoreikaiWorld`・`retuneKenshukaiWorld`・`retuneTeamWorld`・`retuneProYearWorld`）。
 4. **記録**：期の設定の難易度が新しい番号になり、記録の「世界難度5」（10章）は期の終わりの番号で出る。竜王戦・名人戦の期は、変えた記録を`worldChanges`に残す。レーティング・名簿は変えない。
 
 ### 実装（2026-11-07、実装・自動テスト済み）
 
-- 処理：`src/core/world-change.mjs`（`retuneSeasonWorld`・`currentDifficulty`）と、各モジュールの`retune…World`（相手のLvの式は`shoreikaiLevel`・`kenshukaiOpponentLevel`・`teamOpponentLevel`・`levelOf`へまとめた）。テストは`src/core/world-change.test.mjs`。
+- 処理：`src/core/world/world-change.mjs`（`retuneSeasonWorld`・`currentDifficulty`）と、各モジュールの`retune…World`（相手のLvの式は`shoreikaiLevel`・`kenshukaiOpponentLevel`・`teamOpponentLevel`・`levelOf`へまとめた）。テストは`src/core/world/world-change.test.mjs`。
 - 画面：`src/WorldDifficultyChip.vue`（戻る操作で先にシートを閉じる`goBack`）を6つの画面の上の帯に置き、`world-change`のイベントを大会の画面（`ShogiTournament.vue`）が対局画面へ渡す。対局画面の`tournamentWorldDifficulty`（いまの番号）・`changeTournamentWorld`（世界の決め直しと保存）。
 - 確かめたこと：単体テスト（竜王戦の期のLvが世界の差だけ動き、戻すと元に戻る・本物の善彦・ほかの4つの大会の設定と次の相手）、型、ビルド。ブラウザ（390×844・820×1180・1366×768・844×390）で竜王戦に出場して札から難易度を1→3に変え、期の設定・棋士の写しのLv・変えた記録が保存に入り、札の数字が変わることと、はみ出しがないことを確かめた。棋士の1年（390×844・1366×768）でも札から変えられることを確かめた。名人戦・奨励会・研修会・団体戦の画面はブラウザでは開いていない（同じ部品とテストで確かめた）。実際に遊んでの手ざわりは未確認。

@@ -33,7 +33,7 @@
 
 | 場所 | いま | 依頼との差 |
 |---|---|---|
-| はじめての案内（`src/core/welcome.mjs`の`WELCOME_CHOICES`） | 3択。「はじめて」→教室の第1巻、「ルールは分かる」→すぐ対局、「ふだん指している」→棋力測定 | 「ルールは分かるが定跡は分からない」が教室ではなく対局へ行く。「少し分かる」と「十分に分かる」の区別がない |
+| はじめての案内（`src/core/app/welcome.mjs`の`WELCOME_CHOICES`） | 3択。「はじめて」→教室の第1巻、「ルールは分かる」→すぐ対局、「ふだん指している」→棋力測定 | 「ルールは分かるが定跡は分からない」が教室ではなく対局へ行く。「少し分かる」と「十分に分かる」の区別がない |
 | 教室の「どのくらい知ってる？」（`tutorial-map.mjs`の`TUTORIAL_PLACEMENTS`） | 教室を初めて開いたときの4枚の札（はじめて→第1巻1章、駒の動きは分かる→成る・持ち駒、ルールは分かる→第2巻、1手詰めなら解ける→第3巻）。案内の答えから札を1つすすめる | 札を自分で選ぶだけで、本当に解けるかは見ていない |
 | 棋力測定（`skill-estimate.mjs`） | 相手はレーティングに近いLv。測れたら、レーティングを測った値にする。結果の画面からはホームへ戻る | 終わったあとに、大会へ進む道がない。始めの相手を、案内の答えで変えていない |
 | 「つぎはこれ」（`play-coach.mjs`・`ryuo-next.mjs`・`home-extras.mjs`） | 対局の中身から弱点の練習（逃した詰みの問題・終盤戦・駒の利きの学習対局・作戦カード）、苦手な戦型、竜王戦のつづきと対策、今日の1局など | 練習の行き先に、教室の章と、詰将棋の手数がない。「大会に出よう」は、強くなる道の4段目に来るまで出ない |
@@ -188,7 +188,7 @@
 
 ## 11. 段階2の実装（2026-10-22）
 
-- はじめての案内: `src/core/welcome.mjs`の`WELCOME_CHOICES`を4つ（beginner・rules・some・player）にした。`ShogiMatchGame.vue`の`chooseWelcome`で、はじめて・ルールは分かるは教室（`openTutorialLesson`）、少し指せる・よく指しているは1級（`WELCOME_MEASURE_LEVEL`）との棋力測定（`startMeasureMatchNow({ welcome })`）。
+- はじめての案内: `src/core/app/welcome.mjs`の`WELCOME_CHOICES`を4つ（beginner・rules・some・player）にした。`ShogiMatchGame.vue`の`chooseWelcome`で、はじめて・ルールは分かるは教室（`openTutorialLesson`）、少し指せる・よく指しているは1級（`WELCOME_MEASURE_LEVEL`）との棋力測定（`startMeasureMatchNow({ welcome })`）。
 - 始める場所を決める1問: `tutorial-curriculum.mjs`の`PLACEMENT_CHECK_LESSON`（巻と章に入れない。正解は金打ちの1つだけ）。`tutorial-progress.mjs`の`shouldCheckPlacement`・`placementFromCheck`。教室（`ShogiTutorial.vue`）は、ルールは分かると答えて初めて開いたとき、札の代わりにこの1問を始め、終えたら`finishPlacementCheck`で始めるレッスンを決めてすぐ始める（スキップは解けなかったのと同じ）。1問の記録は残さない。
 - 棋力測定から: `measureWelcome`（続けて測るときは引き継ぎ、対局準備へ戻ると捨てる）。測れたらすぐレーティングにする（`watch(skillDiagnosis)`）。結果の画面の1行（`measureWelcomeLine`）と「竜王戦に出る」（`enterTournamentFromMeasure`。大会の画面を`startAt: "ryuo"`で開き、期の途中でなければ竜王戦の入口。難易度の初期値は`recommendedDifficulty`）・「ホームへ」。
 - 強くなる道: `home-roadmap.mjs`の`homeRoadmap`に`measured`を足し、答えごとに終えたことにする段を3章の表のとおりにした。
@@ -242,7 +242,7 @@
 
 ### 13-3. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/PregamePicker.vue`（`action`・`PickerAction`・`data-picker-action`）、`src/core/skill-estimate.mjs`（`MEASURE_PICKER_ACTION`）、`src/ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`（難易度のシートの`action`と`measure`の知らせ）、`src/ShogiMatchGame.vue`（`openMeasureStart`・`openMeasureFromTournament`・`cancelMeasureStart`・`skillTestFrom`・`skillTestBackLabel`・`returnToMeasureOrigin`、案内を消した）、`src/core/welcome.mjs`（鍵だけ）。
+- `src/PregamePicker.vue`（`action`・`PickerAction`・`data-picker-action`）、`src/core/skill/skill-estimate.mjs`（`MEASURE_PICKER_ACTION`）、`src/ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`（難易度のシートの`action`と`measure`の知らせ）、`src/ShogiMatchGame.vue`（`openMeasureStart`・`openMeasureFromTournament`・`cancelMeasureStart`・`skillTestFrom`・`skillTestBackLabel`・`returnToMeasureOrigin`、案内を消した）、`src/core/app/welcome.mjs`（鍵だけ）。
 - テスト：`match-ui-regression.test.mjs`（案内がないこと、5つのシートの「棋力を測る」、来た場所へ戻ること、対局準備へ戻るとき強さにすること）。`welcome.test.mjs`は消した（消した関数のテスト）。`exhibit-reset.test.mjs`・`home-roadmap.test.mjs`は、前の版の答えを保存に直に書く形にした。
 - 確かめたこと：テスト・型・ビルド。ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）で、記録を全部消して開くと案内が出ずにホームが出ること、自由対局の対局準備で強さの「変更」→「棋力を測る」→札→「やめる」で対局準備へ戻ること、もう一度測って札を選ぶと棋力テストが対局準備の上に開くこと、竜王戦の入口の「変える」→難易度→「棋力を測る」→札→「やめる」で竜王戦の入口へ戻ることを見た。横のはみ出しなし。
 - 確かめていないこと：テストを最後まで解いて、対局準備へ「Lv.Nにする」で戻る・竜王戦へ戻る流れと、名人戦・奨励会・研修会のシートからの流れは、ブラウザでは確かめていない（自動テストのみ）。実際に遊んでの分かりやすさは未確認。

@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { guestMove, partnerMove, rangingMoveLabel, sfenAfter, sideToMove, simulBoardOf, simulProAt, simulStartSfen, simulStatus, simulTally } from "./core/festival-simul.mjs";
+import { guestMove, partnerMove, rangingMoveLabel, sfenAfter, sideToMove, simulBoardOf, simulProAt, simulStartSfen, simulStatus, simulTally } from "./core/pro-year/festival-simul.mjs";
 
 type Guest = { name: string; grade: string; logic: number; handicap: string; handicapLabel: string };
 type Partner = { id: string; name: string; short: string; dan: string; logic: number; party: string; rangeSquare: string; rangeLabel: string };

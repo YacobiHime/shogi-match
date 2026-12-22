@@ -6,14 +6,14 @@
  * 画面(シートの段・ホームの状態)は、返す値を見て描く。
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import { applySave, collectSave, decodeSave, encodeSave, summarizeSave } from "../core/save-transfer.mjs";
+import { applySave, collectSave, decodeSave, encodeSave, summarizeSave } from "../core/save/save-transfer.mjs";
 import {
   CLOUD_SYNC_KEY, CLOUD_SYNC_TEXT, CloudSyncError, HIDDEN_PUSH_INTERVAL_MS, PAUSE_MS, PUSH_INTERVAL_MS, RETURN_CHECK_MS, TICK_MS,
   canUseCloudSync, clearCloudState, decideSync, deleteCloudSave, downloadCloudSave, headSummary, headSummaryLines, isFreshSave,
   loadCloudState, localSummaryLines, readCloudHead, refreshSession, saveCloudState, saveFingerprint, syncStatusText, uploadCloudSave,
-} from "../core/cloud-sync.mjs";
-import { canUseSaveCloud, sweepTransferCodes } from "../core/save-cloud.mjs";
-import { isLocalHost } from "../core/firebase-config.mjs";
+} from "../core/save/cloud-sync.mjs";
+import { canUseSaveCloud, sweepTransferCodes } from "../core/save/save-cloud.mjs";
+import { isLocalHost } from "../core/save/firebase-config.mjs";
 import { loginPageUrl } from "../auth/login-text.mjs";
 
 type CloudState = NonNullable<ReturnType<typeof loadCloudState>>;

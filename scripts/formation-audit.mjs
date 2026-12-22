@@ -4,7 +4,7 @@
 //   node scripts/formation-audit.mjs [--logic 20] [--seed 7] [--baseline <前の版のformation-tracker.mjs>]
 //     棋譜は、図鑑の代表局と棋譜解析のベンチマークの自動対局(scripts/lib/kifu-benchmark-games.mjs)と、
 //     ロジックAI(Lv6〜10)どうしの対局を--logic局。エンジンを使わないので速い。
-//     --baselineを渡すと、前の版(git show <コミット>:src/core/formation-tracker.mjs で取り出し、importを絶対パスに直したもの)と
+//     --baselineを渡すと、前の版(git show <コミット>:src/core/opening/formation-tracker.mjs で取り出し、importを絶対パスに直したもの)と
 //     1局ずつ比べ、前の版だけ・今の版だけに出た名前を数える(前の版は、毎手の名前を1局ぶん合わせたもの)。
 //     --trace <名前> で、前の版でその名前が出た局面と今の版の判定を並べる(--baselineなしなら、今の版でその名前がはじめて付いた局面)。
 import fs from "node:fs";
@@ -20,8 +20,8 @@ import {
   formationMove,
   formedNamesFromState,
   updateFormationState,
-} from "../src/core/formation-tracker.mjs";
-import { formationMeta } from "../src/core/formation-catalog.mjs";
+} from "../src/core/opening/formation-tracker.mjs";
+import { formationMeta } from "../src/core/opening/formation-catalog.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);
@@ -38,7 +38,7 @@ const master = JSON.parse(fs.readFileSync(path.join(projectRoot, "src/data/hirag
 /** ロジックAIどうしの対局(局面の列)。 */
 async function logicCorpus(count) {
   if (!count) return [];
-  const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
+  const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
   const games = [];
   for (let game = 0; game < count; game += 1) {
     const levels = [6 + (game % 5), 10 - (game % 5)];

@@ -41,20 +41,20 @@ git diff --check
 
 | 場所 | 中身 |
 |---|---|
-| `src/core/move-naturalness.mjs`の`createNaturalnessEvaluator` | 手の自然さ（重み0.02〜8）とタグ。取る手は`free-capture`×3.0・`winning-capture`×2.5・`even-trade`×1.5・`losing-capture`×0.4。王手を受ける手、逃げる手（`escape`×2.0）、前進（`advance`×1.2）、成り（`promote`×2.0）、囲い（`castle-build`×1.3）など。`simplicity`が0より大きいときだけ、分かりやすい手の加点と「目的の無い手」（`aimless`、×(1−0.6×simplicity)）の減点をする。**端歩以外の前進には`develop`を付け、目的のある手（`PURPOSEFUL_TAGS`）に数えている**（これが香上がりの原因）。駒を打つ手だけ、取られそうな駒が減るかを見ている（`countHanging`） |
-| `src/core/logic-ai.mjs`の`chooseLogicMove` | Lv1〜10。気づき（`PERCEPTION_TABLE`）をくじで決め、候補ごとに`scoreMove`で点数（取る得・指したあとに取られる損`reply`・狙い`threat`・成り・王手・玉への圧力・自然さの対数×80・定跡の加点）を付け、温度つきのソフトマックスで選ぶ。`reply`は`captureSearch`（取る手だけの読み）で求める |
-| `src/core/cpu-move-choice.mjs`の`chooseCpuMove` | Lv0とLv11〜40。詰み → 読まない手 → 見落とし（`tryOversight`）→ 危険への態度（`chooseRiskAwareMove`）→ 棋風（`chooseStyledMove`）→ 視野の狭さ（`chooseWithinVision`。自然さの上位`visionWidth`手と探索上位`engineVision`手だけを読み直す）→ 探索候補からの抽選（`selectMoveByRank`）の順。`ATTACK_TAGS`・`DEFENSE_TAGS`で手の攻め・受けを分ける |
-| `src/core/strength-settings.mjs` | 技量（0〜1）からレベルの設定を作る（`strengthParametersForSkill`）。`CPU_STRENGTH_PRESETS`がLv0〜40。`getStrengthSearchSettings`が対局で使う設定 |
+| `src/core/ai/move-naturalness.mjs`の`createNaturalnessEvaluator` | 手の自然さ（重み0.02〜8）とタグ。取る手は`free-capture`×3.0・`winning-capture`×2.5・`even-trade`×1.5・`losing-capture`×0.4。王手を受ける手、逃げる手（`escape`×2.0）、前進（`advance`×1.2）、成り（`promote`×2.0）、囲い（`castle-build`×1.3）など。`simplicity`が0より大きいときだけ、分かりやすい手の加点と「目的の無い手」（`aimless`、×(1−0.6×simplicity)）の減点をする。**端歩以外の前進には`develop`を付け、目的のある手（`PURPOSEFUL_TAGS`）に数えている**（これが香上がりの原因）。駒を打つ手だけ、取られそうな駒が減るかを見ている（`countHanging`） |
+| `src/core/ai/logic-ai.mjs`の`chooseLogicMove` | Lv1〜10。気づき（`PERCEPTION_TABLE`）をくじで決め、候補ごとに`scoreMove`で点数（取る得・指したあとに取られる損`reply`・狙い`threat`・成り・王手・玉への圧力・自然さの対数×80・定跡の加点）を付け、温度つきのソフトマックスで選ぶ。`reply`は`captureSearch`（取る手だけの読み）で求める |
+| `src/core/ai/cpu-move-choice.mjs`の`chooseCpuMove` | Lv0とLv11〜40。詰み → 読まない手 → 見落とし（`tryOversight`）→ 危険への態度（`chooseRiskAwareMove`）→ 棋風（`chooseStyledMove`）→ 視野の狭さ（`chooseWithinVision`。自然さの上位`visionWidth`手と探索上位`engineVision`手だけを読み直す）→ 探索候補からの抽選（`selectMoveByRank`）の順。`ATTACK_TAGS`・`DEFENSE_TAGS`で手の攻め・受けを分ける |
+| `src/core/ai/strength-settings.mjs` | 技量（0〜1）からレベルの設定を作る（`strengthParametersForSkill`）。`CPU_STRENGTH_PRESETS`がLv0〜40。`getStrengthSearchSettings`が対局で使う設定 |
 | `src/ShogiMatchGame.vue`の`scheduleCpuMove`（「Lv1〜10はロジックAIで指す」のコメントのあたり）と`scheduleReviewCpuMove` | 手の選び方の分かれ道。`usesLogicAi(level)`ならロジックAI、そうでなければ`chooseCpuMove`。`verify`（`cpuOversightVerifier`、`searchmoves`つきの追加探索）と`probe`（`cpuRiskProbe`）を渡している。序盤の作戦の手（`allowedOpeningMove`）と序盤傾向で絞った合法手（`allowedCpuMoveList`）もここで決まる |
-| `src/core/piece-movement.mjs` | 盤の計算（`parseSfenState`・`applyUsiToBoard`・`attackedSquares`・`attackersOf`・`isHanging`・`countHanging`・`relativeRank`・`relativeFile`など） |
-| `src/core/player-character.mjs` | 竜王戦の棋士の棋風（`style`）・特徴（`traits`）・詰みを見つける確率（`mateFinding`） |
+| `src/core/rules/piece-movement.mjs` | 盤の計算（`parseSfenState`・`applyUsiToBoard`・`attackedSquares`・`attackersOf`・`isHanging`・`countHanging`・`relativeRank`・`relativeFile`など） |
+| `src/core/world/player-character.mjs` | 竜王戦の棋士の棋風（`style`）・特徴（`traits`）・詰みを見つける確率（`mateFinding`） |
 | `scripts/lib/node-engine.mjs` | Node上でエンジンを動かす（`createNodeEngine`・`search`）。自己対局（`scripts/cpu-level-selfplay.mjs`）と人間らしさの計測（`scripts/cpu-humanlike-report.mjs`）が使う |
 
 ---
 
 ## 2. 局面集（テストと計測で使う）
 
-設計の調査で使った局面です。テスト用に`src/core/cpu-position-set.mjs`（新規。テストとスクリプトから読む）へ定数として置いてください。
+設計の調査で使った局面です。テスト用に`src/core/ai/cpu-position-set.mjs`（新規。テストとスクリプトから読む）へ定数として置いてください。
 手順（`moves`）は平手から指す手で、`moveHistory`として渡します（直前の手の判定に使う）。手順がない局面は`lastMove`を書いておきます。
 **先後の両方**で確かめるため、各局面を盤ごと反転した局面も作れる関数を用意してください（駒の色・筋・段・持ち駒を入れ替える。`opening-guide.mjs`の`mirrorUsiMove`を手の反転に使える）。
 
@@ -86,7 +86,7 @@ git diff --check
 
 ## 3. 段階1：手の自然さと目的（全レベル）
 
-対象: `src/core/move-naturalness.mjs`、`src/core/cpu-move-choice.mjs`の`DEFENSE_TAGS`、テスト`src/core/move-naturalness.test.mjs`（なければ作る）。
+対象: `src/core/ai/move-naturalness.mjs`、`src/core/ai/cpu-move-choice.mjs`の`DEFENSE_TAGS`、テスト`src/core/ai/move-naturalness.test.mjs`（なければ作る）。
 
 ### 3-1. 目的の判定を、分かりやすさ（simplicity）と切り離す
 
@@ -151,7 +151,7 @@ git diff --check
 
 ## 4. 段階2：局面の気づきの表と、ロジックAI（Lv1〜10）
 
-対象: 新規`src/core/position-awareness.mjs`（とテスト）、`src/core/logic-ai.mjs`（とテスト）、`docs/logic-ai-design.md`。
+対象: 新規`src/core/ai/position-awareness.mjs`（とテスト）、`src/core/ai/logic-ai.mjs`（とテスト）、`docs/logic-ai-design.md`。
 
 ### 4-1. `position-awareness.mjs`
 
@@ -222,7 +222,7 @@ export function analyzePosition(sfen, options) { ... }
 - 「ほかを攻める」: その局面だけ、`check`・`pressure`・`threat`の部分を2倍にする。
 - 選んだ方針を、戻り値に`policy: "take" | "attack" | null`として残す。
 
-### 4-6. テスト（新規`src/core/logic-ai-purpose.test.mjs`）
+### 4-6. テスト（新規`src/core/ai/logic-ai-purpose.test.mjs`）
 
 乱数の種を固定し、局面集の各局面・先後の両方で、Lv1・3・5・8・10に各200回選ばせる。
 
@@ -244,7 +244,7 @@ export function analyzePosition(sfen, options) { ... }
 
 ## 5. 段階3：Lv11〜39をロジックと評価値で指す（切り替えの設定つき）
 
-対象: 新規`src/core/aware-move-choice.mjs`（とテスト）、`src/core/strength-settings.mjs`、`src/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/cpu-humanlike-report.mjs`・`scripts/cpu-level-selfplay.mjs`。
+対象: 新規`src/core/ai/aware-move-choice.mjs`（とテスト）、`src/core/ai/strength-settings.mjs`、`src/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/cpu-humanlike-report.mjs`・`scripts/cpu-level-selfplay.mjs`。
 
 ### 5-1. 設定（`strength-settings.mjs`）
 
@@ -322,7 +322,7 @@ export async function chooseAwareMove(options) { ... }
 - エンジンが使えない・`chooseAwareMove`がnullを返した・時間切れのときは、`chooseLogicMove`をLv10として呼んで手を決める（いまは自然さだけで選んでいる）。
 - `match-ui-regression.test.mjs`が`ShogiMatchGame.vue`のソースを正規表現で調べている。失敗したら、守りたい性質（例: エンジンの探索を直列に使う、Lv1〜10はロジックAI）が保たれているかを確かめてから、パターンを直す。
 
-### 5-5. テスト（新規`src/core/aware-move-choice.test.mjs`）
+### 5-5. テスト（新規`src/core/ai/aware-move-choice.test.mjs`）
 
 エンジンは使わず、`search`と`verify`は決まった評価値を返す偽物を作って確かめる。
 
@@ -360,7 +360,7 @@ export async function chooseAwareMove(options) { ... }
    - `docs/difficulty-calibration.md`: 新しい節（日付）に、計測の新旧の表、調整した値、技量の表の変更を書く。「現在の設定」の表を直す。
    - `docs/cpu-purposeful-moves-design.md`: 実装の節（設計の16-11と同じように「実装」の節）を足し、実際の値と、設計から変えたことを書く。
    - `docs/logic-ai-design.md`: Lv11以上も同じ考え方で指すことを書く。
-   - `AGENTS.md`の「最初に確認する場所」の「CPU難易度」の行に、`src/core/position-awareness.mjs`（局面の気づきの表）と`src/core/aware-move-choice.mjs`（Lv11〜39の手の選び方）を足す。
+   - `AGENTS.md`の「最初に確認する場所」の「CPU難易度」の行に、`src/core/ai/position-awareness.mjs`（局面の気づきの表）と`src/core/ai/aware-move-choice.mjs`（Lv11〜39の手の選び方）を足す。
    - `README.md`に、CPUの強さや指し方の説明があれば、合わせて直す（公開の設定やURLパラメーターは変えないこと）。
 5. コミット例: `tune: Lv11〜39の新しい指し方の強さを合わせ、既定に切り替える。`
 

@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, type PropType } from "vue";
 import { brainAudio } from "../brain-audio";
-import { comboStep } from "../core/brain-sound.mjs";
+import { comboStep } from "../core/brain/brain-sound.mjs";
 
 type Place = { name: string; emoji?: string };
 

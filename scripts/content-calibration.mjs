@@ -1,4 +1,4 @@
-// 対局の場面採点(src/core/play-content.mjs)の、場面ごとの難しさと傾きを、強さの分かっているCPUの対局から合わせる開発用スクリプト
+// 対局の場面採点(src/core/skill/play-content.mjs)の、場面ごとの難しさと傾きを、強さの分かっているCPUの対局から合わせる開発用スクリプト
 // (docs/skill-measure-design.mdの14章)。
 // 1. --analyze: scripts/cpu-level-selfplay.mjsの--outのJSON(複数可。カンマ区切り)を、アプリと同じ段階解析(PCの設定)で読み、
 //    L<n>の側の場面(contentEvents)を、そのLvと一緒に--eventsのJSONへ書く(指導役Gの側は数えない)。
@@ -24,8 +24,8 @@ const levelOf = (spec) => {
 
 async function analyze() {
   const { STANDARD_SFEN, createNodeEngine } = await import("./lib/node-engine.mjs");
-  const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/kifu-analysis-pipeline.mjs");
-  const { CONTENT_DIFFICULTY, contentEvents } = await import("../src/core/play-content.mjs");
+  const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/analysis/kifu-analysis-pipeline.mjs");
+  const { CONTENT_DIFFICULTY, contentEvents } = await import("../src/core/skill/play-content.mjs");
   // 詰みの手数は難しさbから戻すので、解析したときの値で鍵にして残す(あとで値を変えても読み直せるように)。
   const mateByB = new Map(Object.entries(CONTENT_DIFFICULTY.mate).map(([plies, b]) => [b, plies]));
   const stepsOf = (moves) => {
@@ -82,8 +82,8 @@ function kindKey(event, mateByB) {
 }
 
 async function fit() {
-  const { CONTENT_DIFFICULTY } = await import("../src/core/play-content.mjs");
-  const { ITEM_SLIP, posteriorLevel } = await import("../src/core/skill-test.mjs");
+  const { CONTENT_DIFFICULTY } = await import("../src/core/skill/play-content.mjs");
+  const { ITEM_SLIP, posteriorLevel } = await import("../src/core/skill/skill-test.mjs");
   const mateByB = new Map(Object.entries(CONTENT_DIFFICULTY.mate).map(([plies, b]) => [b, plies]));
   const samples = JSON.parse(fs.readFileSync(option("events", "events.json"), "utf8"));
   const p = (level, b, a) => (1 - ITEM_SLIP) / (1 + Math.exp(-a * (level - b)));

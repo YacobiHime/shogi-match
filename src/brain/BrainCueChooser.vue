@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { CUE_OPTIONS } from "../core/brain-habit.mjs";
+import { CUE_OPTIONS } from "../core/brain/brain-habit.mjs";
 
 defineProps({
   modelValue: { type: String, default: "" },

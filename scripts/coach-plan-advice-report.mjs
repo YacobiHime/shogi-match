@@ -8,7 +8,7 @@ import {
   PLAN_SWING_MAX_PLY,
   confirmPlanAdvice,
   planAdvice,
-} from "../src/core/coach-plan-advice.mjs";
+} from "../src/core/coach/coach-plan-advice.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

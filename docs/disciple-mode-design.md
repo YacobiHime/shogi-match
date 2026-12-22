@@ -440,7 +440,7 @@
 
 ### 19-8. 作る順番の見直し（16章の段階1に足すもの）
 
-- 段階1：能力→AIのつまみの換算（`src/core/disciple-strength.mjs`。今の表を能力ごとのLvで引く）と、そのテスト・自己対局での測定。観戦の局と観戦しない局の決め方。見立て（理由の5択と狙い目）。スキルは5つ（藤井曲線・逆境の粘り・勝ちきる力・終盤の鬼・秒読みに強い）から。
+- 段階1：能力→AIのつまみの換算（`src/core/disciple/disciple-strength.mjs`。今の表を能力ごとのLvで引く）と、そのテスト・自己対局での測定。観戦の局と観戦しない局の決め方。見立て（理由の5択と狙い目）。スキルは5つ（藤井曲線・逆境の粘り・勝ちきる力・終盤の鬼・秒読みに強い）から。
 - 段階2：残りのスキル10・作戦熟練度・弱点と克服・師匠の眼。
 - 段階3以降は16章のまま。
 
@@ -515,14 +515,14 @@
 
 ### 20-8. 作る順番の見直し（19-8を置き換える）
 
-- 段階1：能力4つ→AIのつまみと強さの式（`src/core/disciple-strength.mjs`）、適性の倍率、戦い方の向き、自己対局での測定。観戦の局と観戦しない局の決め方。見立て（理由の5択と狙い目）。スキルは5つ（藤井曲線・逆境の粘り・勝ちきる力・終盤の鬼・秒読みに強い）。
+- 段階1：能力4つ→AIのつまみと強さの式（`src/core/disciple/disciple-strength.mjs`）、適性の倍率、戦い方の向き、自己対局での測定。観戦の局と観戦しない局の決め方。見立て（理由の5択と狙い目）。スキルは5つ（藤井曲線・逆境の粘り・勝ちきる力・終盤の鬼・秒読みに強い）。
 - 段階2：残りのスキル10・弱点と克服・師匠の眼・戦い方の変化と場面。
 - 段階3以降は16章のまま。
 
 ## 21. 名前の確認と、段階1の中心の処理（2026-11-21）
 
 - 「藤井曲線」はそのままの名前で画面に出す（ユーザーの指定。「藤井システム」のように、多くの漫画でもそのままの名前で使われているため）。19-4の確認は済み。
-- 段階1の1つ目として、画面に依存しない中心の処理を作った：`src/core/disciple-strength.mjs`（実装・自動テスト済み）。
+- 段階1の1つ目として、画面に依存しない中心の処理を作った：`src/core/disciple/disciple-strength.mjs`（実装・自動テスト済み）。
   - 能力値4つ→Lv（`statLevel`）・ランク（`statRank`）・全体の強さ（`overallLevel`。0.6×平均＋0.4×最低）。
   - 弟子の対局の強さ設定`discipleStrength`：全体の強さのLvの設定をもとに、読み＝探索量・候補数・取り合いの手数、作戦＝大局観の重み・定跡手の優先、安定＝ぶれ・見落とし・確認・台無しの上限、詰み＝詰めろに気づく手数と詰みの技量の目安`mateLevel`を、能力ごとのLvの列で差し替える。4つが同じ能力なら今の同じLvのCPUと同じ設定になる（テストで確かめた）。
   - 適性の倍率`applyAptitudes`と目盛り`raiseAptitude`、戦い方`PLAY_STYLES`（攻めの向き`attack`だけ。強さは変えない）、スキル15の目録`SKILLS`と段階1の5つの効き目`skillEffects`（戦い方とかみ合うと1割増し）。
@@ -607,7 +607,7 @@
   3. 研修会の入会試験（大一番。序盤の方針と終盤の構えを授ける）と例会（月の後半。昇級まであと2勝以下なら大一番）。
   4. 対局のあとの言葉（ほめる・一緒に振り返る・そっとしておく。弟子ごとに効き方が違う）。
   5. 終わり（A2で奨励会への編入の資格・Sクラス・4年の上限）と評価（S〜D）、もう一度弟子をとる。
-- 進みの中身は`src/core/disciple-run.mjs`（`createDiscipleRun`・`chooseAction`・`playEvent`・`chooseWords`・`discipleView`・保存`disciple:v1`）。研修会の規定と世界は`kenshukai.mjs`をそのまま使い、勝ち負けだけを能力値から決める（観戦しない局。22-4の`effectiveLevel`と`winChance`）。
+- 進みの中身は`src/core/disciple/disciple-run.mjs`（`createDiscipleRun`・`chooseAction`・`playEvent`・`chooseWords`・`discipleView`・保存`disciple:v1`）。研修会の規定と世界は`kenshukai.mjs`をそのまま使い、勝ち負けだけを能力値から決める（観戦しない局。22-4の`effectiveLevel`と`winChance`）。
 - 戻る操作は稽古の札→ホーム（対局画面の`discipleOpen`・`discipleView`）。データリセットの「大会の進み具合」に`disciple:v1`を入れた。
 
 ### 23-2. 数字（初期値。触って直す）
@@ -650,7 +650,7 @@
 
 ### 24-2. 置き場所
 
-- 観戦の本局の設定`watchSpec`・答えの反映`applyFindings`・師匠の眼の段`eyeDan`・弱点と理由`WEAKNESS_CAUSE`・`WEAKNESS_LABELS`は`src/core/disciple-run.mjs`、印にする手の選び方`discipleWatchMoves`は`src/core/disciple-strength.mjs`、画面は`ShogiDisciple.vue`の`data-disciple-watch`・`data-disciple-watching`（盤・評価値のグラフ・印`data-disciple-mark`・理由`data-disciple-cause`）。対局画面から`engine-factory`を渡す。
+- 観戦の本局の設定`watchSpec`・答えの反映`applyFindings`・師匠の眼の段`eyeDan`・弱点と理由`WEAKNESS_CAUSE`・`WEAKNESS_LABELS`は`src/core/disciple/disciple-run.mjs`、印にする手の選び方`discipleWatchMoves`は`src/core/disciple/disciple-strength.mjs`、画面は`ShogiDisciple.vue`の`data-disciple-watch`・`data-disciple-watching`（盤・評価値のグラフ・印`data-disciple-mark`・理由`data-disciple-cause`）。対局画面から`engine-factory`を渡す。
 
 ### 24-3. 確かめたこと
 
@@ -694,7 +694,7 @@
 
 ### 25-4. 置き場所
 
-- カード・手札・出来・おまかせ・スキルの条件は`src/core/disciple-lesson.mjs`（`LESSON_CARDS`・`lessonHands`・`scoreLesson`・`autoPick`・`SKILL_RULES`・`newSkills`・`skillProgress`）。予定の研究会`STUDY`・師匠の予定`MASTER_EVENTS`・引き出しに増えるカード`CARD_UNLOCKS`・稽古のカード`chooseAction`の`cards`・覚えたものの知らせ`growth`は`src/core/disciple-run.mjs`。観戦した局のいちばん低い評価値は画面の`finishWatchGame`が`playEvent`の`watchedMin`に渡す。画面は`ShogiDisciple.vue`の`data-disciple-lesson`・`data-disciple-card`・`data-disciple-card-auto`・`data-disciple-lesson-rest`・`data-disciple-action="study"`・`"master"`・`data-disciple-skills`。
+- カード・手札・出来・おまかせ・スキルの条件は`src/core/disciple/disciple-lesson.mjs`（`LESSON_CARDS`・`lessonHands`・`scoreLesson`・`autoPick`・`SKILL_RULES`・`newSkills`・`skillProgress`）。予定の研究会`STUDY`・師匠の予定`MASTER_EVENTS`・引き出しに増えるカード`CARD_UNLOCKS`・稽古のカード`chooseAction`の`cards`・覚えたものの知らせ`growth`は`src/core/disciple/disciple-run.mjs`。観戦した局のいちばん低い評価値は画面の`finishWatchGame`が`playEvent`の`watchedMin`に渡す。画面は`ShogiDisciple.vue`の`data-disciple-lesson`・`data-disciple-card`・`data-disciple-card-auto`・`data-disciple-lesson-rest`・`data-disciple-action="study"`・`"master"`・`data-disciple-skills`。
 
 ### 25-5. 確かめたこと
 
@@ -736,7 +736,7 @@
 
 ### 26-3. 置き場所
 
-- お守り（`CHARMS`・`addCharm`・`withCharm`・`useCharm`・`receiveCharms`・`CHARM_GIFTS`）と場面（目録`DISCIPLE_SCENES`・起きる条件`checkScenes`・いま見せる場面`pendingScene`・答え`resolveScene`・スランプを乗り越える`overcomeSlump`）は`src/core/disciple-events.mjs`。育成への組み込み（入門の場面を積む・ターンの終わりと例会のあとに`checkScenes`・`playEvent`と`watchSpec`の`charm`・大一番で負け越したらやる気が下がる）は`src/core/disciple-run.mjs`。画面は`ShogiDisciple.vue`の`data-disciple-scene`（`NovelScene.vue`を重ねる）・`data-disciple-charm`・`data-disciple-charms`、師匠の名前は対局画面から`player-name`で渡す。
+- お守り（`CHARMS`・`addCharm`・`withCharm`・`useCharm`・`receiveCharms`・`CHARM_GIFTS`）と場面（目録`DISCIPLE_SCENES`・起きる条件`checkScenes`・いま見せる場面`pendingScene`・答え`resolveScene`・スランプを乗り越える`overcomeSlump`）は`src/core/disciple/disciple-events.mjs`。育成への組み込み（入門の場面を積む・ターンの終わりと例会のあとに`checkScenes`・`playEvent`と`watchSpec`の`charm`・大一番で負け越したらやる気が下がる）は`src/core/disciple/disciple-run.mjs`。画面は`ShogiDisciple.vue`の`data-disciple-scene`（`NovelScene.vue`を重ねる）・`data-disciple-charm`・`data-disciple-charms`、師匠の名前は対局画面から`player-name`で渡す。
 
 ### 26-4. 確かめたこと
 
@@ -759,7 +759,7 @@
 - 機能名：弟子の記録
 - 体験の目的：ちがう弟子を並べて育てられるようにし、「もう一度弟子をとる」で今の弟子を消さなくてよくする（D:7-3 やり直しに見合う魅力、D:8-1 弟子ごとの個性を比べる）。
 - 決めたこと：
-  - 枠は3つ（棋士の1年と同じ。一覧が1画面に収まる。UD:2）。遊んでいる枠は今までどおり`disciple:v1`、ほかは`disciple-slots:v1`にしまい、替えるときは中身を入れ替えるだけ。仕組みは棋士の1年と共通の`src/core/save-slots.mjs`に切り出した（棋士の1年の`pro-year-slots.mjs`も同じ部品を使うようにした。動きは変えていない）。
+  - 枠は3つ（棋士の1年と同じ。一覧が1画面に収まる。UD:2）。遊んでいる枠は今までどおり`disciple:v1`、ほかは`disciple-slots:v1`にしまい、替えるときは中身を入れ替えるだけ。仕組みは棋士の1年と共通の`src/core/save/save-slots.mjs`に切り出した（棋士の1年の`pro-year-slots.mjs`も同じ部品を使うようにした。動きは変えていない）。
   - 入口：ほかの枠に記録があるときだけ、はじめに「弟子の記録」の一覧を出す（記録が1つの人は今までどおりすぐ育成のホームか弟子を選ぶ画面へ。D:3-3 遅さは罪）。育成のホームの上の帯の「記録」と、弟子を選ぶ画面の「記録を選ぶ」からも開く。
   - 札：記録の番号・いま育てている記録の印・弟子の名前・暦・研修会のクラス・終えた記録の評価。空の枠は「新しく弟子をとる」。
   - 消す：札の「消す」→その場で「この記録を消します。戻せません」と「やめる」「消す」（別の窓を開かない。UD:5-2 確認ダイアログの方針）。遊んでいる記録も消せる（消すと弟子を選ぶ画面）。
@@ -777,7 +777,7 @@
 
 ### 27-4. 置き場所
 
-- 共通の枠の仕組みは`src/core/save-slots.mjs`（`loadSlotIndexOf`・`slotContents`・`switchSlotOf`・`deleteSlotOf`）。弟子の記録の札と言葉は`src/core/disciple-slots.mjs`（`discipleSlotCards`・`switchDiscipleSlot`・`deleteDiscipleSlot`・`DISCIPLE_SLOT_TEXT`）。画面は`ShogiDisciple.vue`の`data-disciple-slots-screen`・`data-disciple-slot`・`data-disciple-slot-ask`・`data-disciple-slot-delete`・`data-disciple-slots-open`。物語の目録は`story-mode.mjs`の`discipleSubs`。
+- 共通の枠の仕組みは`src/core/save/save-slots.mjs`（`loadSlotIndexOf`・`slotContents`・`switchSlotOf`・`deleteSlotOf`）。弟子の記録の札と言葉は`src/core/disciple/disciple-slots.mjs`（`discipleSlotCards`・`switchDiscipleSlot`・`deleteDiscipleSlot`・`DISCIPLE_SLOT_TEXT`）。画面は`ShogiDisciple.vue`の`data-disciple-slots-screen`・`data-disciple-slot`・`data-disciple-slot-ask`・`data-disciple-slot-delete`・`data-disciple-slots-open`。物語の目録は`story-mode.mjs`の`discipleSubs`。
 
 ### 27-5. 確かめたこと
 
@@ -819,7 +819,7 @@
 
 ### 28-3. 置き場所
 
-- 奨励会への編入`enterShoreikai`・奨励会の1日`playShoreikaiEvent`・相手のLv`shoreikaiOpponentLevel`・弟子の年齢`discipleAgeMonths`・所属の言葉`placeText`・本番の題名と残り（`discipleView`の`eventTitle`・`stakes`・`age`）・終わり（`finish`の`pro`・`retired`、評価`PRO_FAST_TURNS`）は`src/core/disciple-run.mjs`。場面の効き目は`disciple-events.mjs`の`DISCIPLE_SCENES`の`shoreikai`・`shodan`・`sandan`・`pro`・`retired`。
+- 奨励会への編入`enterShoreikai`・奨励会の1日`playShoreikaiEvent`・相手のLv`shoreikaiOpponentLevel`・弟子の年齢`discipleAgeMonths`・所属の言葉`placeText`・本番の題名と残り（`discipleView`の`eventTitle`・`stakes`・`age`）・終わり（`finish`の`pro`・`retired`、評価`PRO_FAST_TURNS`）は`src/core/disciple/disciple-run.mjs`。場面の効き目は`disciple-events.mjs`の`DISCIPLE_SCENES`の`shoreikai`・`shodan`・`sandan`・`pro`・`retired`。
 
 ### 28-4. 確かめたこと
 
@@ -857,7 +857,7 @@
 
 ### 29-3. 置き場所
 
-- 一門の名簿・入れる`joinIchimon`・先輩を仲間の形に`senpaiFriend`・候補`friendPool`・はじめの4人`defaultTeam`・選んだ仲間`pickTeam`・顔を出した仲間の重み`friendWeight`・はじめからの3人`BASE_FRIENDS`は`src/core/disciple-ichimon.mjs`。受け継ぐカードは`disciple-lesson.mjs`の`senpai-*`。育成の仲間は`disciple-run.mjs`の`createDiscipleRun`の`team`と`teamOf`。画面は`ShogiDisciple.vue`の`data-disciple-team`・`data-disciple-friend`・`data-disciple-ichimon-open`・`data-disciple-ichimon`・`data-disciple-ichimon-joined`。データリセットの「大会」に`disciple-ichimon:v1`を足した。
+- 一門の名簿・入れる`joinIchimon`・先輩を仲間の形に`senpaiFriend`・候補`friendPool`・はじめの4人`defaultTeam`・選んだ仲間`pickTeam`・顔を出した仲間の重み`friendWeight`・はじめからの3人`BASE_FRIENDS`は`src/core/disciple/disciple-ichimon.mjs`。受け継ぐカードは`disciple-lesson.mjs`の`senpai-*`。育成の仲間は`disciple-run.mjs`の`createDiscipleRun`の`team`と`teamOf`。画面は`ShogiDisciple.vue`の`data-disciple-team`・`data-disciple-friend`・`data-disciple-ichimon-open`・`data-disciple-ichimon`・`data-disciple-ichimon-joined`。データリセットの「大会」に`disciple-ichimon:v1`を足した。
 
 ### 29-4. 確かめたこと
 
@@ -887,7 +887,7 @@
 
 ### 30-2. 置き場所
 
-- 羽音の弟子の記録・強さ・物差しの逆引き・研修会と奨励会への置き方・例会の前の合わせ方・勝ち負けの記録は`src/core/disciple-rival.mjs`（`createRival`・`rivalLevel`・`placeRivalInKenshukai`・`placeRivalInShoreikai`・`syncRival`・`noteRivalGame`）。育成への組み込み（入会試験のあとに置く・例会の前の`rivalBeforeDay`・場面の`rivalScene`・大一番の`pendingIsRival`・札の`rivalView`・相手のLvの`rivalLevel`）は`disciple-run.mjs`。場面の効き目は`disciple-events.mjs`の`rival-first`・`rival-win`・`rival-lose`、台本は`src/story/scenes/disciple-rival-*.md`。画面は`ShogiDisciple.vue`の`data-disciple-rival`。
+- 羽音の弟子の記録・強さ・物差しの逆引き・研修会と奨励会への置き方・例会の前の合わせ方・勝ち負けの記録は`src/core/disciple/disciple-rival.mjs`（`createRival`・`rivalLevel`・`placeRivalInKenshukai`・`placeRivalInShoreikai`・`syncRival`・`noteRivalGame`）。育成への組み込み（入会試験のあとに置く・例会の前の`rivalBeforeDay`・場面の`rivalScene`・大一番の`pendingIsRival`・札の`rivalView`・相手のLvの`rivalLevel`）は`disciple-run.mjs`。場面の効き目は`disciple-events.mjs`の`rival-first`・`rival-win`・`rival-lose`、台本は`src/story/scenes/disciple-rival-*.md`。画面は`ShogiDisciple.vue`の`data-disciple-rival`。
 
 ### 30-3. 確かめたこと
 
@@ -918,7 +918,7 @@
 
 ### 31-2. 置き場所
 
-- 四段の弟子を名簿に入れる`debutDisciples`・まだの人`pendingDebuts`・新四段のレーティング`debutRating`・恩返しの一言`ongaeshiLine`・師匠との対戦の記録`noteMasterGame`は`src/core/disciple-pro.mjs`。名前の決まった新四段を入れる`addNamedPro`と、期の棋士に弟子の印を写す`seasonEntry`の`disciple`は`ryuo-roster.mjs`。トーナメント表の印は`ryuo.mjs`の`discipleIds`と`RyuoBracket.vue`の`discipleIds`・`ryuo-bracket__row--disciple`。対局画面の`debutPendingDisciples`・`noteOngaeshi`・`ongaeshiText`（終局の窓の`data-result-ongaeshi`）。
+- 四段の弟子を名簿に入れる`debutDisciples`・まだの人`pendingDebuts`・新四段のレーティング`debutRating`・恩返しの一言`ongaeshiLine`・師匠との対戦の記録`noteMasterGame`は`src/core/disciple/disciple-pro.mjs`。名前の決まった新四段を入れる`addNamedPro`と、期の棋士に弟子の印を写す`seasonEntry`の`disciple`は`ryuo-roster.mjs`。トーナメント表の印は`ryuo.mjs`の`discipleIds`と`RyuoBracket.vue`の`discipleIds`・`ryuo-bracket__row--disciple`。対局画面の`debutPendingDisciples`・`noteOngaeshi`・`ongaeshiText`（終局の窓の`data-result-ongaeshi`）。
 
 ### 31-3. 確かめたこと
 
@@ -949,7 +949,7 @@
 
 ### 32-2. 置き場所
 
-- 場面の目録と、積む決まり（`JEALOUS_SCENE`・`CLASH_SCENE`・`checkClash`・`checkAgeLimit`・差し込み`sceneVars`・先輩との絆`senpaiBond`）は`src/core/disciple-events.mjs`。師匠の大一番と重なるはターンの終わり（`disciple-run.mjs`の`advanceTurn`）、年齢制限の先輩は奨励会の例会の知らせの差（`playShoreikaiEvent`の`AGE_LIMIT_FEED`）。台本は`src/story/scenes/disciple-jealous.md`・`disciple-clash.md`・`disciple-agelimit.md`、物語の目録は`story-mode.mjs`の`discipleSubs`。
+- 場面の目録と、積む決まり（`JEALOUS_SCENE`・`CLASH_SCENE`・`checkClash`・`checkAgeLimit`・差し込み`sceneVars`・先輩との絆`senpaiBond`）は`src/core/disciple/disciple-events.mjs`。師匠の大一番と重なるはターンの終わり（`disciple-run.mjs`の`advanceTurn`）、年齢制限の先輩は奨励会の例会の知らせの差（`playShoreikaiEvent`の`AGE_LIMIT_FEED`）。台本は`src/story/scenes/disciple-jealous.md`・`disciple-clash.md`・`disciple-agelimit.md`、物語の目録は`story-mode.mjs`の`discipleSubs`。
 - 弟子の口調は`match-presence.mjs`の`opponentVoice`の`disciple`、やこび姫の一言は`coach-opponent.mjs`の`discipleMatchAdvice`、開幕の札の印は対局画面の`data-stage-card-disciple`。
 - 羽音の弟子の行く先は`disciple-rival.mjs`の`rivalFate`、一門の行の`rivalPro`・`rivalName`と一門の`rival`は`disciple-ichimon.mjs`、名簿入りは`disciple-pro.mjs`の`pendingRivalDebut`・`debutDisciples`（`RIVAL_DEBUT_RATING`）、期の棋士の印は`ryuo-roster.mjs`の`seasonEntry`の`rivalDisciple`、終わりの札は`ShogiDisciple.vue`の`data-disciple-rival-pro`（`rivalView`の`pro`）。
 
@@ -1095,13 +1095,13 @@
 - **研究で開く**：見出しの「研究で開く」で、棋譜を今の手数の局面で研究モードに渡す（`research`のイベント→対局画面の`openResearch`）。研究のあいだ師匠の1年は隠し（`v-show`）、戻る操作は研究から閉じる（`screens`の`discipleOpen && !researchOpen`）。研究を閉じると検討に戻る。
 - **弟子の棋譜帳**：観戦した対局を、終局したときに育成の状態`games`へ残す（`bookEntry`・`addBookGame`。20局まで。指し手・形勢・最善手・読み筋・印。検討で答えたら答えつきで入れ替える）。上の帯の「棋譜帳」（棋譜があるときだけ）から一覧（新しい順`bookList`）を開き、押すと同じ検討の画面で開く（`mode: "book"`。答えは入れない。AIの検討はいつでも見られる）。新しい保存の鍵は作らない。
 - **スマホ**：棋譜と見立てをタブで切り替える。検討の段は観戦の画面ごとは動かさず（盤と1手ずつのボタンは止めたまま）、手の一覧と見立ての札だけを中で動かす（はじめは画面ごと動いて、1手進めると盤が見えなくなった）。盤は検討の段だけ少し小さく（高さ46vhまで）。
-- 置き場所：`src/core/disciple-review.mjs`（`evalWord`・`reviewRows`・`aiHint`・`sfenAt`・`bookEntry`・`addBookGame`・`bookList`）、画面は`ShogiDisciple.vue`の`goPly`・`selectMark`・`aiShown`・`watchArrows`・`openResearch`・`saveToBook`・`openBookGame`。
+- 置き場所：`src/core/disciple/disciple-review.mjs`（`evalWord`・`reviewRows`・`aiHint`・`sfenAt`・`bookEntry`・`addBookGame`・`bookList`）、画面は`ShogiDisciple.vue`の`goPly`・`selectMark`・`aiShown`・`watchArrows`・`openResearch`・`saveToBook`・`openBookGame`。
 - 確かめたこと：`npm test`（形勢の言葉・棋譜の行・AIの検討・棋譜帳の`disciple-review.test.mjs`、画面のソースのテストを足した）・`npm run typecheck`・`npm run build`・`git diff --check`。ブラウザ（1366×768・390×844・820×1180）で、観戦→結果発表→検討する→答える前はAIを伏せる→答えるとAIの読み→1手戻ると矢印→最初・進む・手の一覧・グラフ・キーで動く→研究で開く（師匠の1年は隠れる）→戻ると検討に戻る→検討を終える→声をかける→棋譜帳→その対局を開く（閉じるの言葉）。横にはみ出さない。
 - 未確認：実際に棋譜を調べるときの使いごこち、スマホの手の一覧の行の少なさ（盤を優先して3〜4行）。
 
 ### 33-11. 段階Cの実装（2026-11-21、実装・自動テスト済み）
 
-- **6つの崩れ方**（`src/core/disciple-causes.mjs`の`classifyMove`）。盤面で起きたことから決める（新しくエンジンで読まない）。
+- **6つの崩れ方**（`src/core/disciple/disciple-causes.mjs`の`classifyMove`）。盤面で起きたことから決める（新しくエンジンで読まない）。
   - 判定に使う事実：指した手から4手（相手の手を含む）の駒の損得の動き（`materialSwing`。教室の駒の点数）、相手の次の手が駒を取るか（`captureOf`）と手筋の形か（`detectTesujiShape`）、相手の王手の続き（`isSideToMoveInCheck`）、詰みの評価値（相手に詰みが生じた）、詰みを逃した記録（`d.m`）、AIが気づかなかったことの種類（`d.k`。本局の記録に足した）、指す前の形勢。
   - 決める順：詰みを逃した→寄せの誤り（詰み）／相手に詰みが生じたか、王手が2回以上続いて駒を損した→受け損ない／駒を2点以上損した→相手の次の手が手筋の形か取らない手なら手筋をくらった（副はうっかり）、次の手でそのまま取られたらうっかり（手筋の形なら副は手筋）／指す前に勝っていた（＋800以上）→寄せの誤り（寄せが遅れた。副は方針）／駒の損得がほとんど動かない（歩1枚まで）→方針の誤り（AIの最善手が攻めの手で指した手が守りなら緩手、逆なら攻め急ぎ。序盤の手なら副は作戦負け）／駒を得したのに形勢を損ねた手は、言い切れないので印にしない。
   - 時間切迫は背景の札（秒読み・残り時間が少ない）。答えのあとに「うっかり（秒読み）」のように添え、早指しの稽古（安定）も狙い目にする。秒読みの手は分類に関係なく数え、「時間に追われる」の弱点を見抜く数にする。
@@ -1235,10 +1235,10 @@
 
 ### 34-11. 段階E1の実装（2026-11-21、実装・自動テスト済み）
 
-- **軽い局面の合法手**（`src/core/light-moves.mjs`の`legalMoves`・`hasLegalMove`・`isCheckmated`）：盤の写しのまま、動かす・成る・打つ手を作り、自玉に王手が残る手・二歩・行き所のない駒・打ち歩詰めを除く。テストで、でたらめに指し進めた300局面以上と打ち歩詰めの局面で、tsshogiの合法手と同じになることを確かめた。
-- **理由で1手を選ぶ**（`src/core/reason-move.mjs`の`chooseReasonMove`）：考える順番の1（自分の詰み。`findMateLine`で詰みの能力の手数まで）・2（相手の1手詰めを、駒の損得の良い順の8手まで確かめて防ぐ）・3（定跡。駒の損得の読みで200点以上損をしなければ）・4（取り合いの読み`captureSearch`で、取る・成る手が静かな手より100点以上良ければ駒得、取られそうな駒があれば逃がす）・5（利く升とひもの増え方。7点以上）・6（何もない局面の手順表：囲いを固める・銀桂を繰り出す・飛車先の歩・取られない端歩・手待ち。作戦の能力の割合で局面に合わせた並び）。思考の記録として、決めた段`stage`・理由`reason`（`REASON_TEXT`）・駒の損得`delta`・飛ばした確かめ`skipped`（取られる駒`hanging`・相手の1手詰め`mate-threat`）を返す。段階E1の読みは指した1手とそのあとの取り合いまで（数手先の強い手の読みは段階E2）。
+- **軽い局面の合法手**（`src/core/rules/light-moves.mjs`の`legalMoves`・`hasLegalMove`・`isCheckmated`）：盤の写しのまま、動かす・成る・打つ手を作り、自玉に王手が残る手・二歩・行き所のない駒・打ち歩詰めを除く。テストで、でたらめに指し進めた300局面以上と打ち歩詰めの局面で、tsshogiの合法手と同じになることを確かめた。
+- **理由で1手を選ぶ**（`src/core/ai/reason-move.mjs`の`chooseReasonMove`）：考える順番の1（自分の詰み。`findMateLine`で詰みの能力の手数まで）・2（相手の1手詰めを、駒の損得の良い順の8手まで確かめて防ぐ）・3（定跡。駒の損得の読みで200点以上損をしなければ）・4（取り合いの読み`captureSearch`で、取る・成る手が静かな手より100点以上良ければ駒得、取られそうな駒があれば逃がす）・5（利く升とひもの増え方。7点以上）・6（何もない局面の手順表：囲いを固める・銀桂を繰り出す・飛車先の歩・取られない端歩・手待ち。作戦の能力の割合で局面に合わせた並び）。思考の記録として、決めた段`stage`・理由`reason`（`REASON_TEXT`）・駒の損得`delta`・飛ばした確かめ`skipped`（取られる駒`hanging`・相手の1手詰め`mate-threat`）を返す。段階E1の読みは指した1手とそのあとの取り合いまで（数手先の強い手の読みは段階E2）。
 - **能力値との対応**（`reasonProfile`）：詰みの手数1〜9（詰み）、取り合いを読む手数2〜6（読み）、確かめを飛ばす確率0.3〜0.02（安定）、手順表を局面に合わせる割合と形の点の重み（作戦）。
-- **戦法熟練度**（`src/core/strategy-mastery.mjs`）：34-10の表と、定跡の歩みの記録。
+- **戦法熟練度**（`src/core/disciple/strategy-mastery.mjs`）：34-10の表と、定跡の歩みの記録。
 - **測る道具**：`npx vite-node scripts/reason-ai-report.mjs -- --games 6 [--black 30-30-30-30] [--white …] [--mastery 40] [--judge] [--show]`（棒銀・船囲いと四間飛車・美濃囲いを先後入れ替えて指す。研究の続きはNodeのエンジン）。
 - 測った結果（2026-11-21、能力値はどれもLv30・熟練度40、4局）：段の内訳は読み56%・定跡16%・形12%・何もない局面7%・研究の続き5%・相手の詰みを防ぐ3%・詰み1%。形と何もない局面の手は、駒をつなぐ52・駒の働き31・銀を繰り出す23・囲いを固める19・端歩5・手待ち1。理由の手の1手の時間は中央60ミリ秒・最大835ミリ秒。1局目を1手ずつ見ると、棒銀の定跡（16手）のあと、研究の続きを4手ずつ指し、そこから読みと手順表の手になった。
 - 気づいたこと（段階E2〜E3で直す）：読みが取り合いだけなので、駒の損得が動く場面の手（駒得・駒を逃がす）がほとんどになる。飛車先の歩と手待ちがほとんど出ない（形の手が先に選ばれる）。定跡が終わったあと、囲いの手が定跡として戻ってくることがある。確かめを飛ばした手が1局の約3割（2つの確かめのどちらかを飛ばした手を数えた）。
@@ -1249,7 +1249,7 @@
 
 ユーザーの追加の指定：「駒得に含まれているかもしれませんが、『成り』なども目指すようにしよう。将棋AIが用いる駒の価値を参考に。飛車が龍になるとかなりの得だったりするので。また、駒損なども避けるようにしよう。（このような危機回避も後々能力に追加。弟子の能力値の設定は後でまた考え直す可能性がある。）」
 
-- **数手先の読み**（`src/core/reason-search.mjs`の`readMoves`）：根の手のあと、強い手（駒を取る・成る・王手・両取り（価値のある駒2つ以上に当たる）・自分より高い大駒への当たり）だけを読みの能力の手数（1〜4手）まで読み、末端は取る手と成る手の静止探索。王手されたら逃げ方をすべて読む。相手の手番では当たりになっている駒を逃がす手も読む。どの局面でも「何もしなければ取られる損」（`idleLossOf`）を差し引いて数えるので、両取り・当たりの得が取る前から見える。
+- **数手先の読み**（`src/core/ai/reason-search.mjs`の`readMoves`）：根の手のあと、強い手（駒を取る・成る・王手・両取り（価値のある駒2つ以上に当たる）・自分より高い大駒への当たり）だけを読みの能力の手数（1〜4手）まで読み、末端は取る手と成る手の静止探索。王手されたら逃げ方をすべて読む。相手の手番では当たりになっている駒を逃がす手も読む。どの局面でも「何もしなければ取られる損」（`idleLossOf`）を差し引いて数えるので、両取り・当たりの得が取る前から見える。
 - **駒の価値**（`REASON_VALUES`）：将棋AIで使われる値（`piece-points.mjs`の`AI_PIECE_POINTS`。歩90・香315・桂405・銀495・金540・角855・飛990・と540・馬945・龍1395）。成ると、その差が得になる（飛車→龍は＋405）。同じ得なら、いま取る・いま成る手を先に選ぶ（成れる飛車を成らずに玉を動かすような先延ばしをしない）。
 - **駒損を避ける**：数手先まで読んで駒の損得が最善から50以内の手だけを、形・何もない局面の手の候補にする。理由に「成る」「両取り・当たり」を足した（`REASON_TEXT`）。
 - **1手ずつ深く読む**：はじめは読みの局面の数を手ごとに分けて打ち切っていたが、途中で打ち切った読みは値がゆがみ、いちばん強い設定が中くらいの設定より弱くなった（下の測定の1回目）。1手ずつ深くし、すべての手を読み切れたいちばん深い手数の結果だけを使うようにした。
@@ -1323,8 +1323,8 @@
 
 ユーザーの答え：「進めよう。できるところまで停止せずにお願い。」（34-14の進め方。名前のある形の点まで使ってよい前提）
 
-- **速い局面**（`src/core/fast-board.mjs`の`FastBoard`）：盤を数字の並び（`Int8Array`）で持ち、指す`make`・戻す`unmake`を同じ盤で行う。動かす・成る・打つ手、二歩・行き所なし・打ち歩詰め、王手の確かめ（まわり8升と桂の升、走る駒の8方向だけを見る）、ゾブリストの鍵`key`、何もしない1手`pass`、SFENの読み書き。テストで、でたらめに指し進めた400局面以上でtsshogiと同じ合法手になること、指して戻すと盤と鍵が元に戻ること、同じ局面が同じ鍵になることを確かめた。
-- **全部の手を読む探索**（`src/core/logic-search.mjs`の`searchBestMove`・`scoreMoves`）：1手ずつ深くするアルファベータ探索に、置き換え表・王手の1手延長・取る手と成る手の静止探索（王手されたら逃げ方をすべて読む）・何もしない1手での打ち切り・取る手の順（高い駒を安い駒で）・キラー手と履歴・2手目からの狭い窓の読み・後ろの静かな手を1手浅く読む形を入れた。1秒に約17万局面。深さ5で約0.2〜0.5秒、深さ6で約0.7〜1.8秒。
+- **速い局面**（`src/core/rules/fast-board.mjs`の`FastBoard`）：盤を数字の並び（`Int8Array`）で持ち、指す`make`・戻す`unmake`を同じ盤で行う。動かす・成る・打つ手、二歩・行き所なし・打ち歩詰め、王手の確かめ（まわり8升と桂の升、走る駒の8方向だけを見る）、ゾブリストの鍵`key`、何もしない1手`pass`、SFENの読み書き。テストで、でたらめに指し進めた400局面以上でtsshogiと同じ合法手になること、指して戻すと盤と鍵が元に戻ること、同じ局面が同じ鍵になることを確かめた。
+- **全部の手を読む探索**（`src/core/ai/logic-search.mjs`の`searchBestMove`・`scoreMoves`）：1手ずつ深くするアルファベータ探索に、置き換え表・王手の1手延長・取る手と成る手の静止探索（王手されたら逃げ方をすべて読む）・何もしない1手での打ち切り・取る手の順（高い駒を安い駒で）・キラー手と履歴・2手目からの狭い窓の読み・後ろの静かな手を1手浅く読む形を入れた。1秒に約17万局面。深さ5で約0.2〜0.5秒、深さ6で約0.7〜1.8秒。
 - **末端の点**（`evaluateTerms`）：駒の損得（将棋AIの駒の価値）に、名前のある形の点を足す。持ち駒（価値の8%）・玉のまわりの金銀1枚45・玉が中央（4〜6筋）−40・相手の玉から2升以内の歩以外の駒1枚28（大駒は倍）・飛車角の利く升1つ3。段2として玉のまわりの利き（1升−16）と囲いの位置（＋50）も作ったが、強くならなかったので使わない（下の表）。点は名前ごとに分けて出せるので、思考の記録で理由として言える。
 
 測った結果（自己対局。各組6〜8局。Lvは今のCPUの段級位。Lv30は1級、Lv32はアマ初段）：
@@ -1346,7 +1346,7 @@
 
 ### 34-16. 理由で指す棋士の考え方の本体（2026-11-21、実装・自動テスト済み）
 
-- `src/core/reason-think.mjs`の`chooseThinkingMove`：考える順番（34-4）を、全部の手を読む探索の上に置き直した。
+- `src/core/ai/reason-think.mjs`の`chooseThinkingMove`：考える順番（34-4）を、全部の手を読む探索の上に置き直した。
   1. 自分の詰み（詰みの能力の手数まで`findMateLine`）。
   2. 読みの最善を探す（相手の詰み・駒損は読みの中で避ける）。
   3. 定跡の手は、最善より120点以上劣らなければ指す（`scoreMoves`で1手浅く確かめる）。
@@ -1361,7 +1361,7 @@
 - **本局へのつなぎ**（`engine-game.mjs`）：棋士の設定に`reason`（`levels`＝4つの能力のLv、`mastery`＝戦法熟練度）があれば、その棋士は理由で指す（`reason-think.mjs`の`thinkHere`。種から決まる乱数）。定跡を使っていた側は定跡の手がなくなった次の手から熟練度の手数だけエンジンで指す（`followUpTurn`）。エンジンの読みは判定役（評価値・損・印・投了）のまま。弟子の手の記録`entry.d`に、思考の記録（決めた段`s`・理由`r`・飛ばした確かめ`k`・読み筋`l`（4手まで）・詰みを逃したか`m`）を残す。
 - **弟子と相手**（`disciple-run.mjs`の`watchSpec`）：弟子は能力値のLv（`strength.levels`）、相手（研修会員・奨励会員・羽音の弟子）はLvを4つの能力にそろえて理由で指す。熟練度は、弟子は得意戦法の記録（なければ戦法の適性から`startingMastery`。A40〜G0）、相手はLvから（`masteryForLevel`。Lv12で0〜Lv49で80）。
 - **戦法熟練度の伸び**：得意戦法（戦い方の`STYLE_OPENINGS`）の熟練度が、対局1局ごとに＋1、研究会で＋5（`MASTERY_GAIN`。保存は弟子の記録`state.mastery`。新しい保存の鍵は作らない）。弟子の札に「戦法熟練度 矢倉 20」（`masteryView`、画面の`data-disciple-mastery`）。
-- **ブラウザ**：考え方は1手に最大2秒ほどかかるので、Worker（`src/core/reason-think-worker.mjs`、`src/composables/match/useThinkWorker.ts`の`createThinker`。Viteの`?worker&inline`で中に入れる）で動かし、観戦の盤を止めない。Workerが使えなければその場で考える。観戦の本局のチャンクが約70KB大きくなった（開いたときだけ読む）。
+- **ブラウザ**：考え方は1手に最大2秒ほどかかるので、Worker（`src/core/ai/reason-think-worker.mjs`、`src/composables/match/useThinkWorker.ts`の`createThinker`。Viteの`?worker&inline`で中に入れる）で動かし、観戦の盤を止めない。Workerが使えなければその場で考える。観戦の本局のチャンクが約70KB大きくなった（開いたときだけ読む）。
 - **弟子の考えの一言**（E5の一部）：観戦の盤の下に「○○の考え　端歩を突いて様子を見ます」（`disciple-review.mjs`の`thoughtLine`・`THOUGHT_LINES`、画面の`data-disciple-thought`）。指しているあいだは弟子の最後の手、検討では今の手（弟子の手のとき）。分かれ目さがしのあいだは出さない。
 
 **能力値と強さの対応**（`thinkProfile`を2回測った。自己対局・各組6局）
@@ -1601,7 +1601,7 @@
 | 段階 | 中身 | 確かめ |
 | --- | --- | --- |
 | O0 | 35-8のまま（相手の作戦と囲いを相手の作戦帳から・適性の戦型・弟子の囲いを相手に合わせる） | 35-8のまま |
-| O1 | 作戦の目録`src/core/disciple-plans.mjs`（定跡の定義から作るカード・段・棚・囲いの続きの表）。本局に戦法と囲いのidを直接渡す（`spec.plans`。`openingPlanOf`は大会の16の目録のidのほかに、この形も受け取る）。囲いの続き（完成したら次の囲いへ）と、相手が振ったときの組み替え。定跡を外れる決まりを駒の損得で比べる形に（35-6）。続きが止まる2つ（銀冠穴熊・四枚美濃）を直す | 全カードを先後で完成まで指すテスト、続きの表のテスト、上書きデータを入れた`reason-book-report.mjs`でLv40〜49も定跡の手を9割以上 |
+| O1 | 作戦の目録`src/core/disciple/disciple-plans.mjs`（定跡の定義から作るカード・段・棚・囲いの続きの表）。本局に戦法と囲いのidを直接渡す（`spec.plans`。`openingPlanOf`は大会の16の目録のidのほかに、この形も受け取る）。囲いの続き（完成したら次の囲いへ）と、相手が振ったときの組み替え。定跡を外れる決まりを駒の損得で比べる形に（35-6）。続きが止まる2つ（銀冠穴熊・四枚美濃）を直す | 全カードを先後で完成まで指すテスト、続きの表のテスト、上書きデータを入れた`reason-book-report.mjs`でLv40〜49も定跡の手を9割以上 |
 | O2〜O5 | 35-8のまま | 35-8のまま |
 
 - 原則：定跡の手順は、ユーザーが定跡エディターで作ったものをそのまま使い、作戦帳のために手順を書き写さない（N:1-4 作るものを増やしすぎない）。定跡エディターで作った手順が、そのまま弟子の覚えられる作戦になる（D:5-1 使い道とセット）。
@@ -1614,7 +1614,7 @@
   - 相手の作戦は、研修会・奨励会がその局に相手の得意戦法から選んだもの（`run.pending.style`。`{ strategy, castle, rook }`）を、戦法と囲いのidのまま渡す（`disciple-plans.mjs`の`opponentPlanSpec`）。相手は相掛かり＋舟囲いに決め打ちせず、四間飛車＋高美濃・居飛車＋ミレニアム・矢倉＋菊水矢倉などで指す。
   - 相手の飛車の向きは`style.rook`で見る。適性の戦型は相手の飛車の向きと弟子の作戦で決める（`battleKey`。角換わり・羽生流右玉なら角換わり、相手が振り飛車なら対振り飛車、両方振り飛車なら相振り、ほかは対居飛車）。前は比べ方の誤りで、いつも対居飛車の倍率だった。
 - **O1 作戦の目録と本局へのつなぎ**：
-  - 作戦の目録`src/core/disciple-plans.mjs`：
+  - 作戦の目録`src/core/disciple/disciple-plans.mjs`：
     - カード47枚（`PLAN_CARDS`。段・相手の飛車の向き・指せる手番）。
     - 囲いの続き`CASTLE_CHAINS`（片美濃→本美濃・片銀冠、本美濃→高美濃・ダイヤモンド美濃、高美濃→振り飛車銀冠・四枚美濃、舟囲い→左美濃、左美濃→居飛車銀冠、金矢倉→菱矢倉・銀立ち矢倉・矢倉穴熊、居飛車穴熊→銀冠穴熊）。
     - 作戦帳がまだない今の弟子のカード`disciplePlanCard`。戦い方と相手の飛車の向きで、先行は早繰り銀＋矢倉／左美濃、カウンターは居飛車＋矢倉／左美濃、粘りは居飛車＋矢倉／居飛車穴熊、研究は角換わり腰掛け銀▲4八金▲2九飛型／居飛車＋左美濃。大一番の「得意を外す」は居飛車＋矢倉／居飛車穴熊、「力戦」は定跡なし。
@@ -1914,7 +1914,7 @@
 
 | 段階 | 中身 | おもな置き場所 |
 | --- | --- | --- |
-| S1 会の画面（見えるようにする） | 会のボタンと4つのタブ（名札掛け・対戦表・会員・規定）、会員の4つの能力、例会の札の相手の棒、結果発表のほかの局と名札の動き、上帯の規定の添え書き | `src/core/disciple-society.mjs`（新。会の画面の形・会員の能力）、`ShogiDisciple.vue` |
+| S1 会の画面（見えるようにする） | 会のボタンと4つのタブ（名札掛け・対戦表・会員・規定）、会員の4つの能力、例会の札の相手の棒、結果発表のほかの局と名札の動き、上帯の規定の添え書き | `src/core/disciple/disciple-society.mjs`（新。会の画面の形・会員の能力）、`ShogiDisciple.vue` |
 | S2 手合い | 手合いの決まり`TEAI_RULES`と組み合わせの記憶`teai`、研修会の指導対局、本局の駒落ちの開始局面と上手の指し方、結果だけの局の手合いのぶん、見立ての上手側の作戦負け | `kenshukai.mjs`・`shoreikai.mjs`（相手選びのあとに手合いを付ける。大会では使わない設定）、`disciple-run.mjs`の`watchSpec`、`engine-game.mjs` |
 | S3 制度の場面（研修会） | 研修会の7本の場面と制度の札、場面の出し方（その制度が初めて効く瞬間） | `src/story/scenes/disciple-system-*.md`、`disciple-events.mjs`の目録と出す条件 |
 | S4 制度の場面（奨励会） | 奨励会・三段リーグの場面と、今の場面に足す行 | 同上 |
@@ -1933,9 +1933,9 @@
 
 ユーザーの答え：「おすすめ通りで問題無いので、おまかせで作成してください。」（36-8の3つともおすすめ：研修会員どうしも奨励会と同じ手合い、S1を先に・S2とS3を一緒に、大会の研修会・奨励会は平手のまま。作る順番はS1〜S4を1回で出した）
 
-- **手合い**（S2）：決まりと組み合わせの記憶は`src/core/teai.mjs`（`teaiRule`・`nextTeai`・`TEAI_RATING`＝香落ちの下手に+90・`teaiRatingBonus`）。研修会・奨励会の設定`teai`（師匠の1年だけが入れる。大会は今までどおり平手）で、`kenshukai.mjs`・`shoreikai.mjs`の例会の日の始めに、弟子の局（`day.teai`）とほかの会員どうしの局（`others`の`teai`・`black`・`giver`）に手合いを付ける。組み合わせの記憶は挑戦の`teai`と世界の`teai`。局の`pending`に`teai`・`teaiRule`・`handicap`・`handicapGiver`。研修会の指導対局は師匠の1年でも入れた（`KENSHUKAI_SETTINGS`。名簿がないので、架空の幹事の先生3人`fallbackTeachers`）。結果だけの局の相手のLvは`disciple-run.mjs`の`pendingOpponentLevel`（香のぶん、指導対局はクラスのLv+0.25`SHIDO_LEVEL_PLUS`）。前の版の保存も次の例会から手合いが付く（`loadDiscipleRun`）。
+- **手合い**（S2）：決まりと組み合わせの記憶は`src/core/events/teai.mjs`（`teaiRule`・`nextTeai`・`TEAI_RATING`＝香落ちの下手に+90・`teaiRatingBonus`）。研修会・奨励会の設定`teai`（師匠の1年だけが入れる。大会は今までどおり平手）で、`kenshukai.mjs`・`shoreikai.mjs`の例会の日の始めに、弟子の局（`day.teai`）とほかの会員どうしの局（`others`の`teai`・`black`・`giver`）に手合いを付ける。組み合わせの記憶は挑戦の`teai`と世界の`teai`。局の`pending`に`teai`・`teaiRule`・`handicap`・`handicapGiver`。研修会の指導対局は師匠の1年でも入れた（`KENSHUKAI_SETTINGS`。名簿がないので、架空の幹事の先生3人`fallbackTeachers`）。結果だけの局の相手のLvは`disciple-run.mjs`の`pendingOpponentLevel`（香のぶん、指導対局はクラスのLv+0.25`SHIDO_LEVEL_PLUS`）。前の版の保存も次の例会から手合いが付く（`loadDiscipleRun`）。
 - **観戦は平手の局から**：その日の局は平手の局を先に並べる。はじめの局まで駒落ちの日は、観戦のボタンを出さず「今日の1局目は駒落ちなので、結果だけ見る」（`watchSpec`が`null`、`discipleView`の`watchable`）。駒落ちの開始局面で本局を指すのは、観戦の盤・検討・見立ての手番の数え方を全部直す必要があり、次の段階に回した。
-- **会の画面**（S1）：形は`src/core/disciple-society.mjs`の`societyView`（名札掛け`board`・次の例会`upcoming`・前回の例会`last`・会員`members`・規定`rules`）、会員の4つの能力`memberAbilities`（会員のLvから、全体の強さがそのLvになるよう作り、1つ高く1つ低くとがらせる。保存しない）。前回の例会は例会を指すときに`disciple-run.mjs`の`dayRecord`が`state.lastDay`に残す（名前とクラスはそのときのもの）。会員の通算の勝ち負けは`kenshukai.mjs`・`shoreikai.mjs`の`tally`（`member.w`・`member.l`）。画面は`ShogiDisciple.vue`の上の帯の会のボタン（`data-disciple-society-open`）と、4つのタブの`data-disciple-society`（`societyOpen`・`societyTab`・`memberSel`。戻る操作でシートの段から閉じる）。例会の札に手合い（`data-disciple-teai`）と相手の4つの能力を弟子と並べる欄（`data-disciple-versus`）、「今日の対戦表を見る」、対局のあとの言葉の画面に「ほかの局の結果と名札掛けを見る」。名札掛けは大会と同じ`ShoreikaiNameboard.vue`（凡例の名前`youLabel`・`rivalLabel`を足した）。
+- **会の画面**（S1）：形は`src/core/disciple/disciple-society.mjs`の`societyView`（名札掛け`board`・次の例会`upcoming`・前回の例会`last`・会員`members`・規定`rules`）、会員の4つの能力`memberAbilities`（会員のLvから、全体の強さがそのLvになるよう作り、1つ高く1つ低くとがらせる。保存しない）。前回の例会は例会を指すときに`disciple-run.mjs`の`dayRecord`が`state.lastDay`に残す（名前とクラスはそのときのもの）。会員の通算の勝ち負けは`kenshukai.mjs`・`shoreikai.mjs`の`tally`（`member.w`・`member.l`）。画面は`ShogiDisciple.vue`の上の帯の会のボタン（`data-disciple-society-open`）と、4つのタブの`data-disciple-society`（`societyOpen`・`societyTab`・`memberSel`。戻る操作でシートの段から閉じる）。例会の札に手合い（`data-disciple-teai`）と相手の4つの能力を弟子と並べる欄（`data-disciple-versus`）、「今日の対戦表を見る」、対局のあとの言葉の画面に「ほかの局の結果と名札掛けを見る」。名札掛けは大会と同じ`ShoreikaiNameboard.vue`（凡例の名前`youLabel`・`rivalLabel`を足した）。
 - **制度の場面と制度の札**（S3・S4）：台本9本`src/story/scenes/disciple-sys-*.md`（研修会の面談・名札掛けの前で・香一本の差・先生との駒落ち・降級点・研修会の出口・半香・最終日の前夜・延長）。出す時は`disciple-run.mjs`の`checkSystemScenes`（ターンの終わりに1つまで）。目録は`disciple-events.mjs`の`DISCIPLE_SCENES`の`sys-*`（どれも1回）で、見ると（飛ばしても）`cards`の制度の札が`state.systemCards`に入る。今までの場面にも札を付けた（はじめての昇級＝昇級の規定、奨励会へ＝奨励会・年齢制限、初段＝昇段の規定、三段リーグ＝三段リーグ・次点。三段リーグの台本に次点の1行を足した）。札の中身は`disciple-society.mjs`の`SYSTEM_CARDS`、会の画面の規定のタブの下に並ぶ。会のボタンは「名札掛けの前で」を見てから出す（前の版の保存と奨励会ではすぐ出す。`societyShown`）。物語のサブ「師匠の1年」に9本を足した。
 - 原則：D:4-6（ハンデで差を縮める。香落ちは下手に+90）、D:8-1（会員の能力をとがらせる）、D:6-2（自然なチュートリアル）、D:8-2（場面は12行まで）、UD:4（段階的に見せる）、UD:5-2（確認なし）。
 - 確かめたこと：
@@ -1980,7 +1980,7 @@
 - 決めたこと：
   - **持ち時間**（`time-control.mjs`の`discipleTimeRule`）：奨励会は、級位者（1級以下）が持ち時間1時間、段位者（初段以上。三段リーグも）が1時間30分、使い切ったら1分将棋（日本語版ウィキペディア「新進棋士奨励会」の持ち時間の節）。級位者と段位者が指す局（平香交じりなど）は、下の段級の決まりにした（実物の決まりは見つけていない）。研修会は実物の決まりを見つけられなかったので、大会の研修会と同じ持ち時間30分・秒読み30秒（`m30`）のまま。日本将棋連盟の研修会・奨励会のページは自動の取得を断られた。
   - **時計の中身**：観戦の設定（`disciple-run.mjs`の`watchSpec`）に、決まりを中継の時計の形にした`spec.control`（`watchTimeControl`。1日の対局で休憩なし）と`timeRule`を入れる。本局の時計（`relay-game.mjs`の`createRelayClock`）は`spec.control`があればそれを使う。前は弟子の対局も竜王戦の5時間の時計で数えていたので、秒読みにはまず入らなかった。これからは30分・1時間の対局で秒読みに入り、本局の時間の重圧（`engine-game.mjs`の`clock`の`pressure`）と、見立ての時間切迫の札（33-5）が実際の決まりで効く。
-  - **手を見せる速さ**（`src/core/watch-pace.mjs`の`paceMs`）：エンジンが考え終えた時ではなく、その手で使った持ち時間に合わせた早送りの長さで1手ずつ見せる。長さは大会の対局の相手の早送り（`fastForwardSeconds`）と同じ縮め方で、1分の手はおよそ1秒、長考でも約2.1秒、速い手も0.7秒は見せる（棋士の1年と同じく、リアルタイムよりずっと速い）。序盤はエンジンが速く指すので、見せる手より先まで読みが進み、その貯めで中盤・終盤の重い局面も待たずに同じ調子で見せる。Lv40の測定で、見せる間隔は1〜30手が平均0.95秒、31〜60手が平均1.2秒（いちばん長くて1.6秒）、読みを待ったのは1局で合わせて0.2秒だった。ただし、Lv45の長い1局（130手）では終盤の考える時間が1手約2.5秒のまま続き、序盤の貯めでは足りず、見せる間隔が終盤で2.1〜2.4秒に伸びた（待ちは合わせて約106秒）。
+  - **手を見せる速さ**（`src/core/disciple/watch-pace.mjs`の`paceMs`）：エンジンが考え終えた時ではなく、その手で使った持ち時間に合わせた早送りの長さで1手ずつ見せる。長さは大会の対局の相手の早送り（`fastForwardSeconds`）と同じ縮め方で、1分の手はおよそ1秒、長考でも約2.1秒、速い手も0.7秒は見せる（棋士の1年と同じく、リアルタイムよりずっと速い）。序盤はエンジンが速く指すので、見せる手より先まで読みが進み、その貯めで中盤・終盤の重い局面も待たずに同じ調子で見せる。Lv40の測定で、見せる間隔は1〜30手が平均0.95秒、31〜60手が平均1.2秒（いちばん長くて1.6秒）、読みを待ったのは1局で合わせて0.2秒だった。ただし、Lv45の長い1局（130手）では終盤の考える時間が1手約2.5秒のまま続き、序盤の貯めでは足りず、見せる間隔が終盤で2.1〜2.4秒に伸びた（待ちは合わせて約106秒）。
   - **観戦の1手の考える時間の上限**（`reason-think.mjs`の`WATCH_THINK_BUDGET_MS`＝700ミリ秒・`budgetProfile`）：観戦の本局（`spec.thinkBudgetMs`）だけ、読みの時間を700ミリ秒までにし、締め切りを読みの1.3倍にする。読みの手数（深さ）は変えず、込み入った局面で読み切れない分だけが浅くなる。Lv25以下（読み3手まで）はもとから上限の内側なので変わらない。強さはLv45どうしの自己対局（上限あり`T45-45-45-45b`と上限なし、16局）で上限ありが7.5勝8.5敗（レーティングで−22±87）と、誤差の範囲だった。能力値とLvの対応（34-17）は直していない。
   - **時計の表示**（`watch-pace.mjs`の`watchClocks`）：観戦の盤の名札の横に、大会の対局と同じ時計（`ShogiMatchBoard.vue`の`clocks`・`fastClock`）。次の手を見せるまでのあいだ、指す側の時計がその手で使った時間だけ早送りで減り、使い切ったら秒読みの残り秒を出す。駒落ちの局（上手が先に指す）は、手番を局面から数える。検討では見ている手までの残りを出す。今日の作戦の行に「持ち時間1時間30分・秒読み1分」のような決まりの言葉（`data-disciple-time-rule`）。
   - **画面のつなぎ**（`ShogiDisciple.vue`）：届いた手は`arrived`にため、`pumpPace`が1手ずつ見せる。本局が終わっても、見せる手が追いつくまで終局の札を出さない（`paceEnd`）。画面を離れて戻ったときに保存から並べ直す手は、待たずに並べる（`paceInstant`）。やめたら止める（`stopPace`）。
@@ -2006,7 +2006,7 @@
 - 目的：観戦の局を、詰みが確かになるまで指し（D:7-1 負けを納得できる終わり方）、理由で指す棋士の手を、人が見て「筋がいい」と思う手に近づける（D:8-1 本物らしさ、D:4-6 強さの物差し）。
 - 決めたこと：
   - **投了**（`resign-style.mjs`の`confirmedMateStyle`・`CONFIRMED_MATE_PLIES`）：理由で指す棋士（`spec.<側>.reason`のある観戦の局）は、点では投げず、自分の手のあとに相手の3手詰め以内が読めてから投げる（もとの投了の早さがそれより短い詰みなら、その手数）。詰みまで指す棋士はそのまま。`engine-game.mjs`の`resignStyleFor`。棋士の1年・大会の観戦の本局は変えていない。
-  - **駒の価値**（`src/core/logic-values.mjs`の`LOGIC_VALUES`）：盤上の成り駒を「元の駒の価値」と「成った分」（`PROMOTION_GAIN`）に分けた。成り駒を取ると取った側の持ち駒になるのは元の駒なので、取る側にとって、と金は歩と同じ価値で、取った得は「盤から消えると金」＋「持ち駒の歩」。成った分は、と金が＋120（と金210）、成香＋120、成桂＋100、成銀＋45、馬は角＋90（945）、竜は飛車＋405（1395）。相手に成られる損は、この成った分と、下の敵陣の利き・玉に迫る駒の点で数える。馬と角の交換は、相手の馬が消えて互いに角を持ち駒にするので、ちょうど馬−角（＋90）の得。対局の札・図鑑の「駒の損得」（`AI_PIECE_POINTS`）は画面の言葉に使うので変えない。論理の探索（`logic-search.mjs`）と理由の読み（`reason-search.mjs`の`REASON_VALUES`）が新しい表を使う。
+  - **駒の価値**（`src/core/ai/logic-values.mjs`の`LOGIC_VALUES`）：盤上の成り駒を「元の駒の価値」と「成った分」（`PROMOTION_GAIN`）に分けた。成り駒を取ると取った側の持ち駒になるのは元の駒なので、取る側にとって、と金は歩と同じ価値で、取った得は「盤から消えると金」＋「持ち駒の歩」。成った分は、と金が＋120（と金210）、成香＋120、成桂＋100、成銀＋45、馬は角＋90（945）、竜は飛車＋405（1395）。相手に成られる損は、この成った分と、下の敵陣の利き・玉に迫る駒の点で数える。馬と角の交換は、相手の馬が消えて互いに角を持ち駒にするので、ちょうど馬−角（＋90）の得。対局の札・図鑑の「駒の損得」（`AI_PIECE_POINTS`）は画面の言葉に使うので変えない。論理の探索（`logic-search.mjs`）と理由の読み（`reason-search.mjs`の`REASON_VALUES`）が新しい表を使う。
   - **形の点の段3**（`logic-search.mjs`の`evaluateTerms`の`shape: 3`と`attackMap`）：駒の利きの地図を1回作り、次を数える（重みは`SHAPE_WEIGHTS`の初期値）。
     - 敵陣の利き（`camp`）：相手の陣地（3段）の升のうち、自分の駒が利いている升1つに＋6（相手の利きは−6）。攻めの足場と、相手に成り込まれる怖さ。
     - 浮き駒（`loose`）：玉・歩以外の駒で、どの味方も利いていない駒1枚に−15。相手の駒が当たっていれば、さらに−30（`hanging`）。「形が悪い」と感じる、ひもの付いていない駒。
@@ -2075,9 +2075,9 @@
 
 - **棋譜を集める道具**：`scripts/fetch-pro-kifu.mjs`（`list`で棋戦の一覧のページから局の目録を作り、`fetch`で1局ずつCSAを読む。間を3秒あけ、個人の情報を含まない名前で読む）。棋譜は`.kifu-cache/`（`.gitignore`で外す）にだけ置く。棋戦は江戸の古典・名人戦・順位戦・九段戦・十段戦・竜王戦・王将戦・王位戦・棋聖戦・王座戦・棋王戦・叡王戦・NHK杯・奨励会。時代（江戸＝1867年まで・明治〜昭和前期＝1960年まで・昭和後期＝1988年まで・平成＝2018年まで・令和）と奨励会ごとに、平手の局を年をならして300局ずつ、合わせて1776局を読んだ（読めなかった局は0）。
 - **L1 時代の作戦（P1）**：`scripts/pro-opening-stats.mjs --write`が、60手までを戦型の判定にかけ、得意戦法の目録（`OPPONENT_STYLES`）のidに寄せて、時代ごと・先後ごとに数える（`src/data/pro-opening-eras.mjs`）。横歩取り・ひねり飛車は、相掛かりの出だしから分かれる形なので相掛かりに寄せた（目録に横歩取りの得意戦法はなく、新しく足すと作戦帳・使用率の表まで広がるため）。目録に当たらない形（袖飛車・鳥刺し・嬉野流・5筋位取りなど）は`other-static`・`other-ranging`として振り飛車の割合にだけ数える。
-  - 棋士の育った時代は年齢から決める（`src/core/pro-eras.mjs`の`eraForAge`。2026年から見て20歳の頃の時代）。名簿の棋士は年齢の時代、研修会員は令和、研修会の先生は年齢の時代、奨励会員は奨励会の割合で得意戦法を作る（`ryuo-repertoire.mjs`の`createRepertoire`の`era`）。組の差（上位ほど振り飛車党が少ない）は今までの割合の比で掛け、時代の重みに今までの仮の重みを1割混ぜる（`ERA_BASE_MIX`。棋譜に出ない戦法もときどき出るように）。高校の団体戦の生徒は今までの割合のまま（固定の種の大会の結果を大きく動かさないため）。
+  - 棋士の育った時代は年齢から決める（`src/core/pro-year/pro-eras.mjs`の`eraForAge`。2026年から見て20歳の頃の時代）。名簿の棋士は年齢の時代、研修会員は令和、研修会の先生は年齢の時代、奨励会員は奨励会の割合で得意戦法を作る（`ryuo-repertoire.mjs`の`createRepertoire`の`era`）。組の差（上位ほど振り飛車党が少ない）は今までの割合の比で掛け、時代の重みに今までの仮の重みを1割混ぜる（`ERA_BASE_MIX`。棋譜に出ない戦法もときどき出るように）。高校の団体戦の生徒は今までの割合のまま（固定の種の大会の結果を大きく動かさないため）。
   - 4000人ずつ作った見本（4組）：振り飛車を指す人は江戸32%・明治〜昭和前期21%・昭和後期40%・平成28%・令和24%・奨励会40%（今までは時代によらず32%）。いちばんの得意戦法の上位は、昭和後期が矢倉27%・相掛かり15%・中飛車12%、令和が相掛かり28%・角換わり腰掛け銀17%・矢倉13%、奨励会が相掛かりと矢倉21%ずつ・中飛車10%。年齢の違う相手で作戦の顔ぶれが変わる（D:8-1 作戦の多様さ）。
-- **L3 手の好み（P3）**：`src/core/move-prior.mjs`の`moveFeatures`が1手を小さな特徴（駒・打つ・前後・逃げ・取る駒の種類・取り返し・成る・玉の近く・王手・取られる升へ行く）に分け、`scripts/pro-move-prior.mjs --write`が、プロの手の特徴の割合と合法手全体の中の割合の比の対数を、序盤・中盤・終盤ごとに数える（`src/data/pro-move-prior.mjs`。一致率に使う各時代の先頭60局は学びに使わない。1432局・17万局面）。数えた重みは人の感じ方に合う（中盤は大駒を取る＋2.5・取り返し＋2.3・当たりの駒が逃げる＋1.3・取られる升へ行く−0.4・大駒を打つ−0.8〜−1.3、序盤は香を動かす−3.0・王手−1.3）。
+- **L3 手の好み（P3）**：`src/core/ai/move-prior.mjs`の`moveFeatures`が1手を小さな特徴（駒・打つ・前後・逃げ・取る駒の種類・取り返し・成る・玉の近く・王手・取られる升へ行く）に分け、`scripts/pro-move-prior.mjs --write`が、プロの手の特徴の割合と合法手全体の中の割合の比の対数を、序盤・中盤・終盤ごとに数える（`src/data/pro-move-prior.mjs`。一致率に使う各時代の先頭60局は学びに使わない。1432局・17万局面）。数えた重みは人の感じ方に合う（中盤は大駒を取る＋2.5・取り返し＋2.3・当たりの駒が逃げる＋1.3・取られる升へ行く−0.4・大駒を打つ−0.8〜−1.3、序盤は香を動かす−3.0・王手−1.3）。
   - 使い方（`reason-think.mjs`）：差の小さい手から無作為に選んでいたところを、好みの重みで選ぶ。読み終えたあと、好みの上位4手のうち最善との差が`humanMargin`（読みの能力で70〜25点）以内のものがあれば、好みのいちばん大きい手を指す。うっかりの手と`classic`の選手は今までどおり。
 - **物差し（P0）**：`scripts/reason-match-report.mjs`（学びに使わない各時代の先頭の局で、局面ごとに手がプロと同じかを数える。選手の末尾`h`は手の好みを使わない、`m<数>`は選ぶ幅を替える試し）。
 
@@ -2159,7 +2159,7 @@
 ユーザーが40-8のあとの候補のうち「2. 将棋AI（論理）の序盤を人間らしくする」を選んだ。プロと同じ手を指す割合（一致率）がいちばん低かったのが序盤（13〜18%）だったため。
 
 - **数える**：`scripts/pro-opening-book.mjs --write`が、学びに使う局（一致率に使う各時代の先頭60局を除く1432局）を30手まで並べ、局面ごとに「どの手を何局で指したか」を時代ごと（江戸・明治〜昭和前期・昭和後期・平成・令和・奨励会）に数える。残すのは3局以上に出た局面の、2局以上で指された手だけ（1局だけの手を残すと、その対局を写すことになる）。1389局面・1953手・136KB（`src/data/pro-opening-book.mjs`）。棋譜そのものは入れない（40-2の線）。表は観戦の本局の遅れて読むチャンクにだけ入り、最初に読むJSには入らない。
-- **選ぶ**：`src/core/pro-book.mjs`の`pickBookMove`が、局の数に比例して1手を選ぶ。棋士の育った時代の局は4倍に数える（`ERA_BOOK_WEIGHT`）。
+- **選ぶ**：`src/core/pro-year/pro-book.mjs`の`pickBookMove`が、局の数に比例して1手を選ぶ。棋士の育った時代の局は4倍に数える（`ERA_BOOK_WEIGHT`）。
 - **使う**：`reason-think.mjs`の`chooseThinkingMove`で、作戦の手（作戦帳・定跡の窓）がないときだけ、プロの手を作戦の手と同じ扱いにする。最善より駒の損得で大きく劣らなければ指し、思考の記録は「定跡」（`pro: true`）。作戦の手があるときは、キャラの作戦を先にする（作戦帳の楽しみを崩さない。D:8-1）。前の版（`classic`）と、比べ用の選手（末尾`k`・`noBook`）では使わない。
 - **育った時代**：`thinkHere`の`era`（本局の`reasoner.era`）。弟子と羽音の弟子は令和、研修会・奨励会の相手はその会員の得意戦法の時代（`repertoire.era`。研修会員は令和、奨励会員は奨励会、研修会の先生は年齢の時代。40-7）。
 
@@ -2204,7 +2204,7 @@
 
 ### 41-2. 実装（2026-11-27、実装・自動テスト済み）
 
-- 強さの選択肢・同じくらいのCPUのLvの表・言葉は`src/core/reason-opponent.mjs`（`REASON_LEVELS`・`REASON_EQUIVALENT`・`reasonEquivalentLevel`・`reasonStrengthOptions`・`reasonLevels`・`REASON_OPPONENT_TEXT`）。
+- 強さの選択肢・同じくらいのCPUのLvの表・言葉は`src/core/ai/reason-opponent.mjs`（`REASON_LEVELS`・`REASON_EQUIVALENT`・`reasonEquivalentLevel`・`reasonStrengthOptions`・`reasonLevels`・`REASON_OPPONENT_TEXT`）。
 - 対局画面（`ShogiMatchGame.vue`）：考え方の種類`cpuBrain`（`engine`・`reason`）と強さ`reasonLevel`、自由対局で使っているか`usesReasonAi`。対局相手の選択に`reason`、CPUの側の「強さ」の行は`reasonStrength`の選択シート。CPUの手は`reasonCpuMove`（`useThinkWorker.ts`のWorkerで考える。考え方の部品と表は開いたときに`import()`で読み、最初のJSには入れない。読み込みに失敗したら`onLazyLoadError`と、その手はロジックAI）。作戦・序盤傾向で決まる定跡の手（`allowedOpeningMove`）は、作戦の手として渡す。育った時代は令和。
 - 対局の保存に`cpuBrain`・`reasonLevel`を足した（中断・リロードのあとも同じ相手）。レーティングとおすすめの強さの行には数えない（`recordRatedGame`・`ratingRecommendation`）。
 - やこび姫の助言・悪手の判定は、いままでどおりやねうら王の読みで行う。
@@ -2315,7 +2315,7 @@
 
 ### 実装
 
-- 判定と見せ方は対局と同じ（`move-waza.mjs`の`detectWazaTesuji`・`formationWaza`・`pickWaza`・`wazaPresentation`、形の追跡`formation-tracker.mjs`、光る駒`formation-catalog.mjs`の`formationGlowSquares`）。観戦の1手ずつに当てるのは`src/core/watch-waza.mjs`の`createWatchWaza`・`watchWazaStep`（弟子の手は大きな帯で名前つき、相手の手は小さな帯。その日の作戦の名前`planNames`に合う形は「作戦どおり！」`WATCH_PLAN_BADGE`）。
+- 判定と見せ方は対局と同じ（`move-waza.mjs`の`detectWazaTesuji`・`formationWaza`・`pickWaza`・`wazaPresentation`、形の追跡`formation-tracker.mjs`、光る駒`formation-catalog.mjs`の`formationGlowSquares`）。観戦の1手ずつに当てるのは`src/core/disciple/watch-waza.mjs`の`createWatchWaza`・`watchWazaStep`（弟子の手は大きな帯で名前つき、相手の手は小さな帯。その日の作戦の名前`planNames`に合う形は「作戦どおり！」`WATCH_PLAN_BADGE`）。
 - 画面は`ShogiDisciple.vue`の`revealMoves`（見せた手に駒音と帯。帯は`WazaCutin.vue`、盤の光は`ShogiMatchBoard.vue`の`waza-glow`）。弟子の大きな帯のあいだは次の手を待たせる（`holdUntil`）。対局の「技の演出」の設定（全部・かんたん・なし。`waza-effect:v1`）に従う。駒音は効果音のオン・オフに従う。検討で1手進めたときも駒音を鳴らす（`goPly`）。
 - 終局の札：詰みで終わった局は「N手詰め」を添える（大会の寄せの記録と同じ数え方の`mate-finish.mjs`の`finishingMate`。`data-disciple-endcard-mate`）。札が押されるときに大会の終局の判子と同じ音を鳴らす。
 - 確かめたこと：テスト（`watch-waza.test.mjs`の3件）・型・ビルド。ブラウザ（390×844）で入会試験を観戦し、「相沢 湊の戦法 ノーマル四間飛車 作戦どおり！」「相手の囲い 金矢倉 完成」「片美濃→相沢 湊の囲い 本美濃 完成 進化！」「相手の戦法 対振り持久戦」の帯が盤の上に出ることを写真で見た。終局の札の「N手詰め」と音は、ブラウザでは確かめていない（テストもまだ）。耳で聞いての確かめは未確認。
@@ -2347,7 +2347,7 @@
 
 ### 43-2. 実装
 
-- 言葉は`src/core/reason-voice.mjs`の`reasonVoice`（理由ごとの1行目`VOICE_INTENTS`、形勢の感じ`voiceMood`・`VOICE_MOOD_SCORES`（歩1枚が100で、±800と±2000）、2行目の長さ`VOICE_LINE_CHARS`）。手の表記は研究モードと同じ`research-record.mjs`の`moveLabel`・`pvLabels`。対局画面からは将棋AI（論理）を読むときに`import()`で読む（最初のJSに入れない）。
+- 言葉は`src/core/ai/reason-voice.mjs`の`reasonVoice`（理由ごとの1行目`VOICE_INTENTS`、形勢の感じ`voiceMood`・`VOICE_MOOD_SCORES`（歩1枚が100で、±800と±2000）、2行目の長さ`VOICE_LINE_CHARS`）。手の表記は研究モードと同じ`research-record.mjs`の`moveLabel`・`pvLabels`。対局画面からは将棋AI（論理）を読むときに`import()`で読む（最初のJSに入れない）。
 - 対局画面の`reasonCpuMove`が考えの結果を`noteReasonThought`に渡し、`reasonThought`に残す。前の考えで読んでいた相手の手（読み筋の2手目）を`reasonExpects`に持ち、次の手の反応に使う。待ったで手数が減ったら出さない（`ply`）。新しい対局で消す（`resetPresence`）。出すのは`opponentThought`（将棋AI（論理）・対局中・検討でない・盤の枠が`REASON_THOUGHT_MIN_BOARD_PX`（660px）以上・portraitでない）。
 - 盤は`ShogiMatchBoard.vue`の`opponentThought`から`BoardView.vue`の`opponentThought`・`opponentThoughtView`（compactは上の行の名札の右。時計があれば時計の右。相手の手番は出さない。standardは左の列の名札・時計・手番の下で、行を折り返す）、見た目は`.opponent-thought`。
 - ついでに、将棋AI（論理）と指すとき名札と対局相手の欄が「CPU Lv.19」になっていたのを、「将棋AI（論理）」と「能力Lv.25」に直した（`cpuDisplayName`・`cpuStrengthLabel`）。
@@ -2374,7 +2374,7 @@
 
 ### 44-2. 実装
 
-- 札の形は`src/core/disciple-society.mjs`の`memberAbilityPanel`（能力の説明`STAT_HINTS`、型の差`TYPE_GAP`）。会員の行の`ability`・`repertoire`（`repertoireText`）。使用率は名鑑と同じ`opening-usage.mjs`の`staticShare`・`usageRows`。
+- 札の形は`src/core/disciple/disciple-society.mjs`の`memberAbilityPanel`（能力の説明`STAT_HINTS`、型の差`TYPE_GAP`）。会員の行の`ability`・`repertoire`（`repertoireText`）。使用率は名鑑と同じ`opening-usage.mjs`の`staticShare`・`usageRows`。
 - 画面は`src/ShogiDisciple.vue`の会員の札で、名鑑と同じ`PlayerAbilityPanel.vue`を使う（弟子の重ねは`memberCompare`）。部品に能力値の上限`chartMax`を足した（師匠の1年は1200。図の位置だけ0〜100に直し、値の文字はそのまま。`RadarChart.vue`の軸に値の文字`text`を足した）。ランク`SS`の色も足した。
 - 部品は暗い地の色なので、師匠の1年の明るい地では`.disciple__member-ability`で文字・線・棒の色を直す。狭い欄（34rem未満）ではチャートとランクを縦に積む。
 - 確かめ：テスト・型・ビルド・ブラウザ（3つの大きさ）。実際に遊んでの使いごこちは未確認。
@@ -2393,8 +2393,8 @@
 
 ### 45-2. 実装
 
-- スキルは`src/core/disciple-society.mjs`の`memberSkills`（候補`MEMBER_SKILL_POOL`・数の境目`MEMBER_SKILL_LEVELS`）、能力との合わせは`memberMakeup`、熟練度の行は`memberMasteryRows`。会員の行の`skills`・`mastery`。例会の札の相手の能力も`memberMakeup`で出す。
-- 戦法ごとの熟練度は`src/core/strategy-mastery.mjs`の`styleMastery`（`STYLE_MASTERY_FLOOR`）。観戦の本局の相手の`reason.mastery`は`disciple-run.mjs`の`watchSpec`で`styleMastery`にした。
+- スキルは`src/core/disciple/disciple-society.mjs`の`memberSkills`（候補`MEMBER_SKILL_POOL`・数の境目`MEMBER_SKILL_LEVELS`）、能力との合わせは`memberMakeup`、熟練度の行は`memberMasteryRows`。会員の行の`skills`・`mastery`。例会の札の相手の能力も`memberMakeup`で出す。
+- 戦法ごとの熟練度は`src/core/disciple/strategy-mastery.mjs`の`styleMastery`（`STYLE_MASTERY_FLOOR`）。観戦の本局の相手の`reason.mastery`は`disciple-run.mjs`の`watchSpec`で`styleMastery`にした。
 - 画面は`ShogiDisciple.vue`の`data-disciple-member-skills`・`data-disciple-member-mastery`。
 - 確かめ：テスト・型・ビルド・ブラウザ（390×844）。実際に遊んでの確かめは未確認。
 
@@ -2726,7 +2726,7 @@
 
 ### 50-2. 操作と育成の音（実装・自動テスト済み）
 
-- 決めたこと: 稽古の丸いボタン（選ぶ・決める）、指導の引き出しのカード、稽古・研究・休む・外出・師匠の予定の結果、例会・入会試験の結果、作戦を覚える・見送る、言葉を選ぶ、重ねて開くシートの開け閉めに短い音を付けた。伸びた量で音の数が増え、スキルを覚えた・壁を越えたはお祝いの音、全敗の日は鳴らさない。音の表と選び方は`src/core/ui-sound.mjs`、鳴らすのは`ShogiDisciple.vue`の`uiSound`・`resultSound`。くわしくは`docs/sound-design.md`の3章。
+- 決めたこと: 稽古の丸いボタン（選ぶ・決める）、指導の引き出しのカード、稽古・研究・休む・外出・師匠の予定の結果、例会・入会試験の結果、作戦を覚える・見送る、言葉を選ぶ、重ねて開くシートの開け閉めに短い音を付けた。伸びた量で音の数が増え、スキルを覚えた・壁を越えたはお祝いの音、全敗の日は鳴らさない。音の表と選び方は`src/core/effects/ui-sound.mjs`、鳴らすのは`ShogiDisciple.vue`の`uiSound`・`resultSound`。くわしくは`docs/sound-design.md`の3章。
 - 原則: 押したら必ず返す（D:3-1 無反応をなくす）。重さで音を変える（G:3-1）。負けを強調しない（D:7-1）。
 - 確かめたこと: テスト（`ui-sound.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`。
 - 未確認: 耳で聞いての手ざわり・うるささ。
@@ -2759,14 +2759,14 @@
 
 ユーザーの選んだ案Aで作った。
 
-- **舞台を使う画面**: 幅1200px以上・高さ600px以上・横÷縦が1.3以上の画面だけ（`src/core/disciple-stage.mjs`の`isStageScreen`。1366×768と1920×1080は使い、横向きのタブレット1180×820とスマホは使わない）。倍率は幅÷1280と高さ÷720の小さいほう（`stageScaleOf`）。画面の大きさは師匠の1年の画面そのものを`ResizeObserver`で測る（`ShogiDisciple.vue`の`rootEl`・`stage`・`stageScale`）。
+- **舞台を使う画面**: 幅1200px以上・高さ600px以上・横÷縦が1.3以上の画面だけ（`src/core/disciple/disciple-stage.mjs`の`isStageScreen`。1366×768と1920×1080は使い、横向きのタブレット1180×820とスマホは使わない）。倍率は幅÷1280と高さ÷720の小さいほう（`stageScaleOf`）。画面の大きさは師匠の1年の画面そのものを`ResizeObserver`で測る（`ShogiDisciple.vue`の`rootEl`・`stage`・`stageScale`）。
 - **包み**: ホームの部品（上の帯・シートの札・シート・稽古の一覧・能力の列・コマンド）と、棋譜帳・会のシートを`disciple__hub`で包んだ。舞台では包みを1280×720にして`--stage-scale`倍で真ん中に置き、中の長さは舞台の座標のpxで書く。スマホとタブレットでは包みを`display: contents`にして、前と同じ配置のまま（ほかの部品の位置の決まりは変えていない）。立ち絵は包みの外のまま、舞台の高さに合わせて置き直す。観戦・ノベルの場面・弟子を選ぶ画面は舞台に入れない（全画面のまま）。
 - **左の柱**: ターンの札と体力・調子を1行目、目標を2行目に全幅で。その下に弟子の一言。能力は縦に4行と棋力の行で、ランクの札・数字・上限を左から並べ、稽古を選ぶと伸びる数を同じ行の右に出す（UD:4 主役の位置）。
 - **右の柱**: 上にシートの札（会・作戦帳・棋譜帳・スキル・記録。アイコンと名前。開いている札は押された見た目。50-1のまま1枚だけ）、下に大きな「稽古」（例会の日は「例会へ」）、その下に休む・出かける・研究会の3つ、いちばん下にログ・師匠の予定。スキルは丸いコマンドから札へ移した（舞台のときだけ。スマホとタブレットは丸いコマンドのまま）。
 - **稽古を選ぶ**: 右の柱が稽古の一覧（字の丸・名前・Lv・仲間の数・狙い目）になり、右下に「戻る」と「これにする」。左の柱の一言の場所に選んだ稽古の説明。研究は作戦帳の札を並べるので、説明の札を立ち絵の前（舞台の下のまんなか）に出す。一門の仲間の顔は立ち絵の足もとに横に並べる。「もう一度押しても決まる」の一言は、決めるボタンが一覧のすぐ下にあるので舞台では出さない。
 - **戻る**: 舞台では左上に名前のある「戻る」（右上の丸い戻るの代わり。どの画面も左上。`docs/return-path-design.md`の4章）。
 - **シート**: 舞台の真ん中に出す。上の端は右の柱の札の下にそろえ、札を押して切り替えられる（50-1）。
-- 確かめ: `src/core/disciple-stage.test.mjs`（舞台を使う画面と倍率）。ブラウザで390×844・820×1180（前と同じ配置）、1366×768・1920×1080（ホーム・稽古を選ぶ・研究・作戦帳・スキル・入会試験の日とそのシート）を撮り、横にはみ出さないことを見た。実際にPCで遊んでの手ざわりは未確認。
+- 確かめ: `src/core/disciple/disciple-stage.test.mjs`（舞台を使う画面と倍率）。ブラウザで390×844・820×1180（前と同じ配置）、1366×768・1920×1080（ホーム・稽古を選ぶ・研究・作戦帳・スキル・入会試験の日とそのシート）を撮り、横にはみ出さないことを見た。実際にPCで遊んでの手ざわりは未確認。
 
 ## 51. 検討で「こう指すべきだった」と教える（2026-12-02）
 
@@ -2820,7 +2820,7 @@
 
 ### 51-4. 実装（2026-12-02、実装・自動テスト済み）
 
-- 条件の札と照らし合わせは`src/core/disciple-advice.mjs`。教えた手から札を取り出す`adviceConditions`（ねらい：当たっていた駒が逃げる`escape`（紐がない駒か安い駒に当たった駒だけ。角どうしが向き合うだけでは逃げにしない）・守る`guard`・当てる`aim`、行き先のマス`at`、行き先の2マス以内の相手の駒を近い順・高い順、角の手なら角道`bishops`。6つまで）。局面は手番の側から見た形に直し（後手なら盤を180度回す`normalizePosition`・`flipMove`）、札の言葉`condText`は教えた局の向きのマスで書く。使えるかは`adviceFits`（同じ局面ならexact。似た局面は、同じ駒が同じマスにいる・行き先に自分の駒がない、のうえで外していない札が全部合うとき）、選ぶのは`findAdvice`（同じ局面を先に、ほかは新しく教えた順）。保存は作戦帳の`planBook.advice`（`addAdvice`。同じ局面は書き換え、30を超えたら古い順に忘れる。`forgetAdvice`・1局の回数`advisedCount`・本局に渡す形`adviceSpec`・本局のあとに数える`noteAdviceGame`・シートの行`adviceRows`）。教える前の見立ては将棋AI（論理）の深さ3の読み`judgeAdvice`（最善と比べた差）。
+- 条件の札と照らし合わせは`src/core/disciple/disciple-advice.mjs`。教えた手から札を取り出す`adviceConditions`（ねらい：当たっていた駒が逃げる`escape`（紐がない駒か安い駒に当たった駒だけ。角どうしが向き合うだけでは逃げにしない）・守る`guard`・当てる`aim`、行き先のマス`at`、行き先の2マス以内の相手の駒を近い順・高い順、角の手なら角道`bishops`。6つまで）。局面は手番の側から見た形に直し（後手なら盤を180度回す`normalizePosition`・`flipMove`）、札の言葉`condText`は教えた局の向きのマスで書く。使えるかは`adviceFits`（同じ局面ならexact。似た局面は、同じ駒が同じマスにいる・行き先に自分の駒がない、のうえで外していない札が全部合うとき）、選ぶのは`findAdvice`（同じ局面を先に、ほかは新しく教えた順）。保存は作戦帳の`planBook.advice`（`addAdvice`。同じ局面は書き換え、30を超えたら古い順に忘れる。`forgetAdvice`・1局の回数`advisedCount`・本局に渡す形`adviceSpec`・本局のあとに数える`noteAdviceGame`・シートの行`adviceRows`）。教える前の見立ては将棋AI（論理）の深さ3の読み`judgeAdvice`（最善と比べた差）。
 - 本局は`engine-game.mjs`。理由で指す棋士の手番で、研究メモより先に教えを見る。同じ局面ならそのまま指し、似た局面は作戦の手がない手番で、エンジンの読み（候補になければその手だけ`searchMoves`で読む）で最善との差が`ADVICE_SAFE_LOSS`（150）以下のときだけ指す。思考の記録は段`s: 'advice'`・教えの`a`・同じ局面か`x`。
 - 育成の進みは`disciple-run.mjs`。本局の`reason.advice`（`watchSpec`）、観戦した局のあとに使った教えを局数と勝ちで数え、その日の出来事に「師匠の教えどおりに指した（nつ）」（`playEvent`）。教える`teachAdvice`（1局3回`ADVICE_PER_GAME`）・忘れさせる`forgetTeaching`・札を外す`toggleTeachingCond`。
 - 画面は`ShogiDisciple.vue`。検討の右の列の上に「この局面で教える（残りn）」（観戦した直後の検討で、次が弟子の手の局面だけ。棋譜帳から開いた局は出さない。観戦ごとの印`gameId`で数える）。押すと盤で指せるようになり（`teachArmed`。はらって1手ずつは止める）、指すと札（手・AIの見立て・条件の札・やめる/教える）と、その手の矢印。教えると決める音と弟子の一言「次からは○○ですね。覚えました」。作戦帳のシートに「師匠の教え nつ 見る」、研究ノートと同じ盤のシート（`ADVICE_SHEET`）で、教えごとに矢印・使った局数と勝ち・札の切り替え・忘れさせる。観戦で教えの手を指すと「教えどおり！」の帯（`watch-waza.mjs`の`watchAdviceStep`。技の帯より先）。
@@ -2846,7 +2846,7 @@
 
 ### 52-1. 「銀を繰り出す」の手に桂が入っていた（実装・自動テスト済み）
 
-- 原因：何もない局面の手順表（34-5）の`quietKind`（`src/core/reason-move.mjs`）が、銀と桂を同じ`develop`（言葉は「銀を繰り出す」）に数えていた。候補は合法手の並びの先頭から3つまで見るので、桂の手が先に並ぶ局面では桂ばかり選ばれ、考えの一言は「銀を繰り出します」のまま出ていた。端の筋（9七桂・1七桂）へ跳ねて香の通り道をふさぐ手もここに入っていた。
+- 原因：何もない局面の手順表（34-5）の`quietKind`（`src/core/ai/reason-move.mjs`）が、銀と桂を同じ`develop`（言葉は「銀を繰り出す」）に数えていた。候補は合法手の並びの先頭から3つまで見るので、桂の手が先に並ぶ局面では桂ばかり選ばれ、考えの一言は「銀を繰り出します」のまま出ていた。端の筋（9七桂・1七桂）へ跳ねて香の通り道をふさぐ手もここに入っていた。
 - 直し：`develop`は銀だけにした。桂は別の種類`knight`（「桂を跳ねる」）にし、手順表では飛車先の歩の次に置いた（`QUIET_ORDER`・`situationalOrder`）。次の桂は手順表の手にしない（ほかの段の読みで選ばれることはある）。
   - 端の筋（1筋・9筋）へ跳ねる桂（香の通り道をふさぐ）
   - 跳ねた先に相手の利きがある桂（「桂の高跳び歩の餌食」）
@@ -2936,7 +2936,7 @@
 
 #### 作る順番（案）
 
-1. K1 起きたことの取り出し`src/core/move-effects.mjs`（語彙・札の言葉・並び・先後の反転）とテスト。
+1. K1 起きたことの取り出し`src/core/rules/move-effects.mjs`（語彙・札の言葉・並び・先後の反転）とテスト。
 2. K2 検討の「いい手／よくない手」・札を選ぶ・弟子の言い直し・影響する前の局面（棋譜帳から2つまで）・心得帳に残す（作戦帳の`planBook.rules`。20まで）。
 3. K3 共通部分で広げる・ニアミスで狭める・確かさ。
 4. K4 本局で効かせる（`reason-think.mjs`の迷う手どうしの加点・減点）・「心得どおり！」の帯・「心得が裏目に」の印・自己対局で測る道具。
@@ -2951,7 +2951,7 @@
 
 ### 52-4. K1 起きたことの取り出し（2026-12-04、実装・自動テスト済み）
 
-`src/core/move-effects.mjs`に、1手で盤に起きたことを取り出す処理を作りました。画面にはまだ出していません（K2で検討の右の欄に出します）。
+`src/core/rules/move-effects.mjs`に、1手で盤に起きたことを取り出す処理を作りました。画面にはまだ出していません（K2で検討の右の欄に出します）。
 
 - `collectMoveEffects(sfen, usi)`：手の前後の盤を比べて、起きたことを全部取り出します。後手の手は51章の`normalizePosition`・`flipMove`で盤を回して先手の向きで比べ、盤に印を付けるマス（`squares`）だけをその局面の向きに戻します。新しい探索はしません（1手あたり約0.3ミリ秒）。
 - 語彙（`k`。系統`fam`は52-3の表のとおり）：
@@ -2999,7 +2999,7 @@
 
 心得帳の心得が、観戦の本局で弟子の手つきを変えるようにしました（52-3の4）。
 
-- 効かせ方（`src/core/rule-play.mjs`の`pickByRules`、`reason-think.mjs`の`chooseThinkingMove`の`rules`）：理由で指す考え方が、まず心得を使わずに手を決め（`plainPick`。手順表の手・人が指しそうな手まで）、そのあとで心得を見ます。
+- 効かせ方（`src/core/ai/rule-play.mjs`の`pickByRules`、`reason-think.mjs`の`chooseThinkingMove`の`rules`）：理由で指す考え方が、まず心得を使わずに手を決め（`plainPick`。手順表の手・人が指しそうな手まで）、そのあとで心得を見ます。
   - 心得を使わずに考えた手が「よくない手」の心得に当たれば、当たらない手のうち、読みの最善との差が120点×確かさ（`RULE_BAD_MARGIN`）以内でいちばん点の高い手に替えます。候補は浅い読みの点の順に6手まで確かめます（並びのままだと、よい手を確かめずに終わったため）。
   - 「いい手」の心得に当たる手は、差が60点×確かさ（`RULE_GOOD_MARGIN`）以内なら選びます。考えた手がもう当たっていれば、そのまま「心得どおり」とします。
   - よくない手の心得を強めにしたのは、52-3の「まだ決めていないこと」の答えです。いい手の勘違いは良い手を1つ増やすだけですが、よくない手の勘違いは強い手を捨てるので、害の大きいほうを確かさの重みと網で抑え、効き目は強めにしました（G:4-3）。

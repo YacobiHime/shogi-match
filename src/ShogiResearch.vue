@@ -504,9 +504,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch,
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import EvaluationGraph from "./EvaluationGraph.vue";
 import FormationThumb from "./FormationThumb.vue";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
-import { formationChoices, placeFormation } from "./core/edit-formation.mjs";
-import type { ShogiEngine } from "./core/engine.js";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
+import { formationChoices, placeFormation } from "./core/analysis/edit-formation.mjs";
+import type { ShogiEngine } from "./core/ai/engine.js";
 import { useResearchEngine } from "./composables/useResearchEngine";
 import {
   type EngineFactory,
@@ -546,8 +546,8 @@ import {
   saveResearchSettings,
   sfenAt,
   sideOf,
-} from "./core/research-record.mjs";
-import { autoReplyDecision, blackRateOf, candidateArrows, candidateRows, himeLine, scoreText, statsText, verdictText } from "./core/research-analysis.mjs";
+} from "./core/analysis/research-record.mjs";
+import { autoReplyDecision, blackRateOf, candidateArrows, candidateRows, himeLine, scoreText, statsText, verdictText } from "./core/analysis/research-analysis.mjs";
 import {
   BOX_ORDER,
   EDIT_PRESETS,
@@ -567,11 +567,11 @@ import {
   togglePromote,
   validateEditedPosition,
   withPlyOne,
-} from "./core/position-editor.mjs";
-import { findMateLine } from "./core/problem-solver";
-import { analysisPointsFromResults, analyzeKifuStaged } from "./core/kifu-analysis-pipeline.mjs";
-import { kifuAnalysisPlan } from "./core/reference-kifu-analysis.mjs";
-import { scoreToGraphValue, formatAnalysisScore } from "./core/kifu-analysis.mjs";
+} from "./core/rules/position-editor.mjs";
+import { findMateLine } from "./core/problems/problem-solver";
+import { analysisPointsFromResults, analyzeKifuStaged } from "./core/analysis/kifu-analysis-pipeline.mjs";
+import { kifuAnalysisPlan } from "./core/analysis/reference-kifu-analysis.mjs";
+import { scoreToGraphValue, formatAnalysisScore } from "./core/analysis/kifu-analysis.mjs";
 
 type Research = ReturnType<typeof createResearch>;
 type Row = ReturnType<typeof candidateRows>[number];

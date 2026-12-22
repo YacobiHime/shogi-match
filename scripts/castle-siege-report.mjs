@@ -2,9 +2,9 @@
 // 攻め手(chooseSiegeMove)と、同じ形の点で読む受け手(chooseDefenseMove)で指し、囲いごとに何手凌いだかを出す。
 // 読みの時間を局ごとに少し変えて、手順を散らす。
 // 使い方: npx vite-node scripts/castle-siege-report.mjs -- [囲いのid(省くと全部)] [局数=4] [受けの深さ=4]
-import { FastBoard } from "../src/core/fast-board.mjs";
-import { SIEGE_CASTLES, siegeStartSfen } from "../src/core/castle-siege.mjs";
-import { chooseDefenseMove, chooseSiegeMove, siegeStatus } from "../src/core/castle-siege-ai.mjs";
+import { FastBoard } from "../src/core/rules/fast-board.mjs";
+import { SIEGE_CASTLES, siegeStartSfen } from "../src/core/school/castle-siege.mjs";
+import { chooseDefenseMove, chooseSiegeMove, siegeStatus } from "../src/core/school/castle-siege-ai.mjs";
 
 const args = process.argv.slice(2).filter((arg) => arg !== "--");
 const only = args[0] && args[0] !== "all" ? args[0] : "";

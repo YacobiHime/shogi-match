@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fork } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { CPU_POSITION_SET } from "../src/core/cpu-position-set.mjs";
+import { CPU_POSITION_SET } from "../src/core/ai/cpu-position-set.mjs";
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);

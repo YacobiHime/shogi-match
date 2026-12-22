@@ -8,8 +8,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
-import { WATCH_THINK_BUDGET_MS, budgetProfile, chooseThinkingMove, thinkProfile } from '../src/core/reason-think.mjs';
-import { createRng } from '../src/core/ryuo-random.mjs';
+import { WATCH_THINK_BUDGET_MS, budgetProfile, chooseThinkingMove, thinkProfile } from '../src/core/ai/reason-think.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo-random.mjs';
 import { eraOf } from './fetch-pro-kifu.mjs';
 
 const CACHE = '.kifu-cache';

@@ -57,7 +57,7 @@
 import { computed, onBeforeUnmount, ref, watch, type PropType } from "vue";
 import NovelScene from "./NovelScene.vue";
 import TitleDaySheet, { type DaySummaryView } from "./TitleDaySheet.vue";
-import { STAGE_CARD_MS } from "./core/match-stage.mjs";
+import { STAGE_CARD_MS } from "./core/match/match-stage.mjs";
 
 type Step = "card" | "summary" | "novel" | "ready";
 /** まとめの「次へ」を押せるまで(ミリ秒。docs/seal-break-design.mdの4章)。 */

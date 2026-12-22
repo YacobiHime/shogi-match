@@ -7,7 +7,7 @@ import {
   fastForwardProgress,
   playerClockView,
   restoreClock,
-} from "../../core/time-control.mjs";
+} from "../../core/match/time-control.mjs";
 
 /*
  * 大会の対局の持ち時間(docs/tournament-match-presence-design.mdの15章)。

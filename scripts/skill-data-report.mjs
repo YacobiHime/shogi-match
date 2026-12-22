@@ -11,12 +11,12 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import './lib/ts-register.mjs';
-import { estimateProfile } from '../src/core/skill-profile.mjs';
-import { successProbability } from '../src/core/skill-test.mjs';
-import { SKILL_DATA_ENDPOINT } from '../src/core/skill-data.mjs';
+import { estimateProfile } from '../src/core/skill/skill-profile.mjs';
+import { successProbability } from '../src/core/skill/skill-test.mjs';
+import { SKILL_DATA_ENDPOINT } from '../src/core/skill/skill-data.mjs';
 
 // 問題集のデータ(TypeScriptを含む)を読むので、登録のあとに読む。
-const { SKILL_TEST_BANK } = await import('../src/core/skill-test-bank.mjs');
+const { SKILL_TEST_BANK } = await import('../src/core/skill/skill-test-bank.mjs');
 
 const args = process.argv.slice(2);
 const option = (name) => {

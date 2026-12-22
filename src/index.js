@@ -15,27 +15,27 @@ export {
   parseMatchResultMessage,
   registerTyranoShogiMatch,
 };
-export * from "./core/difficulty.mjs";
-export * from "./core/board.js";
-export * from "./core/board-theme.mjs";
-export * from "./core/enemies.mjs";
-export * from "./core/enemy-opening-books.mjs";
-export * from "./core/engine-loader.mjs";
-export * from "./core/engine.js";
-export * from "./core/entering-king.mjs";
-export * from "./core/formation-callouts.mjs";
-export * from "./core/formations.mjs";
-export * from "./core/hiragana-suisho-formations.mjs";
-export * from "./core/items.mjs";
-export * from "./core/legal-moves.mjs";
-export * from "./core/level-unlocks.mjs";
-export * from "./core/match-assists.mjs";
-export * from "./core/match-setup.mjs";
-export * from "./core/move-selection.mjs";
-export * from "./core/nnue.mjs";
-export * from "./core/repetition.mjs";
-export * from "./core/selection-highlights.mjs";
-export * from "./core/shogihome-board-adapter.mjs";
+export * from "./core/embed/difficulty.mjs";
+export * from "./core/embed/board.js";
+export * from "./core/embed/board-theme.mjs";
+export * from "./core/embed/enemies.mjs";
+export * from "./core/embed/enemy-opening-books.mjs";
+export * from "./core/ai/engine-loader.mjs";
+export * from "./core/ai/engine.js";
+export * from "./core/rules/entering-king.mjs";
+export * from "./core/embed/formation-callouts.mjs";
+export * from "./core/embed/formations.mjs";
+export * from "./core/opening/hiragana-suisho-formations.mjs";
+export * from "./core/embed/items.mjs";
+export * from "./core/rules/legal-moves.mjs";
+export * from "./core/embed/level-unlocks.mjs";
+export * from "./core/coach/match-assists.mjs";
+export * from "./core/embed/match-setup.mjs";
+export * from "./core/ai/move-selection.mjs";
+export * from "./core/embed/nnue.mjs";
+export * from "./core/rules/repetition.mjs";
+export * from "./core/embed/selection-highlights.mjs";
+export * from "./core/embed/shogihome-board-adapter.mjs";
 
 // BoardViewのscoped CSSを利用ページ側の同梱CSSから適用するため、
 // light DOMで描画する。これによりネストしたShogiHomeコンポーネントにも

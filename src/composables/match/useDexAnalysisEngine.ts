@@ -1,6 +1,6 @@
-import { ShogiEngine } from "../../core/engine.js";
-import { analysisPointsFromResults, analyzeKifuStaged } from "../../core/kifu-analysis-pipeline.mjs";
-import { kifuAnalysisPlan } from "../../core/reference-kifu-analysis.mjs";
+import { ShogiEngine } from "../../core/ai/engine.js";
+import { analysisPointsFromResults, analyzeKifuStaged } from "../../core/analysis/kifu-analysis-pipeline.mjs";
+import { kifuAnalysisPlan } from "../../core/analysis/reference-kifu-analysis.mjs";
 import {
   type AnalysisPoint,
   type EngineFactory,

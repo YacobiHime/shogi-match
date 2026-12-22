@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import { RecordMetadataKey, importKIF } from "tsshogi";
 import { createNativeEngine, createNodeEngine } from "./lib/node-engine.mjs";
-import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings } from "../src/core/strength-settings.mjs";
+import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings } from "../src/core/ai/strength-settings.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

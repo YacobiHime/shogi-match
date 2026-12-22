@@ -131,7 +131,7 @@ Lv15に勝てない理由は2つ考えられる。(a) その人の本当の強�
   - エンジンが使えない環境（展示でファイルを直接開いた、など）では解析しない。内容の強さは使わず、結果だけで見立てる。
 - **要約**（竜王戦の`summarizeGame`と同じ形をもとにする）：平均損失・手数、大きな悪手の数、序盤/中盤/終盤ごとの損の合計と手数、逃した詰み（局面とその手）、タダで取られた回数、30手目の形勢。
 - **保存**：新しい鍵`yacobihime:shogi-match:play-insight:v1`に、直近20局分（日時・相手のLv・勝敗・手番・要約）。読めない値は捨てる。展示の「最初から」で消える（鍵の頭が同じ）。
-- **計算の置き場所**：見立て（3章）と処方（4章）は、画面から独立した純粋な処理にする（新しい`src/core/play-coach.mjs`）。`home-roadmap.mjs`と同じく、保存してある記録だけから毎回決める。
+- **計算の置き場所**：見立て（3章）と処方（4章）は、画面から独立した純粋な処理にする（新しい`src/core/home/play-coach.mjs`）。`home-roadmap.mjs`と同じく、保存してある記録だけから毎回決める。
 
 ## 6. 画面
 
@@ -172,7 +172,7 @@ Lv15に勝てない理由は2つ考えられる。(a) その人の本当の強�
 
 ## 11. 段階1の実装（2026-10-21）
 
-- 見立ては`src/core/play-coach.mjs`の`recommendPlay`（勝ち越せる相手と、理由の1行）、終局画面の主ボタンは`resultNextStep`。数値は`TARGET_WIN_RATE`（0.6）・`RECENT_GAMES`（10）・`RULES_MIN_GAMES`（10）・`UNBEATEN_GAMES`（3）・`MAX_STEP`（2）・`PROMOTION_MARGIN`（10）。
+- 見立ては`src/core/home/play-coach.mjs`の`recommendPlay`（勝ち越せる相手と、理由の1行）、終局画面の主ボタンは`resultNextStep`。数値は`TARGET_WIN_RATE`（0.6）・`RECENT_GAMES`（10）・`RULES_MIN_GAMES`（10）・`UNBEATEN_GAMES`（3）・`MAX_STEP`（2）・`PROMOTION_MARGIN`（10）。
 - 段階1では対局の中身を使わないので、3-2の見立ては`R結果`だけ（最近10局の成績が低ければ、そちら）。
 - 「前回のLvから±2」は、前回勧めたLvを保存せず、**直前に指したLv**から±2にした（新しい保存を作らないため）。
 - 4章のうち、(ア)初勝利の次・(イ)立て直し・2連勝の挑戦・(オ)昇級をかけた一局・(カ)対局する、を5段目の「つぎはこれ」に出す。2段目「はじめての対局」の強さも見立てを使う。(ウ)(エ)の練習は段階2。
@@ -186,7 +186,7 @@ Lv15に勝てない理由は2つ考えられる。(a) その人の本当の強�
 
 ## 12. 段階2の実装（2026-10-21）
 
-- 対局の中身の記録は`src/core/play-insight.mjs`（保存`yacobihime:shogi-match:play-insight:v1`。直近20局の要約・解析待ちの対局（5局まで）・最後に始めた練習）。裏の解析は`src/composables/match/usePlayInsightAnalysis.ts`。竜王戦の統計と同じ浅い読み（`scanAnalysis.ts`に切り出して共通にした）で1局を読み、要約を作る。
+- 対局の中身の記録は`src/core/skill/play-insight.mjs`（保存`yacobihime:shogi-match:play-insight:v1`。直近20局の要約・解析待ちの対局（5局まで）・最後に始めた練習）。裏の解析は`src/composables/match/usePlayInsightAnalysis.ts`。竜王戦の統計と同じ浅い読み（`scanAnalysis.ts`に切り出して共通にした）で1局を読み、要約を作る。
 - 解析するのは**自由対局だけ**にした。竜王戦の対局は大会の統計（`useRyuoStatsAnalysis.ts`）で別に解析しているので、二重に読まない。
 - 解析は終局後（結果画面）とホームを開いたときに始め、1局ずつ進める。対局が始まったら（`active`）止め、その対局は次の機会に読み直す。リロードしても保存してある待ちの列から続ける。エンジンを作れない環境（展示でファイルを直接開いた、など）では、要約なし（勝ち負けだけ）で記録する。
 - 「振り返りで解析した対局は、その結果をそのまま使う」は作っていない（裏の解析は1局数秒で終わるため。必要になったら足す）。
@@ -265,7 +265,7 @@ Lv15に勝てない理由は2つ考えられる。(a) その人の本当の強�
 
 ### 13-7. 段階1の実装（2026-10-22）
 
-- 竜王戦の部分は`src/core/ryuo-next.mjs`（`ryuoNextPlan`・`ryuoNextSeasonPlan`・`counterStyle`・対策をした次の一局の印`counterKey`）。「対局する」の言い換えは`play-coach.mjs`の`normalReason`。
+- 竜王戦の部分は`src/core/events/ryuo/ryuo-next.mjs`（`ryuoNextPlan`・`ryuoNextSeasonPlan`・`counterStyle`・対策をした次の一局の印`counterKey`）。「対局する」の言い換えは`play-coach.mjs`の`normalReason`。
 - 画面は`ShogiMatchGame.vue`の`homeRyuoPlan`・`homeNextSeason`・`homeNext`（`sub`が小さな2つ目の入口）・`startRyuoCounter`（対策の学習対局）・`openRyuoSeasonScreen`・`goToRyuoFromCounter`。対策の対局は`ryuoCounter`で、保存（リロード・中断）にも含める。CPUの棋風と特殊能力は竜王戦の対局と同じ`applyCharacter`を通す。
 - 見出しはスマホで1文字だけ折り返さないよう「杉山颯太対策」にした（小さな入口と1行は「さん」付け）。
 - 番勝負の続きの見出しは「竜王戦七番勝負 第1局」、小さな入口は「続きを指す（第1局）」。
@@ -334,7 +334,7 @@ Lv15に勝てない理由は2つ考えられる。(a) その人の本当の強�
 
 ### 15-3. 実装（2026-10-22）
 
-- 今日の1局・まだ見ていない遊び・あと少しのご褒美の1行は`src/core/home-extras.mjs`（`todayPlan`・`discoveryPlan`・`markFeatureSeen`・`nearRewardLines`）。ご褒美の1行は`play-coach.mjs`の`normalReason`の候補に入る（`recommendPlay`の`reward`）。
+- 今日の1局・まだ見ていない遊び・あと少しのご褒美の1行は`src/core/home/home-extras.mjs`（`todayPlan`・`discoveryPlan`・`markFeatureSeen`・`nearRewardLines`）。ご褒美の1行は`play-coach.mjs`の`normalReason`の候補に入る（`recommendPlay`の`reward`）。
 - 画面は`ShogiMatchGame.vue`の`homeNext`の5段目（ふだんの対局の場面だけ。練習・立て直し・挑戦・竜王戦が先）、`homeDiscovery`・`openDiscovery`、`homeReward`（勝ったことのあるLvと次の着せ替えまでの残り。ホームを開くたびに読み直す）。図鑑・用語辞典は開いたとき、終盤戦と棋力測定は始めたときに、見たことを残す。やこび姫の吹き出しは、今日の1局なら「今日も1局、指そう！」（休んだあとは「おかえり！ 待ってたよ」）、紹介なら「ほかにも遊べるよ！」。
 - 自動テスト：`home-extras.test.mjs`（今日の1局と「おかえり！」、紹介の条件と順、見たことの保存・読めない値・展示の「最初から」で消える、ご褒美の1行と「対局する」の候補）、`match-ui-regression.test.mjs`（ふだんの対局の場面だけ、見たことを残す、押すと開く）。
 - ブラウザ（ヘッドレスChromium）で、昨日まで2日続けた人（今日の1局「3日続けて指そう」）、9日前に遊んだ人（「おかえり！」）、今日指していて9局目で終盤戦を遊んだことがない人（「終盤戦をやってみよう」。押すと終盤戦が始まり、見たことが残る）のホームを、スマホ縦・タブレット縦・デスクトップで確かめた。実機での手動確認は未実施。

@@ -18,9 +18,9 @@ import { fileURLToPath } from 'node:url';
 import './lib/ts-register.mjs';
 
 // 盤の処理(TypeScriptを含む)を読むので、登録のあとに読む。
-const { OPENING_SUBMIT_ENDPOINT, anonFingerprint } = await import('../src/core/opening-submit.mjs');
-const { communityFileText, communityIdOf, submissionIssue, submissionToOpening, SUBMISSION_LABEL } = await import('../src/core/opening-submission-review.mjs');
-const { checkMyOpening } = await import('../src/core/my-openings.mjs');
+const { OPENING_SUBMIT_ENDPOINT, anonFingerprint } = await import('../src/core/opening/opening-submit.mjs');
+const { communityFileText, communityIdOf, submissionIssue, submissionToOpening, SUBMISSION_LABEL } = await import('../src/core/opening/opening-submission-review.mjs');
+const { checkMyOpening } = await import('../src/core/opening/my-openings.mjs');
 const { appendUsiMove, createGameRecord, enumerateLegalMoves } = await import('../src/game-state.ts');
 
 const args = process.argv.slice(2);

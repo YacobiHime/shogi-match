@@ -51,10 +51,10 @@ import PickFrame from "./PickFrame.vue";
 import {
   STORY_NOTICE_MS, STORY_TABS, STORY_TEXT, loadStoryProgress, markStoryOpened, markStoryRead, rememberStoryPlace, saveStoryProgress,
   storyCards, storyEpisode, storyNewCount, storyNotice, storyScene, syncStoryUnlocks,
-} from "./core/story-mode.mjs";
-import { isSceneRead, loadNovelRead } from "./core/novel-ui.mjs";
-import { loadTeamBattle } from "./core/team-battle.mjs";
-import { clickPlan } from "./core/novel-sound.mjs";
+} from "./core/story/story-mode.mjs";
+import { isSceneRead, loadNovelRead } from "./core/story/novel-ui.mjs";
+import { loadTeamBattle } from "./core/events/team/team-battle.mjs";
+import { clickPlan } from "./core/story/novel-sound.mjs";
 import { createNovelAudio } from "./novel-audio";
 
 type TabId = "main" | "sub";

@@ -65,9 +65,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "../ShogiMatchBoard.vue";
-import { nextStair } from "../core/brain-training.mjs";
-import { formatHintMove } from "../core/match-assists.mjs";
-import { tesujiShape } from "../core/tesuji-shape.mjs";
+import { nextStair } from "../core/brain/brain-training.mjs";
+import { formatHintMove } from "../core/coach/match-assists.mjs";
+import { tesujiShape } from "../core/coach/tesuji-shape.mjs";
 import {
   BLIND_LEVELS,
   BLIND_MAX_LEVEL,
@@ -82,7 +82,7 @@ import {
   pickIntuition,
   pickProblem,
   scoreChoice,
-} from "../core/brain-shogi-sense.mjs";
+} from "../core/brain/brain-shogi-sense.mjs";
 
 type Kind = "intuition" | "einstellung" | "blind";
 type Problem = { id: string; sfen: string; best?: string; accepted?: readonly string[]; choices?: readonly string[]; tesuji?: string; tempting?: string; temptingKind?: string; b?: number };
@@ -197,7 +197,7 @@ async function loadPool() {
     const { TSUME_PROBLEMS } = await import("../data/tsume-problems.mjs");
     pool = blindMatePool(TSUME_PROBLEMS);
   } else {
-    const { SKILL_TEST_BANK } = await import("../core/skill-test-bank.mjs");
+    const { SKILL_TEST_BANK } = await import("../core/skill/skill-test-bank.mjs");
     pool = props.kind === "intuition" ? intuitionPool(SKILL_TEST_BANK) : einstellungPool(SKILL_TEST_BANK);
   }
   phase.value = "intro";

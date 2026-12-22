@@ -34,7 +34,7 @@
 - 検証方法：自動テスト（まとめ・置き換え・暗号・分割・期限）と、ブラウザで2台をまねて、コードとファイルの両方で名前と成績が移ること。
 - 根拠：N:3-4・3-5（確認の文とボタン）、N:2-3（メッセージの分類）。
 
-## 2. 運ぶもの（`src/core/save-transfer.mjs`）
+## 2. 運ぶもの（`src/core/save/save-transfer.mjs`）
 
 - このゲームの保存の鍵（`exhibit-reset.mjs`の`isAppStorageKey`。頭が`yacobihime:shogi-match:`・`shogi-match:`・`shogi-match-`・`shogiMatch`）を全部まとめる（`collectSave`）。新しい保存の鍵を足しても、そのまま運ばれる。
 - 運ばない鍵（`TRANSFER_SKIP_KEYS`）：匿名送信の端末の番号と同意（端末ごとに聞く）、読み直しの印、やこびノートの開いていた項目とアルバムのページ。
@@ -43,7 +43,7 @@
 - 置き換え（`applySave`）は、運ぶ鍵を全部消してからまとめの中身を書く（もう1台と同じにする）。容量を超えて書けないときは、置き換える前の記録に戻す。
 - 置き換えたらページを読み直す（データリセットと同じ。どの画面も新しい記録から始まる）。
 
-## 3. 引き継ぎコード（`src/core/save-cloud.mjs`）
+## 3. 引き継ぎコード（`src/core/save/save-cloud.mjs`）
 
 - コードは12文字。見まちがえやすい0・O・1・I・Lを除く31文字から選ぶ（約59ビット）。見せるときは`XXXX-XXXX-XXXX`、入れるときは空白・ハイフン・全角・小文字を受け付ける。
 - 中身：まとめの文字をgzipで縮め（`CompressionStream`）、コードから作った鍵（SHA-256）のAES-GCMで暗号にする。Firestoreに置くのは暗号だけで、名前も成績も、コードを知らない人には読めない（Firestoreの持ち主にも）。
@@ -66,7 +66,7 @@
 
 ## 5. 実装（2026-11-11、実装・自動テスト済み）
 
-- 処理は`src/core/save-transfer.mjs`（`collectSave`・`decodeSave`・`summarizeSave`・`applySave`）と`src/core/save-cloud.mjs`（`newTransferCode`・`normalizeTransferCode`・`sealSaveText`・`uploadSave`・`downloadSave`・`deleteSave`・`canUseSaveCloud`）、テストは`save-transfer.test.mjs`・`save-cloud.test.mjs`（Firestoreのまねで、預ける・受け取る・消す・分ける・期限・通信できない）。
+- 処理は`src/core/save/save-transfer.mjs`（`collectSave`・`decodeSave`・`summarizeSave`・`applySave`）と`src/core/save/save-cloud.mjs`（`newTransferCode`・`normalizeTransferCode`・`sealSaveText`・`uploadSave`・`downloadSave`・`deleteSave`・`canUseSaveCloud`）、テストは`save-transfer.test.mjs`・`save-cloud.test.mjs`（Firestoreのまねで、預ける・受け取る・消す・分ける・期限・通信できない）。
 - 画面は`src/SaveTransferSheet.vue`、ホームの入口と戻る操作・Escは`ShogiMatchGame.vue`の`saveTransferOpen`・`openSaveTransfer`・`saveCloudUsable`。
 - ルールは`firestore.rules`の`saveTransfers`。`npm run deploy`（`firestore:rules`を含む）で公開先に入る。それまでは公開ページでもコードは作れない（ファイルは使える）。
 - ブラウザ（390×844・820×1180・1366×768・844×390）で、公開先の名前のページ（中身はローカルのビルド、Firestoreはまね）を2台開き、1台でコードを作り、もう1台で受け取って置き換え、読み直したあと名前が移ること、受け取ったあと預けた文書が消えること、間違ったコードの一言、確認の最初のフォーカスが「戻る」、Escと戻るで段が1つずつ戻ること、ファイルに書き出して別の1台で読み込み、置き換えの確認まで出ることを見た。どの大きさでも横にはみ出さない。

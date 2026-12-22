@@ -99,8 +99,8 @@ import {
   PIECE_THEMES,
   PIECE_THEME_KEY,
   THEME_CHANGE_EVENT,
-} from "./core/themes.mjs";
-import { grantTheme, loadCollection, saveCollection, themeUnlock } from "./core/collection.mjs";
+} from "./core/app/themes.mjs";
+import { grantTheme, loadCollection, saveCollection, themeUnlock } from "./core/progress/collection.mjs";
 import { Color, PieceType, type Move, type PositionChange } from "tsshogi";
 
 type AttackMark = { file: number; rank: number; black: number; white: number };
@@ -176,7 +176,7 @@ const selectedBoardTheme = ref(storage?.getItem(BOARD_THEME_KEY) || DEFAULT_BOAR
 const selectedPieceTheme = ref(storage?.getItem(PIECE_THEME_KEY) || DEFAULT_PIECE_THEME);
 
 /*
- * 着せ替えの一部は、コレクションの印の数で使えるようになる(core/collection.mjs)。
+ * 着せ替えの一部は、コレクションの印の数で使えるようになる(core/progress/collection.mjs)。
  * 前から選んでいた着せ替えは、解放済みとして残す。まだのものは、選択肢に「印あと◯個」と出して選べなくする。
  */
 const collection = ref(loadCollection(storage));

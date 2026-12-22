@@ -3326,12 +3326,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch, type Ref } from "vue";
 import { Color, Move, PieceType, Position, Record, Square, promotedPieceType, reverseColor } from "tsshogi";
-import { currentKifuFile, KIFU_EXPORT_TEXT } from "./core/kifu-export.mjs";
+import { currentKifuFile, KIFU_EXPORT_TEXT } from "./core/rules/kifu-export.mjs";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
 import { createWazaAudio } from "./waza-audio";
 import { createSfxAudio } from "./sfx-audio";
-import { celebrationPlan, finishStampTier } from "./core/celebration-sound.mjs";
+import { celebrationPlan, finishStampTier } from "./core/effects/celebration-sound.mjs";
 import type ShogiReferenceDexComponent from "./ShogiReferenceDex.vue";
 import type ShogiTutorialComponent from "./ShogiTutorial.vue";
 import type ShogiProblemSetComponent from "./ShogiProblemSet.vue";
@@ -3340,11 +3340,11 @@ import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePi
 import OpeningPlanSheet, { type OpeningPlanEntry } from "./OpeningPlanSheet.vue";
 import TitleDaySheet, { type DayReviewView, type DaySummaryView, type KansenkiView } from "./TitleDaySheet.vue";
 import SealBreak from "./SealBreak.vue";
-import { proYearRival, proYearSealSceneId, sceneryText, sealSeriesText } from "./core/pro-year-story.mjs";
+import { proYearRival, proYearSealSceneId, sceneryText, sealSeriesText } from "./core/pro-year/pro-year-story.mjs";
 import FormationThumb from "./FormationThumb.vue";
 import HananePortrait from "./HananePortrait.vue";
-import { ALL_OPENING_PLANS, CUSTOM_OPENING_PLANS, openingPlanById, openingPlanFor } from "./core/opening-catalog.mjs";
-import { communityOpenings, loadMyOpenings, myOpeningLine, registerMyOpenings, saveMyOpenings, type MyOpening } from "./core/my-openings.mjs";
+import { ALL_OPENING_PLANS, CUSTOM_OPENING_PLANS, openingPlanById, openingPlanFor } from "./core/opening/opening-catalog.mjs";
+import { communityOpenings, loadMyOpenings, myOpeningLine, registerMyOpenings, saveMyOpenings, type MyOpening } from "./core/opening/my-openings.mjs";
 import {
   loadSeenPlans,
   loadShowAllPlans,
@@ -3354,36 +3354,36 @@ import {
   recommendPlan,
   saveSeenPlans,
   saveShowAllPlans,
-} from "./core/opening-unlocks.mjs";
-import { AUTO_CASTLE, castleAdviceLine, castleSwitch, recommendCastle } from "./core/castle-advice.mjs";
-import { openingFormationGhosts, openingFormationProgress } from "./core/opening-formation.mjs";
-import { loadFortunePlans } from "./core/opening-fortune.mjs";
-import { mistakeReason, mistakeTarget, threatAdvice, withMistakeReason } from "./core/coach-reason.mjs";
-import { dangerSensor, dangerSensorAuto } from "./core/danger-sensor.mjs";
-import { discipleMatchAdvice, opponentStyleAdvice } from "./core/coach-opponent.mjs";
-import { gradeLines, practiceBanners, tournamentBanners } from "./core/home-lobby.mjs";
+} from "./core/opening/opening-unlocks.mjs";
+import { AUTO_CASTLE, castleAdviceLine, castleSwitch, recommendCastle } from "./core/opening/castle-advice.mjs";
+import { openingFormationGhosts, openingFormationProgress } from "./core/opening/opening-formation.mjs";
+import { loadFortunePlans } from "./core/opening/opening-fortune.mjs";
+import { mistakeReason, mistakeTarget, threatAdvice, withMistakeReason } from "./core/coach/coach-reason.mjs";
+import { dangerSensor, dangerSensorAuto } from "./core/coach/danger-sensor.mjs";
+import { discipleMatchAdvice, opponentStyleAdvice } from "./core/coach/coach-opponent.mjs";
+import { gradeLines, practiceBanners, tournamentBanners } from "./core/home/home-lobby.mjs";
 import {
   announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
-} from "./core/home-skin.mjs";
-import { HANANE, HANANE_SPRITE, storyMemberId } from "./core/ryuo-story.mjs";
-import { writeGameKansenki } from "./core/game-kansenki.mjs";
-import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "./core/my-games.mjs";
-import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "./core/mate-finish.mjs";
-import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "./core/rare-feats.mjs";
+} from "./core/home/home-skin.mjs";
+import { HANANE, HANANE_SPRITE, storyMemberId } from "./core/events/ryuo/ryuo-story.mjs";
+import { writeGameKansenki } from "./core/relay/game-kansenki.mjs";
+import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "./core/relay/my-games.mjs";
+import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "./core/match/mate-finish.mjs";
+import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "./core/effects/rare-feats.mjs";
 import {
   activePartner, bondLevel, choosePartner, DEFAULT_PARTNER, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, partnerEntry, partnerUnlocked, recordPartnerGame,
   rememberLastGame, savePartner, TOURNAMENT_LINE_LEVEL,
-} from "./core/partner.mjs";
+} from "./core/progress/partner.mjs";
 import {
   dayNumber, daysAway, HOME_TALK_REPLY_MS, homeGreetingTalk, homeTapTalk, nextTopic, recentTopic, type HomeTalk,
-} from "./core/home-partner.mjs";
+} from "./core/home/home-partner.mjs";
 import { PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "./data/partner-lines.mjs";
-import { blipPlan } from "./core/novel-sound.mjs";
+import { blipPlan } from "./core/story/novel-sound.mjs";
 import { createNovelAudio, type NovelAudio } from "./novel-audio";
 import {
   announceUnlocks, finishEffect as finishEffectEntry, FINISH_EFFECT_MS, finishEffectSound, finishEffectTier, loadFinishEffects,
   recordMateWin, saveFinishEffects, selectedEffect,
-} from "./core/finish-effects.mjs";
+} from "./core/effects/finish-effects.mjs";
 import {
   formatWinRate,
   midgameMoment,
@@ -3396,9 +3396,9 @@ import {
   roomComment,
   roundNews,
   traitCard,
-} from "./core/match-presence.mjs";
-import { byoyomiSeconds } from "./core/byoyomi.mjs";
-import { clockEffect, tournamentTimeControl } from "./core/time-control.mjs";
+} from "./core/match/match-presence.mjs";
+import { byoyomiSeconds } from "./core/match/byoyomi.mjs";
+import { clockEffect, tournamentTimeControl } from "./core/match/time-control.mjs";
 import {
   closeShoreikaiRun,
   createShoreikaiRun,
@@ -3408,7 +3408,7 @@ import {
   recommendedExamRank,
   retryExam,
   saveShoreikai,
-} from "./core/shoreikai.mjs";
+} from "./core/events/shoreikai.mjs";
 import {
   classLabel as kenshukaiClassLabel,
   closeKenshukaiRun,
@@ -3417,7 +3417,7 @@ import {
   loadKenshukai,
   recommendedEntryClass,
   saveKenshukai,
-} from "./core/kenshukai.mjs";
+} from "./core/events/kenshukai.mjs";
 import {
   LUNCH_PLY,
   daySummary,
@@ -3450,7 +3450,7 @@ import {
   writeKansenki,
   resumeSealBreakStep,
   sealAdvice,
-} from "./core/title-day.mjs";
+} from "./core/match/title-day.mjs";
 import {
   PLAN_CONFIRM_SEARCH,
   confirmPlanAdvice,
@@ -3458,8 +3458,8 @@ import {
   planAdvice,
   planSwingPraise,
   recordCoachPlan,
-} from "./core/coach-plan-advice.mjs";
-import { tutorialMatchOutcome } from "./core/tutorial-runner.mjs";
+} from "./core/coach/coach-plan-advice.mjs";
+import { tutorialMatchOutcome } from "./core/school/tutorial-runner.mjs";
 import EvaluationGraph from "./EvaluationGraph.vue";
 import { useResponsiveLayout } from "./composables/useResponsiveLayout";
 import { useAssistTools } from "./composables/useAssistTools";
@@ -3469,16 +3469,16 @@ import HomeIcon from "./HomeIcon.vue";
 import HomeClassic from "./HomeClassic.vue";
 import HomeLobby from "./HomeLobby.vue";
 import ProRoad from "./ProRoad.vue";
-import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
-import { champCardNote, champTitle, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
-import { peekDisciple, proRoad } from "./core/pro-road.mjs";
-import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "./core/hanane-rivalry.mjs";
-import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
+import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/events/tournament-cards.mjs";
+import { champCardNote, champTitle, loadChampRecord, longMateWins } from "./core/problems/tsume-champ-record.mjs";
+import { peekDisciple, proRoad } from "./core/pro-year/pro-road.mjs";
+import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "./core/events/hanane-rivalry.mjs";
+import { dexLines, learnCards } from "./core/home/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
-import { createScreenStack } from "./core/screen-stack.mjs";
-import { WELCOME_SEEN_KEY } from "./core/welcome.mjs";
-import { VOLUME_2_LAST_LESSON, homeRoadmap, roadmapTile, welcomeChoiceFrom } from "./core/home-roadmap.mjs";
-import { loadProblemProgress } from "./core/problem-progress.mjs";
+import { createScreenStack } from "./core/app/screen-stack.mjs";
+import { WELCOME_SEEN_KEY } from "./core/app/welcome.mjs";
+import { VOLUME_2_LAST_LESSON, homeRoadmap, roadmapTile, welcomeChoiceFrom } from "./core/home/home-roadmap.mjs";
+import { loadProblemProgress } from "./core/problems/problem-progress.mjs";
 import {
   type AnalysisPoint,
   type EngineFactory,
@@ -3521,10 +3521,10 @@ import {
   resultAfterMove,
   STANDARD_SFEN,
 } from "./game-state";
-import { ShogiEngine } from "./core/engine.js";
-import { capGodMoves, judgeGodMove, moveContext } from "./core/god-move.mjs";
-import { uglyMove } from "./core/ugly-move.mjs";
-import { GUIDE_FROM_PLY, GUIDE_SEARCH, chooseGuidedMove } from "./core/guided-play.mjs";
+import { ShogiEngine } from "./core/ai/engine.js";
+import { capGodMoves, judgeGodMove, moveContext } from "./core/coach/god-move.mjs";
+import { uglyMove } from "./core/coach/ugly-move.mjs";
+import { GUIDE_FROM_PLY, GUIDE_SEARCH, chooseGuidedMove } from "./core/skill/guided-play.mjs";
 import {
   MAX_DIAGNOSED_LEVEL,
   MAX_MEASURE_GAMES,
@@ -3537,19 +3537,19 @@ import {
   measureStartChoices,
   measureStatistics,
   restoredMeasureState,
-} from "./core/skill-estimate.mjs";
-import { USER_ID, asAvatarSeason, createRng, createSeason, describeSeason, playSpectatorGame, recommendedDifficulty, replayUserRound, restOpen, scaleById, settleRest, withRosterAbilities } from "./core/ryuo.mjs";
-import { loadWatchStore, noteWatchProgress, saveWatchStore } from "./core/ryuo-watch-store.mjs";
-import { myAbilityProfile, myRepertoire, myStyleAttack, worldRatingFor } from "./core/my-abilities.mjs";
-import { worldRating } from "./core/ryuo-strength.mjs";
-import { defaultWorldDifficulty, loadTournamentWorld, rankTag, resolveWorld, saveTournamentWorld, worldReview } from "./core/tournament-world.mjs";
-import { PLAYER_GENDERS, PLAYER_NAME_MAX, loadPlayerProfile, momokaCallName, normalizePlayerProfile, playerCallName, playerDisplayName, savePlayerProfile } from "./core/player-name.mjs";
-import { USER_HOLDER, applySeasonToRoster, createRoster, loadRoster, saveRoster, withStoryMembers } from "./core/ryuo-roster.mjs";
-import { debutDisciples, noteMasterGame, ongaeshiLine } from "./core/disciple-pro.mjs";
-import { loadIchimon, saveIchimon } from "./core/disciple-ichimon.mjs";
-import { applyCharacter, characterSituation, summarizeTraitMoments } from "./core/player-character.mjs";
-import { abilityRank, abilityValues } from "./core/player-abilities.mjs";
-import { comparableScore } from "./core/move-selection.mjs";
+} from "./core/skill/skill-estimate.mjs";
+import { USER_ID, asAvatarSeason, createRng, createSeason, describeSeason, playSpectatorGame, recommendedDifficulty, replayUserRound, restOpen, scaleById, settleRest, withRosterAbilities } from "./core/events/ryuo/ryuo.mjs";
+import { loadWatchStore, noteWatchProgress, saveWatchStore } from "./core/events/ryuo/ryuo-watch-store.mjs";
+import { myAbilityProfile, myRepertoire, myStyleAttack, worldRatingFor } from "./core/progress/my-abilities.mjs";
+import { worldRating } from "./core/events/ryuo/ryuo-strength.mjs";
+import { defaultWorldDifficulty, loadTournamentWorld, rankTag, resolveWorld, saveTournamentWorld, worldReview } from "./core/world/tournament-world.mjs";
+import { PLAYER_GENDERS, PLAYER_NAME_MAX, loadPlayerProfile, momokaCallName, normalizePlayerProfile, playerCallName, playerDisplayName, savePlayerProfile } from "./core/progress/player-name.mjs";
+import { USER_HOLDER, applySeasonToRoster, createRoster, loadRoster, saveRoster, withStoryMembers } from "./core/events/ryuo/ryuo-roster.mjs";
+import { debutDisciples, noteMasterGame, ongaeshiLine } from "./core/disciple/disciple-pro.mjs";
+import { loadIchimon, saveIchimon } from "./core/disciple/disciple-ichimon.mjs";
+import { applyCharacter, characterSituation, summarizeTraitMoments } from "./core/world/player-character.mjs";
+import { abilityRank, abilityValues } from "./core/world/player-abilities.mjs";
+import { comparableScore } from "./core/ai/move-selection.mjs";
 import {
   applySeason,
   loadCareer,
@@ -3557,15 +3557,15 @@ import {
   nextEntry,
   saveCareer,
   saveSeason,
-} from "./core/ryuo-career.mjs";
-import { addAward, loadAwards, meijinAward, proYearAward, ryuoAward, teamStageAward, tsumeAward } from "./core/season-award.mjs";
+} from "./core/events/ryuo/ryuo-career.mjs";
+import { addAward, loadAwards, meijinAward, proYearAward, ryuoAward, teamStageAward, tsumeAward } from "./core/events/season-award.mjs";
 import {
   USER_TEAM as TEAM_USER_TEAM, addTeamTrophy, chooseTeamPlayer, createTeamRun, currentTeamMatch, draftCandidates, finishTeamRun, hananeNextPlayer,
   loadTeamBattle, markTeamCelebrated, markTeamCeremonySeen, markTeamFinaleSeen, markTeamScene, saveTeamBattle, teamRunView,
-} from "./core/team-battle.mjs";
-import { teamCeremonyView } from "./core/team-ceremony.mjs";
-import { championNewspaper, championTitle, teamStreak, teamTrophy } from "./core/team-celebration.mjs";
-import { peekBoards, peekThought, peekVoice } from "./core/team-peek.mjs";
+} from "./core/events/team/team-battle.mjs";
+import { teamCeremonyView } from "./core/events/team/team-ceremony.mjs";
+import { championNewspaper, championTitle, teamStreak, teamTrophy } from "./core/events/team/team-celebration.mjs";
+import { peekBoards, peekThought, peekVoice } from "./core/events/team/team-peek.mjs";
 import {
   advanceToNextGame as advanceProYearToNextGame, advanceWeek as advanceProYearWeek, autoWeeks as autoProYearWeeks, answerInterview as answerProYearInterview, finishWork as finishProYearWork,
   startWorkShidou as startProYearWorkShidou, chooseWeekAction as chooseProYearWeekAction, pushWeekAction as pushProYearWeekAction, clearWeekActions as clearProYearWeekActions, setYearGoals as setProYearGoals, buyGear as buyProYearGear, cancelShidou as cancelProYearShidou, createProYear, finishFestival as finishProYearFestival,
@@ -3573,28 +3573,28 @@ import {
   recordFestivalEvent as recordProYearFestivalEvent, recordProGame, saveProYear,
   startNextYear as startNextProYear, startShidou as startProYearShidou, closeYearEarly as closeProYearEarly, seeBondScene as seeProYearBondScene, markWriteBack as markProYearWriteBack,
   clearProYearResults,
-} from "./core/pro-year.mjs";
-import { applyWriteBack, writeBackPlan } from "./core/pro-writeback.mjs";
-import { EVENT_PARTS, TOURNAMENT_EVENTS, activeDifficulty, suspendedMovesOf } from "./core/events/index.mjs";
-import { STAGE_CARD_MS, describeMatchStage, skyPhase, stageDayLabel, stageSealPly } from "./core/match-stage.mjs";
-import { currentAffiliation, grantTitle, loadProfile, saveProfile, setFeaturedTitle } from "./core/player-profile.mjs";
-import { featuredChoices, featuredTitle, noteTitleBadges, proYearProfileTitles } from "./core/pro-year-note.mjs";
-import { bestTitles, deleteSlot, loadSlotIndex, otherSlotTitles, slotCards, switchSlot } from "./core/pro-year-slots.mjs";
-import { originDebut, shoreikaiOrigin } from "./core/pro-year-origin.mjs";
-import { applyPlacement, hasKikiGlasses, learnedTips, loadTutorialProgress, recordProverb, saveTutorialProgress, tipsTouched, withTutorialCourse } from "./core/tutorial-progress.mjs";
-import { loadTipUses, mateTipMoments, noteTipUse, startTipMoments, tipCalloutDue, tipMoments } from "./core/tip-moments.mjs";
-import { blunderDestinations, kingEscapeMap, unsafeDestinations } from "./core/board-insight.mjs";
-import { clearExhibitRecords } from "./core/exhibit-reset.mjs";
-import { RESET_GROUPS, TOURNAMENT_PARTS, resetData, resetGroup } from "./core/data-reset.mjs";
-import { canUseSaveCloud } from "./core/save-cloud.mjs";
-import { CLOUD_SYNC_TEXT } from "./core/cloud-sync.mjs";
+} from "./core/pro-year/pro-year.mjs";
+import { applyWriteBack, writeBackPlan } from "./core/pro-year/pro-writeback.mjs";
+import { EVENT_PARTS, TOURNAMENT_EVENTS, activeDifficulty, suspendedMovesOf } from "./core/events/parts/index.mjs";
+import { STAGE_CARD_MS, describeMatchStage, skyPhase, stageDayLabel, stageSealPly } from "./core/match/match-stage.mjs";
+import { currentAffiliation, grantTitle, loadProfile, saveProfile, setFeaturedTitle } from "./core/progress/player-profile.mjs";
+import { featuredChoices, featuredTitle, noteTitleBadges, proYearProfileTitles } from "./core/pro-year/pro-year-note.mjs";
+import { bestTitles, deleteSlot, loadSlotIndex, otherSlotTitles, slotCards, switchSlot } from "./core/pro-year/pro-year-slots.mjs";
+import { originDebut, shoreikaiOrigin } from "./core/pro-year/pro-year-origin.mjs";
+import { applyPlacement, hasKikiGlasses, learnedTips, loadTutorialProgress, recordProverb, saveTutorialProgress, tipsTouched, withTutorialCourse } from "./core/school/tutorial-progress.mjs";
+import { loadTipUses, mateTipMoments, noteTipUse, startTipMoments, tipCalloutDue, tipMoments } from "./core/school/tip-moments.mjs";
+import { blunderDestinations, kingEscapeMap, unsafeDestinations } from "./core/coach/board-insight.mjs";
+import { clearExhibitRecords } from "./core/save/exhibit-reset.mjs";
+import { RESET_GROUPS, TOURNAMENT_PARTS, resetData, resetGroup } from "./core/save/data-reset.mjs";
+import { canUseSaveCloud } from "./core/save/save-cloud.mjs";
+import { CLOUD_SYNC_TEXT } from "./core/save/cloud-sync.mjs";
 import { useCloudSync } from "./composables/useCloudSync";
-import { findTurningPoints, turningPointText } from "./core/turning-points.mjs";
+import { findTurningPoints, turningPointText } from "./core/analysis/turning-points.mjs";
 import {
   ANALYSIS_STAGE_LABELS,
   analysisPointsFromResults,
   analyzeKifuStaged,
-} from "./core/kifu-analysis-pipeline.mjs";
+} from "./core/analysis/kifu-analysis-pipeline.mjs";
 import {
   KIFU_ANALYSIS_LEVELS,
   formatNodeCount,
@@ -3603,8 +3603,8 @@ import {
   loadAnalysisLevel,
   positionAnalysisBudget,
   saveAnalysisLevel,
-} from "./core/reference-kifu-analysis.mjs";
-import { loadEngineFactories } from "./core/engine-loader.mjs";
+} from "./core/analysis/reference-kifu-analysis.mjs";
+import { loadEngineFactories } from "./core/ai/engine-loader.mjs";
 import {
   createFormationState,
   detectFormationSnapshot,
@@ -3615,24 +3615,24 @@ import {
   collectionFormationNames,
   statFormationNames,
   updateFormationState,
-} from "./core/formation-tracker.mjs";
+} from "./core/opening/formation-tracker.mjs";
 import {
   getCandidateRiskAdvice,
   getCoachAdvice,
   getMoveFeedback,
   isSideToMoveInCheck,
   scoreForPlayer,
-} from "./core/coach-advice.mjs";
+} from "./core/coach/coach-advice.mjs";
 import {
   shouldDisplayCoachAdvice,
   createCoachAdviceScheduler,
-} from "./core/coach-advice-scheduler.mjs";
+} from "./core/coach/coach-advice-scheduler.mjs";
 import {
   coachAdviceForPosition,
   normalizeCoachAdviceHistory,
   pruneCoachAdviceAfterPly,
   recordCoachAdvice,
-} from "./core/coach-advice-history.mjs";
+} from "./core/coach/coach-advice-history.mjs";
 import {
   COACH_EXPRESSION_ASSET_VERSION,
   COACH_EXPRESSION_FILES,
@@ -3641,7 +3641,7 @@ import {
   coachPortraitSizes,
   coachPortraitSrcset,
   coachTextSegments,
-} from "./core/coach-expression.mjs";
+} from "./core/coach/coach-expression.mjs";
 import {
   advanceTurningPoints,
   classifyMoveQuality,
@@ -3650,8 +3650,8 @@ import {
   materialGain,
   movePraiseNeedsMateThreatCheck,
   rewindTurningPointState,
-} from "./core/move-praise.mjs";
-import { getIdleCoachAdvice, IDLE_COACH_DELAY_MS } from "./core/idle-coach-advice.mjs";
+} from "./core/coach/move-praise.mjs";
+import { getIdleCoachAdvice, IDLE_COACH_DELAY_MS } from "./core/coach/idle-coach-advice.mjs";
 import {
   formatHintMove,
   formatHintPrincipalVariation,
@@ -3669,28 +3669,28 @@ import {
   hintMoveText,
   hintScoreForArrow,
   settleMultiPvCandidates,
-} from "./core/match-assists.mjs";
+} from "./core/coach/match-assists.mjs";
 import {
   flipSideToMove,
   mateCheckResultFromCandidate,
   mateLineByChecks,
   parseMateScore,
-} from "./core/engine-mate-check.mjs";
-import { canBlunder, chooseCpuMove, chooseNaturalMove, isBlunderChoice } from "./core/cpu-move-choice.mjs";
-import { humanBlunderAllowance, normalizeHumanBlunders, noteHumanBlunder } from "./core/human-model.mjs";
-import { chooseAwareMove } from "./core/aware-move-choice.mjs";
-import { normalizeCpuNotes, type CpuOversight } from "./core/guided-review.mjs";
-import { chooseLogicMove } from "./core/logic-ai.mjs";
-import { logicLevelOf } from "./core/strength-settings.mjs";
-import { DEFAULT_REASON_LEVEL, REASON_OPPONENT_TEXT, normalizeReasonLevel, reasonLevels, reasonStrengthOptions } from "./core/reason-opponent.mjs";
-import { createAssistSearchControl } from "./core/assist-search-control.mjs";
-import { findMateInOne } from "./core/mate-threat";
+} from "./core/ai/engine-mate-check.mjs";
+import { canBlunder, chooseCpuMove, chooseNaturalMove, isBlunderChoice } from "./core/ai/cpu-move-choice.mjs";
+import { humanBlunderAllowance, normalizeHumanBlunders, noteHumanBlunder } from "./core/ai/human-model.mjs";
+import { chooseAwareMove } from "./core/ai/aware-move-choice.mjs";
+import { normalizeCpuNotes, type CpuOversight } from "./core/analysis/guided-review.mjs";
+import { chooseLogicMove } from "./core/ai/logic-ai.mjs";
+import { logicLevelOf } from "./core/ai/strength-settings.mjs";
+import { DEFAULT_REASON_LEVEL, REASON_OPPONENT_TEXT, normalizeReasonLevel, reasonLevels, reasonStrengthOptions } from "./core/ai/reason-opponent.mjs";
+import { createAssistSearchControl } from "./core/coach/assist-search-control.mjs";
+import { findMateInOne } from "./core/rules/mate-threat";
 import {
   classifyAnalyzedMove,
   formatAnalysisScore,
   scoreForBlack,
   scoreToGraphValue,
-} from "./core/kifu-analysis.mjs";
+} from "./core/analysis/kifu-analysis.mjs";
 import {
   CPU_STRENGTH_PRESETS,
   getStrengthSearchSettings,
@@ -3698,7 +3698,7 @@ import {
   normalizeStrengthValue,
   strengthPresetFor,
   usesNaturalMoveOnly,
-} from "./core/strength-settings.mjs";
+} from "./core/ai/strength-settings.mjs";
 import {
   appendReviewMove,
   createReviewNavigation,
@@ -3709,8 +3709,8 @@ import {
   rewindReviewMoves,
   returnReviewToMainLine,
   visibleReviewMoves,
-} from "./core/review-navigation.mjs";
-import { explainResignation, resignationSearchSettings } from "./core/resignation-explanation.mjs";
+} from "./core/analysis/review-navigation.mjs";
+import { explainResignation, resignationSearchSettings } from "./core/analysis/resignation-explanation.mjs";
 import {
   availableOpeningDefinitions,
   chooseAdaptiveOpeningMove,
@@ -3749,7 +3749,7 @@ import {
   OPENING_GUIDE_MAX_DETOURS,
   OPENING_GUIDE_MAX_UNSAFE_TURNS,
   OPENING_STRATEGIES,
-} from "./core/opening-guide.mjs";
+} from "./core/opening/opening-guide.mjs";
 import {
   CPU_OPENING_STRATEGY_IDS,
   adaptCpuOpeningPlan,
@@ -3762,9 +3762,9 @@ import {
   selectRandomOpeningCombination,
   shouldForceConfiguredCpuOpening,
   shouldUseCpuOpening,
-} from "./core/cpu-opening-repertoire.mjs";
-import { createPositionAnalysisCache } from "./core/position-analysis-cache.mjs";
-import { openingExplanation } from "./core/opening-explanations.mjs";
+} from "./core/ai/cpu-opening-repertoire.mjs";
+import { createPositionAnalysisCache } from "./core/analysis/position-analysis-cache.mjs";
+import { openingExplanation } from "./core/opening/opening-explanations.mjs";
 import {
   LEARNING_ASSIST_LIMITS,
   LEARNING_HANDICAPS,
@@ -3774,11 +3774,11 @@ import {
   formatAssistCount,
   learningStartPosition,
   normalizeAssistLimit,
-} from "./core/learning-setup.mjs";
-import { AI_PIECE_POINTS, CAPTURE_POP_MS, materialBalance, materialLabel, materialPops } from "./core/piece-points.mjs";
-import { PHASE_GUIDE_TEXT, endgameGauge, gaugeMoments, guidePhase, loadPhaseIntroSeen, markPhaseIntroSeen, middleBoard, noteGauge } from "./core/phase-guide.mjs";
-import { FURIGOMA_LAND_AT, createMoveSoundPlayer, loadSoundEnabled, saveSoundEnabled, selectMoveSound } from "./core/move-sound";
-import { IMPACT_STAGE, finishImpact, impactStopMs, moveImpact, praiseImpactStage } from "./core/move-impact.mjs";
+} from "./core/match/learning-setup.mjs";
+import { AI_PIECE_POINTS, CAPTURE_POP_MS, materialBalance, materialLabel, materialPops } from "./core/rules/piece-points.mjs";
+import { PHASE_GUIDE_TEXT, endgameGauge, gaugeMoments, guidePhase, loadPhaseIntroSeen, markPhaseIntroSeen, middleBoard, noteGauge } from "./core/opening/phase-guide.mjs";
+import { FURIGOMA_LAND_AT, createMoveSoundPlayer, loadSoundEnabled, saveSoundEnabled, selectMoveSound } from "./core/effects/move-sound";
+import { IMPACT_STAGE, finishImpact, impactStopMs, moveImpact, praiseImpactStage } from "./core/effects/move-impact.mjs";
 import {
   clearMatchSnapshot,
   loadMatchSnapshot,
@@ -3787,7 +3787,7 @@ import {
   recordAndFormationsFromMoves,
   savedMatchNumber,
   saveMatchSnapshot,
-} from "./core/match-persistence.mjs";
+} from "./core/match/match-persistence.mjs";
 import {
   applyDeclaredGrade,
   applyRatedGame,
@@ -3801,25 +3801,25 @@ import {
   ratingLevel,
   retrySuggestion,
   saveRatingState,
-} from "./core/player-rating.mjs";
-import { contentFromInsight, estimateProfile, loadSkillProfile, recordSkillTest, saveSkillProfile, setProfileBand } from "./core/skill-profile.mjs";
-import { ABILITIES, type testResult } from "./core/skill-test.mjs";
-import { contentEstimate, contentEvents } from "./core/play-content.mjs";
+} from "./core/skill/player-rating.mjs";
+import { contentFromInsight, estimateProfile, loadSkillProfile, recordSkillTest, saveSkillProfile, setProfileBand } from "./core/skill/skill-profile.mjs";
+import { ABILITIES, type testResult } from "./core/skill/skill-test.mjs";
+import { contentEstimate, contentEvents } from "./core/skill/play-content.mjs";
 import {
   canSendSkillData, gamePayload, loadSkillDataConsent, saveSkillDataConsent, sendSkillData, skillDataAnonId, testPayload,
-} from "./core/skill-data.mjs";
-import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "./core/play-stats.mjs";
-import { FEEDBACK_TEXT, canSendFeedback } from "./core/feedback.mjs";
-import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "./core/play-coach.mjs";
-import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "./core/ryuo-next.mjs";
+} from "./core/skill/skill-data.mjs";
+import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "./core/save/play-stats.mjs";
+import { FEEDBACK_TEXT, canSendFeedback } from "./core/save/feedback.mjs";
+import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "./core/home/play-coach.mjs";
+import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "./core/events/ryuo/ryuo-next.mjs";
 import {
   CLASS_LABELS, advanceLeague, applyMeijinSeason, asAvatarMeijinSeason, createMeijinSeason, meijinRestOpen, settleMeijinRest, describeMeijinSeason, loadMeijinCareer, loadMeijinSeason, meijinDan,
   playMeijinSpectatorGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
-} from "./core/meijin.mjs";
-import { applyMeijinSeasonToRoster, autoJunniYear, ensureJunniWorld, joinJunni } from "./core/junni-world.mjs";
-import { crossGoals, ensureGoalMarks, nextGoalLine, saveGoalMarks, tournamentGoals } from "./core/tournament-goals.mjs";
-import { loadWorldNews, markNewsSeen, meijinWorldNews, ryuoWorldNews, saveWorldNews, withNews } from "./core/world-news.mjs";
-import { detectWeaknesses, enqueuePlayInsight, loadPlayInsight, recordPractice, savePlayInsight } from "./core/play-insight.mjs";
+} from "./core/events/meijin.mjs";
+import { applyMeijinSeasonToRoster, autoJunniYear, ensureJunniWorld, joinJunni } from "./core/world/junni-world.mjs";
+import { crossGoals, ensureGoalMarks, nextGoalLine, saveGoalMarks, tournamentGoals } from "./core/events/tournament-goals.mjs";
+import { loadWorldNews, markNewsSeen, meijinWorldNews, ryuoWorldNews, saveWorldNews, withNews } from "./core/world/world-news.mjs";
+import { detectWeaknesses, enqueuePlayInsight, loadPlayInsight, recordPractice, savePlayInsight } from "./core/skill/play-insight.mjs";
 import {
   INSIGHT_INTERVAL_PLIES,
   SLIP_MAX_PER_GAME,
@@ -3839,10 +3839,10 @@ import {
   storyAdvice,
   weaknessOvercomeLine,
   weaknessReminder,
-} from "./core/coach-insight.mjs";
-import { loadReviewProblems } from "./core/review-problems.mjs";
-import { dueReviewId, loadReviewQueue } from "./core/review-queue.mjs";
-import { furigomaMessage, throwFurigoma } from "./core/furigoma.mjs";
+} from "./core/coach/coach-insight.mjs";
+import { loadReviewProblems } from "./core/problems/review-problems.mjs";
+import { dueReviewId, loadReviewQueue } from "./core/problems/review-queue.mjs";
+import { furigomaMessage, throwFurigoma } from "./core/rules/furigoma.mjs";
 import {
   collectionCatalog,
   loadCollection,
@@ -3850,22 +3850,22 @@ import {
   nextThemeUnlock,
   recordMatchCollection,
   saveCollection,
-} from "./core/collection.mjs";
-import { themeName } from "./core/themes.mjs";
-import { loadOshi, oshiSeasonResultLine, saveOshi } from "./core/ryuo-oshi.mjs";
-import { resetRoster, worldResetBlocker } from "./core/world-reset.mjs";
-import { withdrawOptions } from "./core/tournament-withdraw.mjs";
-import { detectTesuji } from "./core/move-tesuji.mjs";
+} from "./core/progress/collection.mjs";
+import { themeName } from "./core/app/themes.mjs";
+import { loadOshi, oshiSeasonResultLine, saveOshi } from "./core/events/ryuo/ryuo-oshi.mjs";
+import { resetRoster, worldResetBlocker } from "./core/world/world-reset.mjs";
+import { withdrawOptions } from "./core/events/tournament-withdraw.mjs";
+import { detectTesuji } from "./core/coach/move-tesuji.mjs";
 import {
   WAZA_EFFECT_KEY, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaPresentation, wazaRepeatKey,
-} from "./core/move-waza.mjs";
-import { addRecentGame, loadRecentGames, saveRecentGames } from "./core/recent-games.mjs";
-import { CHUNK_FAIL_TEXT, claimChunkReload, isChunkLoadError } from "./core/chunk-reload.mjs";
-import { currentStreak, loadPlayStreak, localDay, recordPlay, savePlayStreak, streakGreeting } from "./core/play-streak.mjs";
-import { discoveryPlan, loadSeenFeatures, markFeatureSeen, todayPlan } from "./core/home-extras.mjs";
+} from "./core/effects/move-waza.mjs";
+import { addRecentGame, loadRecentGames, saveRecentGames } from "./core/match/recent-games.mjs";
+import { CHUNK_FAIL_TEXT, claimChunkReload, isChunkLoadError } from "./core/app/chunk-reload.mjs";
+import { currentStreak, loadPlayStreak, localDay, recordPlay, savePlayStreak, streakGreeting } from "./core/progress/play-streak.mjs";
+import { discoveryPlan, loadSeenFeatures, markFeatureSeen, todayPlan } from "./core/home/home-extras.mjs";
 import hiraganaFormationMaster from "./data/hiragana_suisho_formations.json";
-import { evolvedFrom, formationCatalog, formationGlowSquares, formationShapes } from "./core/formation-catalog.mjs";
-import { parseSfenBoard } from "./core/sfen-board.mjs";
+import { evolvedFrom, formationCatalog, formationGlowSquares, formationShapes } from "./core/opening/formation-catalog.mjs";
+import { parseSfenBoard } from "./core/rules/sfen-board.mjs";
 
 // 対局のほかの画面は、開いたときに読み込む。最初に読むJSを小さくして、起動を速くするため。
 // 読み込みは import() の呼び出しごとに1回だけで、prefetchScreens() で先に読んでおける。
@@ -4253,7 +4253,7 @@ function openDisciple() {
  * 物語の処理は押したときに読み込む(最初に読むJSに入れない)。読めなくても、物語の画面を開いたときに拾い直す。
  */
 function unlockStorySceneLater(sceneId: string) {
-  import("./core/story-mode.mjs")
+  import("./core/story/story-mode.mjs")
     .then(({ loadStoryProgress, saveStoryProgress, unlockStoryScene }) => {
       const storage = browserStorage();
       saveStoryProgress(storage, unlockStoryScene(loadStoryProgress(storage), sceneId));
@@ -4350,10 +4350,10 @@ function dismissLadderNoticeDialog() {
   ratingState.value = dismissLadderNotice(ratingState.value);
   saveRatingState(browserStorage(), ratingState.value);
 }
-/** 自由対局の中身の記録(core/play-insight.mjs)。見立ての内容の強さと、弱点の練習に使う。 */
+/** 自由対局の中身の記録(core/skill/play-insight.mjs)。見立ての内容の強さと、弱点の練習に使う。 */
 const playInsight = ref(loadPlayInsight(browserStorage()));
 /**
- * 棋力カルテ(core/skill-profile.mjs。docs/skill-assessment-design.mdの6章)。棋力テストの結果と札・申告の幅を持ち、
+ * 棋力カルテ(core/skill/skill-profile.mjs。docs/skill-assessment-design.mdの6章)。棋力テストの結果と札・申告の幅を持ち、
  * CPUとの勝ち負け(レーティングの履歴)・対局の場面採点(playInsightの要約)と合わせて、棋力と幅を見立てる。
  */
 const skillProfile = ref(loadSkillProfile(browserStorage()));
@@ -4395,7 +4395,7 @@ type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | 
 
 /** 保存や対局から読んだ大会の名前を確かめる(知らない名前は竜王戦)。 */
 const tournamentEventOf = (value: unknown): TournamentEvent => (TOURNAMENT_EVENTS.includes(value as TournamentEvent) ? value as TournamentEvent : "ryuo");
-type EventMilestone = import("./core/events/shared.mjs").EventMilestone;
+type EventMilestone = import("./core/events/parts/shared.mjs").EventMilestone;
 type MatchStage = NonNullable<ReturnType<typeof describeMatchStage>>;
 type RyuoGame = {
   opponentId: string;
@@ -4914,7 +4914,7 @@ const tournamentRelayKey = ref("");
 /** 大会の難易度のおすすめ。1局あたり勝率7割を目安にする難易度。 */
 const ryuoDefaultDifficulty = computed(() => recommendedDifficulty(ratingLevel(ratingState.value.rating)));
 /**
- * 世界の物差し(core/tournament-world.mjs。docs/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準を、
+ * 世界の物差し(core/world/tournament-world.mjs。docs/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準を、
  * 竜王戦・名人戦・奨励会・研修会で共有し、期をまたいで使い続ける。入口では「いつもの世界」の番号を選んでおく。
  */
 const tournamentWorld = ref(loadTournamentWorld(browserStorage()));
@@ -5040,7 +5040,7 @@ const recommendedStrengthPreset = computed(() => {
   return CPU_STRENGTH_PRESETS.find((preset) => preset.level === level)!;
 });
 /**
- * 次の対局の見立て(core/play-coach.mjs。docs/home-next-adaptive-design.md)。勝ち越せそうな相手のLvと、勧める理由。
+ * 次の対局の見立て(core/home/play-coach.mjs。docs/home-next-adaptive-design.md)。勝ち越せそうな相手のLvと、勧める理由。
  * 「つぎはこれ」の対局・対局準備のおすすめ・終盤戦の相手に使う。
  */
 const playPlan = computed(() => recommendPlay(ratingState.value, {
@@ -5177,7 +5177,7 @@ const coachPortraitUrl = computed(() => (
   `${props.assetBaseUrl}/characters/${coachExpressionFilename(activeCoachText.value)}?v=${COACH_EXPRESSION_ASSET_VERSION}`
 ));
 /*
- * 立ち絵は、表示幅に合う大きさの版を読む(スマホ・タブレットの縦向きでは小さい版。core/coach-expression.mjs)。
+ * 立ち絵は、表示幅に合う大きさの版を読む(スマホ・タブレットの縦向きでは小さい版。core/coach/coach-expression.mjs)。
  * 表示幅を測ってsizesに渡し、画面の倍率と合わせてブラウザに選ばせる。先読みも同じsizesで行う。
  */
 const portraitImage = ref<HTMLImageElement | null>(null);
@@ -5249,7 +5249,7 @@ const suspendConfirmOpen = ref(false);
 /** 中断した対局を消して新しく始める前の確認。承諾したら、保留した開始処理を行う。 */
 const discardSuspendedPending = ref<(() => void) | null>(null);
 /**
- * プレイヤー名(core/player-name.mjs)。入れていなければ空。
+ * プレイヤー名(core/progress/player-name.mjs)。入れていなければ空。
  * 入れ方は「そのまま」と「名字と名前に分ける」(docs/player-name-design.md の2章)。分けたときは、呼びかけ(「○○さん」)に名字を使う。
  */
 const playerProfile = ref(loadPlayerProfile(browserStorage()));
@@ -5285,7 +5285,7 @@ function acceptPlayerName() {
     saveSeason(browserStorage(), renamed);
   }
 }
-/** 賞状帳(core/season-award.mjs、docs/season-award-design.md)。竜王戦・名人戦の期が終わったら、賞状を1枚足す。 */
+/** 賞状帳(core/events/season-award.mjs、docs/season-award-design.md)。竜王戦・名人戦の期が終わったら、賞状を1枚足す。 */
 const seasonAwards = ref(loadAwards(browserStorage()));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function awardRyuoSeason(season: any) {
@@ -5984,12 +5984,12 @@ const sealBreakAdvice = computed(() => {
  * 棋士の1年の台本(最初に読むJSに入れない。docs/structure-review.mdの7-1)。二日制の対局が始まったら先に読んでおき、
  * 封じ手の夜に待たせない。読めなかったら、休憩の画面を開いたときにもう一度読む。
  */
-const proYearScenes = shallowRef<typeof import("./core/pro-year-scenes.mjs") | null>(null);
+const proYearScenes = shallowRef<typeof import("./core/pro-year/pro-year-scenes.mjs") | null>(null);
 const proYearTwoDay = computed(() => Boolean(matchStage.value?.twoDay) && tournamentEventOf(ryuoGame.value?.event) === "pro-year");
 watch([proYearTwoDay, sealBreakShown], async ([needed]) => {
   if (!needed || proYearScenes.value) return;
   try {
-    proYearScenes.value = await import("./core/pro-year-scenes.mjs");
+    proYearScenes.value = await import("./core/pro-year/pro-year-scenes.mjs");
   } catch (error) {
     onLazyLoadError(error);
   }
@@ -6344,7 +6344,7 @@ const resultGradeUp = computed(() => {
   return after !== labelOf(change.before) ? gradeName(after) : "";
 });
 /**
- * 勝ったときの次の一歩(core/play-coach.mjsのresultNextStep)。平手の通常対局で勝ったら1つ上、香落ちで勝ったら平手。
+ * 勝ったときの次の一歩(core/home/play-coach.mjsのresultNextStep)。平手の通常対局で勝ったら1つ上、香落ちで勝ったら平手。
  * 終盤戦・敗着の前から(学習対局の局面から)は今のまま「もう一局」。
  */
 const resultNextStep = computed(() => {
@@ -6950,7 +6950,7 @@ function observeFormations(sfen: string) {
 }
 
 /*
- * コレクション(core/collection.mjs)。対局で組んだ戦法・囲い、初めて勝ったLv、神の一手を印として残す。
+ * コレクション(core/progress/collection.mjs)。対局で組んだ戦法・囲い、初めて勝ったLv、神の一手を印として残す。
  * 対CPUの対局すべてが対象で、Lvの壁だけはレーティングの対象の対局で数える。
  */
 // 作戦カードの目録に、作戦カードのない戦型(銀冠穴熊・ビッグ4など)を足した目録(docs/formation-detect-design.mdの4章)。
@@ -9264,7 +9264,7 @@ function chooseFeaturedTitle(id: string) {
 /**
  * 入口の「デビューする」。今日の年度の4月1日から(名簿がなければ作る)。
  * 「奨励会から」を選んだら、奨励会の四段の記録でデビューの日を決める(後期の三段リーグは4月1日、前期は前の年度の10月1日。
- * docs/pro-year-design.mdの18章。core/pro-year-origin.mjs)。
+ * docs/pro-year-design.mdの18章。core/pro-year/pro-year-origin.mjs)。
  */
 function enterProYear({ settings }: { settings: { [key: string]: unknown } }) {
   ensureRyuoRoster();
@@ -9315,7 +9315,7 @@ async function prepareProYearCut() {
   proYearCutBusy.value = true;
   let sfen: string | null = null;
   try {
-    const [{ useRelayGenerator }, cut] = await Promise.all([import("./composables/match/useRelayGenerator"), import("./core/pro-cut.mjs")]);
+    const [{ useRelayGenerator }, cut] = await Promise.all([import("./composables/match/useRelayGenerator"), import("./core/pro-year/pro-cut.mjs")]);
     const made = cut.cutSpec(state, { userName: playerDisplayName(playerName.value) });
     if (made && ticket === proYearCutTicket) {
       proYearCutGenerator ??= useRelayGenerator({ engineFactory: ensureEngineFactory, compact: () => true, storage: () => null });
@@ -9568,7 +9568,7 @@ function transferKenshukai() {
   const base = shoreikaiRun?.phase === "pro" || shoreikaiRun?.phase === "retired" ? closeShoreikaiRun(shoreikaiCareer.value) : shoreikaiCareer.value;
   setShoreikaiCareer({ ...base, run: null, transfer: { from: "kenshukai", label } });
 }
-// ---- 大会の進め方(docs/tournament-parts-design.md)。どの大会も同じ流れで始め・記録し・やめる。大会ごとの決まりは部品(src/core/events/)、
+// ---- 大会の進め方(docs/tournament-parts-design.md)。どの大会も同じ流れで始め・記録し・やめる。大会ごとの決まりは部品(src/core/events/parts/)、
 // ここに書くのは、保存する場所と、その大会だけの後始末(名簿の更新・統計の解析・速報など)。
 /** 終局の窓に添える、この1局で決まったことの1行(「チームは2勝1敗で勝ち」「棋聖戦 一次予選を突破」)。 */
 const tournamentLine = ref("");
@@ -10088,7 +10088,7 @@ const RETRY_START_LABEL = "敗着の前から";
 const ENDGAME_START_LABEL = "終盤戦";
 
 /**
- * タイトル画面の「終盤戦」。名局の終盤の局面から、おすすめの強さのCPUとすぐ1局指す(core/endgame-start.mjs)。
+ * タイトル画面の「終盤戦」。名局の終盤の局面から、おすすめの強さのCPUとすぐ1局指す(core/match/endgame-start.mjs)。
  * 代表局の棋譜は重いので、押したときに読み込む。平手の初期局面ではないので、レーティングの対象にはならない。
  */
 function startEndgameMatch() {
@@ -10100,7 +10100,7 @@ async function startEndgameNow({ excludeSfen = "", ownOnly = false } = {}) {
   let start;
   let endgameIntro: (start: { title: string; playerColor: "black" | "white"; winner: "black" | "white" }) => string;
   try {
-    const endgame = await import("./core/endgame-start.mjs");
+    const endgame = await import("./core/match/endgame-start.mjs");
     endgameIntro = endgame.endgameIntro;
     // 名局に、最近の自分の対局(終局まで指したもの)も加えて選ぶ。弱点の練習(ownOnly)では、自分の対局から選ぶ(選べなければ名局も)。
     // 自分の対局は1局ずつ読み、読めない対局があっても飛ばす。
@@ -10526,7 +10526,7 @@ function acceptExhibitReset() {
 
 /** 教室で終えた(クリアかスキップした)レッスンの数。タイトル画面を開くたび、教室を閉じるたびに読み直す。 */
 const homeLessonsDone = ref(0);
-/** 強くなる道(core/home-roadmap.mjs)を決める記録。タイトル画面を開くたびに読み直す。 */
+/** 強くなる道(core/home/home-roadmap.mjs)を決める記録。タイトル画面を開くたびに読み直す。 */
 const homeTutorialProgress = ref(loadTutorialProgress(browserStorage()));
 const homeProblemsSolved = ref(0);
 /** あと少しのご褒美(docs/home-next-adaptive-design.mdの15章): 勝ったことのあるLvと、次の着せ替えまでの印の残り。 */
@@ -10537,7 +10537,7 @@ function noteFeatureSeen(id: string) {
   if (markFeatureSeen(browserStorage(), id)) seenFeatures.value = loadSeenFeatures(browserStorage());
 }
 const homeWelcomeChoice = ref("");
-/** 続けて遊んだ日(core/play-streak.mjs)。タイトル画面の記録の帯とやこび姫の一言に使う。 */
+/** 続けて遊んだ日(core/progress/play-streak.mjs)。タイトル画面の記録の帯とやこび姫の一言に使う。 */
 const homeStreak = ref(currentStreak(loadPlayStreak(browserStorage())));
 function refreshHomeProgress() {
   homeTutorialProgress.value = loadTutorialProgress(browserStorage());
@@ -10662,7 +10662,7 @@ const HOME_STAGE_ART: { [id: string]: { file: string; kind: "sprite" | "portrait
   hanane: { file: "hanane-smile.webp", kind: "portrait" },
   momoka: { file: "sakurano-momoka.webp", kind: "portrait" },
 };
-/** あそぶのタブの大会の札の一言(大会の選択と同じ。core/tournament-cards.mjs)。 */
+/** あそぶのタブの大会の札の一言(大会の選択と同じ。core/events/tournament-cards.mjs)。 */
 const playTsumeRecord = shallowRef(loadChampRecord(browserStorage()));
 const playCardNotes = computed(() => ({
   ryuo: ryuoCardNote(ryuoCareer.value, Boolean(ryuoView.value && !ryuoView.value.result)),
@@ -10830,7 +10830,7 @@ async function refreshHomeTabStats() {
   if (homeTabStatsLoading) return;
   homeTabStatsLoading = true;
   try {
-    const { homeTabStats } = await import("./core/home-tab-stats.mjs");
+    const { homeTabStats } = await import("./core/home/home-tab-stats.mjs");
     homeTabStatsValue.value = homeTabStats(browserStorage());
   } catch (error) {
     onLazyLoadError(error);
@@ -11254,7 +11254,7 @@ const homePartnerArt = computed(() => {
   const art = HOME_PARTNER_ART[homePartnerId.value];
   return { src: `${props.assetBaseUrl}/characters/${art.file}`, kind: art.kind, name: partnerEntry(homePartnerId.value).short };
 });
-/** ホームで話すための材料(core/home-partner.mjs)。 */
+/** ホームで話すための材料(core/home/home-partner.mjs)。 */
 const homeTalkContext = computed(() => {
   const now = homeNow.value;
   const date = new Date(now);
@@ -11340,7 +11340,7 @@ onBeforeUnmount(() => {
 const homeAffiliation = computed(() => featuredProTitle.value?.label ?? currentAffiliation(profileState.value)?.label ?? "");
 
 /*
- * きせかえ(docs/home-roadmap-design.mdの9-19)。色と背景は遊ぶと少しずつ開く(core/home-skin.mjs)。
+ * きせかえ(docs/home-roadmap-design.mdの9-19)。色と背景は遊ぶと少しずつ開く(core/home/home-skin.mjs)。
  * ホームに戻るたびに条件を見て、開いたらホームで1回だけ小さく知らせる(結果の窓では出さない。G:3)。
  */
 /** 条件に使う記録。1局指し終えたかは、レーティング・印・相棒の「最後の対局」のどれかで分かる。 */
@@ -13500,7 +13500,7 @@ const moveSounds = createMoveSoundPlayer(() => props.assetBaseUrl, { enabled: ()
 const celebrationAudio = createSfxAudio();
 
 /*
- * 止め(ヒットストップ)と盤の光り(core/move-impact.mjsの段階)。
+ * 止め(ヒットストップ)と盤の光り(core/effects/move-impact.mjsの段階)。
  * 止めるのは「次に起きること」(CPUの応手を盤に出す、結果画面を出す)の開始だけで、プレイヤーの入力は止めない。
  * 止めの間に盤を触ったら、止めを打ち切る。
  */
@@ -13753,7 +13753,7 @@ const skillDiagnosis = computed(() => {
   });
 });
 /**
- * 測定の対局の中身(場面採点。core/play-content.mjs)。この局の解析の点から、その場で数える
+ * 測定の対局の中身(場面採点。core/skill/play-content.mjs)。この局の解析の点から、その場で数える
  * (裏の解析を待たずに、結果の札の見立てに入れる)。
  */
 const measureContent = computed(() => {
@@ -13989,7 +13989,7 @@ function finish(matchResult: MatchResult) {
   }
   // 1局指し終えたら、続けて遊んだ日に数える(すぐ投了した対局は数えない)。
   if (matchResult.moveCount >= 2 && !researchMatch.value) savePlayStreak(browserStorage(), recordPlay(loadPlayStreak(browserStorage())));
-  // 詰みで決まったときは、止めてから結果画面を出す。勝ちは長く、負けは短く(core/move-impact.mjs)。
+  // 詰みで決まったときは、止めてから結果画面を出す。勝ちは長く、負けは短く(core/effects/move-impact.mjs)。
   const outcome = !matchResult.winner
     ? "draw"
     : normalizedMode.value === "local" ? "none" : matchResult.winner === humanColor.value ? "win" : "loss";
@@ -14725,11 +14725,11 @@ async function reasonCpuMove(planMove: string | null, legalMoves: string[]) {
 
 // 将棋AI(論理)の心の声(docs/disciple-mode-design.mdの43章)。盤の枠が十分に大きい画面(タブレット・PC)だけ、上側の名札の横に出す。
 // 選んだ理由(考えたときの記録)を言葉にするだけで、新しく読まない。言葉の部品は将棋AI(論理)と一緒に遅れて読む。
-let reasonVoiceModule: typeof import("./core/reason-voice.mjs") | null = null;
+let reasonVoiceModule: typeof import("./core/ai/reason-voice.mjs") | null = null;
 async function noteReasonThought(sfen: string, thought: any, lastMove: string | null, ply: number) {
   const generation = matchGeneration;
   try {
-    reasonVoiceModule ??= await import("./core/reason-voice.mjs");
+    reasonVoiceModule ??= await import("./core/ai/reason-voice.mjs");
   } catch (error) {
     onLazyLoadError(error);
     return;

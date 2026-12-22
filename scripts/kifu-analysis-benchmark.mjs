@@ -18,8 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createNodeEngine, projectRoot } from "./lib/node-engine.mjs";
 import { benchmarkGames } from "./lib/kifu-benchmark-games.mjs";
-import { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } from "../src/core/kifu-analysis-pipeline.mjs";
-import { winRate } from "../src/core/god-move.mjs";
+import { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } from "../src/core/analysis/kifu-analysis-pipeline.mjs";
+import { winRate } from "../src/core/coach/god-move.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

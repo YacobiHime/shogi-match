@@ -12,12 +12,12 @@
   3. **自分の対局の中継**：大会の自分の対局の棋譜（手と考えた時間）を残す。あとで、ほかの棋士の対局と同じ中継の画面で、解説・コメント・勝率バーつきで振り返れる。入口は終局の結果の窓の「中継で振り返る」と、大会の中継の一覧の「あなたの対局」。
 - **誰のためか**：大会を勝ち上がる人。勝った一局を味わい直し、どこで寄せ切ったかを誇れるようにする（このゲームの柱「大会をもっと楽しむ」）。
 - **決めたこと**
-  1. **「N手詰め」の数え方**（`src/core/mate-finish.mjs`の`finishingMate`）：詰将棋と同じく、詰ませた側の**最後の王手の連続**を、両者の手を合わせて数える（王手→応手→王手…→詰み）。最後の手が詰みでなければ数えない（投了・千日手など）。王手でない静かな手（詰めろ）で寄せたあと1手で詰ませたなら「1手詰め」。相手がもっと粘れたかは問わない（その局で実際に指された寄せを数える）。
+  1. **「N手詰め」の数え方**（`src/core/match/mate-finish.mjs`の`finishingMate`）：詰将棋と同じく、詰ませた側の**最後の王手の連続**を、両者の手を合わせて数える（王手→応手→王手…→詰み）。最後の手が詰みでなければ数えない（投了・千日手など）。王手でない静かな手（詰めろ）で寄せたあと1手で詰ませたなら「1手詰め」。相手がもっと粘れたかは問わない（その局で実際に指された寄せを数える）。
      - 理由：盤の上の手順だけで決まり、終局の瞬間にすぐ出せる（D:3-3 遅さは罪）。エンジンの読みに頼ると、解析が終わるまで演出できない。
      - ユーザーの大会の対局では、CPUは投了しない（詰むまで指す）ので、勝ちはほぼ詰みで決まる。
   2. **演出の重さ**（G:3-1）：詰ませる勝ちは段階6。寄せの手数で判子の大きさを1段上げる（9手以上で1段、15手以上で紙吹雪）。長い寄せほど「どれぐらい良いことをしたか」が伝わる（D:4-8）。自己最長を更新したら「自己最長！」を添える（D:5-4 ほめてやれ）。前の記録がないときは「自己最長」と言わない（1局目は比べるものがない）。
   3. **記録**（`mate-finish:v1`）：寄せ切った局の数、いちばん長い寄せ（手数・大会・回戦・相手・日付）、最近の10局。数える範囲は大会の対局だけ（自由対局・教室は数えない。G:6-1の5）。
-  4. **観戦記**：ふつうの対局の観戦記は`src/core/game-kansenki.mjs`の`writeGameKansenki`。見出し（勝った寄せの手数か、手数）・戦型・形勢の分かれ目（その局でやこび姫の読みがあったときだけ）・終局と寄せ。保存は観戦記と同じ`kansenki:v1`。大会の対局がふえるので、残す数を30局から60局にする。
+  4. **観戦記**：ふつうの対局の観戦記は`src/core/relay/game-kansenki.mjs`の`writeGameKansenki`。見出し（勝った寄せの手数か、手数）・戦型・形勢の分かれ目（その局でやこび姫の読みがあったときだけ）・終局と寄せ。保存は観戦記と同じ`kansenki:v1`。大会の対局がふえるので、残す数を30局から60局にする。
   5. **自分の対局の中継**：
      - 終局したら、手・考えた時間（両者。秒）・終わり方・寄せの手数を`my-games:v1`に残す（新しい30局）。
      - 中継の画面は棋譜を作る代わりに、残した手を1手ずつ軽いエンジンで読み、勝率・読み筋・最善手との差・悪手の印を付ける（`relay-game.mjs`の`replayKifuGame`）。読み終えた分は中継の棋譜と同じく保存し、2回目からはすぐ出す。
@@ -28,11 +28,11 @@
 
 ## 2. 実装（2026-10-29、実装・自動テスト済み）
 
-- **寄せの記録**：`src/core/mate-finish.mjs`（`mateStreak`・`finishingMate`・`mateTier`・`mateFinishText`・`mateKansenkiSentence`・`loadMateRecords`・`addMateRecord`・`saveMateRecords`。保存は`mate-finish:v1`）。テストは`mate-finish.test.mjs`（▲5二飛 △6一玉 ▲7二金の3手詰め、静かな手のあとの1手詰め、詰みでない棋譜、重さ・言葉、記録の自己最長と上限）。
+- **寄せの記録**：`src/core/match/mate-finish.mjs`（`mateStreak`・`finishingMate`・`mateTier`・`mateFinishText`・`mateKansenkiSentence`・`loadMateRecords`・`addMateRecord`・`saveMateRecords`。保存は`mate-finish:v1`）。テストは`mate-finish.test.mjs`（▲5二飛 △6一玉 ▲7二金の3手詰め、静かな手のあとの1手詰め、詰みでない棋譜、重さ・言葉、記録の自己最長と上限）。
 - **演出**：終局の判子の大きさは`match-presence.mjs`の`finishStamp`の`mateTier`（9手以上で1段、15手以上で紙吹雪も）。対局画面（`src/ShogiMatchGame.vue`）は、詰ませて勝ったら`noteMateFinish`で数えて記録し、判子の下（`data-finish-mate`。自己最長なら「自己最長！」）と結果の窓（`data-result-mate`）に出す。
-- **観戦記**：タイトル戦の観戦記（`title-day.mjs`の`writeKansenki`）は`mate`を受け取り、見出し（3手以上の寄せなら「○○、7手詰めで寄せ切る」）と最後の段落に寄せの一文を足す。ふつうの対局は`src/core/game-kansenki.mjs`の`writeGameKansenki`（形勢の分かれ目はやこび姫の読みで残した勝率`gameRates`から）。対局画面の`writeTournamentKansenki`が大会のすべての対局で書く。残す数は60局。
+- **観戦記**：タイトル戦の観戦記（`title-day.mjs`の`writeKansenki`）は`mate`を受け取り、見出し（3手以上の寄せなら「○○、7手詰めで寄せ切る」）と最後の段落に寄せの一文を足す。ふつうの対局は`src/core/relay/game-kansenki.mjs`の`writeGameKansenki`（形勢の分かれ目はやこび姫の読みで残した勝率`gameRates`から）。対局画面の`writeTournamentKansenki`が大会のすべての対局で書く。残す数は60局。
 - **自分の対局の中継**：
-  - 保存：`src/core/my-games.mjs`（`myGameRecord`・`loadMyGames`・`saveMyGame`・`myRelaySpec`・`myRelayKey`。`my-games:v1`、新しい30局）。対局画面は手ごとの考えた時間（`moveSeconds`）を数え、終局で`saveOwnGame`が残す。
+  - 保存：`src/core/relay/my-games.mjs`（`myGameRecord`・`loadMyGames`・`saveMyGame`・`myRelaySpec`・`myRelayKey`。`my-games:v1`、新しい30局）。対局画面は手ごとの考えた時間（`moveSeconds`）を数え、終局で`saveOwnGame`が残す。
   - 中継：`relay-game.mjs`の`replayKifuGame`が、残した手を1手ずつ読み、評価値・損・最善手・読み筋・印（序盤の小さな損は定跡、300点以上は疑問手、800点以上は決め手の悪手）を付ける。`useRelayGenerator.ts`は、項目に`kifu`があればこちらを使う。読んだ棋譜は中継の棋譜と同じく保存する。
   - 解説：`relay-commentary.mjs`は、プレイヤー本人（`kind: 'user'`）の局を「あなたの対局をふり返るよ」と紹介し、次の相手の台詞を出さず、分身と同じくきつい笑いを出さない（`isYou`）。詰みで終わった局はすべての中継で「最後はN手詰め」と言い、終局の札にも書く。
   - 入口：結果の窓の「中継で振り返る」（`data-my-relay`。大会の画面の`relayKey`で開く）と、中継の一覧の「あなたの対局」（`relay-games.mjs`の`RELAY_SECTIONS.mine`。どの大会の対局も新しい順。行に「あなたの勝ち・7手詰め」）。中継の画面の上に「あなたの対局」の札。
@@ -76,7 +76,7 @@
 
 ### 4-3. 実装（2026-11-19、実装・自動テスト済み）
 
-- `src/core/kansenki-writer.mjs`：棋譜の出来事`gameFacts`（手ごとの指した側・言葉・取った駒・打ち・成り・王手と、駒の損得の線）、見立て`storyOf`、記事`writeArticle`（見出し`HEADLINES`・序盤`OPENING`・局後の談話`COMMENTS`の言い回しと、種で選ぶ`chooser`）。
+- `src/core/relay/kansenki-writer.mjs`：棋譜の出来事`gameFacts`（手ごとの指した側・言葉・取った駒・打ち・成り・王手と、駒の損得の線）、見立て`storyOf`、記事`writeArticle`（見出し`HEADLINES`・序盤`OPENING`・局後の談話`COMMENTS`の言い回しと、種で選ぶ`chooser`）。
 - `game-kansenki.mjs`の`writeGameKansenki`と`title-day.mjs`の`writeKansenki`は、`writeArticle`を呼ぶ入口にした（タイトル戦は1日目の段落と勝ちメシを渡す）。
 - 対局画面の`writeTournamentKansenki`が、棋譜・終わり方・相手の見落としの手数・相手の段と得意戦法を渡す。
 - 画面：`TitleDaySheet.vue`の観戦記（`data-kansenki-subhead`・`data-kansenki-lead`・`data-kansenki-chart`・`data-kansenki-facts`・◆の小見出し）。保存の形は同じ`kansenki:v1`（`subhead`・`lead`・`sections`・`curve`・`curveKind`・`facts`を足した）。

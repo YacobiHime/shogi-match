@@ -1,6 +1,6 @@
-import { ShogiEngine } from "../../core/engine.js";
-import { analysisPointsFromResults, analyzeKifuStaged, STAGED_ANALYSIS_PLANS } from "../../core/kifu-analysis-pipeline.mjs";
-import { formatHintMove } from "../../core/match-assists.mjs";
+import { ShogiEngine } from "../../core/ai/engine.js";
+import { analysisPointsFromResults, analyzeKifuStaged, STAGED_ANALYSIS_PLANS } from "../../core/analysis/kifu-analysis-pipeline.mjs";
+import { formatHintMove } from "../../core/coach/match-assists.mjs";
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from "../../game-state";
 import { type EngineFactory, engineLane, movesPosition } from "./analysisEngines";
 

@@ -3,11 +3,11 @@
 // 使い方: node scripts/skill-test-audit.mjs [--engine]   (--engineを付けると、受けの全部の手の読みと判断の読み直しもする。数分かかる)
 import "./lib/ts-register.mjs";
 import { Position } from "tsshogi";
-import { comparableScore } from "../src/core/move-selection.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
 import { createNodeEngine, legalMoves, search } from "./lib/node-engine.mjs";
-import { profitableCaptures, savingMoves } from "../src/core/skill-test-promise.mjs";
-import { detectTesujiShape } from "../src/core/tesuji-shape.mjs";
-const { SKILL_TEST_BANK } = await import("../src/core/skill-test-bank.mjs");
+import { profitableCaptures, savingMoves } from "../src/core/skill/skill-test-promise.mjs";
+import { detectTesujiShape } from "../src/core/coach/tesuji-shape.mjs";
+const { SKILL_TEST_BANK } = await import("../src/core/skill/skill-test-bank.mjs");
 
 const WITH_ENGINE = process.argv.includes("--engine");
 const items = SKILL_TEST_BANK.filter(({ type }) => type !== "mate");

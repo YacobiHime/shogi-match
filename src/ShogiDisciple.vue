@@ -850,43 +850,43 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch as vueWatch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import NovelScene from "./NovelScene.vue";
-import { libraryScene } from "./core/novel-library.mjs";
-import { aiHint, addBookGame, bookEntry, bookList, reviewRows, ruleNote, thoughtLine, thoughtReading } from "./core/disciple-review.mjs";
-import { REVIEW_CAUSES, REVIEW_CAUSE_ORDER, causeExplain, causeLabel, goodMoves, judgeReviewGuess, reviewMarks } from "./core/disciple-causes.mjs";
-import { charmById, resolveScene } from "./core/disciple-events.mjs";
-import { TEAM_SIZE, defaultTeam, friendPool, joinIchimon, loadIchimon, pickTeam, saveIchimon } from "./core/disciple-ichimon.mjs";
-import { DISCIPLE_SLOT_TEXT as SLOT_TEXT, deleteDiscipleSlot, discipleSlotCards, switchDiscipleSlot } from "./core/disciple-slots.mjs";
+import { libraryScene } from "./core/story/novel-library.mjs";
+import { aiHint, addBookGame, bookEntry, bookList, reviewRows, ruleNote, thoughtLine, thoughtReading } from "./core/disciple/disciple-review.mjs";
+import { REVIEW_CAUSES, REVIEW_CAUSE_ORDER, causeExplain, causeLabel, goodMoves, judgeReviewGuess, reviewMarks } from "./core/disciple/disciple-causes.mjs";
+import { charmById, resolveScene } from "./core/disciple/disciple-events.mjs";
+import { TEAM_SIZE, defaultTeam, friendPool, joinIchimon, loadIchimon, pickTeam, saveIchimon } from "./core/disciple/disciple-ichimon.mjs";
+import { DISCIPLE_SLOT_TEXT as SLOT_TEXT, deleteDiscipleSlot, discipleSlotCards, switchDiscipleSlot } from "./core/disciple/disciple-slots.mjs";
 import { STANDARD_SFEN } from "./game-state";
 import ShoreikaiNameboard from "./ShoreikaiNameboard.vue";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
-import { MEMBER_MASTERY_MAX, memberMakeup, societyView, systemCardsOf } from "./core/disciple-society.mjs";
+import { MEMBER_MASTERY_MAX, memberMakeup, societyView, systemCardsOf } from "./core/disciple/disciple-society.mjs";
 import {
   APTITUDE_KEYS, APTITUDE_LABELS, CAUSES, DISCIPLES, MOOD_SCALE, PLAY_STYLES, STAT_KEYS, STAT_LABELS, STAT_MAX, TRAININGS, moverOfPly, skillById, statRank,
-} from "./core/disciple-strength.mjs";
-import { levelGradeName } from "./core/tournament-world.mjs";
+} from "./core/disciple/disciple-strength.mjs";
+import { levelGradeName } from "./core/world/tournament-world.mjs";
 import {
   FRIENDS, PLANS, RESEARCH, WORDS, applyFindings, planBookOf, praiseLine, chooseAction, chooseWords, createDiscipleRun, dayResultView, discipleView, endCardText, eyeDan, forgetTeaching, learnPlan, loadDiscipleRun, playEvent, saveDiscipleRun, skipLearn, teachAdvice, teachMasterOpening, teachRule, forgetRuleOf, toggleTeachingCond, watchSpec,
-} from "./core/disciple-run.mjs";
-import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple-advice.mjs";
-import { sfenAfter } from "./core/pro-cut.mjs";
-import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, nextRuleSlot, ruleExamples, ruleLimit, ruleOverflow, ruleRestate, ruleRows, ruleSummary, ruleText, ruledCount, widenCandidate, widenSay } from "./core/disciple-rules.mjs";
-import { moveEffects } from "./core/move-effects.mjs";
-import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple-plans.mjs";
-import { loadMyGames } from "./core/my-games.mjs";
-import { moveLabel } from "./core/research-record.mjs";
-import { LESSON_ROUNDS, autoPick, cardById, cardFits, lessonHands, scoreLesson } from "./core/disciple-lesson.mjs";
+} from "./core/disciple/disciple-run.mjs";
+import { ADVICE_PER_GAME, adviceConditions, adviceRows, advisedCount, condText, judgeAdvice } from "./core/disciple/disciple-advice.mjs";
+import { sfenAfter } from "./core/pro-year/pro-cut.mjs";
+import { RULES_PER_GAME, RULE_PICK_MAX, draftRule, narrowSay, nearMisses, nextRuleSlot, ruleExamples, ruleLimit, ruleOverflow, ruleRestate, ruleRows, ruleSummary, ruleText, ruledCount, widenCandidate, widenSay } from "./core/disciple/disciple-rules.mjs";
+import { moveEffects } from "./core/rules/move-effects.mjs";
+import { NOTE_SOURCE_LABELS, masterGameCount, noteRows, planCard } from "./core/disciple/disciple-plans.mjs";
+import { loadMyGames } from "./core/relay/my-games.mjs";
+import { moveLabel } from "./core/analysis/research-record.mjs";
+import { LESSON_ROUNDS, autoPick, cardById, cardFits, lessonHands, scoreLesson } from "./core/disciple/disciple-lesson.mjs";
 import { useEngineGame } from "./composables/match/useEngineGame";
-import { paceMs, watchClocks } from "./core/watch-pace.mjs";
+import { paceMs, watchClocks } from "./core/disciple/watch-pace.mjs";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
-import { createWatchWaza, planNames, watchAdviceStep, watchMagicStep, watchMemoStep, watchRuleStep, watchWazaStep } from "./core/watch-waza.mjs";
-import { WAZA_EFFECT_KEY, wazaChime } from "./core/move-waza.mjs";
+import { createWatchWaza, planNames, watchAdviceStep, watchMagicStep, watchMemoStep, watchRuleStep, watchWazaStep } from "./core/disciple/watch-waza.mjs";
+import { WAZA_EFFECT_KEY, wazaChime } from "./core/effects/move-waza.mjs";
 import { createWazaAudio } from "./waza-audio";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
 import { createSfxAudio } from "./sfx-audio";
-import { celebrationPlan } from "./core/celebration-sound.mjs";
-import { discipleResultSound, uiSoundPlan } from "./core/ui-sound.mjs";
-import { finishingMate } from "./core/mate-finish.mjs";
-import { isStageScreen, stageScaleOf } from "./core/disciple-stage.mjs";
+import { celebrationPlan } from "./core/effects/celebration-sound.mjs";
+import { discipleResultSound, uiSoundPlan } from "./core/effects/ui-sound.mjs";
+import { finishingMate } from "./core/match/mate-finish.mjs";
+import { isStageScreen, stageScaleOf } from "./core/disciple/disciple-stage.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 
 const props = defineProps({

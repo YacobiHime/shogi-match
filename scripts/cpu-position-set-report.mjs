@@ -1,17 +1,17 @@
 // node --import ./scripts/lib/ts-register.mjs scripts/cpu-position-set-report.mjs --logic --runs 200
 import fs from "node:fs";
 import { Position } from "tsshogi";
-import { cpuPositionVariants } from "../src/core/cpu-position-set.mjs";
+import { cpuPositionVariants } from "../src/core/ai/cpu-position-set.mjs";
 import "./lib/ts-register.mjs";
-const { chooseLogicMove } = await import("../src/core/logic-ai.mjs");
-const { chooseAwareMove } = await import("../src/core/aware-move-choice.mjs");
-const { analyzePosition } = await import("../src/core/position-awareness.mjs");
+const { chooseLogicMove } = await import("../src/core/ai/logic-ai.mjs");
+const { chooseAwareMove } = await import("../src/core/ai/aware-move-choice.mjs");
+const { analyzePosition } = await import("../src/core/ai/position-awareness.mjs");
 import { chooseLegacyCpuMove as chooseCpuMove } from "./lib/legacy-cpu-move-choice.mjs";
-import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, searchSettingsForSkill } from "../src/core/strength-settings.mjs";
+import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, searchSettingsForSkill } from "../src/core/ai/strength-settings.mjs";
 import { purposefulCalibration } from "./lib/purposeful-calibration.mjs";
-import { createNaturalnessEvaluator } from "../src/core/move-naturalness.mjs";
-import { mirrorUsiMove } from "../src/core/opening-guide.mjs";
-import { applyUsiToBoard, attackersOf, guardsSquare, parseSfenState, parseUsiMove } from "../src/core/piece-movement.mjs";
+import { createNaturalnessEvaluator } from "../src/core/ai/move-naturalness.mjs";
+import { mirrorUsiMove } from "../src/core/opening/opening-guide.mjs";
+import { applyUsiToBoard, attackersOf, guardsSquare, parseSfenState, parseUsiMove } from "../src/core/rules/piece-movement.mjs";
 import { createNodeEngine, search, legalMoves, seededRandom } from "./lib/node-engine.mjs";
 
 const option = (key, fallback) => {

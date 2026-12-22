@@ -2,10 +2,10 @@
 // 分類の偏り(どれかに寄りすぎていないか)・印にならなかった手の割合・作戦負けの区間の出かたを見る。
 // 使い方: npx vite-node scripts/disciple-cause-report.mjs -- [--games 8] [--disciple tsumugi]
 import { createNodeEngine } from './lib/node-engine.mjs';
-import { playEngineGame } from '../src/core/engine-game.mjs';
-import { createDiscipleRun, watchSpec } from '../src/core/disciple-run.mjs';
-import { CAUSE_RULES, REVIEW_CAUSE_ORDER, classifyMove, planSection, reviewMarks, winChanceOf } from '../src/core/disciple-causes.mjs';
-import { MARK_MIN_LOSS, discipleWatchMoves } from '../src/core/disciple-strength.mjs';
+import { playEngineGame } from '../src/core/ai/engine-game.mjs';
+import { createDiscipleRun, watchSpec } from '../src/core/disciple/disciple-run.mjs';
+import { CAUSE_RULES, REVIEW_CAUSE_ORDER, classifyMove, planSection, reviewMarks, winChanceOf } from '../src/core/disciple/disciple-causes.mjs';
+import { MARK_MIN_LOSS, discipleWatchMoves } from '../src/core/disciple/disciple-strength.mjs';
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

@@ -74,12 +74,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import NovelScene from "../NovelScene.vue";
-import { parseNovelScript } from "../core/novel-script.mjs";
+import { parseNovelScript } from "../core/story/novel-script.mjs";
 import {
   BACKGROUND_LABELS, NOVEL_ACTS, NOVEL_CHARACTERS, NOVEL_EMOTES, NOVEL_SCREEN, NOVEL_TEXT_STYLES, NOVEL_TONES, fillScene,
-} from "../core/novel-direction.mjs";
-import { SFX } from "../core/novel-sound.mjs";
-import { SAMPLE_SCENE_ID, librarySceneIds, libraryScript } from "../core/novel-library.mjs";
+} from "../core/story/novel-direction.mjs";
+import { SFX } from "../core/story/novel-sound.mjs";
+import { SAMPLE_SCENE_ID, librarySceneIds, libraryScript } from "../core/story/novel-library.mjs";
 
 /** 下書きの保存(このページだけ。ゲームの保存とは別)。 */
 const DRAFT = "novel-editor-draft";

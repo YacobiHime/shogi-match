@@ -20,12 +20,12 @@
 
 ## 決めたこと
 
-- **記録**（`src/core/review-problems.mjs`の`buildReviewProblem`）
+- **記録**（`src/core/problems/review-problems.mjs`の`buildReviewProblem`）
   - 対局のあとの裏の解析（自由対局・竜王戦。`usePlayInsightAnalysis.ts`・`useRyuoStatsAnalysis.ts`）と、棋譜解析の振り返り（`useGuidedReview.ts`）で見つけた、プレイヤーが見逃した詰みを記録する。
   - 指す前の局面の解析の読み筋（pv）を手数分だけ取り、`problem-solver.ts`の`isMatingLine`で「どの手も指せる・攻め方の手はすべて王手・最後は詰み」を確かめる。確かめられたら、15手詰めまで、その手順を答えにした問題（`kind: 'line'`、`source: 'game'`）にする。
   - 読み筋がない・確かめられないときは、3手詰めまで、答えを書かない詰み探索だけの問題（`kind: 'mate'`。いままでどおり）にする。長い詰みは、実戦の局面では駒が多く、探索の時間の上限にかかるため。
   - 覚えるのは新しい40問まで（前は30問）。同じ局面は新しいほうで置き換える。保存は今までと同じ`yacobihime:shogi-match:review-problems:v1`。前の保存（3手詰めまでの`kind: 'mate'`）もそのまま読む。
-- **判定**（`src/core/problem-set.mjs`の`judgeLineMove`・`judgeGameDeviation`）
+- **判定**（`src/core/problems/problem-set.mjs`の`judgeLineMove`・`judgeGameDeviation`）
   - 読み筋どおりの手はすぐ正解にして、相手の応手も読み筋から出す（探索を待たせない。G:3-3）。
   - 読み筋と違う王手は`judgeMateStep`（遠回りは認めない`slack: 0`）で、残りの手数で詰むかを確かめる。詰めば「対局の読み筋とは違うけど、◯◯でも詰むよ」と正解にし、相手の応手は探索で決めて続ける。そのあとは読み筋を使わず、手ごとに探索で判定する（`Game_Nintendo_Implementation.md`の9章「別の正しい答えを不正解にしない」）。
   - 詰まない王手は逃げ方を見せ、王手でない手は王手を促す（問題集と同じ）。探索が時間内に読み切れなかった手は、責めずに「読み切れなかったよ」と伝える。

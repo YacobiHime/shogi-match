@@ -193,11 +193,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import FormationThumb from "./FormationThumb.vue";
 import OpeningFortune from "./OpeningFortune.vue";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
-import { openingExplanation } from "./core/opening-explanations.mjs";
-import { OPENING_PLAN_GROUPS, OPENING_PLAN_TIERS, OPENING_STYLE_LABELS } from "./core/opening-catalog.mjs";
-import { AUTO_CASTLE, castleAdviceApplies, recommendCastle } from "./core/castle-advice.mjs";
-import { openingFormationSteps, openingStepLabel } from "./core/opening-formation.mjs";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening/opening-guide.mjs";
+import { openingExplanation } from "./core/opening/opening-explanations.mjs";
+import { OPENING_PLAN_GROUPS, OPENING_PLAN_TIERS, OPENING_STYLE_LABELS } from "./core/opening/opening-catalog.mjs";
+import { AUTO_CASTLE, castleAdviceApplies, recommendCastle } from "./core/opening/castle-advice.mjs";
+import { openingFormationSteps, openingStepLabel } from "./core/opening/opening-formation.mjs";
 
 export type OpeningPlanView = {
   id: string; strategyId: string; castles: readonly string[]; group: string; tier: string;

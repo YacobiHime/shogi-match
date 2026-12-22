@@ -7,19 +7,19 @@ import {
   nextGuidedReviewSpeed,
   normalizeGuidedReviewSpeed,
   type CpuOversight,
-} from "../../core/guided-review.mjs";
-import { formatHintMove } from "../../core/match-assists.mjs";
-import { judgeMateStep } from "../../core/problem-solver";
-import { formatPrincipalVariation } from "../../core/reference-kifu-analysis.mjs";
+} from "../../core/analysis/guided-review.mjs";
+import { formatHintMove } from "../../core/coach/match-assists.mjs";
+import { judgeMateStep } from "../../core/problems/problem-solver";
+import { formatPrincipalVariation } from "../../core/analysis/reference-kifu-analysis.mjs";
 import {
   appendReviewMove,
   moveReviewCursor,
   previewReviewLine,
   visibleReviewMoves,
-} from "../../core/review-navigation.mjs";
+} from "../../core/analysis/review-navigation.mjs";
 import type { AnalysisPoint } from "./analysisEngines";
-import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/review-problems.mjs";
-import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/review-queue.mjs";
+import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/problems/review-problems.mjs";
+import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/problems/review-queue.mjs";
 import { appendUsiMove, createGameRecord } from "../../game-state";
 
 export type GuidedReviewQuiz = {
@@ -95,7 +95,7 @@ type GuidedReviewDeps = {
 
 /*
  * 終局後の「対局を振り返る」。棋譜解析の結果から、開始局面から1手ずつ自動で並べ、
- * 敗着や見逃した詰みの前で止まって考えさせる。台本はcore/guided-review.mjsが作る。
+ * 敗着や見逃した詰みの前で止まって考えさせる。台本はcore/analysis/guided-review.mjsが作る。
  */
 export function useGuidedReview(deps: GuidedReviewDeps) {
   const {
@@ -250,7 +250,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
   }
 
   /**
-   * 見逃した詰みの局面を、問題集の「あなたの対局から」の問題にして、復習の箱へ入れる(core/review-problems.mjs)。
+   * 見逃した詰みの局面を、問題集の「あなたの対局から」の問題にして、復習の箱へ入れる(core/problems/review-problems.mjs)。
    * 解析の読み筋(bestLine)が詰みまで確かめられれば、長い詰みも問題にする。
    * 日をあけて「やこび姫からの1問」に出る。保存できない環境では何もしない。
    */

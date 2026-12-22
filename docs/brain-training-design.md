@@ -145,11 +145,11 @@
 
 | もの | 置き場所 | 内容 |
 |---|---|---|
-| 記録・段・今日のメニュー・続けた日数 | `src/core/brain-training.mjs`（新） | 保存`yacobihime:shogi-match:brain-training:v1`（読めない値は捨てて遊べる）、階段の上げ下げ（`nextLevel`）、自己ベスト、日ごとの記録（30日分）、今日の3種目の並び（`todayMenu`）、宮殿の講の進み |
-| ちらっと盤の問題 | `src/core/brain-glance.mjs`（新） | 乱数の種から問題を作る（真ん中の駒・玉の方向・じゃまの駒）、段ごとの見せる時間、採点 |
-| 盤面の記憶の問題 | `src/core/brain-board-memory.mjs`（新） | 段ごとの局面の出どころ（完成形・序盤の局面・でたらめな配置）、採点（駒ごとの○×）、囲いをまるごと当てたかの判定 |
-| 頭の中の盤の問題 | `src/core/brain-mental-board.mjs`（新） | 乱数の種から局面と合法な指し手と問いを作る（`game-state`で指す）、採点 |
-| 場所法の講・宮殿・言葉 | `src/core/memory-palace.mjs`（新）、言葉は`src/data/memory-palace-words.mjs`（新） | お城の30か所、講の中身、言葉200語、自分の宮殿（保存）、思い出しの採点、講6の手順（`opening-guide.mjs`の四間飛車と美濃囲いの`blackMoves`から作る） |
+| 記録・段・今日のメニュー・続けた日数 | `src/core/brain/brain-training.mjs`（新） | 保存`yacobihime:shogi-match:brain-training:v1`（読めない値は捨てて遊べる）、階段の上げ下げ（`nextLevel`）、自己ベスト、日ごとの記録（30日分）、今日の3種目の並び（`todayMenu`）、宮殿の講の進み |
+| ちらっと盤の問題 | `src/core/brain/brain-glance.mjs`（新） | 乱数の種から問題を作る（真ん中の駒・玉の方向・じゃまの駒）、段ごとの見せる時間、採点 |
+| 盤面の記憶の問題 | `src/core/brain/brain-board-memory.mjs`（新） | 段ごとの局面の出どころ（完成形・序盤の局面・でたらめな配置）、採点（駒ごとの○×）、囲いをまるごと当てたかの判定 |
+| 頭の中の盤の問題 | `src/core/brain/brain-mental-board.mjs`（新） | 乱数の種から局面と合法な指し手と問いを作る（`game-state`で指す）、採点 |
+| 場所法の講・宮殿・言葉 | `src/core/brain/memory-palace.mjs`（新）、言葉は`src/data/memory-palace-words.mjs`（新） | お城の30か所、講の中身、言葉200語、自分の宮殿（保存）、思い出しの採点、講6の手順（`opening-guide.mjs`の四間飛車と美濃囲いの`blackMoves`から作る） |
 | 画面 | `src/ShogiBrainTraining.vue`（新。入口・種目・結果・根拠のシート）、種目ごとの部品`src/brain/*.vue`（新） | 盤は`ShogiMatchBoard`の見た目を使う |
 | ホーム | `src/ShogiMatchGame.vue`のホーム（まなぶの3枚・図鑑のタイル）、図鑑の棚のシート（対局中の棚を共通にし、`dexShelfFrom: "home" | "match"`で閉じるボタンの言葉と戻り先を変える） | |
 
@@ -199,11 +199,11 @@
 
 | もの | 置き場所 |
 |---|---|
-| 記録・階段・今日の3種目・日ごとの記録・続けた日数 | `src/core/brain-training.mjs`（`nextStair`・`startLevel`・`recordBrainSession`・`todayMenu`・`growthSince`・`brainStreak`、保存`brain-training:v1`） |
-| ちらっと盤 | `src/core/brain-glance.mjs`（`GLANCE_LEVELS`・`glanceProblem`・`scoreGlance`・`glanceTimingValid`・`glanceSummary`）、画面`src/brain/BrainGlance.vue` |
-| 盤面の記憶 | `src/core/brain-board-memory.mjs`（`BOARD_MEMORY_LEVELS`・`MEMORY_FORMATIONS`・`boardMemoryProblem`・`scoreBoardMemory`・`boardMemorySummary`）、画面`src/brain/BrainBoardMemory.vue` |
-| 頭の中の盤 | `src/core/brain-mental-board.mjs`（`MENTAL_LEVELS`・`mentalProblem`・`mentalPieceChoices`・`mentalSummary`）、画面`src/brain/BrainMentalBoard.vue` |
-| 記憶の宮殿 | `src/core/memory-palace.mjs`（`CASTLE_LOCI`・`PALACE_LESSONS`・`palaceWordSet`・`nextPracticeCount`・`shogiSequence`・`cleanCustomLoci`）、言葉と格言`src/data/memory-palace-words.mjs`、画面`src/brain/BrainPalace.vue` |
+| 記録・階段・今日の3種目・日ごとの記録・続けた日数 | `src/core/brain/brain-training.mjs`（`nextStair`・`startLevel`・`recordBrainSession`・`todayMenu`・`growthSince`・`brainStreak`、保存`brain-training:v1`） |
+| ちらっと盤 | `src/core/brain/brain-glance.mjs`（`GLANCE_LEVELS`・`glanceProblem`・`scoreGlance`・`glanceTimingValid`・`glanceSummary`）、画面`src/brain/BrainGlance.vue` |
+| 盤面の記憶 | `src/core/brain/brain-board-memory.mjs`（`BOARD_MEMORY_LEVELS`・`MEMORY_FORMATIONS`・`boardMemoryProblem`・`scoreBoardMemory`・`boardMemorySummary`）、画面`src/brain/BrainBoardMemory.vue` |
+| 頭の中の盤 | `src/core/brain/brain-mental-board.mjs`（`MENTAL_LEVELS`・`mentalProblem`・`mentalPieceChoices`・`mentalSummary`）、画面`src/brain/BrainMentalBoard.vue` |
+| 記憶の宮殿 | `src/core/brain/memory-palace.mjs`（`CASTLE_LOCI`・`PALACE_LESSONS`・`palaceWordSet`・`nextPracticeCount`・`shogiSequence`・`cleanCustomLoci`）、言葉と格言`src/data/memory-palace-words.mjs`、画面`src/brain/BrainPalace.vue` |
 | 盤の部品 | `src/brain/BrainBoard.vue`（駒・薄い駒・緑と赤の升の印・座標・押せる盤）。駒の字は盤の幅に合わせる（`container-type`）ので、駒が増えても升の高さが変わらない |
 | 道場の入口・結果・根拠のシート | `src/ShogiBrainTraining.vue`（遊べる種目`AVAILABLE`、根拠の文`EVIDENCE`は1章の「言ってよいこと」だけ） |
 | ホーム | `src/ShogiMatchGame.vue`の脳トレのタイル（`data-brain-tile`・`openBrainTraining`）、図鑑のタイル（`data-dex-tile`。2026-11-24に5つの図鑑のタイルに分け、棚はやめた。`docs/home-roadmap-design.md`の7章）、画面の一覧`screens`、まだ見ていない遊びの`brain`（`home-extras.mjs`） |
@@ -360,10 +360,10 @@
 
 | もの | 置き場所 |
 |---|---|
-| 計算の問題（スピード計算の段ごとの式・N問前の並び・色で切り替えの数字と色） | `src/core/brain-calc.mjs`（新。乱数の種から同じ問題を作る。答えは整数だけ） |
-| プログラム（コースの回・測定の前と後・おさらいの時期・今日の分） | `src/core/brain-program.mjs`（新。部屋ごと。日付は`dayKey`） |
-| 自分の宮殿（場所カードの束・並べたカード・宮殿3つまで・名前の変更） | `src/core/palace-builder.mjs`（新。カードの束は`src/data/palace-cards.mjs`（新）、絵は絵文字） |
-| 学校の講・毎日の練習・きのうの言葉・数字の絵 | 今の`src/core/memory-palace.mjs`を作り直す（講の表・思い出しの採点は残す） |
+| 計算の問題（スピード計算の段ごとの式・N問前の並び・色で切り替えの数字と色） | `src/core/brain/brain-calc.mjs`（新。乱数の種から同じ問題を作る。答えは整数だけ） |
+| プログラム（コースの回・測定の前と後・おさらいの時期・今日の分） | `src/core/brain/brain-program.mjs`（新。部屋ごと。日付は`dayKey`） |
+| 自分の宮殿（場所カードの束・並べたカード・宮殿3つまで・名前の変更） | `src/core/brain/palace-builder.mjs`（新。カードの束は`src/data/palace-cards.mjs`（新）、絵は絵文字） |
+| 学校の講・毎日の練習・きのうの言葉・数字の絵 | 今の`src/core/brain/memory-palace.mjs`を作り直す（講の表・思い出しの採点は残す） |
 | 保存 | 今の`brain-training:v1`を版2（`brain-training:v2`）に移しかえる（今の種目の段・自己ベスト・日ごとの記録は残し、将棋の棚の記録にする）。宮殿は`memory-palace:v1`（新。自分の宮殿・講の進み・前の回の言葉）。読めない値は捨てて遊べる |
 | 画面 | `src/ShogiBrainTraining.vue`（入口・2つの部屋・カレンダー・根拠のシート）、種目ごとの部品`src/brain/*.vue`（新しく`BrainSpeedCalc.vue`・`BrainNBack.vue`・`BrainGlanceSymbols.vue`・`BrainSwitch.vue`・`BrainPalaceBuilder.vue`・`BrainNumberPad.vue`） |
 
@@ -405,11 +405,11 @@
 
 | もの | 置き場所 |
 |---|---|
-| 記録・判子・カレンダー・前の版の移しかえ | `src/core/brain-training.mjs`（`BRAIN_ROOMS`・`BRAIN_GAMES`（部屋・将棋の棚・記録の比べ方）・`recordBrainSession`（スピード計算は段ごとの鍵`speed-1`〜`speed-5`、小さいほど良い）・`stampRoom`・`stamped`・`stampCalendar`・`rememberRoom`・`migrateBrainRecordV1`、保存`brain-training:v2`） |
-| プログラム | `src/core/brain-program.mjs`（計算力`planCalcToday`・`completeCalcPlan`・`calcBoosterDue`・`calcNextBoosterDay`・`calcProgress`・`CALC_COURSE_SESSIONS`・`CALC_BOOSTERS`・`CALC_MEASURE`、記憶力`planMemoryToday`・`completeMemoryPractice`・`recordMemoryTest`・`memoryProgress`・`MEMORY_COURSE_SESSIONS`） |
-| 計算の問題 | `src/core/brain-calc.mjs`（`SPEED_LEVELS`・`speedProblems`・`nextSpeedLevel`、`nbackRound`・`nextNback`、`SWITCH_LEVELS`・`switchTrial`・`scoreSwitch`・`switchSummary`） |
-| 宮殿づくり | `src/core/palace-builder.mjs`（`createPalace`・`addLocus`・`renameLocus`・`moveLocus`・`removeLocus`・`restoreLocus`・`similarLoci`・`palaceReady`）、カードの束`src/data/palace-cards.mjs`（`PLACE_KINDS`・`placeDeck`。家44枚・学校28枚・道27枚・お店22枚） |
-| 学校と毎日の練習 | `src/core/memory-palace.mjs`（保存`memory-palace:v1`の`loadMemoryStore`・前の版の自分の宮殿の引き継ぎ`migrateMemoryStoreV1`、講`PALACE_LESSONS`9つ・`lessonUnlocked`・`nextLesson`・`nextDayState`、`walkQuiz`・`imageQuiz`・`digitScenes`・`listScenes`・`nameScenes`・`shogiScenes`、毎日の練習`planPractice`・`recallPool`、記憶テスト`memoryTestSet`） |
+| 記録・判子・カレンダー・前の版の移しかえ | `src/core/brain/brain-training.mjs`（`BRAIN_ROOMS`・`BRAIN_GAMES`（部屋・将棋の棚・記録の比べ方）・`recordBrainSession`（スピード計算は段ごとの鍵`speed-1`〜`speed-5`、小さいほど良い）・`stampRoom`・`stamped`・`stampCalendar`・`rememberRoom`・`migrateBrainRecordV1`、保存`brain-training:v2`） |
+| プログラム | `src/core/brain/brain-program.mjs`（計算力`planCalcToday`・`completeCalcPlan`・`calcBoosterDue`・`calcNextBoosterDay`・`calcProgress`・`CALC_COURSE_SESSIONS`・`CALC_BOOSTERS`・`CALC_MEASURE`、記憶力`planMemoryToday`・`completeMemoryPractice`・`recordMemoryTest`・`memoryProgress`・`MEMORY_COURSE_SESSIONS`） |
+| 計算の問題 | `src/core/brain/brain-calc.mjs`（`SPEED_LEVELS`・`speedProblems`・`nextSpeedLevel`、`nbackRound`・`nextNback`、`SWITCH_LEVELS`・`switchTrial`・`scoreSwitch`・`switchSummary`） |
+| 宮殿づくり | `src/core/brain/palace-builder.mjs`（`createPalace`・`addLocus`・`renameLocus`・`moveLocus`・`removeLocus`・`restoreLocus`・`similarLoci`・`palaceReady`）、カードの束`src/data/palace-cards.mjs`（`PLACE_KINDS`・`placeDeck`。家44枚・学校28枚・道27枚・お店22枚） |
+| 学校と毎日の練習 | `src/core/brain/memory-palace.mjs`（保存`memory-palace:v1`の`loadMemoryStore`・前の版の自分の宮殿の引き継ぎ`migrateMemoryStoreV1`、講`PALACE_LESSONS`9つ・`lessonUnlocked`・`nextLesson`・`nextDayState`、`walkQuiz`・`imageQuiz`・`digitScenes`・`listScenes`・`nameScenes`・`shogiScenes`、毎日の練習`planPractice`・`recallPool`、記憶テスト`memoryTestSet`） |
 | 画面 | `src/ShogiBrainTraining.vue`（入口・2つの部屋・記録・結果・根拠のシート）、`src/brain/BrainNumberPad.vue`（数字キー）・`BrainSpeedCalc.vue`・`BrainNBack.vue`・`BrainSwitch.vue`・`BrainGlance.vue`（`variant="symbols"`で記号版）・`BrainMemoryTest.vue`・`BrainOrderRecall.vue`（順に押して思い出す。とばせる）・`BrainPalaceBuilder.vue`・`BrainPalace.vue`（学校と毎日の練習） |
 | テスト | `brain-calc.test.mjs`・`brain-program.test.mjs`・`palace-builder.test.mjs`・`memory-palace.test.mjs`・`brain-training.test.mjs`（11-9の項目と、版1の移しかえ） |
 
@@ -497,16 +497,16 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 
 ### 12-4. 作る順番
 
-1. `src/core/brain-shogi-sense.mjs`（直観の問題・思い込みの問題・目隠しの詰将棋の問題・判定・段の表）とテスト。
+1. `src/core/brain/brain-shogi-sense.mjs`（直観の問題・思い込みの問題・目隠しの詰将棋の問題・判定・段の表）とテスト。
 2. 画面`src/brain/BrainShogiSense.vue`（3種目で共通の部品）と、道場への組み込み（`BRAIN_GAMES`・記録の見せ方・根拠のシート）。
 3. 確認（3つの大きさ）・README・AGENTS.md・検証記録。
 
 ### 12-5. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/core/brain-shogi-sense.mjs`：直観の問題の束`intuitionPool`（判断の問題は3択のまま、手筋の問題は正解と正解でない合法手2つ。行き先の升が重ならない。135問）、段の表`INTUITION_LEVELS`（7秒→2秒、出す問題の難しさの上限）と選び方`pickIntuition`、思い込みの問題の束`einstellungPool`（正解でない得する駒取りか王手`temptingMove`がある手筋の問題。72問、駒取り31・王手41）と判定`judgeEinstellung`、目隠しの詰将棋の束`blindMatePool`と1問`blindMateProblem`（段の表`BLIND_LEVELS`。3・5・7手詰め×手順を見せる・隠す。選択肢の2つは詰まない手で、王手を先に選ぶ）。
+- `src/core/brain/brain-shogi-sense.mjs`：直観の問題の束`intuitionPool`（判断の問題は3択のまま、手筋の問題は正解と正解でない合法手2つ。行き先の升が重ならない。135問）、段の表`INTUITION_LEVELS`（7秒→2秒、出す問題の難しさの上限）と選び方`pickIntuition`、思い込みの問題の束`einstellungPool`（正解でない得する駒取りか王手`temptingMove`がある手筋の問題。72問、駒取り31・王手41）と判定`judgeEinstellung`、目隠しの詰将棋の束`blindMatePool`と1問`blindMateProblem`（段の表`BLIND_LEVELS`。3・5・7手詰め×手順を見せる・隠す。選択肢の2つは詰まない手で、王手を先に選ぶ）。
 - `src/brain/BrainShogiSense.vue`：3種目で共通の画面。対局と同じ盤（`ShogiMatchBoard`）に、選択肢の矢印と行き先の升のA・B・Cの札、目に付く手の点線の矢印。問題のデータは種目を開いたときに読み込む（棋力テストの束・問題集の詰将棋）。
 - 盤の浮かぶ文字に、消さずに残す`pin`を足した（`BoardView.vue`の`.float-label--pin`、`ShogiMatchBoard.vue`の型）。
-- `src/core/brain-training.mjs`の`BRAIN_GAMES`に3種目（計算力の部屋の将棋の棚）。記録の見せ方は`ShogiBrainTraining.vue`の`valueText`（「n秒で選べた」「6問中n問」「5手詰め（手順を隠して）」）、根拠のシート`EVIDENCE`に3項目。
+- `src/core/brain/brain-training.mjs`の`BRAIN_GAMES`に3種目（計算力の部屋の将棋の棚）。記録の見せ方は`ShogiBrainTraining.vue`の`valueText`（「n秒で選べた」「6問中n問」「5手詰め（手順を隠して）」）、根拠のシート`EVIDENCE`に3項目。
 - テスト：`brain-shogi-sense.test.mjs`（直観の3択の行き先・正解の位置がばらける・段の時間と難しさ・判定、思い込みの目に付く手が正解でない・判定の3つ、目隠しのどの段でも正解だけが詰む・出した問題を避ける）。
 - 確かめたこと：`npm test`（2239件）・型・ビルド・`git diff --check`。ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）で、計算力の部屋の将棋の棚から3種目を開き、1問ずつ答えて答えのあとの一言を見た（例「正解！ 一間竜。ぱっと良い手が見えたね。」「答えは△8五金打（両取り）。目に付く手より、こちらのほうが良かったよ。」「正解！ ▲7二飛打で詰み。」）。横のはみ出し・画面のエラーなし。直観の札A・B・Cは、はじめ浮かんで消えていたので、残す形にして升の下寄りに置いた。
 - 確かめていないこと：実際に遊んでの難しさ（直観の秒数と問題の難しさの段、思い込み外しの6問）と、思い込み外しで盤に指す操作の手ざわりは未確認。点線の矢印の札は対局の相手の狙いと同じ「狙い」の字のまま。
@@ -720,10 +720,10 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 
 | もの | 置き場所 |
 |---|---|
-| 週・目安・今日のおすすめ・いつ稽古するか | `src/core/brain-habit.mjs`（新）。`weekStart`・`weekStrip`・`weekCounts`・`WEEK_TARGETS`・`memoryTarget`・`metWeeks`・`todayPick`・`CUE_OPTIONS`・`cueText`・`calcNextGoal`・`memoryNextGoal`・`compareRecord`（成績表の前との差） |
-| 道場の音の中身（高さ・長さ・形） | `src/core/brain-sound.mjs`（新。数字だけ。テストする）と、鳴らす`src/brain-audio.ts`（新。`novel-audio.ts`の作り方） |
+| 週・目安・今日のおすすめ・いつ稽古するか | `src/core/brain/brain-habit.mjs`（新）。`weekStart`・`weekStrip`・`weekCounts`・`WEEK_TARGETS`・`memoryTarget`・`metWeeks`・`todayPick`・`CUE_OPTIONS`・`cueText`・`calcNextGoal`・`memoryNextGoal`・`compareRecord`（成績表の前との差） |
+| 道場の音の中身（高さ・長さ・形） | `src/core/brain/brain-sound.mjs`（新。数字だけ。テストする）と、鳴らす`src/brain-audio.ts`（新。`novel-audio.ts`の作り方） |
 | 場所の動きの種類と文の型 | `src/data/palace-acts.mjs`（新）と、`memory-palace.mjs`の絵の文の作り方（`scene`を置き換える） |
-| 思い出しの箱 | `src/core/memory-box.mjs`（新。段の表・時期・採点のあと・空いた場所）、目録は`src/data/memory-treasure-sets.mjs`（新） |
+| 思い出しの箱 | `src/core/brain/memory-box.mjs`（新。段の表・時期・採点のあと・空いた場所）、目録は`src/data/memory-treasure-sets.mjs`（新） |
 | 保存 | 新しい鍵は作らない。`brain-training:v2`に`cue`（いつ稽古するか）と`cueAsked`、`memory-palace:v1`に`boxes`（箱の組）・`shelf`（宝物の棚）・`treasurePalace`を足す。どちらも足すだけで、読めない値は捨てて遊べる（前の保存はそのまま読める）。どちらの鍵もデータリセットの「脳トレ」に入っている |
 | 画面 | `src/ShogiBrainTraining.vue`（入口・部屋・成績表・箱の画面の置き場）、新しい部品は`src/brain/BrainTodayCard.vue`（今日の稽古の札）・`BrainWeekStrip.vue`（今週の帯）・`BrainCueChooser.vue`（いつ稽古する？）・`BrainReport.vue`（成績表）・`BrainCountdown.vue`（よーい・はじめ）・`BrainMemoryBox.vue`（思い出しの箱）。`BrainOrderRecall.vue`に灯籠の道、`BrainPalace.vue`の覚える画面を作り直す |
 
@@ -764,7 +764,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 | 4 手ざわり | `BrainCountdown.vue`（よーい550ms・はじめ350ms、押せば飛ばす）、正解の○、`comboStep`で五音音階を1段ずつ上げる音、3問からの連続の札、「そこまで！」、スピード計算の前の自分の影（▼前のベスト）。音は`brain-sound.mjs`の数字を`brain-audio.ts`が鳴らす。ちらっと見る・ちらっと盤・色で切り替えは`SPEED_STAIR_UP = 3`（3問続けて正解で上がる） |
 | 5 成績表 | `BrainReport.vue`。稽古帳の紙・朱の判子（押す動きと音）・前との差（`compareRecord`。伸びたら緑、下がったら前の値を並べるだけ）・金の帯は1つ・次の目標の1行 |
 | 6 からむ絵と灯籠の道 | `src/data/palace-acts.mjs`（動きの種類24・型・カードの名前から種類）。宮殿づくりのカードに`kind`を残す（名前を変えても残る）。`sceneImages`で場所の型→大げさな型を1つ。宮殿に置く画面は場所＋覚えるもの・細い道・「💡 絵のヒント」「⟳ ほかの絵」。講5と毎日の練習は場所ごとにヒントを隠した形に戻す。`BrainOrderRecall.vue`の灯籠の道（押し終えると順に灯り、鈴の音が上がる。消えた灯籠に答え。押せば飛ばす） |
-| 7 思い出しの箱 | `src/core/memory-box.mjs`（段の表・空いた場所・採点のあと・外すと戻す・言い方）、`src/data/memory-treasure-sets.mjs`（格言10・七草・月の和名・惑星・十二支。手がかりの文つき）、`memory-palace.mjs`の`chooseTreasurePalace`・`practicePalaces`・`treasureSets`（作戦の8手は対局と同じ手順から）・`treasureScenes`・`addTreasureBox`・`reviewTreasureBox`、画面は`BrainMemoryBox.vue`（一覧・目録・自分で書く・置く・入れた日・めくり札・覚え直し・結果） |
+| 7 思い出しの箱 | `src/core/brain/memory-box.mjs`（段の表・空いた場所・採点のあと・外すと戻す・言い方）、`src/data/memory-treasure-sets.mjs`（格言10・七草・月の和名・惑星・十二支。手がかりの文つき）、`memory-palace.mjs`の`chooseTreasurePalace`・`practicePalaces`・`treasureSets`（作戦の8手は対局と同じ手順から）・`treasureScenes`・`addTreasureBox`・`reviewTreasureBox`、画面は`BrainMemoryBox.vue`（一覧・目録・自分で書く・置く・入れた日・めくり札・覚え直し・結果） |
 | 8 部屋 | 計算力の部屋はコースの道（10回・測定・1か月と3か月のおさらい）と自由練習の札、記憶力の部屋は6週間のマス・記憶の道（押すとその場所へ）・わたしの宮殿（「練習」「宝物」）・「箱」（今日の数）・「将棋の棚」・「記録」 |
 
 **作りながら決めたこと**（迷ったら設計原則で決めた）
@@ -806,7 +806,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 **決めたこと**（迷ったら設計原則で決め、ユーザーへは確かめなかった）:
 
 1. **道場ぜんたいを、画面の大きさに応じて拡大する**（`ShogiBrainTraining.vue`の`.shogi-brain`の`zoom`）。文字・ボタン・盤・余白・上限の幅（rem・px）がまとめて同じ比で大きくなるので、部品ごとに大きさを書き直さずに済み、画面ごとの比率も崩れない。（U:7-2 盤面は画面内で最大の要素・U:7-4 タップ領域・N:2-8 読みやすさ）
-2. **倍率**は`src/core/brain-zoom.mjs`の`brainZoom(横, 縦)`。横が1280以上のPCだけ対象にし、`min(横÷1100, 縦÷768)`を0.05刻みで切り下げ、上限2.2。基準の縦768は「1366×768で今の配置が収まる」ことを確かめてあるため。横長だけの窓は縦の小さいほうに合わせるので、はみ出さない。（U:7-5 1画面に収める）
+2. **倍率**は`src/core/brain/brain-zoom.mjs`の`brainZoom(横, 縦)`。横が1280以上のPCだけ対象にし、`min(横÷1100, 縦÷768)`を0.05刻みで切り下げ、上限2.2。基準の縦768は「1366×768で今の配置が収まる」ことを確かめてあるため。横長だけの窓は縦の小さいほうに合わせるので、はみ出さない。（U:7-5 1画面に収める）
    - 1366×768・1280×720・タブレット横の1180幅・タブレット縦・スマホはいままでと同じ（倍率1）。1920×1080は1.4、2560×1440は1.85。
 3. 倍率は画面の親の枠の大きさをResizeObserverで測って、`--dojo-zoom`に入れる。窓の大きさを変えても追いかける。
 4. **`vh`・`vw`・`dvh`で書いていた長さ**（種目の盤の幅・大きな数字・宮殿の一覧の高さなど9か所）は、拡大するとその分まで大きくなってしまうので、`calc(N * var(--dojo-vh))`のように、拡大の倍率で割った変数（`--dojo-vw`・`--dojo-vh`・`--dojo-dvh`）に置き換えた。新しく画面に対する長さを書くときも、この変数を使う。
@@ -909,7 +909,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 | ヒント | 盤の上に、ヒントの札（1文。「入れる」「とじる」）。札は盤に重ねず、道具の行の代わりに出す | 右の列の上に出す |
 | 解けた | 盤が光ったあと、盤の上に「できた！」と時間 → 成績表へ（道場の成績表。ヒントとまちがいの回数を行に） | 同じ |
 
-### 16-4. 問題の作り方と段（純粋な処理。`src/core/brain-sudoku.mjs`）
+### 16-4. 問題の作り方と段（純粋な処理。`src/core/brain/brain-sudoku.mjs`）
 
 - **盤の形**：6×6（枠は横3×縦2）と9×9（枠は3×3）。数字は1〜n。マスは0〜n²−1の番号、空きは0。
 - **答えの盤**：種つきの乱数（`ryuo-random.mjs`の`createRng`）で、マスを順に、候補を乱数の順に試す後戻りの探索で埋める。
@@ -968,7 +968,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 
 ### 16-9. 実装（2026-11-14、実装・自動テスト済み）
 
-- **処理**：`src/core/brain-sudoku.mjs`。
+- **処理**：`src/core/brain/brain-sudoku.mjs`。
   - 段`SUDOKU_LEVELS`・解き方の名前`SUDOKU_TECHS`・盤の形`sudokuGeometry`・答えの数`countSudokuSolutions`・答えの盤`makeSudokuSolution`・人の解き方`solveSudokuLogically`・作る`makeSudoku`と`makeSudokuAsync`。
   - 遊ぶ盤の`createSudokuGame`・`inputSudokuDigit`・`eraseSudokuCell`・`undoSudoku`・`remainingDigits`、ヒントの`sudokuHint`・`applySudokuHint`・`countSudokuHint`。
   - 記録の`sudokuResult`・`sudokuPraise`・`recommendSudokuLevel`、保存の`loadSudokuSave`・`saveSudokuSave`・`clearSudokuSave`。
@@ -989,7 +989,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
   - 計算力の部屋の自由に練習の4つの札の下に、横長の「🧩 数独」の札を置き、自己ベストを出す。
   - 背の低いスマホ縦（高さ700px以下）では、横長の札の代わりに下の行に「🧩 数独」を置く。360×640の部屋は前から38px縦にはみ出していたので、それより長くしない。
   - そのほかの組み込み：成績表の行（「ふつう 8秒」と、下の小さな行にヒントとまちがいの回数）、前との差（「前より1分20秒速い」。`brain-habit.mjs`の`compareRecord`は数独を秒で比べる）、記録の線、根拠のシート（16-1の言ってよいこと）、もう一度。
-- **記録**（`src/core/brain-training.mjs`）：種目`sudoku`（部屋は計算力、棚は`puzzle`）、記録の鍵`sudoku-1`〜`sudoku-5`（小さいほど良い。`lowerIsBetter`）。データリセットの「脳トレ」に`brain-sudoku:v1`を足した（`data-reset.mjs`）。
+- **記録**（`src/core/brain/brain-training.mjs`）：種目`sudoku`（部屋は計算力、棚は`puzzle`）、記録の鍵`sudoku-1`〜`sudoku-5`（小さいほど良い。`lowerIsBetter`）。データリセットの「脳トレ」に`brain-sudoku:v1`を足した（`data-reset.mjs`）。
 - **自動テスト**：`brain-sudoku.test.mjs`（25件）。
   - 盤の形、答えの盤（同じ種で同じ盤）、答えの数。
   - 段ごとに3つの種で、答えが1つ・段の解き方で解ける・それより易しい解き方では解けない・初めの数字の下限。
@@ -1107,14 +1107,14 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 
 ### 17-7. 作る順番
 
-1. `src/data/morse-words.mjs`と`src/core/palace-morse.mjs`（符号・拍から符号・回の組・場面・聞く問題・採点・進み具合・おさらい・宮殿の選び方・音の時間割）とテスト。
+1. `src/data/morse-words.mjs`と`src/core/brain/palace-morse.mjs`（符号・拍から符号・回の組・場面・聞く問題・採点・進み具合・おさらい・宮殿の選び方・音の時間割）とテスト。
 2. `src/brain/BrainMorse.vue`（コースの札・決まり・置く・符号を打つ・聞いて当てる・読む・結果・符号の表）と、音（`brain-audio.ts`の`morse`）、学校と講9からの入口、道場の記録。
 3. 確かめと文書。
 
 ### 17-8. 実装（2026-11-14、実装・自動テスト済み）
 
 - **語呂のデータ**：`src/data/morse-words.mjs`の`MORSE_WORDS`（文字・言葉・拍`chant`・絵文字・頭文字の手がかり`initial`・場所とからむ絵の文`cue`）と、最後の回で読む言葉`MORSE_READ_WORDS`（SOS・SHOGI）。17-2の表のとおり。
-- **処理**：`src/core/palace-morse.mjs`。
+- **処理**：`src/core/brain/palace-morse.mjs`。
   - 符号`MORSE_CODES`、拍から符号を作る`chantCode`（「ー」で終わる拍がツー、ほかはトン）、言い方`morseSpoken`（ツー・トン・ツー・トン）と記号`morseMarks`（－・－・）、音の時間割`morseTimeline`（トン1単位・ツー3単位・あいだ1単位、1単位は`MORSE_UNIT_MS`の90ミリ秒）。
   - 回の組`MORSE_SESSIONS`（A〜I・J〜R・S〜Z）、置く宮殿`morsePalace`（26か所以上の自分の宮殿から、毎日の練習の宮殿と、箱に組がある宝物用の宮殿をよける。なければ見本のお城。一度決めたら、使えるあいだ変えない）、場面`morseScenes`（A＝1か所目）。
   - 問題：聞いて当てる`morseListenQuestions`（同じ文字が続かない・選択肢は覚えた文字から`morseOptions`、なるべく同じ長さの符号）、読む`morseReadQuestions`、採点`scoreMorseCode`。
@@ -1184,7 +1184,7 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 - **検証方法**：390×844・360×640・820×1180・1366×768・844×390で、交信の一覧・会話・おわりが1画面に収まり（吹き出しの列は枠の中だけ動く。U:7-5）、横にはみ出さないこと。
 - **根拠**：N:2-1（見えるシンプル）、N:3-1（操作の手数）、N:5-1（音のテンポ）。
 
-### 18-4. 打ち方の決まり（`src/core/morse-key.mjs`）
+### 18-4. 打ち方の決まり（`src/core/brain/morse-key.mjs`）
 
 | 速さ | トンとツーの境目 | 1文字の区切り | 言葉の区切り | 相手の信号（1単位・文字のあいだ・言葉のあいだ） |
 | --- | --- | --- | --- | --- |
@@ -1225,17 +1225,17 @@ PubMedの要旨（`eutils.ncbi.nlm.nih.gov`）と、PMCの無料の本文（Euro
 
 ### 18-8. 作る順番
 
-1. `src/core/morse-key.mjs`（押す長さで分ける・区切る・文字にする・相手の信号の時間割）と`src/data/morse-talks.mjs`・`src/core/morse-talk.mjs`（交信の進め方・返事の照らし合わせ・自由に話すの返事・進み具合）とテスト。
+1. `src/core/brain/morse-key.mjs`（押す長さで分ける・区切る・文字にする・相手の信号の時間割）と`src/data/morse-talks.mjs`・`src/core/brain/morse-talk.mjs`（交信の進め方・返事の照らし合わせ・自由に話すの返事・進み具合）とテスト。
 2. 音（`brain-audio.ts`の押しているあいだの音と、相手の信号）、`src/brain/BrainMorseTalk.vue`（交信の一覧・会話・おわり）、コースの札の入口、道場の記録。
 3. 確かめと文書。
 
 ### 18-9. 実装（2026-11-14、実装・自動テスト済み）
 
-- **打ち方**：`src/core/morse-key.mjs`。時刻は外から渡す（テストで時間を進められるように）。
+- **打ち方**：`src/core/brain/morse-key.mjs`。時刻は外から渡す（テストで時間を進められるように）。
   - 速さ`KEY_SPEEDS`（18-4の表）・羽音の1つ速い速さ`fasterSpeed`、押す長さで分ける`pressMark`、符号から文字`decodeMorse`（符号にない形は「?」）。
   - 打っている途中の状態：押す`keyDown`・離す`keyUp`・ボタンで1つ足す`tapMark`・時間で区切る`keyTick`・区切りの輪の進み`letterProgress`・送信の前に区切る`commitKeying`・消す`backspaceKeying`・文にする`keyingText`。手を止めた時間が1文字の区切りを越えたら区切り、言葉の区切りを越えたら空白を足す。
   - 相手の信号の時間割`messageTimeline`（文字の中は1単位、文字のあいだと言葉のあいだは長く。音ごとに何文字目か）、文の符号`textCodes`。
-- **交信**：`src/data/morse-talks.mjs`（相手`TALK_PARTNERS`と交信`MORSE_TALKS`。18-5の表）と`src/core/morse-talk.mjs`。
+- **交信**：`src/data/morse-talks.mjs`（相手`TALK_PARTNERS`と交信`MORSE_TALKS`。18-5の表）と`src/core/brain/morse-talk.mjs`。
   - 置きかえ`fillTalkText`（{TEXT}・{GREET}・{GREET_MEAN}）・時刻のあいさつ`greetFor`・1つのやりとり`talkNode`。
   - 返事の照らし合わせ`matchReply`（空白は無視。ok・near（3文字以上の言葉は1文字ちがいでも通じる）・miss（短い言葉の1文字ちがいは「HIかな？」と言う）・unreadable（?がある）・empty）。名前は1〜12文字なら何でも受け取る。
   - 自由に話すの返事`freeAnswer`（知っている言葉は中身で、知らない言葉は「R ○○」、?があればAGN、AGNには前の文を送り直す）。

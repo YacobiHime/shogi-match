@@ -62,8 +62,8 @@ import {
   nextBoardMemoryLevel,
   paletteKinds,
   scoreBoardMemory,
-} from "../core/brain-board-memory.mjs";
-import { pieceName } from "../core/brain-mental-board.mjs";
+} from "../core/brain/brain-board-memory.mjs";
+import { pieceName } from "../core/brain/brain-mental-board.mjs";
 
 type Problem = ReturnType<typeof boardMemoryProblem>;
 type Placed = Record<string, { kind: string; color: string }>;

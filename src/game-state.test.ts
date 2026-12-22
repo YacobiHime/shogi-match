@@ -27,7 +27,7 @@ describe("standalone game state", () => {
     const moves = enumerateLegalMoves(record.position);
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((move) => record.position.isValidMove(move))).toBe(true);
-    // CPUの着手選択は一様ランダムを廃止し、core/cpu-move-choice.test.mjsで確認する。
+    // CPUの着手選択は一様ランダムを廃止し、core/ai/cpu-move-choice.test.mjsで確認する。
   });
 
   it("awards resignation to the side that is not on move", () => {

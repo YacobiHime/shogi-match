@@ -187,14 +187,14 @@
 import { computed, onBeforeUnmount, reactive, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "./game-state";
-import { moveLabel } from "./core/research-record.mjs";
+import { moveLabel } from "./core/analysis/research-record.mjs";
 import {
   BRANCH_MAX, MY_OPENINGS_LIMIT, MY_OPENING_LABEL_MAX, MY_OPENING_NOTE_MAX, MY_OPENING_TEXT,
   checkMyOpening, completionCandidates, developableBases, guessMyOpeningKind, guessMyRookStyle, makerMoveLabel, makerMoveProblem,
   makerSfen, myOpeningHash, newMyOpeningId, normalizeMyOpening, type MyOpening,
-} from "./core/my-openings.mjs";
-import { branchGameMoves, growBranches, sfenAfterMoves, topReply, type Branch } from "./core/my-opening-branches.mjs";
-import { OPENING_SUBMIT_TEXT, PEN_NAME_MAX, noteSent, openingPayload, sendOpening, submitAnonId, submitBlocker } from "./core/opening-submit.mjs";
+} from "./core/opening/my-openings.mjs";
+import { branchGameMoves, growBranches, sfenAfterMoves, topReply, type Branch } from "./core/opening/my-opening-branches.mjs";
+import { OPENING_SUBMIT_TEXT, PEN_NAME_MAX, noteSent, openingPayload, sendOpening, submitAnonId, submitBlocker } from "./core/opening/opening-submit.mjs";
 
 const props = defineProps({
   openings: { type: Array as PropType<MyOpening[]>, required: true },

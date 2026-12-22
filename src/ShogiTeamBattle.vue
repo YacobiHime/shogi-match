@@ -447,20 +447,20 @@ import type { SeasonAwardData } from "./SeasonAward.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { difficultyName, difficultyOptions } from "./core/tournament-world.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel } from "./core/byoyomi.mjs";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
-import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/ryuo-strength.mjs";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { difficultyName, difficultyOptions } from "./core/world/tournament-world.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel } from "./core/match/byoyomi.mjs";
+import { memberAbilityView } from "./core/events/ryuo/ryuo-book.mjs";
+import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/events/ryuo/ryuo-strength.mjs";
 import {
   RECOMMENDED_SCHOOL_SEAT, SCHOOL_BASE, SCHOOL_SEATS, TEAM_FORMATS, TEAM_HANANE_ID, TEAM_MOMOKA_ID, TEAM_USER_ID, hananeDraftPick, schoolOrder,
   teamEntryMembers, teamPlayerStatus,
-} from "./core/team-battle.mjs";
-import { portraitUrl, teamMomentFor, teamScene } from "./core/team-story.mjs";
-import { finaleBoards, teamFinaleView } from "./core/team-finale.mjs";
-import { teamCeremonyView } from "./core/team-ceremony.mjs";
-import { championNewspaper, interviewScene, pendingCelebration, teamStreak, trophyShelf } from "./core/team-celebration.mjs";
+} from "./core/events/team/team-battle.mjs";
+import { portraitUrl, teamMomentFor, teamScene } from "./core/events/team/team-story.mjs";
+import { finaleBoards, teamFinaleView } from "./core/events/team/team-finale.mjs";
+import { teamCeremonyView } from "./core/events/team/team-ceremony.mjs";
+import { championNewspaper, interviewScene, pendingCelebration, teamStreak, trophyShelf } from "./core/events/team/team-celebration.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 
 type Format = "school" | "pro";
@@ -474,7 +474,7 @@ const props = defineProps({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   view: { type: Object as PropType<any>, default: null },
   career: { type: Object as PropType<Career>, required: true },
-  /** ドラフトの候補(名簿の棋士。core/team-battle.mjsのdraftCandidates)。 */
+  /** ドラフトの候補(名簿の棋士。core/events/team/team-battle.mjsのdraftCandidates)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   draftMembers: { type: Array as PropType<any[]>, default: () => [] },
   /** プレイヤーの能力(羽音に任せるドラフトの理由に使う。対局が少なければnull)。 */

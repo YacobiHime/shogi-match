@@ -292,7 +292,7 @@
 </template>
 
 <script setup lang="ts">
-import { difficultyName, difficultyOptions, rankTag } from "./core/tournament-world.mjs";
+import { difficultyName, difficultyOptions, rankTag } from "./core/world/tournament-world.mjs";
 import { computed, onMounted, ref, watch, type PropType } from "vue";
 import ShoreikaiNameboard, { type NameboardColumn } from "./ShoreikaiNameboard.vue";
 import RyuoVersus from "./RyuoVersus.vue";
@@ -301,13 +301,13 @@ import RadarChart from "./RadarChart.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { CLASSES, CLASS_RATINGS, DEFAULT_SETTINGS, ENTRY_CLASSES, KENSHUKAI_SCALES, TOP, describeKenshukai, kenshukaiScale } from "./core/kenshukai.mjs";
-import { entryClassTalk, entryTalk, eventStamp, pendingTip, transferTalk } from "./core/kenshukai-speech.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mjs";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { CLASSES, CLASS_RATINGS, DEFAULT_SETTINGS, ENTRY_CLASSES, KENSHUKAI_SCALES, TOP, describeKenshukai, kenshukaiScale } from "./core/events/kenshukai.mjs";
+import { entryClassTalk, entryTalk, eventStamp, pendingTip, transferTalk } from "./core/events/kenshukai-speech.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/match/byoyomi.mjs";
+import { memberAbilityView } from "./core/events/ryuo/ryuo-book.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
 
 export type KenshukaiView = NonNullable<ReturnType<typeof describeKenshukai>>;
 type Settings = { difficulty: number; scale: string; shido: boolean; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number };
@@ -320,7 +320,7 @@ const props = defineProps({
   career: { type: Object as PropType<Career>, required: true },
   recommendedClass: { type: Number, default: 0 },
   defaultDifficulty: { type: Number, default: 9 },
-  /** 世界の物差しが決まっているか(core/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
+  /** 世界の物差しが決まっているか(core/world/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
   usualWorld: { type: Boolean, default: false },
   /** 保存した世界の物差し(難易度の選択肢の強さの目安に使う)。 */
   world: { type: Object as PropType<{ level: number; difficulty: number; playerLevel: number; at: number } | null>, default: null },

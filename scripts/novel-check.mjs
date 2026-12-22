@@ -5,10 +5,10 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
-import { formatProblems, parseNovelScript } from '../src/core/novel-script.mjs';
-import { checkScene } from '../src/core/novel-direction.mjs';
-import { TEAM_SCENES, teamScene } from '../src/core/team-story.mjs';
-import { PRO_YEAR_SCENES, proYearScene } from '../src/core/pro-year-scenes.mjs';
+import { formatProblems, parseNovelScript } from '../src/core/story/novel-script.mjs';
+import { checkScene } from '../src/core/story/novel-direction.mjs';
+import { TEAM_SCENES, teamScene } from '../src/core/events/team/team-story.mjs';
+import { PRO_YEAR_SCENES, proYearScene } from '../src/core/pro-year/pro-year-scenes.mjs';
 
 const root = join(import.meta.dirname, '..');
 const sceneDir = join(root, 'src', 'story', 'scenes');

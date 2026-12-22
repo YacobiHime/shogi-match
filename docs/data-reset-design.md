@@ -40,8 +40,8 @@
 
 ## 4. 実装（2026-10-31、実装・自動テスト済み）
 
-- 種類と消し方は`src/core/data-reset.mjs`（`RESET_GROUPS`・`resetData`・`resetGroup`・`isMatchSnapshotKey`）。鍵の名前はここに直接書く（各モジュールを読み込むと最初に読むJSが重くなるため）。「すべて」は今までの`clearExhibitRecords`を使う。
-- `src/core/data-reset.test.mjs`は、`src/`の中の`…KEY… = "…"`の形の保存の鍵を全部集め、どれかの種類か「消さない設定」（テストの`SETTING_KEYS`）に入っていることを確かめる。新しい保存の鍵を足したら、どちらかに入れないとテストが落ちる。
+- 種類と消し方は`src/core/save/data-reset.mjs`（`RESET_GROUPS`・`resetData`・`resetGroup`・`isMatchSnapshotKey`）。鍵の名前はここに直接書く（各モジュールを読み込むと最初に読むJSが重くなるため）。「すべて」は今までの`clearExhibitRecords`を使う。
+- `src/core/save/data-reset.test.mjs`は、`src/`の中の`…KEY… = "…"`の形の保存の鍵を全部集め、どれかの種類か「消さない設定」（テストの`SETTING_KEYS`）に入っていることを確かめる。新しい保存の鍵を足したら、どちらかに入れないとテストが落ちる。
 - 画面は`src/ShogiMatchGame.vue`の`resetChoice`・`chooseDataReset`・`acceptExhibitReset`、戻る操作は`screens`（確認の窓→一覧→閉じる）。
 - ブラウザ（390×844・820×1180・1366×768）で、一覧が1画面に収まり、横にはみ出さないこと、「大会の進み具合」の確認の文、「戻る」で一覧へ戻ること、消したあと竜王戦の期が消えてレーティングと名前が残ることを見た。
 - 実際に遊んでの確かめは未確認。
@@ -51,7 +51,7 @@
 ユーザーの言葉：「大会のリセットももっと細かくやりたい。団体戦だけリセットとか、竜王戦だけリセットとかみたいに選べるようにしたい」
 
 - 「大会の進み具合」を押すと、2つめの札「どの大会を消す？」を出す（`[data-data-reset-tournament]`）。竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年の6つを2列に、下に横いっぱいの「大会すべて」（今までの「大会の進み具合」と同じ。赤い縁）、「戻る」。最初のフォーカスは「戻る」。選ぶと今までと同じ確認の窓（「団体戦を消します。」・消す／戻る）。
-- 大会ごとの種類は`src/core/data-reset.mjs`の`TOURNAMENT_PARTS`（id `tournament:ryuo`など）。
+- 大会ごとの種類は`src/core/save/data-reset.mjs`の`TOURNAMENT_PARTS`（id `tournament:ryuo`など）。
   | 大会 | 消す保存 |
   | --- | --- |
   | 竜王戦 | `ryuo-season`・`ryuo-career`・`ryuo-counter:v1`・`ryuo-watch:v1`・`ryuo-prediction`・`engine-game:v1` |

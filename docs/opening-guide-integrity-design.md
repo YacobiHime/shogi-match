@@ -66,11 +66,11 @@
 ## 6. 案D：本番と同じデータで、通しで確かめる
 
 - テストで、エディターの保存を読む状態を作れるようにする（環境変数`OPENING_GUIDE_EDITOR_OVERRIDES=1`。テストのファイルごとにモジュールを読み直すので、ほかのテストの組み込みの定義のままの確かめには影響しない）。
-- `src/core/opening-guide-integrity.test.mjs`（本番と同じデータ）で、次を確かめる。
+- `src/core/opening/opening-guide-integrity.test.mjs`（本番と同じデータ）で、次を確かめる。
   1. カードで使うすべての定義で、完成形が手順の最後の形に合う（3章）。
   2. 作戦カードのすべての組が、合う組である（合わない組はカードに出ていない。5章）。
   3. 作戦カードのすべての組を、2種類の相手（居飛車らしい手・振り飛車らしい手）で60手まで指させ、案内した手が、合わせた手順の駒（手順で動かす駒）だけを動かす（4章）。
-- 監査の処理は`src/core/opening-audit.mjs`に置き、テストと開発用の`scripts/opening-guide-audit.mjs`（一覧を出す）から使う。
+- 監査の処理は`src/core/opening/opening-audit.mjs`に置き、テストと開発用の`scripts/opening-guide-audit.mjs`（一覧を出す）から使う。
 - 振り飛車用の囲いだけのカードは、対局中は先に飛車の振り先を選ばせる（AGENTS.md）。監査と、完成形から始める学習対局（`learning-setup.mjs`の`buildFormationStart`）では、振り先を四間飛車にする。
 
 ### 6-1. 直したデータ（エディターの保存。ユーザーに確かめてもらう）
@@ -105,7 +105,7 @@
 - `composeOpeningPlan`・`trackPlanPieces`・`playPlanSteps`・`openingPlanCompatibility`（`opening-guide.mjs`）：駒ごとに合わせた手順と、合わない組の判定。`openingPlanSteps`と作戦カードの小さな盤（`opening-formation.mjs`）は、合わせた手順を使う。
 - 近道（`formationProgressMoves`）は、完成形に割り当てた駒だけを動かす。囲いは手順の残りの手を先に案内し、それで進めないときだけ近道を使う（近道を先にすると、玉が7九を回る道を選んで止まることがあった）。
 - 作戦カードの目録（`opening-catalog.mjs`の`plan`）は、合わない囲いを並べない（名前付きの組のカードは除く）。
-- `src/core/opening-guide-integrity.test.mjs`：本番と同じデータで、上の3つ（6章の1〜3）を確かめる。`scripts/opening-guide-audit.mjs`は、その一覧を出す（いまは4つの見出しがすべて空）。
+- `src/core/opening/opening-guide-integrity.test.mjs`：本番と同じデータで、上の3つ（6章の1〜3）を確かめる。`scripts/opening-guide-audit.mjs`は、その一覧を出す（いまは4つの見出しがすべて空）。
 
 ## 7. 作る順番
 

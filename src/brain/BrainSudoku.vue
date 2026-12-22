@@ -2,7 +2,7 @@
   <!--
     数独(docs/brain-training-design.mdの16章)。段の札 → 問題を作る → 盤 → 解けた。
     盤がいちばん大きく、道具(メモ・消す・戻す・ヒント)と数字のキーを下(横向きと広い画面では右)に置く。
-    問題は毎回、種つきの乱数で作る(core/brain-sudoku.mjs)。途中でやめても、次に開くと「つづきから」。
+    問題は毎回、種つきの乱数で作る(core/brain/brain-sudoku.mjs)。途中でやめても、次に開くと「つづきから」。
   -->
   <section class="brain-sudoku" :class="[`brain-sudoku--n${size}`, `brain-sudoku--${phase}`]" aria-label="数独" data-brain-sudoku>
     <!-- 段の札(16-3)。いちばん上に決まりの1行、つづきがあれば先に。 -->
@@ -128,7 +128,7 @@ import {
   sudokuResult,
   sudokuTimeText,
   undoSudoku,
-} from "../core/brain-sudoku.mjs";
+} from "../core/brain/brain-sudoku.mjs";
 import { brainAudio } from "../brain-audio";
 
 type Game = ReturnType<typeof createSudokuGame>;

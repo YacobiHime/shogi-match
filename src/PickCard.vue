@@ -39,8 +39,8 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { novelBackground } from "./core/novel-ui.mjs";
-import { STORY_TEXT } from "./core/story-text.mjs";
+import { novelBackground } from "./core/story/novel-ui.mjs";
+import { STORY_TEXT } from "./core/story/story-text.mjs";
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -59,7 +59,7 @@ const props = defineProps({
   badge: { type: String, default: "" },
   /** 斜めの札(準備中・未開放)。 */
   ribbon: { type: String, default: "" },
-  /** 場面の小さな絵(core/novel-ui.mjsのNOVEL_BACKGROUND_CSSの名前)。 */
+  /** 場面の小さな絵(core/story/novel-ui.mjsのNOVEL_BACKGROUND_CSSの名前)。 */
   background: { type: String, default: "venue" },
   selected: { type: Boolean, default: false },
 });

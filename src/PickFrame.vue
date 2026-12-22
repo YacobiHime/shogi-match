@@ -95,7 +95,7 @@
 
 <script setup lang="ts">
 import { computed, ref, type PropType } from "vue";
-import { portraitAspect, portraitScale, portraitUrl } from "./core/team-story.mjs";
+import { portraitAspect, portraitScale, portraitUrl } from "./core/events/team/team-story.mjs";
 
 type Person = { who: string; face?: string; silhouette?: boolean };
 type Tab = { id: string; label: string; tone: string; badge?: string | number };

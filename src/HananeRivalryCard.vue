@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import type { PropType } from "vue";
-import type { rivalryView } from "./core/hanane-rivalry.mjs";
+import type { rivalryView } from "./core/events/hanane-rivalry.mjs";
 
 defineProps({
   view: { type: Object as PropType<NonNullable<ReturnType<typeof rivalryView>>>, required: true },

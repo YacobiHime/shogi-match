@@ -434,7 +434,7 @@ import BrainMemoryTest from "./brain/BrainMemoryTest.vue";
 import BrainSudoku from "./brain/BrainSudoku.vue";
 import BrainMorse, { type MorseFinish } from "./brain/BrainMorse.vue";
 import type { TalkFinish } from "./brain/BrainMorseTalk.vue";
-import { loadCourseStore, morsePlan, saveCourseStore } from "./core/palace-morse.mjs";
+import { loadCourseStore, morsePlan, saveCourseStore } from "./core/brain/palace-morse.mjs";
 import BrainPalace from "./brain/BrainPalace.vue";
 import BrainPalaceBuilder from "./brain/BrainPalaceBuilder.vue";
 import BrainMemoryBox from "./brain/BrainMemoryBox.vue";
@@ -442,10 +442,10 @@ import BrainTodayCard from "./brain/BrainTodayCard.vue";
 import BrainWeekStrip from "./brain/BrainWeekStrip.vue";
 import BrainCueChooser from "./brain/BrainCueChooser.vue";
 import BrainReport, { type ReportRow } from "./brain/BrainReport.vue";
-import { glanceLevelLabel } from "./core/brain-glance.mjs";
-import { blindLevelText, intuitionLevelText } from "./core/brain-shogi-sense.mjs";
-import { nbackText, perProblemText, switchLevelText } from "./core/brain-calc.mjs";
-import { recommendSudokuLevel, sudokuLevel, sudokuTimeText } from "./core/brain-sudoku.mjs";
+import { glanceLevelLabel } from "./core/brain/brain-glance.mjs";
+import { blindLevelText, intuitionLevelText } from "./core/brain/brain-shogi-sense.mjs";
+import { nbackText, perProblemText, switchLevelText } from "./core/brain/brain-calc.mjs";
+import { recommendSudokuLevel, sudokuLevel, sudokuTimeText } from "./core/brain/brain-sudoku.mjs";
 import {
   BRAIN_GAMES,
   BRAIN_ROOMS,
@@ -463,8 +463,8 @@ import {
   stampRoom,
   stamped,
   startLevel,
-} from "./core/brain-training.mjs";
-import { calcNextGoal, compareRecord, cueText, memoryNextGoal, metWeeks, todayPick, weekCounts, weekStrip } from "./core/brain-habit.mjs";
+} from "./core/brain/brain-training.mjs";
+import { calcNextGoal, compareRecord, cueText, memoryNextGoal, metWeeks, todayPick, weekCounts, weekStrip } from "./core/brain/brain-habit.mjs";
 import {
   CALC_BOOSTERS,
   CALC_COURSE_SESSIONS,
@@ -479,7 +479,7 @@ import {
   planCalcToday,
   planMemoryToday,
   recordMemoryTest,
-} from "./core/brain-program.mjs";
+} from "./core/brain/brain-program.mjs";
 import {
   PALACE_LESSONS,
   dueTreasureBox,
@@ -491,12 +491,12 @@ import {
   planPractice,
   practiceOpen,
   saveMemoryStore,
-} from "./core/memory-palace.mjs";
-import { daysBetween } from "./core/memory-box.mjs";
-import { PALACE_MAX } from "./core/palace-builder.mjs";
-import { brainZoom } from "./core/brain-zoom.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
-import { comboStep } from "./core/brain-sound.mjs";
+} from "./core/brain/memory-palace.mjs";
+import { daysBetween } from "./core/brain/memory-box.mjs";
+import { PALACE_MAX } from "./core/brain/palace-builder.mjs";
+import { brainZoom } from "./core/brain/brain-zoom.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
+import { comboStep } from "./core/brain/brain-sound.mjs";
 import { brainAudio, closeBrainAudio } from "./brain-audio";
 
 type RoomId = "calc" | "memory";
@@ -927,10 +927,10 @@ const moveSounds = createMoveSoundPlayer(() => props.assetBaseUrl);
 const SHOGI_SHELF = new Set(["glance", "mental", "intuition", "einstellung", "blind", "board-memory"]);
 /** 種目の中で続けて正解した数(正解の音の高さに使う。種目が変わると0から)。 */
 let combo = 0;
-// 大きな画面では道場ぜんたいを拡大する(core/brain-zoom.mjs)。親の枠の大きさで決め、窓の大きさが変わったら測り直す。
+// 大きな画面では道場ぜんたいを拡大する(core/brain/brain-zoom.mjs)。親の枠の大きさで決め、窓の大きさが変わったら測り直す。
 const rootEl = ref<HTMLElement | null>(null);
 let zoomObserver: ResizeObserver | null = null;
-/** メニューの画面（入口・部屋・棚・記録）は大きく拡大し、遊ぶ画面・宮殿・根拠は控えめに(core/brain-zoom.mjs)。 */
+/** メニューの画面（入口・部屋・棚・記録）は大きく拡大し、遊ぶ画面・宮殿・根拠は控えめに(core/brain/brain-zoom.mjs)。 */
 const zoomKind = computed<"menu" | "play">(() => (["home", "room", "shelf", "records"].includes(view.value) ? "menu" : "play"));
 function applyZoom() {
   const root = rootEl.value;

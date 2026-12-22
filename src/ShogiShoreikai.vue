@@ -361,7 +361,7 @@
 </template>
 
 <script setup lang="ts">
-import { difficultyName, difficultyOptions, rankTag } from "./core/tournament-world.mjs";
+import { difficultyName, difficultyOptions, rankTag } from "./core/world/tournament-world.mjs";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShoreikaiNameboard, { type NameboardColumn } from "./ShoreikaiNameboard.vue";
 import MeijinLeagueTable from "./MeijinLeagueTable.vue";
@@ -371,15 +371,15 @@ import RadarChart from "./RadarChart.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { DEFAULT_SETTINGS, EXAM_RANKS, RANKS, RANK_RATINGS, SHOREIKAI_SCALES, describeShoreikai, shoreikaiScale } from "./core/shoreikai.mjs";
-import { HANANE_SHOREIKAI_LINES, entryTalk, eventStamp, examRankTalk, mentorLine, mentorMoment, pendingTip } from "./core/shoreikai-speech.mjs";
-import { DEBUT_SEASONS, seasonOfTerm } from "./core/pro-year-origin.mjs";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mjs";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { DEFAULT_SETTINGS, EXAM_RANKS, RANKS, RANK_RATINGS, SHOREIKAI_SCALES, describeShoreikai, shoreikaiScale } from "./core/events/shoreikai.mjs";
+import { HANANE_SHOREIKAI_LINES, entryTalk, eventStamp, examRankTalk, mentorLine, mentorMoment, pendingTip } from "./core/events/shoreikai-speech.mjs";
+import { DEBUT_SEASONS, seasonOfTerm } from "./core/pro-year/pro-year-origin.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/match/byoyomi.mjs";
+import { memberAbilityView } from "./core/events/ryuo/ryuo-book.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
 
 export type ShoreikaiView = NonNullable<ReturnType<typeof describeShoreikai>>;
 type Mentor = { id: string; name: string; dan: string; age: number; party: string; partyLabel: string; styleLabel: string; repertoire: string };
@@ -398,7 +398,7 @@ const props = defineProps({
   mentors: { type: Array as PropType<Mentor[]>, default: () => [] },
   recommendedRank: { type: Number, default: 0 },
   defaultDifficulty: { type: Number, default: 9 },
-  /** 世界の物差しが決まっているか(core/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
+  /** 世界の物差しが決まっているか(core/world/tournament-world.mjs)。決まっていれば、defaultDifficultyは「いつもの世界」の番号。 */
   usualWorld: { type: Boolean, default: false },
   /** 保存した世界の物差し(難易度の選択肢の強さの目安に使う)。 */
   world: { type: Object as PropType<{ level: number; difficulty: number; playerLevel: number; at: number } | null>, default: null },

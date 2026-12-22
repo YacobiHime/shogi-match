@@ -334,9 +334,9 @@ import { computed, reactive, ref } from "vue";
 import { Position } from "tsshogi";
 import ShogiMatchBoard from "../ShogiMatchBoard.vue";
 import { STANDARD_SFEN } from "../game-state";
-import { OPENING_CASTLE_GROUPS, OPENING_CASTLES, OPENING_GUIDE_ROUTINES, OPENING_STRATEGIES, mirrorUsiMove, openingDefinitionRookStyle } from "../core/opening-guide.mjs";
-import { createOpeningBookDraft, createOpeningBookLibrary, deleteOpeningDefinitionFromLibrary, normalizeMoveConditionBranches, normalizeMovePositionPrerequisites, normalizeNearCompletions, OPENING_BOOK_LIBRARY_STORAGE_KEY, OPENING_BOOK_STORAGE_KEY, openingBookDraftKey, parseOpeningBook, parseOpeningBookLibrary, replayOpeningBranch, saveOpeningBookToLibrary, serializeOpeningBook, serializeOpeningBookLibrary, validateOpeningBook } from "../core/opening-book-editor.mjs";
-import { formatHintMove } from "../core/match-assists.mjs";
+import { OPENING_CASTLE_GROUPS, OPENING_CASTLES, OPENING_GUIDE_ROUTINES, OPENING_STRATEGIES, mirrorUsiMove, openingDefinitionRookStyle } from "../core/opening/opening-guide.mjs";
+import { createOpeningBookDraft, createOpeningBookLibrary, deleteOpeningDefinitionFromLibrary, normalizeMoveConditionBranches, normalizeMovePositionPrerequisites, normalizeNearCompletions, OPENING_BOOK_LIBRARY_STORAGE_KEY, OPENING_BOOK_STORAGE_KEY, openingBookDraftKey, parseOpeningBook, parseOpeningBookLibrary, replayOpeningBranch, saveOpeningBookToLibrary, serializeOpeningBook, serializeOpeningBookLibrary, validateOpeningBook } from "../core/opening/opening-book-editor.mjs";
+import { formatHintMove } from "../core/coach/match-assists.mjs";
 
 const strategies = OPENING_STRATEGIES;
 const castles = OPENING_CASTLES;

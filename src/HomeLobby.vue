@@ -212,7 +212,7 @@ import { computed } from "vue";
 import HomeDressSheet, { type DressCard } from "./HomeDressSheet.vue";
 import HomeIcon from "./HomeIcon.vue";
 import LobbyIcon from "./HomeLineIcon.vue";
-import { homePortraitPlacement } from "./core/portrait-height.mjs";
+import { homePortraitPlacement } from "./core/home/portrait-height.mjs";
 
 const props = defineProps<{
   assetBaseUrl: string;

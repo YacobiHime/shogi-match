@@ -1063,31 +1063,31 @@ import RyuoBracket from "./RyuoBracket.vue";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
 import ProYearWeekExtras from "./ProYearWeekExtras.vue";
 import ProYearResults from "./ProYearResults.vue";
-import { avatarMember } from "./core/pro-avatar.mjs";
-import { memberAbilityView } from "./core/ryuo-book.mjs";
-import { KAISETSU_FANS } from "./core/pro-work.mjs";
-import { INTERVIEW_FANS } from "./core/pro-news.mjs";
+import { avatarMember } from "./core/pro-year/pro-avatar.mjs";
+import { memberAbilityView } from "./core/events/ryuo/ryuo-book.mjs";
+import { KAISETSU_FANS } from "./core/pro-year/pro-work.mjs";
+import { INTERVIEW_FANS } from "./core/pro-year/pro-news.mjs";
 import ProFestival from "./ProFestival.vue";
 import NovelScene from "./NovelScene.vue";
-import { proYearScene, queuedProYearScene } from "./core/pro-year-scenes.mjs";
-import { proYearSceneDue } from "./core/pro-year-story.mjs";
-import { bondSceneDue } from "./core/pro-bonds.mjs";
-import { libraryScene } from "./core/novel-library.mjs";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { difficultyName, difficultyOptions } from "./core/tournament-world.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel } from "./core/byoyomi.mjs";
-import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/ryuo-strength.mjs";
-import { STUDY_TEXT, moneyText } from "./core/pro-life.mjs";
+import { proYearScene, queuedProYearScene } from "./core/pro-year/pro-year-scenes.mjs";
+import { proYearSceneDue } from "./core/pro-year/pro-year-story.mjs";
+import { bondSceneDue } from "./core/pro-year/pro-bonds.mjs";
+import { libraryScene } from "./core/story/novel-library.mjs";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { difficultyName, difficultyOptions } from "./core/world/tournament-world.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel } from "./core/match/byoyomi.mjs";
+import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "./core/events/ryuo/ryuo-strength.mjs";
+import { STUDY_TEXT, moneyText } from "./core/pro-year/pro-life.mjs";
 import {
   CLASS_NAMES, PLAYER_SORTS, PRO_EVENTS, PRO_USER_ID, PRO_YEAR_TEXT, careerGoals, dayView, playerCareerView, playersView, eventView, goalChoices, goalProgress, monthView, nextBigGame, previewNextGame, proEvent, proYearRelayGame, proYearTalk, proYearView, seriesRivalIds, weekView,
   yearEnd, yearStart,
-} from "./core/pro-year.mjs";
-import { CONDITION_LABELS, GOAL_PICK, WEIGHTS } from "./core/pro-week.mjs";
-import { originText, shoreikaiOrigin } from "./core/pro-year-origin.mjs";
-import { PRO_YEAR_SLOT_TEXT } from "./core/pro-year-slots.mjs";
+} from "./core/pro-year/pro-year.mjs";
+import { CONDITION_LABELS, GOAL_PICK, WEIGHTS } from "./core/pro-year/pro-week.mjs";
+import { originText, shoreikaiOrigin } from "./core/pro-year/pro-year-origin.mjs";
+import { PRO_YEAR_SLOT_TEXT } from "./core/pro-year/pro-year-slots.mjs";
 import { createSfxAudio } from "./sfx-audio";
-import { uiSoundPlan } from "./core/ui-sound.mjs";
+import { uiSoundPlan } from "./core/effects/ui-sound.mjs";
 
 /** originは、奨励会から四段になってデビューするとき'shoreikai'(18章)。 */
 type Settings = { difficulty: number; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number; origin?: string };
@@ -1102,7 +1102,7 @@ type Cell = { date: string; day: number; inMonth: boolean; today: boolean; past:
 const props = defineProps({
   /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
-  /** 棋士の1年の状態(core/pro-year.mjs)。なければ入口。 */
+  /** 棋士の1年の状態(core/pro-year/pro-year.mjs)。なければ入口。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: { type: Object as PropType<any>, default: null },
   /** 前に選んだ設定(入口の初期値)。 */
@@ -1126,7 +1126,7 @@ const props = defineProps({
   /** 奨励会で四段になった記録(shoreikai.mjsのcareer.pro)。あれば入口で「奨励会から」デビューできる(18章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   shoreikaiPro: { type: Object as PropType<any>, default: null },
-  /** 記録の枠の札(core/pro-year-slots.mjsのslotCards。37章)。 */
+  /** 記録の枠の札(core/pro-year/pro-year-slots.mjsのslotCards。37章)。 */
   slots: { type: Array as PropType<SlotCard[]>, default: () => [] },
   /** 大会の選択から入った(中身の入った枠があれば、最初に枠の一覧を出す)。 */
   slotPick: { type: Boolean, default: false },

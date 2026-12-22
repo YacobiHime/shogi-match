@@ -237,9 +237,9 @@
 
 ## 12. 作る順番
 
-1. C：判定（`src/core/rare-feats.mjs`）・記録・結果の窓の1行・ノートの「珍しい」のページ。
-2. A：目録と解放（`src/core/finish-effects.mjs`）・盤の上の演出（`BoardView.vue`）・音・ノートの着せ替えで選ぶ・詰みで流す。
-3. B：相棒と絆（`src/core/partner.mjs`）・掛け声（`src/data/partner-lines.mjs`）・吹き出し・結果の窓・ノートの「相棒」。
+1. C：判定（`src/core/effects/rare-feats.mjs`）・記録・結果の窓の1行・ノートの「珍しい」のページ。
+2. A：目録と解放（`src/core/effects/finish-effects.mjs`）・盤の上の演出（`BoardView.vue`）・音・ノートの着せ替えで選ぶ・詰みで流す。
+3. B：相棒と絆（`src/core/progress/partner.mjs`）・掛け声（`src/data/partner-lines.mjs`）・吹き出し・結果の窓・ノートの「相棒」。
 
 ## 13. 実装（2026-12-12、実装・自動テスト済み）
 
@@ -247,20 +247,20 @@
 
 ### 13-1. 案C：珍しい出来事
 
-- 判定と記録は`src/core/rare-feats.mjs`（`RARE_FEATS`・`detectRareFeats`・`addRareFeats`・`rareFeatLines`・`rareFeatCards`。保存`rare-feats:v1`）。棋譜を並べ直し、終局の盤と持ち駒から9章の14種類を決める。完封と電光石火は平手のはじめの局面から指した対局だけ。
+- 判定と記録は`src/core/effects/rare-feats.mjs`（`RARE_FEATS`・`detectRareFeats`・`addRareFeats`・`rareFeatLines`・`rareFeatCards`。保存`rare-feats:v1`）。棋譜を並べ直し、終局の盤と持ち駒から9章の14種類を決める。完封と電光石火は平手のはじめの局面から指した対局だけ。
 - 対局画面は`recordRareFeats`（CPUとの対局だけ。研究・教室の対局は数えない）と、2つの結果の窓の`data-result-feat`の行（初めての札は「はじめて」）。
 - ノートはコレクションの「そのほか」に「珍しい」のページ（`collection.mjs`の`ALBUM_PAGES`の`feats`、`YakobiNote.vue`の`data-album-feats`）。スマホでも札が2列に並ぶ幅にした。
 
 ### 13-2. 案A：決め手の演出
 
-- 目録・解放・選ぶ・長さ・音は`src/core/finish-effects.mjs`（`FINISH_EFFECTS`・`unlockedEffects`・`announceUnlocks`・`recordMateWin`・`finishEffectTier`・`FINISH_EFFECT_MS`・`finishEffectSound`。保存`finish-effect:v1`）。
+- 目録・解放・選ぶ・長さ・音は`src/core/effects/finish-effects.mjs`（`FINISH_EFFECTS`・`unlockedEffects`・`announceUnlocks`・`recordMateWin`・`finishEffectTier`・`FINISH_EFFECT_MS`・`finishEffectSound`。保存`finish-effect:v1`）。
 - 盤の上の演出は`BoardView.vue`の`finishFxView`と`.finish-fx`（墨の一筆の線と「詰」の字・桜と紅葉の粒・雷の稲妻と輪・金の光の筋と輪と縁）。動きを減らす設定では、粒・筋・稲妻を出さず色の変化だけにする。
 - 対局画面は`playFinishEffect`。詰ませて勝ったら数え、新しく使えるようになった演出を結果の窓の`data-result-effect`で1回だけ知らせる。大会は判子の長さ`Math.max(FINISH_STAMP_MS, finishFxMs)`まで結果の窓を待ち、大会でない対局は止めを演出の長さまで延ばす。盤を触れば、すぐ開く。
 - ブラウザで見て、金の光が明るい木目に埋もれていたので、中心を明るく外側を少し暗くし、光の筋と粒の縁を濃くした（G:3 出来事の重さと演出）。
 
 ### 13-3. 案B：相棒
 
-- 相棒・出会い・絆・ノートの札は`src/core/partner.mjs`（`PARTNERS`・`meetPartners`・`enteredSchoolTeam`・`activePartner`・`recordPartnerGame`・`bondView`・`partnerCards`。保存`partner:v1`）。
+- 相棒・出会い・絆・ノートの札は`src/core/progress/partner.mjs`（`PARTNERS`・`meetPartners`・`enteredSchoolTeam`・`activePartner`・`recordPartnerGame`・`bondView`・`partnerCards`。保存`partner:v1`）。
 - 掛け声は`src/data/partner-lines.mjs`（`PARTNER_LINES`・`partnerLine`・`PARTNER_PRAISE_EVENTS`・`partnerResultEvent`）。場面は11章のとおりで、台詞は絆の段（`from`）で増える。羽音の台詞に「！」と敬語がないこと、百花の台詞に敬語がないことはテストで見張る。
 - 対局画面:
   - 対局を始めるときに`preparePartner`でこの対局の相棒を決める（CPUとの対局だけ。教室・研究・棋力測定と、相手がその相棒の対局は除く）。
@@ -520,8 +520,8 @@
 
 ### 21-6. 実装（2026-12-12、実装・自動テスト済み）
 
-- 中心の処理は`src/core/tsume-champ.mjs`。部門`CHAMP_DIVISIONS`・区間`CHAMP_SECTIONS`・問題の選び方`pickChampProblems`・相手と解く時刻`createChampRun`（相手の1問の時間は`cpuSolveMs`）・あなたの結果`recordChampAnswer`・区間の点`sectionPoints`（途中の時刻までの点も出す）・区間の順位とボーナス`sectionResult`・いまの合計`champStandings`・結果`champFinal`・記録の帯`champTimeline`・解き直す問題`unsolvedProblems`・ほめる一言`champPraise`・賞状に書くこと`champAwardInput`。テストは`tsume-champ.test.mjs`。
-- 自己ベストと優勝の回数（`tsume-champ:v1`）は、大会の選択の札でも読むので、問題のデータを読まない`src/core/tsume-champ-record.mjs`に分けた（`loadChampRecord`・`noteChampResult`・`saveChampRecord`・札の一言`champCardNote`）。
+- 中心の処理は`src/core/problems/tsume-champ.mjs`。部門`CHAMP_DIVISIONS`・区間`CHAMP_SECTIONS`・問題の選び方`pickChampProblems`・相手と解く時刻`createChampRun`（相手の1問の時間は`cpuSolveMs`）・あなたの結果`recordChampAnswer`・区間の点`sectionPoints`（途中の時刻までの点も出す）・区間の順位とボーナス`sectionResult`・いまの合計`champStandings`・結果`champFinal`・記録の帯`champTimeline`・解き直す問題`unsolvedProblems`・ほめる一言`champPraise`・賞状に書くこと`champAwardInput`。テストは`tsume-champ.test.mjs`。
+- 自己ベストと優勝の回数（`tsume-champ:v1`）は、大会の選択の札でも読むので、問題のデータを読まない`src/core/problems/tsume-champ-record.mjs`に分けた（`loadChampRecord`・`noteChampResult`・`saveChampRecord`・札の一言`champCardNote`）。
 - 画面は`src/TsumeChampionship.vue`。大会の画面（`ShogiTournament.vue`）の上に重ねて出し、画面の部品は対局画面が`lazyScreen`で遅れて読んで渡す（`tsumeComponent`。問題のデータを大会の画面の最初の読み込みに入れない。読み込みに失敗したときは`onLazyLoadError`）。盤は問題集と同じ`ShogiMatchBoard.vue`と判定`judgeProblemMove`。
 - 賞状は`season-award.mjs`の`tsumeAward`。対局画面の`addTsumeAward`が賞状帳に足し、大会の画面の`onTsumeAward`が表彰式を開く（受け取ったら選手権の結果へ戻る）。
 - データリセットの大会ごとの種類に「詰将棋選手権」（`data-reset.mjs`の`tournament:tsume`）。
@@ -612,9 +612,9 @@
 
 ### 22-6. 実装（2026-12-12、実装・自動テスト済み）
 
-- 話題の選び方は`src/core/home-partner.mjs`。最初の一言`homeGreetingTalk`（久しぶり→つぎはこれ→時刻）、押したときの話題`homeTapTalk`（`HOME_TOPICS`の順に回し、話せない話題は飛ばす。同じ回の種で一言を選び、今出ている文は避ける）、相棒どうしのやりとり`homeExchange`、つぎはこれの話題`nextTopic`（竜王戦の次の相手が羽音なら`next-rival`、善彦なら`next-father`。札がないときは`next-opponent`へ戻す）、最近の対局`recentTopic`（3日以内。勝ちは神の一手→珍しい出来事→9手以上の詰み→勝ちの順）、時刻`timeOfDay`、季節`seasonOf`、久しぶり`daysAway`、文を埋める`fillLine`（呼び方を入れて16字を越えたら「あなた」、それでも越えたら使わない）。
+- 話題の選び方は`src/core/home/home-partner.mjs`。最初の一言`homeGreetingTalk`（久しぶり→つぎはこれ→時刻）、押したときの話題`homeTapTalk`（`HOME_TOPICS`の順に回し、話せない話題は飛ばす。同じ回の種で一言を選び、今出ている文は避ける）、相棒どうしのやりとり`homeExchange`、つぎはこれの話題`nextTopic`（竜王戦の次の相手が羽音なら`next-rival`、善彦なら`next-father`。札がないときは`next-opponent`へ戻す）、最近の対局`recentTopic`（3日以内。勝ちは神の一手→珍しい出来事→9手以上の詰み→勝ちの順）、時刻`timeOfDay`、季節`seasonOf`、久しぶり`daysAway`、文を埋める`fillLine`（呼び方を入れて16字を越えたら「あなた」、それでも越えたら使わない）。
 - 台詞は`src/data/partner-lines.mjs`の`PARTNER_HOME_LINES`（3人・話題ごとに2つ。羽音の久しぶりは3つ、絆の一言は段ごと）と`PARTNER_HOME_TALKS`（羽音と百花のやりとり8つ）。
-- 最近の対局の記録は`src/core/partner.mjs`の`rememberLastGame`（保存`partner:v1`の`last`。前の保存は`last: null`で読む）。対局画面の`recordPartnerOutcome`が、絆を数えるのと同じ範囲の対局で残す（詰みの手数は`finishingMate`、神の一手の数、珍しい出来事のいちばん目の札の名前）。
+- 最近の対局の記録は`src/core/progress/partner.mjs`の`rememberLastGame`（保存`partner:v1`の`last`。前の保存は`last: null`で読む）。対局画面の`recordPartnerOutcome`が、絆を数えるのと同じ範囲の対局で残す（詰みの手数は`finishingMate`、神の一手の数、珍しい出来事のいちばん目の札の名前）。
 - 画面は対局画面の`HOME_PARTNER_ART`（立つ絵）・`homeTalkContext`（話題に使う状態）・`homeBubble`（吹き出しの中身。読み込みのお知らせ→押したあとの一言→相棒の最初の一言→今のやこび姫の一言の順）・`tapHomePartner`（押す）・`showHomeLine`（声と、やりとりの2行目を`HOME_TALK_REPLY_MS`のあとに出す）。絵は`shogi-title__chara-button`（跳ねるのは`--hop`、動きを減らす設定では止める）、吹き出しの顔と名前の札は`shogi-title__bubble-who`。ノートで相棒を替えて戻ると、ホームを開き直したときに保存を読み直して絵が替わる。
 - 確かめたこと：`npm test`・`npm run typecheck`・`npm run build`・`git diff --check`。`node scripts/home-fit-check.mjs`（12の大きさ×今の記録と長い文）で溢れなし。ブラウザで、ホームの一言141行すべてを吹き出しに入れて8つの大きさ（320×568〜1366×768）でタイトルが動かないこと、3つの場面（はじめのやこび姫・久しぶりの羽音と勝った11手詰め・最近負けた百花）×5つの大きさで7回押して、一言の並び・やりとりの顔と名前の札・横にはみ出さないこと・ホームがスクロールしないことを写真と数で見た。耳で聞いての声と、実際に遊んでいて話題が合うかは未確認。
 

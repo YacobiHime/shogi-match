@@ -5,9 +5,9 @@
 // 本番と同じ定跡(定跡エディターの上書きデータを含む)で測るため、環境変数を立ててからモジュールを読む。
 process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
 const { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } = await import('../src/game-state');
-const { openingPlanMove } = await import('../src/core/relay-game.mjs');
-const { createFormationState } = await import('../src/core/formation-tracker.mjs');
-const { thinkHere } = await import('../src/core/reason-think.mjs');
+const { openingPlanMove } = await import('../src/core/relay/relay-game.mjs');
+const { createFormationState } = await import('../src/core/opening/formation-tracker.mjs');
+const { thinkHere } = await import('../src/core/ai/reason-think.mjs');
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

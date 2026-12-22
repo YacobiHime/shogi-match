@@ -7,7 +7,7 @@ import {
   MASUDA_KOZO_KYO_OCHI_KIFU, NAKAHARA_MAKOTO_MEIJIN_KIFU, OHASHI_SOKEI_SANSA_KIFU,
   OYAMA_YASUHARU_FIRST_MEIJIN_KIFU, TANIGAWA_KOJI_YOUNGEST_MEIJIN_KIFU,
 } from "../src/data/reference-kifu.mjs";
-import { comparableScore } from "../src/core/move-selection.mjs";
+import { comparableScore } from "../src/core/ai/move-selection.mjs";
 import { createNodeEngine, search } from "./lib/node-engine.mjs";
 
 function option(name, fallback) {

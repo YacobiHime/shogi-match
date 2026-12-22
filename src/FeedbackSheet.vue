@@ -76,7 +76,7 @@ import {
   feedbackPayload,
   noteFeedbackSent,
   sendFeedback,
-} from "./core/feedback.mjs";
+} from "./core/save/feedback.mjs";
 
 const props = defineProps({
   /** 開いた場所(note・match)。 */

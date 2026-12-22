@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
 
 const props = defineProps({
   /** やこび姫が話すセリフ。1行ごとに、吹き出しになる。 */
@@ -36,7 +36,7 @@ const props = defineProps({
   merged: { type: Boolean, default: false },
   /** 顔の下に、名前の札を付ける。 */
   nameTag: { type: Boolean, default: false },
-  /** 話す人。やこび姫(既定)か、竜王戦のライバルの天鷺羽音(core/ryuo-story.mjs)。 */
+  /** 話す人。やこび姫(既定)か、竜王戦のライバルの天鷺羽音(core/events/ryuo/ryuo-story.mjs)。 */
   person: { type: String as PropType<"yakobihime" | "hanane">, default: "yakobihime" },
   /** 注目の一言(メッセージ分類の「注目」)。吹き出しの縁を、話す人の色にする。 */
   notice: { type: Boolean, default: false },

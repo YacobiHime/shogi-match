@@ -37,7 +37,7 @@
 
 - 目録`scripts/kifu-dex-picks.mjs`：将棋DB2のid・グループ・見出し・解説・盤の向き（`flip`）・公開してよいか（`open`）。
 - 書き出し`scripts/build-kifu-dex.mjs`：手元の棋譜（`.kifu-cache/games/<id>.csa`）をtsshogiで読み、初めの局面（SFEN）とUSIの手の並び・終わり方・名前（段位を外す`plainName`）にして、`src/data/kifu-dex-games.mjs`へ書く（9局で約12KB）。足りない棋譜は`node scripts/fetch-pro-kifu.mjs ids --ids <id>,…`で読む。
-- 図鑑：`src/core/reference-dex.mjs`の種類`kifu`（`REFERENCE_DEX_KINDS.kifu`）。項目は`KIFU_DEX_GAMES`。`referenceEntryKifu`は、KIFの代わりに`usi`を持つ項目を`usiRecord`で記録にし、代表局と同じ形（1手ずつの局面・投了・勝った側）にする。一覧は棋士の名前と見出しで探せる（`referenceEntryMatches`）。
+- 図鑑：`src/core/dex/reference-dex.mjs`の種類`kifu`（`REFERENCE_DEX_KINDS.kifu`）。項目は`KIFU_DEX_GAMES`。`referenceEntryKifu`は、KIFの代わりに`usi`を持つ項目を`usiRecord`で記録にし、代表局と同じ形（1手ずつの局面・投了・勝った側）にする。一覧は棋士の名前と見出しで探せる（`referenceEntryMatches`）。
 - 画面：`ShogiReferenceDex.vue`の`kind="kifu"`（検索欄は「棋士を探す」）。入口はホームのしらべるのタイルと対局中の図鑑の棚（`ShogiMatchGame.vue`の`DEX_SHELF`）、絵は`DexIcon.vue`の`kifu`（巻物）。
 
 ## 4. 並べた局（2026-12-04）
@@ -52,7 +52,7 @@
 
 ## 5. 実装（2026-12-04、実装・自動テスト済み）
 
-- 3章のとおり作った。テストは`src/core/reference-dex.test.mjs`（全局を1手ずつ合法に並べ終える・名前と終わり方と勝った側・グループごとの局の数）。
+- 3章のとおり作った。テストは`src/core/dex/reference-dex.test.mjs`（全局を1手ずつ合法に並べ終える・名前と終わり方と勝った側・グループごとの局の数）。
 - 実際に並べての読みやすさは未確認。
 
 ## 6. 今の棋士の6局を公開（2026-12-05、実装・自動テスト済み）

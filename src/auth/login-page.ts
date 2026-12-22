@@ -8,7 +8,7 @@ import { initializeApp } from "firebase/app";
 import {
   GoogleAuthProvider, browserPopupRedirectResolver, connectAuthEmulator, inMemoryPersistence, initializeAuth, signInWithPopup,
 } from "firebase/auth";
-import { FIREBASE_EMULATORS, FIREBASE_WEB_CONFIG, isLocalHost } from "../core/firebase-config.mjs";
+import { FIREBASE_EMULATORS, FIREBASE_WEB_CONFIG, isLocalHost } from "../core/save/firebase-config.mjs";
 import { rememberLogin } from "./login-state.mjs";
 import { loginErrorText, safeReturnPath } from "./login-text.mjs";
 

@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { computed, ref, type PropType } from "vue";
 import PregamePicker, { type PickerValue } from "./PregamePicker.vue";
-import { difficultyName } from "./core/tournament-world.mjs";
+import { difficultyName } from "./core/world/tournament-world.mjs";
 
 const props = defineProps({
   /** いまの難易度の番号(なければ「—」)。 */

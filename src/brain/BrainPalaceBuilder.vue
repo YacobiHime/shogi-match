@@ -178,7 +178,7 @@ import {
   replacePalace,
   restoreLocus,
   similarNeighbors,
-} from "../core/palace-builder.mjs";
+} from "../core/brain/palace-builder.mjs";
 
 type Locus = { name: string; emoji: string; group: string };
 type Palace = { id: string; name: string; place: string; loci: Locus[] };

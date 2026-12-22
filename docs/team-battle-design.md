@@ -13,7 +13,7 @@
 
 - **桜乃百花（さくらの ももか）**：羽音と同じ高校に通う生徒で、高校の団体戦の3人目（ユーザーの指定）。羽音の親友（ノベルと同じ。`docs/novel-reference.md`の4-3）。羽音とのいきさつは物語モードで決める（ノベルのミステリーの筋は使わない。13章）。
 - **立ち絵**：いま対局画面の右にいる絵は、百花の立ち絵（`public/characters/sakurano-momoka.webp`。表情は`-wry`（汗をかいた苦笑い）・`-worried`（困る）。320幅もある）。桃色の髪で、羽音と同じ制服。
-- **表情の使い分け**（2026-11-02に直した）：ふだんと、うれしい・やる気の台詞は**通常**（歯を見せた笑顔。`sakurano-momoka.webp`）。`wry`は照れ・失敗・軽い思案の苦笑いだけ、`worried`は緊張・悔しさ・自分の玉や駒が危ないときだけに使う。前は`wry`を「笑う」と書いていたため、喜びの台詞や団体戦の顔のアイコン・号外に苦笑いの顔を使い、対局の助言でも「王手」「詰み」の言葉だけで困り顔にしていて（「王手飛車をかけられるよ！」でも困り顔）、困った顔がふだんの顔のように見えていた。対局の表情の選び方は`src/core/coach-expression.mjs`（攻めのチャンス・説明・相手の紹介は困り顔にしない）。根拠は、表情は気持ちの変化を伝える合図で、ふだんの顔が困って見えると本当に危ないときの合図が効かないこと（G:3 出来事の重さと演出）。
+- **表情の使い分け**（2026-11-02に直した）：ふだんと、うれしい・やる気の台詞は**通常**（歯を見せた笑顔。`sakurano-momoka.webp`）。`wry`は照れ・失敗・軽い思案の苦笑いだけ、`worried`は緊張・悔しさ・自分の玉や駒が危ないときだけに使う。前は`wry`を「笑う」と書いていたため、喜びの台詞や団体戦の顔のアイコン・号外に苦笑いの顔を使い、対局の助言でも「王手」「詰み」の言葉だけで困り顔にしていて（「王手飛車をかけられるよ！」でも困り顔）、困った顔がふだんの顔のように見えていた。対局の表情の選び方は`src/core/coach/coach-expression.mjs`（攻めのチャンス・説明・相手の紹介は困り顔にしない）。根拠は、表情は気持ちの変化を伝える合図で、ふだんの顔が困って見えると本当に危ないときの合図が効かないこと（G:3 出来事の重さと演出）。
 - **やこび姫**：『ヒカルの碁』の藤原佐為のように、百花に宿っている。やこび姫モードになると、百花の髪は黒くなり、左目が青、右目が金色に光る。ホームや教室にいるドット絵（`yakobihime-mini.webp`。黒髪で、左が青・右が金の目）は、やこび姫モードの百花にあたる。
 - **ミニドット絵**：百花のミニドット絵（`hanane-mini.webp`と同じ大きさ）は、ユーザーがあとで作る。届くまでは、表やチームの札では立ち絵の顔の切り抜き（丸い枠）で代わりにする。
 - 百花の話し方（この依頼で決めた初期値。ノベルの設定を参考にしてよい。ミステリーの部分だけ使わない）：一人称は「私」。羽音を「羽音ちゃん」、プレイヤーを名前に「さん」（名前がないときは「あなた」）で呼ぶ。明るく素直で、「！」を使う。同級生なので敬語は使わない。将棋はまだ初心者に近いが、楽しそうに指す。
@@ -125,7 +125,7 @@
 12. 賞状：優勝で賞状（`season-award.mjs`の`teamAward`）。
 13. レーティング：高校の団体戦の自分の対局はほかの大会と同じく平手でレーティングに数える（`RATED_EVENTS`に`team`）。
 
-## 5. 処理（`src/core/team-battle.mjs`。画面・保存の仕組み・暦に依存しない）
+## 5. 処理（`src/core/events/team/team-battle.mjs`。画面・保存の仕組み・暦に依存しない）
 
 - **形式**：`TEAM_FORMATS`（`school`・`pro`）。席の名前、1試合の勝ち数（2／5）、局の数（3／9）、予選と本戦の形。
 - **大会を作る**：`createTeamRun({ format, seed, settings, roster, userName, userLevel, order, draftPick })`。
@@ -139,7 +139,7 @@
 - **結果**：`teamRunView(run)`が画面の形（チーム、予選の順位・成績、トーナメント表、次の試合）を返す。
 - **保存**：`loadTeamBattle`・`saveTeamBattle`（読み込みに失敗しても遊べる）。
 
-## 6. ノベルの場面（`src/NovelScene.vue`と`src/core/team-story.mjs`）
+## 6. ノベルの場面（`src/NovelScene.vue`と`src/core/events/team/team-story.mjs`）
 
 - 後の物語モードでも使う部品。台本は`{ id, background, cast, lines: [{ who, face, text }] }`。
 - 見た目：背景（教室の夕方・会場・控室などをCSSのグラデーションで）、話す人の立ち絵（羽音`hanane*.webp`、百花`sakurano-momoka*.webp`。話していない人は少し暗く）、下に名前の札と文の窓。
@@ -200,10 +200,10 @@
 
 段階G1・T1〜T4（11章）。
 
-- **処理**：`src/core/team-battle.mjs`（形式`TEAM_FORMATS`・高校のオーダー`schoolOrder`・ドラフト`draftLeaders`・`draftCandidates`・羽音の選び方`hananeDraftPick`・大会`createTeamRun`・自分の局`recordTeamGame`・プロの次の局`chooseTeamPlayer`・羽音に任せる`hananeNextPlayer`・画面の形`teamRunView`・節目の場面`markTeamScene`・経歴`finishTeamRun`・棄権`withdrawTeamRun`・保存`loadTeamBattle`・`saveTeamBattle`）。テストは`team-battle.test.mjs`（形式・オーダー・48校とスイス方式・7局で優勝・全部負けても最後まで決まる・千日手・決勝点・同じ種で同じ大会・ドラフトとリーダー・1人3局と5勝・羽音に任せる・保存・速報・賞状・棄権）。
+- **処理**：`src/core/events/team/team-battle.mjs`（形式`TEAM_FORMATS`・高校のオーダー`schoolOrder`・ドラフト`draftLeaders`・`draftCandidates`・羽音の選び方`hananeDraftPick`・大会`createTeamRun`・自分の局`recordTeamGame`・プロの次の局`chooseTeamPlayer`・羽音に任せる`hananeNextPlayer`・画面の形`teamRunView`・節目の場面`markTeamScene`・経歴`finishTeamRun`・棄権`withdrawTeamRun`・保存`loadTeamBattle`・`saveTeamBattle`）。テストは`team-battle.test.mjs`（形式・オーダー・48校とスイス方式・7局で優勝・全部負けても最後まで決まる・千日手・決勝点・同じ種で同じ大会・ドラフトとリーダー・1人3局と5勝・羽音に任せる・保存・速報・賞状・棄権）。
   - 作りながら見つけた不具合：高校の試合の勝ち負けを1局目だけで決めていた（3局とも決まってから決めるように直した）。
   - 自分の局の前の試合の札は仲間の局の結果と星を伏せる（`matchView`の`revealAll`）。結果は対局の途中の速報で知らせる。
-- **場面**：`src/NovelScene.vue`と`src/core/team-story.mjs`（`TEAM_SCENES`・`teamScene`・`momentScene`・`portraitUrl`）。テストは`team-story.test.mjs`（12行まで・話す人と表情・羽音の敬語と「！」・呼び方・立ち絵のファイル）。
+- **場面**：`src/NovelScene.vue`と`src/core/events/team/team-story.mjs`（`TEAM_SCENES`・`teamScene`・`momentScene`・`portraitUrl`）。テストは`team-story.test.mjs`（12行まで・話す人と表情・羽音の敬語と「！」・呼び方・立ち絵のファイル）。
 - **画面**：`src/ShogiTeamBattle.vue`（入口・ドラフトのシート・設定・大会中・結果）。大会の選択の「ほかの大会」の「団体戦」のタイル（`ShogiTournament.vue`の`chooseTeam`・`teamCardNote`）。
 - **対局画面**：`ShogiMatchGame.vue`の`teamCareer`・`enterTeam`・`startTournamentGame`・`chooseTeam`・`recordTournamentOutcome`（千日手は指し直し、自分の局で試合を決めたら終局の判子「決勝点！」、優勝で賞状`teamAward`）、終局の窓の`tournamentLine`（「チームは2勝1敗で勝ち（対 ○○高校）」）、名簿がなければ作る`ensureRyuoRoster`。対局の札は`match-stage.mjs`の`team`、速報は`match-presence.mjs`の`teamNews`（決めておいた手数`at`で出す。`newsDue`）、棄権は`tournament-withdraw.mjs`、レーティングは`RATED_EVENTS`の`team`、データリセットは「大会の進み具合」。
 - **ブラウザ**（390×844・820×1180・1366×768）：大会の選択→団体戦→羽音の誘いの場面（1行進めて飛ばす）→入口→出場する→予選の初めの場面→大会中の画面→対局する→投了→終局の窓→団体戦へ戻る（予選2回戦・1勝0敗）まで。プロは誘いの場面→ドラフトのシート（16人・羽音のおすすめ）→羽音に任せる→出場する→第1局に羽音を出して速報→第2局に自分を出して「対局する（第2局）」まで。どれも横にはみ出さない。
@@ -255,11 +255,11 @@
 2. **シート**：押すと、盤の上に重ねるシート（席のタブ：主将 羽音・三将 百花など）。触れない盤・何手目・形勢のバー（「羽音 優勢」）・心の声（吹き出し）。閉じるボタンと戻る操作で閉じる。のぞいている間も自分の対局（相手の考え）は止めない。
 3. **仲間の局の棋譜**：決めてある勝ち負け（`pending.teamBoards`の`won`）に沿って、中継と同じ軽いエンジン（`useRelayGenerator`）で作る。作り始めるのは、はじめて「仲間の盤」を押したときだけ（押さなければエンジンを動かさない）。1局は数秒〜十数秒でできあがり、作った手からすぐ見える。中継の決まり「自分の対局中は棋譜を作らない」の例外にする（プレイヤーが自分で見に行ったときだけ・読む量は少ない側`compact`に固定。エンジンは対局用とは別）。
 4. **進み方**：仲間の盤は自分の局の手数に合わせて進み、速報の手数（`reveal`）で終局する（盤の手数＝自分の手数×仲間の局の長さ÷速報の手数。作り終わる前は作れたところまで）。終局したら「羽音 勝ち」と結果の心の声。速報より先に結果を見せない。
-5. **心の声**（`src/core/team-peek.mjs`）：序盤・考える・優勢・劣勢・チャンス・終局（勝ち・負け）を、形勢と手数で選ぶ。羽音は中継と同じ羽音の口調（敬語・！なし）、百花は明るく「！」を使う（0章の初期値）、相手は棋風の口調（中継の`thoughtVoice`）。
+5. **心の声**（`src/core/events/team/team-peek.mjs`）：序盤・考える・優勢・劣勢・チャンス・終局（勝ち・負け）を、形勢と手数で選ぶ。羽音は中継と同じ羽音の口調（敬語・！なし）、百花は明るく「！」を使う（0章の初期値）、相手は棋風の口調（中継の`thoughtVoice`）。
 
 ### 14-3. 実装（2026-11-01、実装・自動テスト済み）
 
-- **処理**：`src/core/team-peek.mjs`。`peekBoards`（高校の団体戦の`pending.teamBoards`から、席の順に中継の局の設定を作る。先後は種で決め、勝ち負けは決めてあるとおり）、`peekShownPlies`（見せる手数）、`peekVoice`・`peekScene`・`peekThought`（心の声）。テストは`team-peek.test.mjs`。
+- **処理**：`src/core/events/team/team-peek.mjs`。`peekBoards`（高校の団体戦の`pending.teamBoards`から、席の順に中継の局の設定を作る。先後は種で決め、勝ち負けは決めてあるとおり）、`peekShownPlies`（見せる手数）、`peekVoice`・`peekScene`・`peekThought`（心の声）。テストは`team-peek.test.mjs`。
 - **棋譜**：`src/composables/match/useTeamPeek.ts`。はじめて開いたときに、見ている席から順に1局ずつ作る（`useRelayGenerator`、読む量は少ない側）。作り終えた局は中継の保存に残るので、開き直すとすぐ見える。自分の対局が終わる（仲間の盤の組が変わる）と止める。
 - **画面**：`src/TeamPeekSheet.vue`。席のタブ（決着後は○●）・触れない盤（仲間の側を下）・「主将戦 ○手目」・形勢のバー（青が仲間、赤が相手。「羽音 優勢」）・仲間と相手の心の声（羽音はドット絵、百花は立ち絵の顔の切り抜き、相手は名前の1文字）・「自分の盤へ戻る」。対局画面の`teamPeekBoards`・`openTeamPeek`・`teamPeekPrefer`、ボタンは`data-team-peek-open`（狭い画面の上の欄が窮屈なので、文字は「仲間」、読み上げは「仲間の盤」）。シートと棋譜を作る処理は開いたときに読み込む（最初に読むJSに入れない）。戻る操作で閉じる（`screens`）。
 - **作りながら決めたこと**：作り終える前は見込みの長さ（110手）で進め、作れたところまで見せる。速報の手数までは終局の手（最後の1手）を見せない。羽音はプレイヤーを「君」と呼ぶ（`docs/hanane-character.md`の4章）。
@@ -442,9 +442,9 @@
 ### 19-4. 実装（2026-11-01、実装・自動テスト済み）
 
 - **処理**：
-  - `src/core/team-battle.mjs`：知らせる手数`REVEAL_MIN_PLY`・`REVEAL_MAX_PLY`、3局の終わる順番と決めた局`decisionOrder`、結果発表の記録`run.finale`（`recordTeamGame`の`ply`と、プロの`chooseTeamPlayer`で試合が決まったとき）、試合のあとの次のこと（`afterText`）、見た印`markTeamFinaleSeen`。決勝点（`recordTeamGame`の`clinched`）は、高校では`decisionOrder`で自分の局が2勝目になったときだけ。
-  - `src/core/team-finale.mjs`：結果発表の画面の形`teamFinaleView`、羽音と百花の一言`finaleLines`、見守る盤`finaleBoards`（対局中のチラ見と同じ鍵`team-peek.mjs`の`peekBoardsOf`で、作った棋譜を使い回す）、時計`finaleClock`・盤が終わったか`finaleBoardSettled`、発表の長さ`finaleRevealMs`。
-  - `src/core/match-presence.mjs`の`teamNews`：速報の札のための席・名前・勝ち負け・3つの席の○●（`marks`）を足した。
+  - `src/core/events/team/team-battle.mjs`：知らせる手数`REVEAL_MIN_PLY`・`REVEAL_MAX_PLY`、3局の終わる順番と決めた局`decisionOrder`、結果発表の記録`run.finale`（`recordTeamGame`の`ply`と、プロの`chooseTeamPlayer`で試合が決まったとき）、試合のあとの次のこと（`afterText`）、見た印`markTeamFinaleSeen`。決勝点（`recordTeamGame`の`clinched`）は、高校では`decisionOrder`で自分の局が2勝目になったときだけ。
+  - `src/core/events/team/team-finale.mjs`：結果発表の画面の形`teamFinaleView`、羽音と百花の一言`finaleLines`、見守る盤`finaleBoards`（対局中のチラ見と同じ鍵`team-peek.mjs`の`peekBoardsOf`で、作った棋譜を使い回す）、時計`finaleClock`・盤が終わったか`finaleBoardSettled`、発表の長さ`finaleRevealMs`。
+  - `src/core/match/match-presence.mjs`の`teamNews`：速報の札のための席・名前・勝ち負け・3つの席の○●（`marks`）を足した。
   - テストは`team-finale.test.mjs`（知らせる手数の幅、決めた局の順番6通り、結果発表の記録と決勝点、画面の形、見守る盤の鍵、地区大会を抜けたときの一言、プロの結果発表、一言の口調、時計、速報の札）。
 - **画面**：
   - 対局画面（`ShogiMatchGame.vue`）：速報の札`teamNewsCard`・`showTeamNews`（`data-team-news`。押すと`openTeamPeekAt`でその席の盤）、「仲間」のボタンの○●`teamPeekMarks`、終局の手数`teamNewsPly`（速報はプレイヤーの手番に出すので、伝えた局は自分より先、まだの局はあとになるように1手を合わせる）、終局の窓の「まだ対局中」の一言と「チームの結果発表へ」（`teamFinalePending`）。書式は`ShogiMatchGame.css`の`shogi-game__team-news`。
@@ -497,7 +497,7 @@
    - 中身：学校・席・学年（プロは段位）、この大会の成績（今の自分の試合で、まだ知らせていない局は数えない）、強さの目安（16章と同じ言い方）、得意戦法、能力のレーダー、あなたとの対戦成績（当たったことがあれば）、羽音の一言（いちばん強い能力と弱い能力から。次の相手なら「君の次の相手」から始める）。羽音は敬語と「！」なし。
    - 開く場所：次の試合の札の相手の名前（`data-team-opponent`）と、表の学校名（`data-team-school`）。学校名はその学校の3人の札を並べたシート（`data-team-school-sheet`）を開き、札を押すとステータス。
    - 顔は名前の1字（相手の立ち絵はない）。シートは`TeamMemberSheet.vue`をそのまま使う。
-2. **表彰式**（`src/core/team-ceremony.mjs`と`src/TeamCeremony.vue`）：
+2. **表彰式**（`src/core/events/team/team-ceremony.mjs`と`src/TeamCeremony.vue`）：
    - いつ：高校は地区大会・県大会・全国大会の終わり、プロは大会の終わり（敗退して終わったときも）。試合の結果発表（19章）のあと、節目の場面の前。大会に「まだ見ていない表彰式」（`run.ceremony`）として残し、次に団体戦の画面を開いたときにも出る。
    - 順番（押すと全部すぐ出る。全部で約8秒）：
      1. 開式：「地区大会 表彰式」と司会の「ただいまより、表彰式を行います」。
@@ -515,9 +515,9 @@
 ### 20-4. 実装（2026-11-02、実装・自動テスト済み）
 
 - **処理**：
-  - `src/core/team-battle.mjs`：どの選手のステータスも出す`teamPlayerStatus`（相手は学校・地区・席・学年・この大会の成績・あなたとの対戦成績`vsText`・強さ・得意戦法・能力・羽音の一言`rivalLine`。善彦は「父さんだね」）、表彰式の記録`run.ceremony`（地区大会・県大会は`closeSchoolStage`、全国大会とプロは`finishRun`）と見た印`markTeamCeremonySeen`。
-  - `src/core/team-ceremony.mjs`：表彰式の画面の形`teamCeremonyView`（その段階のトーナメントから第3位2校・準優勝・優勝、その段階の試合から席ごとの個人賞とプロの最多勝利賞、自分の学校の成績、記念撮影、一言`ceremonyLines`、次へのボタン、賞状`ceremonyAwards`）、段取りの長さ`ceremonyRevealMs`。
-  - `src/core/season-award.mjs`：段階の賞状`teamStageAward`（団体の入賞`team-stage`と個人賞`team-player`の文）。全国優勝・プロの優勝は今までの`teamAward`を表彰式で渡す。
+  - `src/core/events/team/team-battle.mjs`：どの選手のステータスも出す`teamPlayerStatus`（相手は学校・地区・席・学年・この大会の成績・あなたとの対戦成績`vsText`・強さ・得意戦法・能力・羽音の一言`rivalLine`。善彦は「父さんだね」）、表彰式の記録`run.ceremony`（地区大会・県大会は`closeSchoolStage`、全国大会とプロは`finishRun`）と見た印`markTeamCeremonySeen`。
+  - `src/core/events/team/team-ceremony.mjs`：表彰式の画面の形`teamCeremonyView`（その段階のトーナメントから第3位2校・準優勝・優勝、その段階の試合から席ごとの個人賞とプロの最多勝利賞、自分の学校の成績、記念撮影、一言`ceremonyLines`、次へのボタン、賞状`ceremonyAwards`）、段取りの長さ`ceremonyRevealMs`。
+  - `src/core/events/season-award.mjs`：段階の賞状`teamStageAward`（団体の入賞`team-stage`と個人賞`team-player`の文）。全国優勝・プロの優勝は今までの`teamAward`を表彰式で渡す。
   - テストは`team-ceremony.test.mjs`（相手のステータスと伏せる局、地区大会の表彰式と個人賞・賞状、1回戦で負けたときの「ベスト8」と閉会、全国優勝の優勝旗と団体優勝の賞状、プロの最多勝利賞、一言の口調、段取りの長さ、賞状の文）。
 - **画面**：
   - `src/ShogiTeamBattle.vue`：次の試合の札の相手の名前（`data-team-opponent`）と、予選・リーグ・トーナメントの表の学校名（`data-team-school`）を押せるようにし、学校のシート（`data-team-school-sheet`。3人の札から`TeamMemberSheet.vue`）を足した。表彰式`TeamCeremony.vue`を、試合の結果発表のあと・節目の場面の前に重ねる。戻る操作・Escで閉じる。
@@ -586,9 +586,9 @@
 ### 21-4. 実装（2026-11-02、実装・自動テスト済み）
 
 - **処理**：
-  - `src/core/team-battle.mjs`：優勝した段階の記録`run.celebrations`（地区大会・県大会は`closeSchoolStage`、全国大会とプロは`finishRun`）と見た印・答え`markTeamCelebrated`、優勝を決めた試合の段階`championStageOf`（結果発表の記録`run.finale.champion`と`recordTeamGame`の戻りの`champion`）、経歴のトロフィー棚`trophies`と`addTeamTrophy`（同じ大会の同じ段階は重ねない。最大`MAX_TEAM_TROPHIES`＝60）。
-  - `src/core/team-celebration.mjs`（新規）：まだのインタビュー`pendingCelebration`、インタビューの台本`interviewScene`（質問と答え`INTERVIEW_QUESTIONS`。段階の優勝は1問、全国優勝・プロは2問。プロの返しは羽音だけ）、号外に載せる言葉`interviewQuotes`、連覇の数`teamStreak`、号外`championNewspaper`（題字・日付・見出し・小見出し・本文・勝ち上がり・3人の成績と殊勲・あなたの言葉・仲間の一言）、トロフィー棚`TROPHY_SLOTS`・`teamTrophy`・`trophyShelf`、称号`championTitle`、優勝の帯の文字`championBanner`。
-  - `src/core/team-finale.mjs`：結果発表の画面の形に`champion`（帯の文字）。`src/core/team-ceremony.mjs`：号外のために`stageKnockout`・`stageMatchIds`・`stageTallies`を公開。
+  - `src/core/events/team/team-battle.mjs`：優勝した段階の記録`run.celebrations`（地区大会・県大会は`closeSchoolStage`、全国大会とプロは`finishRun`）と見た印・答え`markTeamCelebrated`、優勝を決めた試合の段階`championStageOf`（結果発表の記録`run.finale.champion`と`recordTeamGame`の戻りの`champion`）、経歴のトロフィー棚`trophies`と`addTeamTrophy`（同じ大会の同じ段階は重ねない。最大`MAX_TEAM_TROPHIES`＝60）。
+  - `src/core/events/team/team-celebration.mjs`（新規）：まだのインタビュー`pendingCelebration`、インタビューの台本`interviewScene`（質問と答え`INTERVIEW_QUESTIONS`。段階の優勝は1問、全国優勝・プロは2問。プロの返しは羽音だけ）、号外に載せる言葉`interviewQuotes`、連覇の数`teamStreak`、号外`championNewspaper`（題字・日付・見出し・小見出し・本文・勝ち上がり・3人の成績と殊勲・あなたの言葉・仲間の一言）、トロフィー棚`TROPHY_SLOTS`・`teamTrophy`・`trophyShelf`、称号`championTitle`、優勝の帯の文字`championBanner`。
+  - `src/core/events/team/team-finale.mjs`：結果発表の画面の形に`champion`（帯の文字）。`src/core/events/team/team-ceremony.mjs`：号外のために`stageKnockout`・`stageMatchIds`・`stageTallies`を公開。
   - テストは`team-celebration.test.mjs`（優勝の記録と見た印、決めた試合の段階、帯の文字、インタビューの問いの数と口調、プロは羽音だけ、答えの言葉、号外の見出し・連覇・勝ち上がり・殊勲、連覇の数え方、トロフィー棚の数と重ねないこと、称号）。
 - **画面**：
   - `src/TeamFinale.vue`：優勝を決めた試合はチームの結果のあとに「優勝決定」の帯（`data-team-finale-champion`。左の列の席の行の下）、判子を「優」にし、判子の音の0.42秒あとに段を登る音、紙吹雪（`data-team-finale-confetti`）、仲間の顔が2回跳ねる。動きを減らす設定では紙吹雪・跳ね・帯の動きをなくす。
@@ -641,8 +641,8 @@
 ### 22-4. 実装（2026-11-02、実装・自動テスト済み）
 
 - **処理**：
-  - `src/core/team-battle.mjs`：トーナメント表の形`teamBracket`（`ryuo-stages.mjs`の`matchBracket`に渡す山を`ko.slots`と`ko.rounds`から作る。指した回戦の札は試合のid、まだの札は`ko-回戦-番号`。次の対局は`run.current`。決着した札に勝ち数）。`knockoutViewOf`の戻りに`bracket`を足した（今までの回戦ごとの`rounds`も残す）。
-  - `src/core/ryuo-stages.mjs`：`matchBracket`に「あなた」の印を付けるid`userId`（既定は今までどおり`user`。団体戦は自分の学校`T0`）。
+  - `src/core/events/team/team-battle.mjs`：トーナメント表の形`teamBracket`（`ryuo-stages.mjs`の`matchBracket`に渡す山を`ko.slots`と`ko.rounds`から作る。指した回戦の札は試合のid、まだの札は`ko-回戦-番号`。次の対局は`run.current`。決着した札に勝ち数）。`knockoutViewOf`の戻りに`bracket`を足した（今までの回戦ごとの`rounds`も残す）。
+  - `src/core/events/ryuo/ryuo-stages.mjs`：`matchBracket`に「あなた」の印を付けるid`userId`（既定は今までどおり`user`。団体戦は自分の学校`T0`）。
   - テストは`team-bracket.test.mjs`（地区大会のはじめの7枚の札とまだの回戦の札・次の対局、1回戦に勝ったあとの勝ち数と線と準決勝、プロの本戦の3回戦と本戦の前、不戦勝の枠）。
 - **画面**：
   - `src/ShogiTeamBattle.vue`：トーナメントのタブ（`data-team-ko`）を`RyuoBracket.vue`（`pickable`。行は`data-bracket-pick`）にし、押すと学校のシート。高さは`bracketHeight`。優勝の行は表の下に今までどおり。

@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { PLAY_STAT_AGES, PLAY_STAT_DEVICES, PLAY_STAT_KINDS, statsDay } from "../src/core/play-stats.mjs";
+import { PLAY_STAT_AGES, PLAY_STAT_DEVICES, PLAY_STAT_KINDS, statsDay } from "../src/core/save/play-stats.mjs";
 
 const PROJECT = "shogi-64125";
 const args = process.argv.slice(2);

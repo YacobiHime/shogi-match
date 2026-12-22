@@ -40,8 +40,8 @@
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
-import { loadCollection } from "./core/collection.mjs";
-import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening-guide.mjs";
+import { loadCollection } from "./core/progress/collection.mjs";
+import { OPENING_CASTLES, OPENING_STRATEGIES } from "./core/opening/opening-guide.mjs";
 
 type Member = {
   id: string; kind: string; age: number; group: number; ryuoHolder: boolean; junniText: string;
@@ -56,7 +56,7 @@ type Member = {
 };
 
 const props = defineProps({
-  /** core/ryuo-book.mjsのmemberProfileの形。 */
+  /** core/events/ryuo/ryuo-book.mjsのmemberProfileの形。 */
   member: { type: Object as PropType<Member>, required: true },
   /** 能力の図を差し替える(大会では、その期の相手の能力)。なければ名簿の能力。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

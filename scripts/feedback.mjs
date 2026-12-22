@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { FEEDBACK_KINDS } from "../src/core/feedback.mjs";
+import { FEEDBACK_KINDS } from "../src/core/save/feedback.mjs";
 
 const PROJECT = "shogi-64125";
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;

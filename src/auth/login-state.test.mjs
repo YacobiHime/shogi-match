@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rememberLogin } from './login-state.mjs';
-import { CLOUD_SYNC_KEY, loadCloudState, newCloudState } from '../core/cloud-sync.mjs';
+import { CLOUD_SYNC_KEY, loadCloudState, newCloudState } from '../core/save/cloud-sync.mjs';
 const account = { uid:'next-user', refreshToken:'next-refresh' };
 describe('ログイン状態を保存してから戻る', () => {
   it('今回の印を保存できたときだけ成功する', () => {

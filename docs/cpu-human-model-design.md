@@ -643,15 +643,15 @@ GPTに渡す指示書は、この設計が決まってから別に作ります�
 
 ### 12-2. 作ったもの
 
-- `src/core/human-model.mjs`（新規）：
+- `src/core/ai/human-model.mjs`（新規）：
   - レベル表`HUMAN_TABLE`と`humanSettingsForLevel(level)`（もとの校正のLvで引く。点の間は直線）。気づきの見落とし率（表2の直前の大駒・小駒への当たり・ほかの当たり・取れる駒・両取り）、確認で防ぐ率（表3のA・B・小さな損）、判断のぶれ`sigma`。
   - 見えにくさの倍率`threatHardness`・`chanceHardness`（3-3。遠くからの利き1.6倍・直前の手から遠い当たり1.4倍、打つ手2倍・下がる取りと遠くからの取り1.6倍。上限60%）と、それを気づきに掛ける`humanPerception`。
   - 判断のぶれ`pickByBelief`（4-3）：候補ごとに正規分布のぶれを1回引き、点＋ぶれが最大の手を選ぶ。温度の抽選（ガンベルのぶれ）と同じ大きさ（標準偏差の倍率1.28＝π/√6）にして、裾だけを軽くした。800点悪い手はぶれだけではほとんど選ばない。
   - 指す前の確認（4-5）：`blunderKind`（A：取り返しまでの読みで800以上の損、または相手の1手詰めを許す。B：取り合いを4手読むと800以上の損。small：取り返しまでで300〜800の損。基準は最善の候補の同じ読みの損）と`preventsBlunder`（レベルの確率で止める。悪手の回数を使い切ったら、AとBは必ず止める）。1手詰めの確認`allowsMateInOne`は、詰みの探索（`problem-solver.ts`）を呼ぶ側から渡す。探索が上限に達したときは詰みと数えない。
-- `src/core/aware-move-choice.mjs`：`strength.human`があれば、気づきに見えにくさを掛け、目に付いた手（浅い読みの手）も確認し、温度の抽選の代わりに判断のぶれで選び、確認で止めたら次に良い手を同じように確かめる（最大4手。全部止めたら最善手）。わざと選ぶ見落とし（`tryOversight`）はしない。止めた手は`prevented`、選んだ手の間違いの種類は`blunderKind`に残す（4-7の記録の始まり）。
-- `src/core/strength-settings.mjs`：エンジンの校正の設定に`human`を入れる（`HUMAN_MODEL_DEFAULT`）。対局で人間らしい選び方になるのは、`chooseAwareMove`で指す**Lv10〜48（15級〜タイトル保持者）**。Lv1〜9はロジックAI（`chooseLogicMove`）で指すので使われない。Lv0（練習相手）とLv49（藤井聡太並み。最善手だけ）は変えない。観戦の本局（`engine-game.mjs`）も同じ選び方で指す。
+- `src/core/ai/aware-move-choice.mjs`：`strength.human`があれば、気づきに見えにくさを掛け、目に付いた手（浅い読みの手）も確認し、温度の抽選の代わりに判断のぶれで選び、確認で止めたら次に良い手を同じように確かめる（最大4手。全部止めたら最善手）。わざと選ぶ見落とし（`tryOversight`）はしない。止めた手は`prevented`、選んだ手の間違いの種類は`blunderKind`に残す（4-7の記録の始まり）。
+- `src/core/ai/strength-settings.mjs`：エンジンの校正の設定に`human`を入れる（`HUMAN_MODEL_DEFAULT`）。対局で人間らしい選び方になるのは、`chooseAwareMove`で指す**Lv10〜48（15級〜タイトル保持者）**。Lv1〜9はロジックAI（`chooseLogicMove`）で指すので使われない。Lv0（練習相手）とLv49（藤井聡太並み。最善手だけ）は変えない。観戦の本局（`engine-game.mjs`）も同じ選び方で指す。
 - 測る道具：`scripts/cpu-level-selfplay.mjs`の選手指定に`classic`（今までの選び方。例：`L28classic`）と`sig<倍率>`（例：`L10sig1.6`）、`scripts/cpu-mistake-report.mjs`に`--classic`。
-- テスト：`src/core/human-model.test.mjs`（表の単調さ・見えにくさ・ぶれの裾・A級の判定・1手詰め・止める確率・乱数を変えた120回の選択で、当たりの金を放っておく台無しの手を一度も選ばない。今までの選び方は選ぶ）。
+- テスト：`src/core/ai/human-model.test.mjs`（表の単調さ・見えにくさ・ぶれの裾・A級の判定・1手詰め・止める確率・乱数を変えた120回の選択で、当たりの金を放っておく台無しの手を一度も選ばない。今までの選び方は選ぶ）。
 
 ### 12-3. 校正（今の表と同じ強さか）
 
@@ -797,10 +797,10 @@ GPTに渡す指示書は、この設計が決まってから別に作ります�
 
 ### 13-6. 実装と校正（2026-10-30、実装・自動テスト済み）
 
-- `src/core/human-model.mjs`：表に`w`・`depth`・`mateSight`（13-3）、`characterHuman`（13-2）、`threatHardReasons`・`chanceHardReasons`（見えにくさの理由）、`seenReplyLoss`・`allowedMatePlies`・`mateSightChance`・`beliefScores`（13-3）、`blunderKind`の`allowedMate`（1手詰めはA級、3手詰めはB級）。
-- `src/core/aware-move-choice.mjs`：気づかなかった当たりの升を見えている駒の損得から除き、信念で比べる。損の上限はCPUから見た評価（`believed`）で比べる。見つけなかった自分の詰みがある手番は、損の上限の基準もCPUから見た最高にする（詰む手の点の高さで、ほかの手が全部落ちないように）。選んだ手に`oversights`（気づかなかったこと）を付け、台無しの手が確認を通ったら手の種類を`oversight`にする。
-- `src/core/player-character.mjs`：`applyCharacter`の最後で`characterHuman`を掛ける。「受けが苦手」に`blind`。
-- `src/core/guided-review.mjs`：`normalizeCpuNotes`・`oversightReason`（13-4）。対局画面の`cpuNotes`（保存の`cpuNotes`）と、振り返り（`useGuidedReview.ts`）へ渡す`cpuNotes`。
+- `src/core/ai/human-model.mjs`：表に`w`・`depth`・`mateSight`（13-3）、`characterHuman`（13-2）、`threatHardReasons`・`chanceHardReasons`（見えにくさの理由）、`seenReplyLoss`・`allowedMatePlies`・`mateSightChance`・`beliefScores`（13-3）、`blunderKind`の`allowedMate`（1手詰めはA級、3手詰めはB級）。
+- `src/core/ai/aware-move-choice.mjs`：気づかなかった当たりの升を見えている駒の損得から除き、信念で比べる。損の上限はCPUから見た評価（`believed`）で比べる。見つけなかった自分の詰みがある手番は、損の上限の基準もCPUから見た最高にする（詰む手の点の高さで、ほかの手が全部落ちないように）。選んだ手に`oversights`（気づかなかったこと）を付け、台無しの手が確認を通ったら手の種類を`oversight`にする。
+- `src/core/world/player-character.mjs`：`applyCharacter`の最後で`characterHuman`を掛ける。「受けが苦手」に`blind`。
+- `src/core/analysis/guided-review.mjs`：`normalizeCpuNotes`・`oversightReason`（13-4）。対局画面の`cpuNotes`（保存の`cpuNotes`）と、振り返り（`useGuidedReview.ts`）へ渡す`cpuNotes`。
 - 自己対局の選手指定：`nobelief`（信念の式を外す）、`sight<±手数>`（相手の詰みに気づく手数をずらす）。
 - 読みの時間：実際の対局の局面（451局面、12手の候補）で、信念の式の読みは中央値8ミリ秒・95%で57ミリ秒。150ミリ秒の上限に届いて評価値に戻ったのは0.4%（自己対局で4コアとも使っている中での測定）。
 
@@ -850,9 +850,9 @@ GPTに渡す指示書は、この設計が決まってから別に作ります�
 
 ### 14-2. 作ったもの（2026-10-31、実装・自動テスト済み）
 
-- `src/core/human-model.mjs`：レベル表の各点に`limitA`・`limitB`・`k`を足し、`humanSettingsForLevel`が`limit`（`{A, B}`）と`candidates`を返す。序盤のぶれの倍率`OPENING_SIGMA_SCALE`、1局の記録`noteHumanBlunder`（手数と種類。待ったで戻した手の記録は捨てる）・`normalizeHumanBlunders`（保存から読む）・残りの許し`humanBlunderAllowance`（`{A, B}`）。`preventsBlunder`と`beliefScores`は、残りの許し（`allowance`）があればそれで、なければ今までの`blunderAllowed`で決める。`characterHuman`が上限をずらす（14-1の2）。
-- `src/core/aware-move-choice.mjs`：`blunderAllowance`を受け取り、人間らしい選び方では確認・詰めろの見落とし・損の上限をそれで決める。候補を`candidates`で切る。作戦の定跡手がある手番はぶれを`OPENING_SIGMA_SCALE`倍にする。
-- `src/ShogiMatchGame.vue`：CPUの台無しの記録`cpuHumanBlunders`（保存・復元・待った・新しい対局）。`src/core/engine-game.mjs`（観戦の本局）と`scripts/cpu-level-selfplay.mjs`は手番ごとに記録する。
+- `src/core/ai/human-model.mjs`：レベル表の各点に`limitA`・`limitB`・`k`を足し、`humanSettingsForLevel`が`limit`（`{A, B}`）と`candidates`を返す。序盤のぶれの倍率`OPENING_SIGMA_SCALE`、1局の記録`noteHumanBlunder`（手数と種類。待ったで戻した手の記録は捨てる）・`normalizeHumanBlunders`（保存から読む）・残りの許し`humanBlunderAllowance`（`{A, B}`）。`preventsBlunder`と`beliefScores`は、残りの許し（`allowance`）があればそれで、なければ今までの`blunderAllowed`で決める。`characterHuman`が上限をずらす（14-1の2）。
+- `src/core/ai/aware-move-choice.mjs`：`blunderAllowance`を受け取り、人間らしい選び方では確認・詰めろの見落とし・損の上限をそれで決める。候補を`candidates`で切る。作戦の定跡手がある手番はぶれを`OPENING_SIGMA_SCALE`倍にする。
+- `src/ShogiMatchGame.vue`：CPUの台無しの記録`cpuHumanBlunders`（保存・復元・待った・新しい対局）。`src/core/ai/engine-game.mjs`（観戦の本局）と`scripts/cpu-level-selfplay.mjs`は手番ごとに記録する。
 - 自己対局の選手指定`L<n>prev`：14章の前の版（候補数12・A級とB級を分けない今までの回数と間隔）で指す。比べる用。
 - 自動テスト（`human-model.test.mjs`の「1局の上限・候補数・序盤のぶれ(14章)」）：表の値、記録と残りの許し、使い切った種類の台無しを止める・残っている種類は止めない、詰めろの見落としの種類（1手詰めはA級・3手詰めはB級）、棋士の特徴による上限のずれ。
 

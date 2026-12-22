@@ -95,11 +95,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type PropType } from "vue";
 import TeamPeekSheet from "./TeamPeekSheet.vue";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
 import {
   FINALE_ANNOUNCE_DELAY_MS, FINALE_FAST, FINALE_ROW_MS, FINALE_SWITCH_MS, FINALE_TICK_MS, finaleBoardSettled,
-} from "./core/team-finale.mjs";
-import { portraitUrl } from "./core/team-story.mjs";
+} from "./core/events/team/team-finale.mjs";
+import { portraitUrl } from "./core/events/team/team-story.mjs";
 import { useTeamPeek } from "./composables/match/useTeamPeek";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 
@@ -109,9 +109,9 @@ type View = any;
 type Board = any;
 
 const props = defineProps({
-  /** 結果発表の画面の形(core/team-finale.mjsのteamFinaleView)。 */
+  /** 結果発表の画面の形(core/events/team/team-finale.mjsのteamFinaleView)。 */
   view: { type: Object as PropType<View>, required: true },
-  /** 見守る仲間の盤(core/team-finale.mjsのfinaleBoards)。 */
+  /** 見守る仲間の盤(core/events/team/team-finale.mjsのfinaleBoards)。 */
   boards: { type: Array as PropType<Board[]>, default: () => [] },
   engineFactory: { type: Function as PropType<(() => Promise<EngineFactory>) | null>, default: null },
   playerName: { type: String, default: "" },

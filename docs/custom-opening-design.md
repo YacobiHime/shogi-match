@@ -13,13 +13,13 @@
 
 | 部品 | 場所 | 自作の定跡での使い道 |
 | --- | --- | --- |
-| 定跡の定義の形（先手向けの自分の手`blackMoves`・完成形`completionVariants`・分類・前提・分かれ） | `src/core/opening-guide.mjs`、上書きデータ`src/data/opening-guide-overrides.mjs` | 自作の定跡も**同じ形で持つ**。案内・完成判定・後手の反転・作戦カード・本局の作戦がそのまま動く |
+| 定跡の定義の形（先手向けの自分の手`blackMoves`・完成形`completionVariants`・分類・前提・分かれ） | `src/core/opening/opening-guide.mjs`、上書きデータ`src/data/opening-guide-overrides.mjs` | 自作の定跡も**同じ形で持つ**。案内・完成判定・後手の反転・作戦カード・本局の作戦がそのまま動く |
 | 定跡エディター（開発用、`npm run opening-editor`） | `src/opening-editor/OpeningBookEditor.vue` | 作り手が使う道具。遊ぶ人向けには重すぎる（項目が多く、ローカルでしか開けない）。保存の形（`guideMoves`など）と書き出し→`npm run import:opening-library`の流れは使う |
-| 監査（手順と完成形が合うか、相手が居飛車・振り飛車で指したときに案内が手順の駒だけを動かすか） | `src/core/opening-audit.mjs`の`completionMismatches`・`simulateOpeningGuide`・`AUDIT_OPPONENTS` | 保存と送る前の**確かめ**にそのまま使う |
+| 監査（手順と完成形が合うか、相手が居飛車・振り飛車で指したときに案内が手順の駒だけを動かすか） | `src/core/opening/opening-audit.mjs`の`completionMismatches`・`simulateOpeningGuide`・`AUDIT_OPPONENTS` | 保存と送る前の**確かめ**にそのまま使う |
 | 進化のもと（囲いの続き`evolvesFrom`、もとを完成させると「この先の形」） | `opening-guide.mjs`、`opening-unlocks.mjs`の`parentDone` | 「既存の定跡を発展させる」の形。発展させた定跡はもとの定跡の続きとして案内できる |
 | 研究モードの盤（分岐つきの棋譜・局面編集・作戦の形を並べる） | `src/ShogiResearch.vue`、`research-record.mjs`、`edit-formation.mjs` | 作る画面の盤と手の一覧。分岐の扱いと1手ずつ戻る操作を借りる |
 | 作戦カード・完成形の小さな盤・薄い駒 | `OpeningPlanSheet.vue`、`FormationThumb.vue`、対局画面の`planGhosts` | 自作の定跡を選んで対局で組む |
-| 匿名で同意を得て送る（REST、公式の公開先だけ、ルールで作るだけを許す） | `src/core/skill-data.mjs`、`firestore.rules`の`skillAnswers`、集計`scripts/skill-data-report.mjs` | 自作の定跡を**ユーザーへ届ける**仕組みの土台 |
+| 匿名で同意を得て送る（REST、公式の公開先だけ、ルールで作るだけを許す） | `src/core/skill/skill-data.mjs`、`firestore.rules`の`skillAnswers`、集計`scripts/skill-data-report.mjs` | 自作の定跡を**ユーザーへ届ける**仕組みの土台 |
 | GitHubへの自動の処理 | `.github/workflows/firebase-hosting.yml` | 届いた定跡をIssueにする処理を同じところに足せる |
 
 分かったこと:
@@ -138,9 +138,9 @@
 
 | 段階 | 中身 | 主な場所 |
 | --- | --- | --- |
-| J1 | 作る画面（新しく・発展させる）、確かめ、保存`my-openings:v1`、作戦カードの「自作」、対局での案内 | `src/core/my-openings.mjs`（新規。定義を作る・確かめる・保存）、`src/OpeningMaker.vue`（新規）、`opening-guide.mjs`の定義の読み込み、`OpeningPlanSheet.vue`、`data-reset.mjs` |
+| J1 | 作る画面（新しく・発展させる）、確かめ、保存`my-openings:v1`、作戦カードの「自作」、対局での案内 | `src/core/opening/my-openings.mjs`（新規。定義を作る・確かめる・保存）、`src/OpeningMaker.vue`（新規）、`opening-guide.mjs`の定義の読み込み、`OpeningPlanSheet.vue`、`data-reset.mjs` |
 | J2 | 完成の帯と判子・札の記録、図鑑の「発展させる」、研究から作る、分身と弟子の作戦帳に入れる | `move-waza.mjs`、`ShogiOpeningDex.vue`、`ShogiResearch.vue`、`my-abilities.mjs`、`disciple-plans.mjs` |
-| J3 | 送る（Firestore`openingSubmissions`・ルール・確認のシート）と取り出す道具`scripts/opening-submissions.mjs`（一覧・JSON・`gh`でIssue・`--adopt`） | `src/core/opening-submit.mjs`、`firestore.rules`、`scripts/` |
+| J3 | 送る（Firestore`openingSubmissions`・ルール・確認のシート）と取り出す道具`scripts/opening-submissions.mjs`（一覧・JSON・`gh`でIssue・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`、`scripts/` |
 | J4 | 毎日GitHubのIssueにするActions（7章でBを選んだら） | `.github/workflows/opening-submissions.yml` |
 | J5 | みんなの定跡`src/data/community-openings.mjs`と採用の知らせ | `opening-guide.mjs`、`opening-catalog.mjs`、ホームか作戦カードの一言 |
 
@@ -161,7 +161,7 @@ J1の前に、作る画面の見本（モックアップ。既存の盤の写真
 
 8章で「相手の手を書く分かれは作らない」とした理由は、人が相手の手を考えて書くのが難しいことだった。考えるのをプログラムに任せれば、遊ぶ人は「直すかどうか」を選ぶだけになる（G:6-1 難しさを分ける・D:2-5 上級者の深さ）。
 
-### 11-1. 作り方（`src/core/my-opening-branches.mjs`の`growBranches`）
+### 11-1. 作り方（`src/core/opening/my-opening-branches.mjs`の`growBranches`）
 
 1. 基本の手順（自分の手だけ）を、相手が「いちばんよく指す手」と交互に指す。相手の手は、プロの序盤の手の数（`pro-opening-book.mjs`。`likelyReplies`）で、局の割合が12%以上の手を3つまで。表にない局面は、将棋AI（論理）の浅い読み（深さ2・50ミリ秒）の1手。
 2. 2番目・3番目によく指す相手の手は、分かれの候補にする。いちばんの手のあとで、基本の手順の次の手が指せない・駒を損する（最善より250点以上悪い。`ownMoveSafe`）なら、そこも分かれにして、その先は見ない。
@@ -194,10 +194,10 @@ J1の前に、作る画面の見本（モックアップ。既存の盤の写真
 
 | 段階 | 済んだこと | 場所 |
 | --- | --- | --- |
-| J1 | 作る画面（一覧・新しく作る・発展させる・盤で手順を指す・名前と確かめ・完成形のマスを外す）、確かめ（居飛車・振り飛車の相手に最後まで案内できるか）、保存`my-openings:v1`（30まで）、作戦カードの「自作」の組、対局の案内、定跡図鑑の「この定跡を発展させる」・作戦カードのシートの「定跡を作る」、データリセットの「コレクション」に入れた | `src/core/my-openings.mjs`、`src/OpeningMaker.vue`、`opening-guide.mjs`の`setCustomOpeningDefinitions`・`isCustomOpeningId`（`my-`と`cm-`）、`opening-catalog.mjs`の`CUSTOM_OPENING_PLANS`、`ShogiMatchGame.vue`の`openOpeningMaker`・`changeMyOpenings`・`syncMyOpeningLine` |
-| 11章 | 分かれの自動生成と手直し、対局での切り替え | `src/core/my-opening-branches.mjs`、`OpeningMaker.vue`の`grow`・`editBranch` |
+| J1 | 作る画面（一覧・新しく作る・発展させる・盤で手順を指す・名前と確かめ・完成形のマスを外す）、確かめ（居飛車・振り飛車の相手に最後まで案内できるか）、保存`my-openings:v1`（30まで）、作戦カードの「自作」の組、対局の案内、定跡図鑑の「この定跡を発展させる」・作戦カードのシートの「定跡を作る」、データリセットの「コレクション」に入れた | `src/core/opening/my-openings.mjs`、`src/OpeningMaker.vue`、`opening-guide.mjs`の`setCustomOpeningDefinitions`・`isCustomOpeningId`（`my-`と`cm-`）、`opening-catalog.mjs`の`CUSTOM_OPENING_PLANS`、`ShogiMatchGame.vue`の`openOpeningMaker`・`changeMyOpenings`・`syncMyOpeningLine` |
+| 11章 | 分かれの自動生成と手直し、対局での切り替え | `src/core/opening/my-opening-branches.mjs`、`OpeningMaker.vue`の`grow`・`editBranch` |
 | 12章 | 弟子の覚えられる長さ、師匠の定跡を教える | `disciple-plans.mjs`の`lineLimit`・`masterCardId`・`planSpec`の`limit`、`disciple-run.mjs`の`teachMasterOpening`、`ShogiDisciple.vue`の`data-disciple-teach` |
-| J3 | 送るシート（ペンネーム・1日5つ・同じ中身は送らない）、Firestoreのルール、取り出す道具（`--list`・`--issues`・`--adopt`） | `src/core/opening-submit.mjs`、`firestore.rules`の`openingSubmissions`、`src/core/opening-submission-review.mjs`、`scripts/opening-submissions.mjs` |
+| J3 | 送るシート（ペンネーム・1日5つ・同じ中身は送らない）、Firestoreのルール、取り出す道具（`--list`・`--issues`・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`の`openingSubmissions`、`src/core/opening/opening-submission-review.mjs`、`scripts/opening-submissions.mjs` |
 | J4 | 毎日（日本時間6時17分）と手動で、まだの投稿をIssueにして、文書に`issue`の番号を付ける | `.github/workflows/opening-submissions.yml` |
 | J5 | みんなの定跡のファイルと読み込み（作戦カードの「みんなの定跡」、ペンネーム）。`--adopt`が確かめてから足す | `src/data/community-openings.mjs`、`my-openings.mjs`の`communityOpenings` |
 

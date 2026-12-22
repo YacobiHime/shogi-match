@@ -432,10 +432,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { loadCollection } from "./core/collection.mjs";
-import { loadCollectedProverbs } from "./core/tutorial-progress.mjs";
+import { loadCollection } from "./core/progress/collection.mjs";
+import { loadCollectedProverbs } from "./core/school/tutorial-progress.mjs";
 import EvaluationGraph from "./EvaluationGraph.vue";
-import { formatAnalysisScore, scoreForBlack } from "./core/kifu-analysis.mjs";
+import { formatAnalysisScore, scoreForBlack } from "./core/analysis/kifu-analysis.mjs";
 import { appendUsiMove, createGameRecord } from "./game-state";
 import {
   appendReviewMove,
@@ -446,8 +446,8 @@ import {
   returnReviewToMainLine,
   reviewBranchStart,
   visibleReviewMoves,
-} from "./core/review-navigation.mjs";
-import { explainResignation, resignationSearchSettings } from "./core/resignation-explanation.mjs";
+} from "./core/analysis/review-navigation.mjs";
+import { explainResignation, resignationSearchSettings } from "./core/analysis/resignation-explanation.mjs";
 import {
   KIFU_ANALYSIS_LEVELS,
   analysisComment,
@@ -460,8 +460,8 @@ import {
   loadAnalysisLevel,
   positionAnalysisBudget,
   saveAnalysisLevel,
-} from "./core/reference-kifu-analysis.mjs";
-import { ANALYSIS_STAGE_LABELS } from "./core/kifu-analysis-pipeline.mjs";
+} from "./core/analysis/reference-kifu-analysis.mjs";
+import { ANALYSIS_STAGE_LABELS } from "./core/analysis/kifu-analysis-pipeline.mjs";
 import {
   REFERENCE_DEX_KINDS,
   referenceDexEntries,
@@ -470,9 +470,9 @@ import {
   referenceEntryMarks,
   referenceEntrySfen,
   referencePieceImageEntryId,
-} from "./core/reference-dex.mjs";
-import { judgeProblemMove, lineSfens, problemHint, problemQuestion } from "./core/problem-set.mjs";
-import { formatHintMove } from "./core/match-assists.mjs";
+} from "./core/dex/reference-dex.mjs";
+import { judgeProblemMove, lineSfens, problemHint, problemQuestion } from "./core/problems/problem-set.mjs";
+import { formatHintMove } from "./core/coach/match-assists.mjs";
 
 type ReferenceDexKind = "piece" | "tesuji" | "world" | "glossary" | "kifu";
 type TierRow = { tier: string; pieces: { label: string; images: string[]; points: number | string }[] };
@@ -549,7 +549,7 @@ const LEGEND_LABELS = {
 } as const;
 
 const dex = computed(() => REFERENCE_DEX_KINDS[props.kind]);
-/** 対局で指したことのある手筋の回数(core/collection.mjs)。手筋図鑑の一覧に★を付ける。 */
+/** 対局で指したことのある手筋の回数(core/progress/collection.mjs)。手筋図鑑の一覧に★を付ける。 */
 const collectedTesuji: Record<string, number> = (() => {
   try {
     const tesuji = loadCollection(typeof localStorage === "undefined" ? null : localStorage).tesuji ?? {};
@@ -558,7 +558,7 @@ const collectedTesuji: Record<string, number> = (() => {
     return {};
   }
 })();
-/** 将棋教室の格言札で出会った格言(core/tutorial-progress.mjsの格言帳)。 */
+/** 将棋教室の格言札で出会った格言(core/school/tutorial-progress.mjsの格言帳)。 */
 const proverbBook = new Set<string>(loadCollectedProverbs(typeof localStorage === "undefined" ? null : localStorage));
 const entries = computed(() => referenceDexEntries(props.kind) as ReferenceEntry[]);
 // 用語辞典と棋譜図鑑(棋士の名前で探す)は、一覧を検索で絞り込める。

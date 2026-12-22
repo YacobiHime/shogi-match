@@ -71,8 +71,8 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
-import { RESULT_GUARD_MS, resultPages } from "./core/pro-year-results.mjs";
-import { celebrationPlan, resultPageTier } from "./core/celebration-sound.mjs";
+import { RESULT_GUARD_MS, resultPages } from "./core/pro-year/pro-year-results.mjs";
+import { celebrationPlan, resultPageTier } from "./core/effects/celebration-sound.mjs";
 import { createSfxAudio } from "./sfx-audio";
 
 const props = defineProps({

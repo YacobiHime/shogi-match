@@ -1,8 +1,8 @@
 // 効果音を、音のファイルを使わずにその場で作って鳴らす部品(docs/sound-design.md)。
 // 音の形(どの高さを、いつ、どれだけ)は core/ の数字の表(celebration-sound.mjs・ui-sound.mjsなど)で決め、ここは鳴らすだけ。
-// 鳴らし方はノベルの場面の効果音(novel-audio.tsのsfx)と同じ。効果音のオン/オフ(core/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
+// 鳴らし方はノベルの場面の効果音(novel-audio.tsのsfx)と同じ。効果音のオン/オフ(core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 
-import { loadSoundEnabled } from "./core/move-sound";
+import { loadSoundEnabled } from "./core/effects/move-sound";
 
 export type SfxTone = { type: OscillatorType; freq: number; to?: number; at: number; ms: number; gain: number };
 export type SfxNoise = { at: number; ms: number; gain: number; filter: number };

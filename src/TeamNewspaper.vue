@@ -1,7 +1,7 @@
 <template>
   <!--
     団体戦の優勝の号外(docs/team-battle-design.mdの21章の3の3)。インタビューのあとに出し、トロフィー棚からも読み返す。
-    中身は core/team-celebration.mjs の championNewspaper。「棚に飾る」(読み返しは「閉じる」)で閉じる。
+    中身は core/events/team/team-celebration.mjs の championNewspaper。「棚に飾る」(読み返しは「閉じる」)で閉じる。
   -->
   <div class="team-paper" role="dialog" aria-modal="true" aria-labelledby="team-paper-headline" data-team-paper :data-team-paper-mode="mode" @click.self="close">
     <article class="team-paper__sheet" :class="{ 'team-paper__sheet--new': mode === 'new' }">
@@ -53,13 +53,13 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, type PropType } from "vue";
-import { portraitUrl } from "./core/team-story.mjs";
+import { portraitUrl } from "./core/events/team/team-story.mjs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Paper = any;
 
 const props = defineProps({
-  /** 号外の中身(core/team-celebration.mjsのchampionNewspaper)。 */
+  /** 号外の中身(core/events/team/team-celebration.mjsのchampionNewspaper)。 */
   paper: { type: Object as PropType<Paper>, required: true },
   /** new: インタビューのあと(「棚に飾る」)、read: 棚から読み返す(「閉じる」)。 */
   mode: { type: String as PropType<"new" | "read">, default: "new" },

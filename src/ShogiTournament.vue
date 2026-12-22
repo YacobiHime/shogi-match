@@ -667,7 +667,7 @@
                 <span class="shogi-tournament__mini-more">くわしく ›</span>
               </span>
             </button>
-            <!-- この一局に賭けているもの(core/ryuo-stakes.mjs)。 -->
+            <!-- この一局に賭けているもの(core/events/ryuo/ryuo-stakes.mjs)。 -->
             <div v-if="view.pending.stakes" class="shogi-tournament__stakes" data-stakes>
               <p class="shogi-tournament__stakes-goal" data-stakes-goal>{{ view.pending.stakes.goal }}</p>
               <dl>
@@ -1086,45 +1086,45 @@ import ShogiMeijin, { type MeijinView } from "./ShogiMeijin.vue";
 import ShogiShoreikai, { type ShoreikaiView } from "./ShogiShoreikai.vue";
 import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
-import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
-import { meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, teamCardNote as teamNote } from "./core/tournament-cards.mjs";
+import { champCardNote, loadChampRecord } from "./core/problems/tsume-champ-record.mjs";
+import { meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, teamCardNote as teamNote } from "./core/events/tournament-cards.mjs";
 import RelayGameList from "./RelayGameList.vue";
 import RelayViewer from "./RelayViewer.vue";
-import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, ryuoRelayGames } from "./core/relay-games.mjs";
-import { userWonSeason, watchFinale } from "./core/ryuo-watch.mjs";
-import { isStaleRelayGame, loadRelayStore, recallRelayGame, unpackRelayGame } from "./core/relay-store.mjs";
-import { loadMyGames, myRelayKey, myRelaySpec } from "./core/my-games.mjs";
-import { engineGameResult, isMainCharacter, realGameSpec } from "./core/engine-game.mjs";
-import type { RelayMoveEntry } from "./core/relay-game.mjs";
+import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, ryuoRelayGames } from "./core/relay/relay-games.mjs";
+import { userWonSeason, watchFinale } from "./core/events/ryuo/ryuo-watch.mjs";
+import { isStaleRelayGame, loadRelayStore, recallRelayGame, unpackRelayGame } from "./core/relay/relay-store.mjs";
+import { loadMyGames, myRelayKey, myRelaySpec } from "./core/relay/my-games.mjs";
+import { engineGameResult, isMainCharacter, realGameSpec } from "./core/ai/engine-game.mjs";
+import type { RelayMoveEntry } from "./core/relay/relay-game.mjs";
 import { useEngineGame } from "./composables/match/useEngineGame";
 import RelayLivePanel, { type LivePanelView } from "./RelayLivePanel.vue";
-import { PREDICT_UNTIL_PLY, boardPredictions, loadPredictions, pickWinner, savePredictions, settlePrediction } from "./core/relay-fun.mjs";
+import { PREDICT_UNTIL_PLY, boardPredictions, loadPredictions, pickWinner, savePredictions, settlePrediction } from "./core/relay/relay-fun.mjs";
 import {
   afterWatchRounds, applyMeijinWatchedRound, applyWatchedRound, hiddenRoundIds, hiddenTables, meijinAfterRounds, meijinFinale, meijinHiddenKeys,
   elsewhereTables, meijinLiveRound, meijinPlayedRound, liveDuration, liveGame, liveRound, liveState, maskBracketView, maskSeriesViews,
   pendingTable, playedRound, roundTable, tableOf, viewersText,
-} from "./core/relay-live.mjs";
-import { rateVerdict } from "./core/relay-game.mjs";
+} from "./core/relay/relay-live.mjs";
+import { rateVerdict } from "./core/relay/relay-game.mjs";
 import type { EngineFactory } from "./composables/match/analysisEngines";
 import YakobiSays from "./YakobiSays.vue";
 import SeasonAward, { type SeasonAwardData } from "./SeasonAward.vue";
 import WorldNews from "./WorldNews.vue";
-import { nextGoalLine } from "./core/tournament-goals.mjs";
-import { awardLine } from "./core/season-award.mjs";
+import { nextGoalLine } from "./core/events/tournament-goals.mjs";
+import { awardLine } from "./core/events/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
 import ProRoad from "./ProRoad.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
-import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
-import { SCALES, entryGoalLine, entryRoad, restOpen, scaleById } from "./core/ryuo.mjs";
-import { groupPromoteCount } from "./core/ryuo-promotion.mjs";
-import { meijinRestOpen } from "./core/meijin.mjs";
-import { GROUP_MEAN_RATING, MAX_CPU_LEVEL, MIN_CPU_LEVEL, REAL_DIFFICULTY, WORLD_BASE_RATING, worldExactLevel } from "./core/ryuo-strength.mjs";
-import { difficultyName, difficultyOptions, levelGradeName, rankTag, resolveWorld } from "./core/tournament-world.mjs";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { bestAxisLine } from "./core/ryuo-milestone.mjs";
-import { createMoveSoundPlayer } from "./core/move-sound";
-import { nextEntry, outcomeText } from "./core/ryuo-career.mjs";
+import { MEASURE_PICKER_ACTION } from "./core/skill/skill-estimate.mjs";
+import { SCALES, entryGoalLine, entryRoad, restOpen, scaleById } from "./core/events/ryuo/ryuo.mjs";
+import { groupPromoteCount } from "./core/events/ryuo/ryuo-promotion.mjs";
+import { meijinRestOpen } from "./core/events/meijin.mjs";
+import { GROUP_MEAN_RATING, MAX_CPU_LEVEL, MIN_CPU_LEVEL, REAL_DIFFICULTY, WORLD_BASE_RATING, worldExactLevel } from "./core/events/ryuo/ryuo-strength.mjs";
+import { difficultyName, difficultyOptions, levelGradeName, rankTag, resolveWorld } from "./core/world/tournament-world.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { bestAxisLine } from "./core/events/ryuo/ryuo-milestone.mjs";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
+import { nextEntry, outcomeText } from "./core/events/ryuo/ryuo-career.mjs";
 import {
   entryCoachLine,
   entryDifficultyLine,
@@ -1136,17 +1136,17 @@ import {
   ryuoGuideLines,
   seasonPhaseLines,
   entryByoyomiLine,
-} from "./core/ryuo-speech.mjs";
-import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/byoyomi.mjs";
-import { LEARNING_ASSIST_LIMITS } from "./core/learning-setup.mjs";
-import { describeCharacter } from "./core/player-character.mjs";
-import { repertoireText } from "./core/ryuo-repertoire.mjs";
-import { memberAbilityView, memberProfile, vsUserText } from "./core/ryuo-book.mjs";
+} from "./core/events/ryuo/ryuo-speech.mjs";
+import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "./core/match/byoyomi.mjs";
+import { LEARNING_ASSIST_LIMITS } from "./core/match/learning-setup.mjs";
+import { describeCharacter } from "./core/world/player-character.mjs";
+import { repertoireText } from "./core/events/ryuo/ryuo-repertoire.mjs";
+import { memberAbilityView, memberProfile, vsUserText } from "./core/events/ryuo/ryuo-book.mjs";
 import RosterMemberDetail from "./RosterMemberDetail.vue";
 import HananeRivalryCard from "./HananeRivalryCard.vue";
-import { dueRivalryScene, emptyRivalry, rivalryView, ryuoMilestones } from "./core/hanane-rivalry.mjs";
-import { parseNovelScript } from "./core/novel-script.mjs";
-import { fillScene } from "./core/novel-direction.mjs";
+import { dueRivalryScene, emptyRivalry, rivalryView, ryuoMilestones } from "./core/events/hanane-rivalry.mjs";
+import { parseNovelScript } from "./core/story/novel-script.mjs";
+import { fillScene } from "./core/story/novel-direction.mjs";
 import {
   loadPrediction,
   oshiSeasonLine,
@@ -1156,8 +1156,8 @@ import {
   predictionLine,
   predictionOutcome,
   savePrediction,
-} from "./core/ryuo-oshi.mjs";
-import { loadCollection, recordPredictionHit, saveCollection } from "./core/collection.mjs";
+} from "./core/events/ryuo/ryuo-oshi.mjs";
+import { loadCollection, recordPredictionHit, saveCollection } from "./core/progress/collection.mjs";
 
 type Career = {
   group: number; seasons: number; champion: boolean; titles: number; streak: number; eternal: boolean;
@@ -1181,7 +1181,7 @@ type Summary = {
 type View = {
   title: string; mode: string; startGroup: number; phase: string; phaseText: string; resultSeen: boolean;
   tables: Table[];
-  /** 3つの段階(core/ryuo-stages.mjs、describeSeasonのstages)。 */
+  /** 3つの段階(core/events/ryuo/ryuo-stages.mjs、describeSeasonのstages)。 */
   stages?: {
     current: number;
     /** 直前の対局で、次の段階に進んだ。 */
@@ -1197,9 +1197,9 @@ type View = {
   pending: null | {
     label: string; kind: string; color: string; need: number; gameNo: number; wins: { user: number; opponent: number }; opponent: Brief;
     rival?: null | { story: string; line: string; coach: string; grudge: boolean };
-    /** この一局に賭けているもの(core/ryuo-stakes.mjs)。 */
+    /** この一局に賭けているもの(core/events/ryuo/ryuo-stakes.mjs)。 */
     stakes?: null | { win: string; lose: string; goal: string; boss: boolean };
-    /** 相手が前の回戦をどう勝ってきたか(core/ryuo-road.mjs)。 */
+    /** 相手が前の回戦をどう勝ってきたか(core/events/ryuo/ryuo-road.mjs)。 */
     arrival?: string;
   };
   road?: RoadView;
@@ -1243,8 +1243,8 @@ const props = defineProps({
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
-  /** 棋士の道の4つの駅(core/pro-road.mjs)。大会の選択に帯で出す。 */
-  proRoad: { type: Object as PropType<ReturnType<typeof import("./core/pro-road.mjs").proRoad> | null>, default: null },
+  /** 棋士の道の4つの駅(core/pro-year/pro-road.mjs)。大会の選択に帯で出す。 */
+  proRoad: { type: Object as PropType<ReturnType<typeof import("./core/pro-year/pro-road.mjs").proRoad> | null>, default: null },
   /**
    * 開いてすぐ出すもの(ホームの丸いボタン・あそぶのタブから)。シートは book・news・goals・world-reset・withdraw:<大会>。
    * choose:<大会> は、大会の選択でその大会の札を押したのと同じ。
@@ -1252,7 +1252,7 @@ const props = defineProps({
   startSheet: { type: String, default: "" },
   /** 棋士の世界を最初に戻すボタン(名簿があれば出す。blockedは、戻せない理由「竜王戦の期の途中」など)。 */
   worldReset: { type: Object as PropType<{ available: boolean; blocked: string | null }>, default: () => ({ available: false, blocked: null }) },
-  /** いま途中でやめられる大会(docs/tournament-withdraw-design.md。core/tournament-withdraw.mjsのwithdrawOptions)。 */
+  /** いま途中でやめられる大会(docs/tournament-withdraw-design.md。core/events/tournament-withdraw.mjsのwithdrawOptions)。 */
   withdraw: { type: Array as PropType<WithdrawOption[]>, default: () => [] },
   /** いまの竜王(プレイヤーが竜王ならnull)。入口の山で、七番勝負に顔を出す。 */
   ryuoHolder: { type: Object as PropType<{ id: string; name: string; attack?: number; story?: string | null } | null>, default: null },
@@ -1264,11 +1264,11 @@ const props = defineProps({
   momokaCall: { type: String, default: "" },
   /** 竜王戦の対局から戻ったところ。竜王への道で、前の段から登る動きを1回だけ見せる。 */
   fromGame: { type: Boolean, default: false },
-  /** 推しの棋士(core/ryuo-oshi.mjs)。やこび姫が、期の中での様子を知らせる。 */
+  /** 推しの棋士(core/events/ryuo/ryuo-oshi.mjs)。やこび姫が、期の中での様子を知らせる。 */
   oshi: { type: Object as PropType<{ id: string; name: string } | null>, default: null },
   /** 中断した、この期の次の一局の手数(なければnull)。あれば「対局する」を「対局を再開」にする。 */
   suspendedMoves: { type: Number as PropType<number | null>, default: null },
-  // ---- 世界の物差し(core/tournament-world.mjs。docs/tournament-strength-spread-design.md)
+  // ---- 世界の物差し(core/world/tournament-world.mjs。docs/tournament-strength-spread-design.md)
   /** いまの棋力からのおすすめの番号(defaultDifficultyは、世界があれば「いつもの世界」の番号)。 */
   recommendedDifficulty: { type: Number as PropType<number | null>, default: null },
   /** 保存した世界の物差し。なければ、はじめての大会(おすすめで決める)。 */
@@ -1285,7 +1285,7 @@ const props = defineProps({
   meijinHolderName: { type: String, default: "" },
   meijinSettings: { type: Object as PropType<Record<string, unknown> | null>, default: null },
   meijinSuspendedMoves: { type: Number as PropType<number | null>, default: null },
-  /** 賞状帳(core/season-award.mjs。古い順)。期が終わったときに、対局画面が足す。 */
+  /** 賞状帳(core/events/season-award.mjs。古い順)。期が終わったときに、対局画面が足す。 */
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },
   // ---- 奨励会(docs/shoreikai-design.md)
   shoreikaiView: { type: Object as PropType<ShoreikaiView | null>, default: null },
@@ -1314,7 +1314,7 @@ const props = defineProps({
   /** 名簿(出場の画面で羽音とドラフトの棋士のステータスを見せる)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamRoster: { type: Object as PropType<any>, default: null },
-  /** 羽音との因縁の記録(core/hanane-rivalry.mjs。案C)。 */
+  /** 羽音との因縁の記録(core/events/hanane-rivalry.mjs。案C)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   hananeRivalry: { type: Object as PropType<any>, default: null },
   /** 詰将棋解答選手権の画面(対局画面のlazyScreen。読み込みに失敗したときの知らせもそちら)。 */
@@ -1328,7 +1328,7 @@ const props = defineProps({
   proYearSuspendedMoves: { type: Number as PropType<number | null>, default: null },
   /** 「勝負どころから指す」の局面を作っているあいだ(docs/pro-year-design.mdの13-3の6)。 */
   proYearCutBusy: { type: Boolean, default: false },
-  /** 記録の枠の札(core/pro-year-slots.mjsのslotCards。docs/pro-year-design.mdの37章)。 */
+  /** 記録の枠の札(core/pro-year/pro-year-slots.mjsのslotCards。docs/pro-year-design.mdの37章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   proYearSlots: { type: Array as PropType<any[]>, default: () => [] },
   /** 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札。docs/tournament-strength-spread-design.mdの11章)。 */
@@ -1337,9 +1337,9 @@ const props = defineProps({
   proYearWriteBack: { type: Array as PropType<{ ok: boolean; text: string }[] | null>, default: null },
   // ---- 対局中継(docs/tournament-relay-design.md)。期の保存の形(見られる対局を集める)と、棋譜を作るエンジン。
   ryuoSeason: { type: Object as PropType<any>, default: null },
-  /** 回戦ごとの観戦の保存(観戦の期と、期ごとのめくった数。core/ryuo-watch-store.mjs)。 */
+  /** 回戦ごとの観戦の保存(観戦の期と、期ごとのめくった数。core/events/ryuo/ryuo-watch-store.mjs)。 */
   ryuoWatch: { type: Object as PropType<any>, default: null },
-  /** 分身の能力(core/my-abilities.mjsのmyAbilityProfile)。 */
+  /** 分身の能力(core/progress/my-abilities.mjsのmyAbilityProfile)。 */
   avatarProfile: { type: Object as PropType<any>, default: null },
   /** いまの期が、エントリーの「対局: 観戦」で始めた期(分身が指す。17章)。「対局する」が「観戦する」になる。 */
   spectating: { type: Boolean, default: false },
@@ -1347,16 +1347,16 @@ const props = defineProps({
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
   /** スマホ・タブレット縦(中継の棋譜を作る読みの量を減らす)。 */
   compact: { type: Boolean, default: false },
-  /** 開いたらすぐ見る、自分の対局の中継の鍵(core/my-games.mjsのmyRelayKey。終局の「中継で振り返る」。docs/mate-finish-design.md)。 */
+  /** 開いたらすぐ見る、自分の対局の中継の鍵(core/relay/my-games.mjsのmyRelayKey。終局の「中継で振り返る」。docs/mate-finish-design.md)。 */
   relayKey: { type: String, default: "" },
   /**
    * ふつうの期の、対局後の回戦の中継ボード(docs/tournament-relay-design.mdの35章)。自分の対局を記録する前の期(before)・勝ち負け・
    * 自分の対局の中継の項目(user)・速報で伝えた対局(settled)。あれば、開いたらすぐボードで見る(このあいだ、期は記録する前の形で渡る)。
    */
   playedBoard: { type: Object as PropType<{ event: "ryuo" | "meijin"; before: any; outcome: "win" | "loss"; user: any | null; settled: string[][] } | null>, default: null },
-  /** 棋界ニュース(core/world-news.mjs)。竜王戦・名人戦の、いちばん新しい期のもの。docs/tournament-design.mdの案A。 */
+  /** 棋界ニュース(core/world/world-news.mjs)。竜王戦・名人戦の、いちばん新しい期のもの。docs/tournament-design.mdの案A。 */
   worldNews: { type: Object as PropType<{ ryuo: any; meijin: any } | null>, default: null },
-  /** 棋士人生の目標(core/tournament-goals.mjsのtournamentGoals)。案D。 */
+  /** 棋士人生の目標(core/events/tournament-goals.mjsのtournamentGoals)。案D。 */
   goals: { type: Object as PropType<any>, default: null },
 });
 const emit = defineEmits<{
@@ -1799,7 +1799,7 @@ const afterRounds = computed(() => {
   return afterWatchRounds(season, { oshiId: props.oshi?.id ?? null });
 });
 const afterWatchCount = computed(() => afterRounds.value.length);
-/** 見届けた回戦の数(保存。core/ryuo-watch-store.mjs)。 */
+/** 見届けた回戦の数(保存。core/events/ryuo/ryuo-watch-store.mjs)。 */
 const afterWatchRevealed = computed(() => Number(props.ryuoWatch?.progress?.[String(props.ryuoSeason?.id)] ?? 0));
 type WatchRound = ReturnType<typeof afterWatchRounds>[number];
 /** 見ている敗退後の観戦。indexは、いま表の上で進んでいる回戦。finaleなら竜王の発表。 */
@@ -2657,7 +2657,7 @@ const opponentBookMember = computed(() => {
   const member = id ? props.teamRoster?.players?.[id] : null;
   return member ? memberProfile(props.teamRoster, member) : null;
 });
-/** 次の相手の能力値・特殊能力・使用率(core/ryuo-book.mjs)。能力のない古い期の棋士はnull。 */
+/** 次の相手の能力値・特殊能力・使用率(core/events/ryuo/ryuo-book.mjs)。能力のない古い期の棋士はnull。 */
 const opponentAbility = computed(() => memberAbilityView(props.view?.pending?.opponent ?? null));
 /** 能力の見出しに添える、いちばん高い能力といちばん低い能力。 */
 const opponentAbilitySummary = computed(() => {
@@ -2775,7 +2775,7 @@ const opponentFace = computed(() => {
   return opponent ? { name: opponent.name, char: opponent.name.slice(0, 1), tone: opponentStyleTone.value, story: opponent.story ?? null } : null;
 });
 
-// ---- 節目(core/ryuo-milestone.mjs。docs/ryuo-ux-redesign.mdの4-5・4-6)
+// ---- 節目(core/events/ryuo/ryuo-milestone.mjs。docs/ryuo-ux-redesign.mdの4-5・4-6)
 /** 節目の札を出している長さ(ms)。動きは1.5秒以内に終わり、読むために少し残す。押せばすぐ閉じる。 */
 const MILESTONE_SHOW_MS = 3200;
 /** 判子が紙に着く時刻(ms)。CSSの判子の動き(遅れ450ms・長さ260msの7割)に合わせて、音を鳴らす。 */
@@ -2831,7 +2831,7 @@ const bestAxisLabel = computed(() => (
 /** 期のできたこと(1行)。 */
 const bestAxis = computed(() => bestAxisLine(props.view?.stats?.radar ?? []));
 
-// ---- 応援(推しの棋士と、組優勝の予想)。core/ryuo-oshi.mjs
+// ---- 応援(推しの棋士と、組優勝の予想)。core/events/ryuo/ryuo-oshi.mjs
 const storage = (() => {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

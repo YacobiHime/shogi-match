@@ -6,8 +6,8 @@
 // 使い方: npx vite-node scripts/coach-insight-report.mjs -- [--nodes 60000] [--games 0]
 import { benchmarkGames } from "./lib/kifu-benchmark-games.mjs";
 import { STANDARD_SFEN, createNodeEngine, search } from "./lib/node-engine.mjs";
-import { settleMultiPvCandidates } from "../src/core/match-assists.mjs";
-import { flipSideToMove } from "../src/core/engine-mate-check.mjs";
+import { settleMultiPvCandidates } from "../src/core/coach/match-assists.mjs";
+import { flipSideToMove } from "../src/core/ai/engine-mate-check.mjs";
 import { appendUsiMove, createGameRecord } from "../src/game-state";
 import {
   INSIGHT_INTERVAL_PLIES,
@@ -19,8 +19,8 @@ import {
   moveMeaning,
   opponentSlipAdvice,
   proverbAdvice,
-} from "../src/core/coach-insight.mjs";
-import { INSIGHT_MARGIN } from "../src/core/coach-advice.mjs";
+} from "../src/core/coach/coach-insight.mjs";
+import { INSIGHT_MARGIN } from "../src/core/coach/coach-advice.mjs";
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

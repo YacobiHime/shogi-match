@@ -18,7 +18,7 @@
 
 ## 2. 決めたこと
 
-- **戦闘力の式**：`500 × 10^(Lv × 60 / 400)`（`src/core/power-scouter.mjs`の`battlePower`）。1Lvで約1.41倍、2Lvで約2倍。Lv0で500、Lv20で約50万、Lv49で約100億。数は万・億で書く（`powerText`）。
+- **戦闘力の式**：`500 × 10^(Lv × 60 / 400)`（`src/core/events/power-scouter.mjs`の`battlePower`）。1Lvで約1.41倍、2Lvで約2倍。Lv0で500、Lv20で約50万、Lv49で約100億。数は万・億で書く（`powerText`）。
 - **比べ方**：相手は期の世界の物差しのLv、自分はレーティングのLv（大会の画面に渡している`userLevel`。「格上」の札と同じ物差し）。勝つ見込みは「自分 ÷（自分＋相手）」で、1〜99%に収める。
 - **見立ての段**（相手÷自分）：10倍以上「計測の限界」（レンズにひび）、2倍以上「格上」、1.25倍以上「やや格上」、0.8〜1.25「互角」、0.4〜0.8「やや格下」、それより下「格下」。それぞれにやこび姫の一言（`SCOUTER_TEXT`）。
 - **置く場所**：竜王戦・名人戦・奨励会・研修会の次の相手の札の札の並び、団体戦の次の試合の盤の一覧の下、棋士の1年の次の対局の「対 ○○」の横。分身の期（観戦）は自分が指さないので出さない。将棋まつりの指導対局も出さない。
@@ -27,6 +27,6 @@
 
 ## 3. 実装（2026-11-08、実装・自動テスト済み）
 
-- `src/core/power-scouter.mjs`（`battlePower`・`powerText`・`scouterGrade`・`scoutReading`・`rollingPower`）とテスト`power-scouter.test.mjs`。
+- `src/core/events/power-scouter.mjs`（`battlePower`・`powerText`・`scouterGrade`・`scoutReading`・`rollingPower`）とテスト`power-scouter.test.mjs`。
 - `src/PowerScouter.vue`（ボタン`data-scouter-open`・レンズ`data-scouter`・閉じる`data-scouter-close`、`goBack`）。
 - 置いた画面：`ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`・`ShogiTeamBattle.vue`（相手のLvは`career.current.players`から`pendingOpponent`）・`ShogiProYear.vue`（`view.pending.level`）。各画面の`goBack`で先に閉じる。

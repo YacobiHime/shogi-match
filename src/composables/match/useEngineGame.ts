@@ -1,8 +1,8 @@
-import type { ShogiEngine } from "../../core/engine.js";
-import type { RelayGame, RelayMoveEntry } from "../../core/relay-game.mjs";
-import { clearEngineGameProgress, loadEngineGameProgress, playEngineGame, saveEngineGameProgress } from "../../core/engine-game.mjs";
+import type { ShogiEngine } from "../../core/ai/engine.js";
+import type { RelayGame, RelayMoveEntry } from "../../core/relay/relay-game.mjs";
+import { clearEngineGameProgress, loadEngineGameProgress, playEngineGame, saveEngineGameProgress } from "../../core/ai/engine-game.mjs";
 import { createThinker } from "./useThinkWorker";
-import { loadRelayStore, recallRelayGame, rememberRelayGame, saveRelayStore } from "../../core/relay-store.mjs";
+import { loadRelayStore, recallRelayGame, rememberRelayGame, saveRelayStore } from "../../core/relay/relay-store.mjs";
 import hiraganaFormationMaster from "../../data/hiragana_suisho_formations.json";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine } from "./scanAnalysis";

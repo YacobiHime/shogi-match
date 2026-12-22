@@ -1,7 +1,7 @@
 <template>
   <!--
     棋界ニュース(docs/tournament-design.mdの「決めたこと（2026-12-11）」の案A)。竜王戦・名人戦の期を終えた表彰式のあとに1面を開き、
-    大会の選択の「記録」の札から読み返す。中身は core/world-news.mjs。見出しは0.25秒ずつ上から出し、押すと全部出す。
+    大会の選択の「記録」の札から読み返す。中身は core/world/world-news.mjs。見出しは0.25秒ずつ上から出し、押すと全部出す。
     閉じるボタンははじめから押せる(読み返せるので待たせない。D:9-1)。
   -->
   <div class="world-news" role="dialog" aria-modal="true" aria-labelledby="world-news-title" data-world-news :data-world-news-event="current.event" @click="revealAll">

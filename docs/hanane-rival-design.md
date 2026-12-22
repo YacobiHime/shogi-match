@@ -163,11 +163,11 @@
 
 | もの | 置き場所 |
 |---|---|
-| 固定の人物（羽音・善彦）の定義、名簿への追加、順位戦の入れ方、台詞、場面ごとの台詞の選び方、本気の上乗せ | 新しい`src/core/ryuo-story.mjs`（画面から独立） |
-| 最初の名簿への追加、前の名簿への追加（`withStoryMembers`）、出場、引退・個性の変化の除外 | `src/core/ryuo-roster.mjs` |
-| 山の配置（`placeRival`）、勝ち上がり、本気のLv、画面に渡す一言（`describeSeason`の`pending.rival`・`lastGame.rivalLine`・`rivalId`） | `src/core/ryuo.mjs` |
-| 新しい特徴`late-bloom` | `src/core/player-character.mjs` |
-| やこび姫の紹介の一言 | `src/core/ryuo-story.mjs`の`hananeCoachIntro`・`yoshihikoCoachIntro`（`ShogiTournament.vue`が`opponentLines`の前に足す） |
+| 固定の人物（羽音・善彦）の定義、名簿への追加、順位戦の入れ方、台詞、場面ごとの台詞の選び方、本気の上乗せ | 新しい`src/core/events/ryuo/ryuo-story.mjs`（画面から独立） |
+| 最初の名簿への追加、前の名簿への追加（`withStoryMembers`）、出場、引退・個性の変化の除外 | `src/core/events/ryuo/ryuo-roster.mjs` |
+| 山の配置（`placeRival`）、勝ち上がり、本気のLv、画面に渡す一言（`describeSeason`の`pending.rival`・`lastGame.rivalLine`・`rivalId`） | `src/core/events/ryuo/ryuo.mjs` |
+| 新しい特徴`late-bloom` | `src/core/world/player-character.mjs` |
+| やこび姫の紹介の一言 | `src/core/events/ryuo/ryuo-story.mjs`の`hananeCoachIntro`・`yoshihikoCoachIntro`（`ShogiTournament.vue`が`opponentLines`の前に足す） |
 | 吹き出しつきの絵の部品 | `src/YakobiSays.vue`を、人物（名前・絵・ドット数）を受け取れる形に広げる（新しい部品は作らない） |
 | 画面 | `src/ShogiTournament.vue`（対局前の札・結果）、`src/RyuoBracket.vue`（札）、`src/RyuoRosterBook.vue`（名鑑） |
 | 絵 | `public/characters/hanane-mini.webp` |

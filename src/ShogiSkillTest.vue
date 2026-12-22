@@ -79,13 +79,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import { createMoveSoundPlayer, moveSoundForUsi } from "./core/move-sound";
-import { formatHintMove } from "./core/match-assists.mjs";
-import { judgeProblemMove, lineSfens } from "./core/problem-set.mjs";
-import { ABILITIES, TEST_LENGTH, answerItem, createTestState, nextItem, testFinished, testResult } from "./core/skill-test.mjs";
-import { SKILL_TEST_BANK } from "./core/skill-test-bank.mjs";
-import { answerFeedback, moveText, questionText } from "./core/skill-test-feedback.mjs";
-import { tesujiShape } from "./core/tesuji-shape.mjs";
+import { createMoveSoundPlayer, moveSoundForUsi } from "./core/effects/move-sound";
+import { formatHintMove } from "./core/coach/match-assists.mjs";
+import { judgeProblemMove, lineSfens } from "./core/problems/problem-set.mjs";
+import { ABILITIES, TEST_LENGTH, answerItem, createTestState, nextItem, testFinished, testResult } from "./core/skill/skill-test.mjs";
+import { SKILL_TEST_BANK } from "./core/skill/skill-test-bank.mjs";
+import { answerFeedback, moveText, questionText } from "./core/skill/skill-test-feedback.mjs";
+import { tesujiShape } from "./core/coach/tesuji-shape.mjs";
 import { appendUsiMove, createGameRecord } from "./game-state";
 
 type Item = (typeof SKILL_TEST_BANK)[number];

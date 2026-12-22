@@ -77,8 +77,8 @@ import {
   glanceTimingValid,
   scoreGlance,
   squareOf,
-} from "../core/brain-glance.mjs";
-import { SPEED_STAIR_UP, nextStair } from "../core/brain-training.mjs";
+} from "../core/brain/brain-glance.mjs";
+import { SPEED_STAIR_UP, nextStair } from "../core/brain/brain-training.mjs";
 
 type Problem = ReturnType<typeof glanceProblem>;
 type Trial = { level: number; correct: boolean; counted: boolean };

@@ -66,8 +66,8 @@ import {
   switchResultText,
   switchSummary,
   switchTrial,
-} from "../core/brain-calc.mjs";
-import { SPEED_STAIR_UP, nextStair } from "../core/brain-training.mjs";
+} from "../core/brain/brain-calc.mjs";
+import { SPEED_STAIR_UP, nextStair } from "../core/brain/brain-training.mjs";
 import BrainCountdown from "./BrainCountdown.vue";
 
 type Trial = ReturnType<typeof switchTrial>;

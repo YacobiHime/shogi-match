@@ -666,7 +666,7 @@ const props = defineProps({
     required: false,
     default: "",
   },
-  // 大会の秒読みの演出(core/byoyomi.mjs)。手番のプレイヤーの名札に、残り秒の輪を出す。
+  // 大会の秒読みの演出(core/match/byoyomi.mjs)。手番のプレイヤーの名札に、残り秒の輪を出す。
   playerCountdown: {
     type: Object as PropType<{ color: "black" | "white"; left: number; fraction: number; stage: string; label: string } | null>,
     required: false,

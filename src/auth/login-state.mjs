@@ -1,5 +1,5 @@
 /** ログイン後、今回のアカウントの印を保存できたと確かめてからゲームへ戻る。 */
-import { loadCloudState, newCloudState, saveCloudState } from '../core/cloud-sync.mjs';
+import { loadCloudState, newCloudState, saveCloudState } from '../core/save/cloud-sync.mjs';
 
 /** @param {Storage | null} storage @param {Parameters<typeof newCloudState>[0]} account */
 export function rememberLogin(storage, account) {

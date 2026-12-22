@@ -238,7 +238,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ## 9. 段階1の実装（2026-10-27）
 
-台詞と判定は`src/core/coach-insight.mjs`にまとめた（テストは`coach-insight.test.mjs`）。どれも新しい探索は足さない。
+台詞と判定は`src/core/coach/coach-insight.mjs`にまとめた（テストは`coach-insight.test.mjs`）。どれも新しい探索は足さない。
 
 ### N1 最善手の翻訳（`moveMeaning`・`meaningAdvice`）
 
@@ -308,7 +308,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ### 10-2. 実装（2026-10-28、実装・自動テスト済み）
 
-- `src/core/coach-insight.mjs`：`hintStageOneLine`・`hintStageTwoLine`・`loadHintStyle`・`saveHintStyle`（N7）、`isEndgame`・`endgamePolicyAdvice`（N3）。`src/core/coach-reason.mjs`の`mistakeTarget`（N2の赤い輪の升）。優先度は`coach-advice-scheduler.mjs`（`endgame-`は80）。
+- `src/core/coach/coach-insight.mjs`：`hintStageOneLine`・`hintStageTwoLine`・`loadHintStyle`・`saveHintStyle`（N7）、`isEndgame`・`endgamePolicyAdvice`（N3）。`src/core/coach/coach-reason.mjs`の`mistakeTarget`（N2の赤い輪の升）。優先度は`coach-advice-scheduler.mjs`（`endgame-`は80）。
 - 画面：対局画面の`hintStage`・`hintPlan`・`advanceHintStage`・`hintPieceMarks`（緑の升）、`threatArrow`・`mistakeRingSquare`・`clearHintMarks`、`updateDedicatedCoachAdvice`の`policyLine`、対局準備の行「閃きの出し方」（`HINT_STYLE_OPTIONS`）。盤は`ShogiMatchBoard.vue`の`threatArrows`（手番を入れ替えた局面で手を作る）・`riskSquares`、`BoardView.vue`の`threat-black`・`threat-white`（点線）と固定の赤い輪。
 - 出る回数（`npx vite-node scripts/coach-insight-report.mjs -- --games 12`、図鑑の代表局と低いレベルの自動対局12局・24人分）：N3は1人1局あたり3.2回（詰めろの受け・王手が1.6回、攻め合い・守りが1.6回）。
 - ブラウザ（この作業環境のChromium）で、3つの大きさとも：閃きを3回押すと、1回目「タダで取れる駒があるよ…」（ボタン「閃き ▸駒」）、2回目に飛車の升が緑に光り、3回目に矢印3本と答え（回数は1つだけ減る）。悪手で取られる飛車の升に赤い輪が出て、CPUが取ったあとも残る。横にはみ出しなし。相手の狙いの点線の矢印と、終盤の方針の一言は、ブラウザでは出る局面を作れず見ていない（テストと回帰テストで確かめた）。
@@ -341,7 +341,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ### 11-2. 実装（2026-10-28、実装・自動テスト済み）
 
-- `src/core/coach-insight.mjs`：`COACH_PROVERBS`・`proverbAdvice`（N6）、`storyAdvice`（N9）、`adviceReason`・`addRecentTalk`（N11）、`MISSED_MATE_MAX_PLIES`。優先度は`coach-advice-scheduler.mjs`（`proverb-`は40、`story-`は30）。
+- `src/core/coach/coach-insight.mjs`：`COACH_PROVERBS`・`proverbAdvice`（N6）、`storyAdvice`（N9）、`adviceReason`・`addRecentTalk`（N11）、`MISSED_MATE_MAX_PLIES`。優先度は`coach-advice-scheduler.mjs`（`proverb-`は40、`story-`は30）。
 - 画面：対局画面の`updateDedicatedCoachAdvice`の`proverbLine`・`storyLine`（`quietTurn`のときだけ）、格言帳は`tutorial-progress.mjs`の`recordProverb`、`currentAdviceKey`・`reasonShown`・`adviceReasonText`（`data-coach-why`・`data-coach-reason`）、`recentTalk`・`talkOpen`（`data-coach-talk`・`data-coach-talk-list`）、`screens`で閉じる。
 - 出る回数（同じ12局）：N6は1人1局あたり0.13回（代表局は玉を早く囲うので少ない。初心者の対局では居玉が増える見込み）。N9は大会の対局だけなので、この測定では数えていない。
 - ブラウザ（この作業環境のChromium）で、3つの大きさとも：悪手の一言・最善手の種類の一言に「なぜ？」が出て、押すと理由の1行が足される。顔を押すと「さっきの話」（2つ、何手目つき）が台詞の欄の上に出る。横にはみ出しなし。格言と大会の物語は、ブラウザでは出る局面を作れず見ていない（テストで確かめた）。
@@ -432,7 +432,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ### 12-3. 実装（2026-10-30、実装・自動テスト済み）
 
-- `src/core/danger-sensor.mjs`：`endangeredPieces`（取られて損をする駒）・`dangerSensor`（新しく当たった駒の升と一言）・`dangerSensorAuto`（自動で付けるか）。テストは`danger-sensor.test.mjs`。
+- `src/core/coach/danger-sensor.mjs`：`endangeredPieces`（取られて損をする駒）・`dangerSensor`（新しく当たった駒の升と一言）・`dangerSensorAuto`（自動で付けるか）。テストは`danger-sensor.test.mjs`。
 - 対局画面：`dangerSensorChoice`・`dangerSensorEnabled`・`toggleDangerSensor`・`dangerSquares`・`senseDanger`（`applyMove`でCPUの手のあとに呼ぶ）。輪は`boardRiskSquares`に足し、`clearHintMarks`で消す。表示補助のボタンは`data-danger-sensor`。表示補助が4つになったので、折り畳む幅（`useAssistTools.ts`）と並びの幅（`ShogiMatchGame.css`）を4つに合わせた。
 - 確かめていないこと：実際の対局で、知らせの出る回数・うるささ・うっかり取られる回数が減るか。助言の欄の前の台詞が6秒の表示時間の中にあるとき、一言はその後に出る（輪はすぐ出る）。
 
@@ -457,7 +457,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ### 13-3. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/core/coach-insight.mjs`（`reasonDexEntry`・`ReasonDex`・`meaningAdvice`の`reasonDex`）、`src/core/idle-coach-advice.mjs`、`src/ShogiMatchGame.vue`（`currentAdviceDex`・`adviceReasonDex`・`openAdviceDex`・「？」のボタン）、`src/ShogiMatchGame.css`（`.shogi-game__reason-dex`）。
+- `src/core/coach/coach-insight.mjs`（`reasonDexEntry`・`ReasonDex`・`meaningAdvice`の`reasonDex`）、`src/core/coach/idle-coach-advice.mjs`、`src/ShogiMatchGame.vue`（`currentAdviceDex`・`adviceReasonDex`・`openAdviceDex`・「？」のボタン）、`src/ShogiMatchGame.css`（`.shogi-game__reason-dex`）。
 - テスト：`coach-insight.test.mjs`（割り打ちの銀は用語辞典、ふんどしの桂は手筋図鑑、取る手・打つ手・王手には付けない、考えているあいだの一言にも渡す）、`match-ui-regression.test.mjs`（ボタンの置き場所・開き方・助言が替わったら消すこと・押せる広さ）。
 - 確かめたこと：テスト・型・ビルド。ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）で、棋力テスト用に作った腹銀の局面から対局を始め、「「腹銀」で迫れそうだよ！」→「なぜ？」→「腹銀を打てるよ！ 玉の横から逃げ道をふさげるよ」の隣の「？」→手筋図鑑の「腹銀（玉の腹から銀を打て）」が開き、「対局へ戻る」で対局へ戻ることを見た。
 - 確かめていないこと：用語辞典の項目（王手飛車・割り打ちの銀・両取り）へ開く流れはブラウザでは見ていない（自動テストのみ）。実際の対局での押しやすさ・分かりやすさは未確認。

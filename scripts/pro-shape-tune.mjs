@@ -11,10 +11,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
-import { FastBoard, PAWN } from '../src/core/fast-board.mjs';
-import { HAND_SHAPE_WEIGHTS, SHAPE_TERMS, evaluateTerms } from '../src/core/logic-search.mjs';
-import { priorPhase } from '../src/core/move-prior.mjs';
-import { createRng } from '../src/core/ryuo-random.mjs';
+import { FastBoard, PAWN } from '../src/core/rules/fast-board.mjs';
+import { HAND_SHAPE_WEIGHTS, SHAPE_TERMS, evaluateTerms } from '../src/core/ai/logic-search.mjs';
+import { priorPhase } from '../src/core/ai/move-prior.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo-random.mjs';
 import { eraOf } from './fetch-pro-kifu.mjs';
 
 const CACHE = '.kifu-cache';

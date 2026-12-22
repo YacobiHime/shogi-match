@@ -10,9 +10,9 @@
 process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
 const fs = await import('node:fs');
 const { createNodeEngine } = await import('./lib/node-engine.mjs');
-const { playEngineGame } = await import('../src/core/engine-game.mjs');
-const { planCard, planSpec } = await import('../src/core/disciple-plans.mjs');
-const { moveEffectKeys } = await import('../src/core/move-effects.mjs');
+const { playEngineGame } = await import('../src/core/ai/engine-game.mjs');
+const { planCard, planSpec } = await import('../src/core/disciple/disciple-plans.mjs');
+const { moveEffectKeys } = await import('../src/core/rules/move-effects.mjs');
 const { STANDARD_SFEN, createGameRecord, appendUsiMove } = await import('../src/game-state.ts');
 
 const args = process.argv.slice(2);

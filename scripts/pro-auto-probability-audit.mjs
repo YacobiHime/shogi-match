@@ -1,11 +1,11 @@
 // 分身の旧表示61%の調査と、修正後の表示61%に対する抽選の一致を照合する。
 // node scripts/pro-auto-probability-audit.mjs [局数（各条件、既定100000）]
-import { createRoster } from '../src/core/ryuo-roster.mjs';
-import { YOSHIHIKO } from '../src/core/ryuo-story.mjs';
-import { simulateMemberGame } from '../src/core/ryuo-simulation.mjs';
-import { createRng } from '../src/core/ryuo-random.mjs';
-import { winProbability } from '../src/core/ryuo-strength.mjs';
-import { proAutoChance, simulateProAutoGame } from '../src/core/pro-auto-game.mjs';
+import { createRoster } from '../src/core/events/ryuo/ryuo-roster.mjs';
+import { YOSHIHIKO } from '../src/core/events/ryuo/ryuo-story.mjs';
+import { simulateMemberGame } from '../src/core/events/ryuo/ryuo-simulation.mjs';
+import { createRng } from '../src/core/events/ryuo/ryuo-random.mjs';
+import { winProbability } from '../src/core/events/ryuo/ryuo-strength.mjs';
+import { proAutoChance, simulateProAutoGame } from '../src/core/pro-year/pro-auto-game.mjs';
 
 const games = Number(process.argv[2] ?? 100000);
 if (!Number.isSafeInteger(games) || games < 1) throw new Error('局数は正の整数で指定してください');

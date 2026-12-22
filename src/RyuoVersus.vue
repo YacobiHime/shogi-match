@@ -33,7 +33,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, type PropType } from "vue";
-import { createMoveSoundPlayer } from "./core/move-sound";
+import { createMoveSoundPlayer } from "./core/effects/move-sound";
 
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },

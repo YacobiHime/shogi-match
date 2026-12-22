@@ -1,7 +1,7 @@
 // 2026-10-19時点の旧CPU。新方式との開発用比較だけに使い、配布コードからは読まない。
-import { comparableScore, selectMoveByRank } from "../../src/core/move-selection.mjs";
-import { createNaturalnessEvaluator, PIECE_SACRIFICE_TAG } from "../../src/core/move-naturalness.mjs";
-import { BLUNDER_LOSS, OVERSIGHT_MIN_DEEP_LOSS, SACRIFICE_CANDIDATE_MAX_LOSS, chooseMatingMove, chooseNaturalMove, chooseRiskAwareMove, moveLeaning, pickWeighted, tryOversight } from "../../src/core/cpu-move-choice.mjs";
+import { comparableScore, selectMoveByRank } from "../../src/core/ai/move-selection.mjs";
+import { createNaturalnessEvaluator, PIECE_SACRIFICE_TAG } from "../../src/core/ai/move-naturalness.mjs";
+import { BLUNDER_LOSS, OVERSIGHT_MIN_DEEP_LOSS, SACRIFICE_CANDIDATE_MAX_LOSS, chooseMatingMove, chooseNaturalMove, chooseRiskAwareMove, moveLeaning, pickWeighted, tryOversight } from "../../src/core/ai/cpu-move-choice.mjs";
 const VISION_MIN_NODES = 1000;
 
 function drawRandom(random) {
@@ -116,7 +116,7 @@ async function chooseWithinVision({ search, candidates, legalMoves, strength, na
  * 追加探索で、呼び出し側が直列に実行する。probe(moves, { nodes, multiPv })は、候補手の先の局面を読む追加探索
  * (chooseRiskAwareMove)で、これも呼び出し側が直列に実行する。
  * @param {{
- *   strength: ReturnType<typeof import('../../src/core/strength-settings.mjs').getStrengthSearchSettings>,
+ *   strength: ReturnType<typeof import('../../src/core/ai/strength-settings.mjs').getStrengthSearchSettings>,
  *   sfen: string,
  *   legalMoves: string[],
  *   moveHistory?: string[],

@@ -4,8 +4,8 @@
 import { createRequire } from "node:module";
 import {
   AUDIT_OPPONENTS, blockedPlanSteps, catalogDefinitions, catalogPairs, completionMismatches, incompatiblePairs, simulateOpeningGuide,
-} from "../src/core/opening-audit.mjs";
-import { openingDefinitionRookStyle } from "../src/core/opening-guide.mjs";
+} from "../src/core/opening/opening-audit.mjs";
+import { openingDefinitionRookStyle } from "../src/core/opening/opening-guide.mjs";
 
 const require = createRequire(import.meta.url);
 const { Record, Square } = require("tsshogi");

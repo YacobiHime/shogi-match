@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { backdropArt, moonArt } from "./home-backdrop-art";
-import { dayPart } from "./core/home-skin.mjs";
+import { dayPart } from "./core/home/home-skin.mjs";
 
 const props = defineProps<{ bg: string; assetBaseUrl: string; wide?: boolean; dim?: boolean; thumb?: boolean }>();
 const art = computed(() => backdropArt(props.bg));

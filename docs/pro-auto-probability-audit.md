@@ -10,7 +10,7 @@
 
 ## 表示と抽選の違い
 
-- `src/core/pro-year.mjs`の`proYearView`の`pending.autoChance`：自分のレーティング＋調子・研究★・分身の成長と、相手のレーティングだけで`winProbability`を計算する。`ShogiProYear.vue`は百分率に四捨五入して表示する。
+- `src/core/pro-year/pro-year.mjs`の`proYearView`の`pending.autoChance`：自分のレーティング＋調子・研究★・分身の成長と、相手のレーティングだけで`winProbability`を計算する。`ShogiProYear.vue`は百分率に四捨五入して表示する。
 - 同ファイルの`recordProGame(..., 'auto')`：同じ調子・研究・成長を足した自分と相手を`simulateMemberGame`に渡す。こちらは以下も勝敗の確率に反映する。
   - 能力の配分、戦法の相性、金の特殊能力、逆転の名手。まとめてレーティング±60まで。
   - 安定感によるレーティング差の倍率（0.85〜1.15）。

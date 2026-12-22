@@ -1,6 +1,6 @@
 # 棋力測定で「測れる手が足りない」を減らす（設計 2026-10-22、実装・自動テスト済み）
 
-やこびノートの「棋力を測る」で指した対局を解析し、プレイヤーの指し手の評価値の損から棋力を診断する（`src/core/skill-estimate.mjs`）。
+やこびノートの「棋力を測る」で指した対局を解析し、プレイヤーの指し手の評価値の損から棋力を診断する（`src/core/skill/skill-estimate.mjs`）。
 「棋力を測れないことが多すぎる」という指摘を受けて、原因を測り、直した。
 
 ## 1. 原因（CPU同士の対局で測った）
@@ -322,7 +322,7 @@
   - 強さの合わない相手と指すと、すぐ大差になり、測れる場面が減る（大差の局面の手は数えていない）。
   - 1局の勝ち負けは運に左右され、材料が少ない（12章）。
   - 負け続けると、測定そのものがつらい（G:4-3 安全網）。
-- 指し方（`src/core/guided-play.mjs`の`chooseGuidedMove`）：
+- 指し方（`src/core/skill/guided-play.mjs`の`chooseGuidedMove`）：
   - 強めに（8万ノード）候補を12本読む（`GUIDE_SEARCH`。8本では大きく劣る手がなく、加減しきれなかった。13-3）。序盤の16手（`GUIDE_FROM_PLY`）は作戦どおり・最善で指す。
   - **A 帯に保つ**：帯はAIから見て −300〜−50（あなたが少しリード。真ん中 −150。`GUIDE_BAND`）。AIが帯より良いときだけ加減する。帯の中やAIが苦しいときは本気で指す（あなたが優勢なら、AIは粘る。D:4-9 反応できて倒せる）。
   - **B 少しずつ戻す**：1手で戻すのは、帯の真ん中からの離れ具合の半分（少なくとも150点。`GUIDE_STEP`・`GUIDE_STEP_SHARE`）。悪手を指した直後に駒をすぐには返さないので、悪手の報いは受け、何手かかけて勝負に戻る。目指す点を下回らない手のうち、いちばん近い手を選ぶ（はじめは1手150点ずつだったが、悪手が重なると追いつかなかった。13-3）。
@@ -369,7 +369,7 @@
 
 ### 13-4. 実装（2026-11-28、実装・自動テスト済み）
 
-- 指し方は`src/core/guided-play.mjs`（`chooseGuidedMove`・`guidedTarget`・`moveShape`・`scoredCandidates`、定数`GUIDE_BAND`・`GUIDE_STEP`・`GUIDE_STEP_SHARE`・`GUIDE_QUESTION_MARGIN`・`GUIDE_FROM_PLY`・`GUIDE_UNTIL_PLY`・`GUIDE_MATE_AS`・`GUIDE_SEARCH`）。テストは`guided-play.test.mjs`。
+- 指し方は`src/core/skill/guided-play.mjs`（`chooseGuidedMove`・`guidedTarget`・`moveShape`・`scoredCandidates`、定数`GUIDE_BAND`・`GUIDE_STEP`・`GUIDE_STEP_SHARE`・`GUIDE_QUESTION_MARGIN`・`GUIDE_FROM_PLY`・`GUIDE_UNTIL_PLY`・`GUIDE_MATE_AS`・`GUIDE_SEARCH`）。テストは`guided-play.test.mjs`。
 - 対局画面：`measureGuided`（測定の対局で持ち越しがない＝1局目）、`scheduleCpuMove`の`guideStrength`（指導対局は候補12本・8万ノードで読む）と`chooseGuidedMove`、`recordRatedGame`（指導対局は勝ち負けを数えず、棋戦の印`guided`で中身だけ裏の解析へ）、`measureNext`（指導対局のあとは見立てたLvの確かめの1局）、`continueMeasure`（指導対局の勝ち負けは持ち越さない）、札の言葉`measureBand`と結果の札の`data-measure-confirm`。
 - 確かめ：テスト・型・ビルド。自己対局（上の表）。ブラウザ（1366×768）で、保存した対局を測定の1局目にして読み直し、札「指導対局：ふだんどおり指してね」と、相手の1手が約1.3秒（候補12本・8万ノード）で指すこと・エラーがないことを確かめた。実際に人が測ったときの手応え・見立ての正しさ・スマホでの考える時間は未確認。
 

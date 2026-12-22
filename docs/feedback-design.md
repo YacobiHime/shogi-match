@@ -24,12 +24,12 @@
 - 読む：作者が`node scripts/feedback.mjs`で読む（3章）。リポジトリは公開なので、自由に書いた文はGitHubのIssueにしない（自作の定跡の送り物と違う）。
 - 引き継ぎ・同期では運ばない（端末ごとの数）。データリセットでは「すべて」でだけ消える設定の鍵。
 - 作らないと決めたこと：返事（連絡先を集めない）・画面の写真をつける（個人の情報が写りうる・容量）・記録の中身をつける・ホームの入口（遊びの画面を混ませない）。
-- 検証方法：`src/core/feedback.test.mjs`、エミュレーターでルール、ブラウザで公開先の名前で開き4つの大きさで送る中身・入口・戻る操作。
+- 検証方法：`src/core/save/feedback.test.mjs`、エミュレーターでルール、ブラウザで公開先の名前で開き4つの大きさで送る中身・入口・戻る操作。
 - 根拠：UD:3-1（設定は奥に最小限）・UD:3-3（押した結果をはっきり返す）・UD:4（文言は具体的に）・UD:5-2（取り返しのつく操作に確認を出さない）・U:3-1（Escは戻る）・U:7-4（押せる大きさ44px）。
 
 ## 2. 送る仕組み
 
-`src/core/feedback.mjs`：種類`FEEDBACK_KINDS`・場所`FEEDBACK_PLACES`・言葉`FEEDBACK_TEXT`・文を整える`cleanFeedbackText`（制御文字を外し、改行をそろえ、800字で切る）・送れないわけ`feedbackBlocker`・中身`feedbackPayload`・送る`sendFeedback`・1日の数`feedbackSentToday`・`noteFeedbackSent`。
+`src/core/save/feedback.mjs`：種類`FEEDBACK_KINDS`・場所`FEEDBACK_PLACES`・言葉`FEEDBACK_TEXT`・文を整える`cleanFeedbackText`（制御文字を外し、改行をそろえ、800字で切る）・送れないわけ`feedbackBlocker`・中身`feedbackPayload`・送る`sendFeedback`・1日の数`feedbackSentToday`・`noteFeedbackSent`。
 
 ## 3. 公式の公開先の見分け方を直した
 
@@ -42,7 +42,7 @@
 
 ## 4. 実装（2026-12-10、実装・自動テスト済み）
 
-- 送る処理は`src/core/feedback.mjs`、テストは`feedback.test.mjs`。
+- 送る処理は`src/core/save/feedback.mjs`、テストは`feedback.test.mjs`。
 - シートは`src/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
 - 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（画面の一覧`screens`・Escで閉じる）、メニューの`data-feedback-open`。
 - ノートの1行は`YakobiNote.vue`の`data-note-feedback`（`feedback`のイベント）。

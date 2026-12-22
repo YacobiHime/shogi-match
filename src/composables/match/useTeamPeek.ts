@@ -1,5 +1,5 @@
 import { reactive } from "vue";
-import type { RelayGame, RelayMoveEntry } from "../../core/relay-game.mjs";
+import type { RelayGame, RelayMoveEntry } from "../../core/relay/relay-game.mjs";
 import type { EngineFactory } from "./analysisEngines";
 import { useRelayGenerator } from "./useRelayGenerator";
 

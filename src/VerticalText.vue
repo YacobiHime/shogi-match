@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { verticalGroups } from "./core/vertical-text.mjs";
+import { verticalGroups } from "./core/app/vertical-text.mjs";
 
 const props = defineProps({
   text: { type: String, default: "" },

@@ -1,4 +1,4 @@
-// 「あなたの能力」(src/core/my-abilities.mjs)の、集計の軸ごとの「Lvと値の対応」(AXIS_MODELS)を作る開発用スクリプト。
+// 「あなたの能力」(src/core/progress/my-abilities.mjs)の、集計の軸ごとの「Lvと値の対応」(AXIS_MODELS)を作る開発用スクリプト。
 // 強さの分かっているCPUどうしの対局(scripts/cpu-level-selfplay.mjsの--outのJSON)を、アプリと同じ段階解析(PCの設定)で読み、
 // 1局ずつ・側ごとに、対局の要約(play-insight.mjsのsummarizePlayInsight)の軸の値を出して、Lvに直線で当てはめる。
 // - 損の軸: log(1手の損の平均 + 10) = a + b × Lv
@@ -13,8 +13,8 @@ import fs from "node:fs";
 import { Position } from "tsshogi";
 import "./lib/ts-register.mjs";
 import { STANDARD_SFEN, createNodeEngine } from "./lib/node-engine.mjs";
-const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/kifu-analysis-pipeline.mjs");
-const { LOSS_AXES, RATE_AXES, summarizePlayInsight } = await import("../src/core/play-insight.mjs");
+const { STAGED_ANALYSIS_PLANS, analysisPointsFromResults, analyzeKifuStaged } = await import("../src/core/analysis/kifu-analysis-pipeline.mjs");
+const { LOSS_AXES, RATE_AXES, summarizePlayInsight } = await import("../src/core/skill/play-insight.mjs");
 
 function option(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);

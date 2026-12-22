@@ -110,13 +110,13 @@
 
 ### 4-6. 置き場所
 
-- 画面に依存しない処理（速さの表・オートの待ち・設定と既読の保存・ログの行・言葉）は`src/core/novel-ui.mjs`、テストは`novel-ui.test.mjs`。
+- 画面に依存しない処理（速さの表・オートの待ち・設定と既読の保存・ログの行・言葉）は`src/core/story/novel-ui.mjs`、テストは`novel-ui.test.mjs`。
 - 画面は`src/NovelScene.vue`。戻る操作のために`goBack()`を出し、団体戦（`ShogiTeamBattle.vue`）と将棋まつり（`ProFestival.vue`）の戻る操作から先に呼ぶ。
 - あらすじは台本の`summary`（団体戦の場面は`team-story.mjs`、トークショーは`pro-festival.mjs`の`talkScene`）。
 
 ## 5. 実装（2026-11-01、実装・自動テスト済み）
 
-- 処理：`src/core/novel-ui.mjs`（速さの表`TEXT_SPEEDS`・`AUTO_SPEEDS`、`charDelayMs`・`autoWaitMs`、設定の保存`loadNovelSettings`・`saveNovelSettings`、読んだ印`lineKey`・`markLineRead`・`isSceneRead`・`shouldShowSummary`、ログの行`backlogEntries`、表情の跳ね`faceChangedAt`、言葉`NOVEL_UI_TEXT`）。テストは`novel-ui.test.mjs`（8件）。
+- 処理：`src/core/story/novel-ui.mjs`（速さの表`TEXT_SPEEDS`・`AUTO_SPEEDS`、`charDelayMs`・`autoWaitMs`、設定の保存`loadNovelSettings`・`saveNovelSettings`、読んだ印`lineKey`・`markLineRead`・`isSceneRead`・`shouldShowSummary`、ログの行`backlogEntries`、表情の跳ね`faceChangedAt`、言葉`NOVEL_UI_TEXT`）。テストは`novel-ui.test.mjs`（8件）。
 - 画面：`src/NovelScene.vue`を作り直した（場所の札`data-novel-place`、窓`data-novel-box`、操作の帯`data-novel-log`・`data-novel-auto`・`data-novel-hide`・`data-novel-settings`、シート`data-novel-log-sheet`・`data-novel-settings-sheet`・`data-novel-summary`、速さ`data-novel-text-speed`・`data-novel-auto-speed`、あらすじの`data-novel-keep-reading`・`data-novel-skip-now`）。戻る操作は`goBack()`を出し、`ShogiTeamBattle.vue`・`ProFestival.vue`の戻る操作から先に呼ぶ。
 - あらすじ：団体戦の10の場面に`summary`を足し（`team-story.mjs`。`teamScene`が渡す）、トークショーにも足した（`pro-festival.mjs`の`talkScene`）。
 - 保存：`novel-settings:v1`はデータリセットで消さない設定（`data-reset.test.mjs`の`SETTING_KEYS`）、`novel-read:v1`は「大会の進み具合」で消す（`data-reset.mjs`）。
@@ -249,7 +249,7 @@
 
 ### 11-4. 置き場所
 
-- どの字で・どんな音を・どの高さで鳴らすか（画面と音の出し方に依存しない）は`src/core/novel-sound.mjs`（`VOICE_STYLES`・`VOICE_PITCH`・`BLIP_MIN_GAP_MS`・`NOVEL_SOUND_GAIN`・`voiceKind`・`blipPlan`・`clickPlan`・`normalizeVoiceStyle`）、テストは`novel-sound.test.mjs`。
+- どの字で・どんな音を・どの高さで鳴らすか（画面と音の出し方に依存しない）は`src/core/story/novel-sound.mjs`（`VOICE_STYLES`・`VOICE_PITCH`・`BLIP_MIN_GAP_MS`・`NOVEL_SOUND_GAIN`・`voiceKind`・`blipPlan`・`clickPlan`・`normalizeVoiceStyle`）、テストは`novel-sound.test.mjs`。
 - 音を作って鳴らすのは`src/novel-audio.ts`（`createNovelAudio`。効果音のオン/オフは`move-sound.ts`の`loadSoundEnabled`で毎回見る）。
 - 場面の画面は`src/NovelScene.vue`（`blipChar`・`clickSound`・`userAdvance`・`previewVoice`、設定のシートの`data-novel-voice`）、物語の画面は`src/ShogiStory.vue`。
 - 設定の値は`novel-ui.mjs`の`DEFAULT_NOVEL_SETTINGS.voice`、言葉は`NOVEL_UI_TEXT.voice`・`voiceNote`。
@@ -350,7 +350,7 @@ summary: 4月1日、プロ棋士になった朝。……
 
 ### 12-4. 検査（書きまちがいを教える）
 
-`src/core/novel-direction.mjs`の`checkScene`と、台本の読み込み`src/core/novel-script.mjs`の`parseNovelScript`。まちがいは行の番号と直し方で返す。
+`src/core/story/novel-direction.mjs`の`checkScene`と、台本の読み込み`src/core/story/novel-script.mjs`の`parseNovelScript`。まちがいは行の番号と直し方で返す。
 
 - まちがい（error）：知らない人・知らない表情・知らない演出・知らない背景、castにいない人の登場、出ていない人の退場、`id`・題名・本文がない、選択肢の返しが空。
 - 気をつけたいこと（warn）：羽音の敬語（です・ます・ください・ございます・お願いします・ありがとうございます）と「！」、1行が60字を超える（窓に3行で収まらない）、12行を超える（遊びを止めない。D:8-2。場面を分けることを勧める）、`{name}`・`{you}`・`vars`にない差し込み、あらすじがない。
@@ -363,7 +363,7 @@ summary: 4月1日、プロ棋士になった朝。……
 
 ### 12-6. 物語モードとのつなぎ
 
-- `src/story/scenes/*.md`の台本は、`src/core/novel-library.mjs`が読み込む（Viteの`import.meta.glob`。使うときに読み、結果を覚える）。
+- `src/story/scenes/*.md`の台本は、`src/core/story/novel-library.mjs`が読み込む（Viteの`import.meta.glob`。使うときに読み、結果を覚える）。
 - ストーリー選択のメインの話は目録の行に`scene: '<台本のid>'`を書けば読めるようになる（`status: 'soon'`を消す）。第一話はいつでも、第二話からは前の話を読むと開く。サブの話は今までどおり。
 - 組み込みの場面（`team-story.mjs`・`pro-year-scenes.mjs`）も、行に演出を書ける（`line(who, face, text, fx)`の4つめ）。いくつかの場面に動きを足した（誘いの百花のぴょん、優勝の大喜びなど）。
 
@@ -371,17 +371,17 @@ summary: 4月1日、プロ棋士になった朝。……
 
 | 何 | どこ |
 | --- | --- |
-| 演出の語彙・人・背景・場面の状態（行ごとに誰が出ているか・表情・背景・色）・検査 | `src/core/novel-direction.mjs` |
-| 台本のテキストの読み込み | `src/core/novel-script.mjs` |
-| 台本の置き場所と読み込み | `src/story/scenes/*.md`、`src/core/novel-library.mjs` |
-| 画面 | `src/NovelScene.vue`（演出を見せる）、効果音は`src/novel-audio.ts`の`sfx`、音の数字は`src/core/novel-sound.mjs`の`SFX` |
+| 演出の語彙・人・背景・場面の状態（行ごとに誰が出ているか・表情・背景・色）・検査 | `src/core/story/novel-direction.mjs` |
+| 台本のテキストの読み込み | `src/core/story/novel-script.mjs` |
+| 台本の置き場所と読み込み | `src/story/scenes/*.md`、`src/core/story/novel-library.mjs` |
+| 画面 | `src/NovelScene.vue`（演出を見せる）、効果音は`src/novel-audio.ts`の`sfx`、音の数字は`src/core/story/novel-sound.mjs`の`SFX` |
 | 試し読み | `novel-editor.html`、`src/novel-editor/` |
 | 検査の道具 | `scripts/novel-check.mjs` |
 | 書き方 | `docs/novel-authoring-guide.md` |
 
 ### 12-8. 実装（2026-11-04、実装・自動テスト済み）
 
-- 処理：`src/core/novel-direction.mjs`（人物`NOVEL_CHARACTERS`・表情の呼び名`FACE_LABELS`・動き`NOVEL_ACTS`・漫符`NOVEL_EMOTES`・画面`NOVEL_SCREEN`・色`NOVEL_TONES`・背景の呼び名`BACKGROUND_LABELS`・文`NOVEL_TEXT_STYLES`、行の演出`lineDirection`、舞台`stageAt`・`initialStage`・`stageSlots`、文の待ち`lineStartDelayMs`・速さ`speedFactor`、差し込み`fillScene`、検査`checkScene`）、`src/core/novel-script.mjs`（`parseNovelScript`・`formatProblems`）、`src/core/novel-library.mjs`（`librarySceneIds`・`libraryScene`）、効果音の数字は`novel-sound.mjs`の`SFX`、背景4つは`novel-ui.mjs`の`NOVEL_BACKGROUND_CSS`。
+- 処理：`src/core/story/novel-direction.mjs`（人物`NOVEL_CHARACTERS`・表情の呼び名`FACE_LABELS`・動き`NOVEL_ACTS`・漫符`NOVEL_EMOTES`・画面`NOVEL_SCREEN`・色`NOVEL_TONES`・背景の呼び名`BACKGROUND_LABELS`・文`NOVEL_TEXT_STYLES`、行の演出`lineDirection`、舞台`stageAt`・`initialStage`・`stageSlots`、文の待ち`lineStartDelayMs`・速さ`speedFactor`、差し込み`fillScene`、検査`checkScene`）、`src/core/story/novel-script.mjs`（`parseNovelScript`・`formatProblems`）、`src/core/story/novel-library.mjs`（`librarySceneIds`・`libraryScene`）、効果音の数字は`novel-sound.mjs`の`SFX`、背景4つは`novel-ui.mjs`の`NOVEL_BACKGROUND_CSS`。
 - 退場は「その行を言い終えてから」にした（「またね！ [exit]」と書ける。登場はその行のはじめ）。castにいて最初の出来事が登場の人は、はじめは出ていない。
 - 画面：`src/NovelScene.vue`に、背景と立ち絵の層`novel__world`（背景は重ねて替わる・色・揺れ）、立ち絵を包む`novel__person`（席・登場と退場の`TransitionGroup`）と絵`novel__figure`（動き`novel__figure--<id>`）、漫符`novel__emote`、画面の効果`novel__fx`。`startAt`で途中の行から始められる。縦の画面では漫符を頭の内側に寄せた（右の人の漫符が画面の端で切れたため）。文の大きさは行の高さを変えずに字だけ大きくする（窓の高さを動かさない。4-1）。効果音は`novel-audio.ts`の`sfx`。
 - 組み込みの場面：`team-story.mjs`・`pro-year-scenes.mjs`の`line()`に4つめの演出を足し、`teamScene`・`proYearScene`は行をそのまま写す。誘いの百花の「前に出る」、全国大会の百花の「ぶるぶる」と汗、優勝の「大喜び」ときらきら、デビューの日の百花のぴょん、初手合の羽音のおじぎと駒音、前夜の終わりの暗く、などを足した。

@@ -230,11 +230,11 @@
 
 | もの | 置き場所 |
 | --- | --- |
-| 相手の一言・表情・特殊能力の札の決まり | `src/core/match-presence.mjs`（新規。画面に依存しない） |
+| 相手の一言・表情・特殊能力の札の決まり | `src/core/match/match-presence.mjs`（新規。画面に依存しない） |
 | 控室の一言・勝率 | 同上（勝率の式は`guided-review.mjs`の`winRateFor`を使う） |
 | 速報の並べ方 | 同上。結果は`ryuo.mjs`・`meijin.mjs`の期から読む |
 | 同じ回戦を先に決める変更 | `ryuo.mjs`の`advanceBracket`、`meijin.mjs`の`setPending`・`recordMeijinGame` |
-| 背景の景色の決まり | `src/core/match-stage.mjs`（舞台に`scenery`を足す） |
+| 背景の景色の決まり | `src/core/match/match-stage.mjs`（舞台に`scenery`を足す） |
 | 画面 | `src/ShogiMatchGame.vue`の`matchStage`まわり、`src/ShogiMatchGame.css`の「大会の舞台」 |
 | 秒読みの設定 | 竜王戦・名人戦のエントリー設定（`ShogiTournament.vue`・`ShogiMeijin.vue`）と期の`settings` |
 
@@ -248,7 +248,7 @@
 ## 11. 段階1の実装（A・C。2026-10-23）
 
 - **期のデータ**：竜王戦は`ryuo.mjs`の`advanceBracket`が、プレイヤーの試合を見つけても同じ回戦のほかの試合を決め切ってから止まる。名人戦は`meijin.mjs`の`setPending`が同じ回戦のほかの対局を`pending.others`に決めておき、`recordMeijinGame`はそれを使う（前の保存の途中の期で`others`がなければ、指したときに決める）。テストは`ryuo.test.mjs`・`meijin.test.mjs`。
-- **純粋な処理**：`src/core/match-presence.mjs`（表情`opponentMood`、口調`opponentVoice`、一言`opponentLine`・`midgameMoment`、特殊能力の札`traitCard`、速報`roundNews`・`newsDue`）。特殊能力が「出た」の決まりは結果の画面と同じ`player-character.mjs`の`traitMomentIds`（`summarizeTraitMoments`もこれを使うように直した）。テストは`match-presence.test.mjs`。
+- **純粋な処理**：`src/core/match/match-presence.mjs`（表情`opponentMood`、口調`opponentVoice`、一言`opponentLine`・`midgameMoment`、特殊能力の札`traitCard`、速報`roundNews`・`newsDue`）。特殊能力が「出た」の決まりは結果の画面と同じ`player-character.mjs`の`traitMomentIds`（`summarizeTraitMoments`もこれを使うように直した）。テストは`match-presence.test.mjs`。
 - **画面**：対局の札の相手の行に顔の判子（期の画面と同じ色。羽音は絵）を付け、表情は形勢で3段（傾きと濃さ）。その下に**中継の1行**（決まった高さ。スマホ・タブレットは1行、広い画面は2行ぶん）を置き、相手の一言（2.5秒）・特殊能力の札（3.5秒、金・青・赤の地）・速報（6秒）を出す。特殊能力の札は一言や速報で上書きしない。押すと消える。
   - 一言を出すときは名前の後に「」で囲む（「藤田恭平「よろしくお願いします。じっくりいきましょう」」）。
   - 頓死の癖が出たときはやこび姫の台詞の欄にも「チャンスだよ！ 相手の玉に詰みがないか探そう！」と出す。
@@ -277,7 +277,7 @@
 
 ## 14. 段階4の実装（F。2026-10-23）
 
-- **純粋な処理**：`src/core/byoyomi.mjs`（選択肢`BYOYOMI_CHOICES`＝なし・30秒、期の設定から秒数を読む`byoyomiSeconds`（前の版の期は「なし」）、10秒から鳴らす音`byoyomiSound`、名札の輪の見た目`byoyomiRing`）。テストは`byoyomi.test.mjs`。
+- **純粋な処理**：`src/core/match/byoyomi.mjs`（選択肢`BYOYOMI_CHOICES`＝なし・30秒、期の設定から秒数を読む`byoyomiSeconds`（前の版の期は「なし」）、10秒から鳴らす音`byoyomiSound`、名札の輪の見た目`byoyomiRing`）。テストは`byoyomi.test.mjs`。
 - **設定**：竜王戦（`ShogiTournament.vue`）と名人戦（`ShogiMeijin.vue`）のエントリー設定に「秒読みの演出: なし／30秒」の行を足した。既定は「なし」（`ryuo-career.mjs`の`DEFAULT_ENTRY_SETTINGS.byoyomi`）。期の`settings.byoyomi`に入り、次の期の初期値にもなる。選ぶと、やこび姫が「0秒になっても負けにはならないから、安心してね」と言う（`ryuo-speech.mjs`の`entryByoyomiLine`）。設定の要約には選んだときだけ「秒読み30秒」と出す。
 - **画面**：`src/composables/match/useByoyomi.ts`が、プレイヤーの手番ごと（手数が変わるたび。待ったで戻したときも）に満タンから数え直す。盤の部品（`BoardView.vue`の`playerCountdown`）が、手番のプレイヤーの名札の右端に、残りの割合の輪と秒数を出す（青、10秒からは赤で脈打つ。0秒は赤い札「時間いっぱい」）。CPUの手番、終局後、検討中は出さない。
 - **止めるとき**：閃きの読み・振り返りの詰みの応手・図鑑（棚も）・開幕と封じ手の札のあいだと、画面を隠しているあいだは数えない（輪は残す）。
@@ -348,7 +348,7 @@
 
 ### 15-4. 実装（2026-11-07、実装・自動テスト済み）
 
-- `src/core/time-control.mjs`：決まりの表`TIME_RULES`・`PRO_EVENT_RULES`、対局の決まり`tournamentTimeControl`、言葉`timeRuleText`、時計`createClock`・`commitClock`・`clockAt`・`restoreClock`、プレイヤーの見え方`playerClockView`、相手の考える時間`cpuThinkPlan`、重圧`clockEffect`、早送り`fastForwardSeconds`・`fastForwardProgress`。テストは`time-control.test.mjs`。
+- `src/core/match/time-control.mjs`：決まりの表`TIME_RULES`・`PRO_EVENT_RULES`、対局の決まり`tournamentTimeControl`、言葉`timeRuleText`、時計`createClock`・`commitClock`・`clockAt`・`restoreClock`、プレイヤーの見え方`playerClockView`、相手の考える時間`cpuThinkPlan`、重圧`clockEffect`、早送り`fastForwardSeconds`・`fastForwardProgress`。テストは`time-control.test.mjs`。
 - `src/composables/match/useMatchClock.ts`：時計の状態、プレイヤーの1秒ごとの減り、相手の早送り（requestAnimationFrame）、指した手の記録。
 - `player-character.mjs`の`applyCharacter`：場面の`clock`を見て重圧を効かせる。
 - `pro-year.mjs`：プレイヤーの対局の写しに、棋戦と段階のid（`eventId`・`stageId`）を足した。前の版の保存は5時間。

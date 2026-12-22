@@ -3,10 +3,10 @@
 // 居場所(どの組に落ち着くか)・竜王を取る見込み・1局ごとの勝率を測る。勝ち負けは、指すLvの差からEloの式(1Lv=R60)で決める。
 //
 // 使い方: node scripts/tournament-career-sim.mjs [--careers 40] [--seasons 20] [--level 20] [--scale 3] [--spread 0.6] [--growth 0,0.3,0.5]
-import { createCareer, applySeason, nextEntry } from '../src/core/ryuo-career.mjs';
-import { USER_ID, createRng, createSeason, recordUserGame, scaleById } from '../src/core/ryuo.mjs';
-import { applySeasonToRoster, createRoster } from '../src/core/ryuo-roster.mjs';
-import { recommendedDifficulty, recommendedWorldLevel, winProbability } from '../src/core/ryuo-strength.mjs';
+import { createCareer, applySeason, nextEntry } from '../src/core/events/ryuo/ryuo-career.mjs';
+import { USER_ID, createRng, createSeason, recordUserGame, scaleById } from '../src/core/events/ryuo/ryuo.mjs';
+import { applySeasonToRoster, createRoster } from '../src/core/events/ryuo/ryuo-roster.mjs';
+import { recommendedDifficulty, recommendedWorldLevel, winProbability } from '../src/core/events/ryuo/ryuo-strength.mjs';
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);

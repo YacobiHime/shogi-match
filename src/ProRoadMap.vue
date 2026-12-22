@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { RoadStation } from "./core/pro-road.mjs";
+import type { RoadStation } from "./core/pro-year/pro-road.mjs";
 import HomeBackdrop from "./HomeBackdrop.vue";
 import ProRoad from "./ProRoad.vue";
 

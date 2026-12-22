@@ -108,7 +108,7 @@ const props = defineProps({
 const main = computed(() => props.series.find(({ key }) => key === "finals") ?? props.series.find(({ key }) => key === "playoff") ?? null);
 const before = computed(() => (main.value?.key === "finals" ? props.series.find(({ key }) => key === "playoff") ?? null : null));
 
-/** 勝ち方の短い言葉(core/ryuo-simulation.mjsのclassifyWin。名鑑のHOW_SHORTと同じ言い方)。 */
+/** 勝ち方の短い言葉(core/events/ryuo/ryuo-simulation.mjsのclassifyWin。名鑑のHOW_SHORTと同じ言い方)。 */
 const HOW_SHORT: Record<string, string> = {
   opening: "序盤のリード", middle: "中盤の抜け出し", ending: "終盤の競り合い", comeback: "逆転", recover: "序盤の不利から挽回",
 };

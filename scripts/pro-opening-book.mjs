@@ -13,7 +13,7 @@ import { eraOf } from './fetch-pro-kifu.mjs';
 const CACHE = '.kifu-cache';
 const OUT = 'src/data/pro-opening-book.mjs';
 const HOLDOUT_PER_GROUP = 60;
-/** 数の並び(src/core/pro-book.mjsのBOOK_GROUPSと同じ順)。 */
+/** 数の並び(src/core/pro-year/pro-book.mjsのBOOK_GROUPSと同じ順)。 */
 const GROUPS = ['edo', 'early', 'showa', 'heisei', 'reiwa', 'shoreikai'];
 
 const args = process.argv.slice(2);
@@ -85,7 +85,7 @@ console.log(`数えた局: ${games}、${PLIES}手まで。残した局面: ${Obj
 if (args.includes('--write')) {
   writeFileSync(OUT, `// 序盤の局面ごとの、プロが指した手の局の数(docs/disciple-mode-design.mdの40-9)。scripts/pro-opening-book.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)の${games}局を、${PLIES}手まで数えた。${MIN_GAMES}局以上に出た局面の、2局以上で指された手だけを残し、棋譜そのものは入れていない。
-// 鍵は局面(SFENの盤・手番・持ち駒)。値は「手:江戸,明治〜昭和前期,昭和後期,平成,令和,奨励会の局の数」を空白で区切ったもの(src/core/pro-book.mjsが読む)。
+// 鍵は局面(SFENの盤・手番・持ち駒)。値は「手:江戸,明治〜昭和前期,昭和後期,平成,令和,奨励会の局の数」を空白で区切ったもの(src/core/pro-year/pro-book.mjsが読む)。
 
 export const PRO_OPENING_BOOK = Object.freeze(${text});
 `);

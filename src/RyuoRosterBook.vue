@@ -100,9 +100,9 @@
 import { computed, nextTick, onBeforeUnmount, ref, type PropType } from "vue";
 import RosterMemberDetail from "./RosterMemberDetail.vue";
 import { vScrollMore } from "./composables/vScrollMore";
-import { BOOK_FILTERS, BOOK_JUNNI_TABS, bookMembers, rosterBook } from "./core/ryuo-book.mjs";
-import { HANANE_SPRITE } from "./core/ryuo-story.mjs";
-import { loadOshi, saveOshi } from "./core/ryuo-oshi.mjs";
+import { BOOK_FILTERS, BOOK_JUNNI_TABS, bookMembers, rosterBook } from "./core/events/ryuo/ryuo-book.mjs";
+import { HANANE_SPRITE } from "./core/events/ryuo/ryuo-story.mjs";
+import { loadOshi, saveOshi } from "./core/events/ryuo/ryuo-oshi.mjs";
 
 type Profile = {
   id: string; name: string; dan: string; kind: string; age: number; group: number; ryuoHolder: boolean; junni: string | null;
@@ -184,7 +184,7 @@ function goBack() {
 }
 defineExpose({ goBack });
 
-/** 推しの棋士(1人)。端末に保存し、竜王戦の画面でやこび姫が様子を知らせる(core/ryuo-oshi.mjs)。 */
+/** 推しの棋士(1人)。端末に保存し、竜王戦の画面でやこび姫が様子を知らせる(core/events/ryuo/ryuo-oshi.mjs)。 */
 const storage = (() => {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;

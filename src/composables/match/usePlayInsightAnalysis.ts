@@ -1,7 +1,7 @@
-import type { ShogiEngine } from "../../core/engine.js";
-import { completePlayInsight, loadPlayInsight, savePlayInsight, savePlayInsightPartial, summarizePlayInsight } from "../../core/play-insight.mjs";
-import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/review-problems.mjs";
-import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/review-queue.mjs";
+import type { ShogiEngine } from "../../core/ai/engine.js";
+import { completePlayInsight, loadPlayInsight, savePlayInsight, savePlayInsightPartial, summarizePlayInsight } from "../../core/skill/play-insight.mjs";
+import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/problems/review-problems.mjs";
+import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/problems/review-queue.mjs";
 import { STANDARD_SFEN } from "../../game-state";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine, scanGameMoves } from "./scanAnalysis";
@@ -19,7 +19,7 @@ type PlayInsightDeps = {
 };
 
 /*
- * 自由対局の中身の記録(core/play-insight.mjs)のために、終えた対局を、対局用とは別のエンジンで裏で解析する
+ * 自由対局の中身の記録(core/skill/play-insight.mjs)のために、終えた対局を、対局用とは別のエンジンで裏で解析する
  * (docs/home-next-adaptive-design.mdの5章)。解析を待つ対局は保存してあるので、リロードしても続きから解析する。
  * 対局が始まったら止める(1局の途中なら、その対局は次の機会に読み直す)。
  * 見逃した詰み(n手詰め)は、振り返りと同じく「あなたの対局から」の問題にして、復習の箱へ入れる。

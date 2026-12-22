@@ -42,8 +42,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, type PropType } from "vue";
 import BrainOrderRecall from "./BrainOrderRecall.vue";
-import { MEMORY_TEST_SECONDS } from "../core/brain-program.mjs";
-import { memoryTestSet, scoreOrder } from "../core/memory-palace.mjs";
+import { MEMORY_TEST_SECONDS } from "../core/brain/brain-program.mjs";
+import { memoryTestSet, scoreOrder } from "../core/brain/memory-palace.mjs";
 
 const props = defineProps({
   /** before(方法を教える前)か、after(コースのあと)。 */
