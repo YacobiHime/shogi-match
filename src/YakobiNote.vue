@@ -936,6 +936,11 @@
           棋力の調整に使う項目。棋力を測るのは「まとめ」のボタンだけにする(重ねて置かない。8-3)。
         -->
         <section v-if="tab === 'settings'" id="shogi-note-pane-settings" class="shogi-note__panel shogi-note__panel--fit shogi-note__settings" role="tabpanel" aria-label="設定">
+          <!-- ホームの形(docs/home-roadmap-design.mdの9-20)。横向きの今までの形には≡のメニューがないので、どのホームからも来られるここにも置く。 -->
+          <p v-if="homeLayout" class="shogi-note__hint shogi-note__stats-line" data-note-home-layout>
+            ホームは{{ HOME_LAYOUTS.find(({ id }) => id === homeLayout)?.label }}です。
+            <button type="button" class="shogi-note__link" data-note-home-layout-toggle @click="emit('home-layout', otherHomeLayout(homeLayout).id)">{{ otherHomeLayout(homeLayout).label }}にする</button>
+          </p>
           <!-- 棋力テストの答えを名前なしで送るか(公式の公開先だけ。docs/skill-assessment-design.mdの7-2)。 -->
           <section v-if="skillDataAvailable" class="shogi-note__card shogi-note__card--minor" data-note-skill-data>
             <h2>答えを送って、問題を良くする</h2>
@@ -1091,6 +1096,7 @@ import {
 import PlayerAbilityPanel from "./PlayerAbilityPanel.vue";
 import { myAbilityProfile, myRepertoire } from "./core/my-abilities.mjs";
 import { difficultyName, worldDifficultyText } from "./core/tournament-world.mjs";
+import { HOME_LAYOUTS, otherHomeLayout } from "./core/home-skin.mjs";
 import { ABILITIES, abilityRank, abilityValues } from "./core/player-abilities.mjs";
 import { HANANE } from "./core/ryuo-story.mjs";
 import { CPU_STRENGTH_PRESETS } from "./core/strength-settings.mjs";
@@ -1233,11 +1239,14 @@ const props = defineProps({
   playStatsAvailable: { type: Boolean, default: false },
   /** 開発者に意見を送れるか(公式の公開先だけ。docs/feedback-design.md)。 */
   feedbackAvailable: { type: Boolean, default: false },
+  /** ホームの形(core/home-skin.mjsのHOME_LAYOUTS)。ホームのない表示では空。 */
+  homeLayout: { type: String, default: "" },
   /** 中継の棋譜を作るエンジン(研究ノートから中継を開くのに使う。24-5)。 */
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
 });
 const emit = defineEmits<{
   close: [];
+  "home-layout": [id: string];
   "start-match": [];
   "start-measure": [];
   declare: [grade: unknown];

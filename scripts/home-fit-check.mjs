@@ -8,6 +8,7 @@
 // 相棒が立つホーム(縦向きと、高さのある横向き。9章・9-19)では、4つの色のそれぞれで、四隅の札・左右のボタン・文の窓・下のボタン・
 // 下の帯が画面に入り、互いに重ならないか、相棒の顔に掛からないか、文が切れないか、押す所が44px・字が12px以上あるかと、
 // あそぶ・まなぶのタブと「棋士の道」の地図が溢れないかを見る。色ごとに相棒も替え、きせかえのシートも開いて見る。
+// 「今までの形」のホーム(9-20。縦向きはHomeClassic.vue、横向きは前からのタイトル画面)も、同じ大きさで見る(色の欄がclassic)。
 // 1度に何枚かのページを並べて開く(--jobs。省くと8)。
 // Playwrightはリポジトリの依存に入れない。入っている環境(require('playwright')か/opt/node-tools)のものを使う。
 
@@ -56,6 +57,7 @@ const SIZES = [
 
 /** 相棒が立つホームで見る色と、その色で立たせる相棒・背景。 */
 const SKINS = [['navy', 'yakobihime', 'star'], ['green', 'hanane', 'hall'], ['warm', 'momoka', 'room'], ['blue', 'hanane', 'sky']];
+const CLASSIC = ['classic', 'momoka', 'star'];
 const ALL_UNLOCKED = ['bg:room', 'bg:hall', 'bg:sky', 'skin:green', 'skin:warm', 'skin:blue'];
 
 /** いちばん長くなる形に書き換える(longは称号のある人。青では称号のない人の形を見る。高さは文の長さで変わるところだけ)。 */
@@ -94,6 +96,15 @@ function stress(long) {
   const lobby = document.querySelector('.lobby');
   if (lobby?.classList.contains('lobby--uma')) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="u-event"><b class="u-event__lead">途中の大会</b><b class="u-event__big is-long">決勝トーナメント1回戦</b><span class="u-event__note">次は金剛寺源一郎 八段</span></button>');
   else if (lobby) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="l-news l-g"><span class="l-news__pic"></span><span class="l-news__text"><b>今日の稽古</b><small>前に間違えた問題をもう一度</small></span></button>');
+  // 今までの形(9-20)。
+  set('.shogi-stage__talk p', 'おかえり、今日もいっしょに指そうね。続きから指そう');
+  set('.shogi-stage__callout', '得意の四間飛車（42%）を、本番と同じ後手で試そう。記録には残らないよ');
+  const cluster = document.querySelector('.shogi-stage__cluster-top');
+  if (cluster && !cluster.querySelector('.shogi-stage__sub')) cluster.insertAdjacentHTML('beforeend', '<button type="button" class="shogi-stage__sub"></button>');
+  set('.shogi-stage__sub', '続きを指す（決勝T1回戦）');
+  set('.shogi-stage__next-text b', '将棋教室ではじめる');
+  document.querySelector('.shogi-stage__next-text b')?.classList.add('shogi-stage__next-long');
+  set('.shogi-stage__me b', 'やこびひめ');
   const wrap = document.querySelector('.shogi-title__next-wrap');
   let sub = document.querySelector('.shogi-title__next-sub');
   if (wrap && !sub) {
@@ -151,12 +162,14 @@ function measure() {
 function measureStage() {
   const box = (el) => el && el.getBoundingClientRect();
   const vis = (el) => { const b = box(el); return b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-  const parts = ['.l-me', '.u-rank', '.u-gauges', '.u-chips', '.l-tools', '.l-news', '.u-event', '.l-side--left', '.l-side--right', '.u-arrow--prev', '.u-arrow--next', '.l-talk', '.l-why', '.l-cta', '.l-big[data-story-tile]', '.l-big[data-home-pillar]', '.u-story', '.u-squares', '.u-go', '.l-dock', '.shogi-title__tabs', '.dress'];
+  const parts = ['.l-me', '.u-rank', '.u-gauges', '.u-chips', '.l-tools', '.l-news', '.u-event', '.l-side--left', '.l-side--right', '.u-arrow--prev', '.u-arrow--next', '.l-talk', '.l-why', '.l-cta', '.l-big[data-story-tile]', '.l-big[data-home-pillar]', '.u-story', '.u-squares', '.u-go', '.l-dock', '.shogi-title__tabs', '.dress',
+    '.shogi-stage__me', '.shogi-stage__menu-button', '.shogi-stage__banner', '.shogi-stage__col--left', '.shogi-stage__col--right', '.shogi-stage__talk', '.shogi-stage__cluster'];
   const items = parts.map((s) => [s, document.querySelector(s)]).filter(([, el]) => vis(el)).map(([s, el]) => [s, box(el)]);
   // 相棒の顔(絵の中の割合で決めた四角)にも、札とボタンを掛けない。
-  const partner = document.querySelector('.lobby__partner');
+  const partner = document.querySelector('.lobby__partner, .shogi-stage__partner');
+  const classic = partner.classList.contains('shogi-stage__partner');
   const p = box(partner);
-  const [faceTop, faceBottom, faceHalf] = partner.classList.contains('lobby__partner--sprite') ? [0.19, 0.42, 0.2] : [0.05, 0.15, 0.13];
+  const [faceTop, faceBottom, faceHalf] = partner.matches('.lobby__partner--sprite, .shogi-stage__partner--sprite') ? [0.19, 0.42, 0.2] : [0.05, 0.15, 0.13];
   items.push(['顔', { left: p.left + p.width * (0.5 - faceHalf), right: p.left + p.width * (0.5 + faceHalf), top: p.top + p.height * faceTop, bottom: p.top + p.height * faceBottom }]);
   // 自分の札の中身が、札の外へ出ていないか。
   const card = document.querySelector('.l-me');
@@ -170,15 +183,16 @@ function measureStage() {
       if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(`${items[i][0]}×${items[j][0]}`);
     }
   }
-  const outside = items.filter(([, b]) => b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1).map(([s]) => s);
+  const outside = items.filter(([, b]) => b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1).map(([s, b]) => `${s}(${[b.left, b.top, b.right, b.bottom].map(Math.round)})`);
   const small = [...document.querySelectorAll('[data-home-stage] button')].filter(vis).filter((el) => {
     const b = box(el);
     return b.width < 43.5 || b.height < 43.5;
   }).map((el) => `${el.className.split(' ')[0]}:${Math.round(box(el).height)}`);
   // 字が12pxより小さくなっていないか(飾りの紋章の中の2行の段級だけは除く)。
-  const tiny = [...new Set([...document.querySelectorAll('[data-home-stage] *, .shogi-title__tab-label')].filter((el) => vis(el) && !el.closest('.u-rank__shield') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11.99).map((el) => el.className || el.tagName))];
+  // 今までの形は、丸いボタンの字が前から小さい(前のまま残す形なので見ない)。
+  const tiny = classic ? [] : [...new Set([...document.querySelectorAll('[data-home-stage] *, .shogi-title__tab-label')].filter((el) => vis(el) && !el.closest('.u-rank__shield') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11.99).map((el) => el.className || el.tagName))];
   // 文が、枠の中で切れていないか。
-  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event', '.dress__row'].filter((s) => {
+  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event', '.dress__row', '.shogi-stage__talk p', '.shogi-stage__callout', '.shogi-stage__sub', '.shogi-stage__next-text b'].filter((s) => {
     const el = document.querySelector(s);
     if (!el || !vis(el)) return false;
     // 吹き出しのしっぽ(::after)は数えず、文の範囲が枠の中にあるかを見る。
@@ -225,7 +239,7 @@ let failed = 0;
 /** 相棒が立つホームになる大きさか(ShogiMatchGame.vueのHOME_WIDE_QUERYと同じ)。 */
 const isStage = (width, height) => height >= width || (width >= 960 && height >= 560);
 // 「はじめて」の段は、まだ何も開いていない人のきせかえ(条件の1行と、押したときの一言が増えて、いちばん高くなる)。
-const runs = ['real', 'stress', 'first'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? SKINS : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
+const runs = ['real', 'stress', 'first'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? [...SKINS, CLASSIC] : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
 const describeTab = (m) => `${m.overflow > 1 ? ` 溢れ${m.overflow}px` : ''}${m.under ? ` タブに重なる: ${m.under}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 字が札の外: ${m.spill.join('・')}` : ''}`;
 async function check({ mode, size: [name, width, height], skin: [skin, partner, bg] }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 900 });
@@ -236,7 +250,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
     const prefix = 'yacobihime:shogi-match:';
     localStorage.setItem(`${prefix}welcome:v1`, JSON.stringify({ choice: 'player', at: 1 }));
     localStorage.setItem(`${prefix}player-name:v1`, JSON.stringify({ name: 'やこび' }));
-    localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
+    localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ layout: look.skin === 'classic' ? 'classic' : 'lobby', skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
     localStorage.setItem(`${prefix}partner:v1`, JSON.stringify({ selected: look.partner, met: { hanane: true, momoka: true }, bonds: {} }));
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
   }, [seed, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);
@@ -244,10 +258,18 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
   await page.waitForSelector('.shogi-home');
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
   // 動きの途中で測らない。おしらせは、進み具合を数え終えてから出る(1.5秒後)。
-  await page.addStyleTag({ content: '.lobby *, .lobby { animation: none !important; transition: none !important; }' });
-  await page.waitForTimeout(mode === 'real' && isStage(width, height) ? 2300 : 400);
+  await page.addStyleTag({ content: '.shogi-stage *, .lobby *, .lobby { animation: none !important; transition: none !important; }' });
+  // 書き換える前にも待つ(あとから届いた本物の札が、書き換えた札に重なって数が増えるため)。
+  if (isStage(width, height) && skin !== 'classic') await page.waitForSelector('[data-home-banner]', { state: 'attached', timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(400);
   if (mode === 'stress') await page.evaluate(stress, skin !== 'blue');
-  await page.waitForTimeout(100);
+  // 端末が混んでいると、描き終わる前に測ってしまう。部品の位置が0.3秒動かなくなるまで待つ。
+  for (let last = '', same = 0, i = 0; same < 2 && i < 20; i += 1) {
+    const now = await page.evaluate(() => [...document.querySelectorAll('.shogi-home *')].map((el) => { const b = el.getBoundingClientRect(); return `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.width)}`; }).join());
+    same = now === last ? same + 1 : 0;
+    last = now;
+    await page.waitForTimeout(150);
+  }
   if (await page.locator('[data-home-stage]').count()) {
     const shot = `${out}/${mode}-${name}-${skin}`;
     const st = await page.evaluate(measureStage);
@@ -255,7 +277,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
     if (out) await page.screenshot({ path: `${shot}.png` });
     // きせかえのシート(書き換えていないときだけ)。
     let dress = '';
-    if (mode !== 'stress') {
+    if (mode !== 'stress' && skin !== 'classic') {
       await page.click('[data-home-dress-open]');
       if (mode === 'first') await page.click('[data-dress="skin:blue"]');
       await page.waitForTimeout(150);
@@ -300,8 +322,8 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
   const portrait = height > width && height >= 540 && width >= 320;
   const ok = (!portrait || m.scroll <= 0) && m.pageOverflowX <= 0 && !m.subOverGo && m.small.length === 0 && m.spill.length === 0 && m.underBar === 0;
   if (!ok) failed += 1;
-  console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} 中身 ${m.contentTop}〜${m.contentBottom}/${m.viewHeight}px スクロール ${Math.max(0, m.scroll)}px${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}${m.subOverGo ? ' 2つ目の入口が「はじめる」に重なる' : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 名前がはみ出す: ${m.spill.join('・')}` : ''}${m.underBar ? ` タブに重なる: ${m.underBar}` : ''}`);
-  if (out) await page.screenshot({ path: `${out}/${mode}-${name}.png` });
+  console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} ${skin === 'classic' ? 'classic ' : ''}中身 ${m.contentTop}〜${m.contentBottom}/${m.viewHeight}px スクロール ${Math.max(0, m.scroll)}px${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}${m.subOverGo ? ' 2つ目の入口が「はじめる」に重なる' : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 名前がはみ出す: ${m.spill.join('・')}` : ''}${m.underBar ? ` タブに重なる: ${m.underBar}` : ''}`);
+  if (out) await page.screenshot({ path: `${out}/${mode}-${name}${skin === 'classic' ? '-classic' : ''}.png` });
   await page.close();
 }
 await Promise.all(Array.from({ length: Number(option('jobs', 8)) }, async () => { while (runs.length) await check(runs.shift()); }));

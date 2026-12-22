@@ -21,13 +21,13 @@
     <div
       v-if="homeOpen"
       class="shogi-home shogi-home--title"
-      :class="homeStage ? ['shogi-home--stage', `shogi-home--skin-${homeSkin.skin}`, `shogi-home--bg-${homeSkin.bg}`, {
+      :class="homeStage && homeClassic ? ['shogi-home--stage', 'shogi-home--classic', { 'shogi-home--viewing': homeViewing }] : homeStage ? ['shogi-home--stage', 'shogi-home--lobby', `shogi-home--skin-${homeSkin.skin}`, `shogi-home--bg-${homeSkin.bg}`, {
         'shogi-home--wide': homeWide, 'shogi-home--viewing': homeViewing, 'shogi-home--dock': homeWide && homeTab === 'home' && !noteAboveBar,
       }] : ''"
       aria-label="ホーム"
     >
       <!-- 相棒が立つホームの背景(docs/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
-      <HomeBackdrop v-if="homeStage" :bg="homeSkin.bg" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" />
+      <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" />
       <template v-if="!homeStage">
       <span
         v-for="star in HOME_STARS"
@@ -90,12 +90,13 @@
         <!-- 相棒が立つホーム(縦向きと、高さのある横向き。docs/home-roadmap-design.mdの9章・9-19)。形はHomeLobby.vue、ここは値と行き先だけ。 -->
         <div
           v-if="homeStage"
-          class="shogi-title__panel shogi-title__panel--lobby"
-          :class="{ 'shogi-title__panel--off': homeTab !== 'home' }"
+          class="shogi-title__panel"
+          :class="{ 'shogi-title__panel--lobby': !homeClassic, 'shogi-title__panel--off': homeTab !== 'home' }"
           :inert="homeTab !== 'home'"
           data-home-panel="home"
         >
-          <HomeLobby
+          <component
+            :is="homeClassic ? HomeClassic : HomeLobby"
             v-bind="homeLobbyView"
             :asset-base-url="assetBaseUrl"
             @talk="tapHomePartner"
@@ -676,9 +677,14 @@
       <div v-if="homeStage && homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
         <div class="shogi-stage__sheet" role="dialog" aria-modal="true" aria-label="メニュー">
           <p class="shogi-stage__sheet-logo">shogi-match</p>
-          <button type="button" class="shogi-stage__sheet-row" data-home-dress-menu @click="openFromHomeMenu(openHomeDress)">
+          <button v-if="!homeClassic" type="button" class="shogi-stage__sheet-row" data-home-dress-menu @click="openFromHomeMenu(openHomeDress)">
             <HomeIcon name="dress" /><span>きせかえ<small>相棒・色・背景</small></span>
             <em v-if="homeSkin.fresh.length" class="shogi-stage__sheet-badge">新しい</em>
+            <i aria-hidden="true">›</i>
+          </button>
+          <!-- ホームの形(9-20)。押すとその場で替わる。横向きの今までの形にはこのメニューがないので、戻し方を先に言う。 -->
+          <button type="button" class="shogi-stage__sheet-row" data-home-layout-toggle @click="setHomeLayout(otherHomeLayout(homeSkin.layout).id)">
+            <HomeIcon name="layout" /><span>ホームを{{ otherHomeLayout(homeSkin.layout).label }}にする<small>{{ homeClassic ? "色と背景を選べる" : homeWide ? "戻すときは、ノートの設定から" : "ここからいつでも戻せる" }}</small></span>
             <i aria-hidden="true">›</i>
           </button>
           <button type="button" class="shogi-stage__sheet-row" data-player-name @click="openFromHomeMenu(openNameDialog)">
@@ -702,7 +708,7 @@
     </div>
 
     <!-- 棋士の道の地図(docs/pro-road-design.md)。横向きのホームの下の帯と、緑の札から開く。駅を閉じるとここへ戻る。 -->
-    <ProRoadMap v-if="proRoadOpen && homeOpen" :road="proRoadView" :asset-base-url="assetBaseUrl" :bg="homeSkin.bg" @open="openRoadStation" @close="proRoadOpen = false" />
+    <ProRoadMap v-if="proRoadOpen && homeOpen" :road="proRoadView" :asset-base-url="assetBaseUrl" :bg="homeBackdropId" @open="openRoadStation" @close="proRoadOpen = false" />
 
     <ShogiTutorial
       v-if="tutorialOpen"
@@ -945,6 +951,8 @@
       :play-stats-available="playStatsAllowed"
       :feedback-available="feedbackAllowed"
       :relay-engine-factory="ensureEngineFactory"
+      :home-layout="showHome ? homeSkin.layout : ''"
+      @home-layout="setHomeLayout"
       @close="closeYakobiNote"
       @open-plan="openPlanFromNote"
       @open-dex="openDexFromNote"
@@ -3357,7 +3365,7 @@ import { dangerSensor, dangerSensorAuto } from "./core/danger-sensor.mjs";
 import { discipleMatchAdvice, opponentStyleAdvice } from "./core/coach-opponent.mjs";
 import { gradeLines, practiceBanners, tournamentBanners } from "./core/home-lobby.mjs";
 import {
-  announceHomeUnlocks, chooseHomeBackground, chooseHomeSkin, homeSkinCards, loadHomeSkin, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
+  announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
 } from "./core/home-skin.mjs";
 import { HANANE, HANANE_SPRITE, storyMemberId } from "./core/ryuo-story.mjs";
 import { lastGameMilestone } from "./core/ryuo-milestone.mjs";
@@ -3471,6 +3479,7 @@ import { useAssistTools } from "./composables/useAssistTools";
 import DexIcon from "./DexIcon.vue";
 import HomeBackdrop from "./HomeBackdrop.vue";
 import HomeIcon from "./HomeIcon.vue";
+import HomeClassic from "./HomeClassic.vue";
 import HomeLobby from "./HomeLobby.vue";
 import ProRoad from "./ProRoad.vue";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
@@ -11003,14 +11012,17 @@ function syncHomeWide() {
 }
 homeWideMedia?.addEventListener?.("change", syncHomeWide);
 onBeforeUnmount(() => homeWideMedia?.removeEventListener?.("change", syncHomeWide));
-const homeStage = computed(() => props.showHome && (homePortrait.value || homeWide.value));
+/** きせかえの色と背景(9-19)・ホームの形(9-20)と、そのシート。 */
+const homeSkin = ref<HomeSkinState>(loadHomeSkin(browserStorage()));
+/** 今までの形のホーム(9-20)。縦向きはHomeClassic.vue、横向きは前からのタイトル画面。 */
+const homeClassic = computed(() => homeSkin.value.layout === "classic");
+const homeStage = computed(() => props.showHome && (homePortrait.value || (homeWide.value && !homeClassic.value)));
+const homeBackdropId = computed(() => (homeClassic.value ? "clock" : homeSkin.value.bg));
 const homeTabs = computed(() => (homeStage.value ? HOME_STAGE_TABS : HOME_TABS));
 /** 眺める(9-4)。札とボタンをしまい、相棒だけを大きく出す。戻る操作か「もどす」で戻す。 */
 const homeViewing = ref(false);
 /** 右上の≡のメニュー(9-8)。 */
 const homeMenuOpen = ref(false);
-/** きせかえの色と背景(9-19)と、そのシート。 */
-const homeSkin = ref<HomeSkinState>(loadHomeSkin(browserStorage()));
 const homeDressOpen = ref(false);
 watch(homeStage, (stage) => {
   // スマホを横向きにしたら、あそぶのタブ・眺める・メニュー・きせかえはないので、ホームのタブへ。
@@ -11748,11 +11760,18 @@ watch(() => homeOpen.value && !tutorialOpen.value && !tournamentOpen.value && !y
   setHomeSkin(state);
   if (fresh.length) homeUnlockNote.value = unlockNotice(fresh);
 }, { immediate: true });
-watch(() => Boolean(homeUnlockNote.value) && homeStage.value && homeOpen.value && homeTab.value === "home" && !homeViewing.value && !ladderNoticeOpen.value, (shown) => {
+watch(() => Boolean(homeUnlockNote.value) && homeStage.value && !homeClassic.value && homeOpen.value && homeTab.value === "home" && !homeViewing.value && !ladderNoticeOpen.value, (shown) => {
   clearTimeout(homeUnlockTimer);
   if (shown) homeUnlockTimer = setTimeout(() => { homeUnlockNote.value = ""; }, HOME_UNLOCK_NOTE_MS);
 }, { immediate: true });
 onBeforeUnmount(() => clearTimeout(homeUnlockTimer));
+/** ホームの形を替える。メニューから替えたら、替わったホームがすぐ見えるようにメニューを閉じる。 */
+function setHomeLayout(id: string) {
+  homeMenuOpen.value = false;
+  homeDressOpen.value = false;
+  homeViewing.value = false;
+  setHomeSkin(chooseHomeLayout(homeSkin.value, id));
+}
 function openHomeDress() {
   homeTab.value = "home";
   homeViewing.value = false;
@@ -11830,7 +11849,7 @@ const homeLobbyView = computed(() => {
     viewing: homeViewing.value,
     dressing: homeDressOpen.value,
     hop: homeHop.value,
-    partner: { id, name: homePartnerArt.value.name, kind: art.kind, src: `${props.assetBaseUrl}/characters/${art.file}`, face: homeFace(id).src },
+    partner: { id, name: homePartnerArt.value.name, kind: art.kind, src: `${props.assetBaseUrl}/characters/${homeClassic.value && id === "hanane" ? "hanane.webp" : art.file}`, face: homeFace(id).src },
     canCycle: homePartnerChoices.value.length > 1,
     me: {
       name: playerName.value,

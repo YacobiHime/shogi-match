@@ -4,7 +4,7 @@
  * 字は12px、押す所は44pxより小さくしない(U:7-4)。立ち絵は--v(横では高さだけで決まる)で書く。
  * 色は.shogi-home--skin-*の変数だけで替える。部品の形は、紺と橙・あたたかい・青が同じで、緑だけ別(u-*)。
  */
-.shogi-home.shogi-home--title.shogi-home--stage {
+.shogi-home.shogi-home--title.shogi-home--lobby {
   --u: min(100cqw / 390, 100cqh / 844);
   --v: var(--u);
   --tabbar-h: max(calc(72 * var(--u)), 56px);
@@ -473,33 +473,33 @@ button.u-chip > span { background: #b9560a; }
 .lobby--wide.is-dressing :is(.l-news, .u-event, .l-side--right) { visibility: hidden; }
 
 /* ---- 下のタブ(縦向きと、横向きでホームのほかのタブ・ノートを開いているとき) ---- */
-.shogi-home.shogi-home--stage .shogi-title__tabs { top: auto; right: 0; bottom: 0; left: 0; z-index: 3; flex-direction: row; justify-content: center; gap: 0; box-sizing: border-box; width: auto; height: var(--home-tabbar); padding: 0 calc(10 * var(--u)) env(safe-area-inset-bottom); overflow: visible; border: 0; background: none; }
-.shogi-home--stage .shogi-title__tabs::before { content: ""; position: absolute; inset: 0 calc(8 * var(--u)) max(calc(8 * var(--u)), env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 33px; background: var(--paper); box-shadow: 0 6px 18px #14305833; }
+.shogi-home.shogi-home--lobby .shogi-title__tabs { top: auto; right: 0; bottom: 0; left: 0; z-index: 3; flex-direction: row; justify-content: center; gap: 0; box-sizing: border-box; width: auto; height: var(--home-tabbar); padding: 0 calc(10 * var(--u)) env(safe-area-inset-bottom); overflow: visible; border: 0; background: none; }
+.shogi-home--lobby .shogi-title__tabs::before { content: ""; position: absolute; inset: 0 calc(8 * var(--u)) max(calc(8 * var(--u)), env(safe-area-inset-bottom)); border: 1px solid var(--edge); border-radius: 33px; background: var(--paper); box-shadow: 0 6px 18px #14305833; }
 .shogi-home--skin-navy .shogi-title__tabs::before { inset: 4px calc(12 * var(--u)) max(calc(12 * var(--u)), env(safe-area-inset-bottom)); border: 0; border-radius: 0; background: #2b465b; box-shadow: 0 -4px #2b465b, 0 4px #2b465b, -4px 0 #2b465b, 4px 0 #2b465b; }
 .shogi-home--skin-green .shogi-title__tabs::before { inset: 0; border: 0; border-top: 4px solid #fff; border-radius: 0; background: linear-gradient(#36861f, #27701a); }
-.shogi-game .shogi-home--stage .shogi-title__tab { z-index: 1; flex: 1; max-width: calc(140 * var(--u)); padding: 0 0 calc(6 * var(--u)); color: var(--ink); font-size: max(12px, calc(12 * var(--u))); letter-spacing: 0; }
+.shogi-game .shogi-home--lobby .shogi-title__tab { z-index: 1; flex: 1; max-width: calc(140 * var(--u)); padding: 0 0 calc(6 * var(--u)); color: var(--ink); font-size: max(12px, calc(12 * var(--u))); letter-spacing: 0; }
 .shogi-home--wide .shogi-title__tabs { padding-bottom: calc(8 * var(--u)); }
 .shogi-game .shogi-home--wide .shogi-title__tab { font-size: max(12px, calc(15 * var(--u))); max-width: calc(190 * var(--u)); }
 .shogi-game .shogi-home--skin-green .shogi-title__tab { color: #fff; }
-.shogi-home--stage .shogi-title__tab .shogi-title__tab-icon { box-sizing: border-box; width: calc(30 * var(--u)); height: calc(30 * var(--u)); min-width: 24px; min-height: 24px; }
-.shogi-home--stage .shogi-title__tab.shogi-title__tab:not(.shogi-title__tab--on) .shogi-title__tab-icon { opacity: 1; }
+.shogi-home--lobby .shogi-title__tab .shogi-title__tab-icon { box-sizing: border-box; width: calc(30 * var(--u)); height: calc(30 * var(--u)); min-width: 24px; min-height: 24px; }
+.shogi-home--lobby .shogi-title__tab.shogi-title__tab:not(.shogi-title__tab--on) .shogi-title__tab-icon { opacity: 1; }
 .shogi-home--wide .shogi-title__tab .shogi-title__tab-icon { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
 /* 白い帯では、ドットの明るい色が見えなくなるので、絵の下に紺の四角を敷く。 */
-:is(.shogi-home--skin-warm, .shogi-home--skin-blue).shogi-home--stage .shogi-title__tab:not(.shogi-title__tab--center) .shogi-title__tab-icon { padding: calc(3 * var(--u)); border-radius: 7px; background: #2c3e57; }
-.shogi-game .shogi-home--stage .shogi-title__tab--on::before { top: auto; right: 22%; bottom: calc(5 * var(--u)); left: 22%; width: auto; height: 4px; background: var(--a); }
+:is(.shogi-home--skin-warm, .shogi-home--skin-blue).shogi-home--lobby .shogi-title__tab:not(.shogi-title__tab--center) .shogi-title__tab-icon { padding: calc(3 * var(--u)); border-radius: 7px; background: #2c3e57; }
+.shogi-game .shogi-home--lobby .shogi-title__tab--on::before { top: auto; right: 22%; bottom: calc(5 * var(--u)); left: 22%; width: auto; height: 4px; background: var(--a); }
 .shogi-game .shogi-home--skin-navy .shogi-title__tab--on { color: #f1a54d; }
 .shogi-game .shogi-home--skin-green .shogi-title__tab--on::before { background: #ffd27a; }
-.shogi-game .shogi-home--stage .shogi-title__tab--center::before { display: none; }
-.shogi-home--stage .shogi-title__tab--center .shogi-title__tab-icon { width: calc(54 * var(--u)); height: calc(54 * var(--u)); margin-top: calc(-24 * var(--u)); padding: calc(10 * var(--u)); border: 3px solid #fff; border-radius: 50%; background: var(--deep); box-shadow: 0 4px 12px #0003; }
+.shogi-game .shogi-home--lobby .shogi-title__tab--center::before { display: none; }
+.shogi-home--lobby .shogi-title__tab--center .shogi-title__tab-icon { width: calc(54 * var(--u)); height: calc(54 * var(--u)); margin-top: calc(-24 * var(--u)); padding: calc(10 * var(--u)); border: 3px solid #fff; border-radius: 50%; background: var(--deep); box-shadow: 0 4px 12px #0003; }
 .shogi-home--skin-navy .shogi-title__tab--center .shogi-title__tab-icon { border: 4px solid #f1a54d; border-radius: 0; }
 .shogi-home--skin-green .shogi-title__tab--center .shogi-title__tab-icon { width: calc(76 * var(--u)); height: calc(60 * var(--u)); padding: calc(7 * var(--u)); border-width: 4px; border-radius: 15px; background: linear-gradient(#74c7ff, #2d86d8); }
 .shogi-home--wide .shogi-title__tab--center .shogi-title__tab-icon { width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
-.shogi-game .shogi-home--stage .shogi-title__tab.shogi-title__tab { background: none; }
-@media (hover: hover) { .shogi-game .shogi-home--stage .shogi-title__tab.shogi-title__tab:not(.shogi-title__tab--on):hover { color: var(--ink); background: none; filter: brightness(1.12); }
-  .shogi-game .shogi-home--stage.shogi-home--skin-green .shogi-title__tab.shogi-title__tab:hover { color: #fff; } }
+.shogi-game .shogi-home--lobby .shogi-title__tab.shogi-title__tab { background: none; }
+@media (hover: hover) { .shogi-game .shogi-home--lobby .shogi-title__tab.shogi-title__tab:not(.shogi-title__tab--on):hover { color: var(--ink); background: none; filter: brightness(1.12); }
+  .shogi-game .shogi-home--lobby.shogi-home--skin-green .shogi-title__tab.shogi-title__tab:hover { color: #fff; } }
 /* 横向きのホームのタブでは11の入口の帯を出すので、タブはしまう(場所は残し、ノートの下の余白を測れるようにする)。 */
-.shogi-home--stage.shogi-home--dock .shogi-title__tabs,
-.shogi-home--stage.shogi-home--viewing .shogi-title__tabs { visibility: hidden; }
+.shogi-home--lobby.shogi-home--dock .shogi-title__tabs,
+.shogi-home--lobby.shogi-home--viewing .shogi-title__tabs { visibility: hidden; }
 
 /* ---- 背の低い縦の画面(小さいスマホ)。おしらせを出さず、相棒と間を詰める。押せる操作は減らさない(9-9)。 ---- */
 @container home (orientation: portrait) and (max-height: 700px) {

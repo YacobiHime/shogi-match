@@ -66,6 +66,21 @@ export const HOME_BACKGROUNDS = Object.freeze([
 export const DEFAULT_SKIN = 'navy';
 export const DEFAULT_BACKGROUND = 'star';
 
+/**
+ * ホームの形(9-20)。classicは2026-12-22より前のホーム。どちらもはじめから選べる(きせかえのように開くものにしない)。
+ */
+export const HOME_LAYOUTS = Object.freeze([
+  Object.freeze({ id: 'lobby', label: '新しい形' }),
+  Object.freeze({ id: 'classic', label: '今までの形' }),
+]);
+export const DEFAULT_LAYOUT = 'lobby';
+/** 今までの形の部屋の時刻(朝・昼・夕方・夜)。 @param {number} hour */
+export function dayPart(hour) {
+  if (hour >= 5 && hour <= 10) return 'morning';
+  if (hour >= 11 && hour <= 16) return 'day';
+  return hour >= 17 && hour <= 19 ? 'evening' : 'night';
+}
+
 /** 開いた印の名前(「skin:green」「bg:hall」)。 @param {'skin' | 'bg'} kind @param {string} id */
 export const unlockId = (kind, id) => `${kind}:${id}`;
 const ITEMS = Object.freeze([
@@ -76,12 +91,13 @@ const LOCKABLE = new Set(ITEMS.filter(({ rule }) => rule).map(({ key }) => key))
 
 /**
  * bgPicked: 背景を自分で選んだか。unlocked: 開いたもの。fresh: 開いてから、まだきせかえを見ていないもの(入口の印)。
- * @typedef {{ skin: string, bg: string, bgPicked: boolean, unlocked: string[], fresh: string[] }} HomeSkinState
+ * layout: ホームの形。
+ * @typedef {{ layout: string, skin: string, bg: string, bgPicked: boolean, unlocked: string[], fresh: string[] }} HomeSkinState
  */
 
 /** @returns {HomeSkinState} */
 export function emptyHomeSkin() {
-  return { skin: DEFAULT_SKIN, bg: DEFAULT_BACKGROUND, bgPicked: false, unlocked: [], fresh: [] };
+  return { layout: DEFAULT_LAYOUT, skin: DEFAULT_SKIN, bg: DEFAULT_BACKGROUND, bgPicked: false, unlocked: [], fresh: [] };
 }
 
 /** 使えるか(はじめからあるものか、開いたもの)。 @param {HomeSkinState} state @param {'skin' | 'bg'} kind @param {string} id */
@@ -154,6 +170,13 @@ export function chooseHomeBackground(state, id) {
   return homeItemUnlocked(state, 'bg', id) ? { ...state, bg: id, bgPicked: true } : state;
 }
 
+/** ホームの形を替える。知らない名前なら替えない。 @param {HomeSkinState} state @param {string} id @returns {HomeSkinState} */
+export function chooseHomeLayout(state, id) {
+  return state.layout !== id && HOME_LAYOUTS.some((layout) => layout.id === id) ? { ...state, layout: id } : state;
+}
+/** もう1つの形(切り替えのボタンの行き先)。 @param {string} id */
+export const otherHomeLayout = (id) => HOME_LAYOUTS.find((layout) => layout.id !== id) ?? HOME_LAYOUTS[0];
+
 /**
  * シートに並べる札。まだのものは条件と進み(short)と、押したときの一言(hint)を付ける。
  * @param {HomeSkinState} state @param {'skin' | 'bg'} kind @param {Partial<HomeUnlockFacts>} facts
@@ -181,7 +204,7 @@ export function loadHomeSkin(storage) {
     if (!parsed || typeof parsed !== 'object') return emptyHomeSkin();
     const known = (list) => [...new Set(Array.isArray(list) ? list.filter((key) => LOCKABLE.has(key)) : [])];
     const unlocked = known(parsed.unlocked);
-    const state = { ...emptyHomeSkin(), unlocked, fresh: known(parsed.fresh).filter((key) => unlocked.includes(key)) };
+    const state = { ...chooseHomeLayout(emptyHomeSkin(), parsed.layout), unlocked, fresh: known(parsed.fresh).filter((key) => unlocked.includes(key)) };
     if (homeItemUnlocked(state, 'skin', parsed.skin)) state.skin = parsed.skin;
     if (homeItemUnlocked(state, 'bg', parsed.bg)) {
       state.bg = parsed.bg;

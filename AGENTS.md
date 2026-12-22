@@ -63,7 +63,7 @@
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
-| ホーム（タブ・大きな相棒のホーム・きせかえ） | `src/HomeLobby.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home-skin.mjs`・`src/core/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/HomeIcon.vue`。足したら`node scripts/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19） |
+| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home-skin.mjs`・`src/core/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/HomeIcon.vue`。足したら`node scripts/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
 | 対局中の棋譜の書き出し | `src/core/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/composables/useBackNavigation.ts`、対局画面の`navigateBack` | `return-path-design.md` |
@@ -308,11 +308,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/home-roadmap-design.md`の9-20）。
 - 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/pro-road-design.md`）。
 - 2026-12-22: ホームを見本（`docs/mockups/home-lobby-2/`）のとおりに作り替えた。4つの色と4つの背景のきせかえ、PC・タブレット横の相棒のホームと12の入口、遊ぶと開く仕組み（`docs/home-roadmap-design.md`の9-19）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
 - 2026-12-21: 効果音を手元のGPUのStable Audio Openで作る指示書と生成の道具に替えた（`docs/stable-audio-brief.md`・`scripts/sfx-gen/generate.py`。GPUでは流していない）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
-- 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
 
 ### 次の候補
 

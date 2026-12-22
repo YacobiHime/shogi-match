@@ -1216,7 +1216,11 @@ describe("match screen regressions", () => {
   });
   it("縦向きと、高さのある横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/home-roadmap-design.mdの9章)", () => {
     expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
-    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homePortrait\.value \|\| homeWide\.value\)\)/);
+    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homePortrait\.value \|\| \(homeWide\.value && !homeClassic\.value\)\)\)/);
+    // 今までの形(9-20)は、メニューとノートの設定のどちらからも切り替えられる。
+    expect(source).toMatch(/data-home-layout-toggle @click="setHomeLayout\(otherHomeLayout\(homeSkin\.layout\)\.id\)"/);
+    expect(source).toMatch(/@home-layout="setHomeLayout"/);
+    expect(source).toMatch(/:is="homeClassic \? HomeClassic : HomeLobby"/);
     // 高さの足りない横向き(スマホの横)は前のホームのまま(9-19)。
     expect(source).toContain('HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 960px) and (min-height: 560px)"');
     expect(source).toMatch(/v-if="homeStage"[\s\S]*?data-home-group="play-tab"/);
