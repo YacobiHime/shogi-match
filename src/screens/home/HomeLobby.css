@@ -69,6 +69,26 @@
 .home-bg--dim { filter: brightness(0.32) saturate(0.7); }
 .home-bg__light { position: absolute; inset: 0; background: linear-gradient(112deg, #fffbe68c 0, #fff6d029 24%, #fff0 44%); animation: home-bg-sun 9s ease-in-out infinite alternate; }
 @keyframes home-bg-sun { to { opacity: 0.55; } }
+/* 時刻の色(9-21)。絵にだけ掛け、相棒・札・ボタンの色は変えない。 */
+.home-bg__time { position: absolute; inset: 0; mix-blend-mode: multiply; }
+.home-bg__time--morning { background: linear-gradient(#ffeccb, #fff6e6 55%, #f3e6d8); }
+.home-bg__time--evening { background: linear-gradient(#c9a3c9, #ffb98a 42%, #e8a285 70%, #b98a96); }
+.home-bg__time--night { background: linear-gradient(#3b5290, #6474ac 45%, #5c6694); }
+.home-bg__time--evening ~ .home-bg__light { background: linear-gradient(100deg, #ffd9a08c 0, #ffc98a29 24%, #fff0 44%); }
+/* 夜の灯り。部室と廊下は相棒の後ろに電灯の色を置き(暗い髪が背景に沈まない)、丘は空に星を出す。 */
+.home-bg__lamp { position: absolute; inset: 0; background: radial-gradient(ellipse 72% 46% at 50% 40%, #ffd9a08c, #ffd9a000 100%); }
+.shogi-home--wide .home-bg__lamp { background-image: radial-gradient(ellipse 40% 72% at 37% 46%, #ffd9a08c, #ffd9a000 100%); }
+.home-bg--sky.home-bg--night .home-bg__lamp {
+  background:
+    radial-gradient(circle at 14% 12%, #fffcf5 0 1.5px, #0000 2.5px),
+    radial-gradient(circle at 31% 27%, #fffcf5 0 1px, #0000 2px),
+    radial-gradient(circle at 47% 9%, #d8d0ff 0 1.5px, #0000 2.5px),
+    radial-gradient(circle at 63% 22%, #fffcf5 0 1px, #0000 2px),
+    radial-gradient(circle at 78% 11%, #fed4bb 0 1.5px, #0000 2.5px),
+    radial-gradient(circle at 90% 30%, #fffcf5 0 1px, #0000 2px),
+    radial-gradient(circle at 22% 38%, #d8d0ff 0 1px, #0000 2px),
+    radial-gradient(circle at 70% 36%, #fffcf5 0 1px, #0000 2px);
+}
 .home-bg__moon { position: absolute; left: calc(50% - 169 * var(--u)); top: calc(112 * var(--u)); width: calc(136 * var(--u)); }
 .shogi-home--wide .home-bg__moon { left: calc(37cqw - 255 * var(--v)); top: calc(112 * var(--v)); width: calc(204 * var(--v)); }
 .home-bg__moon > svg { display: block; width: 100%; }
@@ -231,6 +251,8 @@
 .lobby--tall.lobby--blue .l-side__i { --b-r: 50%; }
 .l-side__t { color: var(--ink); text-shadow: 0 0 3px var(--glow), 0 0 3px var(--glow), 0 0 5px var(--glow), 0 0 8px var(--glow); white-space: nowrap; }
 .l-side__b .l-dot { right: calc(50% - 26 * var(--u)); top: 0; }
+/* 暗い背景(星空の山と、夜の時刻の色。9-21)では、ボタンの名前を白い字に濃い縁で出す。 */
+.home-bg:is(.home-bg--star, .home-bg--night) ~ * .l-side__t:not(.lobby--uma *) { color: #fffcf5; text-shadow: 0 0 3px #1d303f, 0 0 3px #1d303f, 0 0 5px #1d303f, 0 0 8px #1d303f; }
 .lobby .l-side__b:disabled { opacity: 0.6; }
 .lobby--wide .l-side { top: calc(132 * var(--u)); left: calc(30 * var(--u)); gap: calc(14 * var(--u)); }
 .lobby--wide .l-side__b { width: calc(74 * var(--u)); --b-mw: 56px; font-size: max(12px, calc(14 * var(--u))); }

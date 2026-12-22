@@ -27,7 +27,7 @@
       aria-label="ホーム"
     >
       <!-- 相棒が立つホームの背景(docs/design/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
-      <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" />
+      <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" :hour="homeHour" />
       <template v-if="!homeStage">
       <span
         v-for="star in HOME_STARS"
@@ -1516,7 +1516,15 @@
           </span>
           <span class="shogi-game__broadcast-rate">あなた {{ formatWinRate(broadcastRate) }}</span>
         </div>
-        <p class="shogi-game__stage-opponent">
+        <!-- 押すと、いまの盤の勢いを足して戦闘力を測る(対局中のスカウター。docs/design/power-scouter-design.mdの4章)。 -->
+        <button
+          type="button"
+          class="shogi-game__stage-opponent"
+          :disabled="!matchScouterReady"
+          :aria-label="matchScouterReady ? `対 ${cpuDisplayName}。スカウターで戦闘力を測る` : `対 ${cpuDisplayName}`"
+          data-match-scouter
+          @click="matchScouter?.openScouter()"
+        >
           <!-- 相手の顔(期の画面と同じ判子。羽音は絵)。表情は形勢で3段(docs/design/tournament-match-presence-design.mdの2章)。 -->
           <span
             v-if="opponentFace"
@@ -1528,7 +1536,8 @@
             :data-mood="opponentFace.mood"
           ><img v-if="opponentFace.sprite" :src="opponentFace.sprite" alt="" draggable="false"><span v-else aria-hidden="true">{{ opponentFace.char }}</span></span>
           <span class="shogi-game__stage-name"><span class="shogi-game__stage-vs">対 </span>{{ cpuColor === Color.BLACK ? "☗" : "☖" }}{{ cpuDisplayName }}</span>
-        </p>
+          <span v-if="matchScouterReady" class="scouter__open-lens shogi-game__stage-lens" aria-hidden="true"></span>
+        </button>
         <!--
           中継の1行。相手の一言・特殊能力の札・ほかの対局の速報を、決まった高さの1行に出す(盤の大きさを変えない)。
           押すと消える。特殊能力の札 → 相手の一言 → 速報の順に、新しいものを上書きする。
@@ -2864,6 +2873,17 @@
         </div>
       </div>
     </div>
+    <!-- 対局中のスカウター。対局の札の相手の行から開く。盤の勝率は「中継」を出す設定のときだけ渡す。 -->
+    <PowerScouter
+      v-if="tournamentOpponent"
+      ref="matchScouter"
+      in-match
+      :opponent-name="cpuDisplayName"
+      :opponent-level="tournamentOpponent.level ?? NaN"
+      :user-level="ratingLevel(ratingState.rating)"
+      :user-name="playerName || 'あなた'"
+      :board-rate="broadcastShown ? broadcastRate : undefined"
+    />
     <!-- 封じ手のあとの休憩(ラウンドの合間)。封じ手の札→1日目のまとめ→(ノベル)→2日目を始める・中断。 -->
     <SealBreak
       v-if="sealBreakShown && titleDay"
@@ -3468,6 +3488,7 @@ import HomeBackdrop from "../home/HomeBackdrop.vue";
 import HomeIcon from "../home/HomeIcon.vue";
 import HomeClassic from "../home/HomeClassic.vue";
 import HomeLobby from "../home/HomeLobby.vue";
+import PowerScouter from "../parts/PowerScouter.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "../../core/events/tournament-cards.mjs";
 import { champCardNote, champTitle, loadChampRecord, longMateWins } from "../../core/problems/tsume-champ-record.mjs";
@@ -4500,6 +4521,9 @@ let traitCardsShown: string[] = [];
 let matchNews: ReturnType<typeof roundNews> = [];
 let matchNewsShown = 0;
 const tournamentOpponent = computed(() => (matchStage.value && !reviewMode.value ? ryuoOpponent.value : null));
+/** 対局中のスカウター(docs/design/power-scouter-design.mdの4章)。対局が終わったら押せない。 */
+const matchScouter = ref<{ goBack: () => boolean; openScouter: () => void; isOpen: boolean } | null>(null);
+const matchScouterReady = computed(() => !result.value && Number.isFinite(tournamentOpponent.value?.level));
 const opponentFace = computed(() => {
   const opponent = tournamentOpponent.value;
   if (!opponent?.name) return null;
@@ -11292,6 +11316,8 @@ const HOME_PARTNER_ART: { [id: string]: { file: string; kind: "sprite" | "portra
 };
 /** ホームを開いた時刻(時刻・季節・最近の対局を決める。開き直すたび、押すたびに読み直す)。 */
 const homeNow = ref(Date.now());
+/** 背景の時刻の色(9-21)。相棒の話と同じ時刻。 */
+const homeHour = computed(() => new Date(homeNow.value).getHours());
 /** 押して出した一言。linesは1行か、やりとりの2行。shownはいま見せている行。 */
 const homeTalk = ref<(HomeTalk & { shown: number }) | null>(null);
 let homeTapCount = 0;
@@ -11582,6 +11608,7 @@ const screens = createScreenStack([
   { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
   { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
   { id: "day-summary", on: "match", open: () => daySummaryOpen.value, back: () => { daySummaryOpen.value = false; } },
+  { id: "match-scouter", on: "match", open: () => Boolean(matchScouter.value?.isOpen), back: () => { matchScouter.value?.goBack(); } },
   { id: "assist-tools", on: "match", open: () => assistToolsCollapsed.value && assistToolsOpen.value, back: () => { closeAssistTools(true); } },
   { id: "ladder-notice", open: () => ladderNoticeOpen.value, back: () => { dismissLadderNoticeDialog(); } },
   { id: "feedback", open: () => feedbackOpen.value, back: () => { if (!feedbackView.value?.goBack()) closeFeedback(); } },

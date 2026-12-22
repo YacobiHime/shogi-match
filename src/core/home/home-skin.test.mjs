@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HOME_BACKGROUNDS, HOME_SKIN_KEY, HOME_SKINS, announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, dayPart, emptyHomeSkin,
+  HOME_BACKGROUNDS, HOME_SKIN_KEY, HOME_SKINS, announceHomeUnlocks, backdropTime, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, dayPart, emptyHomeSkin,
   homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
 } from './home-skin.mjs';
 import { resetData } from '../save/data-reset.mjs';
@@ -43,6 +43,12 @@ describe('ホームのきせかえ(docs/design/home-roadmap-design.mdの9-19)', 
     store.setItem(HOME_SKIN_KEY, JSON.stringify({ skin: 'navy', bg: 'star' }));
     expect(loadHomeSkin(store).layout).toBe('lobby');
     expect([5, 10, 11, 16, 17, 19, 20, 4].map(dayPart)).toEqual(['morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night']);
+  });
+
+  it('背景の時刻の色(9-21): 朝・夕方・夜だけ重ね、昼と星空の山・今までの形の部屋には重ねない', () => {
+    expect([7, 13, 18, 22].map((hour) => backdropTime('room', hour))).toEqual(['morning', '', 'evening', 'night']);
+    expect(['hall', 'sky'].map((bg) => backdropTime(bg, 2))).toEqual(['night', 'night']);
+    expect(['star', 'clock', 'なし'].map((bg) => backdropTime(bg, 22))).toEqual(['', '', '']);
   });
 
   it('条件に届くと開く', () => {

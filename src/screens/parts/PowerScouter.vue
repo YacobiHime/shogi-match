@@ -5,6 +5,7 @@
     測っているあいだは押すと飛ばせる(G:演出は1.5秒以内・スキップ可)。
   -->
   <button
+    v-if="!inMatch"
     type="button"
     class="scouter__open"
     :aria-label="`${opponentName}の戦闘力を測る`"
@@ -36,8 +37,10 @@
         <p class="scouter__chance">勝つ見込み <b data-scouter-chance>{{ reading.winChance }}%</b>
           <span class="scouter__tag" :class="`scouter__tag--${reading.grade}`" data-scouter-tag>{{ reading.tag }}</span>
         </p>
+        <!-- 対局中(4章): 対局前の見込みから、指した手でどれだけ動いたか。 -->
+        <p v-if="inMatch && reading.before !== null" class="scouter__change" data-scouter-change>対局前 {{ reading.before }}% → いま <b>{{ reading.winChance }}%</b><small>盤の勢い ×{{ momentumText }}</small></p>
         <p class="scouter__line">{{ reading.line }}</p>
-        <p class="scouter__note">戦闘力の比が、そのまま勝ちやすさの比だよ（大会の世界の強さで測っているよ）。</p>
+        <p class="scouter__note">{{ inMatch && reading.before !== null ? "棋力の差に、中継の読みの勝率を足して測っているよ。" : "戦闘力の比が、そのまま勝ちやすさの比だよ（大会の世界の強さで測っているよ）。" }}</p>
         <button type="button" class="scouter__close" data-scouter-close @click.stop="close">閉じる</button>
       </template>
     </div>
@@ -45,8 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
-import { powerText, rollingPower, scoutReading } from "../../core/events/power-scouter.mjs";
+import { computed, onBeforeUnmount, ref, type PropType } from "vue";
+import { matchReading, powerText, rollingPower, scoutReading } from "../../core/events/power-scouter.mjs";
 import { createWazaAudio, type WazaNote } from "../../audio/waza-audio";
 
 const props = defineProps({
@@ -56,6 +59,10 @@ const props = defineProps({
   /** 自分のLv(レーティングから)。 */
   userLevel: { type: Number, default: NaN },
   userName: { type: String, default: "あなた" },
+  /** 対局中のスカウター(4章)。ボタンは出さず、対局の札からopenScouter()で開く。 */
+  inMatch: { type: Boolean, default: false },
+  /** 盤だけの勝率(中継と同じ値)。nullはまだ読みがない、省くと盤の勢いを出さない設定。 */
+  boardRate: { type: Number as PropType<number | null | undefined>, default: undefined },
 });
 
 /** 測っている長さ(ミリ秒)。 */
@@ -70,7 +77,17 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let startedAt = 0;
 let audio: ReturnType<typeof createWazaAudio> | null = null;
 
-const reading = computed(() => scoutReading({ opponentLevel: props.opponentLevel, userLevel: props.userLevel }));
+type Reading = Omit<NonNullable<ReturnType<typeof scoutReading>>, "line"> & { line: string; before: number | null; momentum: number | null };
+/** 開いたときに測った値。開いているあいだに盤が動いても変えない(数が読めなくなる)。 */
+const reading = ref<Reading | null>(null);
+function measure(): Reading | null {
+  const levels = { opponentLevel: props.opponentLevel, userLevel: props.userLevel };
+  if (props.inMatch) return matchReading({ ...levels, boardRate: props.boardRate });
+  const before = scoutReading(levels);
+  return before && { ...before, before: null, momentum: null };
+}
+/** 盤の勢い。1より大きければ自分に、小さければ相手に勢いがある。 */
+const momentumText = computed(() => (reading.value?.momentum ?? 1).toFixed(1));
 const shownOpponent = computed(() => (reading.value ? rollingPower(reading.value.opponent, progress.value, noise.value) : 0));
 const shownYou = computed(() => (reading.value ? rollingPower(reading.value.you, progress.value, 1 - noise.value) : 0));
 const cracked = computed(() => phase.value === "done" && Boolean(reading.value?.crack));
@@ -92,6 +109,7 @@ function finish() {
   else audio.play([note(880, 90), note(1320, 160, 0.05, "sine", 90)]);
 }
 function openScouter() {
+  reading.value = measure();
   if (!reading.value) return;
   open.value = true;
   phase.value = "scan";
@@ -125,7 +143,7 @@ function goBack() {
   close();
   return true;
 }
-defineExpose({ goBack });
+defineExpose({ goBack, openScouter, isOpen: open });
 onBeforeUnmount(() => {
   stop();
   audio?.close();
@@ -230,6 +248,9 @@ onBeforeUnmount(() => {
 }
 .shogi-game .scouter__tag--beyond, .shogi-game .scouter__tag--much { color: #fff; background: #c0392b; }
 .shogi-game .scouter__tag--below, .shogi-game .scouter__tag--far-below { color: #fff; background: #2e6fb5; }
+.shogi-game .scouter__change { margin: 0.4rem 0 0; font-weight: 800; }
+.shogi-game .scouter__change b { font-size: 1.25em; }
+.shogi-game .scouter__change small { margin-left: 0.6rem; opacity: 0.85; }
 .shogi-game .scouter__line { margin: 0.5rem 0 0.3rem; color: #fff1d6; line-height: 1.55; }
 .shogi-game .scouter__note { margin: 0 0 0.7rem; color: rgba(255, 220, 180, 0.75); font-size: 0.72rem; line-height: 1.5; }
 .shogi-game .scouter__close {

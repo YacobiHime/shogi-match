@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SCOUTER_GROWTH, battlePower, powerText, rollingPower, scouterGrade, scoutReading,
+  MATCH_SCOUTER_LINES, SCOUTER_GROWTH, battlePower, matchReading, powerText, rollingPower, scouterGrade, scoutReading,
 } from './power-scouter.mjs';
 
 describe('棋力スカウター', () => {
@@ -41,5 +41,28 @@ describe('棋力スカウター', () => {
   it('測っている数は、最後に本当の数で止まる', () => {
     expect(rollingPower(5000, 1, 0.9)).toBe(5000);
     expect(rollingPower(5000, 0.1, 0.5)).toBeLessThan(5000);
+  });
+
+  it('対局中(4章): 盤の勢いを掛けると、比が「棋力の比×盤の勝率の比」になる', () => {
+    const before = scoutReading({ opponentLevel: 25, userLevel: 20 });
+    const even = matchReading({ opponentLevel: 25, userLevel: 20, boardRate: 0.5 });
+    expect(even).toMatchObject({ winChance: before.winChance, before: before.winChance, momentum: 1, line: MATCH_SCOUTER_LINES.even });
+    const good = matchReading({ opponentLevel: 25, userLevel: 20, boardRate: 0.8 });
+    expect(good.you / good.opponent).toBeCloseTo((before.you / before.opponent) * 4, 1);
+    expect(good.winChance).toBeGreaterThan(before.winChance);
+    expect(good.line).toBe(MATCH_SCOUTER_LINES.up);
+    const bad = matchReading({ opponentLevel: 25, userLevel: 20, boardRate: 0.2 });
+    expect(bad.winChance).toBeLessThan(before.winChance);
+    expect(bad.line).toBe(MATCH_SCOUTER_LINES.down);
+  });
+  it('対局中: 中継を切っていれば盤の勢いを出さず、読みがまだなら棋力だけ。勝率0や1でも数が壊れない', () => {
+    expect(matchReading({ opponentLevel: 20, userLevel: 20 })).toMatchObject({ before: null, momentum: null, winChance: 50, line: MATCH_SCOUTER_LINES.none });
+    expect(matchReading({ opponentLevel: 20, userLevel: 20, boardRate: null })).toMatchObject({ before: null, line: MATCH_SCOUTER_LINES.waiting });
+    for (const boardRate of [0, 1]) {
+      const reading = matchReading({ opponentLevel: 20, userLevel: 20, boardRate });
+      expect(Number.isFinite(reading.opponent) && Number.isFinite(reading.you)).toBe(true);
+      expect(reading.winChance).toBe(boardRate ? 99 : 1);
+    }
+    expect(matchReading({ opponentLevel: NaN, userLevel: 20, boardRate: 0.5 })).toBeNull();
   });
 });

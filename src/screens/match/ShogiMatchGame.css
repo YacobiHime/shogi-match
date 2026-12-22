@@ -589,9 +589,35 @@
   color: var(--ivory);
   font-size: 0.92em;
 }
+/* 相手の行は、押すとスカウター。行の高さは変えず、押せる範囲だけを上に広げる(44px)。 */
 .shogi-game .shogi-game__stage-band .shogi-game__stage-opponent {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 0.1em 0.6em;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ivory);
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-size: 0.92em;
+  text-align: left;
+  opacity: 1;
 }
+.shogi-game .shogi-game__stage-opponent:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: -20px 0 0;
+}
+.shogi-game .shogi-game__stage-opponent:not(:disabled) { cursor: pointer; }
+.shogi-game .shogi-game__stage-lens { flex: none; border-color: #f1a54c; }
 /* 大会の相手の顔(期の画面の判子と同じ色: 攻め=朱・受け=藍・バランス=金)。表情は傾きと濃さで3段。 */
 .shogi-game__opponent-face {
   display: inline-grid;

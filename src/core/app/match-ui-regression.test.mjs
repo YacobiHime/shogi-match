@@ -1487,7 +1487,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   it("戻る操作は、手前に重なる順の1つの一覧から閉じる", () => {
     expect(rows.map(({ id }) => id)).toEqual([
       // 対局の上の札(手前ほど先)。
-      "seal-confirm", "seal-break", "kansenki", "talk", "day-summary", "assist-tools",
+      "seal-confirm", "seal-break", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
       // どの画面の上にも重なる窓。
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。

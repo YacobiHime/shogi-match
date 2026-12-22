@@ -74,11 +74,20 @@ export const HOME_LAYOUTS = Object.freeze([
   Object.freeze({ id: 'classic', label: '今までの形' }),
 ]);
 export const DEFAULT_LAYOUT = 'lobby';
-/** 今までの形の部屋の時刻(朝・昼・夕方・夜)。 @param {number} hour */
+/** 部屋の時刻(朝・昼・夕方・夜)。今までの形の部屋と、背景の時刻の色(9-21)で使う。 @param {number} hour */
 export function dayPart(hour) {
   if (hour >= 5 && hour <= 10) return 'morning';
   if (hour >= 11 && hour <= 16) return 'day';
   return hour >= 17 && hour <= 19 ? 'evening' : 'night';
+}
+
+/**
+ * 背景に重ねる時刻の色(9-21)。昼と、いつも夜の星空の山・自分で色を替える今までの形の部屋は、重ねない(空)。
+ * @param {string} bg @param {number} hour @returns {'' | 'morning' | 'evening' | 'night'}
+ */
+export function backdropTime(bg, hour) {
+  const part = dayPart(hour);
+  return part === 'day' || !['room', 'hall', 'sky'].includes(bg) ? '' : part;
 }
 
 /** 開いた印の名前(「skin:green」「bg:hall」)。 @param {'skin' | 'bg'} kind @param {string} id */

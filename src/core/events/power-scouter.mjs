@@ -72,7 +72,12 @@ export const SCOUTER_TEXT = Object.freeze({
 export function scoutReading({ opponentLevel, userLevel }) {
   const opponent = battlePower(opponentLevel);
   const you = battlePower(userLevel);
-  if (!opponent || !you) return null;
+  return opponent && you ? compare(opponent, you) : null;
+}
+/** 2人の戦闘力を比べた結果。 @param {number} opponentPower @param {number} youPower */
+function compare(opponentPower, youPower) {
+  const opponent = Math.max(1, Math.round(opponentPower));
+  const you = Math.max(1, Math.round(youPower));
   const ratio = opponent / you;
   const grade = scouterGrade(ratio);
   return {
@@ -87,6 +92,36 @@ export function scoutReading({ opponentLevel, userLevel }) {
     crack: grade === 'beyond',
     tag: SCOUTER_TEXT[grade].tag,
     line: SCOUTER_TEXT[grade].line,
+  };
+}
+
+/** 対局中の一言(4章)。盤の勢いの段ごと。負けを決めつけず、次の一手へ気持ちを向ける。 */
+export const MATCH_SCOUTER_LINES = Object.freeze({
+  none: '盤の勢いは、設定の「中継」と助言をつけると測れるよ。いまは棋力だけだね。',
+  waiting: '盤の勢いは、もう少し指すと測れるよ。まずは、いつもどおりに！',
+  up: '盤の勢いはあなたにあるよ。このまま、ていねいに！',
+  even: '盤の上は互角だよ。ここからの一手で、数が動くよ！',
+  down: 'いまは相手に勢いがあるね。でも、粘れば数は動くよ！',
+});
+
+/**
+ * 対局中に測った結果(4章)。対局前の戦闘力に、盤だけの勝率(中継と同じ値)から出した勢いを掛ける。
+ * 自分に√(p/(1-p))、相手にその逆数を掛けるので、2人の比は「棋力の比×盤の勝率の比」になる。
+ * boardRateがundefinedなら、盤の勢いを出さない設定。nullなら、まだ読みがない。
+ * @param {{ opponentLevel: number, userLevel: number, boardRate?: number | null }} options
+ */
+export function matchReading({ opponentLevel, userLevel, boardRate }) {
+  const before = scoutReading({ opponentLevel, userLevel });
+  if (!before) return null;
+  if (!finite(boardRate)) {
+    return { ...before, before: null, momentum: null, line: MATCH_SCOUTER_LINES[boardRate === undefined ? 'none' : 'waiting'] };
+  }
+  const rate = Math.min(0.99, Math.max(0.01, boardRate));
+  const momentum = Math.sqrt(rate / (1 - rate));
+  const now = compare(before.opponent / momentum, before.you * momentum);
+  return {
+    ...now, before: before.winChance, momentum,
+    line: MATCH_SCOUTER_LINES[rate >= 0.58 ? 'up' : rate <= 0.42 ? 'down' : 'even'],
   };
 }
 
