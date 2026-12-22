@@ -26,7 +26,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/opening-submissions.mjs --issues
+      - run: node scripts/ops/opening-submissions.mjs --issues
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SHOGI_64125 }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

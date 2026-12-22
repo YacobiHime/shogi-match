@@ -112,7 +112,7 @@ CPUの手の選び方は2つある。
    - 9二香・1二香は、穴熊を組む局面でだけ選ぶ。
    - 受けが必要な局面で、受けの手（`guard`）か、取り返しの取りを選ぶ割合が、レベルとともに上がる。
 2. **自然さのテスト**（`move-naturalness.test.mjs`に足す）: 香・桂の1マス上がりに`develop`が付かない、守る手に`guard`が付く、取られそうな駒での取りが`losing-capture`にならない。
-3. **自己対局**（`scripts/cpu-level-selfplay.mjs`）と、人間らしさの計測（`scripts/cpu-humanlike-report.mjs`）で、強さが大きく変わっていないか、自然さの低い手の割合が下がったかを確かめ、`docs/difficulty-calibration.md`に残す。
+3. **自己対局**（`scripts/calibrate/cpu-level-selfplay.mjs`）と、人間らしさの計測（`scripts/calibrate/cpu-humanlike-report.mjs`）で、強さが大きく変わっていないか、自然さの低い手の割合が下がったかを確かめ、`docs/difficulty-calibration.md`に残す。
    受けがうまくなる分、Lv1〜10は少し強くなる見込み。必要なら気づきの確率で戻す。
 4. エンジンのレベル（Lv11〜39）は、このコンテナではエンジンを動かした計測をしていない。3-1の自然さの変更が「目に付く手」に効くことはコードから確かめた。実装後に自己対局で確かめる。
 
@@ -266,8 +266,8 @@ CPUの手の選び方は2つある。
 ### 9-9. 確かめ方
 
 1. **局面集**: 2章・8章の局面と、受からない局面・攻め合いの局面を、先後の両方で用意する。Node上のエンジン（`scripts/lib/node-engine.mjs`）で、Lv11・20・30・39に各100回選ばせ、目的の無い手0%、関係ない歩打ち0%、受けが必要な局面で受けか意味のある反撃を選ぶ割合を確かめる。
-2. **人間らしさ**（`scripts/cpu-humanlike-report.mjs`）: 自然さの低い手の割合と、1手当たりの平均損失を、いまの選び方と並べて比べる。
-3. **強さ**（`scripts/cpu-level-selfplay.mjs`）: 新旧の同じレベル同士、隣のレベル同士で指させ、各レベルの強さ（1レベルでR約80）を保つように、9-4・9-6の表と温度を合わせる。結果は`docs/difficulty-calibration.md`に残す。
+2. **人間らしさ**（`scripts/calibrate/cpu-humanlike-report.mjs`）: 自然さの低い手の割合と、1手当たりの平均損失を、いまの選び方と並べて比べる。
+3. **強さ**（`scripts/calibrate/cpu-level-selfplay.mjs`）: 新旧の同じレベル同士、隣のレベル同士で指させ、各レベルの強さ（1レベルでR約80）を保つように、9-4・9-6の表と温度を合わせる。結果は`docs/difficulty-calibration.md`に残す。
 4. **時間**: 1手にかかる時間が、いまより長くならないこと（追加の読みは2回まで）。
 5. 最後に実際に対局してもらい、意味の無い手が出ないか、受けるべき局面で受けるかを確かめる（D:10-2）。
 

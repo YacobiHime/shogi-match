@@ -322,7 +322,7 @@ export function discipleMoveSettings(strength, disciple, situation = {}) {
 }
 
 /**
- * 自己対局の選手の指定から、弟子の設定を作る(scripts/cpu-level-selfplay.mjsのD選手)。
+ * 自己対局の選手の指定から、弟子の設定を作る(scripts/calibrate/cpu-level-selfplay.mjsのD選手)。
  * 形は`D<読み>-<作戦>-<安定>-<詰み>`、後ろに`+<スキルのid>`を何個でも(例: D900-900-900-900+fujii-curve)。
  * 自己対局は評価値の場面を渡さないので、局面で効くスキルと、いつも効くスキル(藤井曲線)だけが効く。
  * @param {string} spec

@@ -19,7 +19,7 @@
 | 進化のもと（囲いの続き`evolvesFrom`、もとを完成させると「この先の形」） | `opening-guide.mjs`、`opening-unlocks.mjs`の`parentDone` | 「既存の定跡を発展させる」の形。発展させた定跡はもとの定跡の続きとして案内できる |
 | 研究モードの盤（分岐つきの棋譜・局面編集・作戦の形を並べる） | `src/screens/research/ShogiResearch.vue`、`research-record.mjs`、`edit-formation.mjs` | 作る画面の盤と手の一覧。分岐の扱いと1手ずつ戻る操作を借りる |
 | 作戦カード・完成形の小さな盤・薄い駒 | `OpeningPlanSheet.vue`、`FormationThumb.vue`、対局画面の`planGhosts` | 自作の定跡を選んで対局で組む |
-| 匿名で同意を得て送る（REST、公式の公開先だけ、ルールで作るだけを許す） | `src/core/skill/skill-data.mjs`、`firestore.rules`の`skillAnswers`、集計`scripts/skill-data-report.mjs` | 自作の定跡を**ユーザーへ届ける**仕組みの土台 |
+| 匿名で同意を得て送る（REST、公式の公開先だけ、ルールで作るだけを許す） | `src/core/skill/skill-data.mjs`、`firestore.rules`の`skillAnswers`、集計`scripts/ops/skill-data-report.mjs` | 自作の定跡を**ユーザーへ届ける**仕組みの土台 |
 | GitHubへの自動の処理 | `.github/workflows/firebase-hosting.yml` | 届いた定跡をIssueにする処理を同じところに足せる |
 
 分かったこと:
@@ -88,7 +88,7 @@
 
 | 案 | しくみ | 遊ぶ人の手間 | ユーザーの手間 | 費用・注意 |
 | --- | --- | --- | --- | --- |
-| A Firestoreに置き、ユーザーが道具で取り出す | 送るとFirestoreの`openingSubmissions`に1件作る（棋力テストの答えと同じ。作るだけでき、読む・直す・消すはできない）。ユーザーが`scripts/opening-submissions.mjs`を走らせると、届いたものを確かめて一覧とJSONにし、`gh`でIssueにもできる | 「送る」を1回押すだけ。GitHubのアカウントは要らない | ときどき道具を走らせる（gcloudのログインが要る） | 無料のプランのまま。今のしくみの真似で済む |
+| A Firestoreに置き、ユーザーが道具で取り出す | 送るとFirestoreの`openingSubmissions`に1件作る（棋力テストの答えと同じ。作るだけでき、読む・直す・消すはできない）。ユーザーが`scripts/ops/opening-submissions.mjs`を走らせると、届いたものを確かめて一覧とJSONにし、`gh`でIssueにもできる | 「送る」を1回押すだけ。GitHubのアカウントは要らない | ときどき道具を走らせる（gcloudのログインが要る） | 無料のプランのまま。今のしくみの真似で済む |
 | B Aに、GitHub Actionsで毎日Issueにする処理を足す | 毎日1回、Actionsがサービスアカウントの鍵でFirestoreを読み、新しい定跡をIssueにして、読んだ印を付ける | Aと同じ | 最初に1回だけ、Firebaseのサービスアカウントの鍵を作ってGitHubのSecretsに入れる | 無料。鍵の管理がいる。**このリポジトリは公開なので、Issueは誰でも読める**（ペンネームと定跡の中身だけで、個人の情報は送らない） |
 | C 遊ぶ人がGitHubのIssueの画面を開く | 「送る」で、定跡の中身を書き込んだIssueの作成画面（URL）を開く | GitHubのアカウントが要り、画面で「作成」を押す | なし | ほとんどの遊ぶ人はアカウントを持っていない。URLの長さに上限がある |
 | D Cloud FunctionsでIssueを作る | 送ったその場でサーバーがIssueを作る | Aと同じ | 有料のプラン（Blaze）にし、GitHubのトークンを置く | 費用がかかる。今は無料のプラン（引き継ぎのTTLを使っていないのと同じ理由） |
@@ -140,7 +140,7 @@
 | --- | --- | --- |
 | J1 | 作る画面（新しく・発展させる）、確かめ、保存`my-openings:v1`、作戦カードの「自作」、対局での案内 | `src/core/opening/my-openings.mjs`（新規。定義を作る・確かめる・保存）、`src/screens/match/OpeningMaker.vue`（新規）、`opening-guide.mjs`の定義の読み込み、`OpeningPlanSheet.vue`、`data-reset.mjs` |
 | J2 | 完成の帯と判子・札の記録、図鑑の「発展させる」、研究から作る、分身と弟子の作戦帳に入れる | `move-waza.mjs`、`ShogiOpeningDex.vue`、`ShogiResearch.vue`、`my-abilities.mjs`、`disciple-plans.mjs` |
-| J3 | 送る（Firestore`openingSubmissions`・ルール・確認のシート）と取り出す道具`scripts/opening-submissions.mjs`（一覧・JSON・`gh`でIssue・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`、`scripts/` |
+| J3 | 送る（Firestore`openingSubmissions`・ルール・確認のシート）と取り出す道具`scripts/ops/opening-submissions.mjs`（一覧・JSON・`gh`でIssue・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`、`scripts/` |
 | J4 | 毎日GitHubのIssueにするActions（7章でBを選んだら） | `.github/workflows/opening-submissions.yml` |
 | J5 | みんなの定跡`src/data/community-openings.mjs`と採用の知らせ | `opening-guide.mjs`、`opening-catalog.mjs`、ホームか作戦カードの一言 |
 
@@ -197,7 +197,7 @@ J1の前に、作る画面の見本（モックアップ。既存の盤の写真
 | J1 | 作る画面（一覧・新しく作る・発展させる・盤で手順を指す・名前と確かめ・完成形のマスを外す）、確かめ（居飛車・振り飛車の相手に最後まで案内できるか）、保存`my-openings:v1`（30まで）、作戦カードの「自作」の組、対局の案内、定跡図鑑の「この定跡を発展させる」・作戦カードのシートの「定跡を作る」、データリセットの「コレクション」に入れた | `src/core/opening/my-openings.mjs`、`src/screens/match/OpeningMaker.vue`、`opening-guide.mjs`の`setCustomOpeningDefinitions`・`isCustomOpeningId`（`my-`と`cm-`）、`opening-catalog.mjs`の`CUSTOM_OPENING_PLANS`、`ShogiMatchGame.vue`の`openOpeningMaker`・`changeMyOpenings`・`syncMyOpeningLine` |
 | 11章 | 分かれの自動生成と手直し、対局での切り替え | `src/core/opening/my-opening-branches.mjs`、`OpeningMaker.vue`の`grow`・`editBranch` |
 | 12章 | 弟子の覚えられる長さ、師匠の定跡を教える | `disciple-plans.mjs`の`lineLimit`・`masterCardId`・`planSpec`の`limit`、`disciple-run.mjs`の`teachMasterOpening`、`ShogiDisciple.vue`の`data-disciple-teach` |
-| J3 | 送るシート（ペンネーム・1日5つ・同じ中身は送らない）、Firestoreのルール、取り出す道具（`--list`・`--issues`・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`の`openingSubmissions`、`src/core/opening/opening-submission-review.mjs`、`scripts/opening-submissions.mjs` |
+| J3 | 送るシート（ペンネーム・1日5つ・同じ中身は送らない）、Firestoreのルール、取り出す道具（`--list`・`--issues`・`--adopt`） | `src/core/opening/opening-submit.mjs`、`firestore.rules`の`openingSubmissions`、`src/core/opening/opening-submission-review.mjs`、`scripts/ops/opening-submissions.mjs` |
 | J4 | 毎日（日本時間6時17分）と手動で、まだの投稿をIssueにして、文書に`issue`の番号を付ける | `.github/workflows/opening-submissions.yml` |
 | J5 | みんなの定跡のファイルと読み込み（作戦カードの「みんなの定跡」、ペンネーム）。`--adopt`が確かめてから足す | `src/data/community-openings.mjs`、`my-openings.mjs`の`communityOpenings` |
 

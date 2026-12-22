@@ -63,12 +63,12 @@
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
-| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
+| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
-| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/layout-resize-check.mjs` | `stable-board-layout-design.md` |
-| 戦法・囲いの手順・完成条件・分類 | `src/core/opening/opening-guide.mjs`・`opening-audit.mjs`、`scripts/opening-guide-audit.mjs` | `opening-guide-integrity-design.md` |
+| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/check/layout-resize-check.mjs` | `stable-board-layout-design.md` |
+| 戦法・囲いの手順・完成条件・分類 | `src/core/opening/opening-guide.mjs`・`opening-audit.mjs`、`scripts/check/opening-guide-audit.mjs` | `opening-guide-integrity-design.md` |
 | 作戦カード・囲いのおすすめ | `src/core/opening/opening-catalog.mjs`・`opening-unlocks.mjs`・`opening-formation.mjs`・`castle-advice.mjs`、`src/screens/match/OpeningPlanSheet.vue` | `opening-guide-ux-design.md` |
 | 自作の定跡 | `src/core/opening/my-openings.mjs`・`my-opening-branches.mjs`・`opening-submit.mjs`、`src/screens/match/OpeningMaker.vue` | `custom-opening-design.md` |
 | 序盤のあとの補助（作戦ボード・寄せの速度計） | `src/core/opening/phase-guide.mjs` | `phase-guide-design.md` |
@@ -80,7 +80,7 @@
 | 棋譜解析・振り返り | `src/core/analysis/kifu-analysis.mjs`・`guided-review.mjs`、`src/composables/match/analysisEngines.ts`・`useGuidedReview.ts` | — |
 | リロード復元 | `src/core/match/match-persistence.mjs` | — |
 | プレイヤー名 | `src/core/progress/player-name.mjs` | `player-name-design.md` |
-| 棋力測定・棋力テスト | `src/core/skill/skill-estimate.mjs`・`player-rating.mjs`・`guided-play.mjs`・`skill-profile.mjs`・`skill-test.mjs`、`src/screens/skill/ShogiSkillTest.vue`（問題の束は`scripts/build-skill-test-items.mjs`で作る。手で書き換えない） | `skill-measure-design.md`・`skill-assessment-design.md` |
+| 棋力測定・棋力テスト | `src/core/skill/skill-estimate.mjs`・`player-rating.mjs`・`guided-play.mjs`・`skill-profile.mjs`・`skill-test.mjs`、`src/screens/skill/ShogiSkillTest.vue`（問題の束は`scripts/build/build-skill-test-items.mjs`で作る。手で書き換えない） | `skill-measure-design.md`・`skill-assessment-design.md` |
 | 大会の部品（どの大会も同じ流れで始め・記録し・やめる。足し方は3章） | `src/core/events/parts/`、対局画面の`tournamentHosts` | `tournament-parts-design.md` |
 | 竜王戦・名人戦・棋士の世界 | `src/core/events/ryuo/ryuo*.mjs`・`meijin.mjs`・`tournament-world.mjs`・`time-control.mjs`・`match-stage.mjs`・`match-presence.mjs`、`src/screens/events/ShogiTournament.vue`・`ShogiMeijin.vue` | `tournament-design.md`・`meijin-design.md`・`tournament-strength-spread-design.md`・`tournament-match-presence-design.md`・`player-abilities-design.md`・`player-world-note-design.md` |
 | 中継（観戦）・本局 | `src/core/relay/relay-*.mjs`・`engine-game.mjs`、`src/screens/relay/RelayViewer.vue`・`RelayLivePanel.vue` | `tournament-relay-design.md` |
@@ -105,12 +105,12 @@
 | 図鑑 | `src/screens/dex/ShogiOpeningDex.vue`・`ShogiReferenceDex.vue`、`src/core/dex/reference-dex.mjs`、`src/data/kifu-dex-games.mjs` | `match-dex-design.md`・`kifu-dex-design.md` |
 | やこびノート | `src/screens/note/YakobiNote.vue`、`src/core/progress/collection.mjs`・`my-abilities.mjs`・`style-usage.mjs` | `player-world-note-design.md` |
 | 脳トレ道場 | `src/screens/brain/ShogiBrainTraining.vue`・`src/screens/brain/`、`src/core/brain/brain-*.mjs`・`memory-*.mjs`・`palace-*.mjs`・`morse-*.mjs` | `brain-training-design.md` |
-| 展示とデータリセット | `src/core/save/exhibit-reset.mjs`・`data-reset.mjs`、`scripts/build-exhibit.mjs`。**新しい保存の鍵を足したら`RESET_GROUPS`かテストの`SETTING_KEYS`に入れる** | `exhibit-design.md`・`data-reset-design.md` |
+| 展示とデータリセット | `src/core/save/exhibit-reset.mjs`・`data-reset.mjs`、`scripts/build/build-exhibit.mjs`。**新しい保存の鍵を足したら`RESET_GROUPS`かテストの`SETTING_KEYS`に入れる** | `exhibit-design.md`・`data-reset-design.md` |
 | 引き継ぎとGoogleアカウントの同期 | `src/core/save/save-transfer.mjs`・`save-cloud.mjs`・`cloud-sync.mjs`、`src/composables/useCloudSync.ts`・`auth.html` | `save-transfer-design.md`・`cloud-sync-design.md` |
 | 遊んでいる人の数・開発者への意見 | `src/core/save/play-stats.mjs`・`feedback.mjs`、`firestore.rules`（種類を足したらルールも直す） | `play-stats-design.md`・`feedback-design.md` |
 | 効果音 | `src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`、`src/audio/sfx-audio.ts` | `sound-design.md` |
 | iframe・ノベル連携 | `src/embed/novel-bridge.ts`、`integrations/shogi-rpg.js` | — |
-| 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/polish-commas.py` | `text-polish-design.md` |
+| 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/build/polish-commas.py` | `text-polish-design.md` |
 | 手動検証の記録 | — | `yakobihime-opening-guide-verification.md` |
 | いずれ作る案（やりたいことリスト） | — | `wishlist.md` |
 | 遊びとUIの設計の指針 | — | `nintendo-design/`（下の「遊びとUIの設計指針」） |
@@ -243,7 +243,7 @@ git diff --check
   - 先後の反転
   - 完成条件
   - 分類
-- 定跡エディターの上書きデータを直したら、`src/core/opening/opening-guide-integrity.test.mjs`（本番と同じデータ）が通ることを確かめます。一覧は`node scripts/opening-guide-audit.mjs`で出せます。
+- 定跡エディターの上書きデータを直したら、`src/core/opening/opening-guide-integrity.test.mjs`（本番と同じデータ）が通ることを確かめます。一覧は`node scripts/check/opening-guide-audit.mjs`で出せます。
 - `src/core/app/match-ui-regression.test.mjs`は、`ShogiMatchGame.vue`のソースを正規表現で調べるテストです。
   - 調べるソースは、`ShogiMatchGame.vue`・`ShogiMatchGame.css`・`src/composables/match/*.ts`をつないだもの（`src/core/match/match-screen-source.mjs`）です。対局画面の処理を`src/composables/match/`へ移しても、同じテストで確かめられます。
   - 画面の書き方を変えると失敗することがあります。
@@ -258,8 +258,8 @@ git diff --check
 
     ```sh
     npm run build
-    node scripts/serve-static.mjs 8766 &   # http://127.0.0.1:8766/game.html
-    node scripts/browser-check.mjs --out <一時の置き場所> --tile 大会 --click '[data-tournament="ryuo"]'
+    node scripts/check/serve-static.mjs 8766 &   # http://127.0.0.1:8766/game.html
+    node scripts/check/browser-check.mjs --out <一時の置き場所> --tile 大会 --click '[data-tournament="ryuo"]'
     ```
 
     - 写真や一時の確認用スクリプトは、リポジトリの外（作業用の一時フォルダー）に置きます。`browser-check.mjs`は`--out`を省くとOSの一時フォルダーの`shogi-browser-check`に置きます。リポジトリの直下の`*.png`と`browser-check/`は`.gitignore`で外しています。
@@ -272,7 +272,7 @@ git diff --check
 - `dist/`と`firebase-public/`と`exhibit/`は生成物です。直接編集せず、`npm run build`か`npm run build:hosting`で作り直します。
 - `src/data/opening-guide-overrides.mjs`は、定跡エディターのJSONから`npm run import:opening-library`で生成します。
 - Firebase Hostingへは`npm run deploy`で公開します。pushとデプロイは、ユーザーが明示的に頼んだときだけ行います。
-- HostingではHTMLを毎回再検証し、`scripts/build-hosting.mjs`がJSとCSSに内容のハッシュを付けます。大きな静的資産はキャッシュします。キャッシュの方針を変えるときは、ビルドスクリプトと`firebase.json`を一緒に確認します。
+- HostingではHTMLを毎回再検証し、`scripts/build/build-hosting.mjs`がJSとCSSに内容のハッシュを付けます。大きな静的資産はキャッシュします。キャッシュの方針を変えるときは、ビルドスクリプトと`firebase.json`を一緒に確認します。
 - 教室・問題集・図鑑・やこびノート・大会の画面は、`ShogiMatchGame.vue`から`defineAsyncComponent`で開いたときに読み込みます。
   - 入口から静的にたどれるモジュールは、`vite.config.js`の`codeSplitting`で`dist/chunks/runtime-<hash>.js`にまとめます。遅延チャンクが入口の`shogi-match.js`（`?v=`なし）をimportして、同じモジュールが2回読まれるのを防ぐためです。
   - 対局画面から、これらの画面だけが使う重いモジュール（`reference-dex.mjs`・`problem-set.mjs`・`tutorial-curriculum.mjs`・棋士の1年の台本`pro-year-scenes.mjs`など）を静的にimportしないでください。最初に読むJSに入ってしまいます。

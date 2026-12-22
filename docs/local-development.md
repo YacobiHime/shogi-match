@@ -7,10 +7,10 @@
 CPUの局面集・自己対局の計測は次のコマンドで行えます（いずれも開発用で、画面の設定は増えません）。
 
 ```sh
-node scripts/cpu-position-set-report.mjs --logic --runs 200 --out logic-positions.json
-node scripts/cpu-position-set-batch.mjs --compare --runs 100 --workers 4 --out engine-positions.json
-node scripts/cpu-humanlike-report.mjs --hybrid --levels 11,15,20,25,30,35,39 --out humanlike.json
-node scripts/cpu-level-selfplay.mjs --players L10,L11hybrid,L11legacy --games 10 --gap 2 --workers 2 --out selfplay.json
+node scripts/calibrate/cpu-position-set-report.mjs --logic --runs 200 --out logic-positions.json
+node scripts/calibrate/cpu-position-set-batch.mjs --compare --runs 100 --workers 4 --out engine-positions.json
+node scripts/calibrate/cpu-humanlike-report.mjs --hybrid --levels 11,15,20,25,30,35,39 --out humanlike.json
+node scripts/calibrate/cpu-level-selfplay.mjs --players L10,L11hybrid,L11legacy --games 10 --gap 2 --workers 2 --out selfplay.json
 ```
 
 `--hybrid`はLv11〜39の新しい選び方で比較します。自己対局では選手名の末尾の`hybrid`・`legacy`で同じレベルの新旧を指定できます。
@@ -151,7 +151,7 @@ npm run import:opening-library
 取り込んだら、手順と完成形が合っているか、戦法と囲いの組が組めるか、案内が手順にない駒を動かさないかを、本番と同じデータで確かめます（`docs/opening-guide-integrity-design.md`）。
 
 ```sh
-node scripts/opening-guide-audit.mjs
+node scripts/check/opening-guide-audit.mjs
 npx vitest run src/core/opening/opening-guide-integrity.test.mjs
 ```
 
@@ -173,9 +173,9 @@ git diff --check
 
 `dist/`と`firebase-public/`は生成物です。直接編集しないでください。
 
-ビルドした画面をブラウザで見るときは、COOP/COEPを返してキャッシュさせない静的サーバー`node scripts/serve-static.mjs 8766`（<http://127.0.0.1:8766/game.html>）を使えます。ビルドし直してもすぐ新しいJSが届きます。スマホ縦・タブレット縦・デスクトップの3つの大きさで写真とはみ出しを出すには、Playwrightを用意したうえで`node scripts/browser-check.mjs --out <置き場所> --tile 大会`を実行します（使い方はスクリプトの先頭と`AGENTS.md`の「検証」）。
+ビルドした画面をブラウザで見るときは、COOP/COEPを返してキャッシュさせない静的サーバー`node scripts/check/serve-static.mjs 8766`（<http://127.0.0.1:8766/game.html>）を使えます。ビルドし直してもすぐ新しいJSが届きます。スマホ縦・タブレット縦・デスクトップの3つの大きさで写真とはみ出しを出すには、Playwrightを用意したうえで`node scripts/check/browser-check.mjs --out <置き場所> --tile 大会`を実行します（使い方はスクリプトの先頭と`AGENTS.md`の「検証」）。
 
-`npm run build`は、対局画面（`dist/shogi-match.js`）のあとに、ログインのページの中身（`dist/auth/login.js`。`vite.auth.config.js`）も作ります。Googleアカウントの同期（`docs/cloud-sync-design.md`）を手元で確かめるときは、FirestoreとAuthenticationのエミュレーター（ポート8080と9099）を起動し、`node scripts/serve-static.mjs 8796`のあと`node scripts/cloud-sync-check.mjs --out <置き場所>`を実行します。2台の端末をまねて、ログイン・送る・受け取る・どちらを使うか・ルール・消すまでを通します。エミュレーターは、`firestore.rules`を指す`firebase.json`（`"emulators": { "auth": { "port": 9099 }, "firestore": { "port": 8080 }, "ui": { "enabled": false } }`）を置いた別のフォルダーで`npx firebase-tools emulators:start --only auth,firestore --project shogi-64125`として起動します（Javaが要ります）。ログインのページは`127.0.0.1`で`auth.html?emulator=1`と開いたときだけエミュレーターにつなぎます。
+`npm run build`は、対局画面（`dist/shogi-match.js`）のあとに、ログインのページの中身（`dist/auth/login.js`。`vite.auth.config.js`）も作ります。Googleアカウントの同期（`docs/cloud-sync-design.md`）を手元で確かめるときは、FirestoreとAuthenticationのエミュレーター（ポート8080と9099）を起動し、`node scripts/check/serve-static.mjs 8796`のあと`node scripts/check/cloud-sync-check.mjs --out <置き場所>`を実行します。2台の端末をまねて、ログイン・送る・受け取る・どちらを使うか・ルール・消すまでを通します。エミュレーターは、`firestore.rules`を指す`firebase.json`（`"emulators": { "auth": { "port": 9099 }, "firestore": { "port": 8080 }, "ui": { "enabled": false } }`）を置いた別のフォルダーで`npx firebase-tools emulators:start --only auth,firestore --project shogi-64125`として起動します（Javaが要ります）。ログインのページは`127.0.0.1`で`auth.html?emulator=1`と開いたときだけエミュレーターにつなぎます。
 
 展示用パッケージ（インターネットのないWindowsのPCで遊ぶフォルダーとzip）は`npm run build:exhibit`で`exhibit/`に作ります（生成物。gitに入れません）。中身と使い方は`docs/exhibit-design.md`と、パッケージの`README.txt`にあります。
 

@@ -112,7 +112,7 @@
   - 基準点: 基準の難易度（9）で、6組の平均（R1450）をLv30とする。難易度1段階で、基準点は4レベル動く。
   - 基準点からのレーティング差はCPUの自己対局で同じ差になるLvの差に置き換える（`SELFPLAY_LEVEL_RATINGS`）。
     今の表は仮の値で、2026-09-27の割り付けの間隔（Lv0〜20は1Lvあたり約85、Lv20〜40は約156）を使う。
-    CPUのLvごとの強さを調整したら、`scripts/cpu-level-selfplay.mjs`で測り直して差し替える。
+    CPUのLvごとの強さを調整したら、`scripts/calibrate/cpu-level-selfplay.mjs`で測り直して差し替える。
   - 換算したLvは整数に丸めてLv0〜40に収める。上限に当たっても、自動対局はレーティングで決まるので、大会の結果には影響しない。
   - プレイヤーには棋力（Lv）をその難易度で逆換算したレーティングを付ける（`levelToRating`、表示と目安用）。
 - 名前と段位は架空のものを乱数で決める（名簿を作るとき）。得意戦法と囲いは、CPUが対応している戦法・囲いの組から選ぶ（居飛車と振り飛車の両方）。
@@ -407,7 +407,7 @@
 - 決定戦の表の並びは、ランキング戦で勝った数の多い人を上に置き、不戦勝の枠はその人たちに回す（遅く負けた人ほど早く決定戦の決勝に近づく。実物の決定戦も、遅い回戦の敗者ほど後から入る）。
 - 文言：入口の目標「6組で決勝に進むか、昇級者決定戦で優勝すれば昇級」、地図の負けの札「昇級者決定戦へ」、決定戦の優勝の判子「昇級」。
 
-確かめ方：1回戦で負けた6組の期で決定戦の対局が来ること・勝ち抜いたら5組へ上がること（テスト）。キャリアのまね（`scripts/tournament-career-sim.mjs`）で、1期の平均の局数と竜王までの期数の変わり方。
+確かめ方：1回戦で負けた6組の期で決定戦の対局が来ること・勝ち抜いたら5組へ上がること（テスト）。キャリアのまね（`scripts/calibrate/tournament-career-sim.mjs`）で、1期の平均の局数と竜王までの期数の変わり方。
 
 #### 案A 棋界ニュース
 
@@ -467,7 +467,7 @@
 
 - 決まりは`src/core/events/ryuo/ryuo-promotion.mjs`（`sixthDecider`・`groupPromoteCount`・`deciderTakesRunnerUp`）。期の進み方は`ryuo.mjs`の`revivalSlots`（6組は1枠）・`revivalPromotes`・`buildRevivalBlocks`の`withRunnerUp`（規模「最小」「小」は準優勝も決定戦へ）と`byWins`（ランキング戦の勝ち数で並べる）・`finishSeason`の昇級の人数。プレイヤーのいない6組も`simulateGroupQualifiers`で同じ決まり。名簿の昇級は`ryuo-roster.mjs`の`applySeasonToRoster`。
 - 言葉：地図の段`ryuo-road.mjs`（「昇級者決定戦」・短く「決定戦」）、負けの札`ryuo-stakes.mjs`の`matchStakes`の`revivalName`、入口の目標`seasonGoalLine`の`decider`、判子`ryuo-milestone.mjs`の「昇級者決定戦を勝ち抜いた」、やこび姫の案内`ryuo-speech.mjs`の`entryRevivalLine`。
-- キャリアのまね（`scripts/tournament-career-sim.mjs`。Lv20・30人×20期・規模「中」。変える前のコードと変えた後で、同じ条件で回した）：
+- キャリアのまね（`scripts/calibrate/tournament-career-sim.mjs`。Lv20・30人×20期・規模「中」。変える前のコードと変えた後で、同じ条件で回した）：
 
 | 測ったもの | 前 | 後 |
 |---|---|---|

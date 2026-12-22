@@ -2,7 +2,7 @@ import { humanSettingsForLevel } from './human-model.mjs';
 
 // CPUの強さは「技量」(0〜1)という1つの値から、探索量や候補選択の設定を連続的に決める。
 // 各レベルは、CPU同士の自動対局で従来の強さを目安に校正する（多少の弱化は許容）。
-// (scripts/cpu-level-selfplay.mjs、docs/difficulty-calibration.md)。
+// (scripts/calibrate/cpu-level-selfplay.mjs、docs/difficulty-calibration.md)。
 
 const MIN_NODES = 50;
 export const TOP_NODES = 480000;

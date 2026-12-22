@@ -26,7 +26,7 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
     // 自作の定跡を作者へ送る(docs/custom-opening-design.mdの6章)。送る側は src/core/opening/opening-submit.mjs。
-    // 作るだけを許し、読む・直す・消すは断る(読むのは管理の鍵を持つ scripts/opening-submissions.mjs と毎日のActionsだけ)。
+    // 作るだけを許し、読む・直す・消すは断る(読むのは管理の鍵を持つ scripts/ops/opening-submissions.mjs と毎日のActionsだけ)。
     match /openingSubmissions/{entry} {
       allow create: if request.resource.data.keys().hasOnly(['v', 'anon', 'at', 'app', 'author', 'opening', 'check'])
         && request.resource.data.v == 1
@@ -100,7 +100,7 @@ service cloud.firestore {
       }
     }
     // 遊んでいる人の数(docs/play-stats-design.md)。名前のない1日1件ずつ。作るだけを許し、読む・直す・消すは断る。
-    // 文書の名前は端末の番号・日・種類のSHA-256。送る側は src/core/save/play-stats.mjs、数えるのは scripts/play-stats-report.mjs。
+    // 文書の名前は端末の番号・日・種類のSHA-256。送る側は src/core/save/play-stats.mjs、数えるのは scripts/ops/play-stats-report.mjs。
     match /playStats/{entry} {
       allow create: if entry.matches('^[0-9a-f]{32}$')
         && request.resource.data.keys().hasOnly(['v', 'day', 'kind', 'age', 'device'])
@@ -112,7 +112,7 @@ service cloud.firestore {
         && request.resource.data.device in ['phone', 'tablet', 'pc'];
       allow read, update, delete: if false;
     }
-    // 開発者への意見(docs/feedback-design.md)。作るだけ。読むのは開発者がscripts/feedback.mjsで(管理の権限)。
+    // 開発者への意見(docs/feedback-design.md)。作るだけ。読むのは開発者がscripts/ops/feedback.mjsで(管理の権限)。
     match /feedback/{entry} {
       allow create: if request.resource.data.keys().hasOnly(['v', 'kind', 'text', 'place', 'device', 'at', 'sfen', 'ply'])
         && request.resource.data.v == 1

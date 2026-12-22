@@ -384,7 +384,7 @@
 
 ### 15-1. 原因（測った結果）
 
-`scripts/relay-resign-report.mjs`（Nodeのエンジンで中継の棋譜を作り、投了した局面の形勢を出す）で30局作ると、4局で、負ける予定の側が詰みのある大差（評価値−7000〜詰み）のまま指し続け、最後に「投了」になっていた。
+`scripts/calibrate/relay-resign-report.mjs`（Nodeのエンジンで中継の棋譜を作り、投了した局面の形勢を出す）で30局作ると、4局で、負ける予定の側が詰みのある大差（評価値−7000〜詰み）のまま指し続け、最後に「投了」になっていた。
 
 - 負ける側が良すぎるとき、終盤は1手400点まで損をして崩れる決まりだったが、最善手が詰みの読みのときは崩れる処理を飛ばしていた（詰みの値はふつうの手との差が大きすぎて、範囲の中の手が見つからない）。
 - 負ける側は相手を詰ます手を選べないので、詰みの読みの手を避けながら大差を保ち、最後は候補がみな詰ます手になって相手を詰ませ、その終局を「負ける側の投了」に書き換えていた。
@@ -534,10 +534,10 @@
 ### 20-4. 段階
 
 - **段階0：測る**（スクリプトだけ。画面は変えない）
-  - Lvの差ごとのエンジン同士の勝率を、局数を増やして測る（`scripts/cpu-level-selfplay.mjs`）。レーティング差をLvの差に直す、エンジン同士の対局用の倍率を決める。
+  - Lvの差ごとのエンジン同士の勝率を、局数を増やして測る（`scripts/calibrate/cpu-level-selfplay.mjs`）。レーティング差をLvの差に直す、エンジン同士の対局用の倍率を決める。
   - 千日手・持将棋・手数の上限に届く割合、1局の時間（Lvごと）。
   - ブラウザ（PC・スマホ）での1手の時間。
-  - 決めた倍率で、何期でどこまで登れるかの試算をやり直す（`scripts/tournament-career-sim.mjs`）。
+  - 決めた倍率で、何期でどこまで登れるかの試算をやり直す（`scripts/calibrate/tournament-career-sim.mjs`）。
 - **段階1：分身の対局を本局にする**（分身の期だけ）。「観戦する」で、分身と相手が本当に指し始める。ほかの対局は今のまま。分身の勝ち負けは盤の上で決まる。
 - **段階2：分身の回戦を本局にする**。分身の期は同じ回戦のほかの試合を先に決めない（`ryuo.mjs`の`advanceBracket`に、回戦の試合を「まだ」のまま残す形を足す）。本局を同時に指し（エンジンは1つ、PCの速い端末では2つまで）、終わった順に表へ勝者を上げる。
 - **段階3：敗退後の観戦を本局にする**。敗退したら期をすぐ最後まで決めず、見た回戦から本当に指す。見ない回戦は「結果だけ見る」で今のElo式。期の終わり（竜王・名簿の更新・棋界の1年）は、最後の回戦が決まったときにする。自分の結果（昇級・賞状）は敗退した時点で決まるので、結果の画面と表彰式は今のまま。
@@ -551,7 +551,7 @@
 
 ### 20-6. 段階0の結果（2026-10-28、測定だけ。画面と対局の仕組みは変えていない）
 
-測り方：`node scripts/cpu-level-selfplay.mjs --players L14,L18,L22,L26,L30,L34,L38,L42,L46,L49 --games 12 --gap 2 --workers 4 --opening-plies 8`（204局。結果のJSONを`node scripts/engine-world-sim.mjs --ladder <JSON>`で読む。エンジンを使わない見積もり）。
+測り方：`node scripts/calibrate/cpu-level-selfplay.mjs --players L14,L18,L22,L26,L30,L34,L38,L42,L46,L49 --games 12 --gap 2 --workers 4 --opening-plies 8`（204局。結果のJSONを`node scripts/calibrate/engine-world-sim.mjs --ladder <JSON>`で読む。エンジンを使わない見積もり）。
 
 **1. Lvごとの強さ（自己対局、L14を0）**
 
@@ -637,7 +637,7 @@
   5. **エンジンの台数**：PC・タブレットは2台まで（端末のコア数÷4。4コアなら1台）、スマホ（画面の短い辺が600px未満）は1台。全局を同時に指し、1回ずつの読みを空いたエンジンに割り当てる（`useEngineGame.ts`）。どの局を先に読むかは、中継で開いている局を最優先、次にボードの表示が指した手に追いついた局（表示より先に指してある手の少ない局）から。
   6. **スマホと「結果だけ見る」は、主要キャラの局だけを本局にする**。ほかの局は先に決まった結果の筋書きで進む（スマホは端末の重さ、結果だけ見るは待たせないため。D:3-3）。ただし、前に指し終えた棋譜がある局は、その棋譜（とその勝ち負け）を使う。
   7. 途中で閉じたときの続き（`engine-game:v1`。残す局の数を4から40に）と、エンジンが使えないときに自動対局へ戻るのは、局ごとに20-8と同じ。
-- **観戦用の読みでの強さの表**（`node scripts/cpu-level-selfplay.mjs --players L22,L26,L30n10000,L34n10000,L38n14462,L42n26150,L46n60092,L49n180000 --games 12 --gap 2 --workers 4 --opening-plies 8`、156局。L22・L26・L30（読みがほぼ同じ）で対局用の表と尺度を合わせた）：
+- **観戦用の読みでの強さの表**（`node scripts/calibrate/cpu-level-selfplay.mjs --players L22,L26,L30n10000,L34n10000,L38n14462,L42n26150,L46n60092,L49n180000 --games 12 --gap 2 --workers 4 --opening-plies 8`、156局。L22・L26・L30（読みがほぼ同じ）で対局用の表と尺度を合わせた）：
 
   | Lv | 30 | 34 | 38 | 42 | 46 | 49 |
   |---|---|---|---|---|---|---|
@@ -925,12 +925,12 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 - `src/core/relay/relay-game.mjs`：`shouldResign`に`style`と`lastValue`、`playRelayGame`は敗者の段で投げる。
 - `src/core/events/ryuo/ryuo-book.mjs`と`src/screens/events/RyuoRosterBook.vue`：名鑑の「投了」の行（`data-book-resign`）。
 - `src/core/relay/relay-commentary.mjs`：終局の一言（解説者の一言・`fullMate`・`cleanResign`・`stubbornResign`）。
-- `scripts/relay-resign-report.mjs`：敗者の段と、投げたときに残っていた詰みの手数も出す。
+- `scripts/calibrate/relay-resign-report.mjs`：敗者の段と、投げたときに残っていた詰みの手数も出す。
 - テスト：`resign-style.test.mjs`（段の決まり・割合・特徴で粘る側へ・物語の人物）、`engine-game.test.mjs`・`relay-game.test.mjs`（投了の決まり）、`relay-commentary.test.mjs`（終局の一言）、`ryuo-book.test.mjs`（名鑑の行）。
 
 ### 29-3. 測った終わり方（2026-10-29、Nodeのエンジン）
 
-- 筋書きの中継（`node scripts/relay-resign-report.mjs 10 6000`。勝ち方5種×2）：10局すべて勝者の勝率97%以上で終局。手数は67〜176手（中央は約120手）。
+- 筋書きの中継（`node scripts/calibrate/relay-resign-report.mjs 10 6000`。勝ち方5種×2）：10局すべて勝者の勝率97%以上で終局。手数は67〜176手（中央は約120手）。
   - ふつう6局：5手詰めが読めて投げた3局、3手詰めで投げた1局（それまで詰みが読めなかった）、−6000点を2回で投げた1局、予定の終局を60手過ぎて投げた1局。
   - 潔い2局：3手詰めで投げた1局、−3500点で投げた1局。
   - 最後まで指す2局：どちらも詰みまで指した（142手・126手）。

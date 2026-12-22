@@ -9,7 +9,7 @@ export const COACH_EXPRESSION_ASSET_VERSION = '3';
 
 /**
  * 立ち絵の幅(px)。大きい版(元の画像)と、スマホ・タブレットの縦向き用の小さい版(-320.webp)。
- * 小さい版は scripts/optimize-images.mjs が作る。
+ * 小さい版は scripts/build/optimize-images.mjs が作る。
  */
 export const COACH_PORTRAIT_FULL_WIDTH = 800;
 export const COACH_PORTRAIT_SMALL_WIDTH = 320;

@@ -376,7 +376,7 @@ summary: 4月1日、プロ棋士になった朝。……
 | 台本の置き場所と読み込み | `src/story/scenes/*.md`、`src/core/story/novel-library.mjs` |
 | 画面 | `src/screens/parts/NovelScene.vue`（演出を見せる）、効果音は`src/audio/novel-audio.ts`の`sfx`、音の数字は`src/core/story/novel-sound.mjs`の`SFX` |
 | 試し読み | `novel-editor.html`、`src/tools/novel-editor/` |
-| 検査の道具 | `scripts/novel-check.mjs` |
+| 検査の道具 | `scripts/check/novel-check.mjs` |
 | 書き方 | `docs/novel-authoring-guide.md` |
 
 ### 12-8. 実装（2026-11-04、実装・自動テスト済み）
@@ -386,7 +386,7 @@ summary: 4月1日、プロ棋士になった朝。……
 - 画面：`src/screens/parts/NovelScene.vue`に、背景と立ち絵の層`novel__world`（背景は重ねて替わる・色・揺れ）、立ち絵を包む`novel__person`（席・登場と退場の`TransitionGroup`）と絵`novel__figure`（動き`novel__figure--<id>`）、漫符`novel__emote`、画面の効果`novel__fx`。`startAt`で途中の行から始められる。縦の画面では漫符を頭の内側に寄せた（右の人の漫符が画面の端で切れたため）。文の大きさは行の高さを変えずに字だけ大きくする（窓の高さを動かさない。4-1）。効果音は`novel-audio.ts`の`sfx`。
 - 組み込みの場面：`team-story.mjs`・`pro-year-scenes.mjs`の`line()`に4つめの演出を足し、`teamScene`・`proYearScene`は行をそのまま写す。誘いの百花の「前に出る」、全国大会の百花の「ぶるぶる」と汗、優勝の「大喜び」ときらきら、デビューの日の百花のぴょん、初手合の羽音のおじぎと駒音、前夜の終わりの暗く、などを足した。
 - 物語：`story-mode.mjs`の`episodeState`・`mainEpisodeOpen`。メインの話は台本があれば読め、第二話からは前の話を読むと開く。いまのメインはまだ準備中のまま。
-- 道具：`scripts/novel-check.mjs`（`npm run novel:check`）、試し読みのページ`novel-editor.html`・`src/tools/novel-editor/`（`npm run novel-editor`。下書きはこのページだけの`novel-editor-draft`に残し、ゲームの保存とは別）。
+- 道具：`scripts/check/novel-check.mjs`（`npm run novel:check`）、試し読みのページ`novel-editor.html`・`src/tools/novel-editor/`（`npm run novel-editor`。下書きはこのページだけの`novel-editor-draft`に残し、ゲームの保存とは別）。
 - 見本の台本：`src/story/scenes/sample-direction.md`（全部の種類の演出を使う。物語の目録には載せない）。書いている途中で、検査が見本のまちがい（百花にない表情`smile`）を見つけた。
 - 確かめたこと：
   - 自動テスト：`npm test`（197ファイル・2549件）、`npm run typecheck`、`npm run build`、`git diff --check`、`npm run novel:check`（まちがい・注意0件。まちがいを入れた台本で終わりのコードが1になる）。

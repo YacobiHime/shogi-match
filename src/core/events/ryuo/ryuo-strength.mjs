@@ -187,7 +187,7 @@ export function worldExactLevel(rating, world, base = WORLD_BASE_RATING, spread 
   return world + (spread * (rating - base)) / RATING_PER_LEVEL;
 }
 
-/** 世界の物差しで、実際に指すときのCPUのLv。整数で、Lv1〜49に収める。spreadは確かめ(scripts/tournament-career-sim.mjs)で変える。 */
+/** 世界の物差しで、実際に指すときのCPUのLv。整数で、Lv1〜49に収める。spreadは確かめ(scripts/calibrate/tournament-career-sim.mjs)で変える。 */
 export function worldCpuLevel(rating, world, base = WORLD_BASE_RATING, spread = WORLD_SPREAD) {
   return clamp(Math.round(worldExactLevel(rating, world, base, spread)), MIN_CPU_LEVEL, MAX_CPU_LEVEL);
 }

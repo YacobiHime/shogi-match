@@ -1,4 +1,4 @@
-// このファイルはscripts/build-kifu-dex.mjsが書く。手で書き換えない(docs/kifu-dex-design.md)。
+// このファイルはscripts/build/build-kifu-dex.mjsが書く。手で書き換えない(docs/kifu-dex-design.md)。
 // 棋譜は将棋DB2(https://shogidb2.com/)の棋譜をもとにした。usiは初めの局面からの手の並び。
 
 /** 棋譜図鑑の対局。 */

@@ -1,4 +1,4 @@
-// 時代ごとの作戦の数(docs/disciple-mode-design.mdの40章のL1)。scripts/pro-opening-stats.mjs --writeで作る。手で書き換えない。
+// 時代ごとの作戦の数(docs/disciple-mode-design.mdの40章のL1)。scripts/build/pro-opening-stats.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)を戦型の判定にかけ、60手までに組んだ形から得意戦法の目録(ryuo-data.mjsのOPPONENT_STYLES)のidに寄せて数えた。
 // 棋譜そのものは入れていない。gamesは数えた局の数、black・whiteは先手・後手ごとの数(other-static・other-rangingは目録に当たらない居飛車・振り飛車)。
 // edo=江戸、early=明治〜昭和前期(1960年まで)、showa=昭和後期(1988年まで)、heisei=平成(2018年まで)、reiwa=令和、shoreikai=奨励会。

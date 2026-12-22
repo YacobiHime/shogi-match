@@ -21,13 +21,13 @@
   "scripts": {
     "build": "vite build && vite build --config vite.auth.config.js",
     "prepack": "npm run build",
-    "build:exhibit": "npm run build:hosting && node scripts/build-exhibit.mjs",
-    "build:hosting": "npm run build && node scripts/build-hosting.mjs",
-    "import:opening-library": "node scripts/import-opening-library.mjs",
+    "build:exhibit": "npm run build:hosting && node scripts/build/build-exhibit.mjs",
+    "build:hosting": "npm run build && node scripts/build/build-hosting.mjs",
+    "import:opening-library": "node scripts/build/import-opening-library.mjs",
     "opening-editor": "vite --host 127.0.0.1 --open /opening-editor.html",
     "novel-editor": "vite --host 127.0.0.1 --open /novel-editor.html",
-    "novel:check": "node scripts/novel-check.mjs",
-    "optimize:images": "node scripts/optimize-images.mjs",
+    "novel:check": "node scripts/check/novel-check.mjs",
+    "optimize:images": "node scripts/build/optimize-images.mjs",
     "deploy": "npm run build:hosting && npx firebase-tools deploy --only hosting,firestore:rules",
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit"

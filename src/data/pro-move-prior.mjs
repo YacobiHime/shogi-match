@@ -1,4 +1,4 @@
-// 人が指しそうな手の好みの重み(docs/disciple-mode-design.mdの40章のL3)。scripts/pro-move-prior.mjs --writeで作る。手で書き換えない。
+// 人が指しそうな手の好みの重み(docs/disciple-mode-design.mdの40章のL3)。scripts/build/pro-move-prior.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)で、プロの手がその特徴を持つ割合と、合法手全体の中の割合の比の対数。棋譜そのものは入れていない。
 // op=序盤(30手まで)・mid=中盤(80手まで)・end=終盤。特徴の名前はmove-prior.mjsのmoveFeatures。
 

@@ -71,7 +71,7 @@
 
 ### 3-3. 伸びない人の厳しさ（決定：受け入れる。キャリアのまねで測り直した）
 
-設計のときは「伸びない人が竜王を取る見込みは10期で1割弱」と見積もったが、キャリアのまね（`scripts/tournament-career-sim.mjs`。6組から始め、組のランキング戦・決勝トーナメント・昇級降級・番勝負を本物の期の処理で進める）で測ると、**それより厳しい**。Lv20で始めた人、30人×20期、規模「中」：
+設計のときは「伸びない人が竜王を取る見込みは10期で1割弱」と見積もったが、キャリアのまね（`scripts/calibrate/tournament-career-sim.mjs`。6組から始め、組のランキング戦・決勝トーナメント・昇級降級・番勝負を本物の期の処理で進める）で測ると、**それより厳しい**。Lv20で始めた人、30人×20期、規模「中」：
 
 | 差の倍率 | 伸び（1期あたり） | 20期後の組 | 竜王を取った割合 | 1局の勝率 |
 |---|---|---|---|---|
@@ -150,7 +150,7 @@
 
 - `src/core/world/tournament-world.test.mjs`：おすすめで6組の平均に7割、組の順にLvが上がり竜王がいちばん上、1組・竜王の勝率の幅、Wを固定すれば棋力が伸びても相手のLvは変わらない、見直しの判定、格上・格下の札、期の組ごとのLvの順。
 - `match-presence.test.mjs`（格上に勝った判子）・`ryuo-speech.test.mjs`（難易度の一言）。
-- キャリアのまね：`node scripts/tournament-career-sim.mjs --careers 30 --seasons 20 --level 20 --spread 0.6 --growth 0,0.3`（結果は3-3の表）。値を直したら測り直して、3-3の表を直す。
+- キャリアのまね：`node scripts/calibrate/tournament-career-sim.mjs --careers 30 --seasons 20 --level 20 --spread 0.6 --growth 0,0.3`（結果は3-3の表）。値を直したら測り直して、3-3の表を直す。
 
 ## 7. 変えた場所
 
@@ -160,7 +160,7 @@
 - `src/core/events/ryuo/ryuo-speech.mjs`：難易度の一言（強さの山・いつもの世界・見直し）。`src/core/match/match-presence.mjs`：格上に勝った判子。`src/core/progress/my-abilities.mjs`：保存したWで能力の高さを出す。
 - `src/screens/match/ShogiMatchGame.vue`：世界の読み書き（参加のときに保存）、入口への受け渡し、終局の判子。
 - `src/screens/events/ShogiTournament.vue`・`src/screens/events/ShogiMeijin.vue`・`src/screens/events/ShogiShoreikai.vue`・`src/screens/events/ShogiKenshukai.vue`：強さの山・いつもの世界・格上と格下の札・一度だけの知らせ。`src/screens/note/YakobiNote.vue`：能力の高さ。
-- `scripts/tournament-career-sim.mjs`：キャリアのまね。
+- `scripts/calibrate/tournament-career-sim.mjs`：キャリアのまね。
 
 ## 8. 難易度の選択肢に強さの目安を出す（2026-10-29、ユーザーの依頼「大会出場設定で難易度を決めるとき、ほとんどの難易度が数字だけで、どの程度の強さなのか分からないので、修正して」）
 

@@ -47,7 +47,7 @@ export const REASON_TEXT = Object.freeze({
 /** 考える順番の段。 */
 export const REASON_STAGES = Object.freeze(["mate", "defend", "book", "follow", "read", "shape", "quiet"]);
 
-/** 判定の物差し(段階E1の初期値。測る道具 scripts/reason-ai-report.mjs で合わせる)。 */
+/** 判定の物差し(段階E1の初期値。測る道具 scripts/calibrate/reason-ai-report.mjs で合わせる)。 */
 export const REASON_RULES = Object.freeze({
   /** 定跡を外れるのは、ほかの手の駒の損得の読みが、定跡の手よりこれだけ良いとき。 */
   bookMargin: 200,

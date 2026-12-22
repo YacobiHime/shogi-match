@@ -1,6 +1,6 @@
 // プレイヤーが開発者に意見を送る(docs/feedback-design.md)。
 // 送り先は公開先のFirestoreの`feedback`(REST。ルールは作るだけを許し、誰にも読ませない)。
-// 開発者は scripts/feedback.mjs で読む(リポジトリは公開なので、自由な文をIssueにはしない)。
+// 開発者は scripts/ops/feedback.mjs で読む(リポジトリは公開なので、自由な文をIssueにはしない)。
 // 送るのは、選んだ種類・書いた文・開いた場所・画面の大きさの段と、選んだときだけ今の局面。名前・メールは送らない。画面に依存しない。
 
 import { canSendSkillData, firestoreValue } from '../skill/skill-data.mjs';

@@ -1,6 +1,6 @@
 // 人が指しそうな手の好み(docs/disciple-mode-design.mdの40章のL3)。
 // 1手を小さな特徴(どの駒で・打つか・取るか・成るか・前か後ろか・取り返しか・王手か・玉の近くか・当たっている駒が逃げるか・取られる升へ行くか)に分け、
-// プロの棋譜でその特徴の手が選ばれた割合と、合法手全体の中の割合の比(対数)を重みにする(src/data/pro-move-prior.mjs。scripts/pro-move-prior.mjsで作る)。
+// プロの棋譜でその特徴の手が選ばれた割合と、合法手全体の中の割合の比(対数)を重みにする(src/data/pro-move-prior.mjs。scripts/build/pro-move-prior.mjsで作る)。
 // 手の好みの点は、その手の特徴の重みの和。論理の探索で差の小さい手から選ぶときに使う(reason-think.mjs)。画面・保存の仕組みに依存しない。
 
 import { PRO_MOVE_PRIOR } from '../../data/pro-move-prior.mjs';

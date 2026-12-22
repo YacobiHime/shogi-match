@@ -1,10 +1,10 @@
 // プロの序盤の手の数(docs/disciple-mode-design.mdの40-9)。
-// 局面ごとに、プロが何局でその手を指したか(src/data/pro-opening-book.mjs。scripts/pro-opening-book.mjsで作る)を読み、
+// 局面ごとに、プロが何局でその手を指したか(src/data/pro-opening-book.mjs。scripts/build/pro-opening-book.mjsで作る)を読み、
 // 棋士の育った時代の手を多めに数えて1手を選ぶ。読み・駒の損得の確かめは呼ぶ側(reason-think.mjs)。画面・保存の仕組みに依存しない。
 
 import { PRO_OPENING_BOOK } from '../../data/pro-opening-book.mjs';
 
-/** 数の並び(scripts/pro-opening-book.mjsのGROUPSと同じ順)。 */
+/** 数の並び(scripts/build/pro-opening-book.mjsのGROUPSと同じ順)。 */
 export const BOOK_GROUPS = Object.freeze(['edo', 'early', 'showa', 'heisei', 'reiwa', 'shoreikai']);
 /** 育った時代の局を、ほかの時代の局の何倍に数えるか。 */
 export const ERA_BOOK_WEIGHT = 4;

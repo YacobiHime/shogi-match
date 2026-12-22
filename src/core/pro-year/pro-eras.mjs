@@ -8,7 +8,7 @@ import { PRO_OPENING_ERAS } from '../../data/pro-opening-eras.mjs';
 export const ERA_BASE_YEAR = 2026;
 /** 将棋を覚えて伸びた頃の年齢。 */
 export const ERA_AGE = 20;
-/** 時代の区切り(西暦の年。その年までを含む。scripts/fetch-pro-kifu.mjsのERASと同じ)。 */
+/** 時代の区切り(西暦の年。その年までを含む。scripts/build/fetch-pro-kifu.mjsのERASと同じ)。 */
 export const ERA_LIMITS = Object.freeze([
   ['edo', 1867], ['early', 1960], ['showa', 1988], ['heisei', 2018], ['reiwa', 9999],
 ]);

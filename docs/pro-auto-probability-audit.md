@@ -36,7 +36,7 @@
 
 実測は表示よりも**補正後の抽選確率**に近い。少なくともこの60万局では、乱数の大きな偏りより、表示に補正が入っていないことが主な差だった。有限回の試行で勝数を必ず所定の割合にそろえる処理ではない。
 
-再現コマンド：`node scripts/pro-auto-probability-audit.mjs`。各条件の局数を変える場合は末尾に正の整数を渡す。関連の既存テストは`ryuo-simulation.test.mjs`・`pro-week.test.mjs`・`pro-year.test.mjs`の計70件成功。
+再現コマンド：`node scripts/calibrate/pro-auto-probability-audit.mjs`。各条件の局数を変える場合は末尾に正の整数を渡す。関連の既存テストは`ryuo-simulation.test.mjs`・`pro-week.test.mjs`・`pro-year.test.mjs`の計70件成功。
 
 ## 乱数とやり直し
 

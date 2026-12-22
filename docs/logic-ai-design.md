@@ -99,7 +99,7 @@ Lv1〜10（二十六級〜十七級）のCPUを、エンジンの探索を使わ
 
 ## 校正
 
-- 自己対局（`scripts/cpu-level-selfplay.mjs`）で、ロジックAIのLv1〜10と、エンジンのLv11前後、いまのLv1〜10の強さを比べ、
+- 自己対局（`scripts/calibrate/cpu-level-selfplay.mjs`）で、ロジックAIのLv1〜10と、エンジンのLv11前後、いまのLv1〜10の強さを比べ、
   1レベルでR約80（いまの表と同じ間隔）になるよう、気づきの確率と温度を合わせる。
 - 校正の結果は`docs/difficulty-calibration.md`に残す。
 
@@ -229,7 +229,7 @@ Lv10同士の30局での指し方（修正前→後）:
 | そのうち、当たりに気づかなかった手 | 17% | 58% |
 
 駒を失う割合（強さ）はほぼ同じまま、失い方が「分かっていて捨てる王手」から「当たりの見落とし」に変わった。
-測定は`scripts/logic-ai-duel.mjs`（ロジックAIどうし。修正前の版は`--baseline`で比べる。240手で駒の損得1,500以上を勝ちと判定）と`scripts/cpu-level-selfplay.mjs`。手で指しての確認は未実施。
+測定は`scripts/calibrate/logic-ai-duel.mjs`（ロジックAIどうし。修正前の版は`--baseline`で比べる。240手で駒の損得1,500以上を勝ちと判定）と`scripts/calibrate/cpu-level-selfplay.mjs`。手で指しての確認は未実施。
 
 ## 人間らしい思考のモデル（設計。未実装）
 

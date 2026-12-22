@@ -26,7 +26,7 @@
 
 ## 3. 展示用パッケージ（Windows・Chrome・インターネット不要）
 
-`npm run build:exhibit`（`build:hosting`のあとに`scripts/build-exhibit.mjs`）で、`exhibit/shogi-match-exhibit/`と`exhibit/shogi-match-exhibit.zip`を作る（生成物。gitに入れない）。
+`npm run build:exhibit`（`build:hosting`のあとに`scripts/build/build-exhibit.mjs`）で、`exhibit/shogi-match-exhibit/`と`exhibit/shogi-match-exhibit.zip`を作る（生成物。gitに入れない）。
 
 | ファイル | 中身 |
 |---|---|

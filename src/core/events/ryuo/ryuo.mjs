@@ -85,7 +85,7 @@ function seasonPlayer(roster, id, settings, userLevel = null) {
  */
 export function seasonLevelFor(rating, settings, userLevel = null) {
   if (Number.isFinite(settings?.world)) {
-    // worldSpreadは確かめのまね(scripts/tournament-career-sim.mjs)だけが渡す。画面からの期は既定の倍率。
+    // worldSpreadは確かめのまね(scripts/calibrate/tournament-career-sim.mjs)だけが渡す。画面からの期は既定の倍率。
     return worldCpuLevel(rating, /** @type {number} */ (settings.world), undefined, Number.isFinite(settings.worldSpread) ? settings.worldSpread : undefined);
   }
   return typeof settings?.recommended === 'boolean' && Number.isFinite(userLevel)

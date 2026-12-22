@@ -13,7 +13,7 @@ export const SIEGE_ATTACKER_HAND = "rbgsnl4p";
 
 /**
  * 練習する囲い。goalsは★1〜3の目標(凌いだ攻めの手数)。★3の目標まで凌いだら「凌ぎきった」で終わる。
- * 目標の数は、攻め手と同じ形の点で読む受け手で測った手数から決めた(23-4。scripts/castle-siege-report.mjs)。
+ * 目標の数は、攻め手と同じ形の点で読む受け手で測った手数から決めた(23-4。scripts/calibrate/castle-siege-report.mjs)。
  */
 export const SIEGE_CASTLES = Object.freeze([
   { id: "funagakoi", castleId: "funagakoi", label: "舟囲い", icon: "舟", goals: [5, 10, 15] },

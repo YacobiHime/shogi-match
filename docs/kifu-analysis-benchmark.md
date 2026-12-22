@@ -3,7 +3,7 @@
 最終更新: 2026-10-02
 
 棋譜解析はNPSではなく「同じ時間で、強いエンジンの深い解析にどれだけ近づけるか」で評価する。
-実装は`src/core/analysis/kifu-analysis-pipeline.mjs`、測定は`scripts/kifu-analysis-benchmark.mjs`にある。
+実装は`src/core/analysis/kifu-analysis-pipeline.mjs`、測定は`scripts/calibrate/kifu-analysis-benchmark.mjs`にある。
 
 ## 解析の方法(段階解析)
 
@@ -59,10 +59,10 @@
 
 ```sh
 # 基準データを作る(途中で止めても、同じ探索量なら続きから読む)
-node scripts/kifu-analysis-reference.mjs --engine <水匠5のexe> --nodes 6000000 --workers 5 --threads 4
+node scripts/calibrate/kifu-analysis-reference.mjs --engine <水匠5のexe> --nodes 6000000 --workers 5 --threads 4
 # 比べる
 node --experimental-strip-types --no-warnings --import ./scripts/lib/ts-register.mjs \
-  scripts/kifu-analysis-benchmark.mjs --methods app,staged-desktop-4,app-6000,staged-mobile-2,staged-mobile-1
+  scripts/calibrate/kifu-analysis-benchmark.mjs --methods app,staged-desktop-4,app-6000,staged-mobile-2,staged-mobile-1
 ```
 
 - 勝率誤差: 局面ごとの先手勝率の平均絶対誤差(ポイント)。勝率は`1 / (1 + exp(-評価値 / 600))`。

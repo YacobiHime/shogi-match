@@ -8,7 +8,7 @@
 診断には、形勢に大差（±1500）が付く前の手が10手以上いる。大差が付いたあとの手は、評価値の損が当てにならないので数えない。
 
 棋力測定の相手はレーティングに近いLvのCPU。はじめての人はレーティングが800（Lv10）なので、相手はLv10になる。
-プレイヤーの代わりにLv3・Lv20・Lv30のCPUを、測定の相手と各8局指させ、各手を30,000nodesで採点した（開発用。`scripts/cpu-level-selfplay.mjs`の対局を、`scripts/human-acpl.mjs`と同じ基準で採点）。
+プレイヤーの代わりにLv3・Lv20・Lv30のCPUを、測定の相手と各8局指させ、各手を30,000nodesで採点した（開発用。`scripts/calibrate/cpu-level-selfplay.mjs`の対局を、`scripts/calibrate/human-acpl.mjs`と同じ基準で採点）。
 
 | プレイヤー役 | 相手 | 10手に届かなかった局 | 測れた手の数（8局） |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@
 
 - Lv36より上は、手の損がほとんど変わらない（解析の読みより強い手の違いは見分けられない）。この範囲は勝ち負けで補うので、1局では幅が広い。
 - 表はCPUの指し手から作った。人の間違い方はCPUと違うので、人の診断ではずれが残る。実際の人の測定（何局目で診断が出るか、竜王戦の勝率がおすすめどおりか）で確かめる。
-- 表を作り直すときは強さの分かっているCPUの対局を`scripts/cpu-level-selfplay.mjs`（`--pairs`で測定のまねの組み合わせ）で指させ、アプリと同じ段階解析で読む（`analyzeKifuStaged`と`analysisPointsFromResults`）。
+- 表を作り直すときは強さの分かっているCPUの対局を`scripts/calibrate/cpu-level-selfplay.mjs`（`--pairs`で測定のまねの組み合わせ）で指させ、アプリと同じ段階解析で読む（`analyzeKifuStaged`と`analysisPointsFromResults`）。
 
 ## 8. 最強の計算方法を探す：局面別の表と、確かめの1局（2026-10-25）
 
@@ -342,7 +342,7 @@
 
 ### 13-3. 物差しの確かめ（自己対局）
 
-自己対局の道具`scripts/cpu-level-selfplay.mjs`に指導役の選手`G`を足し、強さの分かっているCPU（Lv12・20・28・36）と8局ずつ指させた。集計の道具`scripts/guided-measure-report.mjs`で、アプリと同じ段階解析（PCの設定）で読み直し、CPUの側の手を数えた。比べるのは同じLvどうしのふつうの対局（6局ずつ・両側）。
+自己対局の道具`scripts/calibrate/cpu-level-selfplay.mjs`に指導役の選手`G`を足し、強さの分かっているCPU（Lv12・20・28・36）と8局ずつ指させた。集計の道具`scripts/calibrate/guided-measure-report.mjs`で、アプリと同じ段階解析（PCの設定）で読み直し、CPUの側の手を数えた。比べるのは同じLvどうしのふつうの対局（6局ずつ・両側）。
 
 はじめの作り（1手150点ずつ・候補8本・6万ノード）：
 
@@ -377,7 +377,7 @@
 
 13-3で、場面採点（`play-content.mjs`）の見立てが、ふつうの対局でもLv12〜36で23〜27にしか広がらないと分かった。場面の難しさは棋力テストの問題から決めた初めの値で、傾き（1Lvでできる割合がどのくらい変わるか）は全部の場面で0.5だった。CPUは弱くても取れる駒は取るので、正誤がLvでゆっくりしか変わらず、急な傾きの式では見立てが真ん中に集まっていた。
 
-- やったこと：強さの分かっているCPU（Lv8〜44）のふつうの対局と指導対局を合わせて160局（`scripts/cpu-level-selfplay.mjs`）、アプリと同じ段階解析で読み、CPUの側の場面を数えた（`scripts/content-calibration.mjs --analyze`）。場面の種類ごとに、難しさbと傾きaを最尤で決めた（`--fit`）。傾きは`skill-test.mjs`の`successProbability`の`a`で、省くと今までの0.5（棋力テストは変わらない）。
+- やったこと：強さの分かっているCPU（Lv8〜44）のふつうの対局と指導対局を合わせて160局（`scripts/calibrate/cpu-level-selfplay.mjs`）、アプリと同じ段階解析で読み、CPUの側の場面を数えた（`scripts/calibrate/content-calibration.mjs --analyze`）。場面の種類ごとに、難しさbと傾きaを最尤で決めた（`--fit`）。傾きは`skill-test.mjs`の`successProbability`の`a`で、省くと今までの0.5（棋力テストは変わらない）。
 - 決めた値（`CONTENT_DIFFICULTY`・`CONTENT_SLOPE`）：
 
 | 場面 | 数 | できた割合 | 難しさb | 傾きa |

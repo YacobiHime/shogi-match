@@ -39,7 +39,7 @@ it("long-caches versioned assets and serves engine data as binary", () => {
   const engineData = headers.find(({ source }) => source === "**/*.data")?.headers ?? [];
   expect(engineData).toContainEqual({ key: "Content-Type", value: "application/octet-stream" });
 
-  const buildScript = readFileSync(new URL("scripts/build-hosting.mjs", root), "utf8");
+  const buildScript = readFileSync(new URL("scripts/build/build-hosting.mjs", root), "utf8");
   expect(buildScript).toMatch(/const assetVersions = new Map\(\)/);
   expect(buildScript).toMatch(/for \(const asset of \["shogi-match\.css", "shogi-match\.js"\]\)/);
 });

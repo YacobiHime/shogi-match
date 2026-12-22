@@ -4,20 +4,20 @@
 
 - Lv10〜48の人間らしい選び方に、信念の式（気づかなかった当たりの損を数えない・大局観の重み`w`・取り合いの手数`d`・詰めろに気づく手数`c'`）と、棋士の特徴を見落とし・確認・ぶれのずれにする仕組みを入れた（`docs/cpu-human-model-design.md`の13章）。探索量・候補数・温度・`source`の値は変えていない。
 - 信念の式のある選び方とない選び方（`L<n>nobelief`）の自己対局で、L12は−28±35（100局）、L21は−26±25（200局）、L30は+26±25（200局）。どれも誤差の範囲（13-6）。
-- 測り直し方：`node scripts/cpu-level-selfplay.mjs --players L21,L21nobelief --gap 1 --games 200 --workers 4 --opening-plies 6`。詰めろに気づく手数を試すときは`L30sight+2`のように付ける。
+- 測り直し方：`node scripts/calibrate/cpu-level-selfplay.mjs --players L21,L21nobelief --gap 1 --games 200 --workers 4 --opening-plies 6`。詰めろに気づく手数を試すときは`L30sight+2`のように付ける。
 
 ## 2026-10-28：人間らしいCPUの選び方（強さは今の表にそろえる）
 
 - Lv10〜48（15級〜タイトル保持者）の手の選び方を、`docs/cpu-human-model-design.md`の12章の人間らしい選び方にした（`src/core/ai/human-model.mjs`）。温度の抽選とわざと選ぶ見落としをやめ、見えにくさつきの気づき・正規分布の判断のぶれ（温度×1.28）・指す前の台無しの確認で選ぶ。探索量・候補数・温度・`source`の値は変えていない。
 - 同じLvの今までの選び方（`L<n>classic`）との自己対局で、Lv16〜46は誤差の範囲（−70〜+35、±45〜55）。Lv10〜12は約R60〜80強い（A級の台無しを止めるため。ぶれを1.6倍にしても、B級と小さな損を止める率を下げても変わらない）。表は12-3。
-- 測り直し方：`node scripts/cpu-level-selfplay.mjs --players L28,L28classic --gap 1 --games 60 --workers 3 --opening-plies 6`。間違いの種類は`node scripts/cpu-mistake-report.mjs --levels 12,20,33`と`--classic`で比べる。
+- 測り直し方：`node scripts/calibrate/cpu-level-selfplay.mjs --players L28,L28classic --gap 1 --games 60 --workers 3 --opening-plies 6`。間違いの種類は`node scripts/calibrate/cpu-mistake-report.mjs --levels 12,20,33`と`--classic`で比べる。
 - Lv10〜13が実際に遊んで強すぎたら、`source`を少し下げて合わせる（台無しの確認は緩めない。設計7-3）。
 
 ## 2026-10-28：CPU同士の強さの測り直し（観戦の段階0）
 
 設定は変えていない。観戦する対局をエンジンで指させる検討（`docs/tournament-relay-design.md`の20章）のために測った。
 
-- `node scripts/cpu-level-selfplay.mjs --players L14,L18,L22,L26,L30,L34,L38,L42,L46,L49 --games 12 --gap 2 --workers 4 --opening-plies 8`（204局、L14を0）：L18 157・L22 541・L26 823・L30 1043・L34 1389・L38 1542・L42 1782・L46 1882・L49 2220（標準誤差±100〜240）。1Lvあたり約63で、表を作ったときの間隔どおり。千日手・持将棋・手数の上限は0局。
+- `node scripts/calibrate/cpu-level-selfplay.mjs --players L14,L18,L22,L26,L30,L34,L38,L42,L46,L49 --games 12 --gap 2 --workers 4 --opening-plies 8`（204局、L14を0）：L18 157・L22 541・L26 823・L30 1043・L34 1389・L38 1542・L42 1782・L46 1882・L49 2220（標準誤差±100〜240）。1Lvあたり約63で、表を作ったときの間隔どおり。千日手・持将棋・手数の上限は0局。
 - 1局の時間（1コア）：L30以下3〜10秒、L30〜42で9〜18秒、L42〜46で45秒、L46〜49で132秒。
 - 読む量を4分の1にした上のLv（`L38n14462,L42n26150,L46n60092,L49n180000`、36局）：順は同じで、差は大きくなる（L38を0としてL49が1289）。
 
@@ -70,7 +70,7 @@ Game Nintendo D:4-1・4-4・4-10、Implementation 8章（難しさは測った�
 
 ### 確かめ（新しいLvどうし）
 
-`node scripts/cpu-level-selfplay.mjs --players L0,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,L13 --games 20 --gap 2 --workers 3`（460局、L0を0）:
+`node scripts/calibrate/cpu-level-selfplay.mjs --players L0,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,L13 --games 20 --gap 2 --workers 3`（460局、L0を0）:
 
 | Lv | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 13 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -226,8 +226,8 @@ Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempt
 反転した同じ局面の反応率は85.5/86.5/91/96/97%。高いレベルは3四歩や3二銀の受けを選ぶため、逃げだけの割合は上がらない。
 受からない局面で方針が発動したときのtake率は、Lv1が24/26（92.3%）、Lv10が18/42（42.9%）。気づかない局面では方針を決めない。
 
-再現: `node scripts/cpu-position-set-report.mjs --runs 200 --levels 1,3,5,8,10 --out result.json`、
-`node scripts/cpu-level-selfplay.mjs --players L1,L5,L10 --games 10 --gap 2 --workers 2 --out result.json`。
+再現: `node scripts/calibrate/cpu-position-set-report.mjs --runs 200 --levels 1,3,5,8,10 --out result.json`、
+`node scripts/calibrate/cpu-level-selfplay.mjs --players L1,L5,L10 --games 10 --gap 2 --workers 2 --out result.json`。
 
 ## 2026-10-22 段級位の作り直し（15級〜タイトル保持者）
 
@@ -243,7 +243,7 @@ Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempt
 
 ### 測定（Lv11〜39）
 
-もとの校正のLvを並べて自己対局で測った（`node scripts/cpu-level-selfplay.mjs --players e14.9,e18,e21,e24,e27,e30,e31.5,e33,e34,e35,e36,e37,e38,e39,L40 --games 12 --gap 2 --workers 4 --opening-plies 8`、
+もとの校正のLvを並べて自己対局で測った（`node scripts/calibrate/cpu-level-selfplay.mjs --players e14.9,e18,e21,e24,e27,e30,e31.5,e33,e34,e35,e36,e37,e38,e39,L40 --games 12 --gap 2 --workers 4 --opening-plies 8`、
 324局のうち、Lv40との組の残り4局を打ち切って320局。e14.9を0としたレーティング）:
 
 | もとのLv | 14.9 | 18 | 21 | 24 | 27 | 30 | 31.5 | 33 | 34 | 35 | 36 | 37 | 38 | 39 | Lv40 |
@@ -268,7 +268,7 @@ Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempt
 
 ### 確かめ（新しいLvどうし）
 
-`node scripts/cpu-level-selfplay.mjs --players L10,L11,L12,L13,L14,L15,L17,L20,L23,L26,L29,L32,L35,L37,L39 --games 10 --gap 1 --workers 3 --opening-plies 8`（140局、L10を0）:
+`node scripts/calibrate/cpu-level-selfplay.mjs --players L10,L11,L12,L13,L14,L15,L17,L20,L23,L26,L29,L32,L35,L37,L39 --games 10 --gap 1 --workers 3 --opening-plies 8`（140局、L10を0）:
 
 | Lv | 10 | 11 | 12 | 13 | 14 | 15 | 17 | 20 | 23 | 26 | 29 | 32 | 35 | 37 | 39 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -277,7 +277,7 @@ Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempt
 
 - 全体では6級（Lv10）からタイトル保持者（Lv39）まで約1,700上がり、1Lvあたり約60で、決めた間隔（約69）に近い。
 - 隣どうしは1組10局なので誤差（±130〜±340）が大きく、順が入れ替わったところがある（3級のLv13と2級のLv14、若手プロのLv37とタイトル保持者のLv39）。もとの校正のLv14.9〜30（4級〜2級のsource）は、前の測定でも差がほとんどない区間で、ここを分けるには、1組の局数を増やした測定がいる。
-- 触った人の感想と、やこびノートの申告と成績（`scripts/human-calibration-report.mjs`）で直す。直すときは`CPU_STRENGTH_PRESETS`の`source`を変え、表示名とLvの数は変えない。
+- 触った人の感想と、やこびノートの申告と成績（`scripts/calibrate/human-calibration-report.mjs`）で直す。直すときは`CPU_STRENGTH_PRESETS`の`source`を変え、表示名とLvの数は変えない。
 
 ## 2026-10-21 低級帯（Lv11〜24）の付け替え
 
@@ -285,7 +285,7 @@ Lv11以上の校正途中の結果は`results/cpu-purposeful-calibration-attempt
 Game Nintendo D:4-1（初心者にはやさしく）・4-10（思っているより難易度を下げる）と、Implementation 8章（難しさは測った値で決める）に従い、
 自己対局で強さを測り直して、表示の段級位はそのままに、各Lvへ当てる設定を付け替えた。
 
-測り直し（`node scripts/cpu-level-selfplay.mjs`、隣から2つ先まで、各組24局、序盤8手をばらす。Lv8を0としたレーティング）:
+測り直し（`node scripts/calibrate/cpu-level-selfplay.mjs`、隣から2つ先まで、各組24局、序盤8手をばらす。Lv8を0としたレーティング）:
 
 | Lv | 8 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 | 20 | 22 | 25 | 28 | 30 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -424,7 +424,7 @@ Lv10で「駒をただで渡す王手」が多い不具合を直し、強さを�
 ## 2026-10-19 間違いの種類の測定と、人間らしいCPUの設計（2026-10-28に実装）
 
 ユーザーの指摘「前までのCPUは少し強すぎた。ただし、対局を台無しにする人間らしくないミスは見過ごせない」を受けて、
-大きな損の手を見える深さで分けて測った（`node scripts/cpu-mistake-report.mjs`。審判80,000nodesで最善手と同じ探索で比べ、互角に近い局面だけを数える）。
+大きな損の手を見える深さで分けて測った（`node scripts/calibrate/cpu-mistake-report.mjs`。審判80,000nodesで最善手と同じ探索で比べ、互角に近い局面だけを数える）。
 取って取り返すまでの読みで800以上の駒を取られる手は、今のLv20で着手の約2%、Lv30で約0.7%だった（2回の測定の合計。エンジンの最善手は0%）。
 200〜1,000nodesのエンジンの最善手は平均損失88〜109で、今のLv30（179）より小さく、Lv11〜30の弱さは手の選び方の抽選から生まれている。
 結果の表と、気づき・読み・判断のぶれで弱さを出す新しい設計（レベル表、台無しの手を防ぐ仕組み、校正の目標）は`cpu-human-model-design.md`にある。
@@ -569,7 +569,7 @@ Lv40「藤井聡太並み」をCPU対局の上限とする。藤井聡太より�
 
 ## 校正方法
 
-`scripts/cpu-level-selfplay.mjs`は、ブラウザと同じWASMエンジンをNode上で動かし、CPU同士を自動対局させる。
+`scripts/calibrate/cpu-level-selfplay.mjs`は、ブラウザと同じWASMエンジンをNode上で動かし、CPU同士を自動対局させる。
 選手ごとに別のエンジンを使い、置換表を共有しない。120手以降は8手ごとに3,000nodesで形勢を判定し、
 評価値4,000以上の差で打ち切る。256手に達した場合は10,000nodesで判定し、800未満なら引き分けにする。
 結果は引き分けを0.5勝としたBradley-Terryモデルでレーティングに換算する。
@@ -579,7 +579,7 @@ Lv40「藤井聡太並み」をCPU対局の上限とする。藤井聡太より�
 1. 技量0〜0.8の21点を、隣と2つ先の相手までそれぞれ70局対局させた(2,730局)。
 2. 旧版のLv1・6・10・14の設定を、技量0.2〜0.55の各点と30局ずつ対局させた。
 3. 技量0〜0.15を0.01刻みで、3つ先の相手までそれぞれ80局対局させた(3,840局)。
-4. `scripts/cpu-level-assign.mjs`で、技量に対するレーティングを単調な折れ線にした。
+4. `scripts/calibrate/cpu-level-assign.mjs`で、技量に対するレーティングを単調な折れ線にした。
    技量0.8より先は末尾の傾きで技量1まで延ばした。
 
 自動対局での位置は技量0を0として次のとおりだった(1.と2.の結果)。
@@ -597,7 +597,7 @@ Lv40「藤井聡太並み」をCPU対局の上限とする。藤井聡太より�
 | 旧Lv10(十級) | 1,837 | Lv21 |
 | 旧Lv14(六級) | 2,216 | Lv23 |
 
-基準点にはユーザー報告を使った(`node scripts/cpu-level-assign.mjs <1.と2.の結果> --anchor old6000=20`)。
+基準点にはユーザー報告を使った(`node scripts/calibrate/cpu-level-assign.mjs <1.と2.の結果> --anchor old6000=20`)。
 旧Lv6をLv20に置き、ぴよ将棋Lv15相当の人から見て5段階上とした。
 Lv0からLv20までは約85、Lv20からLv40までは約156の等間隔に割り付けた。
 3.の細かい測定は版D〜Fの割り付けに使った。版Fの割り付けは`--anchor s0.109=10 --curve smooth --first-step 35`で再現できる。
@@ -655,7 +655,7 @@ Lv0からLv20までは約85、Lv20からLv40までは約156の等間隔に割り
 - ぴよ将棋とはエンジン、評価関数、候補選択方法が異なる。段級位の表示はあくまで目安である。
 - 技量0.8より上は実測ではなく延長である。上位の対局は1局が長く、校正の優先度も低いため、必要になったら測る。
 - エンジンまたは評価関数を更新した場合は、同じ設定を同じ棋力とみなさず校正し直す。
-- 1手当たりの評価損は`node scripts/cpu-humanlike-report.mjs`で測れる。サンプル局面の偏りで順位が入れ替わるため、
+- 1手当たりの評価損は`node scripts/calibrate/cpu-humanlike-report.mjs`で測れる。サンプル局面の偏りで順位が入れ替わるため、
   強さの順序は自動対局で判断する。
 
 ## 比較基準
@@ -693,7 +693,7 @@ Lv0だけは練習目的で、合法な作戦手を通常の自然さ抽選よ�
 2026-10-07の組み替えで級位と段位が11レベル上へずれたため、診断が実際より約11レベル低く出た。
 現在のレベル表で測り直し、対応を作り直した。
 
-`node scripts/cpu-humanlike-report.mjs --games 6 --trials 3`の結果(36局面×3回、基準探索30,000nodes、
+`node scripts/calibrate/cpu-humanlike-report.mjs --games 6 --trials 3`の結果(36局面×3回、基準探索30,000nodes、
 1手1,000で打ち切った平均損失。標準誤差は5〜90で、弱いレベルほど大きい)。
 
 | Lv | 平均損失 | Lv | 平均損失 | Lv | 平均損失 |
@@ -714,7 +714,7 @@ Lv12〜35では、Lvが損失の対数にほぼ直線で並ぶ(Lv = 94.59 − 14
 
 ### プロ棋士の指し手との比較（2026-10-09）
 
-`node scripts/human-acpl.mjs --eras all`で、リポジトリにあるプロ棋士の代表局(8局)の6〜60手目を、
+`node scripts/calibrate/human-acpl.mjs --eras all`で、リポジトリにあるプロ棋士の代表局(8局)の6〜60手目を、
 CPUの測定と同じ基準(30,000nodes、1手1,000で打ち切り、形勢±1,500以上は除く)で採点した。
 
 | 棋譜 | 平均損失 | 棋譜 | 平均損失 |
@@ -750,7 +750,7 @@ Lv36〜40の差は、この測定では分からない(頭打ち)。プロの代
 集めた戦績データは次のスクリプトで申告ごとに集計する(計算は`src/core/ai/human-calibration.mjs`)。
 
 ```sh
-node scripts/human-calibration-report.mjs [--min-games 20] a.json b.json ...
+node scripts/calibrate/human-calibration-report.mjs [--min-games 20] a.json b.json ...
 ```
 
 - 1ファイルに1人分のJSONか、その配列を入れる。何人分でも合わせて集計する。
@@ -771,7 +771,7 @@ Lv30以下のCPUに、人間らしい危険への態度を入れた(`cpu-move-ch
 - 追加の読みは候補1手につき1回(探索量はそのレベルの探索量か1000の大きい方)で、Node.jsの計測では1手あたり15〜18ミリ秒増えた。
   選び直しが起きるのは、Lv25で着手の約14%、Lv30で約17%。
 
-同じレベルで、危険への態度あり・なしを400局ずつ対局させた結果(`scripts/cpu-level-selfplay.mjs --players L15,L15norisk --games 400 --gap 1 --opening-plies 8 --seed 4242`)。
+同じレベルで、危険への態度あり・なしを400局ずつ対局させた結果(`scripts/calibrate/cpu-level-selfplay.mjs --players L15,L15norisk --games 400 --gap 1 --opening-plies 8 --seed 4242`)。
 数値は「なし」から見たレーティング差で、正なら「あり」が弱い。
 
 | レベル | 両方 | 無難な手だけ | 勝負手だけ |
@@ -787,7 +787,7 @@ Lv15では約1.5レベル分弱くなっているため、表示名どおりに�
 依頼：「棋士の強さの分布が実際に近いか確かめたい。下位と上位の棋士の強さの差が大きすぎる気がする」。ユーザーは大会の難易度8でほとんどの棋士と拮抗し、天鷺善彦（R2130）とは難易度3〜4で拮抗する。
 
 - 名簿のレーティングは実物の分布（平均1555・標準偏差145）に合わせてある。大会では差を0.6倍に縮め、「1Lv＝R60」としてLvへ写す（`ryuo-strength.mjs`の`WORLD_SPREAD`・`RATING_PER_LEVEL`）。難易度8（棋力Lv20の人の世界）で、6組の平均はLv20.5、1組の平均はLv23.9、竜王（R1950）はLv25.5、善彦はLv27.3。善彦を拮抗させるのに難易度を4〜5下げる（6〜7.5Lv）というユーザーの手ざわりはこの換算の計算どおり。
-- 確かめたいのは「1Lvの差が本当に狙いの強さの差になっているか」。自己対局で測った（`node scripts/cpu-level-selfplay.mjs --players L14,L17,L20,L22,L24,L27 --gap 3 --games 60 --workers 4 --opening-plies 8`の720局と、`--players L19,L20,L21,L22 --pairs L19:L20,L20:L21,L21:L22 --games 60`の180局。900局をまとめてEloを当てはめ、L14を0とした）:
+- 確かめたいのは「1Lvの差が本当に狙いの強さの差になっているか」。自己対局で測った（`node scripts/calibrate/cpu-level-selfplay.mjs --players L14,L17,L20,L22,L24,L27 --gap 3 --games 60 --workers 4 --opening-plies 8`の720局と、`--players L19,L20,L21,L22 --pairs L19:L20,L20:L21,L21:L22 --games 60`の180局。900局をまとめてEloを当てはめ、L14を0とした）:
 
 | Lv | 14 | 17 | 19 | 20 | 21 | 22 | 24 | 27 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

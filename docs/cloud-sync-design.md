@@ -118,7 +118,7 @@
 3. C3：ログインのページ（`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`・`build`と`build-hosting`）。
 4. C4：対局画面のつなぎ（`src/composables/useCloudSync.ts`）、シートの組と段、ホームの状態、データリセットの一言。
 5. C5：引き継ぎコードの掃除（`save-transfer-design.md`の6章）。
-6. C6：エミュレーターでの通しの確認（`scripts/cloud-sync-check.mjs`）、ブラウザの4つの大きさ、文書、コミット、公開。
+6. C6：エミュレーターでの通しの確認（`scripts/check/cloud-sync-check.mjs`）、ブラウザの4つの大きさ、文書、コミット、公開。
 
 ## 9. ユーザーがコンソールですること
 
@@ -131,12 +131,12 @@
 
 - 処理：`src/core/save/cloud-sync.mjs`（`decideSync`・`saveFingerprint`・`isFreshSave`・`refreshSession`・`readCloudHead`・`downloadCloudSave`・`uploadCloudSave`・`deleteCloudSave`・言葉`CLOUD_SYNC_TEXT`）、設定`src/core/save/firebase-config.mjs`、縮め方`save-cloud.mjs`の`packText`・`unpackText`。テストは`cloud-sync.test.mjs`（Firestoreのまねで、条件つきのまとめ書き・食い違い・分ける・消す・ほかの人の印）と`src/auth/login-text.test.mjs`。
 - 進め方：`src/composables/useCloudSync.ts`。対局画面の準備の最初（`defineProps`の直後）で呼び、開いた直後の記録で「この端末が変わったか」を決める。読み込んで読み直した直後（20秒以内）にまた受け取ることになったら、繰り返さずに聞く（読み直しが続かないように）。
-- ログインのページ：`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`（`dist/auth/login.js`、縮めて約43KB）。`firebase.json`と`scripts/serve-static.mjs`は、このページだけCOOPを`same-origin-allow-popups`、COEPを`unsafe-none`にする。`build-hosting.mjs`が中身に版を付ける。
+- ログインのページ：`auth.html`・`src/auth/login-page.ts`・`vite.auth.config.js`（`dist/auth/login.js`、縮めて約43KB）。`firebase.json`と`scripts/check/serve-static.mjs`は、このページだけCOOPを`same-origin-allow-popups`、COEPを`unsafe-none`にする。`build-hosting.mjs`が中身に版を付ける。
 - 画面：`SaveTransferSheet.vue`の同期の組（`data-sync-group`）・どちらを使うかの段（`cloud-choice`）・クラウドの記録を消す段（`cloud-delete`）、ホームの「引き継ぎ・同期」と状態（`data-sync-status-text`）と一言（`data-sync-toast`）、データリセットの確認の一言（`data-reset-cloud-note`）。どちらを使うかの札はこの端末を「最後に遊んだ日時」、クラウドを「保存した日時」で見分ける。
 - ルール：`firestore.rules`の`cloudSaves/{uid}`と`parts/{part}`。
 - 確かめたこと：
   - 自動テスト（全体で2764件）、型0件、ビルド。
-  - FirestoreとAuthenticationのエミュレーターで、`scripts/cloud-sync-check.mjs`の29項目（2台の端末をまねて、ログインして保存・記録のない端末で聞かずに受け取る・隠れたときに送る・両方で変えたら聞く（初期フォーカスは「あとで決める」）・クラウドを選んで置き換わる・ほかの人の印では読めない・決まっていない項目は書けない・消す段の初期フォーカスは「戻る」・消すとログアウトして記録は残る・ほかの端末も次に開いたときにログアウト）。シートと選ぶ段は390×844・820×1180・1366×768・844×390で横にはみ出さない。
+  - FirestoreとAuthenticationのエミュレーターで、`scripts/check/cloud-sync-check.mjs`の29項目（2台の端末をまねて、ログインして保存・記録のない端末で聞かずに受け取る・隠れたときに送る・両方で変えたら聞く（初期フォーカスは「あとで決める」）・クラウドを選んで置き換わる・ほかの人の印では読めない・決まっていない項目は書けない・消す段の初期フォーカスは「戻る」・消すとログアウトして記録は残る・ほかの端末も次に開いたときにログアウト）。シートと選ぶ段は390×844・820×1180・1366×768・844×390で横にはみ出さない。
   - 公開前のお試しのURL（プレビューのチャンネル）で、`auth.html`だけ見出しが変わり、`game.html`と`/`はCOOP/COEPのままであること。
 - 確かめていないこと：本物のGoogleアカウントでのログイン（Firebaseのコンソールで有効にするまでできない。9章）と、本物の2台の端末での同期。
 

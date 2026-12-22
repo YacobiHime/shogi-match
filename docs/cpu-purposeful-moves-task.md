@@ -48,7 +48,7 @@ git diff --check
 | `src/screens/match/ShogiMatchGame.vue`の`scheduleCpuMove`（「Lv1〜10はロジックAIで指す」のコメントのあたり）と`scheduleReviewCpuMove` | 手の選び方の分かれ道。`usesLogicAi(level)`ならロジックAI、そうでなければ`chooseCpuMove`。`verify`（`cpuOversightVerifier`、`searchmoves`つきの追加探索）と`probe`（`cpuRiskProbe`）を渡している。序盤の作戦の手（`allowedOpeningMove`）と序盤傾向で絞った合法手（`allowedCpuMoveList`）もここで決まる |
 | `src/core/rules/piece-movement.mjs` | 盤の計算（`parseSfenState`・`applyUsiToBoard`・`attackedSquares`・`attackersOf`・`isHanging`・`countHanging`・`relativeRank`・`relativeFile`など） |
 | `src/core/world/player-character.mjs` | 竜王戦の棋士の棋風（`style`）・特徴（`traits`）・詰みを見つける確率（`mateFinding`） |
-| `scripts/lib/node-engine.mjs` | Node上でエンジンを動かす（`createNodeEngine`・`search`）。自己対局（`scripts/cpu-level-selfplay.mjs`）と人間らしさの計測（`scripts/cpu-humanlike-report.mjs`）が使う |
+| `scripts/lib/node-engine.mjs` | Node上でエンジンを動かす（`createNodeEngine`・`search`）。自己対局（`scripts/calibrate/cpu-level-selfplay.mjs`）と人間らしさの計測（`scripts/calibrate/cpu-humanlike-report.mjs`）が使う |
 
 ---
 
@@ -244,7 +244,7 @@ export function analyzePosition(sfen, options) { ... }
 
 ## 5. 段階3：Lv11〜39をロジックと評価値で指す（切り替えの設定つき）
 
-対象: 新規`src/core/ai/aware-move-choice.mjs`（とテスト）、`src/core/ai/strength-settings.mjs`、`src/screens/match/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/cpu-humanlike-report.mjs`・`scripts/cpu-level-selfplay.mjs`。
+対象: 新規`src/core/ai/aware-move-choice.mjs`（とテスト）、`src/core/ai/strength-settings.mjs`、`src/screens/match/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/calibrate/cpu-humanlike-report.mjs`・`scripts/calibrate/cpu-level-selfplay.mjs`。
 
 ### 5-1. 設定（`strength-settings.mjs`）
 
@@ -336,8 +336,8 @@ export async function chooseAwareMove(options) { ... }
 
 ### 5-6. 計測（スクリプト）
 
-- `scripts/cpu-humanlike-report.mjs`と`scripts/cpu-level-selfplay.mjs`に、`--hybrid`（`logicHybrid`を真にする）を足す。
-- 局面集の計測スクリプト（新規`scripts/cpu-position-set-report.mjs`）: Node上のエンジン（`createNodeEngine`・`search`）で、局面集の各局面・先後の両方を、Lv11・20・30・39に各100回選ばせ、手の分布・目的の無い手の割合・関係ない歩打ちの割合・`policy`を出力する。新旧（`--hybrid`の有無）を並べる。
+- `scripts/calibrate/cpu-humanlike-report.mjs`と`scripts/calibrate/cpu-level-selfplay.mjs`に、`--hybrid`（`logicHybrid`を真にする）を足す。
+- 局面集の計測スクリプト（新規`scripts/calibrate/cpu-position-set-report.mjs`）: Node上のエンジン（`createNodeEngine`・`search`）で、局面集の各局面・先後の両方を、Lv11・20・30・39に各100回選ばせ、手の分布・目的の無い手の割合・関係ない歩打ちの割合・`policy`を出力する。新旧（`--hybrid`の有無）を並べる。
 - 計測の結果（新旧の表）は段階4で`docs/difficulty-calibration.md`に記録する。段階3ではコミットの本文に要点を書く。
 
 ### 5-7. 受け入れ条件

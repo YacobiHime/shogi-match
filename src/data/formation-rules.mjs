@@ -76,7 +76,7 @@ export const FORMATION_CASTLE_RULES = Object.freeze([
 //   visited   : 1局のうちに、自分のその駒がそのマスにいたことがある(駒の通り道。「四間から三間」など)
 //   battle    : 戦型(相掛かり・矢倉など。formation-trackerのbattle)がこの名前
 //   maxPly    : 名前を付けるのはこの手数まで(既定は戦法の60手。奇襲・急戦は早く)
-// 形は一般の説明(定跡書・用語辞典の図)から書いた目安で、監査(scripts/formation-audit.mjs)と実戦で確かめて直す。
+// 形は一般の説明(定跡書・用語辞典の図)から書いた目安で、監査(scripts/check/formation-audit.mjs)と実戦で確かめて直す。
 export const FORMATION_STRATEGY_RULES = Object.freeze([
   // 振り飛車(居飛車相手)
   // 居玉の四間飛車で、右の歩・桂から攻める形。ひらがなすいしょうの規則(1六歩・7七角・3八銀まで全部)は狭く、

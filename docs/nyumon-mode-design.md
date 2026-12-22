@@ -141,7 +141,7 @@ src/screens/school/ShogiTutorial.vue              入門モードの画面
 - 中身のあるレッスン：48（準備中なし）。
 - ファイル：`src/core/school/tutorial-curriculum.mjs`（カリキュラム）、`src/core/school/tutorial-runner.mjs`（正誤判定）、`src/core/school/tutorial-progress.mjs`（進捗）、`src/core/school/tutorial-watch-games.mjs`（観戦の棋譜）、`src/screens/school/ShogiTutorial.vue`（画面）
 - `replay`ステップは棋譜（`moves`）を`from`手目の局面から「戻る」「次の手」で1手ずつ再生する。`notes`は、その手を指した直後の手数をキーにした解説で、解説のない手は「▲7六歩と指したよ。」と表示する。最後の手まで見ると「次へ」を出す。棋譜の途中で「実力者の次の一手」を当てる問いは同じ棋譜の手順を`moves`に持つ`find-move`・`mate`ステップを間に挟んで作る。
-- 観戦の棋譜2局は8手目までを手で決め、先手（実力者）をやねうら王の15万nodes探索の最善手、後手（初心者）をCPU Lv12・Lv8で指し継いで作った（`scripts/tutorial-watch-game.mjs`。乱数の種を指定すれば同じ棋譜を再現できる）。後手の悪手の指摘はそのときの最善手をもとに書いている。自動テストで、解説の先頭に書いた指し手が棋譜の手と一致することを確かめている。
+- 観戦の棋譜2局は8手目までを手で決め、先手（実力者）をやねうら王の15万nodes探索の最善手、後手（初心者）をCPU Lv12・Lv8で指し継いで作った（`scripts/build/tutorial-watch-game.mjs`。乱数の種を指定すれば同じ棋譜を再現できる）。後手の悪手の指摘はそのときの最善手をもとに書いている。自動テストで、解説の先頭に書いた指し手が棋譜の手と一致することを確かめている。
 - 「3手詰めに挑戦」の3題は、1手詰めがなく、正解の初手に相手がどう応じても次の1手で詰むことを自動テストで確かめている。
 - 盤で指すステップ（`move-piece`・`find-move`・`mate`）は、正解すると「正解！」を約1秒見せてから自動で次へ進む。自動で進むので「次へ」ボタンは出さない。選択肢も、正解すると解説を読む時間（`choiceAdvanceDelay`、1.4〜4.2秒）をとってから自動で進む（2026-10-16から）。
 
@@ -1283,7 +1283,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 
 ### 23-4. 目標の手数（初期値）
 
-攻め手と、同じ形の点で読む受け手（深さ4）を指させて、囲いごとに4局ずつ測った（`scripts/castle-siege-report.mjs`。読みの時間を局ごとに変えて手順を散らした）。
+攻め手と、同じ形の点で読む受け手（深さ4）を指させて、囲いごとに4局ずつ測った（`scripts/calibrate/castle-siege-report.mjs`。読みの時間を局ごとに変えて手順を散らした）。
 
 | 囲い | 凌いだ手数（4局） | 目標（★1・★2・★3） |
 |---|---|---|
@@ -1313,7 +1313,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 - レッスン: `tutorial-curriculum.mjs`の`SIEGE_VOLUMES`・`SIEGE_LESSONS`、コース`TUTORIAL_COURSES`の`siege`。
 - 自己ベスト: `tutorial-progress.mjs`の`siegeBest`・`recordSiegeResult`（教室の記録`tutorial`の中の`siege`）。
 - 画面: `ShogiTutorial.vue`の`siegeAttack`・`onSiegeMove`・`finishSiege`・`siegeChips`・`siegeReport`・`retryLesson`（結果の「もう一度」は説明を飛ばす）、地図のマスの自己ベスト`siegeNodeBest`。
-- 測定: `scripts/castle-siege-report.mjs`。
+- 測定: `scripts/calibrate/castle-siege-report.mjs`。
 
 ### 23-7. 実装（2026-12-07、実装・自動テスト済み）
 

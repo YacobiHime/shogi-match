@@ -1,4 +1,4 @@
-// 詰将棋解答選手権の一般戦の9〜15手詰め。元データから選んで生成したもので、手で書き換えない(scripts/build-long-tsume.py)。
+// 詰将棋解答選手権の一般戦の9〜15手詰め。元データから選んで生成したもので、手で書き換えない(scripts/build/build-long-tsume.py)。
 //
 // 出典: Shinta Nakayama, "Generated Tsume-Shogi" v6 (2026), Hugging Face, https://huggingface.co/datasets/tokoroten-jp/generated-tsume-shogi
 // ライセンス: CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）。局面と手順はそのまま使っている。

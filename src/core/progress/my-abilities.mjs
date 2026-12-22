@@ -33,7 +33,7 @@ export const AXIS_MODELS = Object.freeze({
   stability: Object.freeze({ kind: 'rate', a: 0.113, b: -0.07016, shrink: 60 }),
   mate: Object.freeze({ kind: 'rate', a: 1.2952, b: 0.06667, shrink: 8 }),
   // 視野・発想(2026-10-30。docs/player-abilities-design.mdの13-7)。CPUの88局(Lv2〜46を4Lvおき)を同じ段階解析で読み、
-  // めったに起きないことを数えるので、Lvごとに合わせた割合を当てはめた(scripts/my-ability-axis-calibration.mjs)。
+  // めったに起きないことを数えるので、Lvごとに合わせた割合を当てはめた(scripts/calibrate/my-ability-axis-calibration.mjs)。
   // 視野は強いほど1%前後まで下がるので、割合の下限(floor)を0.5%にする(2%で打ち切るとLv35で頭打ちになる)。
   vision: Object.freeze({ kind: 'rate', a: -1.5617, b: -0.06678, shrink: 120, floor: 0.005 }),
   idea: Object.freeze({ kind: 'rate', a: -1.257, b: 0.0512, shrink: 10 }),

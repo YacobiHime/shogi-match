@@ -21,7 +21,7 @@
 - 送り先：Firestoreの`feedback`（REST）。ルールは作るだけを許し、読む・直す・消すは断る。項目・型・種類と場所の一覧・文の長さ（1〜800）・局面の長さ（200まで）を決める。
 - 送る場所：公式の公開先（`shogi-64125.web.app`・`firebaseapp.com`）だけ。ほかでは入口を出さない。
 - いたずらへの備え：1台の端末で1日5回まで（`feedback:v1`に日と数）。消せば越えられるが、無料の書き込みの上限（2万／日）に比べて小さい。増えたら考え直す。
-- 読む：作者が`node scripts/feedback.mjs`で読む（3章）。リポジトリは公開なので、自由に書いた文はGitHubのIssueにしない（自作の定跡の送り物と違う）。
+- 読む：作者が`node scripts/ops/feedback.mjs`で読む（3章）。リポジトリは公開なので、自由に書いた文はGitHubのIssueにしない（自作の定跡の送り物と違う）。
 - 引き継ぎ・同期では運ばない（端末ごとの数）。データリセットでは「すべて」でだけ消える設定の鍵。
 - 作らないと決めたこと：返事（連絡先を集めない）・画面の写真をつける（個人の情報が写りうる・容量）・記録の中身をつける・ホームの入口（遊びの画面を混ませない）。
 - 検証方法：`src/core/save/feedback.test.mjs`、エミュレーターでルール、ブラウザで公開先の名前で開き4つの大きさで送る中身・入口・戻る操作。
@@ -46,5 +46,5 @@
 - シートは`src/screens/home/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
 - 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（画面の一覧`screens`・Escで閉じる）、メニューの`data-feedback-open`。
 - ノートの1行は`YakobiNote.vue`の`data-note-feedback`（`feedback`のイベント）。
-- ルールは`firestore.rules`の`feedback`。読む道具は`scripts/feedback.mjs`（`--all`・`--done <id>`・`--json`）。
+- ルールは`firestore.rules`の`feedback`。読む道具は`scripts/ops/feedback.mjs`（`--all`・`--done <id>`・`--json`）。
 - 公開（ルールとHostingのデプロイ）はまだ。公開するまで届かない。
