@@ -19,7 +19,7 @@ import { startingMastery, styleMastery } from './strategy-mastery.mjs';
 import { ADVICE_PER_GAME, addAdvice, adviceSpec, advisedCount, forgetAdvice, noteAdviceGame } from './disciple-advice.mjs';
 import { rulesSpec } from '../ai/rule-play.mjs';
 import {
-  battleKey, bookChainSteps, bookChoices, bookHeadline, bookRows, chooseBookCard, createPlanBook, learnCard, noteSeen, notePlanGames, offerLearn,
+  battleKey, branchLimit, bookChainSteps, bookChoices, bookHeadline, bookRows, chooseBookCard, createPlanBook, learnCard, learnedBranches, noteSeen, notePlanGames, offerLearn,
   inheritNotes, LEARNED_MASTERY, lineLimit, MASTER_CARD_PREFIX, masterCardId, masterNotes, noteResearch, opponentPlanSpec, planCard, planSpec, researchNotes, surpriseToLearn, unlockChain,
 } from './disciple-plans.mjs';
 import { charmList, checkAgeLimit, checkClash, checkScenes, overcomeSlump, pendingScene, queueScene, receiveCharms, useCharm, withCharm } from './disciple-events.mjs';
@@ -380,6 +380,7 @@ export function chooseAction(state, action) {
     const card = cardId ? planCard(cardId) : null;
     if (!card) return { state, result: { kind: 'none', text: '' } };
     const scale = MOOD_SCALE[clamp(Math.round(next.mood), -2, 2)] ?? 1;
+    const before = { mastery: next.planBook.cards[card.id].mastery, plan: currentStrength(next).levels?.plan };
     const gain = notePlanGames(next.planBook, card.id, { gain: Math.round(RESEARCH.mastery * scale) });
     // 作戦の勉強なので、作戦の能力値も少し伸びる(稽古の主な伸びの半分ほど。49-15)。
     const gains = { plan: Math.round(RESEARCH.plan * scale * diminish(next.stats.plan) * (next.aims.plan?.boost ?? 1)) };
@@ -390,7 +391,8 @@ export function chooseAction(state, action) {
     // 師匠(あなた)の棋譜を並べる(49-9のF5)。同じ作戦・飛車の向きの対局から研究ノートに写す。
     const copied = action.master?.length ? masterNotes(next.planBook, card.id, action.master) : { added: 0, games: 0 };
     const master = copied.added ? `。師匠の棋譜${copied.games}局から${copied.added}局面を研究ノートに写した` : '';
-    result = { kind: 'research', card: card.id, gain, gains, copied: copied.added, text: `${card.label}を研究した。熟練度＋${gain}（${now}）・作戦＋${gains.plan}${master}` };
+    const branches = learnedBranches(next.planBook, card.id, before.plan, before.mastery);
+    result = { kind: 'research', card: card.id, gain, gains, copied: copied.added, text: `${card.label}を研究した。熟練度＋${gain}（${now}）・作戦＋${gains.plan}${master}${branches.length ? `。${branches.join('。')}` : ''}` };
   } else if (action.kind === 'master') {
     const event = MASTER_EVENTS[(next.turn + Math.floor(rng.next() * 3)) % MASTER_EVENTS.length];
     const gains = Object.fromEntries(Object.entries(event.gains).map(([key, value]) => [key, Math.round(value * diminish(next.stats[key]))]));
@@ -639,7 +641,8 @@ export function teachMasterOpening(state, openingId) {
   const label = learnCard(next.planBook, cardId);
   if (!label) return { state, text: '' };
   next.log.push({ turn: next.turn, text: `師匠の定跡「${label}」を教わった` });
-  return { state: next, text: `${label}を教わりました。まずは${lineLimit(currentStrength(next).levels?.plan, next.planBook.cards[cardId]?.mastery ?? 0)}手目まで指してみます` };
+  const { branches: known = 0, branchesAll: all = 0, line = 0, moves = 0 } = bookRows(next.planBook, currentStrength(next).levels?.plan).find(({ id }) => id === cardId) ?? {};
+  return { state: next, text: `${label}を教わりました。まずは${Math.min(line, moves)}手目まで指してみます${known ? `。よく来る分かれも${known}つ覚えました` : all ? '。分かれは、指しこんで覚えます' : ''}` };
 }
 
 /**
@@ -771,7 +774,9 @@ export function playEvent(state, options = {}) {
   next.planBook = planBookOf(next);
   const news = [];
   if (today?.card) {
+    const before = next.planBook.cards[today.card.id]?.mastery ?? 0;
     notePlanGames(next.planBook, today.card.id, { games, wins: played.result.wins, gain: games * MASTERY_GAIN.game });
+    news.push(...learnedBranches(next.planBook, today.card.id, currentStrength(next).levels?.plan, before));
     // 囲いの続きは、その作戦で指した局数で開く(35-12)。
     const chained = unlockChain(next.planBook, today.card.id);
     if (chained) news.push(`${chained}まで組めるようになった`);
@@ -1137,7 +1142,7 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
   const plans = {
-    [side]: ownCard && uwate !== side ? planSpec(ownCard, { steps: bookChainSteps(book, ownCard.id, strength.levels?.plan), castles: knownCastles, limit: lineLimit(strength.levels?.plan, mastery) }) : null,
+    [side]: ownCard && uwate !== side ? planSpec(ownCard, { steps: bookChainSteps(book, ownCard.id, strength.levels?.plan), castles: knownCastles, limit: lineLimit(strength.levels?.plan, mastery), branches: branchLimit(strength.levels?.plan, mastery) }) : null,
     [other]: uwate === other ? null : rivalPick ? rivalPlanSpec(next.rival, rivalPick, level) : opponentPlanSpec(opponentStyle, level),
   };
   const opponent = {

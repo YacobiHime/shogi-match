@@ -180,7 +180,7 @@
           <li v-for="row in view.book.rows" :key="row.id" :data-disciple-plan-row="row.id">
             <b>{{ row.label }}</b>
             <small>{{ row.tierLabel }}・{{ row.vs }}　熟練度 {{ row.mastery }}・{{ row.games }}局{{ row.wins }}勝</small>
-            <small class="disciple__plan-line" :data-disciple-plan-line="row.id">定跡は{{ row.moves ? Math.min(row.line, row.moves) : row.line }}手目まで覚えている{{ row.moves ? `（全${row.moves}手）` : '' }}</small>
+            <small class="disciple__plan-line" :data-disciple-plan-line="row.id">定跡は{{ row.moves ? Math.min(row.line, row.moves) : row.line }}手目まで覚えている{{ row.moves ? `（全${row.moves}手）` : '' }}{{ row.branchesAll ? `・分かれは${row.branches}／${row.branchesAll}` : '' }}</small>
             <button v-if="row.memo" type="button" class="disciple__link disciple__note-open" :data-disciple-notes-open="row.id" @click="openNotes(row.id)">研究ノート {{ row.memo }}局面を見る</button>
             <small v-if="row.chainNow.length || row.chainNext" class="disciple__plan-chain">
               <template v-if="row.chainNow.length">囲いの続き {{ row.chainNow.join('→') }}</template>

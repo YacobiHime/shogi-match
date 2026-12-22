@@ -106,10 +106,10 @@ function masterCard(id) {
   const strategy = OPENING_STRATEGIES.find((entry) => entry.id === openingId);
   const definition = strategy ?? OPENING_CASTLES.find((entry) => entry.id === openingId);
   if (!definition) return null;
-  const moves = definition.blackMoves?.length ?? 0;
   const cached = masterCards.get(id);
   if (cached && cached.definition === definition) return cached.card;
   const kind = strategy ? 'strategy' : 'castle';
+  const source = definition.source ?? { moves: definition.blackMoves ?? [], branches: [] };
   const card = Object.freeze({
     id,
     strategyId: kind === 'strategy' ? openingId : '',
@@ -121,7 +121,8 @@ function masterCard(id) {
     integrated: false,
     label: definition.label ?? '師匠の定跡',
     master: true,
-    moves,
+    line: Object.freeze({ moves: source.moves, branches: source.branches }),
+    moves: source.moves.length,
   });
   masterCards.set(id, { definition, card });
   return card;
@@ -147,6 +148,34 @@ export function lineLimit(planLevel, mastery = 0) {
 /** たどれる手数の下限と上限。 */
 export const LINE_MIN = 5;
 export const LINE_MAX = 24;
+
+/**
+ * 弟子が覚えている分かれの数(docs/design/custom-opening-design.mdの14章)。作戦Lv12・熟練10で0、Lv30・熟練50で4、Lv49・熟練100で8。
+ * @param {number} planLevel 作戦の能力値のLv
+ * @param {number} mastery その作戦の熟練度(0〜100)
+ */
+export function branchLimit(planLevel, mastery = 0) {
+  const level = Math.max(0, Number(planLevel) || 0);
+  const known = Math.max(0, Math.min(100, Number(mastery) || 0));
+  return Math.min(BRANCHES_MAX, Math.floor(level / 15) + Math.floor(known / 20));
+}
+export const BRANCHES_MAX = 8;
+
+/** カードの分かれを、覚える順(その形になる見込みの大きい順)に。師匠の定跡でなければ空。 @param {any} card */
+const branchesOf = (card) => [...(card?.line?.branches ?? [])].sort((a, b) => (b.share ?? 0) - (a.share ?? 0) || a.after - b.after);
+
+/** 相手の手の行き先(「8四」)。手は先手基準の座標。 */
+function replySquare(usi) {
+  const [file, rank] = usi.replace('+', '').slice(-2);
+  return `${file}${'一二三四五六七八九'['abcdefghi'.indexOf(rank)]}`;
+}
+
+/** 熟練度が上がって新しく覚えた分かれの言葉(なければ空)。 @param {any} book @param {string} cardId @param {number} planLevel @param {number} before 上がる前の熟練度 */
+export function learnedBranches(book, cardId, planLevel, before) {
+  const all = branchesOf(planCard(cardId));
+  const learned = all.slice(branchLimit(planLevel, before), branchLimit(planLevel, book?.cards?.[cardId]?.mastery ?? 0));
+  return learned.map(({ reply }) => `相手が${replySquare(reply)}へ来る分かれを覚えた`);
+}
 
 /**
  * 囲いの続き(完成のあと、同じ対局のまま組める次の囲い。先頭がふつうの続き)。
@@ -184,12 +213,14 @@ const LONG_WINDOW = Object.freeze({ ply: 70, own: 35 });
 /**
  * 本局に渡す作戦(engine-game.mjsのspec.plans)。カードと、続けて組む囲いの数から作る。
  * @param {{ strategyId: string, castleId: string }} card
- * @param {{ steps?: number, adapt?: boolean, castles?: string[] | null, limit?: number }} [options] adaptは、相手の飛車の向きで囲いを組み替えるか。
+ * @param {{ steps?: number, adapt?: boolean, castles?: string[] | null, limit?: number, branches?: number }} [options] adaptは、相手の飛車の向きで囲いを組み替えるか。
  *   castlesは組み替えてよい囲い(弟子は作戦帳で知っている囲いだけ。省くとCPUと同じ候補)。
  *   limitは定跡をたどる自分の手の数(弟子はlineLimit。省くとCPUと同じ16手まで)
+ *   branchesは使える分かれの数(弟子はbranchLimit。師匠の定跡だけ)
  */
-export function planSpec(card, { steps = 0, adapt = true, castles = null, limit = 0 } = {}) {
+export function planSpec(card, { steps = 0, adapt = true, castles = null, limit = 0, branches = 0 } = {}) {
   if (!card) return null;
+  const known = branchesOf(card).slice(0, branches).sort((a, b) => a.after - b.after);
   const chain = card.castleId && !card.integrated ? castleChain(card.castleId, steps) : [];
   // 覚えた手数(lineLimit)まで定跡をたどる。囲いの続きを組むときは、続きの分だけ窓を広げたまま。
   const own = Math.max(1, Math.round(Number(limit) || 0));
@@ -201,6 +232,7 @@ export function planSpec(card, { steps = 0, adapt = true, castles = null, limit 
     adapt: Boolean(adapt && card.strategyId && !card.integrated && CPU_ADAPTIVE_CASTLES[card.strategyId]),
     window,
     ...(castles ? { castles: [...castles] } : {}),
+    ...(known.length ? { line: { moves: card.line.moves, branches: known } } : {}),
   };
 }
 
@@ -518,6 +550,9 @@ export function bookRows(book, planLevel = 0) {
       memo: Object.keys(book.notes?.[id] ?? {}).length,
       line: lineLimit(planLevel, entry.mastery),
       moves: card.master ? card.moves : 0,
+      // 覚えている分かれの数と、分かれの全部の数(分かれのない定跡は0)。
+      branches: Math.min(branchLimit(planLevel, entry.mastery), branchesOf(card).length),
+      branchesAll: branchesOf(card).length,
     };
   }).filter(Boolean).sort((a, b) => [...TIER_ORDER, 'surprise', 'master'].indexOf(a.tier) - [...TIER_ORDER, 'surprise', 'master'].indexOf(b.tier) || b.mastery - a.mastery);
 }

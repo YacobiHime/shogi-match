@@ -21,7 +21,7 @@ import { chooseLogicMove } from './logic-ai.mjs';
 import { classifyWin } from '../events/ryuo/ryuo-simulation.mjs';
 import {
   CP_PER_RATING, ONLY_MOVE_GAP, PLAN_LOSS_LIMIT, RELAY_MAX_PLIES, RELAY_VERSION, THEORY_PLY, createRelayClock, isMateCp,
-  openingPlanMove, openingPlanOf, rankedCandidates, relayPlan, storedPv, valueToCp,
+  openingPlanMove, openingPlanOf, planBranchStep, rankedCandidates, relayPlan, storedPv, valueToCp,
 } from '../relay/relay-game.mjs';
 import { winRate } from './move-selection.mjs';
 import { createFormationState, detectFormationSnapshot, formationMove, updateFormationState } from '../opening/formation-tracker.mjs';
@@ -281,7 +281,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         opponentMoves: moves.filter((_, index) => sideOf(index) !== side),
       });
     }
-    const planMove = openingPlanMove({ plans, side, ply, record, moves, legal: allowed, formations, lastCapture });
+    const planMove = openingPlanMove({ plans, side, ply, record, moves, legal: allowed, formations, lastCapture, sideAt: sideOf });
 
     const reasoner = player?.reason ?? null;
     const ownMoves = moves.filter((_, index) => sideOf(index) === side).length;
@@ -421,6 +421,8 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
         o: thought.skipped?.length ? 1 : 0, m: bestMate && !chosenMate ? 1 : 0, c: pressure ?? '', k: [...(thought.skipped ?? [])],
         s: thought.stage ?? '', r: thought.reason ?? '', l: (thought.line ?? []).slice(0, 4).join(' '), p: thought.depth ?? 0,
       };
+      // 覚えた分かれの手(docs/design/custom-opening-design.mdの14章)。
+      if (thought.reason === 'book' && planBranchStep(plans[side], { side, moves: moves.slice(0, -1), legal: allowed, sideAt: sideOf })?.move === usi) entry.d.n = 1;
       if (thought.advice) Object.assign(entry.d, { a: thought.advice, x: thought.exact ? 1 : 0 });
       // 心得(52-3のK4): gは使った心得、vはいい手の心得か(1)よくない手の心得か(0)、bは心得を使わずに考えた手、uは心得が裏目に出たか。
       if (thought.rule) {

@@ -318,7 +318,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）。
+- 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）。
 - 2026-12-22: `src/core`・画面・`scripts`・`docs`を分野のフォルダに分けた（中身は変えず移しただけ。`docs/structure-review.md`の7-4）。
 - 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/design/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
 - 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/design/home-roadmap-design.md`の9-20）。

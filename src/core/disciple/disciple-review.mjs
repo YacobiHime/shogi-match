@@ -166,6 +166,9 @@ export function addBookGame(state, entry) {
 /** 棋譜帳の一覧(新しい順)。 */
 export const bookList = (state) => [...(state?.games ?? [])].reverse();
 
+/** 教わった定跡の、覚えた分かれの手を指したときの一言(docs/design/custom-opening-design.mdの14章)。 */
+export const BRANCH_LINE = '教わった分かれの形です。覚えた手順で指します';
+
 /** 弟子の考えの一言(思考の記録の理由から。34-17)。 */
 export const THOUGHT_LINES = Object.freeze({
   magic: '駒を捨てる手ですが、読み切りました。これが妙手です', book: '定跡どおりに指します', follow: '研究してきた手です', rule: '心得どおりに指します', 'rule-avoid': '心得を守って、ほかの手にします', memo: '前にも指した形です。研究メモどおりに指します', mate: '詰みが見えました', 'mate-threat': '詰みまで読み切りました',
@@ -177,10 +180,11 @@ export const THOUGHT_LINES = Object.freeze({
 
 /**
  * 本局の手の記録から、弟子の考えの一言。思考の記録がない手(前の版・相手の手)は空。
- * @param {{ d?: { r?: string } } | null | undefined} entry
+ * @param {{ d?: { r?: string, n?: number } } | null | undefined} entry
  */
 export function thoughtLine(entry) {
   const reason = entry?.d?.r;
+  if (reason === 'book' && entry?.d?.n) return BRANCH_LINE;
   return reason ? THOUGHT_LINES[reason] ?? '' : '';
 }
 

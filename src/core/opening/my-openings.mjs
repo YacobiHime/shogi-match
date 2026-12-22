@@ -20,6 +20,7 @@ import {
 import { forgetOpeningFormations } from "./opening-formation.mjs";
 import { setCustomOpeningPlans } from "./opening-catalog.mjs";
 import { AUDIT_OPPONENTS, blockedPlanSteps, completionMismatches, simulateOpeningGuide } from "./opening-audit.mjs";
+import { matchedBranch } from "./opening-branch-line.mjs";
 import { COMMUNITY_OPENINGS } from "../../data/community-openings.mjs";
 
 export const MY_OPENINGS_KEY = "yacobihime:shogi-match:my-openings:v1";
@@ -245,16 +246,8 @@ export function normalizeBranch(raw) {
  */
 export function myOpeningLine(opening, { ownMoves, opponentMoves, playerFirst = true }) {
   const branches = opening.branches ?? [];
-  for (let index = 0; index < branches.length; index += 1) {
-    const branch = branches[index];
-    if (ownMoves.length < branch.after) continue;
-    const reply = opponentMoves[branch.after - 1 + (playerFirst ? 0 : 1)];
-    if (reply !== branch.reply) continue;
-    const prefix = opening.blackMoves.slice(0, branch.after);
-    const played = new Set(ownMoves.slice(0, branch.after));
-    if (!prefix.every((usi) => played.has(usi))) continue;
-    return { moves: [...prefix, ...branch.moves], branch: index };
-  }
+  const branch = matchedBranch(opening.blackMoves, branches, { ownMoves, opponentMoves, playerFirst });
+  if (branch >= 0) return { moves: [...opening.blackMoves.slice(0, branches[branch].after), ...branches[branch].moves], branch };
   return { moves: [...opening.blackMoves], branch: -1 };
 }
 
@@ -293,11 +286,13 @@ export function dropMyOpening(openings, id) {
 /** 定跡の定義(opening-guide.mjsの形)。 */
 export function buildMyOpeningDefinition(opening, line = null) {
   const classification = { rookStyle: opening.rookStyle };
+  // 基本の手順と分かれ(師匠の1年の弟子が読む。14章)。対局の途中で分かれの手順に入れ替えても、ここは変わらない。
+  const source = { moves: opening.blackMoves, branches: opening.branches ?? [] };
   if (line && line.length && line.join(" ") !== opening.blackMoves.join(" ")) {
     // 分かれの手順は、その手順の最後の形を完成形にする(駒を取る手があっても、自分の駒の行き先で決める)。
     return {
       id: opening.id, label: opening.label, family: "special", menuGroup: "shared-other", detectionNames: [], strictOrder: true,
-      guideSelectable: true, blackMoves: [...line], completionSquares: completionCandidates(line), classification, branchLine: true,
+      guideSelectable: true, blackMoves: [...line], completionSquares: completionCandidates(line), classification, source, branchLine: true,
     };
   }
   return {
@@ -311,6 +306,7 @@ export function buildMyOpeningDefinition(opening, line = null) {
     blackMoves: [...opening.blackMoves],
     completionSquares: opening.completionSquares.map(([square, kind]) => [square, kind]),
     classification,
+    source,
   };
 }
 

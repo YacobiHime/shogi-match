@@ -9,7 +9,8 @@ import { comparableScore, winRate } from '../ai/move-selection.mjs';
 import { settleMultiPvCandidates } from '../coach/match-assists.mjs';
 import { createNaturalnessEvaluator, PIECE_SACRIFICE_TAG } from '../ai/move-naturalness.mjs';
 import { moveLeaning } from '../ai/cpu-move-choice.mjs';
-import { nextOpeningPlanMove } from '../opening/opening-guide.mjs';
+import { branchStep } from '../opening/opening-branch-line.mjs';
+import { mirrorUsiMove, nextOpeningPlanMove } from '../opening/opening-guide.mjs';
 import { shouldUseCpuOpening } from '../ai/cpu-opening-repertoire.mjs';
 import { openingEntry, proOpening } from '../opening/opening-usage.mjs';
 import { createFormationState, detectFormationSnapshot, formationMove, formationNamesFromState, updateFormationState } from '../opening/formation-tracker.mjs';
@@ -670,17 +671,33 @@ export function openingPlanOf(spec, side) {
   return entry ? { strategyId: entry.strategy, castleId: entry.castle ?? '' } : null;
 }
 
-export function openingPlanMove({ plans, side, ply, record, moves, legal, formations, lastCapture }) {
+/** 弟子が覚えた分かれに入っているかと、その次の手(分かれを持たない作戦はnull)。 */
+export function planBranchStep(plan, { side, moves, legal, sideAt = sideOf }) {
+  if (!plan?.line) return null;
+  const turn = side === 'black' ? (usi) => usi : mirrorUsiMove;
+  const step = branchStep(plan.line, {
+    ownMoves: moves.filter((_, index) => sideAt(index) === side).map(turn),
+    opponentMoves: moves.filter((_, index) => sideAt(index) !== side).map(turn),
+    playerFirst: sideAt(0) === side, legal: (usi) => legal.includes(turn(usi)),
+  });
+  return { ...step, move: step.move ? turn(step.move) : '' };
+}
+
+/** 棋士の作戦の次の手(なければnull)。sideAtは、その手数を指した側(駒落ちは上手の後手から指す)。 */
+export function openingPlanMove({ plans, side, ply, record, moves, legal, formations, lastCapture, sideAt = sideOf }) {
   const plan = plans[side];
   if (!plan) return null;
-  const own = moves.filter((_, index) => sideOf(index) === side);
-  const other = moves.filter((_, index) => sideOf(index) !== side);
+  const own = moves.filter((_, index) => sideAt(index) === side);
+  const other = moves.filter((_, index) => sideAt(index) !== side);
   const sfen = record.position.sfen;
   const inCheck = Boolean(record.position.checked);
   // 囲いの続きを組む作戦は、定跡を指す窓を広げる(plan.window。駒がぶつかった直後と王手のときは今までどおり指さない)。
   const window = plan.window;
   if (window ? (inCheck || lastCapture || ply >= window.ply || own.length >= window.own)
     : !shouldUseCpuOpening({ ply, cpuMoveCount: own.length, inCheck, lastMoveWasCapture: lastCapture })) return null;
+  // 弟子が覚えた分かれ(docs/design/custom-opening-design.mdの14章)。相手が分かれの手を指したら、その手順へ移り、基本の手順へは戻らない。
+  const step = planBranchStep(plan, { side, moves, legal, sideAt });
+  if (step?.inBranch) return step.move || null;
   try {
     const move = nextOpeningPlanMove({
       strategyId: plan.strategyId, castleId: plan.castleId, color: side, playedMoves: own, opponentMoves: other, moveHistory: moves,
