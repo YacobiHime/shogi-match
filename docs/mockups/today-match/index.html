@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日の対局の見本</title>
+<meta name="claude:search" content="将棋ゲームshogi-matchの新しい機能「今日の対局」の触れる見本。日めくりの日付を選ぶと、ホームの右上の札が予告・対局日・延期中・対局後に変わる。札を押すと準備の札から対局の画面まで進む。スマホとパソコン、紺と橙・緑の2色。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Shippori+Mincho+B1:wght@800&display=swap">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#efe6d6, #1b1513); --ink: light-dark(#2b1d18, #f4ead9); --sub: light-dark(#6d564a, #c9b6a2); --sheet: light-dark(#fffaf0, #2a201c); --rule: light-dark(#cdbba3, #4d3b33); --red: light-dark(#a3262a, #e0676a); --on-red: light-dark(#fff8ea, #241210); }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; color: var(--ink); background: var(--bg); font: 500 16px/1.6 "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; overflow-x: clip; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #2f7fd8; outline-offset: 2px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
+.lead { margin: 6px 0 0; color: var(--sub); }
+
+/* 日めくり */
+.days { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.days button { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 84px; padding: 6px 2px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); line-height: 1.2; }
+.days b { font-size: 24px; font-weight: 900; }
+.days small { color: var(--sub); font-size: 13px; }
+.days em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--red); }
+.days .is-match b { color: var(--red); }
+.days [aria-pressed="true"] { border-color: var(--red); background: var(--red); }
+.days [aria-pressed="true"] :is(b, small, em) { color: var(--on-red); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0; }
+.opt { display: flex; align-items: center; gap: 8px; }
+.opt > span { color: var(--sub); font-size: 14px; }
+.seg { display: flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--sheet); }
+.seg button { min-height: 44px; padding: 0 14px; border: 0; background: none; font-size: 15px; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg [aria-pressed="true"] { color: var(--on-red); background: var(--red); font-weight: 700; }
+.seg button:disabled { opacity: 0.4; cursor: default; }
+.stage { position: relative; margin: 0 auto; }
+.dev { position: absolute; top: 0; left: 0; overflow: hidden; transform-origin: 0 0; color: #fffcf5; background: #1d303f; box-shadow: 0 0 0 6px #14100e; border-radius: 4px; font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+.dev > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.say { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin: 20px auto 0; max-width: 780px; text-align: center; }
+.say p { margin: 0; }
+.say button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; color: var(--on-red); background: var(--red); font-weight: 700; }
+@media (max-width: 760px) {
+  .page { padding: 14px 12px 32px; }
+  .days { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .days button { min-height: 74px; }
+  h1 { font-size: 28px; }
+}
+
+/* ===== ここから札(アプリに作るもの)。長さは390×844・1366×768の1px ===== */
+.hot { position: absolute; border: 0; background: none; }
+/* 写真の「つぎはこれ」に、その日の対局の名前と説明を重ねる。 */
+.ov { position: absolute; margin: 0; pointer-events: none; color: #1d303f; font-weight: 900; white-space: nowrap; }
+.ov--why { font-weight: 800; line-height: 1.38; white-space: normal; }
+.green .ov { color: #fff; text-align: center; }
+.green .ov--why { color: #3a2418; text-align: left; }
+.tm { position: absolute; z-index: 2; border: 0; padding: 0; text-align: left; color: #fffcf5; background: none; transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.tm:active { transform: scale(0.96); }
+.tm * { pointer-events: none; }
+.phone .tm { top: 77px; right: 14px; }
+.pc .tm { top: 94px; right: 30px; }
+/* 角が階段の札。紺と橙のホームのほかの札と同じ形。 */
+.step { --s: 4px; clip-path: polygon(var(--s) 0, calc(100% - var(--s)) 0, calc(100% - var(--s)) var(--s), 100% var(--s), 100% calc(100% - var(--s)), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--s) 100%, var(--s) calc(100% - var(--s)), 0 calc(100% - var(--s)), 0 var(--s), var(--s) var(--s)); }
+.pc .step { --s: 6px; }
+.koma { position: absolute; filter: drop-shadow(0 4px 5px #0008); }
+
+/* 対局日: 開幕の札と同じ緋毛氈の赤と金。 */
+.tm--day { width: 246px; height: 90px; }
+.pc .tm--day { width: 404px; height: 128px; }
+.tm--day .rim { position: absolute; inset: 0; background: linear-gradient(#ffe9ab, #d99a35 55%, #f6cd73); }
+.tm--day .face { position: absolute; inset: 3px; overflow: hidden; background: linear-gradient(#a92a2b, #6d1417); }
+.tm--day .face::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, #ffcf6b1c 0 14px, transparent 14px 34px); }
+.tm--day .face::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 26%; background: #fff3; transform: skewX(-20deg); animation: shine 4.5s 1s infinite; }
+@keyframes shine { 0%, 72% { left: -40%; } 100% { left: 130%; } }
+.tm--day .koma { left: -12px; top: 3px; width: 78px; rotate: -10deg; animation: thump 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.pc .tm--day .koma { left: -20px; top: 0; width: 118px; }
+@keyframes thump { from { scale: 1.9; opacity: 0; } }
+.tm--day .txt { position: absolute; inset: 9px 12px auto 72px; }
+.pc .tm--day .txt { inset: 13px 20px auto 112px; }
+.tm--day .lead2 { display: block; color: #ffe3a1; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.pc .tm--day .lead2 { font-size: 20px; }
+.tm--day .big { display: block; font: 800 35px/1.12 "Hiragino Mincho ProN", "Yu Mincho", "Shippori Mincho B1", serif; -webkit-text-stroke: 4px #4b0c0f; paint-order: stroke fill; white-space: nowrap; }
+.pc .tm--day .big { font-size: 54px; -webkit-text-stroke-width: 6px; }
+.tm--day .foot { position: absolute; right: 3px; bottom: 3px; left: 3px; display: flex; align-items: center; justify-content: flex-end; height: 21px; padding: 0 10px; color: #4b0c0f; background: linear-gradient(90deg, transparent 18%, #ffd77a 34%); font-size: 13px; font-weight: 900; }
+.pc .tm--day .foot { height: 28px; padding: 0 16px; font-size: 17px; }
+.tm--day { animation: slide 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+@keyframes slide { from { translate: 60px 0; opacity: 0; } }
+
+/* 予告・対局後・ふだん: ほかのおしらせと同じ紺の札。 */
+.calm { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; background: #2b465b; }
+.tm--soon { width: 222px; min-height: 62px; }
+.tm--far { width: 184px; min-height: 52px; }
+.pc .calm { gap: 16px; padding: 10px 20px 10px 12px; }
+.pc .tm--soon { width: 372px; min-height: 96px; }
+.pc .tm--far { width: 328px; min-height: 80px; }
+.calm .pic { display: grid; flex: none; place-items: center; align-self: stretch; width: 46px; background: #1d303f; }
+.pc .calm .pic { width: 84px; }
+.calm .pic img { width: 34px; }
+.pc .calm .pic img { width: 58px; }
+.calm .in { flex: 1; line-height: 1.3; }
+.calm b { display: block; font-size: 13px; font-weight: 900; }
+.calm small { display: block; color: #d8d0ff; font-size: 12px; font-weight: 700; }
+.calm .n { display: block; color: #ffc37a; font-size: 13px; font-weight: 900; line-height: 1.15; }
+.calm .n i { margin: 0 2px; font-style: normal; font-size: 26px; }
+.pc .calm b { font-size: 18px; }
+.pc .calm small { font-size: 14px; }
+.pc .calm .n { font-size: 18px; }
+.pc .calm .n i { font-size: 38px; }
+.mk { display: inline-flex; gap: 3px; vertical-align: -1px; }
+.mk i { width: 12px; height: 12px; border: 2px solid #f1a54d; border-radius: 50%; }
+.mk i.l { border-color: #9fb2c0; background: #9fb2c0; }
+.mk i.x { border-color: #fff6; border-style: dotted; }
+.pc .mk i { width: 16px; height: 16px; }
+
+/* 延期中: 白い紙の札に、赤い「延期」の判。対局日の赤い札とも、予告の紺の札とも見分ける。 */
+.tm--late { display: flex; align-items: center; gap: 10px; width: 236px; min-height: 70px; padding: 8px 12px 8px 10px; color: #1d303f; background: #fffcf5; }
+.pc .tm--late { gap: 18px; width: 392px; min-height: 108px; padding: 12px 22px 12px 16px; }
+.han { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border: 3px solid #b3282d; border-radius: 50%; color: #b3282d; font-size: 15px; font-weight: 900; line-height: 1; rotate: -9deg; }
+.pc .han { width: 74px; height: 74px; border-width: 4px; font-size: 24px; }
+.tm--late .in { flex: 1; line-height: 1.25; }
+.tm--late b { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; }
+.tm--late .n { display: block; color: #97400a; font-size: 13px; font-weight: 900; white-space: nowrap; }
+.tm--late .n i { margin: 0 2px; font-style: normal; font-size: 27px; line-height: 1.1; }
+.pc .tm--late :is(b, .n) { font-size: 18px; }
+.pc .tm--late .n i { font-size: 40px; }
+.tm--last .in .n { width: max-content; padding: 1px 9px; color: #fff; background: #b3282d; }
+.tm--last .in .n i { font-size: 21px; }
+.pc .tm--last .in .n i { font-size: 32px; }
+
+/* 緑(ウマ娘風): 札を置かず、大きな文字で出す。 */
+.green .tm { color: #d32a66; font-style: italic; text-align: right; }
+.phone.green .tm { top: 98px; right: 8px; }
+.pc.green .tm { top: 88px; right: 28px; }
+.u { position: relative; display: grid; justify-items: end; padding-right: 2px; }
+.u b { position: relative; font-weight: 900; line-height: 1.14; white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: 5px #fff; }
+.u .l { font-size: 19px; }
+.u .g { font-size: 30px; }
+.u .r { position: relative; margin-top: 4px; padding: 0 10px; border-radius: 5px; color: #fff; background: #c8275e; font-size: 12px; font-weight: 700; font-style: normal; line-height: 1.75; }
+.pc .u b { -webkit-text-stroke-width: 8px; }
+.pc .u .l { font-size: 30px; }
+.pc .u .g { font-size: 48px; }
+.pc .u .r { font-size: 16px; }
+.u--day { padding-left: 62px; animation: slide 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.pc .u--day { padding-left: 112px; }
+.u--day .koma { left: 0; top: -2px; width: 78px; rotate: -12deg; animation: thump 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.pc .u--day .koma { width: 134px; }
+.u--day .g { font-size: 43px; line-height: 1; color: transparent; background: linear-gradient(#ffb01f 8%, #f0344f 58%, #b3123c); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 0; filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 2px 2px #7a0b2b66); }
+.pc .u--day .g { font-size: 68px; -webkit-text-stroke-width: 0; }
+.u--late .r { background: #8a4a12; }
+.u--late b { color: #a24d08; }
+.u--calm b { color: #2f7d1e; }
+.u--calm .r { background: #2f7d1e; }
+.u .mk i.l { border-color: #fff; background: #fff; }
+.u .mk i { border-color: #ffe08a; }
+
+/* ===== 押したあとの札 ===== */
+.veil { position: absolute; z-index: 5; inset: 0; display: grid; align-items: end; justify-items: center; background: #0b141cb8; animation: fade 0.18s; }
+.pc .veil { align-items: center; }
+.low .veil { align-items: center; }
+@keyframes fade { from { opacity: 0; } }
+.sheet { width: 100%; max-height: 100%; overflow-y: auto; color: #fffcf5; background: #1d303f; animation: rise 0.24s cubic-bezier(0.2, 1, 0.4, 1); }
+@keyframes rise { from { translate: 0 40px; opacity: 0; } }
+.pc .sheet { width: 640px; border: 3px solid #d99a35; }
+.low .sheet { width: 620px; }
+.sheet header { position: relative; padding: 14px 16px 12px; border-top: 3px solid #e9b75b; border-bottom: 3px solid #e9b75b; text-align: center; background: linear-gradient(#a92a2b, #6d1417); }
+.pc .sheet header { border-top: 0; }
+.sheet header small { display: block; color: #ffe3a1; font-size: 13px; font-weight: 700; }
+.sheet h2 { margin: 2px 0; font: 800 28px/1.2 "Hiragino Mincho ProN", "Yu Mincho", "Shippori Mincho B1", serif; }
+.sheet .body { display: grid; gap: 12px; padding: 14px 16px 16px; }
+.low .sheet header { padding: 6px; }
+.low .sheet h2 { font-size: 22px; }
+.low .sheet .body { gap: 8px; padding: 8px 14px 10px; }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.vs > div { display: flex; align-items: center; gap: 10px; }
+.vs > div:last-child { justify-content: flex-end; text-align: right; }
+.vs b { display: block; font-size: 17px; line-height: 1.25; }
+.vs small { color: #d8d0ff; font-size: 13px; }
+.vs strong { font-size: 34px; line-height: 1; }
+.tok { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border: 3px solid #fffcf5; color: #1d303f; background: #d9b95f; font-size: 25px; font-weight: 900; }
+.tok--me { border: 0; background: #fffcf5; clip-path: polygon(50% 0, 88% 18%, 100% 100%, 0 100%, 12% 18%); }
+.row7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.row7 span { display: grid; justify-items: center; padding: 4px 0; background: #2b465b; font-size: 12px; line-height: 1.35; }
+.row7 b { color: #f1a54d; font-size: 18px; }
+.row7 .l b { color: #b9c7d2; }
+.row7 .now { outline: 2px solid #f1a54d; background: #6d1417; }
+.row7 .later { background: none; outline: 1px dashed #6d8496; color: #b9c7d2; }
+.stake { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; font-size: 14px; }
+.stake span { padding: 6px 10px; border-left: 4px solid #f1a54d; background: #2b465b; }
+.stake span + span { border-color: #7d93a4; }
+.stake b { display: block; font-size: 15px; }
+.till { margin: 0; padding: 8px 12px; color: #97400a; background: #fffcf5; font-size: 14px; font-weight: 900; text-align: center; }
+.set { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 14px; }
+.set button, .btns button { min-height: 44px; padding: 0 16px; border: 2px solid #6d8496; color: #fffcf5; background: #2b465b; font-size: 14px; font-weight: 700; }
+.set button { flex: none; white-space: nowrap; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btns .go { grid-column: 1 / -1; min-height: 58px; border: 0; border-bottom: 5px solid #b86f1c; color: #1d303f; background: #f1a54d; font-size: 20px; font-weight: 900; }
+.low .body--road { grid-template-columns: 1fr 1fr; }
+.low .body--road > :is(.road, .dates, .btns) { grid-column: 1 / -1; }
+.low .road { grid-template-columns: 1fr 1fr; }
+.low .road li { padding: 4px 10px; }
+.low .body--road .btns { grid-template-columns: 1fr; }
+.low .btns { grid-template-columns: 1fr 1fr 2fr; }
+.low .btns .go { grid-column: auto; order: 3; min-height: 48px; }
+.road { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.road li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; background: #2b465b; font-size: 15px; }
+.road li > i { color: #8fd18a; font-style: normal; font-weight: 900; }
+.road small { display: block; color: #d8d0ff; font-size: 13px; }
+.road .now { outline: 2px solid #f1a54d; background: #6d1417; }
+.road .now > i { color: #ffd77a; }
+.dates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dates span { padding: 6px 2px; background: #2b465b; font-size: 13px; line-height: 1.4; text-align: center; }
+.dates b { display: block; font-size: 16px; }
+/* ノベルの場面(形だけ) */
+.novel { position: absolute; z-index: 5; inset: 0; border: 0; padding: 0; color: #2b1d18; text-align: left; background: linear-gradient(#0b141c40, #0b141c90); }
+.novel p { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: 26px 24px 40px; background: #fffaf0f2; font-size: 17px; line-height: 1.7; }
+.novel p small { display: block; margin-top: 10px; color: #6d564a; font-size: 14px; }
+.novel .place { position: absolute; top: 20px; left: 0; padding: 6px 18px; color: #fffcf5; background: #6d1417; font-size: 15px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1>今日の対局</h1>
+  <p class="lead">日付を選ぶと、ホームの右上の札が変わります。札を押すと、対局が始まるところまで進めます。</p>
+  <div class="days" id="days" role="group" aria-label="今日の日付"></div>
+  <div class="opts" id="opts"></div>
+  <div class="stage" id="stage"><div class="dev" id="dev"></div></div>
+  <div class="say" id="say" aria-live="polite"></div>
+</main>
+<script>
+{
+  const DAYS = [['12/22', '火'], ['12/23', '水'], ['12/24', '木'], ['12/25', '金'], ['12/26', '土'], ['12/27', '日'], ['12/28', '月'], ['12/29', '火'], ['12/30', '水'], ['12/31', '木'], ['1/1', '金'], ['1/2', '土']];
+  const MATCH = 4, NEXT = 11, NOTICE = 3; // 対局の日・次の対局の日・大きめの予告を始める日数
+  const SIZE = { phone: [390, 844], pc: [1366, 768], low: [844, 390] };
+  // 写真の中の「つぎはこれ」と「くわしく」の押せる場所と、文字を重ねる場所(左・上・幅・文字の大きさ)
+  const HOT = {
+    'phone-navy': [[97, 684, 200, 68], [287, 622, 82, 48]], 'phone-green': [[209, 656, 168, 98], [295, 580, 80, 46]],
+    'pc-navy': [[935, 536, 404, 106], [1245, 475, 90, 48]], 'pc-green': [[970, 496, 374, 142], [1194, 370, 146, 48]],
+    'low-navy': [[445, 241, 392, 70], [758, 185, 72, 48]],
+  };
+  const TEXT = {
+    'phone-navy': [[156, 716, 130, 16], [34, 628, 246, 13]], 'phone-green': [[208, 731, 170, 13.5], [26, 583, 262, 13]],
+    'pc-navy': [[1044, 583, 280, 26], [954, 475, 283, 15]], 'pc-green': [[968, 608, 372, 17], [986, 389, 206, 15]],
+    'low-navy': [[518, 273, 300, 16], [460, 188, 290, 13]],
+  };
+  const st = { day: MATCH, dev: innerWidth < 900 ? 'phone' : 'pc', skin: 'navy', played: false, on: MATCH, seen: false, first: false, view: 'home' };
+  const $ = (id) => document.getElementById(id);
+  const no = () => (st.first ? 1 : 3);
+  const marks = (list) => `<span class="mk">${list.map((x) => `<i class="${x}"></i>`).join('')}</span>`;
+
+  /** その日の札の種類。アプリでも、日付と「指したか」だけから決める(on は指した日、seen は分身の結果を見たか)。 */
+  function kindOf(day) {
+    const played = st.played && day >= st.on;
+    if (day < MATCH) return { k: MATCH - day > NOTICE ? 'far' : 'soon', n: MATCH - day, g: no() };
+    if (played && day === st.on) return { k: 'done', g: no() };
+    if (day === MATCH) return { k: 'day', g: no() };
+    if (day < NEXT) {
+      if (played) return { k: NEXT - day > NOTICE ? 'far' : 'soon', n: NEXT - day, g: no() + 1 };
+      const n = NEXT - 1 - day;
+      return { k: n ? 'late' : 'last', n, g: no() };
+    }
+    return played || st.seen ? { k: 'day', g: no() + 1 } : { k: 'proxy', g: no() };
+  }
+  /** その札までの星取り。 */
+  const starsOf = ({ k, g }) => [...(st.first ? [] : ['w', 'l']), ...(g > no() || k === 'done' ? [st.played ? 'w' : 'l'] : [])];
+  const score = (list) => { const w = list.filter((x) => x === 'w').length; return `${w}勝${list.length - w}敗`; };
+  /** 対局の日の「つぎはこれ」の名前と説明。 */
+  function next(now) {
+    const s = starsOf(now), so = s.length ? `${score(s)}、` : '七番勝負の始まり。';
+    if (now.k === 'proxy') return [`竜王戦 第${now.g + 1}局`, '今日は対局の日。その前に、分身の対局の結果を見よう'];
+    return [`竜王戦 第${now.g}局`, `${now.k === 'last' ? '延期は今日まで' : '今日は対局の日'}。${so}先に4勝したほうが竜王だよ`];
+  }
+  const NOTE = {
+    far: 'まだ先なので、今日の稽古などのおしらせと順番に、小さく出ます。',
+    soon: '3日前からは、ほかのおしらせより前に出て、日数を大きく見せます。',
+    day: '対局の日。札が赤と金に変わります。「つぎはこれ」も同じ対局になります。',
+    late: '指せなかったので延期中。次の対局の前日まで指せます。',
+    last: '延期できる最後の日。日数の代わりに「今日まで」と出ます。',
+    done: '指し終わると、結果と次の対局の日に変わります。',
+    proxy: '前日までに指さなかったので、分身が代わりに指しました。結果は押すまで伏せます。',
+  };
+  const TAG = { day: '対局', late: '延期', last: '最後', done: '指した', proxy: '分身' };
+
+  const ryu = '<img src="ryu.webp" alt="">';
+  function banner({ k, n, g }) {
+    const G = `第${g}局`;
+    if (st.skin === 'green') {
+      const U = (cls, lead, big, rib) => `<span class="u u--${cls}">${cls === 'day' ? '<img class="koma" src="ryu.webp" alt="">' : ''}<b class="l">${lead}</b><b class="g">${big}</b><span class="r">${rib}</span></span>`;
+      return {
+        far: U('calm', '竜王戦七番勝負', `${G}まで`, `あと${n}日`), soon: U('soon', `竜王戦 ${G}まで`, n === 1 ? 'あした' : `あと${n}日`, '土曜日に対局'),
+        day: U('day', '竜王戦七番勝負', `${G}!!`, '今日が対局日'), late: U('late', `竜王戦 ${G}（延期中）`, `あと${n}日`, '1月1日まで指せる'),
+        last: U('late', `竜王戦 ${G}（延期中）`, '今日まで', '指せるのは今日が最後'), done: U('calm', `竜王戦 ${G}`, '勝ち', `${marks(starsOf({ k, g }))} 次は1月2日`),
+        proxy: U('late', `竜王戦 ${G}`, '分身が指した', '結果を見る'),
+      }[k];
+    }
+    const calm = (cls, inner) => `<span class="calm step tm--${cls}"><span class="pic">${ryu}</span><span class="in">${inner}</span></span>`;
+    return {
+      far: calm('far', `<b>竜王戦 ${G}</b><small>あと${n}日（土曜日）</small>`),
+      soon: calm('soon', `<b>竜王戦七番勝負 ${G}</b><span class="n">${n === 1 ? '<i>あした</i>' : `あと<i>${n}</i>日`}</span>`),
+      day: `<span class="tm--day" style="display:block;position:relative"><span class="rim step"></span><span class="face step"></span><span class="foot">今日が対局日</span><img class="koma" src="ryu.webp" alt=""><span class="txt"><span class="lead2">竜王戦七番勝負</span><span class="big">${G}!!</span></span></span>`,
+      late: `<span class="tm--late step"><span class="han">延期</span><span class="in"><b>竜王戦七番勝負 ${G}</b><span class="n">指せるのは あと<i>${n}</i>日</span></span></span>`,
+      last: `<span class="tm--late tm--last step"><span class="han">延期</span><span class="in"><b>竜王戦七番勝負 ${G}</b><span class="n"><i>今日まで</i>指せる</span></span></span>`,
+      done: calm('soon', `<b>${G}は勝ち　${marks(starsOf({ k, g }))}</b><small>次は1月2日（土）第${g + 1}局</small>`),
+      proxy: calm('soon', `<b>竜王戦七番勝負 ${G}</b><small>分身が代わりに指したよ。結果を見る ›</small>`),
+    }[k];
+  }
+
+  function prep({ k, n, g }) {
+    const res = starsOf({ k, g });
+    const W = res.filter((x) => x === 'w').length, L = res.length - W;
+    const row = Array.from({ length: 7 }, (_, i) => `<span class="${res[i] ?? (i === g - 1 ? 'now' : 'later')}">第${i + 1}局<b>${res[i] === 'w' ? '○' : res[i] === 'l' ? '●' : i === g - 1 ? '次' : '-'}</b></span>`).join('');
+    return `<div class="veil"><section class="sheet" role="dialog" aria-label="対局の準備"><header><small>第7期 竜王戦${g === 3 ? '　宮城・松島をのぞむ宿' : ''}</small><h2>七番勝負 第${g}局</h2></header><div class="body">
+      ${k === 'late' || k === 'last' ? `<p class="till">延期中。${k === 'last' ? '指せるのは今日まで' : `1月1日（金）まで指せる。あと${n}日`}</p>` : ''}
+      <div class="vs"><div><span class="tok tok--me">自</span><span><b>あゆむ</b><small>挑戦者</small></span></div><strong>${W}-${L}</strong><div><span><b>天鷺善彦</b><small>竜王</small></span><span class="tok">天</span></div></div>
+      ${st.dev === 'low' ? '' : `<div class="row7">${row}</div>`}
+      <p class="stake"><span>勝てば<b>竜王まであと${3 - W}勝</b></span><span>負ければ<b>相手はあと${3 - L}勝</b></span></p>
+      <p class="set"><span>${g % 2 ? '後手' : '先手'}　閃き3回・待った3回</span><button type="button">変える</button></p>
+      <div class="btns"><button type="button" class="go" data-to="match">対局を始める</button><button type="button" data-to="detail">日程と道のり</button><button type="button" data-to="home">あとで</button></div></div></section></div>`;
+  }
+  const detail = (now) => `<div class="veil"><section class="sheet" role="dialog" aria-label="日程と道のり"><header><small>第7期 竜王戦</small><h2>日程と道のり</h2></header><div class="body body--road">
+      <ol class="road"><li><i>✓</i><span>ランキング戦<small>2勝で通過、2敗で敗退</small></span><b>2勝1敗</b></li><li><i>✓</i><span>決勝トーナメント<small>1局勝負</small></span><b>1勝</b></li><li><i>✓</i><span>挑戦者決定三番勝負<small>先に2勝</small></span><b>2勝0敗</b></li><li class="now"><i>▶</i><span>竜王戦七番勝負<small>先に4勝</small></span><b>${starsOf(now).length ? score(starsOf(now)) : '開幕'}</b></li></ol>
+      <div class="dates">${['12/26', '1/2', '1/9', '1/16', '1/23'].map((d, i) => [d, no() + i]).slice(now.g > no() || now.k === 'done' ? 1 : 0).slice(0, 4).map(([d, g]) => `<span>第${g}局<b>${d}</b></span>`).join('')}</div>
+      <p class="set"><span>毎週 土曜日が対局日</span><button type="button">曜日を変える</button></p>
+      <p class="set"><span>忙しいときは、対局を止めておける</span><button type="button">しばらく休む</button></p>
+      <div class="btns"><button type="button" class="go" data-to="back">戻る</button></div></div></section></div>`;
+  const proxy = () => `<div class="veil"><section class="sheet" role="dialog" aria-label="分身の対局の結果"><header><small>第7期 竜王戦</small><h2>第${no()}局 分身が負け</h2></header><div class="body">
+      <p style="margin:0">来られなかったあいだに、分身があなたの強さで指したよ。七番勝負は${score([...starsOf({ g: no() }), 'l'])}。まだ取り返せるよ！</p>
+      <div class="btns"><button type="button" class="go" data-to="next">今日は第${no() + 1}局。準備する</button><button type="button">棋譜を見る</button><button type="button" data-to="home">あとで</button></div></div></section></div>`;
+  const novel = () => '<button type="button" class="novel" data-to="prep"><span class="place">七番勝負 開幕</span><p>ここに、節目の場面が入る。台詞はこれから書く台本。<small>押すと、対局の準備へ</small></p></button>';
+
+  function opts() {
+    const seg = (label, key, list) => `<div class="opt"><span>${label}</span><div class="seg">${list.map(([v, t, off]) => `<button type="button" data-key="${key}" data-v="${v}" aria-pressed="${String(st[key]) === String(v)}"${off ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>`;
+    $('opts').innerHTML = seg('12月26日の対局', 'played', [[false, '指していない'], [true, '指した']]) + seg('局', 'first', [[false, '第3局'], [true, '第1局（場面つき）']]) + seg('画面', 'dev', [['phone', 'スマホ'], ['pc', 'パソコン'], ['low', 'スマホの横']]) + seg('色', 'skin', [['navy', '紺と橙'], ['green', '緑', st.dev === 'low']]);
+  }
+  function fit() {
+    const [w, h] = SIZE[st.dev], room = $('stage').parentElement.clientWidth - 32;
+    const s = Math.min(1, room / w, st.dev === 'phone' ? Math.max(0.86, (innerHeight - 60) / h) : 1);
+    $('dev').style.cssText = `width:${w}px;height:${h}px;transform:scale(${s})`;
+    $('stage').style.cssText = `width:${w * s}px;height:${h * s}px`;
+  }
+  function draw() {
+    if (st.dev === 'low') st.skin = 'navy';
+    const now = kindOf(st.day), hot = ['day', 'last', 'proxy'].includes(now.k);
+    $('days').innerHTML = DAYS.map(([d, w], i) => { const { k } = kindOf(i); return `<button type="button" data-day="${i}" class="${i === MATCH || i === NEXT ? 'is-match' : ''}" aria-pressed="${i === st.day}"><small>${w}</small><b>${d.split('/')[1]}</b><small>${d.split('/')[0]}月</small><em>${i >= MATCH ? TAG[k] ?? '' : ''}</em></button>`; }).join('');
+    opts(); fit();
+    const base = `${st.dev}-${st.skin}`, dev = $('dev');
+    dev.className = `dev ${st.dev} ${st.skin}`;
+    if (st.view === 'match') {
+      dev.innerHTML = `<img src="${st.dev === 'phone' ? 'phone' : 'pc'}-start.webp" alt="七番勝負 第3局の対局画面。開幕の札が盤の上に出ている"${st.dev === 'low' ? ' style="object-fit:contain"' : ''}>`;
+      $('say').innerHTML = `<p>対局の画面は、今の竜王戦のものをそのまま使います${now.g === 3 ? '' : '（写真は第3局）'}。</p><button type="button" data-to="${st.day === NEXT ? 'home' : 'win'}">${st.day === NEXT ? 'ホームへ戻る' : '勝って終わったことにする'}</button>`;
+      return;
+    }
+    const day = hot;
+    dev.innerHTML = `<img src="${base}-${day ? 'day' : 'usual'}.webp" alt="ホームの画面">`
+      + (st.dev === 'low' ? '' : `<button type="button" class="tm" data-to="open" aria-label="竜王戦の札。${NOTE[now.k]}">${banner(now)}</button>`)
+      + (day ? HOT[base].map(([x, y, w, h], i) => `<button type="button" class="hot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-to="${i ? 'detail' : 'open'}" aria-label="${i ? 'くわしく' : 'つぎはこれ'}"></button>`).join('') : '')
+      + (day ? TEXT[base].map(([x, y, w, f], i) => `<p class="ov${i ? ' ov--why' : ''}" style="left:${x}px;top:${y}px;width:${w}px;font-size:${f}px">${next(now)[i]}</p>`).join('') : '')
+      + ({ prep: () => prep(now), detail: () => detail(now), novel, proxy }[st.view]?.() ?? '');
+    $('say').innerHTML = `<p>${st.dev === 'low' ? hot ? 'スマホの横は背が低いので札を出さず、「つぎはこれ」から対局に入ります。' : 'スマホの横では、対局の日と延期の最後の日だけ「つぎはこれ」が対局に変わります。ほかの日はふだんのままです。' : NOTE[now.k]}</p>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.day) { st.day = +b.dataset.day; st.seen = false; st.view = 'home'; }
+    else if (b.dataset.key) { const v = b.dataset.v; st[b.dataset.key] = v === 'true' ? true : v === 'false' ? false : v; if (b.dataset.key === 'played') { st.on = MATCH; if (st.day < MATCH) st.day = MATCH; } st.seen = false; st.view = 'home'; }
+    else if (b.dataset.to) {
+      const to = b.dataset.to, { k, g } = kindOf(st.day);
+      if (to === 'open') st.view = k === 'proxy' ? 'proxy' : ['far', 'soon', 'done'].includes(k) ? 'detail' : g === 1 ? 'novel' : 'prep';
+      else if (to === 'back') st.view = ['day', 'late', 'last'].includes(k) ? 'prep' : 'home';
+      else if (to === 'next') { st.seen = true; st.view = 'prep'; }
+      else if (to === 'win') { st.on = Math.max(st.day, MATCH); st.played = true; st.view = 'home'; }
+      else if (to === 'home') { if (st.view === 'proxy') st.seen = true; st.view = 'home'; }
+      else st.view = to;
+    } else return;
+    draw();
+  });
+  addEventListener('resize', fit);
+  draw();
+}
+</script>
+</body>
+</html>
