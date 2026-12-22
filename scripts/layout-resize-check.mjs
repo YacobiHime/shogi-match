@@ -37,9 +37,16 @@ async function openMatch(width, height) {
     localStorage.setItem('yacobihime:shogi-match:player-name:v1', JSON.stringify({ name: 'やこび' }));
   });
   await page.goto(URL);
-  await page.waitForSelector('.shogi-title__tile');
+  await page.waitForSelector('[data-home-stage], .shogi-title__tile');
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
-  await page.locator('.shogi-title__tile', { hasText: '自由対局' }).click();
+  // 大きな相棒のホームは「自由対局」の入口が下の帯か「あそぶ」のタブにある(docs/home-roadmap-design.mdの9-19)。
+  if (await page.locator('.l-dock [data-lobby-mode="match"]').count()) await page.click('.l-dock [data-lobby-mode="match"]');
+  else if (await page.locator('[data-home-tab-button="play"]').count()) {
+    await page.click('[data-home-tab-button="play"]');
+    await page.click('[data-play-match]');
+  } else {
+    await page.locator('.shogi-title__tile', { hasText: '自由対局' }).click();
+  }
   await page.waitForTimeout(700);
   await page.locator('button', { hasText: '対局開始' }).first().click();
   await page.waitForTimeout(2500);

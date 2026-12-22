@@ -6,6 +6,7 @@
 // 長い場面で遊びを止めない(D:8-2)ので、どの場面も12行まで。
 
 import { hananePortraitFile } from './ryuo-story.mjs';
+import { PORTRAIT_HEIGHT_CM } from './portrait-height.mjs';
 import { COACH_EXPRESSION_ASSET_VERSION } from './coach-expression.mjs';
 
 /** 話す人。narrationは地の文(名前の札なし)。 */
@@ -211,8 +212,8 @@ export function teamScene(id, playerName = '', momokaCall = '') {
   };
 }
 
-/** 身長(cm。ユーザーの指定 2026-11-01)。立ち絵は全身の絵の高さがそろっているので、場面ではこの比で縮める。 */
-export const PORTRAIT_HEIGHT_CM = Object.freeze({ hanane: 147, momoka: 158 });
+// 身長(portrait-height.mjs)。立ち絵は全身の絵の高さがそろっているので、場面ではこの比で縮める。
+export { PORTRAIT_HEIGHT_CM };
 
 /**
  * 絵で見せる身長差の割合(実際の差のこの割合だけ縮める)。ノベルゲームの立ち絵は、実際の身長差より少し小さく見せる

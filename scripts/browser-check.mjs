@@ -53,17 +53,26 @@ for (const [width, height] of options.sizes.split(',').map((size) => size.split(
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
   }, seed);
   await page.goto(options.url);
-  await page.waitForSelector('.shogi-title__tile');
+  await page.waitForSelector('[data-home-stage], .shogi-title__tile');
   // 段級位の作り直しのお知らせ(対局したことのある保存で1回出る)を閉じる。
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
   if (options.tile) {
     // ホームはタブで切り替える(docs/home-roadmap-design.mdの6章)。タイルが見えなければ、そのタイルのあるタブへ。
-    const tile = page.locator('.shogi-title__panel:not(.shogi-title__panel--off) .shogi-title__tile', { hasText: options.tile });
-    for (const tab of ['home', 'learn', 'dex']) {
-      if (await tile.count()) break;
-      await page.click(`[data-home-tab-button="${tab}"]`);
+    const tile = page.locator('.shogi-title__panel:not(.shogi-title__panel--off) :is(.shogi-title__tile, .shogi-play__card)', { hasText: options.tile });
+    // 横向きの大きなホームは、下の帯の入口(data-lobby-mode)から入る(9-19)。
+    const dock = page.locator('.l-dock [data-lobby-mode]', { hasText: options.tile });
+    if (await dock.count()) {
+      await dock.first().click();
+    } else {
+      for (const tab of ['home', 'play', 'learn', 'dex']) {
+        if (await tile.count()) break;
+        const button = page.locator(`[data-home-tab-button="${tab}"]`);
+        if (await button.count()) await button.click();
+      }
+      // 「大会」は縦向きでは「あそぶ」のタブそのもの(タイルはない)。開いたままにして、--clickへ進む。
+      if (options.tile !== '大会' || await tile.count()) await tile.first().click();
+      else if (await page.locator('[data-home-tab-button="play"]').count()) await page.click('[data-home-tab-button="play"]');
     }
-    await tile.first().click();
     await page.waitForTimeout(options.wait);
   }
   for (const selector of options.clicks) {

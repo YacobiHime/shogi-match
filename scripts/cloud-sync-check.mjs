@@ -66,9 +66,15 @@ async function dismissNotices(page) {
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
 }
 
+/** 引き継ぎと同期を開く。大きな相棒のホームでは、メニューの中にある。 */
+async function openTransfer(page) {
+  if (await page.locator('[data-home-menu-open]').count()) await page.click('[data-home-menu-open]');
+  await page.locator('[data-save-transfer-open]:visible').first().click();
+}
+
 async function openHome(page) {
   await page.goto(`${BASE}/game.html`);
-  await page.waitForSelector('.shogi-title__tile', { timeout: 20000 });
+  await page.waitForSelector('[data-home-stage], .shogi-title__tile', { timeout: 20000 });
   await dismissNotices(page);
 }
 
@@ -108,7 +114,7 @@ async function signIn(page, email) {
     await popup.click('#sign-in');
   }
   await page.waitForURL(/game\.html/, { timeout: 20000 });
-  await page.waitForSelector('.shogi-title__tile', { timeout: 20000 });
+  await page.waitForSelector('[data-home-stage], .shogi-title__tile', { timeout: 20000 });
   await dismissNotices(page);
 }
 
@@ -165,7 +171,7 @@ check('A 390×844 はみ出しなし', !(await overflow(a.page)));
 await dismissNotices(a.page);
 for (const [width, height] of SIZES) {
   await a.page.setViewportSize({ width, height });
-  await a.page.click('[data-save-transfer-open]');
+  await openTransfer(a.page);
   await a.page.waitForSelector('[data-sync-group]');
   check(`シートの同期の組 ${width}×${height}`, (await a.page.locator('[data-sync-account]').textContent())?.includes('player@example.com') && !(await overflow(a.page)));
   await shoot(a.page, `a-sheet-${width}x${height}`);
@@ -176,7 +182,7 @@ await a.page.setViewportSize({ width: SIZES[0][0], height: SIZES[0][1] });
 // 2. 端末B(記録なし)でログインすると、聞かずに受け取る。
 await signIn(b.page, 'player@example.com');
 check('Bがクラウドの記録を受け取る', await waitFor(async () => (await stored(b.page, `${Y}player-rating`)) !== null, 20000));
-await b.page.waitForSelector('.shogi-title__tile', { timeout: 20000 });
+await b.page.waitForSelector('[data-home-stage], .shogi-title__tile', { timeout: 20000 });
 await dismissNotices(b.page);
 check('Bに読み込んだ一言', await waitFor(async () => /読み込んだ/.test(await b.page.locator('[data-sync-toast]').textContent().catch(() => '') ?? '')));
 check('Bの名前が移る', (await stored(b.page, `${Y}player-name:v1`))?.includes('やこび'));
@@ -200,7 +206,7 @@ const headGate = new Promise(resolve => { releaseHead = resolve; });
 const headUrl = `${FIRESTORE}/cloudSaves/${stateA.uid}`;
 await b.page.route(headUrl, async route => { await headGate; await route.continue(); });
 await openHome(b.page);
-await b.page.click('[data-save-transfer-open]');
+await openTransfer(b.page);
 await b.page.waitForSelector('[data-sync-group]');
 check('クラウドの返事を待つ間に同期メニューを開ける', await b.page.locator('[data-sync-group]').count() > 0);
 releaseHead();
@@ -214,7 +220,7 @@ for (const [width, height] of SIZES) {
   await shoot(b.page, `b-choice-${width}x${height}`);
 }
 await b.page.click('[data-sync-use-cloud]');
-await b.page.waitForSelector('.shogi-title__tile', { timeout: 20000 });
+await b.page.waitForSelector('[data-home-stage], .shogi-title__tile', { timeout: 20000 });
 check('Bがクラウド(A)の記録になる', await waitFor(async () => (await stored(b.page, `${Y}research:v1`))?.includes('A-played'), 20000));
 
 // 4. ルール：ほかの人の印では読めない。
@@ -230,7 +236,7 @@ check('決まっていない項目は書けない', write.status === 403, String
 
 // 5. Aでクラウドの記録を消すと、Bも次に開いたときにログアウトする。
 await openHome(a.page);
-await a.page.click('[data-save-transfer-open]');
+await openTransfer(a.page);
 await a.page.click('[data-sync-delete]');
 check('消す段の初期フォーカスは「戻る」', await a.page.evaluate(() => document.activeElement?.textContent?.trim() === '戻る'));
 await shoot(a.page, 'a-delete-390');

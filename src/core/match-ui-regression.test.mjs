@@ -1212,15 +1212,27 @@ describe("match screen regressions", () => {
     // 主役の2枚と、あそぶの3つ。
     expect(source).toMatch(/shogi-title__tiles--pillars[\s\S]*?data-home-pillar="tournament"[\s\S]*?data-story-tile[\s\S]*?shogi-title__tiles--play/);
   });
-  it("スマホの縦向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/home-roadmap-design.mdの9章)", () => {
+  it("縦向きと、高さのある横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/home-roadmap-design.mdの9章)", () => {
     expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
-    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && homePortrait\.value\)/);
-    // 横向きは前のホームのまま(PCの配置は9-13の案A・Bを選んでから)。
+    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homePortrait\.value \|\| homeWide\.value\)\)/);
+    // 高さの足りない横向き(スマホの横)は前のホームのまま(9-19)。
+    expect(source).toContain('HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 960px) and (min-height: 560px)"');
     expect(source).toMatch(/v-if="homeStage"[\s\S]*?data-home-group="play-tab"/);
     // 大会の画面の選択は、縦向きではあそぶのタブへ戻す。
     expect(source).toMatch(/:home-select="homeStage"[\s\S]{0,200}?@to-select="onTournamentToSelect"/);
     // 眺めるとメニューは戻る操作で閉じる。
-    expect(source).toMatch(/homeMenuOpen\.value \|\| homeViewing\.value/);
+    expect(source).toMatch(/homeMenuOpen\.value \|\| homeViewing\.value \|\| homeDressOpen\.value/);
+    expect(source).toMatch(/\} else if \(homeOpen\.value && homeDressOpen\.value\) \{\s*homeDressOpen\.value = false;/);
+  });
+  it("相棒が立つホームは、12の入口をどれも本物の行き先につなぐ(docs/home-roadmap-design.mdの9-19)", () => {
+    const lobby = readFileSync(new URL("../HomeLobby.vue", import.meta.url), "utf8");
+    const ids = ["tournament", "story", "match", "endgame", "disciple", "pro-year", "tutorial", "problems", "brain", "dex", "research", "note"];
+    for (const id of ids) {
+      expect(lobby).toContain(`{ id: "${id}", label:`);
+      expect(source).toContain(`if (id === "${id}")`);
+    }
+    // きせかえの色と背景は遊ぶと開く。ホームに戻ったときに条件を見る。
+    expect(source).toMatch(/announceHomeUnlocks\(homeSkin\.value, homeFacts\.value\)/);
   });
   it("ホームのあそぶのタイルは、どの大きさでもアイコンの下に名前を置き、名前の大きさをタイルの幅から決める(docs/home-roadmap-design.mdの5-7)", () => {
     expect(source).toMatch(/\.shogi-game \.shogi-title__tiles--play \.shogi-title__tile \{\s*container-type: inline-size;\s*grid-template-columns: minmax\(0, 1fr\);\s*grid-template-areas: "icon" "label" "desc";/);

@@ -75,7 +75,7 @@ export const RESET_GROUPS = Object.freeze([
     id: "collection",
     label: "コレクションと思い出",
     summary: "印のアルバム・着せ替え・珍しい出来事・賞状・観戦記",
-    erases: "コレクションの印と着せ替えの解放、珍しい出来事の札、決め手の演出の解放と選んだ演出、寄せの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、占いで出た作戦、自作の定跡",
+    erases: "コレクションの印と着せ替えの解放、珍しい出来事の札、決め手の演出の解放と選んだ演出、ホームのきせかえの解放と選んだ色・背景、寄せの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、占いで出た作戦、自作の定跡",
     keeps: "レーティング・大会の進み具合・教室は残ります。",
     keys: Object.freeze([
       `${Y}collection:v1`, `${Y}collection-seen:v1`, `${Y}mate-finish:v1`, `${Y}awards`, `${Y}kansenki:v1`, `${Y}meal-book:v1`,
@@ -84,6 +84,8 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}my-openings:v1`, `${Y}opening-submit:v1`,
       // 珍しい出来事と決め手の演出(docs/jantama-reference-design.mdの9・10章)。
       `${Y}rare-feats:v1`, `${Y}finish-effect:v1`,
+      // ホームのきせかえ(開いた色と背景。docs/home-roadmap-design.mdの9-19)。
+      `${Y}home-skin:v1`,
     ]),
   }),
   // 物語(docs/story-mode-design.mdの3章の10)。ノベルの場面の読んだ印(既読)も、ここで消す。
