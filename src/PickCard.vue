@@ -40,7 +40,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { novelBackground } from "./core/novel-ui.mjs";
-import { STORY_TEXT } from "./core/story-mode.mjs";
+import { STORY_TEXT } from "./core/story-text.mjs";
 
 const props = defineProps({
   id: { type: String, required: true },

@@ -1107,7 +1107,6 @@ import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
 import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
 import { kenshukaiCardNote as kenshukaiNote, meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, shoreikaiCardNote as shoreikaiNote, teamCardNote as teamNote } from "./core/tournament-cards.mjs";
-import ShogiProYear from "./ShogiProYear.vue";
 import RelayGameList from "./RelayGameList.vue";
 import RelayViewer from "./RelayViewer.vue";
 import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, ryuoRelayGames } from "./core/relay-games.mjs";
@@ -3097,6 +3096,14 @@ const rivalryLineText = computed(() => {
   const view = rivalry.value;
   if (!view) return "";
   return `羽音と${view.games ? view.record : "まだ対戦していない"}・羽音は${view.ryuo.hanane}`;
+});
+/** 棋士の1年は、開いたときに読む(ほかの大会だけ遊ぶ人に、1年の台本を読ませない。docs/structure-review.mdの7-1)。 */
+const ShogiProYear = defineAsyncComponent({
+  loader: () => import("./ShogiProYear.vue"),
+  onError(error, _retry, fail) {
+    emit("lazy-error", error);
+    fail();
+  },
 });
 /** 節目の場面の台本(src/story/scenes/ryuo-rival-*.md)。読むのは出すときだけ。 */
 const RIVAL_SCENE_FILES = import.meta.glob("./story/scenes/ryuo-rival-*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;

@@ -1,6 +1,6 @@
 // 棋士の1年の物語の場面の、場合分けを増やした台本(docs/pro-year-design.mdの31章)。
 // 同じ場面が何度も流れて飽きないよう、封じ手の夜・前夜・番勝負のあとの夜を、星・何度目か・冠の数で分け、同じ場合の中では回す。
-// 形と決まりはpro-year-story.mjsと同じ(12行まで。羽音は敬語と「！」を使わない。百花は明るく「！」を使う)。
+// 形と決まりはpro-year-scenes.mjsと同じ(12行まで。羽音は敬語と「！」を使わない。百花は明るく「！」を使う)。
 // {scenery}は季節の夜の1行、{crowns}はいま持っているほかのタイトルの数、{total}はそのタイトルの通算期数。
 
 const line = (who, face, text, fx = {}) => Object.freeze({ who, face, text, ...fx });
@@ -311,38 +311,6 @@ export const PRO_YEAR_MORE_SCENES = Object.freeze({
     line('narration', 'neutral', '帰りの電車で、百花からメッセージ。「二人の番勝負、また見たい！ 次も絶対！」'),
     line('narration', 'neutral', '窓の外を、町の灯りが流れていく。', { tone: 'dim' }),
   ]),
-});
-
-/**
- * 同じ場合の中で回す台本の並び(31-3)。いちばん前が今までの台本。
- * 封じ手の夜は`proYearSealSceneId`が、星の場合(tie・lead・oute・final・kado)ごとに使う。
- */
-export const SEAL_ROTATIONS = Object.freeze({
-  tie: ['pro-seal-tie', 'pro-seal-tie-2', 'pro-seal-tie-3'],
-  lead: ['pro-seal-lead', 'pro-seal-lead-2'],
-  oute: ['pro-seal-oute', 'pro-seal-oute-2'],
-  final: ['pro-seal-final'],
-  kado: ['pro-seal-kado', 'pro-seal-kado-2'],
-  'defense-tie': ['pro-seal-defense-tie', 'pro-seal-defense-tie-2', 'pro-seal-defense-tie-3'],
-  'defense-lead': ['pro-seal-defense-lead', 'pro-seal-defense-lead-2'],
-  'defense-oute': ['pro-seal-defense-oute'],
-  'defense-final': ['pro-seal-defense-final'],
-  'defense-kado': ['pro-seal-defense-kado', 'pro-seal-defense-kado-2'],
-  // 羽音は王手の夜をリードの台本で言う(羽音の台本は「リードされてる側」の言葉で書いてある)。
-  'hanane-tie': ['pro-seal-hanane-tie', 'pro-seal-hanane-tie-2'],
-  'hanane-lead': ['pro-seal-hanane-lead'],
-  'hanane-oute': ['pro-seal-hanane-lead'],
-  'hanane-final': ['pro-seal-hanane-final'],
-  'hanane-kado': ['pro-seal-hanane-kado'],
-  yoshihiko: ['pro-seal-yoshihiko', 'pro-seal-yoshihiko-2', 'pro-seal-yoshihiko-3'],
-});
-
-/** 季節の夜の1行(31-3の`{scenery}`)。月から季節を決め、種で選ぶ。 */
-export const SCENERY_LINES = Object.freeze({
-  spring: ['宿の庭の桜は、もう葉が出始めている。', '開け放した窓から、春の夜のやわらかい風が入ってくる。', '川沿いの道に、遅い桜がまだ残っていた。'],
-  summer: ['窓の外で、夜の虫が鳴いている。', '昼の熱が、まだ畳に残っている。', '遠くで、夏祭りの太鼓が鳴っていた。'],
-  autumn: ['宿の裏山は、もう色づき始めている。', '窓を開けると、金木犀の香りがした。', '夜風が、思ったより冷たい。'],
-  winter: ['窓の外では、細かい雪が降っている。', '宿の廊下は、足の裏が冷たい。', '吐く息が、街灯の下で白く見えた。'],
 });
 
 // ---- 勝ち方・負け方と調子で分かれる夜(docs/pro-year-design.mdの32章)。

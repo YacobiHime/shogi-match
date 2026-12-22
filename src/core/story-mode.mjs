@@ -3,10 +3,12 @@
 // 話を足すときは、STORY_EPISODESに1行足す(5章)。メインの話の台本はsrc/story/scenes/<id>.md(docs/novel-authoring-guide.md)。
 
 import { TEAM_SCENES, teamScene } from './team-story.mjs';
-import { PRO_YEAR_SCENES, proYearScene } from './pro-year-story.mjs';
+import { PRO_YEAR_SCENES, proYearScene } from './pro-year-scenes.mjs';
 import { isSceneRead } from './novel-ui.mjs';
 import { hasLibraryScene, libraryParsed, libraryScene } from './novel-library.mjs';
 import { DISCIPLES } from './disciple-strength.mjs';
+
+export { STORY_TEXT } from './story-text.mjs';
 
 export const STORY_PROGRESS_KEY = 'yacobihime:shogi-match:story:v1';
 
@@ -19,19 +21,6 @@ export const STORY_TABS = Object.freeze([
   Object.freeze({ id: 'sub', label: 'サブ', tone: 'blue' }),
 ]);
 export const STORY_TAB_IDS = Object.freeze(STORY_TABS.map((tab) => tab.id));
-
-/** 画面の言葉(U:4 文言はまとめる)。案内の一文は、参考の画像と同じく丁寧な形にする。 */
-export const STORY_TEXT = Object.freeze({
-  title: 'ストーリー選択',
-  intro: Object.freeze({
-    main: 'メインストーリーの一覧です。読みたい話を選んでください。',
-    sub: 'サブストーリーの一覧です。大会で見た場面を、もう一度読めます。',
-  }),
-  ribbon: Object.freeze({ soon: '準備中', locked: '未開放' }),
-  read: '読んだ',
-  readMark: '済',
-  isNew: 'NEW',
-});
 
 /** 押せない話の一言(不可の分類。理由と、どうすれば読めるか。UD:5-3)。 */
 export function storyNotice(card) {

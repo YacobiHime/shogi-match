@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceToNextGame, clearProYearResults, createProYear, recordProGame, seriesRivalIds, weekView } from './pro-year.mjs';
 import { createRoster } from './ryuo-roster.mjs';
 import { HANANE } from './ryuo-story.mjs';
-import { queuedProYearScene, proYearScene } from './pro-year-story.mjs';
+import { queuedProYearScene, proYearScene } from './pro-year-scenes.mjs';
 import { bondSceneDue } from './pro-bonds.mjs';
 import { storyAdvice } from './coach-insight.mjs';
 import { lunchOpponentLine } from './title-day.mjs';

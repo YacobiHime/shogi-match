@@ -278,7 +278,8 @@ describe('結果の札の並び(pro-year-results.mjs)', () => {
 });
 
 describe('防衛戦の夜(docs/pro-year-design.mdの20章)', async () => {
-  const { proYearSceneDue, proYearSealSceneId, proYearScene, queuedProYearScene, markProYearScene, isStreakSceneMark } = await import('./pro-year-story.mjs');
+  const { proYearSceneDue, proYearSealSceneId, markProYearScene, isStreakSceneMark } = await import('./pro-year-story.mjs');
+  const { proYearScene, queuedProYearScene } = await import('./pro-year-scenes.mjs');
   const { storyEpisode } = await import('./story-mode.mjs');
 
   /** 年度の中で、保持者として指す番勝負の第1局で止まった状態を探す。 */
@@ -362,7 +363,8 @@ describe('防衛戦の夜(docs/pro-year-design.mdの20章)', async () => {
 });
 
 describe('相手が羽音・善彦のときの場面(docs/pro-year-design.mdの22章)', async () => {
-  const { proYearSceneDue, proYearSealSceneId, proYearScene, sealSeriesText, rivalRecordText } = await import('./pro-year-story.mjs');
+  const { proYearSceneDue, proYearSealSceneId, sealSeriesText, rivalRecordText } = await import('./pro-year-story.mjs');
+  const { proYearScene } = await import('./pro-year-scenes.mjs');
   const { HANANE, YOSHIHIKO } = await import('./ryuo-story.mjs');
   const { storyEpisode } = await import('./story-mode.mjs');
   const textOf = (due) => proYearScene(due.id, { playerName: 'やこび', momokaCall: 'やこびちゃん', vars: due.vars }).lines.map((entry) => entry.text).join('\n');

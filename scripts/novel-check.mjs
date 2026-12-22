@@ -8,7 +8,7 @@ import { basename, join, relative } from 'node:path';
 import { formatProblems, parseNovelScript } from '../src/core/novel-script.mjs';
 import { checkScene } from '../src/core/novel-direction.mjs';
 import { TEAM_SCENES, teamScene } from '../src/core/team-story.mjs';
-import { PRO_YEAR_SCENES, proYearScene } from '../src/core/pro-year-story.mjs';
+import { PRO_YEAR_SCENES, proYearScene } from '../src/core/pro-year-scenes.mjs';
 
 const root = join(import.meta.dirname, '..');
 const sceneDir = join(root, 'src', 'story', 'scenes');
@@ -32,7 +32,7 @@ for (const file of files) {
 }
 if (!args.length) {
   for (const id of Object.keys(TEAM_SCENES)) report(`team-story.mjs#${id}`, checkScene(teamScene(id, 'あなた')));
-  for (const id of Object.keys(PRO_YEAR_SCENES)) report(`pro-year-story.mjs#${id}`, checkScene(proYearScene(id, { playerName: 'あなた' }), { vars: ['title', 'holder', 'event', 'round'] }));
+  for (const id of Object.keys(PRO_YEAR_SCENES)) report(`pro-year-scenes.mjs#${id}`, checkScene(proYearScene(id, { playerName: 'あなた' }), { vars: ['title', 'holder', 'event', 'round'] }));
 }
 console.log(`\n検査: ${files.length}ファイル${args.length ? '' : 'と組み込みの場面'}。まちがい${errors}件・注意${warnings}件。`);
 process.exitCode = errors ? 1 : 0;

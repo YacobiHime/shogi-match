@@ -5,7 +5,8 @@ import {
   PRO_USER_ID, PRO_YEAR_TEXT, advanceToNextGame, createProYear, goalChoices, goalProgress, halfYear, packProYear, proYearView, recordProGame, startNextYear, unpackProYear,
   yearEnd, yearStart,
 } from './pro-year.mjs';
-import { proYearScene, proYearSceneDue } from './pro-year-story.mjs';
+import { proYearSceneDue } from './pro-year-story.mjs';
+import { proYearScene } from './pro-year-scenes.mjs';
 import { proYearNote } from './pro-year-note.mjs';
 import { STORY_EPISODES } from './story-mode.mjs';
 import { closeShoreikaiRun, createShoreikaiCareer, createShoreikaiRun, recordShoreikaiGame } from './shoreikai.mjs';

@@ -1,5 +1,5 @@
 import { libraryParsed } from './novel-library.mjs';
-import { PRO_YEAR_SCENES } from './pro-year-story.mjs';
+import { PRO_YEAR_SCENES } from './pro-year-scenes.mjs';
 import { describe, expect, it } from 'vitest';
 import {
   STORY_EPISODES, STORY_PROGRESS_KEY, STORY_TABS, emptyStoryProgress, episodeLabel, episodeOfScene, kanjiNumber, loadStoryProgress,

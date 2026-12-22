@@ -3335,7 +3335,7 @@ import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePi
 import OpeningPlanSheet, { type OpeningPlanEntry } from "./OpeningPlanSheet.vue";
 import TitleDaySheet, { type DayReviewView, type DaySummaryView, type KansenkiView } from "./TitleDaySheet.vue";
 import SealBreak from "./SealBreak.vue";
-import { proYearRival, proYearScene, proYearSealSceneId, sceneryText, sealSeriesText } from "./core/pro-year-story.mjs";
+import { proYearRival, proYearSealSceneId, sceneryText, sealSeriesText } from "./core/pro-year-story.mjs";
 import FormationThumb from "./FormationThumb.vue";
 import HananePortrait from "./HananePortrait.vue";
 import { ALL_OPENING_PLANS, CUSTOM_OPENING_PLANS, openingPlanById, openingPlanFor } from "./core/opening-catalog.mjs";
@@ -5985,13 +5985,27 @@ const sealBreakAdvice = computed(() => {
   return sealAdvice({ rate: rates.at(-1)?.[1] ?? null, startRate: start?.[1] ?? null, material: seal.material });
 });
 /**
+ * 棋士の1年の台本(最初に読むJSに入れない。docs/structure-review.mdの7-1)。二日制の対局が始まったら先に読んでおき、
+ * 封じ手の夜に待たせない。読めなかったら、休憩の画面を開いたときにもう一度読む。
+ */
+const proYearScenes = shallowRef<typeof import("./core/pro-year-scenes.mjs") | null>(null);
+const proYearTwoDay = computed(() => Boolean(matchStage.value?.twoDay) && tournamentEventOf(ryuoGame.value?.event) === "pro-year");
+watch([proYearTwoDay, sealBreakShown], async ([needed]) => {
+  if (!needed || proYearScenes.value) return;
+  try {
+    proYearScenes.value = await import("./core/pro-year-scenes.mjs");
+  } catch (error) {
+    onLazyLoadError(error);
+  }
+}, { immediate: true });
+/**
  * 休憩の画面にはさむノベルの場面(docs/seal-break-design.mdの2-5)。いまは棋士の1年の二日制の番勝負だけ(星でリード・タイ・カド番)。
  * 相手が羽音・善彦なら相手ごとの夜(docs/pro-year-design.mdの22-3の3。羽音は応援の電話をかけてこない)。
  * 竜王戦・名人戦の大会は、まだ出さない(同じ口で、あとで足せる)。
  */
 const sealBreakScene = computed(() => {
   const stage = matchStage.value;
-  if (!sealBreakShown.value || !stage?.twoDay || tournamentEventOf(ryuoGame.value?.event) !== "pro-year") return null;
+  if (!sealBreakShown.value || !stage?.twoDay || !proYearTwoDay.value || !proYearScenes.value) return null;
   const marks = stage.marks ?? [];
   const series = {
     winsUser: marks.filter((mark: string) => mark === "win").length,
@@ -6013,7 +6027,7 @@ const sealBreakScene = computed(() => {
   const role = stage.sides?.find((side: { you: boolean; role: string }) => !side.you && side.role !== "挑戦者")?.role
     ?? stage.sides?.find((side: { you: boolean; role: string }) => side.you)?.role ?? "";
   const title = role === "挑戦者" ? "" : role;
-  return proYearScene(sceneId, {
+  return proYearScenes.value.proYearScene(sceneId, {
     playerName: playerName.value,
     momokaCall: momokaCallName(playerProfile.value),
     vars: { title, series: sealSeriesText({ ...series, title }), scenery: sceneryText(pending?.date ?? "", `${proYearSeed}:${series.winsUser + series.winsOpponent}`) },

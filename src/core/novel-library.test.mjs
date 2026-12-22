@@ -4,7 +4,7 @@ import { SAMPLE_SCENE_ID, hasLibraryScene, libraryParsed, libraryScene, libraryS
 import { BACKGROUND_LABELS, ENTER_FROM, NOVEL_ACTS, NOVEL_BACKGROUND_IDS, NOVEL_CHARACTERS, NOVEL_EMOTES, NOVEL_SCREEN, NOVEL_TEXT_STYLES, NOVEL_TONES, checkScene } from './novel-direction.mjs';
 import { SFX } from './novel-sound.mjs';
 import { TEAM_SCENES, teamScene } from './team-story.mjs';
-import { PRO_YEAR_SCENES, proYearScene } from './pro-year-story.mjs';
+import { PRO_YEAR_SCENES, proYearScene } from './pro-year-scenes.mjs';
 import { STORY_EPISODES, episodeState, mainEpisodeOpen } from './story-mode.mjs';
 
 const errors = (problems) => problems.filter((problem) => problem.level === 'error');

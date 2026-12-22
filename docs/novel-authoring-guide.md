@@ -32,7 +32,7 @@ summary: 放課後の空き教室で、羽音と少し話す。
 4. **物語の目録に載せる**（メインの話のとき）：`src/core/story-mode.mjs`の`STORY_EPISODES`のメインの行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。
 5. **テスト**：`npm test`。`novel-library.test.mjs`が`src/story/scenes/`の台本を全部検査し、まちがいがあると落ちる。
 
-大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/team-story.mjs`・`src/core/pro-year-story.mjs`）にあります。そこへ演出を書くときは10章。
+大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/team-story.mjs`・`src/core/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
 
 ## 3. 台本の形
 
@@ -283,7 +283,7 @@ npm run novel-editor
 
 ## 10. JavaScriptの台本（組み込みの場面）に演出を書く
 
-団体戦（`src/core/team-story.mjs`）と棋士の1年（`src/core/pro-year-story.mjs`）の台本は`line(who, face, text, fx)`の4つめに演出を書きます。名前はidで書きます。
+団体戦（`src/core/team-story.mjs`）と棋士の1年（`src/core/pro-year-scenes.mjs`）の台本は`line(who, face, text, fx)`の4つめに演出を書きます。名前はidで書きます。
 
 ```js
 line('momoka', 'neutral', '優勝……！ 私たち、日本一だよ！', { act: 'jump', emote: 'sparkle' }),
