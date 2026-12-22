@@ -100,13 +100,13 @@ Cross-Origin-Embedder-Policy: require-corp
 
 | 場所 | 内容 |
 | --- | --- |
-| `src/ShogiMatchGame.vue` | 対局画面の本体（ホーム、対局準備、対局、検討） |
-| `src/*.vue`、`src/brain/` | 各モードの画面（教室・図鑑・大会・ノートなど） |
+| `src/screens/match/ShogiMatchGame.vue` | 対局画面の本体（ホーム、対局準備、対局、検討） |
+| `src/*.vue`、`src/screens/brain/` | 各モードの画面（教室・図鑑・大会・ノートなど） |
 | `src/core/` | 画面に依存しない処理とテスト（定跡案内、CPU、大会、保存、解析など） |
 | `src/composables/` | 対局画面から切り出した処理 |
 | `src/data/` | 戦型の定義・問題・棋譜などのデータ（生成物を含む） |
 | `src/story/scenes/` | ノベルの台本（書き方は`docs/novel-authoring-guide.md`） |
-| `src/opening-editor/`、`src/novel-editor/` | 定跡エディターと、台本の試し読みのページ |
+| `src/tools/opening-editor/`、`src/tools/novel-editor/` | 定跡エディターと、台本の試し読みのページ |
 | `integrations/shogi-rpg.js` | 将棋RPG用の対局画面 |
 | `vendor/` | やねうら王（WASM）と評価データ |
 | `scripts/` | ビルド・確認・測定の道具 |

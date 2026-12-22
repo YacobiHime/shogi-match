@@ -5,7 +5,7 @@
 // 使い方: npx vite-node scripts/reason-ai-report.mjs -- [--games 6] [--black 30-30-30-30] [--white 30-30-30-30] [--mastery 40] [--judge] [--show]
 import { Position } from 'tsshogi';
 import { createNodeEngine } from './lib/node-engine.mjs';
-import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/game-state';
+import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/board/game-state';
 import { chooseFollowMove, chooseReasonMove, reasonProfile, REASON_TEXT } from '../src/core/ai/reason-move.mjs';
 import { createBookTracker, followUpTurn, noteBook } from '../src/core/disciple/strategy-mastery.mjs';
 import { nextOpeningPlanMove } from '../src/core/opening/opening-guide.mjs';

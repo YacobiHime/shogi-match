@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { Position } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 import { cpuPositionVariants } from "./cpu-position-set.mjs";
 import { chooseLogicMove } from "./logic-ai.mjs";
 import { createNaturalnessEvaluator } from "./move-naturalness.mjs";

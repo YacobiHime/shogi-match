@@ -22,7 +22,7 @@
 - 正解の札に時間を足す。「正解！ 12.3秒」、前より速ければ「12.3秒・自己ベスト！（前は15.0秒）」（緑の字）、遅ければ「12.3秒（ベストは9.0秒）」。1分を超えたら「1分05秒」、60分以上は「60分以上」。数字だけでなく前の自分と比べた言葉にする（D:5-5）。
 - 一覧の各問題の行に「・ベスト12.3秒」を足す（UD:7-4。集めて眺めるとうれしい）。
 - 保存は今までの問題集の記録（`shogi-match:problem-set:v1`）の各問題に`bestMs`（自己ベスト）と`lastMs`（前回）を足すだけ。前の版の記録（`firstTry`だけ）はそのまま読める。答えを見て解いた回は今までのベストを消さずに残す。
-- 処理は`src/core/problems/problem-progress.mjs`の`recordProblemSolved`（`ms`）・`solveTimeText`・`solveTimeResult`、画面は`src/ShogiProblemSet.vue`の`startClock`・`stopClock`・`clockElapsed`・`solveResult`・`answerSeen`。
+- 処理は`src/core/problems/problem-progress.mjs`の`recordProblemSolved`（`ms`）・`solveTimeText`・`solveTimeResult`、画面は`src/screens/problems/ShogiProblemSet.vue`の`startClock`・`stopClock`・`clockElapsed`・`solveResult`・`answerSeen`。
 
 ## 3. 実装（2026-10-31、実装・自動テスト済み）
 

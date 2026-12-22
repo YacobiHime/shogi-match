@@ -457,7 +457,7 @@ CPUが悪手を指したら、**チャンスだと知らせる**（G:4-9 反応�
 
 ### 13-3. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/core/coach/coach-insight.mjs`（`reasonDexEntry`・`ReasonDex`・`meaningAdvice`の`reasonDex`）、`src/core/coach/idle-coach-advice.mjs`、`src/ShogiMatchGame.vue`（`currentAdviceDex`・`adviceReasonDex`・`openAdviceDex`・「？」のボタン）、`src/ShogiMatchGame.css`（`.shogi-game__reason-dex`）。
+- `src/core/coach/coach-insight.mjs`（`reasonDexEntry`・`ReasonDex`・`meaningAdvice`の`reasonDex`）、`src/core/coach/idle-coach-advice.mjs`、`src/screens/match/ShogiMatchGame.vue`（`currentAdviceDex`・`adviceReasonDex`・`openAdviceDex`・「？」のボタン）、`src/screens/match/ShogiMatchGame.css`（`.shogi-game__reason-dex`）。
 - テスト：`coach-insight.test.mjs`（割り打ちの銀は用語辞典、ふんどしの桂は手筋図鑑、取る手・打つ手・王手には付けない、考えているあいだの一言にも渡す）、`match-ui-regression.test.mjs`（ボタンの置き場所・開き方・助言が替わったら消すこと・押せる広さ）。
 - 確かめたこと：テスト・型・ビルド。ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）で、棋力テスト用に作った腹銀の局面から対局を始め、「「腹銀」で迫れそうだよ！」→「なぜ？」→「腹銀を打てるよ！ 玉の横から逃げ道をふさげるよ」の隣の「？」→手筋図鑑の「腹銀（玉の腹から銀を打て）」が開き、「対局へ戻る」で対局へ戻ることを見た。
 - 確かめていないこと：用語辞典の項目（王手飛車・割り打ちの銀・両取り）へ開く流れはブラウザでは見ていない（自動テストのみ）。実際の対局での押しやすさ・分かりやすさは未確認。

@@ -4,7 +4,7 @@
 // 将棋まつりの画面からだけ読む(盤の処理を持つので、pro-year.mjsからは読まない)。
 
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state';
+import { enumerateLegalMoves } from '../../board/game-state';
 import { chooseLogicMove } from '../ai/logic-ai.mjs';
 import { materialBalance } from '../rules/piece-points.mjs';
 import { handicapById } from '../match/learning-setup.mjs';

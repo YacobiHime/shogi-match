@@ -168,8 +168,8 @@
 | 山の配置（`placeRival`）、勝ち上がり、本気のLv、画面に渡す一言（`describeSeason`の`pending.rival`・`lastGame.rivalLine`・`rivalId`） | `src/core/events/ryuo/ryuo.mjs` |
 | 新しい特徴`late-bloom` | `src/core/world/player-character.mjs` |
 | やこび姫の紹介の一言 | `src/core/events/ryuo/ryuo-story.mjs`の`hananeCoachIntro`・`yoshihikoCoachIntro`（`ShogiTournament.vue`が`opponentLines`の前に足す） |
-| 吹き出しつきの絵の部品 | `src/YakobiSays.vue`を、人物（名前・絵・ドット数）を受け取れる形に広げる（新しい部品は作らない） |
-| 画面 | `src/ShogiTournament.vue`（対局前の札・結果）、`src/RyuoBracket.vue`（札）、`src/RyuoRosterBook.vue`（名鑑） |
+| 吹き出しつきの絵の部品 | `src/screens/parts/YakobiSays.vue`を、人物（名前・絵・ドット数）を受け取れる形に広げる（新しい部品は作らない） |
+| 画面 | `src/screens/events/ShogiTournament.vue`（対局前の札・結果）、`src/screens/events/RyuoBracket.vue`（札）、`src/screens/events/RyuoRosterBook.vue`（名鑑） |
 | 絵 | `public/characters/hanane-mini.webp` |
 
 ## 9. 作る順番
@@ -224,7 +224,7 @@
 ### 12-2. 出し方
 
 - 開幕の札（対局画面の`stageCard`。羽音との一局はふだんの重さでも出す）の上に、胸から上（無表情）と「ライバル 天鷺羽音」の名札（羽音の目の黄色）。
-- 部品は`src/HananePortrait.vue`（`crop`で顔・胸から上・全身を切り抜く。大きさと置き場所は置く側が決める）。表情とファイルは`ryuo-story.mjs`の`HANANE_PORTRAIT`・`hananePortraitFile`。
+- 部品は`src/screens/match/HananePortrait.vue`（`crop`で顔・胸から上・全身を切り抜く。大きさと置き場所は置く側が決める）。表情とファイルは`ryuo-story.mjs`の`HANANE_PORTRAIT`・`hananePortraitFile`。
 - ファイルは`public/characters/hanane.webp`・`hanane-smile.webp`・`hanane-gentle.webp`・`hanane-worried.webp`（662×2325の透過webp）と、小さく出すとき用の`-320`（265×930）。差し替えたら`HANANE_PORTRAIT.version`を上げる。
 - 微笑み・やわらかい笑み・困り顔は、今は使っていない（ファイルは残す。物語モードで使う見込み）。対局中の表情の変化は今のドット絵の顔の傾きと暗さ（`opponentMood`）のまま。
 

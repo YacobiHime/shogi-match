@@ -15,23 +15,23 @@
 - `src/core/events/ryuo/ryuo-league.mjs`: 棋界の1年（年間成績・順位戦・竜王以外のタイトル戦・昇段・将棋大賞・最初の履歴）
 - `src/core/events/ryuo/ryuo-names.mjs`: 名前（苗字の多さ・生まれた年代の名前・実在の棋士の名前を避ける）
 - `src/core/events/ryuo/ryuo-repertoire.mjs`: 得意戦法（居飛車党・振り飛車党・オールラウンダー、1局ごとの戦法）
-- `src/core/events/ryuo/ryuo-book.mjs`・`src/RyuoRosterBook.vue`: やこびノートの棋士名鑑
+- `src/core/events/ryuo/ryuo-book.mjs`・`src/screens/events/RyuoRosterBook.vue`: やこびノートの棋士名鑑
 - `src/core/events/ryuo/ryuo-random.mjs`: 状態を保存できる乱数
 - `src/core/events/ryuo/ryuo-strength.mjs`: 棋士の強さ（組ごとのレーティングの分布、レーティングとLvの換算、自動対局の勝率）
 - `src/core/events/ryuo/ryuo-career.mjs`: 何期目か・いま何組か・竜王の期数・永世竜王の記録と、保存
 - `src/core/events/ryuo/ryuo-stats.mjs`: 1期ぶんの統計・レーダーチャートの点数・解説
 - `src/core/events/ryuo/ryuo-stages.mjs`: 期を3つの段階（①組のランキング戦・②決勝トーナメント・③番勝負）に分けて見せる形（段階の一覧・試合の札の表・番勝負の星取り。`docs/ryuo-stages-design.md`）
 - `src/core/progress/player-profile.mjs`: 大会で得た称号
-- `src/ShogiTournament.vue`: 大会の画面（大会の選択→説明とエントリー設定→トーナメント表と次の対局→結果）
-- `src/RyuoBracket.vue`: 試合の札のトーナメント表。`src/RyuoSeries.vue`: 番勝負の星取り。`src/RadarChart.vue`: レーダーチャート
-- `src/RyuoLadder.vue`: 竜王・1組〜6組の階段（やこびノート。大会の画面では山の地図の横の番付を使う）。`src/YakobiSays.vue`: やこび姫の顔と吹き出し（解説役は`size="xl"`）
-- `src/ShogiMatchGame.vue`: 対局との連携（`ryuoSeason`・`ryuoGame`・`startTournamentGame`・`recordTournamentOutcome`）
+- `src/screens/events/ShogiTournament.vue`: 大会の画面（大会の選択→説明とエントリー設定→トーナメント表と次の対局→結果）
+- `src/screens/events/RyuoBracket.vue`: 試合の札のトーナメント表。`src/screens/events/RyuoSeries.vue`: 番勝負の星取り。`src/screens/parts/RadarChart.vue`: レーダーチャート
+- `src/screens/events/RyuoLadder.vue`: 竜王・1組〜6組の階段（やこびノート。大会の画面では山の地図の横の番付を使う）。`src/screens/parts/YakobiSays.vue`: やこび姫の顔と吹き出し（解説役は`size="xl"`）
+- `src/screens/match/ShogiMatchGame.vue`: 対局との連携（`ryuoSeason`・`ryuoGame`・`startTournamentGame`・`recordTournamentOutcome`）
 
 ## 流れ
 
 1. タイトル画面の「大会」→ 大会の選択（タイトル画面と同じ部品）。参加できる竜王戦を1枚だけ大きく出し、準備中の大会は押せない小さなタイルにする。
 2. 入口: この期の目標（1行）・組の階段・やこび姫のひとこと・設定の要約（「変える」で行を開く）。下の操作の帯の「大会に参加する」を押す。竜王戦の説明は「竜王戦ってなに？」で開く（`docs/ryuo-ux-redesign.md`の段階1）。
-3. 期の画面はドット絵の山の地図「竜王への道」（`src/RyuoMountain.vue`、配置は`src/core/events/ryuo/ryuo-mountain-layout.mjs`、`docs/ryuo-ui-renewal-design.md`の5-2）と、下（横長では右）の次の一局の枠（相手の顔・棋風と得意戦法の札・相手の能力（小さなレーダーチャート・8つのランク・特殊能力の札）・勝てば／負ければ・やこび姫の1行・「対局する」）。相手の顔か能力の欄を押すと、使用率・棋風・経歴までのくわしい情報が重ねて開く。上の帯に段階の道のり（①組のランキング戦→②決勝トーナメント→③番勝負）を置き、押すとその段階の表を見られる。表は地図の上の「竜王への道／トーナメント表」のタブで地図と切り替え、広い画面では、横長の地図（左の麓から右の頂上へ）と、その下に表、右に次の一局を並べ、表をいつも出す（`docs/ryuo-stages-design.md`の10章）。
+3. 期の画面はドット絵の山の地図「竜王への道」（`src/screens/events/RyuoMountain.vue`、配置は`src/core/events/ryuo/ryuo-mountain-layout.mjs`、`docs/ryuo-ui-renewal-design.md`の5-2）と、下（横長では右）の次の一局の枠（相手の顔・棋風と得意戦法の札・相手の能力（小さなレーダーチャート・8つのランク・特殊能力の札）・勝てば／負ければ・やこび姫の1行・「対局する」）。相手の顔か能力の欄を押すと、使用率・棋風・経歴までのくわしい情報が重ねて開く。上の帯に段階の道のり（①組のランキング戦→②決勝トーナメント→③番勝負）を置き、押すとその段階の表を見られる。表は地図の上の「竜王への道／トーナメント表」のタブで地図と切り替え、広い画面では、横長の地図（左の麓から右の頂上へ）と、その下に表、右に次の一局を並べ、表をいつも出す（`docs/ryuo-stages-design.md`の10章）。
 4. 対局を指す（対局設定は通さない）。終わると、結果と「トーナメント表へ」が出る。
    棋譜解析・振り返りの「完了」など、対局や検討を終える操作でも、ホームではなく竜王戦の画面（トーナメント表）へ戻る。結果の「ホームへ」だけはホームへ戻る。
 5. ランキング戦→（負けたら）敗者復活戦→決勝トーナメント→挑戦者決定三番勝負→七番勝負、と進む。
@@ -40,7 +40,7 @@
 
 ## やこび姫
 
-説明はできるだけ、やこび姫（`src/YakobiSays.vue`）が吹き出しで話す。顔はセリフの内容から表情（通常・苦笑い・心配）を選ぶ。
+説明はできるだけ、やこび姫（`src/screens/parts/YakobiSays.vue`）が吹き出しで話す。顔はセリフの内容から表情（通常・苦笑い・心配）を選ぶ。
 セリフは`src/core/events/ryuo/ryuo-speech.mjs`が作る（画面に依存せず、テストできる）。
 
 - 竜王戦の説明（ガイド）: 竜王戦の仕組みを、順に話す。
@@ -58,10 +58,10 @@
 ## トーナメント表（2026-10-22から、`docs/ryuo-stages-design.md`）
 
 - 期を3つの段階に分けて見せる：① 組のランキング戦（負けた後の昇級者決定戦・出場者決定戦も①の中の切り替え）、② 決勝トーナメント、③ 番勝負（挑戦者決定三番勝負と七番勝負）。防衛戦では①②はほかの棋士の戦いを見るだけ。
-- ①②は1試合を1枚の札（上下に2人）にして、左から右へ回戦の列を並べる（`src/RyuoBracket.vue`）。勝った人は太字と○、負けた人は薄く●。自分の行は琥珀、次の相手は朱、次の対局の札は朱の縁と「VS」。推しとライバル（羽音）には札を付ける。まだ決まっていない行は「準決勝の勝者」のように書く。シードの棋士は最初に出る試合の札にだけ出る。
+- ①②は1試合を1枚の札（上下に2人）にして、左から右へ回戦の列を並べる（`src/screens/events/RyuoBracket.vue`）。勝った人は太字と○、負けた人は薄く●。自分の行は琥珀、次の相手は朱、次の対局の札は朱の縁と「VS」。推しとライバル（羽音）には札を付ける。まだ決まっていない行は「準決勝の勝者」のように書く。シードの棋士は最初に出る試合の札にだけ出る。
 - 列の見出し（回戦の名前。いまの回戦は琥珀）は、縦に動かしても残す。札は表の高さいっぱいに広げ、入りきらない幅は横にすべらせる（列ごとに止まる）。開いたときは自分の次の試合の列まで送る。
 - ②の名前には「1組優勝」「2組2位」の札を付ける。決勝トーナメントがまだ決まっていないときは、枠だけの下見（「？」）と、自分の組で優勝したときに挑戦者決定三番勝負までに要る勝ち数を出す。
-- ③は、対戦の大きな札と勝ち数、第1局〜第7局の星取り（○●・先後・勝ち方）、この期の歩みの札（`src/RyuoSeries.vue`）。番勝負の間は「対局する」を「第N局を指す」にする。
+- ③は、対戦の大きな札と勝ち数、第1局〜第7局の星取り（○●・先後・勝ち方）、この期の歩みの札（`src/screens/events/RyuoSeries.vue`）。番勝負の間は「対局する」を「第N局を指す」にする。
 
 ## 統計とレーダーチャート
 
@@ -286,7 +286,7 @@
 
 ## 画面のデザイン
 
-- 竜王戦の画面（入口・期の画面・結果）は、どれもドット絵の山の地図「竜王への道」（`src/RyuoMountain.vue`、`src/core/events/ryuo/ryuo-road.mjs`、
+- 竜王戦の画面（入口・期の画面・結果）は、どれもドット絵の山の地図「竜王への道」（`src/screens/events/RyuoMountain.vue`、`src/core/events/ryuo/ryuo-road.mjs`、
   `docs/ryuo-ui-renewal-design.md`）と、下（横長では右）の枠でできている。入口は題字と番付、開くとカメラが頂上から降りる。
   結果は見出しと番付（昇級・竜王は判子）。期の画面は12章・13章の動き（跳ねる・突破・節目の判子）。
 - やこび姫は、入口ではこの期のひとこと（設定を変えると、その設定について）、竜王戦の説明は「竜王戦ってなに？」のシートで1ページずつ話す（前へ・次へと目次）。
@@ -485,7 +485,7 @@
 
 - 中身は`src/core/world/world-news.mjs`（`ryuoWorldNews`・`meijinWorldNews`、保存`loadWorldNews`・`saveWorldNews`・`withNews`・`markNewsSeen`）。名簿を進める前と後を比べて見出しを作る。善彦がタイトルの見出しに出たときは、残った冠をその本文で伝え、善彦の見出しは重ねない（`withoutRepeat`・`crownsLeft`）。
 - 作る時：対局画面の`applyRyuoWorld`・`applyMeijinWorld`（名簿を進めたとき。残りの対局を確定する期は結果を見終えたとき）。名簿が進まなかったときは作らない。
-- 出す時：大会の画面の`showFreshNews`。竜王戦は結果の画面を離れたとき（表彰式のあと・戻る）、名人戦は`meijinResultSeen`。名簿が結果を見終えたときに進む期もあるので、1コマ待ってから読んでいない号を開く。紙面は`src/WorldNews.vue`（大会の選択に戻るときは「大会の選択へ」、読み返しは「閉じる」。Escape・戻る操作で閉じる）。読み返しは大会の選択の「記録」の`data-world-news-open`。
+- 出す時：大会の画面の`showFreshNews`。竜王戦は結果の画面を離れたとき（表彰式のあと・戻る）、名人戦は`meijinResultSeen`。名簿が結果を見終えたときに進む期もあるので、1コマ待ってから読んでいない号を開く。紙面は`src/screens/events/WorldNews.vue`（大会の選択に戻るときは「大会の選択へ」、読み返しは「閉じる」。Escape・戻る操作で閉じる）。読み返しは大会の選択の「記録」の`data-world-news-open`。
 - ブラウザ（390×844・820×1180・1366×768・360×640）で、6組で負けて決定戦でも負けた期・6組を勝ち抜いた期・名人戦のC級2組の期の保存から、結果→表彰式→紙面→大会の選択→読み返しを通した。どの大きさでも紙面の中はスクロールせず、横にもはみ出さない。
 - 公開したあとのサイトで、390×844のときだけ「棋界ニュース」（全角6字）の名前がタイルの内側の余白にはみ出し、右の枠に1pxまで迫っていた。大会の選択のタイルの名前の大きさを、ホームのタイルと同じようにタイルの幅から決める（`ShogiTournament.vue`の`container-type: inline-size`と`min(1.1em, 10cqi)`。広い画面は`min(1.15em, 10cqi)`）。2列のタイルは同じ幅なので、どの名前もそろう（U:7-5 並びを変える）。390×844・375×667・360×640・820×1180・1366×768で、どの名前も枠の内に入ることを測った。
 
@@ -528,7 +528,7 @@
 #### 実装（2026-12-19、実装・自動テスト済み）
 
 - 記録・見せ方・一言・場面の出し方：`src/core/events/hanane-rivalry.mjs`（保存`hanane-rivalry:v1`、`noteRyuoRivalry`・`noteJunniRivalry`・`rivalryView`・`rivalryLine`・`dueRivalryScene`・`markRivalrySeen`・節目`RIVALRY_MILESTONES`）。テストは`hanane-rivalry.test.mjs`。
-- 札：`src/HananeRivalryCard.vue`。
+- 札：`src/screens/events/HananeRivalryCard.vue`。
 - 大会の画面：`ShogiTournament.vue`の`rivalry`・`rivalOpen`・`RIVAL_SCENE_FILES`・`rivalScene`（場面は`NovelScene.vue`を遅れて読む）。戻る操作は場面→シートの順に閉じる。
 - 対局画面：`ShogiMatchGame.vue`の`hananeRivalry`・`noteHananeRivalry`（`applyRyuoWorld`・`applyMeijinWorld`から）・`seeRivalryScene`、世界を戻す`resetTournamentWorld`で消す。
 - 確かめたこと：テスト・型・ビルド。ブラウザで、期の途中の竜王戦の「もっと聞く」の札を390×844・820×1180・1366×768で開き、はみ出しがないこと。入口の1行（期の途中でないとき）と結果の画面の札、場面は、ブラウザで開いていない。

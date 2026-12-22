@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Position, Square } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 import { cpuPositionVariants } from "../ai/cpu-position-set.mjs";
 import { kingZonePressure } from "../ai/logic-position.mjs";
 import { applyUsiToBoard, attackersOf, breakthroughSquares, countHanging, createBoardQueries, isHanging, isKingAttacked, parseSfenState } from "./piece-movement.mjs";

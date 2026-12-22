@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { appendUsiMove, createGameRecord } from '../../game-state.ts';
+import { appendUsiMove, createGameRecord } from '../../board/game-state.ts';
 import {
   createFormationState,
   detectFormationSnapshot,

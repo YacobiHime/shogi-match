@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STANDARD_SFEN } from '../../game-state.ts';
+import { STANDARD_SFEN } from '../../board/game-state.ts';
 import {
   BEHIND_SCORE,
   FAR_AHEAD_SCORE,

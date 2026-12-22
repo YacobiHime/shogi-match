@@ -12,7 +12,7 @@ import { Position } from "tsshogi";
 import { bookMoves } from "../pro-year/pro-book.mjs";
 import { scoreMoves, searchBestMove } from "../ai/logic-search.mjs";
 import { MAKER_START_SFEN } from "./my-openings.mjs";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 
 /** 分かれの数の上限(作戦カードの1枚の中身を多くしすぎない)。 */
 export const BRANCH_LIMIT = 6;

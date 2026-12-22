@@ -219,7 +219,7 @@ CPUのLvは今までどおりレーティングから換算する。能力値は
 
 ## 11. 実装（2026-10-21）
 
-- 置き場所: 能力値は`src/core/world/player-abilities.mjs`、特殊能力と強さ設定への反映は`src/core/world/player-character.mjs`、戦法と囲いの使用率は`src/core/opening/opening-usage.mjs`、自動対局のまねは`src/core/events/ryuo/ryuo-simulation.mjs`、名鑑と次の相手の札の画面は`src/PlayerAbilityPanel.vue`（名鑑`RyuoRosterBook.vue`・大会の画面`ShogiTournament.vue`から使う）。
+- 置き場所: 能力値は`src/core/world/player-abilities.mjs`、特殊能力と強さ設定への反映は`src/core/world/player-character.mjs`、戦法と囲いの使用率は`src/core/opening/opening-usage.mjs`、自動対局のまねは`src/core/events/ryuo/ryuo-simulation.mjs`、名鑑と次の相手の札の画面は`src/screens/parts/PlayerAbilityPanel.vue`（名鑑`RyuoRosterBook.vue`・大会の画面`ShogiTournament.vue`から使う）。
 - 保存するのは、能力の平均からの差（`character.abilities`、±30）だけ。画面の数はレーティングから決まる平均に差を足す。年を取って強さが変わると、能力も一緒に動く。配分は毎期少し動く（読み・詰み・終盤は20代で伸びて40代から下がり、序盤・中盤は40代まで伸びる）。
 - 特殊能力: 金5つ（大局観・鬼の読み・逆転の名手・研究の鬼・受けの達人）、青に「大舞台に強い」、赤に「大舞台で硬くなる」「終盤で時間に追われる」を足した。名鑑では場面と効き方の1行を添える。金はR1780ごろから持ち始め、強いほど持ちやすい（最大7割）。名前に実在の棋士の名前や異名は使わない。
 - 対局での効き（`abilityEffect`）: その局面の能力の差30で手の選び方が「やや」鋭い、攻め・受けは差40で同じ、読みは探索量を差30で×1.41（−30で×0.71）、詰みは差15ごとにロジット1、安定感は差12以上で悪手を抑え（25以上で「とても」）、−15以下で悪手が増える。Lv40は変えない。棋風は攻めと受けの差÷40。
@@ -262,7 +262,7 @@ CPUのLvは今までどおりレーティングから換算する。能力値は
 - 特殊能力：配分の差+10で青の「やや」、+18で「とても」、+25で金（序盤→研究の鬼、中盤→大局観、受け→受けの達人、読み→鬼の読み）。−10で赤（終盤→頓死、受け→受けが苦手、攻め→優勢で緩みやすい）。手が少なく信じる度合いが半分に届かない能力には付けない。
 - CPUで確かめた：96局のCPUの各Lvを1人として出すと、配分の差はほとんど±8以内（バランス型）。詰みの張りつきを抑える前はLv20〜30で詰みが+15〜+23と出た。
 
-### 画面（`src/YakobiNote.vue`の「能力」）
+### 画面（`src/screens/note/YakobiNote.vue`の「能力」）
 
 | 項目 | 実装 | 基づいた原則 |
 |---|---|---|

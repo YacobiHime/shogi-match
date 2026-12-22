@@ -99,8 +99,8 @@
 | もの | 置き場所 |
 | --- | --- |
 | 盤の段の上限（`--stack-board-max`） | `src/composables/useResponsiveLayout.ts`の`uiStackBoardMax` |
-| 5段の配置・やこび姫の欄・詰めた補助 | `src/ShogiMatchGame.css`の「レイアウト: 縦積み」 |
-| やこび姫の欄の包み（`shogi-game__dock`）・戦型の行 | `src/ShogiMatchGame.vue` |
+| 5段の配置・やこび姫の欄・詰めた補助 | `src/screens/match/ShogiMatchGame.css`の「レイアウト: 縦積み」 |
+| やこび姫の欄の包み（`shogi-game__dock`）・戦型の行 | `src/screens/match/ShogiMatchGame.vue` |
 
 ## 5. 実装と確かめ（2026-10-27）
 

@@ -1,5 +1,5 @@
 import { Position, reverseColor } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 
 type SearchResult = number | null | undefined;
 type SearchBudget = {

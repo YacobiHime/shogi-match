@@ -4,7 +4,7 @@
 // - ひも: 玉のそばの金銀を、だれが守っているか(守っている駒→守られている駒)と、だれにも守られていない駒(浮き駒)
 // 数はすべて局面から計算する(教室の台詞の数字も、ここで作る)。詰み探索は使わない。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { kingEscapeMap } from '../coach/board-insight.mjs';
 import { exchangeGain } from '../rules/exchange-eval.mjs';
 import { formatHintMove } from '../coach/match-assists.mjs';

@@ -2,7 +2,7 @@ import type { ShogiEngine } from "../../core/ai/engine.js";
 import { completePlayInsight, loadPlayInsight, savePlayInsight, savePlayInsightPartial, summarizePlayInsight } from "../../core/skill/play-insight.mjs";
 import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/problems/review-problems.mjs";
 import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/problems/review-queue.mjs";
-import { STANDARD_SFEN } from "../../game-state";
+import { STANDARD_SFEN } from "../../board/game-state";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine, scanGameMoves } from "./scanAnalysis";
 

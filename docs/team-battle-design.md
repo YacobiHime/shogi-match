@@ -139,7 +139,7 @@
 - **結果**：`teamRunView(run)`が画面の形（チーム、予選の順位・成績、トーナメント表、次の試合）を返す。
 - **保存**：`loadTeamBattle`・`saveTeamBattle`（読み込みに失敗しても遊べる）。
 
-## 6. ノベルの場面（`src/NovelScene.vue`と`src/core/events/team/team-story.mjs`）
+## 6. ノベルの場面（`src/screens/parts/NovelScene.vue`と`src/core/events/team/team-story.mjs`）
 
 - 後の物語モードでも使う部品。台本は`{ id, background, cast, lines: [{ who, face, text }] }`。
 - 見た目：背景（教室の夕方・会場・控室などをCSSのグラデーションで）、話す人の立ち絵（羽音`hanane*.webp`、百花`sakurano-momoka*.webp`。話していない人は少し暗く）、下に名前の札と文の窓。
@@ -148,7 +148,7 @@
 - 読み上げ：文の窓は`aria-live="polite"`。
 - 台本の決まりはテストで見張る：羽音の行に敬語（です・ます・ございます・よろしくお願いします）と「！」がない、どの場面も12行以内（8-2）。
 
-## 7. 画面（`src/ShogiTeamBattle.vue`。大会の画面`ShogiTournament.vue`の中に出す）
+## 7. 画面（`src/screens/events/ShogiTeamBattle.vue`。大会の画面`ShogiTournament.vue`の中に出す）
 
 - 入口：2つの形式の札（高校・プロ）。前の大会の記録（最高成績・優勝の回数）。続きがあれば「つづきから」。
 - 準備：高校はオーダーの札（3つの席に顔。自分の席を選ぶ・羽音に任せる）、プロはドラフトの札（候補の一覧。名鑑の能力の札`PlayerAbilityPanel`で見比べる・羽音に任せる）。エントリーの設定（難易度・秒読み）は研修会と同じ選択シート。
@@ -203,8 +203,8 @@
 - **処理**：`src/core/events/team/team-battle.mjs`（形式`TEAM_FORMATS`・高校のオーダー`schoolOrder`・ドラフト`draftLeaders`・`draftCandidates`・羽音の選び方`hananeDraftPick`・大会`createTeamRun`・自分の局`recordTeamGame`・プロの次の局`chooseTeamPlayer`・羽音に任せる`hananeNextPlayer`・画面の形`teamRunView`・節目の場面`markTeamScene`・経歴`finishTeamRun`・棄権`withdrawTeamRun`・保存`loadTeamBattle`・`saveTeamBattle`）。テストは`team-battle.test.mjs`（形式・オーダー・48校とスイス方式・7局で優勝・全部負けても最後まで決まる・千日手・決勝点・同じ種で同じ大会・ドラフトとリーダー・1人3局と5勝・羽音に任せる・保存・速報・賞状・棄権）。
   - 作りながら見つけた不具合：高校の試合の勝ち負けを1局目だけで決めていた（3局とも決まってから決めるように直した）。
   - 自分の局の前の試合の札は仲間の局の結果と星を伏せる（`matchView`の`revealAll`）。結果は対局の途中の速報で知らせる。
-- **場面**：`src/NovelScene.vue`と`src/core/events/team/team-story.mjs`（`TEAM_SCENES`・`teamScene`・`momentScene`・`portraitUrl`）。テストは`team-story.test.mjs`（12行まで・話す人と表情・羽音の敬語と「！」・呼び方・立ち絵のファイル）。
-- **画面**：`src/ShogiTeamBattle.vue`（入口・ドラフトのシート・設定・大会中・結果）。大会の選択の「ほかの大会」の「団体戦」のタイル（`ShogiTournament.vue`の`chooseTeam`・`teamCardNote`）。
+- **場面**：`src/screens/parts/NovelScene.vue`と`src/core/events/team/team-story.mjs`（`TEAM_SCENES`・`teamScene`・`momentScene`・`portraitUrl`）。テストは`team-story.test.mjs`（12行まで・話す人と表情・羽音の敬語と「！」・呼び方・立ち絵のファイル）。
+- **画面**：`src/screens/events/ShogiTeamBattle.vue`（入口・ドラフトのシート・設定・大会中・結果）。大会の選択の「ほかの大会」の「団体戦」のタイル（`ShogiTournament.vue`の`chooseTeam`・`teamCardNote`）。
 - **対局画面**：`ShogiMatchGame.vue`の`teamCareer`・`enterTeam`・`startTournamentGame`・`chooseTeam`・`recordTournamentOutcome`（千日手は指し直し、自分の局で試合を決めたら終局の判子「決勝点！」、優勝で賞状`teamAward`）、終局の窓の`tournamentLine`（「チームは2勝1敗で勝ち（対 ○○高校）」）、名簿がなければ作る`ensureRyuoRoster`。対局の札は`match-stage.mjs`の`team`、速報は`match-presence.mjs`の`teamNews`（決めておいた手数`at`で出す。`newsDue`）、棄権は`tournament-withdraw.mjs`、レーティングは`RATED_EVENTS`の`team`、データリセットは「大会の進み具合」。
 - **ブラウザ**（390×844・820×1180・1366×768）：大会の選択→団体戦→羽音の誘いの場面（1行進めて飛ばす）→入口→出場する→予選の初めの場面→大会中の画面→対局する→投了→終局の窓→団体戦へ戻る（予選2回戦・1勝0敗）まで。プロは誘いの場面→ドラフトのシート（16人・羽音のおすすめ）→羽音に任せる→出場する→第1局に羽音を出して速報→第2局に自分を出して「対局する（第2局）」まで。どれも横にはみ出さない。
 - **まだ確かめていないこと**：実際に1つの大会を最後まで指して優勝・敗退の場面と賞状を見ること、プロの試合の9局目まで、スマホ横向き、実際に遊んでの手ざわり（未確認）。
@@ -261,7 +261,7 @@
 
 - **処理**：`src/core/events/team/team-peek.mjs`。`peekBoards`（高校の団体戦の`pending.teamBoards`から、席の順に中継の局の設定を作る。先後は種で決め、勝ち負けは決めてあるとおり）、`peekShownPlies`（見せる手数）、`peekVoice`・`peekScene`・`peekThought`（心の声）。テストは`team-peek.test.mjs`。
 - **棋譜**：`src/composables/match/useTeamPeek.ts`。はじめて開いたときに、見ている席から順に1局ずつ作る（`useRelayGenerator`、読む量は少ない側）。作り終えた局は中継の保存に残るので、開き直すとすぐ見える。自分の対局が終わる（仲間の盤の組が変わる）と止める。
-- **画面**：`src/TeamPeekSheet.vue`。席のタブ（決着後は○●）・触れない盤（仲間の側を下）・「主将戦 ○手目」・形勢のバー（青が仲間、赤が相手。「羽音 優勢」）・仲間と相手の心の声（羽音はドット絵、百花は立ち絵の顔の切り抜き、相手は名前の1文字）・「自分の盤へ戻る」。対局画面の`teamPeekBoards`・`openTeamPeek`・`teamPeekPrefer`、ボタンは`data-team-peek-open`（狭い画面の上の欄が窮屈なので、文字は「仲間」、読み上げは「仲間の盤」）。シートと棋譜を作る処理は開いたときに読み込む（最初に読むJSに入れない）。戻る操作で閉じる（`screens`）。
+- **画面**：`src/screens/match/TeamPeekSheet.vue`。席のタブ（決着後は○●）・触れない盤（仲間の側を下）・「主将戦 ○手目」・形勢のバー（青が仲間、赤が相手。「羽音 優勢」）・仲間と相手の心の声（羽音はドット絵、百花は立ち絵の顔の切り抜き、相手は名前の1文字）・「自分の盤へ戻る」。対局画面の`teamPeekBoards`・`openTeamPeek`・`teamPeekPrefer`、ボタンは`data-team-peek-open`（狭い画面の上の欄が窮屈なので、文字は「仲間」、読み上げは「仲間の盤」）。シートと棋譜を作る処理は開いたときに読み込む（最初に読むJSに入れない）。戻る操作で閉じる（`screens`）。
 - **作りながら決めたこと**：作り終える前は見込みの長さ（110手）で進め、作れたところまで見せる。速報の手数までは終局の手（最後の1手）を見せない。羽音はプレイヤーを「君」と呼ぶ（`docs/hanane-character.md`の4章）。
 - **ブラウザ**（390×844・820×1180・1366×768）：高校の団体戦の副将戦を始めて「仲間」を押す→主将（羽音）の盤が作られて進む（数手目）→三将（百花）のタブ→Escで閉じる。はみ出しなし。盤の着せ替えの欄が出て盤が切れていたのを直した。
 - **まだ確かめていないこと**：対局を最後まで指しながら、仲間の盤が速報の手数で終局するところ、スマホ・タブレットの実機での棋譜を作る速さと、自分の対局の相手の考える時間への影響、実際に遊んでのぞきたくなるか（14-1の確かめ方）。いずれも未確認。
@@ -350,7 +350,7 @@
 
 ### 17-2. 決めたこと
 
-1. 団体戦の入口を、ストーリー選択と同じ枠にする（題名の札・案内の一文・左の立ち絵・カードの一覧・下の帯）。部品は共通（`src/PickFrame.vue`・`src/PickCard.vue`）。
+1. 団体戦の入口を、ストーリー選択と同じ枠にする（題名の札・案内の一文・左の立ち絵・カードの一覧・下の帯）。部品は共通（`src/screens/parts/PickFrame.vue`・`src/screens/parts/PickCard.vue`）。
 2. **形式選び**（題名の札「団体戦」）：カードは2枚。
    - 高校：帯「高校の団体戦」、題名「全国高校将棋団体戦」、一言「羽音・百花と3人で。地区大会から全国へ」、場面の絵は教室。
    - プロ：帯「プロの団体戦」、題名「早指し団体戦」、一言「羽音と、選んだ棋士と3人で。9本勝負の5本先取」、場面の絵は会館。
@@ -364,7 +364,7 @@
 
 - **地区大会・県大会**（15章）：`team-battle.mjs`の`SCHOOL_STAGES`・`SCHOOL_DISTRICTS`・`teamStageOf`、段階を作る`startDistrict`・`startPrefecture`・`startNational`、段階の終わり`closeSchoolStage`（記録は`run.stageLog`）、段階ごとの学校`run.stageTeams`、成績`userPlace`、画面の形`teamStagesView`・`teamTablesView`。全国大会から始める大会は`createTeamRun`の`startStage: 'national'`（テストと、前の版の大会と同じ形の確認）。節目の場面は`team-story.mjs`の`school-district`・`school-prefecture`と`teamMomentFor`。テストは`team-battle.test.mjs`（地区から始まる・13局で優勝・県大会の組み合わせ・地区の決勝で負けても通過・負けた段階の成績と最高成績・前の版の大会）と`team-story.test.mjs`。
   - 確かめの試算（自分の局を半分勝つとして200大会）：地区大会で終わる35%、県大会で終わる35%、全国大会30%（優勝は約5%）。保存の大きさは地区大会で終わると約23KB、全国大会まで行くと約207KB。
-- **仲間のステータス**（16章）：`teamMemberStatus`（大会中）・`teamEntryMembers`（出場の前）・`teamUserLine`、画面は`src/TeamMemberSheet.vue`。強さの目安は、段級位にすると世界の難易度で羽音が「22級」のように見えるので、高校は高校生の中での位置（「高校生で飛び抜けて強い」）、プロは竜王戦の組（「竜王戦2組くらい」）、自分だけ段級位にした。百花はどの大会でも同じ人物にするため決まった種`MOMOKA_SEED`で作り、楽しそうに攻める初心者に合う種（いちばん得意は寄せ、苦手は大局観、四間飛車も指すオールラウンダー）を選んだ（D:8-1）。
+- **仲間のステータス**（16章）：`teamMemberStatus`（大会中）・`teamEntryMembers`（出場の前）・`teamUserLine`、画面は`src/screens/events/TeamMemberSheet.vue`。強さの目安は、段級位にすると世界の難易度で羽音が「22級」のように見えるので、高校は高校生の中での位置（「高校生で飛び抜けて強い」）、プロは竜王戦の組（「竜王戦2組くらい」）、自分だけ段級位にした。百花はどの大会でも同じ人物にするため決まった種`MOMOKA_SEED`で作り、楽しそうに攻める初心者に合う種（いちばん得意は寄せ、苦手は大局観、四間飛車も指すオールラウンダー）を選んだ（D:8-1）。
 - **形式選びの画面**（17章）：`ShogiTeamBattle.vue`の入口を`PickFrame`・`PickCard`にし、形式選び（`entryStep`の`format`）→出場の画面（`entry`）の2段にした。キーは↑↓・Enter・Esc。ブラウザの戻る操作は出場の画面から形式選びへ戻る。
 - **ブラウザ**（390×844・820×1180・1366×768・844×390）：大会の選択→団体戦→形式選び（最高成績の札）→高校→出場の画面（チームの顔に強さの目安）→百花の顔でステータス（Escで閉じる）→出場する→地区大会の会場の場面→大会中の画面（段階の道・地区大会の表のタブ）→羽音の顔でステータス。どの大きさでも横にはみ出さない。
 - **まだ確かめていないこと**：実際に地区大会から全国大会まで指しての手ざわりと長さ（最多14局）、県大会の決勝の大一番の札、本物の端末での見え方。いずれも未確認。
@@ -497,7 +497,7 @@
    - 中身：学校・席・学年（プロは段位）、この大会の成績（今の自分の試合で、まだ知らせていない局は数えない）、強さの目安（16章と同じ言い方）、得意戦法、能力のレーダー、あなたとの対戦成績（当たったことがあれば）、羽音の一言（いちばん強い能力と弱い能力から。次の相手なら「君の次の相手」から始める）。羽音は敬語と「！」なし。
    - 開く場所：次の試合の札の相手の名前（`data-team-opponent`）と、表の学校名（`data-team-school`）。学校名はその学校の3人の札を並べたシート（`data-team-school-sheet`）を開き、札を押すとステータス。
    - 顔は名前の1字（相手の立ち絵はない）。シートは`TeamMemberSheet.vue`をそのまま使う。
-2. **表彰式**（`src/core/events/team/team-ceremony.mjs`と`src/TeamCeremony.vue`）：
+2. **表彰式**（`src/core/events/team/team-ceremony.mjs`と`src/screens/events/TeamCeremony.vue`）：
    - いつ：高校は地区大会・県大会・全国大会の終わり、プロは大会の終わり（敗退して終わったときも）。試合の結果発表（19章）のあと、節目の場面の前。大会に「まだ見ていない表彰式」（`run.ceremony`）として残し、次に団体戦の画面を開いたときにも出る。
    - 順番（押すと全部すぐ出る。全部で約8秒）：
      1. 開式：「地区大会 表彰式」と司会の「ただいまより、表彰式を行います」。
@@ -520,10 +520,10 @@
   - `src/core/events/season-award.mjs`：段階の賞状`teamStageAward`（団体の入賞`team-stage`と個人賞`team-player`の文）。全国優勝・プロの優勝は今までの`teamAward`を表彰式で渡す。
   - テストは`team-ceremony.test.mjs`（相手のステータスと伏せる局、地区大会の表彰式と個人賞・賞状、1回戦で負けたときの「ベスト8」と閉会、全国優勝の優勝旗と団体優勝の賞状、プロの最多勝利賞、一言の口調、段取りの長さ、賞状の文）。
 - **画面**：
-  - `src/ShogiTeamBattle.vue`：次の試合の札の相手の名前（`data-team-opponent`）と、予選・リーグ・トーナメントの表の学校名（`data-team-school`）を押せるようにし、学校のシート（`data-team-school-sheet`。3人の札から`TeamMemberSheet.vue`）を足した。表彰式`TeamCeremony.vue`を、試合の結果発表のあと・節目の場面の前に重ねる。戻る操作・Escで閉じる。
-  - `src/TeamMemberSheet.vue`：見出しに学校、事実の札に「あなたとの対局」。
-  - `src/TeamCeremony.vue`：開式（司会）→団体の部を0.9秒ずつ（呼ぶたびに名札の音、優勝は判子の音と優勝杯・優勝旗の印、自分の学校は「あなたの学校」）→個人の部を0.6秒ずつ（全勝の札）→記念撮影（3人の顔の額と日付）と羽音・百花の一言→「賞状を受け取る」（賞状の部品`SeasonAward.vue`を表彰式の中で順に開く）→「県大会へ」「全国大会へ」「閉会」。押すと最後まで一度に出る。後ろは透かさない。広い画面と横向きは左右2列、狭い画面は最後に記念撮影まで送る。全国優勝は紙吹雪。
-  - `src/ShogiMatchGame.vue`：表彰式が決まったら入賞と個人賞の賞状を賞状帳に入れる`issueTeamCeremonyAwards`、見た印`teamCeremonySeen`。
+  - `src/screens/events/ShogiTeamBattle.vue`：次の試合の札の相手の名前（`data-team-opponent`）と、予選・リーグ・トーナメントの表の学校名（`data-team-school`）を押せるようにし、学校のシート（`data-team-school-sheet`。3人の札から`TeamMemberSheet.vue`）を足した。表彰式`TeamCeremony.vue`を、試合の結果発表のあと・節目の場面の前に重ねる。戻る操作・Escで閉じる。
+  - `src/screens/events/TeamMemberSheet.vue`：見出しに学校、事実の札に「あなたとの対局」。
+  - `src/screens/events/TeamCeremony.vue`：開式（司会）→団体の部を0.9秒ずつ（呼ぶたびに名札の音、優勝は判子の音と優勝杯・優勝旗の印、自分の学校は「あなたの学校」）→個人の部を0.6秒ずつ（全勝の札）→記念撮影（3人の顔の額と日付）と羽音・百花の一言→「賞状を受け取る」（賞状の部品`SeasonAward.vue`を表彰式の中で順に開く）→「県大会へ」「全国大会へ」「閉会」。押すと最後まで一度に出る。後ろは透かさない。広い画面と横向きは左右2列、狭い画面は最後に記念撮影まで送る。全国優勝は紙吹雪。
+  - `src/screens/match/ShogiMatchGame.vue`：表彰式が決まったら入賞と個人賞の賞状を賞状帳に入れる`issueTeamCeremonyAwards`、見た印`teamCeremonySeen`。
 - **作りながら決めたこと**：県大会の準優勝も「準優勝」と言うよう、入賞の一言に順位を渡す。賞状の脇書きに段階の名前を重ねない（題に入っている）。広い画面で記念撮影と一言がスクロールの下に隠れていたので、左右2列にした。
 - **ブラウザ**（390×844・820×1180・1366×768・844×390）：地区大会で優勝した直後・1回戦で敗退した直後・全国優勝の直後の保存を作り、団体戦の画面を開く→表彰式（途中と最後）→賞状2枚→「県大会へ」（県大会の場面）・「閉会」（終わりの場面）→次の試合の相手のステータス→表の学校名から学校のシート→札からステータス→Escで学校のシート→Escで閉じる。どの大きさでも横にはみ出さない。
 - **まだ確かめていないこと**：実際に地区大会から指し続けて表彰式までの流れ、プロの表彰式の画面（処理のテストだけ）、本物の端末での見え方と音。いずれも未確認。
@@ -591,10 +591,10 @@
   - `src/core/events/team/team-finale.mjs`：結果発表の画面の形に`champion`（帯の文字）。`src/core/events/team/team-ceremony.mjs`：号外のために`stageKnockout`・`stageMatchIds`・`stageTallies`を公開。
   - テストは`team-celebration.test.mjs`（優勝の記録と見た印、決めた試合の段階、帯の文字、インタビューの問いの数と口調、プロは羽音だけ、答えの言葉、号外の見出し・連覇・勝ち上がり・殊勲、連覇の数え方、トロフィー棚の数と重ねないこと、称号）。
 - **画面**：
-  - `src/TeamFinale.vue`：優勝を決めた試合はチームの結果のあとに「優勝決定」の帯（`data-team-finale-champion`。左の列の席の行の下）、判子を「優」にし、判子の音の0.42秒あとに段を登る音、紙吹雪（`data-team-finale-confetti`）、仲間の顔が2回跳ねる。動きを減らす設定では紙吹雪・跳ね・帯の動きをなくす。
-  - `src/ShogiMatchGame.vue`：自分の局で優勝を決めたら、終局の判子を「優勝決定！」（印「優」、下に「燈ヶ丘高校 地区大会 優勝」など）。インタビューと号外を終えたら`teamCelebrated`が答えを残し、号外ごとトロフィー棚に入れ、全国優勝・プロの優勝なら称号を渡す（説明に通算の回数）。
-  - `src/ShogiTeamBattle.vue`：表彰式のあとに優勝インタビュー（ノベルの場面`NovelScene.vue`の選択肢）→号外（`TeamNewspaper.vue`）→「棚に飾る」でトロフィー棚を開き、新しい杯を光らせる。節目の場面はそのあと。形式選びの画面の「トロフィー棚」の行（`data-team-shelf-open`。空でも出し、最初の優勝杯を目指す一言）と、大会の結果の画面の「トロフィー棚」のボタン。棚（`data-team-shelf`）は杯ごとの数、まだの杯は点線と影、杯を押すと号外の一覧、号外を押すと読み返し（`data-team-paper-mode="read"`）。戻る操作・Escで閉じる。
-  - `src/TeamNewspaper.vue`（新規）：紙の色の新聞の札。題字と赤い「号外」、大きな見出し、決勝の小見出し、本文、勝ち上がりと3人の成績の2つの枠（広い画面は2列）、あなたの言葉、羽音と百花の一言。開くときは回りながら出る（動きを減らす設定ではなし）。
+  - `src/screens/events/TeamFinale.vue`：優勝を決めた試合はチームの結果のあとに「優勝決定」の帯（`data-team-finale-champion`。左の列の席の行の下）、判子を「優」にし、判子の音の0.42秒あとに段を登る音、紙吹雪（`data-team-finale-confetti`）、仲間の顔が2回跳ねる。動きを減らす設定では紙吹雪・跳ね・帯の動きをなくす。
+  - `src/screens/match/ShogiMatchGame.vue`：自分の局で優勝を決めたら、終局の判子を「優勝決定！」（印「優」、下に「燈ヶ丘高校 地区大会 優勝」など）。インタビューと号外を終えたら`teamCelebrated`が答えを残し、号外ごとトロフィー棚に入れ、全国優勝・プロの優勝なら称号を渡す（説明に通算の回数）。
+  - `src/screens/events/ShogiTeamBattle.vue`：表彰式のあとに優勝インタビュー（ノベルの場面`NovelScene.vue`の選択肢）→号外（`TeamNewspaper.vue`）→「棚に飾る」でトロフィー棚を開き、新しい杯を光らせる。節目の場面はそのあと。形式選びの画面の「トロフィー棚」の行（`data-team-shelf-open`。空でも出し、最初の優勝杯を目指す一言）と、大会の結果の画面の「トロフィー棚」のボタン。棚（`data-team-shelf`）は杯ごとの数、まだの杯は点線と影、杯を押すと号外の一覧、号外を押すと読み返し（`data-team-paper-mode="read"`）。戻る操作・Escで閉じる。
+  - `src/screens/events/TeamNewspaper.vue`（新規）：紙の色の新聞の札。題字と赤い「号外」、大きな見出し、決勝の小見出し、本文、勝ち上がりと3人の成績の2つの枠（広い画面は2列）、あなたの言葉、羽音と百花の一言。開くときは回りながら出る（動きを減らす設定ではなし）。
 - **作りながら決めたこと**：
   - 殊勲が同じ勝ち数のときはあなたにする（あなたの号外なので）。
   - 号外の勝ち上がりは段階の名前を外し（見出しにある）、「決勝トーナメント」は「決勝T」に縮める（狭い画面で相手の名前が切れたため）。
@@ -645,8 +645,8 @@
   - `src/core/events/ryuo/ryuo-stages.mjs`：`matchBracket`に「あなた」の印を付けるid`userId`（既定は今までどおり`user`。団体戦は自分の学校`T0`）。
   - テストは`team-bracket.test.mjs`（地区大会のはじめの7枚の札とまだの回戦の札・次の対局、1回戦に勝ったあとの勝ち数と線と準決勝、プロの本戦の3回戦と本戦の前、不戦勝の枠）。
 - **画面**：
-  - `src/ShogiTeamBattle.vue`：トーナメントのタブ（`data-team-ko`）を`RyuoBracket.vue`（`pickable`。行は`data-bracket-pick`）にし、押すと学校のシート。高さは`bracketHeight`。優勝の行は表の下に今までどおり。
-  - `src/RyuoBracket.vue`：行を押せるようにする`pickable`と、押した名前のid`pick`。押す場所は行いっぱいの透明なボタン（`ryuo-bracket__pick`）。
+  - `src/screens/events/ShogiTeamBattle.vue`：トーナメントのタブ（`data-team-ko`）を`RyuoBracket.vue`（`pickable`。行は`data-bracket-pick`）にし、押すと学校のシート。高さは`bracketHeight`。優勝の行は表の下に今までどおり。
+  - `src/screens/events/RyuoBracket.vue`：行を押せるようにする`pickable`と、押した名前のid`pick`。押す場所は行いっぱいの透明なボタン（`ryuo-bracket__pick`）。
 - **ブラウザ**（390×844・820×1180・1366×768・844×390）：地区大会の1回戦の前・準決勝の前・全国の決勝トーナメントの2回戦の前・プロの本戦の準々決勝の前の保存を作り、表のタブを開く→学校の行を押して学校のシート→Escで閉じる。優勝して大会が終わったあとの地区大会・県大会・全国決勝Tのタブ（390×844）。どれも横にはみ出さない。スマホでは表の枠の中だけ横にすべり、次の対局の回戦が見える位置に送られる。
 - **まだ確かめていないこと**：本物の端末での見え方と、指して進めながらの表の変わり方。未確認。
 

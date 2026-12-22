@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves, STANDARD_SFEN } from '../../game-state.ts';
+import { enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state.ts';
 import {
   BLUNDER_LOSS, canBlunder, chooseCpuMove, chooseNaturalMove, isBlunderChoice, pickWeighted,
 } from './cpu-move-choice.mjs';

@@ -1,5 +1,5 @@
 import { Position } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 
 import { OBVIOUS_MOVE_TAGS as OBVIOUS_TAGS, createNaturalnessEvaluator } from "../ai/move-naturalness.mjs";
 import { winRate } from "../ai/move-selection.mjs";

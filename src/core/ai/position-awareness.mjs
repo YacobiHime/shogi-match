@@ -1,5 +1,5 @@
 import { Position } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 import { findMateLine } from "../problems/problem-solver";
 import {
   attackedSquares, attackersOf, breakthroughSquares, findKing, isKingAttacked,

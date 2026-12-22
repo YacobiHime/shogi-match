@@ -5,7 +5,7 @@
  * (新しい探索はしない)。対局画面から読むので、教室のカリキュラム(tutorial-curriculum.mjs)は読まない。IDはコツのカードと同じ。
  */
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from "../../board/game-state";
 import { exchangeGain } from "../rules/exchange-eval.mjs";
 import { finishingMate } from "../match/mate-finish.mjs";
 import { detectTesuji } from "../coach/move-tesuji.mjs";

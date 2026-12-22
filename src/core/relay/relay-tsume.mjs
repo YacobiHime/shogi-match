@@ -2,7 +2,7 @@
 // 勝った側が連続王手で詰ませる手順を、問題集と同じ詰み探索(problem-solver)で探す。見つからなければ問題にしない。
 // 中継の画面からだけ読む(盤と探索を持つので、対局画面からは読まない)。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { findMateLine, isMatingLine, judgeMateStep } from '../problems/problem-solver';
 
 /** 問題にする詰みの手数の上限(問題集の長手数と同じ)。 */

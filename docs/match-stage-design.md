@@ -3,7 +3,7 @@
 竜王戦・名人戦の対局はこれまで結果の画面にしか大会らしさがありませんでした。指しているあいだの画面はふつうの対局と同じでした。
 この文書は、大会の1局を「どの舞台で、何を賭けて指しているか」が分かる画面にする設計です。
 
-- 実装: `src/core/match/match-stage.mjs`（舞台のデータ）、`src/ShogiMatchGame.vue`の`matchStage`・`stageCard`・`stageDayText`、`src/ShogiMatchGame.css`の「大会の舞台」
+- 実装: `src/core/match/match-stage.mjs`（舞台のデータ）、`src/screens/match/ShogiMatchGame.vue`の`matchStage`・`stageCard`・`stageDayText`、`src/screens/match/ShogiMatchGame.css`の「大会の舞台」
 - テスト: `src/core/match/match-stage.test.mjs`
 - 参照した指針: `docs/nintendo-design/Game_Nintendo_Design.md`（2-2、2-3、3-2、4-4、8-4）、`UI_Nintendo_Design.md`（2、4-1、7-2、8）
 

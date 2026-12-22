@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import {
   availableOpeningDefinitions,
   bishopExchangeState,

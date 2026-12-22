@@ -16,7 +16,7 @@ import {
 } from "./reference-kifu-analysis.mjs";
 import { STAGED_ANALYSIS_PLANS } from "./kifu-analysis-pipeline.mjs";
 import { getStrengthSearchSettings } from "../ai/strength-settings.mjs";
-import { STANDARD_SFEN } from "../../game-state";
+import { STANDARD_SFEN } from "../../board/game-state";
 
 const koyama = referenceEntryKifu(referenceDexEntries("world").find(({ id }) => id === "koyama"));
 

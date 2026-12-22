@@ -6,7 +6,7 @@ const src = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, src), "utf8");
 
 export function matchScreenSource() {
-  const parts = [read("ShogiMatchGame.vue"), read("ShogiMatchGame.css")];
+  const parts = [read("screens/match/ShogiMatchGame.vue"), read("screens/match/ShogiMatchGame.css")];
   const matchComposables = new URL("composables/match/", src);
   if (existsSync(matchComposables)) {
     for (const name of readdirSync(matchComposables).sort()) {

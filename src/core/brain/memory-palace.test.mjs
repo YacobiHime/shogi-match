@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { MEMORY_PROVERBS, MEMORY_WORDS } from '../../data/memory-palace-words.mjs';
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import {
   CASTLE_LOCI,
   DIGIT_CHOICES,

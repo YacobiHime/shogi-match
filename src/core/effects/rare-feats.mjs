@@ -1,7 +1,7 @@
 // 珍しい出来事(docs/jantama-reference-design.mdの9章)。将棋でめったに起きないことを、終局した棋譜から見つけて札にする。
 // 判定は盤の記録だけで決める(新しい探索はしない)。画面と保存の仕組みに依存しない。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import { finishingMate } from '../match/mate-finish.mjs';
 import { attackersOf, findKing, opponentOf, parseUsiMove, relativeRank } from '../rules/piece-movement.mjs';
 import { parseSfenBoard } from '../rules/sfen-board.mjs';

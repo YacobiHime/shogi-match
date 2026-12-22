@@ -3,7 +3,7 @@
 この文書は、物語モード・団体戦・棋士の1年などのノベルの場面（会話の場面）を書く人のための手引きです。人でもAIでも、この文書だけを読めば、正しい台本を書いて、検査を通し、試し読みできるように書いてあります。
 
 - エンジンの設計と決めた理由は`docs/novel-scene-design.md`（演出と台本の形は12章）。
-- 画面は`src/NovelScene.vue`、演出の語彙と検査は`src/core/story/novel-direction.mjs`、台本の読み込みは`src/core/story/novel-script.mjs`。
+- 画面は`src/screens/parts/NovelScene.vue`、演出の語彙と検査は`src/core/story/novel-direction.mjs`、台本の読み込みは`src/core/story/novel-script.mjs`。
 - 語彙（動き・漫符など）を足したら、この文書の表も直します。`src/core/story/novel-library.test.mjs`が、表に全部のidがあるかを見張ります。
 
 ## 1. いちばん短い台本

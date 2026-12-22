@@ -553,7 +553,7 @@
   - ★4：金の帯と大きな紋と駒の光、1.5秒、止め0.7秒。
   - ★5：虹の帯と大きな紋と駒の光と盤の縁、1.5秒、止め0.9秒。
   - 囲い・戦法の帯は`move-waza.mjs`の`formationPresentation`（`wazaPresentation`から、★のある名前だけ）。帯の★の数は1〜5。手筋の見せ方は前のまま。
-- **系統の紋**：`formationMon`（形と字）と`src/WazaMon.vue`（SVG）。
+- **系統の紋**：`formationMon`（形と字）と`src/screens/match/WazaMon.vue`（SVG）。
   - 囲い：櫓・扇・冠・熊の足あと・雁・舟・双つの円・千・家・盾。
   - 戦法：振り飛車の筋の字（四・三・中・向・飛）・向かい合う矢・手裏剣・雲・稲妻・山。
   - 帯の左に小さく、★4からは帯の後ろに大きく薄く出す（`WazaCutin.vue`の`waza-cutin__mon`・`waza-cutin__bigmon`）。

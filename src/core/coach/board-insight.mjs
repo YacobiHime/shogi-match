@@ -1,4 +1,4 @@
-import { createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { attackersOf, applyUsiToBoard, attackedSquares, findKing, opponentOf, parseSfenState, squareXY, xySquare } from "../rules/piece-movement.mjs";
 import { capturePoints } from "../rules/piece-points.mjs";
 import { captureSwing, exchangeGain } from "../rules/exchange-eval.mjs";

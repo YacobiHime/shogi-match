@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync(new URL('../../ShogiDisciple.vue', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../screens/disciple/ShogiDisciple.vue', import.meta.url), 'utf8');
 
 describe('観戦の結果発表の順番(docs/disciple-mode-design.mdの33-3)', () => {
   it('終局したら、終局の札→その日の結果発表→検討の順に段を進める', () => {

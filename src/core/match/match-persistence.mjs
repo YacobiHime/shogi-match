@@ -1,5 +1,5 @@
 import { Color } from "tsshogi";
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 import {
   createFormationState,
   detectFormationSnapshot,

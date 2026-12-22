@@ -69,7 +69,7 @@
    - ★★★（虹色）：王手飛車・両王手。
 5. **1つの手に出す技は1つ**：段階の高いもの → 手筋 → 囲い → 戦法の順に選ぶ。
 
-### 4-2. 見せ方（`src/WazaCutin.vue`）
+### 4-2. 見せ方（`src/screens/match/WazaCutin.vue`）
 
 1. **自分の技**：盤の真ん中に、横から入る帯（左上に種類「手筋」「囲い」「戦法」、真ん中に大きな名前、右に★）。指した駒のマスに光の輪が広がる。両取り・田楽刺しなどはねらった駒のマスに赤い輪（色の決まりの「ねらう駒＝赤」）。
 2. **相手の技**：盤の上の端に、小さな帯「相手の手筋 ふんどしの桂」（朱の縁）。光の輪は出すが、音は小さく、止めない（UD:5-3の「注目」）。
@@ -87,7 +87,7 @@
 - 自分が指した手筋は`detectWaza`の手筋をそのままコレクションの手筋の印にする（今までの9つに、割り打ちの銀・王手飛車・両取り・田楽刺し・焦点の歩・端玉には端歩・一間竜・垂れ歩・尻金を足して18）。名前と一言は`move-waza.mjs`の目録`WAZA_TESUJI`。保存の形は今までと同じ（`collection.tesuji`のID）。
 - やこびノートのコレクションの「手筋」のページはこの18を並べる。
 
-### 4-4. 音（`src/waza-audio.ts`、計画は`move-waza.mjs`の`wazaChime`）
+### 4-4. 音（`src/audio/waza-audio.ts`、計画は`move-waza.mjs`の`wazaChime`）
 
 - 段階ごとに、上がる音を2〜4つ（★: ミ・ラ、★★: ド・ミ・ソ、★★★: ド・ミ・ソ・ド＋きらめき）。相手の技は低い2音を小さく。1音0.07〜0.09秒、全部で0.4秒以内。
 - 駒音のあとに鳴らす（駒音を消さない。G:3-3 重要度の高い音を優先）。
@@ -96,11 +96,11 @@
 
 - **処理**：`src/core/effects/move-waza.mjs`（目録`WAZA_TESUJI`・名前`WAZA_TESUJI_NAMES`・一言`WAZA_TESUJI_HINTS`、手筋の判定`detectWazaTesuji`（`detectTesujiShape`と`detectTesuji`をまとめ、垂れ歩・尻金を足す）、囲い・戦法`formationWaza`、選び方`pickWaza`、見せ方`wazaPresentation`、音`wazaChime`、2回目の印`wazaRepeatKey`、切り替えの保存`WAZA_EFFECT_KEY`）。テストは`move-waza.test.mjs`（目録が今までのコレクションと同じID・名前で始まること、垂れ歩の条件（4段目・前に相手の駒がない・ただで取られない）、尻金、ふんどしの桂の段階とねらった駒、王手飛車、頭金は詰ませた手だけ、囲い・戦法の新しい名前と段階、選ぶ順、帯の大きさ・長さ（1.5秒以内）・止め・印、音の数と長さ）。
 - **画面**：
-  - `src/WazaCutin.vue`：帯（種類・名前・★・印）。自分の技は盤の真ん中、相手の技と2回目からは上の端に小さく（相手は朱の縁）。銀・金・虹の色、虹は字の色が流れる。動きを減らす設定では横から入る動きと虹の流れをなくす。
-  - `src/renderer/view/primitive/BoardView.vue`・`src/ShogiMatchBoard.vue`：`wazaGlow`（指した駒のマスの光の輪`waza-burst`と、ねらった駒のマスの赤い輪`waza-target`）。
-  - `src/waza-audio.ts`：段階ごとの上がる音をWeb Audioで作る（効果音のオン/オフに従う）。
-  - `src/ShogiMatchGame.vue`：`syncPosition`で`noteWaza`（自分・相手のどちらの手でも。出したらコツと囲いの札はまとめて出さない）、表示補助の「技の演出」`toggleWazaEffect`（`data-waza-toggle`）、盤を触ると帯を消す、対局の始めに2回目の印を消す（`resetTipMoments`）。コレクションの手筋は`detectWazaTesuji`で数え、名前と一言は`WAZA_TESUJI_NAMES`・`WAZA_TESUJI_HINTS`。
-  - `src/YakobiNote.vue`：コレクションの「手筋」のページを18に。
+  - `src/screens/match/WazaCutin.vue`：帯（種類・名前・★・印）。自分の技は盤の真ん中、相手の技と2回目からは上の端に小さく（相手は朱の縁）。銀・金・虹の色、虹は字の色が流れる。動きを減らす設定では横から入る動きと虹の流れをなくす。
+  - `src/renderer/view/primitive/BoardView.vue`・`src/screens/parts/ShogiMatchBoard.vue`：`wazaGlow`（指した駒のマスの光の輪`waza-burst`と、ねらった駒のマスの赤い輪`waza-target`）。
+  - `src/audio/waza-audio.ts`：段階ごとの上がる音をWeb Audioで作る（効果音のオン/オフに従う）。
+  - `src/screens/match/ShogiMatchGame.vue`：`syncPosition`で`noteWaza`（自分・相手のどちらの手でも。出したらコツと囲いの札はまとめて出さない）、表示補助の「技の演出」`toggleWazaEffect`（`data-waza-toggle`）、盤を触ると帯を消す、対局の始めに2回目の印を消す（`resetTipMoments`）。コレクションの手筋は`detectWazaTesuji`で数え、名前と一言は`WAZA_TESUJI_NAMES`・`WAZA_TESUJI_HINTS`。
+  - `src/screens/note/YakobiNote.vue`：コレクションの「手筋」のページを18に。
 - **作りながら決めたこと**：囲いの帯には「完成」を添える（今までの札と同じ言い方）。垂れ歩の赤い輪は、次に成るマス（目標のマス）。
 - **ブラウザ**（390×844・820×1180・1366×768・844×390）：桂を持ち駒にした局面から5三へ打つと「手筋 ふんどしの桂 ★★ はじめて！」の帯、桂のマスの光の輪、ねらった銀と金の赤い輪が出ること。歩を2四に打つと「垂れ歩 ★」。表示補助で消すと出ないこと。どの大きさも横にはみ出さない。
 - **まだ確かめていないこと**：相手の技の小さな帯・2回目の小さな帯・囲いと戦法の帯（処理のテストだけ）、本物の端末での見え方と音、実際の対局での出る回数（うるさくないか）。

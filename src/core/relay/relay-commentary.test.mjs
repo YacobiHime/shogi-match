@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { resignStyleOf } from '../ai/resign-style.mjs';
 import { relaySeed, relayTimeControl, relayTimeline } from './relay-game.mjs';

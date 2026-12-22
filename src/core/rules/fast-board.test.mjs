@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state';
+import { enumerateLegalMoves } from '../../board/game-state';
 import { FastBoard } from './fast-board.mjs';
 import { createRng } from '../events/ryuo/ryuo.mjs';
 

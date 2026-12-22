@@ -119,7 +119,7 @@
 - `yearSummary`・`startNextYear(state)`：年度のまとめと次の年度（昇級・シード・古い対局の片づけ）。
 - `packProYear`・`unpackProYear`・`loadProYear`・`saveProYear`：保存は対局を配列に縮め、棋士は名前・強さ・段位などだけ（棋風と得意戦法は読むときに名簿から付け直す）。1年たっても約100KB。
 
-## 5. 画面（`src/ShogiProYear.vue`。大会の画面の中）
+## 5. 画面（`src/screens/pro-year/ShogiProYear.vue`。大会の画面の中）
 
 - 入口：「棋士の1年」の説明、難易度、「デビューする」（つづきがあれば「つづきから」）。
 - 1年の画面：上に次の対局の札、下に月のカレンダー（7列。日のマスに棋戦の色の点、自分の対局日は丸、タイトル戦の日は金）。月の切り替え。右（広い画面）または下に棋戦の一覧。
@@ -152,7 +152,7 @@
     - 負けたら、段階の終わりを待たずにその日に「○○で敗退」を残す（終局の窓・棋戦の一覧・やこび姫の一言にすぐ出すため。`stage.userOut`）。
     - 記録を作るのは、プレイヤーと羽音のいるブロック・本戦・リーグ・番勝負・順位戦の対局だけ。ほかのブロックは勝ち上がりだけ決める。保存は対局を配列に縮めて、1年で約100KB（はじめは約300KB）。
     - 次の年度は4月1日から。終わった期の古い対局は消す（表の要約は段階に残る）。
-- **画面**：`src/ShogiProYear.vue`（入口・1年・年度のまとめ・その日のシート・棋戦の表のシート・分身に任せる確認）。大会の選択の「ほかの大会」の「棋士の1年」のタイル（`ShogiTournament.vue`の`chooseProYear`・`proYearCardNote`）。
+- **画面**：`src/screens/pro-year/ShogiProYear.vue`（入口・1年・年度のまとめ・その日のシート・棋戦の表のシート・分身に任せる確認）。大会の選択の「ほかの大会」の「棋士の1年」のタイル（`ShogiTournament.vue`の`chooseProYear`・`proYearCardNote`）。
   - 1年の画面は下の欄（広い画面は右）に次の対局の札（日付・棋戦・段階・相手・「勝ち抜けば○○へ」）と「対局する」「分身に任せる」、対局がない日は「次の対局日へ（5月4日）」。上に月のカレンダー・棋戦・成績のタブ。広い画面（幅980px以上の横長）は、カレンダーを左にいつも出し、右で棋戦と成績を切り替える（U:7-5）。
   - カレンダーの印は色と形の両方で分ける（U:7-3）。自分の対局は棋戦の色の塗り（勝ちは○、負けは●と薄く）、勝ち残っていれば指す日は点線、タイトル戦は金の★、羽音の対局は「羽音」（2026-11-01、ユーザーの指定。2文字なので略さない）。羽音とタイトル戦の印は1日に1つ。順位戦の対局は「順位」。
   - 棋戦の一覧は保持者（「天鷺善彦棋王」）と自分の位置（「予選」「予選で敗退」「一次予選から 5/1〜」「優勝」）。押すと段階ごとの表（時期と「終わり・いま・これから」、今年度の外の時期は「前年度」「来年度」、ブロックの対局の歩み・リーグ表・順位戦の順位・番勝負の星）。
@@ -432,7 +432,7 @@
 
 - **W1 週の処理**（`src/core/pro-year/pro-week.mjs`・`pro-year.mjs`）：週の暦（`mondayOf`・`weekNumber`・`weekRange`）、行動の枠（`weekSlots`）、調子（`conditionAfterGame`・`conditionHintBonus`・`autoRatingBonus`）、対策★（`prepCap`・`prepGain`・`researched`・`starsFor`）、おまかせの行動（`autoActions`）。1年の進め方は`weekView`（今週の画面の形）・`chooseWeekAction`（進める前なら選び直せる）・`advanceWeek`（研究と休むは週の始めにまとめて効かせ、研究会・まつり・自分の公式戦の日で止まる。もう一度呼ぶと続きから）・`autoWeeks`（次の自分の公式戦まで）。週を閉じると`state.lastWeek`に4行までのまとめ。前の保存は`unpackProYear`が調子・対策・週を足す。
 - **W2 重さと目標**：`gameWeight`（小・中・大）、`goalChoices`（状況で6〜10個、はじめての年度は易しめのおすすめ）・`setYearGoals`（3つ、年度の途中では変えない）・`goalProgress`（勝率・羽音・賞金は年度の終わりまで達成にしない）・`nextBigGame`（決まった大一番か「○○入りまで あと N勝」）。年度のまとめ`yearSummary`の`goals`に判子（`goalStamp`）。
-- **W3 画面**（`src/ShogiProYear.vue`）：タブの最初を「今週」（広い画面では左にいつも出し、右でカレンダー・棋戦・成績）。7日の帯・今週の対局の札（重さ・★）・行動の枠と行動のシート（効き目を先に書く）・調子の5つの点・先週のまとめ。上の帯に目標の進み具合と次の大一番。年度の始めの目標のシート（おすすめを選んでおく）と、達成したときの判子。下の欄の「次の対局日へ」と寄り道の行は、「この週を進める」（途中で止まったら「週の続きを進める」）と「対局の週までおまかせ」にした（研究会とまつりは週の行動で選ぶ）。公式戦の札に重さ・対策の★・調子・作戦が当たった印・閃きの増減。閃きの数は対局画面の`matchHintAllowance`で`pending.hintBonus`を足す（設定が∞なら変えない）。
+- **W3 画面**（`src/screens/pro-year/ShogiProYear.vue`）：タブの最初を「今週」（広い画面では左にいつも出し、右でカレンダー・棋戦・成績）。7日の帯・今週の対局の札（重さ・★）・行動の枠と行動のシート（効き目を先に書く）・調子の5つの点・先週のまとめ。上の帯に目標の進み具合と次の大一番。年度の始めの目標のシート（おすすめを選んでおく）と、達成したときの判子。下の欄の「次の対局日へ」と寄り道の行は、「この週を進める」（途中で止まったら「週の続きを進める」）と「対局の週までおまかせ」にした（研究会とまつりは週の行動で選ぶ）。公式戦の札に重さ・対策の★・調子・作戦が当たった印・閃きの増減。閃きの数は対局画面の`matchHintAllowance`で`pending.hintBonus`を足す（設定が∞なら変えない）。
 - **W4 勝負どころから**（`src/core/pro-year/pro-cut.mjs`）：`cutSpec`が中継の局の設定を作る（相手の得意戦法・調子と対策の分だけ形勢の筋書きをあなたに寄せる・止める手数は36〜44のうちあなたの手番になる数）。対局画面の`prepareProYearCut`が中継の棋譜を作る仕組み（`useRelayGenerator`。保存しない）でその手数まで指して止め、`pickCutPly`で形勢が±300以内の局面まで戻し、`sfenAfter`の局面から`startRyuoMatch`で始める（`learningStartLabel`は「勝負どころから」。平手の初期局面でないのでレーティングに数えない）。作るあいだは「控室で準備しています」と「やめる」。30秒で作れなかったら最初から指す。公式戦の札の3つの指し方は横に並べ、既定（小は勝負どころから、中と大は最初から）だけ琥珀色。分身には勝つ見込み（`proYearView`の`pending.autoChance`）。
 - **確かめたこと**：単体テスト（`pro-week.test.mjs`・`pro-cut.test.mjs`・`pro-year.test.mjs`）、対局画面の回帰テスト、型、ビルド。ブラウザ（390×844・820×1180・1366×768・844×390）で、デビュー→目標を選ぶ→行動を選ぶ→週を進める→おまかせで対局の週まで→公式戦の札、と「勝負どころから」で40手目ごろの局面から対局が始まるまでを操作して、はみ出しがないことを確かめた（局面づくりは1秒ほど）。実際に1年を遊んでの手ざわりは未確認。
 
@@ -553,7 +553,7 @@
 - **S1 ニュース**（`src/core/pro-year/pro-news.mjs`）：見出しの強さ`NEWS_WEIGHT`・見出し`headlineOf`・選び方`pickHeadline`・紙面`buildNews`・年度の見出し`yearHeadlines`、記録のランキング`recordRanking`（同じ値は同じ順位。10位の外は近い目当て）、取材`interviewFor`（節目だけ）、ファンレター`fanLettersBetween`・`nextLetter`。1年の進め方の`writeNews`（`pro-year.mjs`。週を閉じるとき）が、週の出来事`week.events`・まとめの行・記録の1行・手紙・取材の答え`week.quote`から`state.news`に残し、次の週の取材`state.interview`を決める。答えるのは`answerInterview`。
 - **S2 分身**（`src/core/pro-year/pro-avatar.mjs`）：経験からLv`avatarLevel`・次まで`avatarNext`・能力の差`avatarDevs`・強さの上乗せ`avatarEdge`・経験を足す`gainAvatar`・行動ごとの経験`AVATAR_GAINS`・シートの形`avatarView`。`pro-year.mjs`の`grow`が、研究・休む（週の始め）、研究会（練習対局のあと）、まつり（終えたとき）、仕事、自分で指した公式戦（`recordProGame`の`way`。最初からと勝負どころから）で足す。分身に任せた対局では足さない。上乗せは分身に任せる対局（`recordProGame`の`auto`）・勝つ見込み（`proYearView`の`pending.autoChance`）・勝負どころの局面（`pro-cut.mjs`の`cutSpec`）に効く。
 - **S3 仕事**（`src/core/pro-year/pro-work.mjs`）：目録`WORKS`・その週の依頼`workOffers`・出来高`workReward`。`pro-year.mjs`の`weekView`が行動のシートに仕事の行（`work-<id>`）と解説の鍵`lockedWork`を足し、`chooseWeekAction`が週に1つまでにし、`applyWeek`が仕事の日を止まる日にし、`advanceWeek`の`openWork`で`state.work`を出す（そのあいだは週を進めない）。終えるのは`finishWork`（遊んだ出来・さっと済ませる）、指導の仕事は`startWorkShidou`で駒落ちの指導対局を始め、`recordShidou`が仕事として終える。解説の注目局は`kaisetsuGame`（この2週に決着した、ほかの棋士どうしの対局。タイトル戦を先に）。詰将棋の基本の謝礼は0問でも5万円にした（失敗しても基本の分は出る。7-1）。
-- **S4 画面**（`src/ShogiProYear.vue`）：今週の札の上にニュースの札（`data-pro-news`。押すと紙面のシート`data-pro-news-sheet`）と取材の札（`data-pro-interview`・シート`data-pro-interview-sheet`）、行動の枠の下に分身の1行（`data-pro-avatar`・シート`data-pro-avatar-sheet`。レーダーチャートは`RadarChart.vue`の形だけ）。行動のシートに分身の経験・仕事の依頼の見出し・解説の鍵。下の欄に仕事の札（`data-pro-workcard`。「さっと済ませる」`data-pro-work-quick`・遊ぶ`data-pro-work-play`）。成績のタブに記録のランキング（`data-pro-ranks`）とファンレター（`data-pro-letters`）。年度のまとめに今年の見出し。
+- **S4 画面**（`src/screens/pro-year/ShogiProYear.vue`）：今週の札の上にニュースの札（`data-pro-news`。押すと紙面のシート`data-pro-news-sheet`）と取材の札（`data-pro-interview`・シート`data-pro-interview-sheet`）、行動の枠の下に分身の1行（`data-pro-avatar`・シート`data-pro-avatar-sheet`。レーダーチャートは`RadarChart.vue`の形だけ）。行動のシートに分身の経験・仕事の依頼の見出し・解説の鍵。下の欄に仕事の札（`data-pro-workcard`。「さっと済ませる」`data-pro-work-quick`・遊ぶ`data-pro-work-play`）。成績のタブに記録のランキング（`data-pro-ranks`）とファンレター（`data-pro-letters`）。年度のまとめに今年の見出し。
 - **S5 仕事の遊び**：指導は対局画面の`proYearLife`の`work-play`→`startProYearWorkShidou`→`startTournamentGame`。詰将棋は問題集の練習の出し方（`ShogiProblemSet.vue`の`drill`に`count`・`title`・`doneLabel`を足し、閉じるときに解けた数を`drill-result`で知らせる）を3問で開き、対局画面の`onProblemDrillResult`が仕事を終えて棋士の1年へ戻る。解説は中継の画面（`RelayViewer.vue`の`job`。次の一手を5問・当たった数を`job-done`で知らせる）を大会の画面が開き、閉じたら`relayJobHits`で仕事を終える（`ShogiTournament.vue`）。
 - **確かめたこと**：単体テスト（`pro-stage2.test.mjs`。分身のLv・仕事の依頼と出来高・仕事の日の流れ・ニュース・ランキング・取材・手紙・保存と前の保存・1年を通した流れ）、型、ビルド。ブラウザ（390×844・820×1180・1366×768・844×390）で、ニュースの札と紙面・取材に答える・分身のシート・行動のシートの仕事・仕事の札とさっと済ませる・成績のタブを開いてはみ出しがないことと、詰将棋の仕事（3問の練習→戻ると仕事が終わる）・指導の仕事（駒落ちの対局が始まる）・解説の仕事（中継の次の一手→終えると謝礼）を操作して確かめた。実際に1年を遊んでの手ざわり（仕事と研究・休むの取り合い、分身の育つ速さ）は未確認。
 
@@ -669,7 +669,7 @@
 - **T2 5人と絆**（`src/core/pro-year/pro-bonds.mjs`）：5人を選ぶ`pickPeople`（師匠は奨励会の師匠の名前`mentorName`か40歳以上のベテラン）・段`bondLevel`・次まで`bondNext`・足す`addBond`・段5の効き目`hasPerk`・場面`bondSceneDue`。`pro-year.mjs`の`weekView`に人に会う行動（`meet-<間柄>`）と`people`、`applyWeek`が効き目、`bond`が研究会・公式戦・師匠への報告で絆を足す。兄弟子の段5は`pro-week.mjs`の`prepCap`・`researched`の`extra`、羽音の閃きは`setPending`の`hintBonus`。
 - **T3 場面14本**：`src/story/scenes/pro-bond-<人>-<段>.md`（師匠・兄弟子は声だけ。名前は差し込み`{mentor}`・`{senior}`・`{peer}`）。物語の目録は`story-mode.mjs`の`fileSub`（物語の画面から読むときは「師匠」などの呼び名を入れる）。見た印は`seeBondScene`。
 - **T4 名簿への書き戻し**（`src/core/pro-year/pro-writeback.mjs`）：書く中身`writeBackPlan`（期の途中の棋戦は書かない）・書く`applyWriteBack`。対局画面の`proYearWriteBackItems`・`writeBackProYear`（`proYearLife`の`writeback`）、選んだ印は`pro-year.mjs`の`markWriteBack`（「次から毎年残す」は`settings.writeBack`）。
-- **T5 画面**（`src/ShogiProYear.vue`）：人の1行`data-pro-people`とシート`data-pro-people-sheet`、行動のシートの「人に会う」、絆の場面（今週の画面を開いたとき。`openBondScene`）、年度を締める札`data-pro-season-over`・ボタン`data-pro-close-year`・確認`data-pro-close-confirm`、成績のタブの棋士の歩み`data-pro-road`、年度のまとめの昇段`data-pro-summary-dan`と書き戻しの札`data-pro-writeback`（選ぶまで「次の年度へ」を出さない）。
+- **T5 画面**（`src/screens/pro-year/ShogiProYear.vue`）：人の1行`data-pro-people`とシート`data-pro-people-sheet`、行動のシートの「人に会う」、絆の場面（今週の画面を開いたとき。`openBondScene`）、年度を締める札`data-pro-season-over`・ボタン`data-pro-close-year`・確認`data-pro-close-confirm`、成績のタブの棋士の歩み`data-pro-road`、年度のまとめの昇段`data-pro-summary-dan`と書き戻しの札`data-pro-writeback`（選ぶまで「次の年度へ」を出さない）。
 - **確かめたこと**：単体テスト（`pro-stage3.test.mjs`。昇段・年度を締める・歩み・絆・場面・書き戻し・前の保存）、物語の目録のテスト、台本の検査（`npm run novel:check`）、型、ビルド。ブラウザ（390×844・820×1180・1366×768・844×390）で、絆の場面が出て見た印が残る・人の1行とシート・行動のシートの人に会う・成績のタブの歩み・年度を締める（確認→まとめ）・書き戻しの札と、残したあと名簿の順位戦とキャリアの組が変わることを確かめ、はみ出しがないことを見た。実際に何年度も遊んでの手ざわり（絆の深まる速さ・昇段の間隔・締める時期）は未確認。
 
 ## 16. 操作の見直し：行動の持ち越し・決める場所を1か所に・その場の確認・能力の見え方（2026-11-10、設計とモックアップ）
@@ -786,7 +786,7 @@
 ### 16-6. 実装（2026-11-10、実装・自動テスト済み）
 
 - **U1 行動の持ち越し**（`src/core/pro-year/pro-year.mjs`）：新しい週`newWeek`は先週の行動を`carry`に持つ（対局で枠の少なかった週のあともその前の2つめを覚えておく`carryOf`）。今週の形`weekView`の`chosen`・`marks`・`carried`は`weekChoice`が作る（選べない行動と足りない枠はおまかせの決まり`autoActions`で埋めて印`auto`、はじめの週は`recommend`、自分で選び直したら印なし）。選ぶ・進める前に`seedWeek`がその形を書き込む。札を押す`pushWeekAction`（研究と休むは2回で2つ・3回めで外れる。ほかはもう一度押すと外れる。週に1つまでの行動は同じ仲間と入れ替わる）、全部空ける`clearWeekActions`。保存は項目を足しただけで、前の保存の週は`actions`を持ち越しの元にして読む。
-- **U2 画面**（`src/ShogiProYear.vue`）：行動のシートをやめ、今週の札に行動の札（`data-pro-act`。「いつでも」研究・休む・人に会う／「今週だけ」研究会・まつり・仕事。番号の印①②・「おまかせ」の印・見出しの「先週と同じ」「おすすめ」`data-pro-carry`）。人に会うは1枚の札で、押すと5人がすぐ下に並ぶ（`data-pro-meet-pick`）。進めたあとは「今週の行動：休む（済み）」の1行。広い画面（`wide`）は段の格子を「上・目標・今週｜右の列・決める枠｜右の列」にし（`pro-year__stage--wide`。`pro-year__main`は`display: contents`）、今週の札と決める枠（`shogi-tournament__hud`）を1枚の札に見せる。ニュース・取材・分身・人・先週のまとめは`src/ProYearWeekExtras.vue`にまとめ、広い画面は右の列、狭い画面は今週のタブに置く。対局の日の今週の対局の行は下の対局の札と重なるので出さない。
+- **U2 画面**（`src/screens/pro-year/ShogiProYear.vue`）：行動のシートをやめ、今週の札に行動の札（`data-pro-act`。「いつでも」研究・休む・人に会う／「今週だけ」研究会・まつり・仕事。番号の印①②・「おまかせ」の印・見出しの「先週と同じ」「おすすめ」`data-pro-carry`）。人に会うは1枚の札で、押すと5人がすぐ下に並ぶ（`data-pro-meet-pick`）。進めたあとは「今週の行動：休む（済み）」の1行。広い画面（`wide`）は段の格子を「上・目標・今週｜右の列・決める枠｜右の列」にし（`pro-year__stage--wide`。`pro-year__main`は`display: contents`）、今週の札と決める枠（`shogi-tournament__hud`）を1枚の札に見せる。ニュース・取材・分身・人・先週のまとめは`src/screens/pro-year/ProYearWeekExtras.vue`にまとめ、広い画面は右の列、狭い画面は今週のタブに置く。対局の日の今週の対局の行は下の対局の札と重なるので出さない。
 - **U3 その場の確認**：分身に任せる（公式戦・研修会以外の対局）と年度を締めるの確認を、押した段の中の`pro-year__confirm`に（文は「この対局を分身に任せます。」、左に取り消し・右に実行。はじめは取り消しにフォーカス）。出てから0.4秒（`CONFIRM_GUARD_MS`）は実行を受けない。段の外を押す・Esc・戻る操作は取り消し（`onOutsideConfirm`・`goBack`）。中央のシート（`data-pro-auto-sheet`・前の`data-pro-close-confirm`のシート）はやめた。
 - **U4 能力**：相手は名簿の棋士の写し（`state.players`）から`memberAbilityView`で作り、対局の札にランクの1行`data-pro-opponent-open`、広い画面は右の列の「相手」のタブ（対局の日に自動で開く。`data-pro-opponent`）、狭い画面はシート`data-pro-opponent-sheet`。比べる点線はあなたの分身。分身は`src/core/pro-year/pro-avatar.mjs`の`avatarMember`（あなたの能力の配分＋育てた分。`levels`で今週のはじめの形）を同じ部品で見せる（`data-pro-avatar-sheet`。広い画面は2列、比べる札は今週のはじめ・次の相手・比べない）。あなたの能力は大会の画面の`teamMyProfile`（対局画面の`avatarProfile`）から`myAbility`で受け取る。解析が足りなければレーティングの平均の形に一言を添える。分身の1行は「いちばん高い 研究 B（77）」のようにランクの文字で言う。
 - **確かめたこと**：単体テスト（`pro-stage3.test.mjs`の持ち越し・札を押す、`pro-stage2.test.mjs`の`avatarMember`）、対局画面の回帰テスト、型、ビルド。ブラウザ（1366×768・390×844・820×1180・844×390）で、はじめの週のおすすめ・札を押す（休むを押して①②）・次の週の「先週と同じ」・対局の日の相手の能力（広い画面はタブ、狭い画面はシート）・その場の確認（1366×768で「分身に任せる」のボタンの中心(611,713)から確認の「分身に任せる」(631,703)まで約22px。前は約470px。はじめのフォーカスは「自分で指す」・外を押すと戻る）・分身の能力のシートを確かめ、はみ出しがないことを見た。1366×768の「休む」の札から「この週を進める」までは約460px（前は約1150px。16-3の3の見込みの300pxより遠い。今週の札の下の端に決める枠を置いたため、札と枠のあいだが空く）。年度を締めるのその場の確認はその状態まで進めて見ていない。実際に何週も遊んでの手ざわりは未確認。
@@ -956,7 +956,7 @@
 
 1. 処理（`pro-year.mjs`）：保持者を挑戦者決定から外す・挑戦者の繰り上げ・名人の順位戦・番勝負の結果の言葉と記録・永世称号・前の保持者のシード・竜王戦の組・結果の札の積み方・年度のまとめの`titleLog`。テスト（全部勝つまねで2年度：防衛戦が起きる・防衛と数える・連覇・永世・失冠のシード）。
 2. 言葉：`pro-news.mjs`（防衛・失冠の見出しと取材の問い）、`season-award.mjs`（防衛・奪還・永世の賞状）、`pro-year-note.mjs`（通算・連覇・永世の称号）。
-3. 画面：`src/ProYearResults.vue`（結果の札）と`ShogiProYear.vue`のつなぎ（出す時・戻る操作・見た印）、年度のまとめ・棋戦の画面の言葉、`ShogiMatchGame.vue`の終局の窓と判子。
+3. 画面：`src/screens/pro-year/ProYearResults.vue`（結果の札）と`ShogiProYear.vue`のつなぎ（出す時・戻る操作・見た印）、年度のまとめ・棋戦の画面の言葉、`ShogiMatchGame.vue`の終局の窓と判子。
 4. 確かめ：テスト・型・ビルド・ブラウザ（390×844・820×1180・1366×768・844×390・360×640）。
 
 ### 19-5. 実装（2026-11-13、実装・自動テスト済み）
@@ -979,7 +979,7 @@
   - `season-award.mjs`の`proYearAward`：「棋王防衛（2連覇）」「奪還」、判子「防」、注記に通算と永世称号。
   - `pro-year-note.mjs`：称号の説明に通算・防衛の回数・連覇、永世称号は1つずつ称号に。
 - **画面**：
-  - `src/ProYearResults.vue`：結果の札。判子・番勝負の星・一覧・事実の札・やこび姫の一言。紙吹雪は段階6だけで、合計1.5秒以内。音は判子・登る音・名札で、負けは鳴らさない。押せない間は「次へ」を薄くし、戻るは1枚前へ。
+  - `src/screens/pro-year/ProYearResults.vue`：結果の札。判子・番勝負の星・一覧・事実の札・やこび姫の一言。紙吹雪は段階6だけで、合計1.5秒以内。音は判子・登る音・名札で、負けは鳴らさない。押せない間は「次へ」を薄くし、戻るは1枚前へ。
   - `ShogiProYear.vue`：`resultsShown`。物語の場面のあとに出し、絆の場面は札を見終えてから。ほかに、成績の「タイトル」の行の○冠、年度のまとめの番勝負の結果の並び（`data-pro-summary-titles`）、これまでの年度の行、棋戦の画面の「○○が防衛」とあなたの記録（`data-pro-event-record`）、防衛戦の一言。
   - `ShogiMatchGame.vue`：終局の窓の「結果を見る」、番勝負の途中の「2勝1敗 防衛まであと1勝」、判子「防 ○○防衛！」（連覇・永世称号を下に）、`results-seen`。
 - **テスト**：
@@ -1847,7 +1847,7 @@ Cをおすすめする理由は1つの仕組みで次の3つが解けるから�
 ## 40. お祝いの音を替える（2026-12-02、実装・自動テスト済み）
 
 - ユーザーの依頼（2026-12-02）：「棋士の一年でタイトル戦で勝った時や、タイトルの番勝負を制した時などに流れる効果音が全部格好悪い。育成で昇格したときなどの効果音が良いため、そっちを使うことにしよう。」
-- 決めたこと：結果の札（`ProYearResults.vue`）と、棋士の1年の対局の終局の判子（`ShogiMatchGame.vue`の`showFinishStamp`）の音を、判子の音（`road_stamp.mp3`）・登る音（`road_climb.mp3`）・名札の音（`nameplate.mp3`）から、師匠の1年の昇級の「きらり」と同じ作りのお祝いの音に替えた。重さで4段（1局の勝ち・節目・タイトル・永世と全冠）と、お知らせ（防衛戦の相手が決まった）。音の表と選び方は`src/core/effects/celebration-sound.mjs`、鳴らすのは`src/sfx-audio.ts`。くわしくは`docs/sound-design.md`の2章。
+- 決めたこと：結果の札（`ProYearResults.vue`）と、棋士の1年の対局の終局の判子（`ShogiMatchGame.vue`の`showFinishStamp`）の音を、判子の音（`road_stamp.mp3`）・登る音（`road_climb.mp3`）・名札の音（`nameplate.mp3`）から、師匠の1年の昇級の「きらり」と同じ作りのお祝いの音に替えた。重さで4段（1局の勝ち・節目・タイトル・永世と全冠）と、お知らせ（防衛戦の相手が決まった）。音の表と選び方は`src/core/effects/celebration-sound.mjs`、鳴らすのは`src/audio/sfx-audio.ts`。くわしくは`docs/sound-design.md`の2章。
 - 原則：出来事の重さで音を変える（G:3-1・G:3-3）。負けは鳴らさない（D:7-1）。ユーザーが良いと言った音の家族にそろえる。
 - 確かめたこと：テスト（`celebration-sound.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`。
 - 未確認：耳で聞いての格好よさ。

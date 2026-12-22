@@ -9,7 +9,7 @@ import { createBookTracker, followUpTurn, noteBook } from '../disciple/strategy-
 import { advancePlan } from '../disciple/disciple-plans.mjs';
 import { ADVICE_SAFE_LOSS, findAdvice } from '../disciple/disciple-advice.mjs';
 import { RULE_BACKFIRE_LOSS } from './rule-play.mjs';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from './strength-settings.mjs';
 import { currentLevelFromV3 } from './level-ladder.mjs';

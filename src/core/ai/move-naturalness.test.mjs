@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves, STANDARD_SFEN } from '../../game-state.ts';
+import { enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state.ts';
 import { CPU_POSITION_SET, cpuPositionVariants, mirrorPositionSfen } from './cpu-position-set.mjs';
 import { mirrorUsiMove } from '../opening/opening-guide.mjs';
 import {

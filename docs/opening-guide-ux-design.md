@@ -153,7 +153,7 @@
 | どこから攻めたい？ | ど真ん中から！／相手の飛車の正面から | 中飛車／向かい飛車 |
 
 - 結果の画面の行き先は、作戦カードのシートからは「この作戦で指す」（その作戦を選ぶ）だけ、定跡図鑑からは「この作戦で指す」（通常対局の対局準備の「あなたの作戦」に入れる）・「完成形から指してみる」（学習対局の完成形から）・「図鑑で手順を見る」（図鑑でその戦法を開く）の3つ。
-- 実装：質問の木と結果は`src/core/opening/opening-fortune.mjs`（テストで、すべての道が3問で8つの作戦のどれかに着き、8つすべてに着けることを確かめる）、画面は`src/OpeningFortune.vue`。占いで出た作戦は`localStorage`のキー`yacobihime:shogi-match:opening-fortune:v1`に残し、解放の計算（`opening-unlocks.mjs`の`extraIds`）に渡す。
+- 実装：質問の木と結果は`src/core/opening/opening-fortune.mjs`（テストで、すべての道が3問で8つの作戦のどれかに着き、8つすべてに着けることを確かめる）、画面は`src/screens/dex/OpeningFortune.vue`。占いで出た作戦は`localStorage`のキー`yacobihime:shogi-match:opening-fortune:v1`に残し、解放の計算（`opening-unlocks.mjs`の`extraIds`）に渡す。
 
 ## 8. データと処理の置き場所
 
@@ -161,11 +161,11 @@
 |---|---|---|
 | 作戦の目録 | `src/core/opening/opening-catalog.mjs`（新） | 戦法ごとの一言・札・難しさ・段・推奨の囲い（id）、群（3つ）。対局画面から読むので軽く保つ（解説の長い文は`opening-explanations.mjs`のまま） |
 | 解放の判定 | `src/core/opening/opening-unlocks.mjs`（新） | コレクション・教室の進み具合・竜王戦の成績・案内の答え・レーティング・スイッチから、使えるカードを計算する純粋な処理 |
-| 完成形の小さな盤 | `src/FormationThumb.vue`（新） | SVGで駒の文字を描く軽い部品（盤の部品`ShogiMatchBoard`を何枚も並べると重いため） |
-| 作戦カードのシート | `src/OpeningPlanSheet.vue`（新） | 一覧・詳しい画面・囲いの替え・占いへの入口。対局準備・対局中・定跡図鑑で共通 |
-| 戦法占い | `src/core/opening/opening-fortune.mjs`（新）と`src/OpeningFortune.vue`（新） | 質問の木と結果。木はテストで、すべての道が8戦法のどれかに着くことを確かめる |
+| 完成形の小さな盤 | `src/screens/parts/FormationThumb.vue`（新） | SVGで駒の文字を描く軽い部品（盤の部品`ShogiMatchBoard`を何枚も並べると重いため） |
+| 作戦カードのシート | `src/screens/match/OpeningPlanSheet.vue`（新） | 一覧・詳しい画面・囲いの替え・占いへの入口。対局準備・対局中・定跡図鑑で共通 |
+| 戦法占い | `src/core/opening/opening-fortune.mjs`（新）と`src/screens/dex/OpeningFortune.vue`（新） | 質問の木と結果。木はテストで、すべての道が8戦法のどれかに着くことを確かめる |
 | 完成形 | `src/core/opening/opening-formation.mjs`（新） | 作戦カードの小さな盤と、対局中の薄い駒・進み具合 |
-| 対局画面 | `src/ShogiMatchGame.vue` | 対局準備の「あなたの作戦」の行、補助の欄の置き換え、完成形の薄い駒、中断の札、終局画面の「NEW」の知らせ |
+| 対局画面 | `src/screens/match/ShogiMatchGame.vue` | 対局準備の「あなたの作戦」の行、補助の欄の置き換え、完成形の薄い駒、中断の札、終局画面の「NEW」の知らせ |
 
 ## 9. テスト
 

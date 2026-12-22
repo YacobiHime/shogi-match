@@ -134,7 +134,7 @@
 - 勝率バー（先手は青・後手は赤。対局中の中継と同じ式`winRateFor`）と、勝率のグラフ（いまの手の縦線）。
 - 読み筋：「AIの読み筋 ▲2四歩 → △同歩 → ▲同飛」（指したあとの読み。3-4）。
 
-## 6. 画面（`src/RelayViewer.vue`）
+## 6. 画面（`src/screens/relay/RelayViewer.vue`）
 
 ### 機能設計メモ（UI）
 
@@ -191,8 +191,8 @@
 | 保存 | `src/core/relay/relay-store.mjs` |
 | 展開と囲いを記録に残す | `src/core/events/ryuo/ryuo-simulation.mjs`の`gameRecordOf` |
 | エンジンで棋譜を作る | `src/composables/match/useRelayGenerator.ts`（`scanAnalysis.ts`の`createScanEngine`と同じ軽いエンジン） |
-| 中継の画面 | `src/RelayViewer.vue`、一覧は`src/RelayGameList.vue` |
-| 入口 | `src/ShogiTournament.vue`（帯の「中継」・相手のシート）、`src/RyuoBracket.vue`（札を押す）、`src/ShogiMeijin.vue` |
+| 中継の画面 | `src/screens/relay/RelayViewer.vue`、一覧は`src/screens/relay/RelayGameList.vue` |
+| 入口 | `src/screens/events/ShogiTournament.vue`（帯の「中継」・相手のシート）、`src/screens/events/RyuoBracket.vue`（札を押す）、`src/screens/events/ShogiMeijin.vue` |
 
 ## 10. 作る順番
 
@@ -398,7 +398,7 @@
 
 測り直し（30局ずつ）：最後の手で勝者の勝率が85%未満の局は、ふつうの棋譜（6000局面）で4→0局、プロ並みの棋譜（15000局面）で2→0局。1局の手数の平均は91手→103手（プロ並みは110手）。
 
-### 15-3. 勝率バー（`src/RelayViewer.vue`）
+### 15-3. 勝率バー（`src/screens/relay/RelayViewer.vue`）
 
 - 盤のすぐ上に置く（前は盤と欄のあいだで、PCでは画面のいちばん下だった）。
 - 左に先手の札（青地に「☗名前 ○%」）、右に後手の札（赤地に「○% 名前☖」）。札の色をバーの色と同じにして、どちらの色がどちらの棋士かを名前で分かるようにする。
@@ -454,8 +454,8 @@
 - **分身の勝ち負け**：ボードは本番の期の写しで分身の局を決めて並べ、見終えたら本番の期を同じ自動対局で進める（`playSpectatorGame`は期と局の数で決まるので、同じ結果になる）。
 - **実装（2026-10-28、実装・自動テスト済み）**：
   - 純粋な処理は`src/core/relay/relay-live.mjs`（`pendingTable`・`hiddenRoundIds`・`liveRound`・`liveGame`・`liveState`・`liveDuration`・`viewersText`・`maskBracketView`）とテスト`relay-live.test.mjs`。
-  - 表の札の1行は`src/RyuoBracket.vue`の`live`（`LiveCard`。中継中の札は☗☖の印と`card--live`）。中継の途中から開くのは`src/RelayViewer.vue`の`startAt`（`catchingUp`・`catchUp`）。
-  - 画面は`src/ShogiTournament.vue`の入口のボタン`data-avatar-enter`（`enter(true)`）、伏せる結果（`hiddenIds`・`hiddenKeys`・`maskedTable`）、ボード（`live`・`startLive`・`liveSpeed`・`skipLive`・`closeLive`・`openLiveGame`・`finishLive`・`commitAvatarGame`・`liveGroupCards`・`liveFinalCards`）と中継の欄`data-live-panel`。
+  - 表の札の1行は`src/screens/events/RyuoBracket.vue`の`live`（`LiveCard`。中継中の札は☗☖の印と`card--live`）。中継の途中から開くのは`src/screens/relay/RelayViewer.vue`の`startAt`（`catchingUp`・`catchUp`）。
+  - 画面は`src/screens/events/ShogiTournament.vue`の入口のボタン`data-avatar-enter`（`enter(true)`）、伏せる結果（`hiddenIds`・`hiddenKeys`・`maskedTable`）、ボード（`live`・`startLive`・`liveSpeed`・`skipLive`・`closeLive`・`openLiveGame`・`finishLive`・`commitAvatarGame`・`liveGroupCards`・`liveFinalCards`）と中継の欄`data-live-panel`。
   - ブラウザで、スマホ縦・タブレット縦・PCの3つで、分身を出場させる→観戦する→VS画面→表に16局の札（n手目・バー・視聴者数）→札を押してその手数から中継→閉じる→結果まで進める→この回戦の結果へ→2回戦へ進む、と横のはみ出しなしを確かめた。実際に遊んでの確認は未確認。
 
 ## 19. 敗退後の観戦も、トーナメント表で回戦ごとに見る（2026-10-28、ユーザーの依頼「『この後の対局を観戦』を選んだ時にもトーナメント表で見られるようにしたい」）
@@ -481,7 +481,7 @@
 - **実装（2026-10-28、実装・自動テスト済み）**：
   - 純粋な処理は`src/core/relay/relay-live.mjs`の`afterWatchRounds`（回戦の並び）・`roundTable`（どの表を開くか）・`hiddenTables`（表ごとの伏せる札）・`maskSeriesViews`（番勝負を伏せる）・`maskBracketView`の`blankEntrants`（出場者を枠の名前に）・`tableOf`。テストは`relay-live.test.mjs`。
   - ボードの終わる時刻を掛け戻したときの小数の誤差で、「結果まで進める」のあとも1手足りずに終わらないことがあったので、`liveState`で直した（18章のボードにも効く）。
-  - 画面は`src/ShogiTournament.vue`の`afterWatch`・`startAfterWatch`・`playAfterRound`・`nextAfterRound`・`endAfterWatch`・`afterFinale`、表ごとの伏せる札`hiddenMap`・`blankEntrants`・`seriesTableView`、欄の`liveFocusView`・`liveWatchText`・`liveFinishText`。表の送りは`src/RyuoBracket.vue`の`scrollToUser`（進んでいる札へ）、番勝負の言い方は`src/RyuoSeries.vue`の`sideNote`・`scoreNote`。`src/RyuoWatch.vue`はなくした。
+  - 画面は`src/screens/events/ShogiTournament.vue`の`afterWatch`・`startAfterWatch`・`playAfterRound`・`nextAfterRound`・`endAfterWatch`・`afterFinale`、表ごとの伏せる札`hiddenMap`・`blankEntrants`・`seriesTableView`、欄の`liveFocusView`・`liveWatchText`・`liveFinishText`。表の送りは`src/screens/events/RyuoBracket.vue`の`scrollToUser`（進んでいる札へ）、番勝負の言い方は`src/screens/events/RyuoSeries.vue`の`sideNote`・`scoreNote`。`src/RyuoWatch.vue`はなくした。
   - ブラウザで、スマホ縦・タブレット縦・PCの3つで、6組で敗退した期の結果の画面→このあとの対局を観戦（19回戦）→自分の組の準々決勝（後ろの回戦は伏せてある）→注目の対局の中継をいまの手数から→ほかの組・決勝トーナメント（出場者が出る）・三番勝負・七番勝負→竜王の発表→結果の画面（見届けた）、横のはみ出しなしを確かめた。実際に遊んでの確認は未確認。
 
 ## 20. 観戦する対局を、エンジンが本当に指して勝ち負けを決める（検討。2026-10-28、ユーザーの依頼「対局結果を作るのに将棋エンジンを利用したい」「一瞬で対局結果が決まる必要はない。じっくりCPU同士の対局が進むのを眺めて、気になる対局の現在の状態を見に行くのは楽しい。この方針で検討してみて」）
@@ -653,7 +653,7 @@
   - `src/core/ai/engine-game.mjs`：`isMainCharacter`・`lightReading`（`LIGHT_NODES_FLOOR`）・`engineStrength`の`light`・`LEVEL_STRENGTH`（対局用と観戦用の強さの表）・`levelStrength`・`engineLevel`・`realGameSpec`。テストは`engine-game.test.mjs`。
   - `src/core/events/ryuo/ryuo.mjs`：`applyRoundResults`と`playSpectatorGame`の`round`。テストは`relay-live.test.mjs`。
   - `src/composables/match/useEngineGame.ts`：何局も同時に指す（エンジンの台数`setEngines`、読む順`setPriority`、全部止める`cancel`）。
-  - 大会の画面`src/ShogiTournament.vue`：`startLive`（本局にする局の選び方）・`startRealGame`（局ごと）・`stopRealGames`・`phoneScreen`・`finishLive`（分身の局の結果と、同じ回戦のほかの局の結果`round`）・`commitAvatarGame(real, round)`。対局画面の`playRyuoWatchGame(real, round)`。ボードの終わる時刻`liveEnd`は、本局の手が増えるたびに計り直す。
+  - 大会の画面`src/screens/events/ShogiTournament.vue`：`startLive`（本局にする局の選び方）・`startRealGame`（局ごと）・`stopRealGames`・`phoneScreen`・`finishLive`（分身の局の結果と、同じ回戦のほかの局の結果`round`）・`commitAvatarGame(real, round)`。対局画面の`playRyuoWatchGame(real, round)`。ボードの終わる時刻`liveEnd`は、本局の手が増えるたびに計り直す。
   - ブラウザ（この作業環境のChromium）で確かめた：PC（1366×768）は16局すべて本局で、ボードで同時に進み、約1分半〜2分で全局が終局。ほかの局の中継を開くと、指された手がそのまま進む。見終えると、ほかの15局の勝者が本局の結果になり（自動対局と違ったのは4〜5局）、表の記録と中継の棋譜の勝者が全局で一致。スマホ（390×844）は分身と羽音の局だけが本局。「結果だけ見る」（PC）は主要キャラの2局だけを指して、数秒〜十数秒で記録。タブレット（820×1180）も16局すべて本局で終局と記録まで。3つの大きさで横にはみ出しなし。本物のスマホ・タブレットでの速さと、上の世界（基準Lv40以上）のブラウザでの時間は未確認。
 - **次（段階3）**：敗退後の観戦を本局にする（20-4）。→ 20-10で実装。
 
@@ -672,8 +672,8 @@
 - **実装（2026-10-28、実装・自動テスト済み）**：
   - `src/core/events/ryuo/ryuo.mjs`：`drive`・`advanceBracket`・`simulateSeries`・`simulateGroupQualifiers`・`buildMainFor`に「決めてある結果」（`overrides`。対局の鍵は札のid、番勝負は`playoff#局`・`finals#局`）、`recordUserGame`で敗退した時点の形`rest`、`restGameKey`・`seasonGameResults`・`replayRest`・`settleRest`・`restOpen`。
   - `src/core/relay/relay-live.mjs`：`applyWatchedRound`（見終えた回戦の結果と、観戦しない対局の結果を決めてから指し直す）。テストは`relay-live.test.mjs`（同じ結果で指し直すと同じ期・見た結果と観戦しない結果が変わらない・プレイヤーの結果と順位が変わらない・竜王は七番勝負の勝者・確定した期は指し直さない。4つの期で、1回戦おきに逆の結果にして最後まで）。
-  - 大会の画面`src/ShogiTournament.vue`：`playAfterRound`（本局）・`nextAfterRound`（見終えた回戦で指し直した期を`watch-round`で渡し、並べ直した回戦へ。最後は`watch-settle`）・`endAfterWatch`（本局を止める）・`hiddenMap`（確定前は見ていない回戦を伏せる）。
-  - 対局画面`src/ShogiMatchGame.vue`：`finalizeRyuoSeason`（キャリア・賞状・称号。名簿は確定してから）・`applyRyuoWorld`（名簿・棋界の1年・推しの一言）・`settleRyuoSeason`・`applyRyuoWatchRound`、`markRyuoResultSeen`・`enterRyuoSeason`・`enterMeijinSeason`で確定。
+  - 大会の画面`src/screens/events/ShogiTournament.vue`：`playAfterRound`（本局）・`nextAfterRound`（見終えた回戦で指し直した期を`watch-round`で渡し、並べ直した回戦へ。最後は`watch-settle`）・`endAfterWatch`（本局を止める）・`hiddenMap`（確定前は見ていない回戦を伏せる）。
+  - 対局画面`src/screens/match/ShogiMatchGame.vue`：`finalizeRyuoSeason`（キャリア・賞状・称号。名簿は確定してから）・`applyRyuoWorld`（名簿・棋界の1年・推しの一言）・`settleRyuoSeason`・`applyRyuoWatchRound`、`markRyuoResultSeen`・`enterRyuoSeason`・`enterMeijinSeason`で確定。
   - ブラウザ（この作業環境のChromium）で確かめた：敗退した期（6組で1勝1敗）の結果の画面から「表を見る」で、見ていない回戦は伏せてある。「このあとの対局を観戦」で、PC（1366×768）とタブレット縦（820×1180）は回戦の4局がすべて本局で指され（約40〜55秒）、見終えると期が指し直され、名簿はまだ進まない。結果の画面に戻って表彰式から大会の選択へ進むと確定し、名簿が1期進む。スマホ縦（390×844）は主要キャラの局だけを本局にして全18回戦を最後まで見て、竜王の発表（天鷺善彦）で確定した。3つの大きさで横にはみ出しなし。試した期はエンジンの読み込みを確かめるため、テストと同じ作り方で作った期を保存に入れて開いた（実際に対局して負けた期では未確認）。上の世界の番勝負をすべて本局で見たときの時間と、本物のスマホ・タブレットでの速さ、実際に遊んでの確認は未確認。
 
 ## 21. 名人戦の分身の観戦参加（2026-10-28、ユーザーの依頼「次へ」。14章の次の候補の先頭から選んだ）
@@ -694,7 +694,7 @@
 
 - `src/core/events/meijin.mjs`：`asAvatarMeijinSeason`（自分の席を分身に）・`playMeijinSpectatorGame`（本局の結果か自動対局で、分身の次の一局を記録）、`recordMeijinGame`の`game`（分身の対局の記録）、`describeMeijinSeason`の`spectator`。テストは`meijin.test.mjs`。
 - `src/core/relay/relay-games.mjs`：名人戦の分身の期は、分身の対局（順位戦・プレーオフ・七番勝負）も中継に並べる。`src/core/relay/relay-live.mjs`の`meijinLiveEntry`（分身の次の一局の中継の項目。写しの期で決めて取る）。テストは`relay-live.test.mjs`。
-- 画面：`src/ShogiMeijin.vue`（入口の`data-meijin-avatar-enter`、次の一局の枠の「観戦する」`data-meijin-watch`・「結果だけ見る」`data-meijin-watch-skip`・対局中の`data-meijin-watching`）、大会の画面`src/ShogiTournament.vue`の`startMeijinWatch`・`openMeijinWatch`・`finishMeijinWatch`（本局は`startRealGame`に、終局とエンジンが使えないときの`hooks`を足して使う）、対局画面`src/ShogiMatchGame.vue`の`enterMeijinSeason`（`watch`）・`playMeijinWatchGame`・`finalizeMeijinSeason`。
+- 画面：`src/screens/events/ShogiMeijin.vue`（入口の`data-meijin-avatar-enter`、次の一局の枠の「観戦する」`data-meijin-watch`・「結果だけ見る」`data-meijin-watch-skip`・対局中の`data-meijin-watching`）、大会の画面`src/screens/events/ShogiTournament.vue`の`startMeijinWatch`・`openMeijinWatch`・`finishMeijinWatch`（本局は`startRealGame`に、終局とエンジンが使えないときの`hooks`を足して使う）、対局画面`src/screens/match/ShogiMatchGame.vue`の`enterMeijinSeason`（`watch`）・`playMeijinWatchGame`・`finalizeMeijinSeason`。
 - ブラウザ（この作業環境のChromium）で、3つの大きさとも：入口の「分身を出場させる」で分身の期が始まり、枠が「観戦する」「結果だけ見る」と「分身が先手／後手」になる。「観戦する」でVS画面のあと中継が開き、本局の手が進む。終局して中継を閉じると記録され（順位戦の結果に分身の対局の記録が残り、中継の一覧に分身の対局が並ぶ）、次の一局へ進む。「結果だけ見る」は「分身が対局中（n手目）」を出して指し、終わると記録する。レーティングの対局数は変わらない。横にはみ出しなし。期の最後まで（プレーオフ・七番勝負まで）ブラウザで進めること、中継を開いたまま長い対局を最後まで見ること、実際に遊んでの確認は未確認。
 
 ### 21-3. 次の段階
@@ -718,7 +718,7 @@
 ### 22-2. 実装（2026-10-28、実装・自動テスト済み）
 
 - `src/core/events/meijin.mjs`：`applyMeijinRoundResults`と、`playMeijinSpectatorGame`の`round`。`src/core/relay/relay-live.mjs`：`meijinLiveRound`（分身の局を先頭に同じ回戦の対局）・`meijinHiddenKeys`。テストは`relay-live.test.mjs`（並び・伏せる鍵・逆の結果に差し替えて記録）。
-- 画面：`src/RelayLivePanel.vue`（中継ボードの欄。竜王戦と名人戦で共通）、`src/MeijinLeagueTable.vue`の`live`（行のいまの対局と、終局した勝ち負け）、`src/ShogiMeijin.vue`の`livePanel`・`liveRows`、大会の画面`src/ShogiTournament.vue`の`startMeijinLive`・`meijinLiveRows`・`realRoundSpecs`（本局にする局の選び方を竜王戦と共通に）・`finishLive`（名人戦は`meijin-watch-play`に分身の局と同じ回戦の結果を渡す）、対局画面の`playMeijinWatchGame(real, round)`。
+- 画面：`src/screens/relay/RelayLivePanel.vue`（中継ボードの欄。竜王戦と名人戦で共通）、`src/screens/events/MeijinLeagueTable.vue`の`live`（行のいまの対局と、終局した勝ち負け）、`src/screens/events/ShogiMeijin.vue`の`livePanel`・`liveRows`、大会の画面`src/screens/events/ShogiTournament.vue`の`startMeijinLive`・`meijinLiveRows`・`realRoundSpecs`（本局にする局の選び方を竜王戦と共通に）・`finishLive`（名人戦は`meijin-watch-play`に分身の局と同じ回戦の結果を渡す）、対局画面の`playMeijinWatchGame(real, round)`。
 - ブラウザ（この作業環境のChromium）で、3つの大きさとも：C級2組（50人）の1回戦25局がリーグ表の行に「n手目・勝率のバー・▶」で同時に進み、ほかの棋士の行を押すとその対局の中継が開く。PC（1366×768）とタブレット縦（820×1180）は25局すべてが本局で、約70〜80秒で全局が終局し、記録した表の勝者と中継の棋譜の勝者が全局で一致。スマホ縦（390×844）は分身の局だけが本局。「結果だけ見る」で記録して次の一局へ。レーティングの対局数は変わらない。横にはみ出しなし。上のクラス（強い世界）での時間、本物の端末での速さ、実際に遊んでの確認は未確認。
 
 ## 23. 名人戦の番勝負の観戦（2026-10-28、ユーザーの依頼「次へ。3まで行ってください」の2つめ）
@@ -740,7 +740,7 @@
 
 - `src/core/events/meijin.mjs`：A級でない期の`finishLeague`で、A級の自動の表（`season.tables.A`）と挑戦者を決めて七番勝負へ（`advanceLeague`は記録した表を使う）。期の始めにA級の棋士も写す。`drivePlayoff`・`driveTitle`・`drive`に決めてある結果（`po#局`・`finals#局`）、`recordMeijinGame`で自分の対局が終わった時点の形（`rest`）、`meijinSeriesKeys`・`meijinSeriesResults`・`meijinRestOpen`・`replayMeijinRest`・`settleMeijinRest`。
 - `src/core/relay/relay-live.mjs`：`meijinAfterRounds`（観戦できる局を1局ずつ）・`applyMeijinWatchedRound`・`meijinFinale`。テストは`relay-live.test.mjs`（A級でない期も七番勝負を指す・1局ずつ逆の結果にして指し直しても見た局は変わらず、先に4勝で終わり、プレイヤーの結果は変わらない）。
-- 画面：大会の画面`src/ShogiTournament.vue`の`startMeijinAfterWatch`・`playMeijinAfterRound`・`nextMeijinAfterRound`・`endMeijinAfterWatch`・`meijinSeriesView`（伏せた星取り）・`meijinAfterView`、`src/ShogiMeijin.vue`の結果の画面の`data-meijin-watch-after`・期の画面の`seriesView`・`afterWatch`・名人の発表`data-meijin-finale`、対局画面の`finalizeMeijinSeason`（名簿は確定してから）・`applyMeijinWorld`・`settleMeijinSeason`・`applyMeijinWatchRound`と、確定前の`meijinEntryClass`・`meijinEntryNo`。
+- 画面：大会の画面`src/screens/events/ShogiTournament.vue`の`startMeijinAfterWatch`・`playMeijinAfterRound`・`nextMeijinAfterRound`・`endMeijinAfterWatch`・`meijinSeriesView`（伏せた星取り）・`meijinAfterView`、`src/screens/events/ShogiMeijin.vue`の結果の画面の`data-meijin-watch-after`・期の画面の`seriesView`・`afterWatch`・名人の発表`data-meijin-finale`、対局画面の`finalizeMeijinSeason`（名簿は確定してから）・`applyMeijinWorld`・`settleMeijinSeason`・`applyMeijinWatchRound`と、確定前の`meijinEntryClass`・`meijinEntryNo`。
 - ブラウザ（この作業環境のChromium）：分身の期を「結果だけ見る」で最後まで進め、結果の画面の「名人戦の番勝負を観戦」から、PC（1366×768）で3局、スマホ縦（390×844）で名人の発表まで見た。七番勝負の星取りの下に中継ボードの欄が出て、局ごとに本局が指され（中継の保存に1局ずつ増える）、見終えるたびに七番勝負が指し直され（見た局の勝ち負けはそのまま、局の数が変わる）、名簿はまだ進まない。名人の発表（スマホ）か、表彰式から大会の選択へ進んだとき（PC）に確定し、名簿の順位戦が1期進む。はみ出しなし。タブレット縦は未確認（PCとスマホで同じ画面の部品を確かめた）。自分で指したA級の期・強い世界での時間・実際に遊んでの確認は未確認。
 
 ## 24. 中継の楽しみ（2026-10-28、ユーザーの依頼「次へ。3まで行ってください」の3つめ。14章の残りの候補）
@@ -766,9 +766,9 @@
 ### 24-2. 実装（2026-10-28、実装・自動テスト済み）
 
 - `src/core/relay/relay-fun.mjs`（画面に依存しない部分）：勝敗の予想`loadPredictions`・`pickWinner`・`settlePrediction`・`boardPredictions`（`relay-predict:v1`）、次の一手`quizChoices`・`scoreQuiz`（`relay-quiz:v1`）、見どころ`highlightPlan`、研究ノート`addNote`・`removeNote`・`loadNotes`（`relay-notes:v1`）。テストは`relay-fun.test.mjs`。
-- 画面：中継ボードの欄`src/RelayLivePanel.vue`の予想の行（`data-live-predict`）と予想のシート（`data-live-predict-sheet`）、大会の画面`src/ShogiTournament.vue`の`predictions`・`pickPrediction`・`predictView`（終局で数えるのは`liveRevealKey`の監視）。竜王戦・名人戦、分身の回戦・敗退後の観戦のどのボードでも出る。
-- 中継の画面`src/RelayViewer.vue`：操作の下の行に「次の一手」（正解の数）・「見どころ」・「大盤」・「☆ノート」。`startQuiz`・`answerQuiz`・`celebrateQuiz`、`startHighlights`・`stepHighlight`、`startBigBoard`・`stepVariation`・`endVariation`（盤は`boardSfen`で変化の局面を出す）、`saveNote`。
-- やこびノート`src/YakobiNote.vue`の「大会」に研究ノートの札（`data-note-study`）と局面のシート（`data-note-study-sheet`。小さな盤・中継で開く・消す）。中継で開くときは、その手から`RelayViewer.vue`の`startAt`で開く。
+- 画面：中継ボードの欄`src/screens/relay/RelayLivePanel.vue`の予想の行（`data-live-predict`）と予想のシート（`data-live-predict-sheet`）、大会の画面`src/screens/events/ShogiTournament.vue`の`predictions`・`pickPrediction`・`predictView`（終局で数えるのは`liveRevealKey`の監視）。竜王戦・名人戦、分身の回戦・敗退後の観戦のどのボードでも出る。
+- 中継の画面`src/screens/relay/RelayViewer.vue`：操作の下の行に「次の一手」（正解の数）・「見どころ」・「大盤」・「☆ノート」。`startQuiz`・`answerQuiz`・`celebrateQuiz`、`startHighlights`・`stepHighlight`、`startBigBoard`・`stepVariation`・`endVariation`（盤は`boardSfen`で変化の局面を出す）、`saveNote`。
+- やこびノート`src/screens/note/YakobiNote.vue`の「大会」に研究ノートの札（`data-note-study`）と局面のシート（`data-note-study-sheet`。小さな盤・中継で開く・消す）。中継で開くときは、その手から`RelayViewer.vue`の`startAt`で開く。
 - ブラウザ（この作業環境のChromium）で、3つの大きさ（1366×768・820×1180・390×844）とも：竜王戦の分身の1回戦のボードで16局の予想のシートが出て、3局を選び、回戦が終わると「予想 n/3 的中（通算 n/3）」になり保存された。分身の対局の中継で、次の一手の3つの候補が出て、選ぶと指されたところで「的中！」か「はずれ。正解は…」が出て保存された。大盤解説で変化を進めて元の局面へ戻った（PCとタブレットではその時の手に読み筋がなく押せない回もあった）。見どころが1/8→2/8と進んだ。☆ノートで残した局面が、やこびノートの研究ノートに出て、そこから中継のその手で開けた。札が盤に重ならないこと、横にはみ出しがないことを写真で確かめた。本物の端末、実際に遊んでの確認（予想やクイズが楽しいか、候補の難しさ）は未確認。
 
 ## 25. 解説の掛け合いとコメントを増やす（2026-10-28、ユーザーの依頼「中継でのコメントや解説の増加を行おう」。解説者・聞き手・視聴者のコメントの例の文書をもらった）
@@ -792,7 +792,7 @@
 ### 25-2. 実装（2026-10-28、実装・自動テスト済み）
 
 - `src/core/relay/relay-commentary.mjs`：読み上げの話し手`RELAY_READER`（`role: 'reader'`）、解説者の口調`speak(cast, polite, plain, yoshihiko)`（4つめが善彦）、視聴者の書き手の追加（`VIEWER`の`furigoma`〜`castGood`と`POOL_KIND`）、解説への反応`react`（`{cast}`に解説者の苗字）、下のコメント`UNDER`と`under`（`pos: 'bottom'`・`kind: 'under'`・6手あける）、持ち駒の数`handCount`。
-- `src/RelayViewer.vue`：解説の欄の読み上げの名札（`.relay__line--reader`）、下のコメント（`under`・`showUnder`・`UNDER_MS = 5000`、`data-relay-under`。速さで短くなる）。
+- `src/screens/relay/RelayViewer.vue`：解説の欄の読み上げの名札（`.relay__line--reader`）、下のコメント（`under`・`showUnder`・`UNDER_MS = 5000`、`data-relay-under`。速さで短くなる）。
 - テスト：`relay-commentary.test.mjs`の「解説の掛け合いと、コメントの例の取り込み(25章)」（読み上げ・善彦の口調・羽音の敬語なし・解説への反応・下のコメントの間隔・責める言葉がない）。
 - ブラウザ（この作業環境のChromium）で、3つの大きさ（1366×768・820×1180・390×844）とも：竜王戦の分身の1回戦の中継で、解説の欄に「棋譜読み上げ」の行が出て、×4で再生すると下のコメント（「角「ちょっと本気だすわ」」「あー（？）」「おい」）が盤の下の端に出た。横にはみ出しがないことと、写真で重なり・切れがないことを確かめた。善彦が解説者の対局の口調はテストだけで、ブラウザでは見ていない。本物の端末、実際に見ての確認（言葉の量や面白さ）は未確認。
 
@@ -869,7 +869,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 27-2. 実装（2026-10-28、実装・自動テスト済み）
 
 - `src/core/relay/relay-commentary.mjs`：書き手の追加（`furigomaWho`・`furigomaWin`・`furigomaLose`・`chi`・`kimino`・`openingGuessFav`・`senichite`・`doyomeki`・`ooSugi`・`bishopCloseFuri`・`kakunari`・`kiai`・`hashi`・`formationSure`・`formationHard`・`treasure`・`rareCastle`・`evolve`・`modern`・`often`・`joban`・`mouEnd`・`kyosha`・`chaosHarsh`・`uchu`・`utitai`・`naruImi`・`bishopWonder`・`kakuAwase`・`retreat`・`mushi`・`hishaKawaii`・`castSo`）、名詞の差し替え（視聴者の呼び方`fan`、格上`stronger`、戦法の短い呼び方`shortOpening`、珍しい囲い`RARE_CASTLE`・発展形`CASTLE_NEXT`、記録係の経歴`TITLE_NAMES`）、遅れて流す`lag`（解説へのつっこみ`REACT_LAG`＝1.6秒、振り駒の反応1.1秒）。
-- `src/RelayViewer.vue`：`lag`のあるコメントは、そのぶん遅らせて流す（速さで短くなる）。台本の手数0の言葉とコメントを、1手目の棋譜ができる前から見せ、始めから見るときは開いたときに流す（`spawn(0, "move")`）。
+- `src/screens/relay/RelayViewer.vue`：`lag`のあるコメントは、そのぶん遅らせて流す（速さで短くなる）。台本の手数0の言葉とコメントを、1手目の棋譜ができる前から見せ、始めから見るときは開いたときに流す（`spawn(0, "move")`）。
 - テスト：`relay-commentary.test.mjs`の「コメントの条件と名詞の差し替え、解説との連動(27章)」（4つのつっこみが遅れて流れる・解説へのつっこみは解説と同じ手・振り駒・得意戦法からの予想・分身にはきつい笑いを出さない・宇宙将棋・角交換と7六歩・穴埋め）。
 - 出る回数の確認：乱数の長い対局80局で、もらった例の各コメントが出る局の数を数えた（作業用。ランダムな手の対局は荒れるので、きつい笑いは1局1回に絞った）。序盤の角交換と初手7六歩は、ランダムな手では起きないので、決まった手順のテストで確かめた。
 - ブラウザ（この作業環境のChromium、1366×768・390×844）：一覧から開いた中継の始めに、「先手どっち」→読み上げ→1.1秒遅れて「あ！」「羽音ちゃん後手はアカン～～～」と流れ、1手目の考慮中に「相掛かりありえるやん」「棒銀来るか」（対局者の得意戦法）が流れた。エラーなし。善彦の謙遜へのつっこみはテストだけで、ブラウザでは見ていない（善彦が羽音以外の対局を解説する局を開けなかった）。実際に見ての確認（量・面白さ・間合い）は未確認。
@@ -891,8 +891,8 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 28-2. 実装（2026-10-29、実装・自動テスト済み）
 
 - `src/core/progress/my-abilities.mjs`：`STRATEGY_TO_OPENING`・`MY_REPERTOIRE_MIN_GAMES`・`myRepertoire`（得意戦法）・`myStyleAttack`（棋風）。`myAbilityProfile`は`repertoire`を受け取り、memberに得意戦法と棋風、viewに使用率を持たせる。
-- `src/ShogiMatchGame.vue`：分身の得意戦法`avatarRepertoire`（対局が終わってコレクションが増えたら作り直す）を、分身の能力`avatarProfile`と`avatarMember`に渡す。`src/core/events/ryuo/ryuo.mjs`の`asAvatarSeason`・`src/core/events/meijin.mjs`の`asAvatarMeijinSeason`は、分身の得意戦法を期の棋士に写す。
-- `src/YakobiNote.vue`：「能力」の項目に、自分の得意戦法の使用率。
+- `src/screens/match/ShogiMatchGame.vue`：分身の得意戦法`avatarRepertoire`（対局が終わってコレクションが増えたら作り直す）を、分身の能力`avatarProfile`と`avatarMember`に渡す。`src/core/events/ryuo/ryuo.mjs`の`asAvatarSeason`・`src/core/events/meijin.mjs`の`asAvatarMeijinSeason`は、分身の得意戦法を期の棋士に写す。
+- `src/screens/note/YakobiNote.vue`：「能力」の項目に、自分の得意戦法の使用率。
 - テスト：`my-abilities.test.mjs`の「分身の得意戦法と棋風(28章)」（少ないうちは持たない・使用率と囲い・目録にない戦法の寄せ方と対抗形の囲い・棋風・memberとviewへの反映）。
 
 ## 29. 投了の早さ（2026-10-29、ユーザーの依頼「投了が速すぎるので、5手詰めあたりまで指させたい。また、人によって投了の速さも変えたい。詰みまで指す人が居てもいいくらい」）
@@ -923,7 +923,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 - `src/core/ai/resign-style.mjs`（新規）：`RESIGN_STYLES`・`RESIGN_STYLE_SHARES`・`resignStyleOf`・`resignStyleById`・`matedIn`・`resignsBy`。
 - `src/core/ai/engine-game.mjs`：`shouldEngineResign`に`style`、`playEngineGame`は両側の段で投げる（`ENGINE_RESIGN_CP`は外した）。300手の決着の向きの直し。
 - `src/core/relay/relay-game.mjs`：`shouldResign`に`style`と`lastValue`、`playRelayGame`は敗者の段で投げる。
-- `src/core/events/ryuo/ryuo-book.mjs`と`src/RyuoRosterBook.vue`：名鑑の「投了」の行（`data-book-resign`）。
+- `src/core/events/ryuo/ryuo-book.mjs`と`src/screens/events/RyuoRosterBook.vue`：名鑑の「投了」の行（`data-book-resign`）。
 - `src/core/relay/relay-commentary.mjs`：終局の一言（解説者の一言・`fullMate`・`cleanResign`・`stubbornResign`）。
 - `scripts/relay-resign-report.mjs`：敗者の段と、投げたときに残っていた詰みの手数も出す。
 - テスト：`resign-style.test.mjs`（段の決まり・割合・特徴で粘る側へ・物語の人物）、`engine-game.test.mjs`・`relay-game.test.mjs`（投了の決まり）、`relay-commentary.test.mjs`（終局の一言）、`ryuo-book.test.mjs`（名鑑の行）。
@@ -1048,7 +1048,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 - `src/core/events/ryuo/ryuo.mjs`：ほかの組の乱数`groupRng`（`simulateGroupQualifiers`は期の乱数を使わない）、先に決めた表`previewGroupBrackets`（画面の期はVueの入れ物のことがあるので、JSONで写す）。
 - `src/core/relay/relay-live.mjs`：`elsewhereGames`（項目に`elsewhere: true`）、`liveRound`の`specs`の後ろに足し、鍵を`elsewhereKeys`で返す。
-- `src/ShogiTournament.vue`：欄の注目の対局`liveFeatured`、`realRoundSpecs`はほかの組の局を本局にしない。`src/RelayLivePanel.vue`：「注目の対局」の行（`data-live-featured`・`data-live-featured-game`、`watch`の知らせ）。`src/ShogiMeijin.vue`：`watch`を`live-open`へ渡す。
+- `src/screens/events/ShogiTournament.vue`：欄の注目の対局`liveFeatured`、`realRoundSpecs`はほかの組の局を本局にしない。`src/screens/relay/RelayLivePanel.vue`：「注目の対局」の行（`data-live-featured`・`data-live-featured-game`、`watch`の知らせ）。`src/screens/events/ShogiMeijin.vue`：`watch`を`live-open`へ渡す。
 - テスト：`relay-live.test.mjs`の「ほかの組の注目の対局を見に行く(31章)」（先に決めた表とあとで決めた表が同じ・同じ時の羽音の局を足す・期を書き換えない・同じ組や自分で指す期では足さない・段を飛ばしたあいだの局も重ならずに入る）。ほかの組の乱数を分けたので、同じ種の期でも、ほかの組と、そのあとの決勝トーナメントの結果は前の版と変わる（今までのテストはそのまま通った）。
 - ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）：羽音を5組に移した名簿で、6組から分身を出場させた期を作り、「観戦する」で中継ボードを開いた。欄に「注目の対局 ☗高橋海斗 ☖天鷺羽音 5組ランキング戦 1回戦」が出て、押すとその対局の中継がいまの手数から開いた。3つの大きさで横のはみ出しなし。実際に遊んでの確認は未確認。
 
@@ -1067,7 +1067,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 32-2. 実装（2026-10-29、実装・自動テスト済み）
 
-- `src/RelayViewer.vue`：`flipped`（分身が後手なら真で始める）、操作の列の「反転」（`data-relay-flip`）、Fキー、盤の`flip`。操作の列の並びを8つにした。
+- `src/screens/relay/RelayViewer.vue`：`flipped`（分身が後手なら真で始める）、操作の列の「反転」（`data-relay-flip`）、Fキー、盤の`flip`。操作の列の並びを8つにした。
 - ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）：分身の対局の中継を開いて「反転」を押すと、盤・筋と段の数字・名前の札・時計・駒台が入れ替わり、ボタンが押した形になった。3つの大きさで横のはみ出しなし。実際に遊んでの確認は未確認。
 
 ## 33. 流れるコメントを重ならないようにする（2026-10-29、ユーザーの依頼「観戦で、流れてくる文字が物凄く重なっている時がある。本物のニコニコ動画みたいに、できるだけ文字同士が重ならないようなアルゴリズムにして」）
@@ -1094,7 +1094,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 33-3. 実装（2026-10-29、実装・自動テスト済み）
 
 - 処理：`src/core/relay/danmaku-lanes.mjs`（`createDanmaku`・`collides`・`placeComment`・`estimateTextWidth`）と`danmaku-lanes.test.mjs`（9件。同じ速さの判定、長いコメントが追いつく判定、同時の6つが別の段に入る、大きな字が2段を使う、ふさがっていれば待つ、20個を0.38秒ずつ流すと8段で1つも重ならない）。
-- 画面：`src/RelayViewer.vue`の`launch`（段の数・字の大きさ・幅を測って`placeComment`に渡し、段の位置をpxで置く）。`spawn`と次の一手の的中のコメントは、どちらも`launch`を通す。前に流した段の記録はシークしたときに消す。
+- 画面：`src/screens/relay/RelayViewer.vue`の`launch`（段の数・字の大きさ・幅を測って`placeComment`に渡し、段の位置をpxで置く）。`spawn`と次の一手の的中のコメントは、どちらも`launch`を通す。前に流した段の記録はシークしたときに消す。
 - 確かめたこと：ブラウザ（この作業環境のChromium）で、竜王戦の分身の対局の中継を開いた。0.2秒ごとに30秒、流れているコメントの枠どうしが重なるかを数えた。
   - 直す前の版：390×844で150回のうち21回・820×1180で47回、重なりがあった（1366×768はその30秒のコメントが少なく0回）。
   - 直した版：3つの大きさとも0回。
@@ -1133,11 +1133,11 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 34-3. 実装（2026-10-29、実装・自動テスト済み）
 
-- 中継の画面（`src/RelayViewer.vue`）：クイズの答えが出るまで読み筋（`data-relay-reading`）を出さない。コメントの段の上と下は`laneBounds`（盤の中の`.player-name`・`.clock`の位置を測る。段が取れないときは前の割合）。「反転」を下の列に移し（上は7つ、下は5つ）、押している形は下の列の色。「やめる」「戻る」・見る手数のつまみ・棋譜の行・下の列を44px。見どころは始めた手数（`from`）を持ち、終わる・やめると戻す。次の一手は見どころと大盤を先に終えてから出題する。
+- 中継の画面（`src/screens/relay/RelayViewer.vue`）：クイズの答えが出るまで読み筋（`data-relay-reading`）を出さない。コメントの段の上と下は`laneBounds`（盤の中の`.player-name`・`.clock`の位置を測る。段が取れないときは前の割合）。「反転」を下の列に移し（上は7つ、下は5つ）、押している形は下の列の色。「やめる」「戻る」・見る手数のつまみ・棋譜の行・下の列を44px。見どころは始めた手数（`from`）を持ち、終わる・やめると戻す。次の一手は見どころと大盤を先に終えてから出題する。
 - 台本と一覧：`relay-commentary.mjs`は分身の対局では次の相手の台詞と`next`のコメントを出さない。`relay-games.mjs`は分身（あなた）の対局に`tags.next`を付けない。テストは`relay-commentary.test.mjs`と`relay-games.test.mjs`に1件ずつ。
-- 中継ボードの欄（`src/RelayLivePanel.vue`）：背の低い縦の画面のまとめ方を、横向きのスマホ（高さ500px以下）にも使う（横に折り返して並べ、行は縮めない）。予想のシートの「閉じる」を下の端に止める。戻る操作のための`closeSheet`。「結果まで進める」は`skipping`のあいだ「最後まで指しています…」で押せない。
-- 大会の画面（`src/ShogiTournament.vue`）：戻る操作は中継の次に予想のシートを閉じる（名人戦は`ShogiMeijin.vue`の`closeLiveSheet`）。`liveSkipped`（回戦を始めるたびに戻す）。横向きのスマホでは右の列の中身を縮めず、最後の主役のボタンを列の下の端に止める。
-- 竜王戦の地図（`src/RyuoMountain.vue`）：次の相手の顔に、見えない押せる四角（50×50）を足した。名人戦（`src/ShogiMeijin.vue`）：やこび姫の一言をボタンにし、押すと全部出す（`tipOpen`。画面が変わったら戻す）。
+- 中継ボードの欄（`src/screens/relay/RelayLivePanel.vue`）：背の低い縦の画面のまとめ方を、横向きのスマホ（高さ500px以下）にも使う（横に折り返して並べ、行は縮めない）。予想のシートの「閉じる」を下の端に止める。戻る操作のための`closeSheet`。「結果まで進める」は`skipping`のあいだ「最後まで指しています…」で押せない。
+- 大会の画面（`src/screens/events/ShogiTournament.vue`）：戻る操作は中継の次に予想のシートを閉じる（名人戦は`ShogiMeijin.vue`の`closeLiveSheet`）。`liveSkipped`（回戦を始めるたびに戻す）。横向きのスマホでは右の列の中身を縮めず、最後の主役のボタンを列の下の端に止める。
+- 竜王戦の地図（`src/screens/events/RyuoMountain.vue`）：次の相手の顔に、見えない押せる四角（50×50）を足した。名人戦（`src/screens/events/ShogiMeijin.vue`）：やこび姫の一言をボタンにし、押すと全部出す（`tipOpen`。画面が変わったら戻す）。
 - 確かめたこと：`npm test`（2008件）・型・ビルド・`git diff --check`。ブラウザ（この作業環境のChromium、6つの大きさ）で、34-1の4つの流れを直す前と後で通した。直した後は中継の画面（タブ・クイズ・大盤・ノート・反転）は6つとも検出なし。クイズのあいだ読み筋は0件。戻る操作で予想のシートだけが閉じ、中継ボードは残る（6つとも）。844×390で「表彰式へ」と中継ボードのボタンが画面に収まる。1366×768で「結果まで進める」を押すと「最後まで指しています…」になり押せなくなる。見どころのあとに元の手数へ戻ることと、名人戦の一言を押して全部出ることは、ブラウザでは確かめていない（処理を読んだだけ）。実際に遊んでの確認は未確認。
 
 ## 35. 自分で指す期も、対局後に同じ回戦を中継ボードで見る（2026-10-29、ユーザーの依頼「分身で参加しない時も、分身参加の時と同様の機能を実装したい」）
@@ -1162,8 +1162,8 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 35-2. 実装（2026-10-29、実装・自動テスト済み）
 
 - 純粋な処理：`src/core/events/ryuo/ryuo.mjs`の`replayUserRound`・`siblingNodeId`（次の相手が決まる札）・`applyRoundResults`の`played`、`src/core/events/meijin.mjs`の`replayMeijinUserRound`・`applyMeijinRoundResults`の`played`、`src/core/relay/relay-live.mjs`の`playedRound`・`meijinPlayedRound`（記録する前の期を分身の期の形にした写しで並べる。はじめから終局した札は`ended`。`liveGame`・`liveState`・`liveDuration`が扱う）、`src/core/match/match-presence.mjs`の`roundNews`の`pair`（速報の[勝者, 敗者]）。テストは`relay-live.test.mjs`の「ふつうの期の回戦の中継ボード(35章)」と「名人戦のふつうの期の回戦の中継ボード(35章)」。
-- 対局画面（`src/ShogiMatchGame.vue`）：`recordTournamentOutcome`で記録する前の期を控える（`notePlayedRound`・`pendingPlayed`）。`leaveFinishedMatch`で大会の画面へ戻るときだけ`playedBoard`にし、そのあいだ大会の画面へ記録する前の期と表示（`playedRyuoView`・`playedMeijinView`）を渡す。見終えたら`applyPlayedRound`。
-- 大会の画面（`src/ShogiTournament.vue`）：`playedBoard`を受け取り、開いたらすぐ`startPlayedLive`（ボードの種類`played`・`meijin-played`）。伏せる札（`hiddenMap`・名人戦の中継の一覧）、名前（`liveName`）、欄の「あなたの対局」、自分の札は自分の対局の中継で開く（`relayKey`）、戻る操作と`finishLive`で`played-round`を渡す。
+- 対局画面（`src/screens/match/ShogiMatchGame.vue`）：`recordTournamentOutcome`で記録する前の期を控える（`notePlayedRound`・`pendingPlayed`）。`leaveFinishedMatch`で大会の画面へ戻るときだけ`playedBoard`にし、そのあいだ大会の画面へ記録する前の期と表示（`playedRyuoView`・`playedMeijinView`）を渡す。見終えたら`applyPlayedRound`。
+- 大会の画面（`src/screens/events/ShogiTournament.vue`）：`playedBoard`を受け取り、開いたらすぐ`startPlayedLive`（ボードの種類`played`・`meijin-played`）。伏せる札（`hiddenMap`・名人戦の中継の一覧）、名前（`liveName`）、欄の「あなたの対局」、自分の札は自分の対局の中継で開く（`relayKey`）、戻る操作と`finishLive`で`played-round`を渡す。
 - 確かめたこと：`npm test`・型・ビルド・`git diff --check`。ブラウザ（この作業環境のChromium）で、竜王戦（5組で負けても敗者復活戦へ進む期を作った）の対局を投了して「竜王戦へ戻る」→中継ボード（自分の対局は終局、羽音の対局が本局で進む）→自分の札から自分の対局の中継→結果まで進める→この回戦の結果へ→竜王への道（次の相手は回戦の結果から）を、390×844・820×1180・1366×768で通した。名人戦（C級2組1回戦）を投了して「名人戦へ戻る」→リーグ表で24局が進む→戻る操作で回戦が決まり2回戦へ、を390×844・1366×768で通した。
 - 確かめていないこと：速報で結果を伝えた対局が終局した札で出ること（20手以上指してからの終局は、ブラウザでは通していない。処理のテストだけ）。上の世界（基準Lv40以上）での本局の時間、本物のスマホ・タブレットでの速さ、実際に遊んでの確認は未確認。
 
@@ -1266,7 +1266,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 40-3. 実装（2026-10-30、実装・自動テスト済み）
 
-- `src/ShogiMatchGame.vue`：`commitTournamentWorld`の`keep`、`enterRyuoSeason`・`enterMeijinSeason`で分身のときは`keep: !settings.watch`、`avatarMember`はその期の世界で`myAbilityProfile`を出す、`ryuoAbilityDifficulty`は分身の期を除き、ノートの`ryuo-difficulty`もこれを使う。
+- `src/screens/match/ShogiMatchGame.vue`：`commitTournamentWorld`の`keep`、`enterRyuoSeason`・`enterMeijinSeason`で分身のときは`keep: !settings.watch`、`avatarMember`はその期の世界で`myAbilityProfile`を出す、`ryuoAbilityDifficulty`は分身の期を除き、ノートの`ryuo-difficulty`もこれを使う。
 - テスト：`src/core/app/match-ui-regression.test.mjs`の名人戦・竜王戦の分身の項目（分身の期は世界を保存しない・ノートの難易度に分身の期を使わない・分身の対局を解析・レーティング・コレクションに入れない）。
 - 確かめたこと：`npm test`・型・ビルド・`git diff --check`。
 - 確かめていないこと：ブラウザで、分身をふだんと違う難易度で出してノートの能力値が変わらないこと。実際に遊んでの確認は未確認。
@@ -1421,7 +1421,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 45-3. 実装（2026-10-30、実装・自動テスト済み）
 
 - `src/core/relay/danmaku-lanes.mjs`：`DANMAKU_DURATION_MS`（4秒）、`placeComment`を高さ（px）で置く形にし、無作為の高さから探す・ぶつかれば下へ・回って上へ・空きがなければ無作為（`random`は差し替えられる）。`collides`は33章のまま。
-- `src/RelayViewer.vue`の`launch`：字の行の高さと欄の高さを渡し、返った高さに置く。流れる時間は`DANMAKU_DURATION_MS`。
+- `src/screens/relay/RelayViewer.vue`の`launch`：字の行の高さと欄の高さを渡し、返った高さに置く。流れる時間は`DANMAKU_DURATION_MS`。
 - テスト：`src/core/relay/danmaku-lanes.test.mjs`（空いていれば無作為の高さ・ぶつかれば下へ・回って上へ・出きったあとは同じ高さでよい・空きがなければ待たずに無作為・60個を0.4秒ずつ流すと上半分と下半分に散り1つも重ならない）。
 - 確かめたこと：`npm test`・型・ビルド・`git diff --check`。ブラウザ（この作業環境のChromium）で、竜王戦の分身の対局の中継を30秒ずつ見た。流れたコメントの高さは欄の上から8割（置く範囲）の全体に散った（820×1180で54個が各段に4〜10個）。3つの大きさとも、0.2秒ごと150回のうち重なりは0回。横にはみ出しなし。
 - 確かめていないこと：実際に遊んでの見え方は未確認。
@@ -1451,7 +1451,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 46-2. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/ShogiTournament.vue`：`watchResultOnly`・`meijinResultOnly`（エンジンを止めて、すぐ記録）。`featuredGame`・`quickEnded`、`realRoundSpecs`は注目でない局を`ended`にする（「結果だけ見る」の`fast`と`resultOnly`はなくした）。①のタブ`groupTables`・`elsewhereGroupTables`・`elsewhereHidden`（`maskedTable`で伏せる）、見えている局を中継の一覧へ、`watchMatch`の`tag`、見出しの一言。
+- `src/screens/events/ShogiTournament.vue`：`watchResultOnly`・`meijinResultOnly`（エンジンを止めて、すぐ記録）。`featuredGame`・`quickEnded`、`realRoundSpecs`は注目でない局を`ended`にする（「結果だけ見る」の`fast`と`resultOnly`はなくした）。①のタブ`groupTables`・`elsewhereGroupTables`・`elsewhereHidden`（`maskedTable`で伏せる）、見えている局を中継の一覧へ、`watchMatch`の`tag`、見出しの一言。
 - `src/core/relay/relay-live.mjs`：`elsewhereTables`（羽音・善彦・推しのいるほかの組の表、伏せる試合、見られる対局）。`src/core/events/ryuo/ryuo.mjs`：`groupBracketView`（ほかの組の表の札の形）。
 - `src/core/events/ryuo/ryuo-story.mjs`：`crownText`・`yoshihikoIntro`、`yoshihikoCoachIntro`も`crownText`で言う。`src/core/events/ryuo/ryuo-book.mjs`：善彦の紹介を`yoshihikoIntro`で作る。`src/core/relay/relay-commentary.mjs`：応援の「{crown}の人」、「全冠」は2人で8つのときだけ。
 - テスト：`relay-live.test.mjs`の「ほかの組の羽音の表を、同じ時点まで見る(46章)」（羽音のいる組だけ・はじめは全部伏せる・1局進むと前の段が見えて中継の項目が増える・同じ組なら出さない・期を書き換えない・ふつうの期でも出す）、`ryuo-story.test.mjs`の「善彦の冠の言い方」、`match-ui-regression.test.mjs`（注目でない局を決着した札にする・結果だけ見るはすぐ記録する）。
@@ -1462,7 +1462,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 - 46-2までは、中継ボードの「結果まで進める」を押すと、エンジンが注目の局を指し終えるまで「最後まで指しています…」で待たせていた（34章）。強い世界では長く待つ。
 - **決めたこと**：待っているあいだは、同じボタンを「待たずに結果を出す」に替えて押せるようにする。押すと、指し終えた本局はその結果、指し終えていない本局は自動対局の結果で、すぐ回戦を記録する（戻る操作で閉じたときと同じ決め方。敗退後の観戦・名人戦の番勝負は次の局へ）。ボタンを2つに増やさず、押す場所は同じ（UD:2 迷わない、待たせない）。
-- `src/RelayLivePanel.vue`：`data-live-skip`は`wait`（結果まで進める）と`now`（待たずに結果を出す。`finish`を知らせる）。
+- `src/screens/relay/RelayLivePanel.vue`：`data-live-skip`は`wait`（結果まで進める）と`now`（待たずに結果を出す。`finish`を知らせる）。
 - 確かめたこと：型・ビルド。ブラウザ（1366×768）で、羽音を5組に移した観戦の期の「観戦する」から中継ボードを開くと、注目でない3局ははじめから終局、分身の1局だけが対局中だった。「結果まで進める」を押すと「待たずに結果を出す」に替わり、押すと0.4秒ほどで期に記録された。
 
 ## 47. 投了図から詰将棋（2026-11-01、ユーザーの依頼「観戦で、投了があった局面から詰め将棋ができるようにするのって、できている？まだだったら実装しよう」）
@@ -1619,7 +1619,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 ### 実装（2026-11-02、実装・自動テスト済み）
 
 - **処理**：`src/core/relay/danmaku-lanes.mjs`の`COMMENT_FLOWS`・`normalizeCommentFlow`・`medianFrameInterval`・`flowForFrameInterval`・`createStillBoard`・`placeStill`。テストは`danmaku-lanes.test.mjs`（時間の比・コマ数ごとの出し方・重い1コマに引きずられない・止めて出すコメントが重ならず欄からはみ出さない）。
-- **画面**：`src/RelayViewer.vue`の「コメ」のボタン（`data-relay-comments`、`data-comment-flow`）とシート（`data-relay-flow-sheet`・`data-relay-flow`）、`commentFlow`・`chosenFlow`・`autoFlow`・`commentMs`・`probeFrameRate`、止めて出すコメント（`relay__comment--still`・`relay-still`のフェード。動きを減らす設定ではフェードもしない）。戻る操作はシートを先に閉じる（`goBack`）。
+- **画面**：`src/screens/relay/RelayViewer.vue`の「コメ」のボタン（`data-relay-comments`、`data-comment-flow`）とシート（`data-relay-flow-sheet`・`data-relay-flow`）、`commentFlow`・`chosenFlow`・`autoFlow`・`commentMs`・`probeFrameRate`、止めて出すコメント（`relay__comment--still`・`relay-still`のフェード。動きを減らす設定ではフェードもしない）。戻る操作はシートを先に閉じる（`goBack`）。
 - **ブラウザ**（390×844・820×1180・1366×768）：シートを開いて「止めて出す」を選ぶと、コメントがその場に出て重ならないこと、ボタンが「コメ 止める」になり保存されることを写真で見た。1コマを遅らせて少ないコマ数をまねると、自動で「ゆっくり流す」に変わり一言が出ることも確かめた（1366×768）。横のはみ出しなし。
 - **まだ確かめていないこと**：本物のコマ数の少ない画面（30Hzのモニター・省電力のノートPCなど）での読みやすさ。
 
@@ -1707,7 +1707,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
   - 次の一手に向かない局面`moveQuizFits`：王手を逃げるしかない・取り返すだけ（直前の手と同じ升で駒を取る）・指せる手が3つ以下。序盤の定跡の判定は使わず、手数だけで切った（25手目までは出さない）。
   - 候補`quizChoices`：実際の手・AIの手（その手の`best`、なければ直前の読み筋の1手目）のほかは、取り合いの計算（`exchange-eval.mjs`の`moveExchange`、`scope: 'moved'`）で動かした駒をただで取られない手。実際の手と同じ駒の種類か同じ升へ行く手を先に足す。足りないときだけほかの手で埋める。
   - 難しさ`quizStars`、形勢の段`judgeOf`（勝率40〜60%は互角。`JUDGE_EVEN`）、解説者の理由の1行`judgeReason`（`relay-commentary.mjs`の`materialText`・`kingGuard`。羽音は`plain`で敬語と「！」なし）。
-- **画面**（`src/RelayViewer.vue`）：
+- **画面**（`src/screens/relay/RelayViewer.vue`）：
   - 出題できるのは見たことのある一番先の手（`revealed`）の局面にいて、前に開いたときに見た手数（`seenAtOpen`）より先で、終局まで見ていないときだけ（`canAskAt`）。自分の対局（`spec.tags.mine`）では出さない（`quizEnabled`）。`revealed`は手を進めたその場で数える（`flush: "sync"`）。戻っているあいだは「次の一手」「形勢当て」を押せず、下に「当てものは、最新の手で出題できます」（前に見た手数まで・序盤も、どこで出せるかを1行で）。
   - 解説者が選んだ局面に着いたら、再生を止めて札を出す（`advance`の`askAtSpot`）。札は今までと同じく、欄の切り替えと解説の欄の上に重ね、盤には重ねない。「見送る」で数えずに閉じる。
   - 形勢当ての問いのあいだは、勝率の数字を「？」、真ん中の一言を「形勢は？」、バーを縞にし、グラフのいまの点・AIの読み筋・心の声・いまの手の解説・流れているコメントと帯を伏せる（`judgeHidden`）。答えると1.2秒（`JUDGE_REVEAL_MS`。速さに合わせて縮む）待ってから開き、「的中！」か「はずれ。正解は 互角（先手57%）」と、解説者の理由の1行。「続きを見る」で再生に戻る。

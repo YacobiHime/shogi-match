@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 // 中継の画面(RelayViewer.vue)の当てもの(docs/tournament-relay-design.mdの52章)を、ソースの形で確かめる。
-const source = readFileSync(new URL('../../RelayViewer.vue', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../screens/relay/RelayViewer.vue', import.meta.url), 'utf8');
 
 describe('大盤解説の当てもの(画面)', () => {
   it('出題は、見た一番先の手で、前に見た手数より先で、終局まで見ていないときだけ', () => {

@@ -7,7 +7,7 @@ import {
 } from './play-insight.mjs';
 import { reviewProblemId } from '../problems/review-problems.mjs';
 import { levelForAverageLoss } from './skill-estimate.mjs';
-import { STANDARD_SFEN } from '../../game-state';
+import { STANDARD_SFEN } from '../../board/game-state';
 
 function memoryStorage(entries = {}) {
   const map = new Map(Object.entries(entries));

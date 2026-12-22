@@ -47,9 +47,9 @@
   - `shoreikai.mjs`の`withdrawShoreikaiRun`（テストは`shoreikai.test.mjs`）。
   - `ryuo-roster.mjs`の`addVsUser`は不戦敗を数えない。
 - 画面：
-  - `src/ShogiTournament.vue`：大会の選択の`data-withdraw`の行（`data-withdraw-open`）、確認のシート（`data-withdraw-sheet`・`data-withdraw-cancel`・`data-withdraw-confirm`）、終わった知らせ（`data-withdraw-done`）。`withdraw`のプロップと`withdraw`のイベント。戻る操作では`goBack`で確認を閉じる。結果の見出しは`outcomeHeadline`。
-  - `src/ShogiMeijin.vue`：`resultHeadline`と`data-withdrawn`の1行。
-  - `src/ShogiMatchGame.vue`：`tournamentWithdraw`・`withdrawTournament`。
+  - `src/screens/events/ShogiTournament.vue`：大会の選択の`data-withdraw`の行（`data-withdraw-open`）、確認のシート（`data-withdraw-sheet`・`data-withdraw-cancel`・`data-withdraw-confirm`）、終わった知らせ（`data-withdraw-done`）。`withdraw`のプロップと`withdraw`のイベント。戻る操作では`goBack`で確認を閉じる。結果の見出しは`outcomeHeadline`。
+  - `src/screens/events/ShogiMeijin.vue`：`resultHeadline`と`data-withdrawn`の1行。
+  - `src/screens/match/ShogiMatchGame.vue`：`tournamentWithdraw`・`withdrawTournament`。
 - 確かめたこと：ブラウザ（この作業環境のChromium）で確かめた。
   - 竜王戦（分身の期の途中。3つの大きさ）：棄権のボタン・確認（はじめに「続ける」）・棄権のあとの知らせが出た。保存した期が終わっていて（棄権の印と不戦敗1局）、結果の画面の見出しが「途中で棄権」になった。「棋士の世界を最初に戻す」が押せるようになった。横にはみ出しなし。
   - 名人戦（390×844）：結果の画面に「途中で棄権」と「不戦敗4局」が出た。

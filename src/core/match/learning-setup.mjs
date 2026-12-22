@@ -1,5 +1,5 @@
 import { Color, InitialPositionSFEN, Position, Square } from "tsshogi";
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import {
   isOpeningPlanComplete,
   mirrorUsiMove,

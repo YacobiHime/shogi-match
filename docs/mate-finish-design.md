@@ -29,7 +29,7 @@
 ## 2. 実装（2026-10-29、実装・自動テスト済み）
 
 - **寄せの記録**：`src/core/match/mate-finish.mjs`（`mateStreak`・`finishingMate`・`mateTier`・`mateFinishText`・`mateKansenkiSentence`・`loadMateRecords`・`addMateRecord`・`saveMateRecords`。保存は`mate-finish:v1`）。テストは`mate-finish.test.mjs`（▲5二飛 △6一玉 ▲7二金の3手詰め、静かな手のあとの1手詰め、詰みでない棋譜、重さ・言葉、記録の自己最長と上限）。
-- **演出**：終局の判子の大きさは`match-presence.mjs`の`finishStamp`の`mateTier`（9手以上で1段、15手以上で紙吹雪も）。対局画面（`src/ShogiMatchGame.vue`）は、詰ませて勝ったら`noteMateFinish`で数えて記録し、判子の下（`data-finish-mate`。自己最長なら「自己最長！」）と結果の窓（`data-result-mate`）に出す。
+- **演出**：終局の判子の大きさは`match-presence.mjs`の`finishStamp`の`mateTier`（9手以上で1段、15手以上で紙吹雪も）。対局画面（`src/screens/match/ShogiMatchGame.vue`）は、詰ませて勝ったら`noteMateFinish`で数えて記録し、判子の下（`data-finish-mate`。自己最長なら「自己最長！」）と結果の窓（`data-result-mate`）に出す。
 - **観戦記**：タイトル戦の観戦記（`title-day.mjs`の`writeKansenki`）は`mate`を受け取り、見出し（3手以上の寄せなら「○○、7手詰めで寄せ切る」）と最後の段落に寄せの一文を足す。ふつうの対局は`src/core/relay/game-kansenki.mjs`の`writeGameKansenki`（形勢の分かれ目はやこび姫の読みで残した勝率`gameRates`から）。対局画面の`writeTournamentKansenki`が大会のすべての対局で書く。残す数は60局。
 - **自分の対局の中継**：
   - 保存：`src/core/relay/my-games.mjs`（`myGameRecord`・`loadMyGames`・`saveMyGame`・`myRelaySpec`・`myRelayKey`。`my-games:v1`、新しい30局）。対局画面は手ごとの考えた時間（`moveSeconds`）を数え、終局で`saveOwnGame`が残す。

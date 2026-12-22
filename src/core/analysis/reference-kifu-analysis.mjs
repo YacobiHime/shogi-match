@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 import { formatHintMove } from "../coach/match-assists.mjs";
 import { STAGED_ANALYSIS_PLANS } from "./kifu-analysis-pipeline.mjs";
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings } from "../ai/strength-settings.mjs";

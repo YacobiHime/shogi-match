@@ -1,7 +1,7 @@
 // 寄せの記録(docs/mate-finish-design.md)。大会で詰ませて勝ったとき、最後の寄せが「何手詰め」だったかを出し、記録する。
 // 数え方は詰将棋と同じく、詰ませた側の最後の王手の連続を、両者の手を合わせて数える。画面と保存の仕組みに依存しない。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 
 export const MATE_FINISH_KEY = 'yacobihime:shogi-match:mate-finish:v1';
 /** 残す最近の寄せの数。 */

@@ -153,8 +153,8 @@
 |---|---|
 | 予告の文（あと○手・次の手が封じ手）、封じ手の番かどうか | `src/core/match/match-stage.mjs`（`sealCountdown(ply, userColor)` を足す） |
 | 休憩のやこび姫の助言の文 | `src/core/match/title-day.mjs`（`sealAdvice`） |
-| 休憩の画面（①〜④） | 新しい `src/SealBreak.vue`。中で `TitleDaySheet.vue` の `summary` の中身と `NovelScene.vue` を使う。`TitleDaySheet.vue` は、まとめの本文を部品に分けて両方から使う |
-| 封じ手の記入（確認・盤に出さない・止める）、2日目の朝の再開 | `src/ShogiMatchGame.vue`（`sealTitleDay`・`hideStageCard`・`stageDayText` のまわり） |
+| 休憩の画面（①〜④） | 新しい `src/screens/match/SealBreak.vue`。中で `TitleDaySheet.vue` の `summary` の中身と `NovelScene.vue` を使う。`TitleDaySheet.vue` は、まとめの本文を部品に分けて両方から使う |
+| 封じ手の記入（確認・盤に出さない・止める）、2日目の朝の再開 | `src/screens/match/ShogiMatchGame.vue`（`sealTitleDay`・`hideStageCard`・`stageDayText` のまわり） |
 | 棋士の1年の封じ手の夜の台本 | `src/core/pro-year/pro-year.mjs`（`proYearSealScene`）と台本ファイル |
 
 ## 6. テスト
@@ -191,7 +191,7 @@
     - 盤の操作（`canMove`）と待った（`canUndo`）。
     - 時計（`matchClock` と秒読みの輪の `paused`）。
     - やこび姫の助言（`showCoachAdvice`）。
-- 休憩の画面：新しい `src/SealBreak.vue`。
+- 休憩の画面：新しい `src/screens/match/SealBreak.vue`。
   - 中身は、封じ手の札、1日目のまとめ、ノベル（台本があるときだけ）、「2日目を始める・ここで中断・まとめをもう一度」。
   - まとめは `TitleDaySheet.vue` を `embedded` で中に出す（背景と閉じるボタンなし）。やこび姫の助言の欄（`advice`、`data-day-advice`）は、このとき足した。
   - 段はゲームの記録の `sealBreak` に保存する（`setSealBreakStep`）。

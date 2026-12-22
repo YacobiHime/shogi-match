@@ -12,7 +12,7 @@ const { createNodeEngine } = await import('./lib/node-engine.mjs');
 const { playEngineGame } = await import('../src/core/ai/engine-game.mjs');
 const { planCard, planSpec } = await import('../src/core/disciple/disciple-plans.mjs');
 const { rankedCandidates } = await import('../src/core/relay/relay-game.mjs');
-const { STANDARD_SFEN, createGameRecord, appendUsiMove } = await import('../src/game-state.ts');
+const { STANDARD_SFEN, createGameRecord, appendUsiMove } = await import('../src/board/game-state.ts');
 
 const args = process.argv.slice(2);
 const option = (key, fallback) => {

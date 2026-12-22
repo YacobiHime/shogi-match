@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves, STANDARD_SFEN } from '../../game-state.ts';
+import { enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state.ts';
 import { formationDistance, formationVariantsForColor } from './opening-distance.mjs';
 import { parseSfenBoard } from '../rules/sfen-board.mjs';
 import {

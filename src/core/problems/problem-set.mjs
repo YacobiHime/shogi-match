@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { JISSEN_TSUME_PROBLEMS } from "../../data/jissen-tsume-problems.mjs";
 import { TSUME_PROBLEMS } from "../../data/tsume-problems.mjs";
 import { LONG_TSUME_PROBLEMS } from "../../data/long-tsume-problems.mjs";

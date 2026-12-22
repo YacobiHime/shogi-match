@@ -1,5 +1,5 @@
 import { Position, RecordMetadataKey, SpecialMoveType, Square, importKIF } from "tsshogi";
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 import { AI_PIECE_POINTS, PIECE_POINTS, PROMOTED_PIECE_POINTS } from "../rules/piece-points.mjs";
 import {
   AMANO_SOHO_KIFU,

@@ -8,15 +8,15 @@ process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
 let production;
 /** @type {typeof import('./disciple-plans.mjs')} */
 let plans;
-/** @type {typeof import('../../game-state')['appendUsiMove']} */
+/** @type {typeof import('../../board/game-state')['appendUsiMove']} */
 let appendUsiMove;
-/** @type {typeof import('../../game-state')['createGameRecord']} */
+/** @type {typeof import('../../board/game-state')['createGameRecord']} */
 let createGameRecord;
-/** @type {typeof import('../../game-state')['enumerateLegalMoves']} */
+/** @type {typeof import('../../board/game-state')['enumerateLegalMoves']} */
 let enumerateLegalMoves;
 // 盤のモジュールも、環境変数を立てたあとに読む(静的に読むと、定跡補助が上書きデータなしで先に読まれる)。
 beforeAll(async () => {
-  ({ appendUsiMove, createGameRecord, enumerateLegalMoves } = await import('../../game-state'));
+  ({ appendUsiMove, createGameRecord, enumerateLegalMoves } = await import('../../board/game-state'));
   production = await import('../opening/opening-guide.mjs');
   plans = await import('./disciple-plans.mjs');
 });

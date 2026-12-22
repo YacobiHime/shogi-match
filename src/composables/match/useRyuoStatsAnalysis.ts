@@ -2,7 +2,7 @@ import type { Ref } from "vue";
 import type { ShogiEngine } from "../../core/ai/engine.js";
 import { addAnalyzedGame, loadPlayInsight, savePlayInsight, summarizePlayInsight } from "../../core/skill/play-insight.mjs";
 import { summarizeGame } from "../../core/events/ryuo/ryuo-stats.mjs";
-import { STANDARD_SFEN } from "../../game-state";
+import { STANDARD_SFEN } from "../../board/game-state";
 import type { EngineFactory } from "./analysisEngines";
 import { createScanEngine, scanGameMoves } from "./scanAnalysis";
 import { saveMissedMates } from "./usePlayInsightAnalysis";

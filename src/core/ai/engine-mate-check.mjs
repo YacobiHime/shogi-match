@@ -1,5 +1,5 @@
 import { Position, reverseColor } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state.ts';
+import { enumerateLegalMoves } from '../../board/game-state.ts';
 
 /** エンジン候補の正の詰みスコアを手数（ply）として取り出す。 */
 export function parseMateScore(candidate) {

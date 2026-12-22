@@ -235,7 +235,7 @@
 | 速報の並べ方 | 同上。結果は`ryuo.mjs`・`meijin.mjs`の期から読む |
 | 同じ回戦を先に決める変更 | `ryuo.mjs`の`advanceBracket`、`meijin.mjs`の`setPending`・`recordMeijinGame` |
 | 背景の景色の決まり | `src/core/match/match-stage.mjs`（舞台に`scenery`を足す） |
-| 画面 | `src/ShogiMatchGame.vue`の`matchStage`まわり、`src/ShogiMatchGame.css`の「大会の舞台」 |
+| 画面 | `src/screens/match/ShogiMatchGame.vue`の`matchStage`まわり、`src/screens/match/ShogiMatchGame.css`の「大会の舞台」 |
 | 秒読みの設定 | 竜王戦・名人戦のエントリー設定（`ShogiTournament.vue`・`ShogiMeijin.vue`）と期の`settings` |
 
 ## 10. 決めたこと（2026-10-23。ユーザーの「おまかせ」で、おすすめのとおり）

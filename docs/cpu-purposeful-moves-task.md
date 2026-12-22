@@ -45,7 +45,7 @@ git diff --check
 | `src/core/ai/logic-ai.mjs`の`chooseLogicMove` | Lv1〜10。気づき（`PERCEPTION_TABLE`）をくじで決め、候補ごとに`scoreMove`で点数（取る得・指したあとに取られる損`reply`・狙い`threat`・成り・王手・玉への圧力・自然さの対数×80・定跡の加点）を付け、温度つきのソフトマックスで選ぶ。`reply`は`captureSearch`（取る手だけの読み）で求める |
 | `src/core/ai/cpu-move-choice.mjs`の`chooseCpuMove` | Lv0とLv11〜40。詰み → 読まない手 → 見落とし（`tryOversight`）→ 危険への態度（`chooseRiskAwareMove`）→ 棋風（`chooseStyledMove`）→ 視野の狭さ（`chooseWithinVision`。自然さの上位`visionWidth`手と探索上位`engineVision`手だけを読み直す）→ 探索候補からの抽選（`selectMoveByRank`）の順。`ATTACK_TAGS`・`DEFENSE_TAGS`で手の攻め・受けを分ける |
 | `src/core/ai/strength-settings.mjs` | 技量（0〜1）からレベルの設定を作る（`strengthParametersForSkill`）。`CPU_STRENGTH_PRESETS`がLv0〜40。`getStrengthSearchSettings`が対局で使う設定 |
-| `src/ShogiMatchGame.vue`の`scheduleCpuMove`（「Lv1〜10はロジックAIで指す」のコメントのあたり）と`scheduleReviewCpuMove` | 手の選び方の分かれ道。`usesLogicAi(level)`ならロジックAI、そうでなければ`chooseCpuMove`。`verify`（`cpuOversightVerifier`、`searchmoves`つきの追加探索）と`probe`（`cpuRiskProbe`）を渡している。序盤の作戦の手（`allowedOpeningMove`）と序盤傾向で絞った合法手（`allowedCpuMoveList`）もここで決まる |
+| `src/screens/match/ShogiMatchGame.vue`の`scheduleCpuMove`（「Lv1〜10はロジックAIで指す」のコメントのあたり）と`scheduleReviewCpuMove` | 手の選び方の分かれ道。`usesLogicAi(level)`ならロジックAI、そうでなければ`chooseCpuMove`。`verify`（`cpuOversightVerifier`、`searchmoves`つきの追加探索）と`probe`（`cpuRiskProbe`）を渡している。序盤の作戦の手（`allowedOpeningMove`）と序盤傾向で絞った合法手（`allowedCpuMoveList`）もここで決まる |
 | `src/core/rules/piece-movement.mjs` | 盤の計算（`parseSfenState`・`applyUsiToBoard`・`attackedSquares`・`attackersOf`・`isHanging`・`countHanging`・`relativeRank`・`relativeFile`など） |
 | `src/core/world/player-character.mjs` | 竜王戦の棋士の棋風（`style`）・特徴（`traits`）・詰みを見つける確率（`mateFinding`） |
 | `scripts/lib/node-engine.mjs` | Node上でエンジンを動かす（`createNodeEngine`・`search`）。自己対局（`scripts/cpu-level-selfplay.mjs`）と人間らしさの計測（`scripts/cpu-humanlike-report.mjs`）が使う |
@@ -244,7 +244,7 @@ export function analyzePosition(sfen, options) { ... }
 
 ## 5. 段階3：Lv11〜39をロジックと評価値で指す（切り替えの設定つき）
 
-対象: 新規`src/core/ai/aware-move-choice.mjs`（とテスト）、`src/core/ai/strength-settings.mjs`、`src/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/cpu-humanlike-report.mjs`・`scripts/cpu-level-selfplay.mjs`。
+対象: 新規`src/core/ai/aware-move-choice.mjs`（とテスト）、`src/core/ai/strength-settings.mjs`、`src/screens/match/ShogiMatchGame.vue`の`scheduleCpuMove`と`scheduleReviewCpuMove`、`scripts/cpu-humanlike-report.mjs`・`scripts/cpu-level-selfplay.mjs`。
 
 ### 5-1. 設定（`strength-settings.mjs`）
 

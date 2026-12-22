@@ -4,7 +4,7 @@
 // 使い方: npx vite-node scripts/reason-book-report.mjs -- [--levels 12,20,30,40,49] [--games 4]
 // 本番と同じ定跡(定跡エディターの上書きデータを含む)で測るため、環境変数を立ててからモジュールを読む。
 process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
-const { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } = await import('../src/game-state');
+const { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } = await import('../src/board/game-state');
 const { openingPlanMove } = await import('../src/core/relay/relay-game.mjs');
 const { createFormationState } = await import('../src/core/opening/formation-tracker.mjs');
 const { thinkHere } = await import('../src/core/ai/reason-think.mjs');

@@ -2,7 +2,7 @@
 // 文字で流れる指し手を頭の中で追う。最後に「飛車はどこ？」「2三にいる駒は？」に答える。読みの土台の練習。
 // 指し手は合法手だけ(game-stateで指す)。画面に依存しない。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { formatHintMove } from '../coach/match-assists.mjs';
 import { isKingAttacked, parseSfenState } from '../rules/piece-movement.mjs';
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';

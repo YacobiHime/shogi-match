@@ -13,7 +13,7 @@ import {
 import { pieceAt } from '../rules/sfen-piece.mjs';
 import { detectTesuji, TESUJI_NAMES } from '../coach/move-tesuji.mjs';
 import { formatHintMove } from '../coach/match-assists.mjs';
-import { appendUsiMove, createGameRecord } from '../../game-state';
+import { appendUsiMove, createGameRecord } from '../../board/game-state';
 import { mateStreak } from '../match/mate-finish.mjs';
 import { attackStyleLabel, isGoldTrait, traitById, traitLabel } from '../world/player-character.mjs';
 import { proOpening, usageRows } from '../opening/opening-usage.mjs';

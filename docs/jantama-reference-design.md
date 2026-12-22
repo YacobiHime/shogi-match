@@ -522,7 +522,7 @@
 
 - 中心の処理は`src/core/problems/tsume-champ.mjs`。部門`CHAMP_DIVISIONS`・区間`CHAMP_SECTIONS`・問題の選び方`pickChampProblems`・相手と解く時刻`createChampRun`（相手の1問の時間は`cpuSolveMs`）・あなたの結果`recordChampAnswer`・区間の点`sectionPoints`（途中の時刻までの点も出す）・区間の順位とボーナス`sectionResult`・いまの合計`champStandings`・結果`champFinal`・記録の帯`champTimeline`・解き直す問題`unsolvedProblems`・ほめる一言`champPraise`・賞状に書くこと`champAwardInput`。テストは`tsume-champ.test.mjs`。
 - 自己ベストと優勝の回数（`tsume-champ:v1`）は、大会の選択の札でも読むので、問題のデータを読まない`src/core/problems/tsume-champ-record.mjs`に分けた（`loadChampRecord`・`noteChampResult`・`saveChampRecord`・札の一言`champCardNote`）。
-- 画面は`src/TsumeChampionship.vue`。大会の画面（`ShogiTournament.vue`）の上に重ねて出し、画面の部品は対局画面が`lazyScreen`で遅れて読んで渡す（`tsumeComponent`。問題のデータを大会の画面の最初の読み込みに入れない。読み込みに失敗したときは`onLazyLoadError`）。盤は問題集と同じ`ShogiMatchBoard.vue`と判定`judgeProblemMove`。
+- 画面は`src/screens/problems/TsumeChampionship.vue`。大会の画面（`ShogiTournament.vue`）の上に重ねて出し、画面の部品は対局画面が`lazyScreen`で遅れて読んで渡す（`tsumeComponent`。問題のデータを大会の画面の最初の読み込みに入れない。読み込みに失敗したときは`onLazyLoadError`）。盤は問題集と同じ`ShogiMatchBoard.vue`と判定`judgeProblemMove`。
 - 賞状は`season-award.mjs`の`tsumeAward`。対局画面の`addTsumeAward`が賞状帳に足し、大会の画面の`onTsumeAward`が表彰式を開く（受け取ったら選手権の結果へ戻る）。
 - データリセットの大会ごとの種類に「詰将棋選手権」（`data-reset.mjs`の`tournament:tsume`）。
 - 相手が解いた知らせは帯の下の小さな1行で、音は鳴らさない（気を散らさない。UD:4-1）。あなたが解いた・間違えた・区間が始まった・終わったときだけ短い音（G:3-3）。

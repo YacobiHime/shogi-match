@@ -24,9 +24,9 @@ describe('自由対局の将棋AI(論理)(docs/disciple-mode-design.mdの41章)'
   });
 
   it('対局画面は将棋AI(論理)を開いたときだけ読み込み、レーティングに数えない', () => {
-    const source = readFileSync(new URL('../../ShogiMatchGame.vue', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../screens/match/ShogiMatchGame.vue', import.meta.url), 'utf8');
     expect(source).not.toMatch(/^import .*useThinkWorker/m);
-    expect(source).toMatch(/await import\("\.\/composables\/match\/useThinkWorker"\)/);
+    expect(source).toMatch(/await import\("\.\.\/\.\.\/composables\/match\/useThinkWorker"\)/);
     expect(source).toMatch(/\/\/ 将棋AI\(論理\)はCPUの強さの表とは別の物差しなので、レーティングに数えない\(41章\)。\r?\n\s+&& !usesReasonAi\.value/);
   });
 });

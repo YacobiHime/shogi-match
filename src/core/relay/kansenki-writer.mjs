@@ -3,7 +3,7 @@
 // (逆転・頓死・熱戦・完勝など)を見立て、その局だけの見出し・リード・小見出しつきの段落・局後の談話を書く。
 // 言い回しは局ごとの種で選ぶので、同じ流れの局でも毎回同じ文にならない。画面と保存の仕組みに依存しない。
 
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 
 // ---- 局の出来事(棋譜から)
 

@@ -454,7 +454,7 @@ import { BoardLayoutType } from "@/common/settings/layout";
 import { CompactLayoutBuilder } from "./board/compact";
 import BoardGrid from "./BoardGrid.vue";
 import { t } from "@/common/i18n";
-import { legalDestinationSquares, movementArrowMoves } from "@/position";
+import { legalDestinationSquares, movementArrowMoves } from "@/board/position";
 import { parallelArrowLaneOffsets } from "./arrow-layout";
 import {
   boardParams,

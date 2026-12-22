@@ -8,7 +8,7 @@
 
 import { adviceKey } from './disciple-advice.mjs';
 import { moverOfPly, STAT_MAX } from './disciple-strength.mjs';
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import { effectKeys, keysPhrase, moveEffectKeys, moveEffects, movesMatchKeys, narrowKey } from '../rules/move-effects.mjs';
 
 /** 覚えておける心得の数のいちばん上(多すぎたら古い順に忘れる)。作戦の能力値が上がると、この数まで増える(52-9のK6)。 */

@@ -1,5 +1,5 @@
 import { Position, reverseColor } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 
 /**
  * 将棋問題集の正誤判定。正解を手で書かず、合法手をすべて詰み探索で調べて決める。

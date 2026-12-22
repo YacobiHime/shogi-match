@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { hasCheckingMove } from "../coach/board-insight.mjs";
 import { findEscapeReply, findMateLine, judgeMateStep } from "../problems/problem-solver";
 import {

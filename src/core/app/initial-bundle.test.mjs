@@ -46,19 +46,19 @@ describe("最初に読むJS", () => {
   const modules = initialModules(resolve(src, "index.js"));
 
   it("対局画面と盤をたどれている", () => {
-    expect(modules).toContain("ShogiMatchGame.vue");
+    expect(modules).toContain("screens/match/ShogiMatchGame.vue");
     expect(modules).toContain("core/opening/opening-guide.mjs");
   });
 
   it("教室・問題集・図鑑・やこびノート・大会の画面と、それだけが使う重いデータを含まない", () => {
     // ここに入るものは、開いたときにdefineAsyncComponentで読み込む。
     for (const lazy of [
-      "ShogiTutorial.vue",
-      "ShogiProblemSet.vue",
-      "ShogiOpeningDex.vue",
-      "ShogiReferenceDex.vue",
-      "YakobiNote.vue",
-      "ShogiTournament.vue",
+      "screens/school/ShogiTutorial.vue",
+      "screens/problems/ShogiProblemSet.vue",
+      "screens/dex/ShogiOpeningDex.vue",
+      "screens/dex/ShogiReferenceDex.vue",
+      "screens/note/YakobiNote.vue",
+      "screens/events/ShogiTournament.vue",
       "core/school/tutorial-curriculum.mjs",
       "core/dex/reference-dex.mjs",
       "core/problems/problem-set.mjs",

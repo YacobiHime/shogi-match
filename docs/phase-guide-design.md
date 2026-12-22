@@ -101,7 +101,7 @@
 |---|---|
 | 段階の判定・方針・玉の堅さ・攻める筋・速度計・今やること・言葉 | `src/core/opening/phase-guide.mjs`（`guidePhase`・`middleBoard`・`endgameGauge`・`kingSafety`・`attackFile`・`PHASE_GUIDE_TEXT`） |
 | はじめての1行を見た印 | `phase-guide:v1`（データリセットの設定の鍵） |
-| 欄 | `src/ShogiMatchGame.vue`の定跡の案内の欄（`shogi-game__opening-guide`）の中に、`phaseGuide`が出す`shogi-game__phase-guide` |
+| 欄 | `src/screens/match/ShogiMatchGame.vue`の定跡の案内の欄（`shogi-game__opening-guide`）の中に、`phaseGuide`が出す`shogi-game__phase-guide` |
 | 読みを残す | `ShogiMatchGame.vue`の`phaseReading`（`updateDedicatedCoachAdvice`の中で書く） |
 
 ## 8. 作る順番

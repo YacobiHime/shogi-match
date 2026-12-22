@@ -3,7 +3,7 @@
 // 「序盤の悪手なら作戦負け」のような手数だけの決め方はしない。作戦負けは1手ではなく、序盤の区間で少しずつ不利になったこと。
 // 時間切迫は理由ではなく背景の札(秒読みで出たうっかり、のように添える)。画面に依存しない。新しくエンジンで読まない。
 
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import { captureOf, materialSwing } from '../rules/piece-points.mjs';
 import { detectTesujiShape, TESUJI_SHAPES } from '../coach/tesuji-shape.mjs';
 import { isSideToMoveInCheck } from '../coach/coach-advice.mjs';

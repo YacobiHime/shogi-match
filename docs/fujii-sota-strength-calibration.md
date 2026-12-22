@@ -196,5 +196,5 @@ PCの水匠5(600万nodes)で採点した。指し手の損は、指す前の局�
 ## 9. 実装箇所
 
 - `src/core/ai/strength-settings.mjs`: 72万nodes・2スレッド(`TOP_LEVEL_NODES`)、MultiPV 1、第1候補固定
-- `src/ShogiMatchGame.vue`: プリセット値、表示名、入力値の正規化
+- `src/screens/match/ShogiMatchGame.vue`: プリセット値、表示名、入力値の正規化
 - `src/core/ai/strength-settings.test.mjs`: 最高難易度設定のテスト

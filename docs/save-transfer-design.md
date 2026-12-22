@@ -56,7 +56,7 @@
 - 期限は7日。過ぎた文書はルールが読ませない。消すのは受け取った人。受け取られなかった文書は、作った端末が期限のあとに消す（6章。TTLは無料のプランでは使えない）。
 - 使えるのは公式の公開先で、暗号が使える（httpsの）ときだけ（`canUseSaveCloud`）。展示用のパッケージやローカルの開発では、メニューにコードの2つを出さず、「ファイルで運んでね」と書く。
 
-## 4. 画面（`src/SaveTransferSheet.vue`）
+## 4. 画面（`src/screens/home/SaveTransferSheet.vue`）
 
 - 入口：ホームのタイトルの下（PCでは左列の下、スマホでは画面のいちばん下）に「引き継ぎ」（2026-11-14に、スマホのブラウザで1画面に収めるため記録の帯の右へ移し、データリセットは引き継ぎのシートの中へ入れた。`docs/home-roadmap-design.md`の5章）。展示用の「データリセット」と並べる（どちらも記録の出し入れ。`shogi-title__tools`）。いつも出す。
 - 段は`menu`（送る・受け取るの2組）→`busy`（回る印）→`code`（コード・期限・もう1台ですること・コピー）／`enter`（入力）→`confirm`（2つの記録の見くらべと「今の記録をファイルに残す」・置き換える／戻る）。
@@ -67,7 +67,7 @@
 ## 5. 実装（2026-11-11、実装・自動テスト済み）
 
 - 処理は`src/core/save/save-transfer.mjs`（`collectSave`・`decodeSave`・`summarizeSave`・`applySave`）と`src/core/save/save-cloud.mjs`（`newTransferCode`・`normalizeTransferCode`・`sealSaveText`・`uploadSave`・`downloadSave`・`deleteSave`・`canUseSaveCloud`）、テストは`save-transfer.test.mjs`・`save-cloud.test.mjs`（Firestoreのまねで、預ける・受け取る・消す・分ける・期限・通信できない）。
-- 画面は`src/SaveTransferSheet.vue`、ホームの入口と戻る操作・Escは`ShogiMatchGame.vue`の`saveTransferOpen`・`openSaveTransfer`・`saveCloudUsable`。
+- 画面は`src/screens/home/SaveTransferSheet.vue`、ホームの入口と戻る操作・Escは`ShogiMatchGame.vue`の`saveTransferOpen`・`openSaveTransfer`・`saveCloudUsable`。
 - ルールは`firestore.rules`の`saveTransfers`。`npm run deploy`（`firestore:rules`を含む）で公開先に入る。それまでは公開ページでもコードは作れない（ファイルは使える）。
 - ブラウザ（390×844・820×1180・1366×768・844×390）で、公開先の名前のページ（中身はローカルのビルド、Firestoreはまね）を2台開き、1台でコードを作り、もう1台で受け取って置き換え、読み直したあと名前が移ること、受け取ったあと預けた文書が消えること、間違ったコードの一言、確認の最初のフォーカスが「戻る」、Escと戻るで段が1つずつ戻ること、ファイルに書き出して別の1台で読み込み、置き換えの確認まで出ることを見た。どの大きさでも横にはみ出さない。
 - 本物のFirestore（ルールを公開したあと）での確かめと、本物の2台の端末での確かめは未確認。

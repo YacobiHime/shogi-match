@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resignStyleById } from '../ai/resign-style.mjs';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import {
   DECISIVE_CP, RELAY_MAX_PLIES, rateVerdict, relayQuality, THEORY_PLY, clockText, createRelayClock, pickLoss, playRelayGame, relayPlan, relaySeed, relayStoryValues,
   relayTarget, relayTimeControl, relayTimeline, remainingText, replayKifuGame, shouldResign, thinkTimeText,

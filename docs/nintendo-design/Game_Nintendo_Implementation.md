@@ -29,11 +29,11 @@
 |---|---|---|
 | 出来事の段階・止め | `src/core/effects/move-impact.mjs` | 3-1の段階と止めの長さ（`IMPACT_STOP_MS`）、終局の止めと音（`finishImpact`） |
 | 駒音・効果音 | `src/core/effects/move-sound.ts` | 着手は`normal`・`capture`・`drop`・`promote`・`strong`（王手・大駒を取る・詰み）。ほかに`god`・`win`・`lose`・`furigoma`、大会の秒読みの演出の`byoyomi`・`byoyomi-end`。届いている素材は`AVAILABLE_SOUNDS`に書き、ない音は代わりの音を鳴らすか鳴らさない。オン/オフは`yacobihime:shogi-match:sound` |
-| ノベルの場面の文字の音・押した音 | `src/core/story/novel-sound.mjs`、`src/novel-audio.ts` | 音声ファイルを使わず、Web Audioでその場で作る（話す人ごとの高さ・短い音のため。`docs/novel-scene-design.md`の11章）。効果音のオン/オフに従う |
+| ノベルの場面の文字の音・押した音 | `src/core/story/novel-sound.mjs`、`src/audio/novel-audio.ts` | 音声ファイルを使わず、Web Audioでその場で作る（話す人ごとの高さ・短い音のため。`docs/novel-scene-design.md`の11章）。効果音のオン/オフに従う |
 | 駒の着地・盤上の動き | `src/renderer/view/primitive/BoardView.vue` | `piece-land`（220ms）、取る（260ms）・打つ（240ms）・成る（320ms、裏返す）の着地、駒台に入った駒の跳ね（300ms）。`prefers-reduced-motion`対応あり |
-| 止めと盤の縁の光り | `src/ShogiMatchGame.vue`の`holdForImpact`・`waitForImpactHold`・`showBoardImpact`、`ShogiMatchGame.css`の`.shogi-game__board-impact` | 止めるのはCPUの応手と結果画面の開始だけ。盤を触ると打ち切る。光りは900ms |
-| 王手の知らせ | `src/ShogiMatchGame.vue`の`checkCallout` | 説明は最初の3回だけ（`CHECK_EXPLAIN_LIMIT`、`shogi-match-check-explained`） |
-| 終局画面の演出 | `src/ShogiMatchGame.css`の`result-*`、`.shogi-game__confetti` | 勝ちは紙吹雪、負けは`result-defeat-pulse` |
+| 止めと盤の縁の光り | `src/screens/match/ShogiMatchGame.vue`の`holdForImpact`・`waitForImpactHold`・`showBoardImpact`、`ShogiMatchGame.css`の`.shogi-game__board-impact` | 止めるのはCPUの応手と結果画面の開始だけ。盤を触ると打ち切る。光りは900ms |
+| 王手の知らせ | `src/screens/match/ShogiMatchGame.vue`の`checkCallout` | 説明は最初の3回だけ（`CHECK_EXPLAIN_LIMIT`、`shogi-match-check-explained`） |
+| 終局画面の演出 | `src/screens/match/ShogiMatchGame.css`の`result-*`、`.shogi-game__confetti` | 勝ちは紙吹雪、負けは`result-defeat-pulse` |
 | 神の一手の判定 | `src/core/coach/god-move.mjs` | 対局中と棋譜解析で共通。1局3手まで（`GOD_MOVE_LIMIT`） |
 | 好手の褒め言葉 | `src/core/coach/move-praise.mjs` | |
 | やこび姫の助言の優先度と間隔 | `src/core/coach/coach-advice-scheduler.mjs` | 詰み・王手が最優先。最低表示6秒、同じ助言は8手のあいだ繰り返さない |
@@ -44,7 +44,7 @@
 | もう一局・局面からの指し直し | `ShogiMatchGame.vue`の`rematch`・`retryFromPly`・`startPositionMatch` | 指し直しの対局は開始局面の名前`RETRY_START_LABEL`で見分ける |
 | 称号・所属 | `src/core/progress/player-profile.mjs` | |
 | 続けて遊んだ日 | `src/core/progress/play-streak.mjs`、`ShogiMatchGame.vue`の`finish`・`ShogiProblemSet.vue`・`ShogiTutorial.vue` | 将棋の行為だけを数える。週に1日のおやすみ（`REST_WINDOW_DAYS`）。急かす言葉は使わない |
-| 記録の画面 | `src/YakobiNote.vue` | 「コレクション」の項目で、印と着せ替えを見せる |
+| 記録の画面 | `src/screens/note/YakobiNote.vue` | 「コレクション」の項目で、印と着せ替えを見せる |
 | コレクション | `src/core/progress/collection.mjs`、`ShogiMatchGame.vue`の`recordCollection` | 定跡図鑑の戦法・囲い、手筋（`src/core/coach/move-tesuji.mjs`で見分ける）、Lvの壁を印にする。組んだ形と棋士名鑑のつながりは`src/core/events/ryuo/ryuo-book.mjs`の`formationFans`。着せ替えの解放（`THEME_UNLOCKS`）もここ。保存は`yacobihime:shogi-match:collection:v1` |
 | 着せ替えの一覧 | `src/core/app/themes.mjs` | 盤の部品・終局画面・やこびノートで共通。選んだら`saveTheme`で開いている盤へ知らせる |
 | CPUの強さ | `src/core/ai/strength-settings.mjs`、`src/core/ai/logic-ai.mjs` | 上限はLv40。値を変えたら`docs/difficulty-calibration.md`も直す |
@@ -58,7 +58,7 @@
 | 駒得の数字・利きメガネ・玉の逃げ道 | `src/core/rules/piece-points.mjs`（`capturePop`）、`src/core/coach/board-insight.mjs`、`BoardView.vue`の`float-label`・`risk-ring` | 数字は0.9秒（`CAPTURE_POP_MS`）。角・飛車（8点以上）を取ったときは大きく出す（3-1の段階3）。教室と学習対局で共通 |
 | 間をあけた出し直し | `src/core/problems/review-queue.mjs`、`ShogiProblemSet.vue`の`reviewDueProblem` | 一発で解けなかった問題を1日後・3日後・7日後に出す（`REVIEW_INTERVAL_DAYS`）。振り返りで見逃した3手以内の詰みは`src/core/problems/review-problems.mjs`で問題にする |
 | 終盤戦 | `src/core/match/endgame-start.mjs`、`ShogiMatchGame.vue`の`startEndgameNow` | 代表局と最近の自分の対局（`src/core/match/recent-games.mjs`）の終局24〜40手前、駒の損得6以内。対局画面からは押したときに読み込む |
-| 盤・駒の見た目 | `src/ShogiMatchBoard.vue` | `shogi-match-board-theme`、`shogi-match-piece-theme`に保存 |
+| 盤・駒の見た目 | `src/screens/parts/ShogiMatchBoard.vue` | `shogi-match-board-theme`、`shogi-match-piece-theme`に保存 |
 
 ---
 

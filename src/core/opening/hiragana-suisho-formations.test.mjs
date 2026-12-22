@@ -5,7 +5,7 @@ import {
   detectHiraganaSuishoFormations,
   invertHiraganaSuishoSfen,
 } from './hiragana-suisho-formations.mjs';
-import { appendUsiMove, createGameRecord } from '../../game-state.ts';
+import { appendUsiMove, createGameRecord } from '../../board/game-state.ts';
 
 const master = JSON.parse(await readFile(
   new URL('../../data/hiragana_suisho_formations.json', import.meta.url),

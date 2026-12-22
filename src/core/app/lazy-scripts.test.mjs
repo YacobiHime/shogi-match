@@ -41,7 +41,7 @@ describe("lazy scripts", () => {
     expect(files.filter((file) => /pro-year-scenes/.test(file))).toEqual([]);
   });
   it("keeps the pro-year screen out of the other tournaments", () => {
-    const files = reachable("src/ShogiTournament.vue");
+    const files = reachable("src/screens/events/ShogiTournament.vue");
     expect(files.filter((file) => /pro-year-scenes|ShogiProYear\.vue/.test(file))).toEqual([]);
   });
 });

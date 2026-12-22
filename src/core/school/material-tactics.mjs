@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { applyUsiToBoard, attackedSquares, parseSfenState } from "../rules/piece-movement.mjs";
 import { capturePoints } from "../rules/piece-points.mjs";
 import { isPieceLoose } from "../coach/board-insight.mjs";

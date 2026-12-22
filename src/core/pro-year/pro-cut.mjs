@@ -2,7 +2,7 @@
 // 対局の前に、あなたの分身と相手で40手前後まで指した局面を作り、そこから自分で続きを指す。
 // 局面は中継の棋譜を作る仕組み(relay-game.mjsのplayRelayGame)で作り、決めた手数で止める。勝ち負けは盤の上で決める。
 
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import { relaySeed } from '../relay/relay-game.mjs';
 import { autoRatingBonus } from './pro-week.mjs';
 import { avatarEdge } from './pro-avatar.mjs';

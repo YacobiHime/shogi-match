@@ -1,4 +1,4 @@
-import type { PickerValue } from "../../PregamePicker.vue";
+import type { PickerValue } from "../../screens/parts/PregamePicker.vue";
 import { LEARNING_ASSIST_LIMITS, LEARNING_HANDICAPS } from "../../core/match/learning-setup.mjs";
 import { CPU_STRENGTH_PRESETS } from "../../core/ai/strength-settings.mjs";
 

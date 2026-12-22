@@ -6,6 +6,6 @@
 - `room-landscape.webp`・`room-portrait.webp`：人のいない部室。1回目の横長の絵の右側を切り出してぼかした仮の背景。
 - 相棒の立ち絵は、どの色でもアプリの素材（`public/characters/`のやこび姫のドット絵・百花・羽音）だけを使う。
 - 緑は`docs/home-partner/mock4.html`の案B（ウマ娘型）の配置と部品を使う。ほかの3色はロビー型の配置。
-- 緑と紺橙のアイコンは`src/HomeIcon.vue`のドット絵と同じ形（家・日・ノートなど、足りない形だけ見本で足した）。
+- 緑と紺橙のアイコンは`src/screens/home/HomeIcon.vue`のドット絵と同じ形（家・日・ノートなど、足りない形だけ見本で足した）。
 - 青空の丘・星空の山・窓の廊下は、`index.html`の中のSVGで描いた仮の絵。
 - 字はGoogle FontsのM PLUS Rounded 1c（つながらないときは端末の丸ゴシック）。

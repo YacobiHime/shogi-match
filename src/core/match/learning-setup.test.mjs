@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGameRecord } from "../../game-state";
+import { createGameRecord } from "../../board/game-state";
 import {
   LEARNING_HANDICAPS,
   STANDARD_START_SFEN,

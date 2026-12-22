@@ -10,7 +10,7 @@
 - 利用場面：
   - やこびノートの「設定」の1行「このゲームへの意見や困ったことを、作っている人に送れます。［意見を送る］」（遊んでいる人の数の1行のすぐ下）。設定はメニューの奥に最小限に置く（UD:3-1）。
   - 対局中の右上のメニューの「意見を送る」（棋譜の書き出しの下）。対局で困ったときに、その場から送れる。メニューは閉じてからシートを開く。
-- シート（`src/FeedbackSheet.vue`）：
+- シート（`src/screens/home/FeedbackSheet.vue`）：
   - 種類を4つの札から1つ選ぶ（困ったこと・こうしてほしい・よかったこと・そのほか）。札の下に、選んだ種類の短い例を1行出す（UD:4 文言は具体的に）。
   - 文の欄（800字まで。数を右下に出す）。スマホで字が小さくてズームされないよう16px以上。
   - 対局中に開いたときだけ「今の局面もつける」のチェック（はじめは付いている）。どの場面の話か作者に分かる。
@@ -43,7 +43,7 @@
 ## 4. 実装（2026-12-10、実装・自動テスト済み）
 
 - 送る処理は`src/core/save/feedback.mjs`、テストは`feedback.test.mjs`。
-- シートは`src/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
+- シートは`src/screens/home/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
 - 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（画面の一覧`screens`・Escで閉じる）、メニューの`data-feedback-open`。
 - ノートの1行は`YakobiNote.vue`の`data-note-feedback`（`feedback`のイベント）。
 - ルールは`firestore.rules`の`feedback`。読む道具は`scripts/feedback.mjs`（`--all`・`--done <id>`・`--json`）。

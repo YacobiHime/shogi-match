@@ -601,7 +601,7 @@
 ### 23-1. できたこと
 
 - ホームの「あそぶ」の行に「師匠の1年」のタイル（行は増やさず5列に。`scripts/home-fit-check.mjs`で9つの大きさ×2の記録が溢れないことを確かめた）。
-- 画面は`src/ShogiDisciple.vue`（立ち絵を真ん中、上にターンと次の目標、左に能力4つ・戦い方・スキル・弱点？、右にやる気・体力・適性、下に予定。18章のモックアップの形。弟子の絵は百花の立ち絵で代用）。
+- 画面は`src/screens/disciple/ShogiDisciple.vue`（立ち絵を真ん中、上にターンと次の目標、左に能力4つ・戦い方・スキル・弱点？、右にやる気・体力・適性、下に予定。18章のモックアップの形。弟子の絵は百花の立ち絵で代用）。
   1. 弟子を選ぶ（候補3人の札・紹介・能力・スキル・難しさ）。
   2. 予定：稽古（5種の札。伸びる数字・失敗の割合・顔を出した仲間・狙い目。「師匠と指す」は伸ばす能力を選ぶ）・休む・出かける。押すと弟子が一言と跳ねる動き（D:3-1）。
   3. 研修会の入会試験（大一番。序盤の方針と終盤の構えを授ける）と例会（月の後半。昇級まであと2勝以下なら大一番）。
@@ -2375,7 +2375,7 @@
 ### 44-2. 実装
 
 - 札の形は`src/core/disciple/disciple-society.mjs`の`memberAbilityPanel`（能力の説明`STAT_HINTS`、型の差`TYPE_GAP`）。会員の行の`ability`・`repertoire`（`repertoireText`）。使用率は名鑑と同じ`opening-usage.mjs`の`staticShare`・`usageRows`。
-- 画面は`src/ShogiDisciple.vue`の会員の札で、名鑑と同じ`PlayerAbilityPanel.vue`を使う（弟子の重ねは`memberCompare`）。部品に能力値の上限`chartMax`を足した（師匠の1年は1200。図の位置だけ0〜100に直し、値の文字はそのまま。`RadarChart.vue`の軸に値の文字`text`を足した）。ランク`SS`の色も足した。
+- 画面は`src/screens/disciple/ShogiDisciple.vue`の会員の札で、名鑑と同じ`PlayerAbilityPanel.vue`を使う（弟子の重ねは`memberCompare`）。部品に能力値の上限`chartMax`を足した（師匠の1年は1200。図の位置だけ0〜100に直し、値の文字はそのまま。`RadarChart.vue`の軸に値の文字`text`を足した）。ランク`SS`の色も足した。
 - 部品は暗い地の色なので、師匠の1年の明るい地では`.disciple__member-ability`で文字・線・棒の色を直す。狭い欄（34rem未満）ではチャートとランクを縦に積む。
 - 確かめ：テスト・型・ビルド・ブラウザ（3つの大きさ）。実際に遊んでの使いごこちは未確認。
 
@@ -2478,7 +2478,7 @@
 
 ### 48-6. 実装（2026-11-28、実装・自動テスト済み）
 
-ユーザーが見本を選んだ（「それでいこう」）ので、`src/ShogiDisciple.vue`のホームを作り直した。
+ユーザーが見本を選んだ（「それでいこう」）ので、`src/screens/disciple/ShogiDisciple.vue`のホームを作り直した。
 
 - 上は`disciple__hud`。左上の札`disciple__turn`は`turnCard`で、ふだんは「あとN勝・ターン」（`view.goal.left`）と所属、例会・入会試験の日は赤い札の「今日」。目標の帯`disciple__goal`の「詳細」と、体力のゲージ`disciple__hp`・やる気の札`disciple__mood-badge`。
 - 右の丸い小さなボタン`disciple__side`（会・作戦帳・棋譜帳・記録・戻る）。覚えられる作戦があれば作戦帳に「!」の印。

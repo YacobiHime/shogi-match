@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { appendUsiMove, createGameRecord } from '../../game-state';
+import { appendUsiMove, createGameRecord } from '../../board/game-state';
 import {
   BOARD_MEMORY_LEVELS,
   BOARD_MEMORY_MAX_LEVEL,

@@ -10,7 +10,7 @@ import {
   saveMatchSnapshot,
 } from "./match-persistence.mjs";
 import { Color } from "tsshogi";
-import { STANDARD_SFEN } from "../../game-state";
+import { STANDARD_SFEN } from "../../board/game-state";
 import hiraganaFormationMaster from "../../data/hiragana_suisho_formations.json";
 
 function memoryStorage() {

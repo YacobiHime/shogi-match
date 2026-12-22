@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves, STANDARD_SFEN } from '../../game-state.ts';
+import { enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state.ts';
 import { chooseLogicMove, logicPerception, usesLogicAi } from './logic-ai.mjs';
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
 

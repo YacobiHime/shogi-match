@@ -1,7 +1,7 @@
 // 師匠の1年の検討(docs/disciple-mode-design.mdの33章の段階B)。観戦した本局の棋譜を1手ずつ見るための形と、弟子の棋譜帳。
 // 画面に依存しない。本局の棋譜はengine-game.mjsのentries(指し手・評価値・最善手・読み筋)。新しくエンジンで読まない。
 
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import { moveLabel } from '../analysis/research-record.mjs';
 import { moverOfPly } from './disciple-strength.mjs';
 

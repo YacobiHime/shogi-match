@@ -107,8 +107,8 @@
 | もの | 置き場所 |
 | --- | --- |
 | まとめ・控室の声・封じ手予想・勝負メシの献立・観戦記の文と保存 | `src/core/match/title-day.mjs`（画面に依存しない） |
-| 記録・札・シート | `src/ShogiMatchGame.vue`の`titleDay`・`daySummaryOpen`・`lunchOffer`、まとめと観戦記のシートは`src/TitleDaySheet.vue` |
-| ノートの観戦記 | `src/YakobiNote.vue`の「大会」の項目 |
+| 記録・札・シート | `src/screens/match/ShogiMatchGame.vue`の`titleDay`・`daySummaryOpen`・`lunchOffer`、まとめと観戦記のシートは`src/screens/match/TitleDaySheet.vue` |
+| ノートの観戦記 | `src/screens/note/YakobiNote.vue`の「大会」の項目 |
 
 ## 6. 時間と数（初期値）
 
@@ -122,7 +122,7 @@
 ## 7. 実装（2026-10-23）
 
 - **純粋な処理**：`src/core/match/title-day.mjs`（記録`emptyDay`・`normalizeDay`・`noteDayRate`・`noteDayThink`・`trimDay`、まとめ`daySummary`・`ratePoints`、控室の顔ぶれ`roomMembers`と声`roomVoices`、開封`unsealCard`、勝負メシ`lunchMenu`・`opponentMeal`、観戦記`turningPoint`・`writeKansenki`・`loadKansenki`・`saveKansenki`）。テストは`title-day.test.mjs`。
-- **画面**：`src/ShogiMatchGame.vue`の`titleDay`（`ryuoGame.day`）・`sealTitleDay`・`unsealView`・`lunchOffer`・`daySummaryView`・`writeTitleKansenki`。シートは`src/TitleDaySheet.vue`（`mode`が`summary`か`kansenki`）。やこびノートの「大会」の項目に「観戦記」を足した（新しい順に3局、「すべて見る」で全部）。
+- **画面**：`src/screens/match/ShogiMatchGame.vue`の`titleDay`（`ryuoGame.day`）・`sealTitleDay`・`unsealView`・`lunchOffer`・`daySummaryView`・`writeTitleKansenki`。シートは`src/screens/match/TitleDaySheet.vue`（`mode`が`summary`か`kansenki`）。やこびノートの「大会」の項目に「観戦記」を足した（新しい順に3局、「すべて見る」で全部）。
 - **封じ手予想**：助言の読み（`updateDedicatedCoachAdvice`）の最善手を`roomPick`に覚えておき、封じ手の1手前の局面のものを予想にする。新しい探索は足さない。助言が「なし」のとき（読みがないとき）は予想を出さない。
 - **設計から変えたこと**：
   - 封じ手の札の「控室の予想」は、予想があるときだけ出す。
@@ -186,8 +186,8 @@
 | もの | 置き場所 |
 | --- | --- |
 | 料理の一言・札・やこび姫と相手の一言・控室の注文・パワー・勝負メシ帳 | `src/core/match/title-day.mjs`（`MEAL_NOTES`・`lunchCard`・`lunchCoachLine`・`lunchOpponentLine`・`lunchRushLine`・`mealPowerLine`・`loadMealBook`・`noteMealBook`・`mealBookView`） |
-| 札・一言・おまかせ・控室・パワー・勝ちメシ | `src/ShogiMatchGame.vue`の`chooseLunch`・`withMealPower`・`recordTitleMeal`・`resultMeal` |
-| 勝負メシ帳 | `src/YakobiNote.vue`の「大会」 |
+| 札・一言・おまかせ・控室・パワー・勝ちメシ | `src/screens/match/ShogiMatchGame.vue`の`chooseLunch`・`withMealPower`・`recordTitleMeal`・`resultMeal` |
+| 勝負メシ帳 | `src/screens/note/YakobiNote.vue`の「大会」 |
 
 ### 8-7. 実装（2026-10-27）
 

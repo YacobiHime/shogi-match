@@ -1,0 +1,5886 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+/*
+ * 画面構成は updateUiLayout() が実寸から決める。
+ *   --wide  : 盤を中央に置き、左に戦型・補助・棋譜、右に操作・やこび姫。
+ *   --side  : 盤の右に情報欄を1列で置く（タブレット横・スマホ横）。
+ *   --stack : 縦に積み、操作ボタンを最下段に置く（スマホ縦・タブレット縦）。
+ * 文字サイズ --ui-font も同じ関数が決めるため、ここでは em を基準に寸法を指定する。
+ */
+.shogi-game {
+  /* 配色はやこび姫のドット絵の色に合わせる。 */
+  --night: #1d303f;
+  --night-deep: #172632;
+  --slate: #2b465b;
+  --slate-light: #445c6d;
+  --amber: #f1a54c;
+  --amber-shadow: #b57c39;
+  --ivory: #fffcf4;
+  --lavender: #d7d1fd;
+  --peach: #fbd6bc;
+  --rust: #e3914e;
+  --muted: rgba(255, 252, 244, 0.72);
+  --gold: var(--amber);
+  --ink: var(--ivory);
+  --panel: rgba(23, 38, 50, 0.94);
+  --line: rgba(241, 165, 76, 0.5);
+  /* 大会の舞台(緋毛氈の赤・金屏風の金・札の明朝)。 */
+  --stage-red: #a8352a;
+  --stage-gold: #e8c27a;
+  --stage-mincho: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  gap: 0.6em;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0.6em;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 18%, rgba(241, 165, 76, 0.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 13%, rgba(215, 209, 253, 0.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 83% 78%, rgba(255, 252, 244, 0.13) 0 1px, transparent 2px),
+    linear-gradient(135deg, transparent 0 68%, rgba(43, 70, 91, 0.18) 68% 100%),
+    var(--night);
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: var(--ui-font, 15px);
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.shogi-game *,
+.shogi-game *::before,
+.shogi-game *::after {
+  box-sizing: border-box;
+}
+
+/* ===== 共通部品 ===== */
+/* ボタンの押せる高さは、文字が小さい画面でも44px以上にする(UI_Nintendo_Implementation.md 7-4)。 */
+.shogi-game button {
+  min-height: max(2.6em, 44px);
+  padding: 0.45em 0.9em;
+  border: 1px solid rgba(241, 165, 76, 0.68);
+  border-radius: 0.3em;
+  color: var(--ivory);
+  background: var(--slate);
+  box-shadow: 0 2px 0 rgba(10, 25, 35, 0.72);
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease;
+}
+@media (hover: hover) {
+  .shogi-game button:not(:disabled):hover {
+    border-color: var(--amber);
+    background-color: var(--slate-light);
+    transform: translateY(-1px);
+  }
+  /* 琥珀色の主役のボタンは、触れても琥珀色のまま少し明るくする(暗い文字が灰色の上で読みにくくならないように)。 */
+  .shogi-game .shogi-game__rematch--primary:not(:disabled):hover,
+  .shogi-game .shogi-game__result-retry .shogi-game__rematch:not(:disabled):hover,
+  .shogi-game .shogi-game__guided-start--result:not(:disabled):hover {
+    background-color: #f6b968;
+  }
+  .shogi-game .shogi-game__rematch--primary ~ .shogi-game__guided-start--result:not(:disabled):hover,
+  .shogi-game .shogi-game__result-retry ~ .shogi-game__guided-start--result:not(:disabled):hover {
+    background-color: var(--slate-light);
+  }
+}
+.shogi-game button:disabled {
+  border-color: rgba(255, 252, 244, 0.2);
+  color: rgba(255, 252, 244, 0.45);
+  background: rgba(43, 70, 91, 0.5);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.shogi-game button:focus-visible,
+.shogi-game select:focus-visible,
+.shogi-game input:focus-visible,
+.shogi-game summary:focus-visible {
+  outline: 2px solid var(--lavender);
+  outline-offset: 2px;
+}
+.shogi-game select {
+  min-height: 44px;
+  font-family: inherit;
+}
+/* iOSは16px未満の入力欄にフォーカスすると画面を拡大するため、タッチ端末では下限を設ける。 */
+@media (pointer: coarse) {
+  .shogi-game select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+.shogi-game__summary,
+.shogi-game__status,
+.shogi-game__dialogue,
+.shogi-game__opening-guide,
+.shogi-game__kifu {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  color: var(--ivory);
+  background: var(--panel);
+}
+
+/* ===== 見出し・操作 ===== */
+.shogi-game__header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  grid-area: header;
+  gap: 0.45em;
+  align-items: stretch;
+  min-width: 0;
+}
+.shogi-game__status {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.6em;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.6em;
+  padding: 0.3em 0.7em;
+}
+.shogi-game__status--check {
+  border-color: #d4573b;
+  border-left-color: #d4573b;
+  background: rgba(120, 38, 24, 0.9);
+}
+.shogi-game__status strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shogi-game__status span {
+  flex: none;
+  color: var(--amber);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.shogi-game__toolbar {
+  display: flex;
+  flex: none;
+  gap: 0.45em;
+}
+/* CPUの思考ゲージ。読んだ局面数の割合を、盤の木目と重ならない琥珀色で表す。 */
+/* 上にバー、下に局面数の2段にして、スマホ縦の狭い幅にも収める。見出しの高さは変えない。 */
+.shogi-game__think {
+  display: flex;
+  flex: 1 1 6em;
+  flex-direction: column;
+  gap: 0.2em;
+  justify-content: center;
+  min-width: 0;
+  max-width: 12em;
+  overflow: hidden;
+}
+/* ゲージがある間は「考えています」の文字を縮めず、ゲージが残りの幅に収まる。 */
+.shogi-game__status strong:has(+ .shogi-game__think) {
+  flex: none;
+}
+.shogi-game__think-track {
+  position: relative;
+  flex: none;
+  height: 0.5em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.16);
+}
+.shogi-game__think-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--amber);
+  transition: width 0.1s linear;
+}
+/* 探索しないとき(Lv0など)は、量が分からないので帯を流して考え中を表す。 */
+.shogi-game__think-fill--busy {
+  width: 40%;
+  animation: shogi-game-think-busy 1.1s ease-in-out infinite;
+}
+@keyframes shogi-game-think-busy {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__think-fill { transition: none; }
+  .shogi-game__think-fill--busy { animation: none; opacity: 0.6; width: 100%; }
+}
+.shogi-game__think-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.72em;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shogi-game__command {
+  min-width: 0;
+  padding-inline: 0.8em;
+  white-space: nowrap;
+}
+.shogi-game__command--danger {
+  border-color: var(--rust);
+  color: var(--peach) !important;
+}
+.shogi-game__command--complete {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.1;
+  border-color: var(--amber);
+  color: var(--night-deep) !important;
+  background: var(--amber) !important;
+  box-shadow: 0 2px 0 var(--amber-shadow);
+}
+.shogi-game__complete-verb { font-weight: 900; }
+.shogi-game__complete-dest { font-size: 0.68em; font-weight: 700; opacity: 0.85; }
+/* 対局中の図鑑。メニューにしまわず、本の絵と「図鑑」の字で見つけられるようにする。 */
+.shogi-game__dex-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: max(2.2em, 44px);
+  border-color: rgba(241, 165, 76, 0.7) !important;
+}
+.shogi-game .shogi-game__dex-open-icon {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.shogi-game__menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(2.8em, 44px);
+  padding-inline: 0.65em;
+  border-color: rgba(215, 209, 253, 0.62) !important;
+}
+.shogi-game__menu-toggle svg {
+  display: block;
+  width: 1.35em;
+  height: 1.35em;
+  fill: currentColor;
+}
+.shogi-game__menu-toggle[aria-expanded="true"] {
+  border-color: var(--lavender) !important;
+  background: var(--slate-light);
+}
+.shogi-game__menu-backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+}
+.shogi-game__menu {
+  position: absolute;
+  z-index: 41;
+  top: calc(100% + 0.4em);
+  right: 0;
+  display: grid;
+  gap: 0.55em;
+  width: min(19em, calc(100vw - 1.2em));
+  padding: 0.8em;
+  border: 1px solid rgba(241, 165, 76, 0.72);
+  border-top: 3px solid var(--amber);
+  border-radius: 0.3em;
+  background: rgba(23, 38, 50, 0.98);
+  box-shadow: 0 0.8em 2em rgba(7, 18, 26, 0.55);
+  max-height: 65dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: shogi-menu-in 140ms ease-out both;
+}
+.shogi-game__menu-notice {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.shogi-game__menu-item {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 2.9em !important;
+  text-align: left;
+}
+.shogi-game__menu-item b {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.shogi-game__menu-item[aria-checked="true"] b {
+  color: var(--lavender);
+}
+.shogi-game__menu-item--danger {
+  border-color: var(--rust) !important;
+  color: var(--peach) !important;
+}
+.shogi-game__menu-item--complete {
+  color: var(--night-deep) !important;
+  background: var(--amber) !important;
+}
+.shogi-game__menu-field {
+  display: grid;
+  gap: 0.3em;
+  color: var(--amber);
+  font-size: 0.9em;
+  font-weight: 700;
+}
+.shogi-game__menu-field select {
+  width: 100%;
+  min-height: max(2.6em, 44px);
+  padding: 0.3em 0.5em;
+  border: 1px solid rgba(241, 165, 76, 0.6);
+  border-radius: 0.2em;
+  color: var(--ivory);
+  background: var(--night-deep);
+  font-size: 1.1em;
+}
+.shogi-game__menu-close {
+  justify-self: end;
+  min-width: 6em;
+}
+@keyframes shogi-menu-in {
+  from { opacity: 0; transform: translateY(-0.3em); }
+}
+
+/* ===== 戦型 ===== */
+.shogi-game__summary {
+  display: flex;
+  grid-area: summary;
+  gap: 0.3em 1em;
+  align-items: baseline;
+  min-width: 0;
+  padding: 0.3em 0.7em;
+  font-size: 0.88em;
+}
+.shogi-game__summary > div {
+  display: flex;
+  flex: 1 1 0;
+  gap: 0.45em;
+  align-items: baseline;
+  min-width: 0;
+}
+.shogi-game__summary b {
+  flex: none;
+  color: var(--amber);
+  font-size: 0.9em;
+}
+.shogi-game__summary span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 盤上の名前欄は盤と一緒に縮むため、読める大きさの対戦相手表示をここにも置く。 */
+.shogi-game__summary {
+  flex-wrap: wrap;
+}
+.shogi-game .shogi-game__summary-opponent {
+  flex: 1 1 100%;
+}
+.shogi-game__summary-opponent small {
+  margin-left: 0.5em;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+/*
+ * スマホ縦では、ふつうの対局の札を1行にする(相手・先手の戦型・後手の戦型。docs/stable-board-layout-design.mdの8-2)。
+ * 見出しの「対戦相手」と「先手」「後手」の字は印(☗☖の向きと▲△)に替え、行を減らして盤の段に回す。
+ */
+.shogi-game--stack.shogi-game--narrow .shogi-game__summary:has(> .shogi-game__summary-opponent) {
+  flex-wrap: nowrap;
+  gap: 0.6em;
+  padding-block: 0.2em;
+}
+.shogi-game.shogi-game--stack.shogi-game--narrow .shogi-game__summary-opponent {
+  flex: 1 1 auto;
+}
+.shogi-game--stack.shogi-game--narrow .shogi-game__summary-opponent > b,
+.shogi-game--stack.shogi-game--narrow .shogi-game__summary-formation--pending {
+  display: none;
+}
+.shogi-game--stack.shogi-game--narrow .shogi-game__summary-formation {
+  flex: 0 1 auto;
+  max-width: 34%;
+}
+
+/*
+ * 棋力測定の対局の札(docs/skill-measure-design.mdの6章)。測定の結果の札と同じ色(--measure-accent)の札と縁で、
+ * ふつうの対局と見分ける。中身は3行(棋力測定・相手・補助はお休み)。
+ */
+.shogi-game {
+  --measure-accent: #f1a54c;
+}
+.shogi-game .shogi-game__measure-band {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 0.1em;
+  min-width: 0;
+  padding-left: 0.6em;
+  border-left: 4px solid var(--measure-accent);
+}
+.shogi-game .shogi-game__measure-band p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.6em;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+}
+.shogi-game .shogi-game__measure-band-tag {
+  flex: none;
+  padding: 0.05em 0.5em;
+  border-radius: 0.3em;
+  color: #1e2d3d;
+  background: var(--measure-accent);
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.shogi-game .shogi-game__measure-band-head strong {
+  min-width: 0;
+  color: var(--ivory);
+}
+.shogi-game .shogi-game__measure-band-opponent small {
+  color: var(--muted);
+  font-size: 0.92em;
+}
+.shogi-game .shogi-game__measure-band-note {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+.shogi-game .shogi-game__measure-band-note,
+.shogi-game .shogi-game__measure-band p > * {
+  white-space: normal;
+}
+/* 測定の始まりの札は、縁を測定の色にする。 */
+.shogi-game .shogi-game__stage-card--measure {
+  border-color: var(--measure-accent);
+}
+.shogi-game .shogi-game__stage-card--measure b {
+  color: var(--measure-accent);
+}
+
+/* ===== 大会の舞台(docs/match-stage-design.md) ===== */
+/* 対局の札。ふつうの1局・大一番・タイトル戦の3段階で、少しずつ重くする。 */
+.shogi-game .shogi-game__stage-band {
+  display: grid;
+  flex: 1 1 100%;
+  gap: 0.1em;
+  min-width: 0;
+}
+.shogi-game .shogi-game__stage-band p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.6em;
+  align-items: baseline;
+  min-width: 0;
+  margin: 0;
+}
+.shogi-game .shogi-game__stage-event {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+.shogi-game__stage-head strong {
+  min-width: 0;
+  color: var(--ivory);
+  font-size: 1.04em;
+}
+.shogi-game .shogi-game__stage-day {
+  flex: none;
+  padding: 0 0.45em;
+  border-radius: 0.3em;
+  color: var(--ivory);
+  background: var(--stage-red);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.shogi-game__stage-venue {
+  color: var(--muted);
+  font-size: 0.86em;
+}
+.shogi-game .shogi-game__stage-marks {
+  display: inline-flex;
+  flex: none;
+  gap: 0.08em;
+  letter-spacing: 0;
+}
+.shogi-game__stage-marks i {
+  font-size: 1.08em;
+  font-style: normal;
+  font-weight: 900;
+}
+.shogi-game__stage-mark--win {
+  color: var(--ivory);
+}
+.shogi-game__stage-mark--loss {
+  color: var(--muted);
+}
+.shogi-game__stage-mark--now {
+  color: var(--amber);
+  animation: shogi-stage-now 1.4s ease-in-out infinite alternate;
+}
+@keyframes shogi-stage-now {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+.shogi-game .shogi-game__stage-stakes {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--amber);
+  font-size: 0.95em;
+  font-weight: 800;
+}
+.shogi-game .shogi-game__stage-band--kadoban .shogi-game__stage-stakes {
+  color: #ff9a85;
+}
+.shogi-game .shogi-game__stage-band--reach .shogi-game__stage-stakes,
+.shogi-game .shogi-game__stage-band--final .shogi-game__stage-stakes {
+  color: var(--stage-gold);
+}
+/*
+ * 札の行は、対局の途中で増やさない(docs/stable-board-layout-design.mdの2-4)。
+ * 星取りの行は星取りのない局でも取っておき、戦型が決まったら右に入れる。見出しの行は「2日目・まとめ」のボタンの高さを先に取る。
+ */
+.shogi-game .shogi-game__stage-band .shogi-game__stage-line {
+  flex-wrap: nowrap;
+  min-height: 1.45em;
+}
+.shogi-game .shogi-game__stage-band .shogi-game__stage-head {
+  min-height: 1.6em;
+  align-items: center;
+}
+.shogi-game .shogi-game__stage-formations {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.86em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shogi-game .shogi-game__stage-stakes {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 戦型が決まるまでは「―」を薄く出して、行を取っておく。 */
+.shogi-game__summary-formation--pending span {
+  color: var(--muted);
+}
+.shogi-game__stage-opponent {
+  color: var(--ivory);
+  font-size: 0.92em;
+}
+.shogi-game .shogi-game__stage-band .shogi-game__stage-opponent {
+  align-items: center;
+}
+/* 大会の相手の顔(期の画面の判子と同じ色: 攻め=朱・受け=藍・バランス=金)。表情は傾きと濃さで3段。 */
+.shogi-game__opponent-face {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  overflow: hidden;
+  border: 2px solid rgba(255, 252, 244, 0.85);
+  border-radius: 0.3em;
+  color: var(--ivory);
+  background: #c8433a;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 900;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+.shogi-game__opponent-face--defense { background: #3d6fa5; }
+.shogi-game__opponent-face--balance { color: #172632; background: #d9b860; }
+.shogi-game__opponent-face img {
+  align-self: start;
+  width: 100%;
+  margin-top: 6%;
+  image-rendering: pixelated;
+}
+.shogi-game__opponent-face--confident { transform: rotate(-6deg) scale(1.06); }
+.shogi-game__opponent-face--troubled { transform: rotate(5deg); filter: saturate(0.55) brightness(0.85); }
+/* 中継の勝率バー。先手は青、後手は赤(盤の利きの色とそろえる)。高さを決めておき、値が変わっても盤の大きさを変えない。 */
+.shogi-game__broadcast {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  min-height: 1.4em;
+  font-size: 0.82em;
+}
+.shogi-game__broadcast-tag {
+  flex: none;
+  padding: 0 0.4em;
+  border: 1px solid rgba(241, 165, 76, 0.7);
+  border-radius: 0.25em;
+  color: var(--amber);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.shogi-game--stage-title .shogi-game__broadcast-tag {
+  color: #172632;
+  background: #e6c15c;
+}
+.shogi-game__broadcast-bar {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 4em;
+  height: 0.55em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #c8433a;
+}
+.shogi-game__broadcast-black {
+  display: block;
+  height: 100%;
+  background: #3d7fd6;
+  transition: width 0.3s ease;
+}
+.shogi-game__broadcast-rate {
+  flex: none;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__broadcast-black { transition: none; }
+}
+.shogi-game__presence-line--room { color: #d7d1fd !important; }
+/* 中継の1行(相手の一言・特殊能力の札・速報)。高さを決めておき、出ても消えても盤の大きさを変えない。 */
+.shogi-game .shogi-game__stage-band .shogi-game__presence-line {
+  display: block;
+  min-height: 1.4em;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.84em;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.shogi-game__presence-line span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: shogi-presence-in 0.25s ease-out both;
+}
+/* 広い画面(左の列)は幅が狭いので、2行ぶんの高さを決めておき、速報を省かずに見せる。 */
+.shogi-game.shogi-game--wide .shogi-game__stage-band .shogi-game__presence-line {
+  min-height: 2.8em;
+}
+.shogi-game--wide .shogi-game__presence-line span {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shogi-game__presence-line--trait span {
+  display: inline-block;
+}
+.shogi-game__presence-line--speech { color: var(--ivory) !important; }
+.shogi-game__presence-line--trait span {
+  padding: 0 0.45em;
+  border-radius: 0.3em;
+  font-weight: 700;
+}
+.shogi-game__presence-line--gold span { color: #172632; background: #e6c15c; }
+.shogi-game__presence-line--blue span { color: #fff; background: #3d6fa5; }
+.shogi-game__presence-line--red span { color: #fff; background: #c8433a; }
+.shogi-game__presence-line--news { color: var(--amber) !important; }
+.shogi-game__presence-line--news.shogi-game__presence-line--oshi,
+.shogi-game__presence-line--news.shogi-game__presence-line--rival { font-weight: 700; }
+@keyframes shogi-presence-in {
+  from { opacity: 0; transform: translateY(0.3em); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__presence-line span { animation: none; }
+  .shogi-game__opponent-face { transition: none; }
+}
+/* スマホ縦などの狭い画面では、対局場は開幕の札だけに出し、札を3行に収める。 */
+.shogi-game:not(.shogi-game--wide) .shogi-game__stage-venue {
+  display: none;
+}
+.shogi-game .shogi-game__summary--stage-big {
+  border-left-color: var(--stage-red);
+}
+.shogi-game .shogi-game__summary--stage-title {
+  border-color: rgba(232, 194, 122, 0.55);
+  border-left: 3px solid var(--stage-red);
+  background: linear-gradient(90deg, rgba(142, 43, 34, 0.42), rgba(23, 38, 50, 0.9) 70%);
+}
+.shogi-game--stage-title .shogi-game__stage-head strong {
+  font-family: var(--stage-mincho);
+  font-size: 1.1em;
+  letter-spacing: 0.04em;
+}
+/* タイトル戦の背景。金屏風の光と、屏風の継ぎ目、足もとの畳。盤と升の色には触れない(黄色の升の強調はしない)。 */
+.shogi-game.shogi-game--stage-title {
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(232, 194, 122, 0.26), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(232, 194, 122, 0.07) 0 1px, transparent 1px 12.5%),
+    linear-gradient(180deg, transparent 0 78%, rgba(86, 104, 58, 0.32) 78% 100%),
+    linear-gradient(180deg, #33281d 0%, #251e18 62%, #232a1f 100%);
+}
+/* 大一番は、上からの朱の明かりだけを足す。 */
+.shogi-game.shogi-game--stage-big {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(226, 85, 59, 0.18), transparent 72%),
+    radial-gradient(circle at 8% 18%, rgba(241, 165, 76, 0.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 13%, rgba(215, 209, 253, 0.18) 0 2px, transparent 3px),
+    linear-gradient(135deg, transparent 0 68%, rgba(43, 70, 91, 0.18) 68% 100%),
+    var(--night);
+}
+/*
+ * 竜王戦・名人戦の背景の景色(docs/tournament-match-presence-design.mdの5章)。盤と升の色には触れない。
+ * 竜王戦は勝ち上がるほど山の上へ(麓・中腹・雪の稜線)。名人戦は手数で暮れていく空と、夜に灯る町の明かり。
+ * 大一番の朱の明かり(--stage-light)は、景色の上に重ねる。タイトル戦は今の金屏風のまま。
+ */
+.shogi-game.shogi-game--scenery-foot,
+.shogi-game.shogi-game--scenery-mid,
+.shogi-game.shogi-game--scenery-snow,
+.shogi-game.shogi-game--scenery-sky,
+.shogi-game.shogi-game--scenery-dojo {
+  background-color: var(--night);
+  background-image: var(--stage-light, linear-gradient(transparent, transparent)), var(--scenery-ground), var(--scenery-sky);
+  background-position: center, bottom, center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 30%, 100% 100%;
+}
+.shogi-game--stage-big {
+  --stage-light: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(226, 85, 59, 0.18), transparent 72%);
+}
+/* 奨励会(docs/shoreikai-design.mdの7章)は道場。暗い木の壁と、下に畳の縁と名札掛けの影。 */
+.shogi-game--scenery-dojo {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Crect x='0' y='18' width='100' height='12' fill='%23566a3e' fill-opacity='.45'/%3E%3Cg fill='%232a2416' fill-opacity='.7'%3E%3Crect x='0' y='18' width='100' height='1'/%3E%3Crect x='33' y='18' width='1' height='12'/%3E%3Crect x='66' y='18' width='1' height='12'/%3E%3C/g%3E%3Cg fill='%233a2512' fill-opacity='.75'%3E%3Crect x='6' y='4' width='22' height='10'/%3E%3C/g%3E%3Cg fill='%23d9b57a' fill-opacity='.55'%3E%3Crect x='8' y='6' width='1.4' height='6'/%3E%3Crect x='10.5' y='6' width='1.4' height='6'/%3E%3Crect x='13' y='6' width='1.4' height='6'/%3E%3Crect x='15.5' y='6' width='1.4' height='6'/%3E%3Crect x='18' y='6' width='1.4' height='6'/%3E%3Crect x='20.5' y='6' width='1.4' height='6'/%3E%3Crect x='23' y='6' width='1.4' height='6'/%3E%3C/g%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #2a1f17 0%, #3a2a1c 62%, #4a3523 100%);
+}
+.shogi-game--scenery-foot {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V18Q15 8 30 16T60 14T100 12V30Z' fill='%232f5a3a' fill-opacity='.55'/%3E%3Cpath d='M0 30V24Q25 16 50 22T100 20V30Z' fill='%233d7047' fill-opacity='.6'/%3E%3Crect x='70' y='15' width='9' height='5' fill='%238a98a8' fill-opacity='.7'/%3E%3Crect x='69' y='14' width='11' height='1.4' fill='%23fffcf4' fill-opacity='.7'/%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #16263a 0%, #1d3346 70%, #1e3a36 100%);
+}
+.shogi-game--scenery-mid {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V20L12 10L22 18L35 6L48 17L60 9L74 19L86 8L100 16V30Z' fill='%234a5560' fill-opacity='.6'/%3E%3Cpath d='M0 30V25L18 20L30 24L45 19L62 25L80 21L100 24V30Z' fill='%23324048' fill-opacity='.75'/%3E%3Cpath d='M20 25L22 20L24 25ZM66 26L68 21L70 26Z' fill='%232f5a3a' fill-opacity='.8'/%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #142233 0%, #1c3044 72%, #29363f 100%);
+}
+.shogi-game--scenery-snow {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V22L16 6L30 18L46 2L62 16L78 5L100 20V30Z' fill='%23515e6b' fill-opacity='.65'/%3E%3Cpath d='M13 9L16 6L19 9L17 10ZM42 6L46 2L50 6L47 7ZM74 8L78 5L82 8L79 9Z' fill='%23fffcf4' fill-opacity='.9'/%3E%3Cpath d='M0 30V26L25 22L50 26L75 23L100 26V30Z' fill='%23e8eef4' fill-opacity='.35'/%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #101c2c 0%, #1b2d42 68%, #34465a 100%);
+}
+.shogi-game--scenery-sky,
+.shogi-game--sky-day {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cg fill='%2328333f' fill-opacity='.8'%3E%3Crect x='0' y='22' width='8' height='8'/%3E%3Crect x='8' y='24' width='6' height='6'/%3E%3Crect x='14' y='20' width='7' height='10'/%3E%3Crect x='21' y='23' width='9' height='7'/%3E%3Crect x='30' y='19' width='6' height='11'/%3E%3Crect x='36' y='24' width='8' height='6'/%3E%3Crect x='44' y='21' width='7' height='9'/%3E%3Crect x='51' y='18' width='10' height='12'/%3E%3Crect x='61' y='23' width='6' height='7'/%3E%3Crect x='67' y='20' width='8' height='10'/%3E%3Crect x='75' y='24' width='7' height='6'/%3E%3Crect x='82' y='19' width='9' height='11'/%3E%3Crect x='91' y='22' width='9' height='8'/%3E%3C/g%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #2a4864 0%, #34587a 70%, #3a5f74 100%);
+}
+.shogi-game--sky-evening {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cg fill='%2328333f' fill-opacity='.8'%3E%3Crect x='0' y='22' width='8' height='8'/%3E%3Crect x='8' y='24' width='6' height='6'/%3E%3Crect x='14' y='20' width='7' height='10'/%3E%3Crect x='21' y='23' width='9' height='7'/%3E%3Crect x='30' y='19' width='6' height='11'/%3E%3Crect x='36' y='24' width='8' height='6'/%3E%3Crect x='44' y='21' width='7' height='9'/%3E%3Crect x='51' y='18' width='10' height='12'/%3E%3Crect x='61' y='23' width='6' height='7'/%3E%3Crect x='67' y='20' width='8' height='10'/%3E%3Crect x='75' y='24' width='7' height='6'/%3E%3Crect x='82' y='19' width='9' height='11'/%3E%3Crect x='91' y='22' width='9' height='8'/%3E%3C/g%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #2b2d4d 0%, #6b4258 62%, #b0654a 100%);
+}
+.shogi-game--sky-night {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cg fill='%2316202b' fill-opacity='.92'%3E%3Crect x='0' y='22' width='8' height='8'/%3E%3Crect x='8' y='24' width='6' height='6'/%3E%3Crect x='14' y='20' width='7' height='10'/%3E%3Crect x='21' y='23' width='9' height='7'/%3E%3Crect x='30' y='19' width='6' height='11'/%3E%3Crect x='36' y='24' width='8' height='6'/%3E%3Crect x='44' y='21' width='7' height='9'/%3E%3Crect x='51' y='18' width='10' height='12'/%3E%3Crect x='61' y='23' width='6' height='7'/%3E%3Crect x='67' y='20' width='8' height='10'/%3E%3Crect x='75' y='24' width='7' height='6'/%3E%3Crect x='82' y='19' width='9' height='11'/%3E%3Crect x='91' y='22' width='9' height='8'/%3E%3C/g%3E%3Cg fill='%23ffd27a' fill-opacity='.85'%3E%3Crect x='2' y='24' width='1.5' height='1.5'/%3E%3Crect x='5' y='26' width='1.5' height='1.5'/%3E%3Crect x='10' y='26' width='1.5' height='1.5'/%3E%3Crect x='11' y='28' width='1.5' height='1.5'/%3E%3Crect x='16' y='22' width='1.5' height='1.5'/%3E%3Crect x='18' y='24' width='1.5' height='1.5'/%3E%3Crect x='23' y='25' width='1.5' height='1.5'/%3E%3Crect x='27' y='27' width='1.5' height='1.5'/%3E%3Crect x='32' y='21' width='1.5' height='1.5'/%3E%3Crect x='33' y='23' width='1.5' height='1.5'/%3E%3Crect x='38' y='26' width='1.5' height='1.5'/%3E%3Crect x='41' y='28' width='1.5' height='1.5'/%3E%3Crect x='46' y='23' width='1.5' height='1.5'/%3E%3Crect x='48' y='25' width='1.5' height='1.5'/%3E%3Crect x='53' y='20' width='1.5' height='1.5'/%3E%3Crect x='58' y='22' width='1.5' height='1.5'/%3E%3Crect x='63' y='25' width='1.5' height='1.5'/%3E%3Crect x='64' y='27' width='1.5' height='1.5'/%3E%3Crect x='69' y='22' width='1.5' height='1.5'/%3E%3Crect x='72' y='24' width='1.5' height='1.5'/%3E%3Crect x='77' y='26' width='1.5' height='1.5'/%3E%3Crect x='79' y='28' width='1.5' height='1.5'/%3E%3Crect x='84' y='21' width='1.5' height='1.5'/%3E%3Crect x='88' y='23' width='1.5' height='1.5'/%3E%3Crect x='93' y='24' width='1.5' height='1.5'/%3E%3Crect x='97' y='26' width='1.5' height='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --scenery-sky: linear-gradient(180deg, #0f1b31 0%, #18263f 70%, #1f2f48 100%);
+}
+.shogi-game--sky-midnight {
+  --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cg fill='%2316202b' fill-opacity='.92'%3E%3Crect x='0' y='22' width='8' height='8'/%3E%3Crect x='8' y='24' width='6' height='6'/%3E%3Crect x='14' y='20' width='7' height='10'/%3E%3Crect x='21' y='23' width='9' height='7'/%3E%3Crect x='30' y='19' width='6' height='11'/%3E%3Crect x='36' y='24' width='8' height='6'/%3E%3Crect x='44' y='21' width='7' height='9'/%3E%3Crect x='51' y='18' width='10' height='12'/%3E%3Crect x='61' y='23' width='6' height='7'/%3E%3Crect x='67' y='20' width='8' height='10'/%3E%3Crect x='75' y='24' width='7' height='6'/%3E%3Crect x='82' y='19' width='9' height='11'/%3E%3Crect x='91' y='22' width='9' height='8'/%3E%3C/g%3E%3Cg fill='%23ffd27a' fill-opacity='.85'%3E%3Crect x='2' y='24' width='1.5' height='1.5'/%3E%3Crect x='5' y='26' width='1.5' height='1.5'/%3E%3Crect x='10' y='26' width='1.5' height='1.5'/%3E%3Crect x='11' y='28' width='1.5' height='1.5'/%3E%3Crect x='16' y='22' width='1.5' height='1.5'/%3E%3Crect x='18' y='24' width='1.5' height='1.5'/%3E%3Crect x='23' y='25' width='1.5' height='1.5'/%3E%3Crect x='27' y='27' width='1.5' height='1.5'/%3E%3Crect x='32' y='21' width='1.5' height='1.5'/%3E%3Crect x='33' y='23' width='1.5' height='1.5'/%3E%3Crect x='38' y='26' width='1.5' height='1.5'/%3E%3Crect x='41' y='28' width='1.5' height='1.5'/%3E%3Crect x='46' y='23' width='1.5' height='1.5'/%3E%3Crect x='48' y='25' width='1.5' height='1.5'/%3E%3Crect x='53' y='20' width='1.5' height='1.5'/%3E%3Crect x='58' y='22' width='1.5' height='1.5'/%3E%3Crect x='63' y='25' width='1.5' height='1.5'/%3E%3Crect x='64' y='27' width='1.5' height='1.5'/%3E%3Crect x='69' y='22' width='1.5' height='1.5'/%3E%3Crect x='72' y='24' width='1.5' height='1.5'/%3E%3Crect x='77' y='26' width='1.5' height='1.5'/%3E%3Crect x='79' y='28' width='1.5' height='1.5'/%3E%3Crect x='84' y='21' width='1.5' height='1.5'/%3E%3Crect x='88' y='23' width='1.5' height='1.5'/%3E%3Crect x='93' y='24' width='1.5' height='1.5'/%3E%3Crect x='97' y='26' width='1.5' height='1.5'/%3E%3C/g%3E%3C/svg%3E");
+  --scenery-sky:
+    radial-gradient(circle at 14% 16%, rgba(255, 252, 244, 0.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 10%, rgba(255, 252, 244, 0.45) 0 1px, transparent 2px),
+    linear-gradient(180deg, #060b18 0%, #0c1426 72%, #111a2c 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__stage-mark--now {
+    animation: none;
+  }
+}
+
+/* ===== やこび姫補助(見出しは「定跡の案内」) ===== */
+.shogi-game__opening-guide {
+  display: flex;
+  grid-area: guide;
+  flex-direction: column;
+  gap: 0.45em;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5em 0.6em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(23, 38, 50, 0.96);
+}
+/* 作戦を選んでいないときは、欄を1行のボタンにたたむ。 */
+.shogi-game__opening-guide--collapsed {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.shogi-game__opening-guide--collapsed h2 {
+  display: none;
+}
+.shogi-game .shogi-game__opening-expand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.7em;
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.8em;
+  padding: 0.45em 0.8em;
+  border: 1px dashed rgba(241, 165, 76, 0.7);
+  border-radius: 0.4em;
+  color: var(--amber);
+  background: rgba(23, 38, 50, 0.7);
+  box-shadow: none;
+  text-align: left;
+}
+.shogi-game__opening-expand span::before {
+  content: "＋ ";
+}
+.shogi-game__opening-expand small {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.shogi-game__opening-guide h2,
+.shogi-game__kifu h2 {
+  margin: 0;
+  color: var(--amber);
+  font-size: 0.95em;
+  text-align: center;
+}
+/* ===== 作戦ボード(中盤)と寄せの速度計(終盤)。docs/phase-guide-design.md ===== */
+.shogi-game__phase-guide {
+  --phase-off: rgba(255, 252, 244, 0.16);
+  --phase-good: #6fcf8a;
+  --phase-risk: #ef7d6b;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+}
+.shogi-game__phase-head {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  min-width: 0;
+}
+/* 見出し(h2)を隠す縦積みの画面で、何の欄かを言う小さな札。見出しが見える画面では出さない。 */
+.shogi-game__phase-tag {
+  display: none;
+  flex: none;
+  padding: 0.05em 0.5em;
+  border: 1px solid var(--amber);
+  border-radius: 1em;
+  color: var(--amber);
+  font-size: 0.75em;
+  font-weight: 700;
+}
+.shogi-game--stack .shogi-game__phase-tag,
+.shogi-game--side.shogi-game--short .shogi-game__phase-tag {
+  display: inline-block;
+}
+/* 欄の段落の書式(紫の線と帯。.shogi-game__opening-guide p)は、作戦ボードでは使わない。 */
+.shogi-game__opening-guide .shogi-game__phase-guide p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.45;
+}
+.shogi-game__opening-guide .shogi-game__phase-main {
+  min-width: 0;
+  font-size: 1em;
+  font-weight: 700;
+}
+.shogi-game__phase-action::before {
+  content: "▶ ";
+  color: var(--amber);
+}
+.shogi-game__opening-guide .shogi-game__phase-guide .shogi-game__phase-intro,
+.shogi-game__opening-guide .shogi-game__phase-guide .shogi-game__phase-note {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.shogi-game__phase-note::before {
+  content: "・";
+}
+/* 2つの玉の行は、入る幅なら横に並べ、狭ければ1列に折り返す(重ねない)。 */
+.shogi-game__phase-kings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+  gap: 0.2em 0.8em;
+}
+.shogi-game__phase-king {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  min-width: 0;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.shogi-game__phase-king b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.shogi-game__phase-pips,
+.shogi-game__phase-bars {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.shogi-game__phase-pips i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 2px;
+  background: var(--phase-off);
+}
+.shogi-game__phase-pips i.on {
+  background: var(--amber);
+}
+.shogi-game__phase-meter {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.25em 0.5em;
+  align-items: center;
+  font-size: 0.88em;
+}
+.shogi-game__phase-meter b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.shogi-game__phase-bars {
+  gap: 3px;
+}
+.shogi-game__phase-bars i {
+  width: 1.1em;
+  height: 0.75em;
+  border-radius: 2px;
+  background: var(--phase-off);
+}
+/* 相手玉は攻めの色(緑)、自玉は危険の色(赤)。段の言葉をいつも並べ、色だけで伝えない(U:7-3)。 */
+.shogi-game__phase-bars--attack i.on {
+  background: var(--phase-good);
+}
+.shogi-game__phase-bars--risk i.on {
+  background: var(--phase-risk);
+}
+.shogi-game__phase-meter--flash .shogi-game__phase-bars--attack i.on {
+  animation: shogi-phase-flash 0.6s ease-out;
+}
+@keyframes shogi-phase-flash {
+  0% { box-shadow: 0 0 0 0 rgba(111, 207, 138, 0.9); filter: brightness(1.6); }
+  100% { box-shadow: 0 0 0 0.35em rgba(111, 207, 138, 0); filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__phase-meter--flash .shogi-game__phase-bars--attack i.on {
+    animation: none;
+  }
+}
+/* 選んだ作戦のカード。完成形の小さな盤と名前、完成までの残り。押すと作戦カードのシートを開く。 */
+.shogi-game__opening-plan {
+  display: grid;
+  gap: 0.4em;
+}
+.shogi-game .shogi-game__opening-plan-card {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  width: 100%;
+  min-height: max(2.9em, 44px);
+  padding: 0.35em 0.6em;
+  border: 1px solid rgba(241, 165, 76, 0.6);
+  border-radius: 0.4em;
+  color: var(--ivory);
+  background: rgba(23, 38, 50, 0.7);
+  box-shadow: none;
+  text-align: left;
+}
+.shogi-game__opening-plan-thumb {
+  flex: 0 0 5.4em;
+  width: 5.4em;
+}
+.shogi-game__opening-plan-text {
+  display: grid;
+  gap: 0.1em;
+  min-width: 0;
+}
+/* 「戦法」「囲い」を1行ずつ、小さな札に続けて名前を書く。 */
+.shogi-game__opening-plan-line {
+  color: var(--amber);
+  font-weight: 800;
+}
+.shogi-game__opening-plan-line em {
+  margin-right: 0.45em;
+  padding: 0 0.35em;
+  border-radius: 0.25em;
+  color: var(--night-deep);
+  background: var(--muted);
+  font-size: 0.78em;
+  font-style: normal;
+  font-weight: 800;
+}
+.shogi-game .shogi-game__opening-plan-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.shogi-game__opening-plan-text small {
+  color: var(--muted);
+  font-size: 0.8em;
+}
+.shogi-game__opening-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+.shogi-game .shogi-game__opening-plan-actions button {
+  flex: 1 1 6em;
+  min-height: max(2.5em, 44px);
+  padding: 0.3em 0.6em;
+  border-color: rgba(215, 209, 253, 0.6);
+  color: var(--ivory);
+  background: var(--slate);
+  font-size: 0.85em;
+}
+.shogi-game .shogi-game__opening-plan-switch {
+  margin-left: 0.4em;
+  padding: 0 0.35em;
+  border-radius: 0.25em;
+  color: var(--night-deep);
+  background: var(--muted);
+  font-size: 0.85em;
+  font-weight: 800;
+}
+.shogi-game .shogi-game__opening-plan-ghosts[aria-checked="true"] .shogi-game__opening-plan-switch {
+  background: var(--amber);
+}
+/* 中断したときの「作戦を変えよう」の札。近い作戦を、残り手数つきで並べる。 */
+.shogi-game__plan-interrupt {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.5em;
+  border: 1px solid var(--amber);
+  border-radius: 0.4em;
+  background: rgba(241, 165, 76, 0.12);
+}
+.shogi-game__opening-guide .shogi-game__plan-interrupt p {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.shogi-game__plan-interrupt b {
+  margin-right: 0.5em;
+  color: var(--amber);
+}
+.shogi-game__plan-interrupt > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7em, 1fr));
+  gap: 0.4em;
+}
+.shogi-game .shogi-game__plan-interrupt button {
+  display: grid;
+  min-height: max(2.6em, 44px);
+  padding: 0.3em 0.4em;
+  border-color: rgba(215, 209, 253, 0.6);
+  color: var(--ivory);
+  background: var(--slate);
+  font-size: 0.85em;
+}
+.shogi-game__plan-interrupt button small {
+  color: var(--amber);
+  font-size: 0.85em;
+}
+/* やこび姫の作戦の提案。根拠は「振る手」と「振らない一番の手」の点数を並べる。 */
+.shogi-game__opening-guide .shogi-game__plan-offer-basis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.8em;
+  color: var(--muted);
+  font-size: 0.82em;
+}
+.shogi-game__plan-offer-basis b {
+  margin: 0;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+.shogi-game .shogi-game__plan-offer button {
+  align-content: center;
+}
+.shogi-game__opening-guide--collapsed .shogi-game__plan-offer {
+  margin-top: 0.4em;
+}
+.shogi-game__rook-choice {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.5em;
+  border: 1px solid rgba(241, 165, 76, 0.55);
+  color: var(--ivory);
+  background: rgba(43, 70, 91, 0.6);
+  font-size: 0.9em;
+}
+.shogi-game__rook-choice > span {
+  color: var(--amber);
+  font-weight: 700;
+}
+.shogi-game__rook-choice > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+  gap: 0.4em;
+}
+.shogi-game .shogi-game__rook-choice button {
+  min-width: 0;
+  min-height: max(2.5em, 44px);
+  padding: 0.35em 0.4em;
+  border-color: rgba(215, 209, 253, 0.6);
+  color: var(--ivory);
+  background: var(--slate);
+}
+.shogi-game .shogi-game__rook-choice button:first-child {
+  border-color: var(--amber);
+  color: var(--night-deep);
+  background: var(--amber);
+}
+.shogi-game__opening-guide p {
+  margin: 0;
+  padding: 0.45em 0.6em;
+  border-left: 3px solid var(--lavender);
+  color: var(--ivory);
+  background: rgba(43, 70, 91, 0.58);
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+
+/* ===== 棋譜（PC） ===== */
+.shogi-game__kifu {
+  display: flex;
+  grid-area: kifu;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5em 0.6em;
+}
+.shogi-game__kifu ol {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 1px 0.3em;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  font-size: 0.92em;
+}
+.shogi-game__kifu li > span,
+.shogi-game .shogi-game__kifu li > button {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 0.2em 0.45em;
+  border: 0;
+  border-radius: 0.2em;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+}
+.shogi-game__kifu small {
+  min-width: 1.8em;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.shogi-game .shogi-game__kifu-current > * {
+  color: var(--ivory);
+  background: var(--slate);
+  box-shadow: inset 3px 0 0 var(--amber);
+  font-weight: 700;
+}
+.shogi-game__kifu-empty {
+  grid-column: 1 / -1;
+  padding: 0.3em 0.45em;
+  color: var(--muted);
+}
+
+/* ===== 盤 ===== */
+.shogi-game__board-shell {
+  position: relative;
+  /* 盤内の名前札・時計（z-index 30）が、見出しから開くメニューより手前に出ないようにする。 */
+  isolation: isolate;
+  grid-area: board;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.shogi-game__board-shell .shogi-match-theme-controls {
+  display: none;
+}
+/* 王手の知らせ。盤の中央に短く出し、盤の操作は妨げない。守る側（自分が王手された）は赤みを強くする。 */
+.shogi-game__check-callout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  gap: 0.2em;
+  justify-items: center;
+  padding: 0.5em 1.4em 0.6em;
+  border: 3px solid var(--ivory);
+  border-radius: 1em;
+  color: var(--night);
+  background: var(--amber);
+  box-shadow: 0 6px 0 var(--amber-shadow), 0 10px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.shogi-game__check-callout--defend {
+  color: var(--ivory);
+  background: #d4573b;
+  box-shadow: 0 6px 0 #8f3423, 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.shogi-game__check-callout strong {
+  font-size: 2.4em;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+.shogi-game__check-callout small {
+  font-size: 0.95em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/*
+ * 神の一手(段階5)と詰み(段階6)で、盤の縁を光らせる。升の色は変えず、縁の内側の光だけにする。
+ * 揺れるのはこの光の枠だけで、盤・駒・クリックの位置は動かさない。光は暗い縁と重ねて、木目の上でも消えないようにする。
+ */
+.shogi-game__board-impact {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  border-radius: 0.4em;
+  pointer-events: none;
+  animation: shogi-board-impact-fade 900ms ease-out both;
+}
+.shogi-game__board-shell--impact-5 .shogi-game__board-impact {
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 252, 244, 0.95),
+    inset 0 0 0 8px rgba(23, 38, 50, 0.75),
+    inset 0 0 48px 12px rgba(215, 209, 253, 0.75);
+  animation:
+    shogi-board-impact-fade 900ms ease-out both,
+    shogi-board-impact-shake 260ms linear both;
+}
+.shogi-game__board-shell--impact-6 .shogi-game__board-impact {
+  box-shadow:
+    inset 0 0 0 5px rgba(241, 165, 76, 0.95),
+    inset 0 0 0 9px rgba(23, 38, 50, 0.75),
+    inset 0 0 56px 14px rgba(241, 165, 76, 0.55);
+}
+@keyframes shogi-board-impact-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 大きく始めて、だんだん小さく収める。 */
+@keyframes shogi-board-impact-shake {
+  0% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 2px); }
+  35% { transform: translate(5px, -2px); }
+  55% { transform: translate(-3px, 1px); }
+  75% { transform: translate(2px, 0); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__board-shell--impact-5 .shogi-game__board-impact {
+    animation: shogi-board-impact-fade 900ms ease-out both;
+  }
+}
+/* 振り駒の知らせ。王手の知らせと同じ置き方で、歩5枚が順に落ちてから先後を伝える。盤の操作は妨げない。 */
+/* 勝ったときの次の一歩(次のLvへ)。理由の1行、主ボタン、同じ相手ともう一局(小)。 */
+.shogi-game__result-step {
+  display: grid;
+  gap: 0.35em;
+}
+.shogi-game__result-step p {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+}
+.shogi-game .shogi-game__result-step-same {
+  justify-self: center;
+  border: 0;
+  background: transparent;
+  font-size: 0.9em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.shogi-game__furigoma {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  gap: 0.25em;
+  justify-items: center;
+  padding: 0.6em 1.2em 0.7em;
+  border: 3px solid var(--ivory);
+  border-radius: 1em;
+  color: var(--ivory);
+  background: var(--night);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+/* 開幕の札と封じ手の札(docs/match-stage-design.md)。振り駒の知らせと同じ置き方で、盤の操作は妨げない。 */
+.shogi-game__stage-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  gap: 0.25em;
+  justify-items: center;
+  width: max-content;
+  min-width: min(17em, 88%);
+  max-width: 92%;
+  padding: 0.8em 1.5em 0.9em;
+  border: 3px solid var(--ivory);
+  border-radius: 0.8em;
+  color: var(--ivory);
+  background: var(--night);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.shogi-game__stage-card small {
+  color: rgba(255, 252, 244, 0.82);
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.shogi-game__stage-card strong {
+  text-wrap: balance;
+  font-family: var(--stage-mincho);
+  font-size: 1.4em;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+.shogi-game__stage-card b {
+  margin-top: 0.15em;
+  color: var(--amber);
+  font-size: 1.02em;
+  font-weight: 800;
+}
+.shogi-game__stage-card-venue {
+  font-size: 0.9em;
+}
+.shogi-game__stage-card-sides {
+  display: grid;
+  gap: 0.15em;
+  margin-top: 0.2em;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+.shogi-game__stage-card-sides em {
+  margin-right: 0.5em;
+  color: var(--stage-gold);
+  font-size: 0.82em;
+  font-style: normal;
+}
+.shogi-game__stage-card-you {
+  text-decoration: underline;
+  text-decoration-color: rgba(232, 194, 122, 0.7);
+  text-underline-offset: 0.25em;
+}
+/* 羽音との一局の札: 上に胸から上と「ライバル」の名札(羽音の目の黄色)。 */
+.shogi-game__stage-card-rival {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  margin-bottom: 0.2em;
+}
+.shogi-game .shogi-game__stage-card-rival .hanane-portrait {
+  width: 6.4em;
+  border-bottom: 3px solid #d4a93a;
+}
+.shogi-game__stage-card-rival em {
+  padding: 0.05em 0.6em;
+  color: #1e2d3d;
+  background: #d4a93a;
+  font-size: 0.82em;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+/* 大一番は朱の縁。タイトル戦は緋毛氈の赤に金の縁。 */
+.shogi-game__stage-card--big {
+  border-color: #e2553b;
+}
+.shogi-game__stage-card--title {
+  border-color: var(--stage-gold);
+  background: linear-gradient(180deg, #8e2b22, #6a1d17);
+}
+.shogi-game__stage-card--title b {
+  color: var(--stage-gold);
+}
+/* 封じ手は、和紙の札と封筒。 */
+.shogi-game .shogi-game__stage-card--seal {
+  border-color: var(--stage-red);
+  color: var(--night);
+  background: #f6eedd;
+}
+.shogi-game__stage-card--seal small {
+  color: #6b4b3a;
+}
+.shogi-game__stage-card--seal span {
+  font-size: 0.9em;
+  font-weight: 700;
+}
+.shogi-game__stage-envelope {
+  position: relative;
+  width: 2.6em;
+  height: 1.7em;
+  margin-bottom: 0.15em;
+  border: 2px solid var(--stage-red);
+  border-radius: 0.15em;
+  background:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--stage-red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left top / 50% 62% no-repeat,
+    linear-gradient(to bottom left, transparent calc(50% - 1px), var(--stage-red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right top / 50% 62% no-repeat,
+    #fffcf4;
+}
+/* 封じ手の番の帯(docs/seal-break-design.mdの2-1)。盤の上の端に細く出し、盤はふさがない(押しても盤に届く)。 */
+.shogi-game__seal-band {
+  position: absolute;
+  top: 0;
+  /* 名札と時計は左上・中央に並ぶので、右の端に寄せて重ねない。 */
+  right: 0.5rem;
+  z-index: 40;
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
+  margin: 0;
+  padding: 0.2em 0.9em 0.25em;
+  border-radius: 0 0 0.6em 0.6em;
+  color: #fffcf4;
+  background: var(--stage-red);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  animation: seal-band-pulse 1.6s ease-in-out infinite;
+}
+.shogi-game__seal-band .shogi-game__stage-envelope { width: 1.6em; height: 1.05em; margin: 0; border-width: 1px; }
+@keyframes seal-band-pulse { 50% { filter: brightness(1.18); } }
+/* 2日目の朝の札の朝日。 */
+.shogi-game__stage-sun {
+  width: 2.4em;
+  height: 1.2em;
+  margin-bottom: 0.2em;
+  border-radius: 2.4em 2.4em 0 0;
+  background: radial-gradient(circle at 50% 100%, #ffd27a 0 55%, #f1a54c 56% 100%);
+  box-shadow: 0 0 1.2em rgba(255, 196, 92, 0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__seal-band { animation: none; }
+}
+/* 囲い完成の知らせ。振り駒と同じ形で、教室のはなまると同じ朱色の縁にする。 */
+.shogi-game__castle-callout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  gap: 0.15em;
+  justify-items: center;
+  padding: 0.55em 1.3em 0.65em;
+  border: 3px solid #e2553b;
+  border-radius: 1em;
+  color: var(--night);
+  background: var(--ivory);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.shogi-game__castle-callout strong {
+  font-size: 1.5em;
+  font-weight: 900;
+  color: #c0392b;
+}
+.shogi-game__castle-callout small {
+  font-size: 0.8em;
+  font-weight: 700;
+}
+/* 教室のコツの札(21-14-2)。文が長いので、盤からはみ出さない幅にし、見出しを少し小さくする。 */
+.shogi-game__castle-callout--tip {
+  width: max-content;
+  max-width: 92%;
+}
+.shogi-game__castle-callout--tip strong {
+  font-size: 1.3em;
+}
+.shogi-game__castle-callout--tip small:first-child {
+  color: #2f7a4f;
+}
+.shogi-game__furigoma-pieces {
+  display: flex;
+  gap: 0.3em;
+}
+.shogi-game__furigoma-pieces img {
+  width: 2.2em;
+  height: auto;
+  animation: shogi-furigoma-drop 320ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.shogi-game__furigoma strong {
+  font-size: 1.1em;
+  letter-spacing: 0.1em;
+}
+.shogi-game__furigoma small {
+  font-size: 1em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* 振っているあいだ。押すと飛ばせるので、押せるようにする。 */
+.shogi-game__furigoma--shake {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.shogi-game__furigoma--shake .shogi-game__furigoma-pieces img {
+  animation: shogi-furigoma-shake 150ms ease-in-out infinite alternate;
+}
+@keyframes shogi-furigoma-shake {
+  0% { transform: translateY(-0.15em) rotate(-14deg); }
+  100% { transform: translateY(0.15em) rotate(14deg); }
+}
+@keyframes shogi-furigoma-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.2em) rotate(-25deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__furigoma-pieces img,
+  .shogi-game__furigoma--shake .shogi-game__furigoma-pieces img {
+    animation: none;
+  }
+}
+.shogi-game__callout-enter-active {
+  animation: shogi-callout-pop 260ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.shogi-game__callout-leave-active {
+  transition: opacity 180ms ease;
+}
+.shogi-game__callout-leave-to {
+  opacity: 0;
+}
+@keyframes shogi-callout-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__callout-enter-active {
+    animation: none;
+  }
+}
+
+/* ===== やこび姫 ===== */
+/* 台詞と補助の包み。横並びとPCでは包みを消し、台詞と補助をそれぞれグリッドに置く(縦積みは「レイアウト: 縦積み」)。 */
+.shogi-game__dock {
+  display: contents;
+}
+.shogi-game__coach {
+  position: relative;
+  display: flex;
+  grid-area: coach;
+  gap: 0.5em;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 0;
+}
+.shogi-game__portrait {
+  flex: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shogi-game__character {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.shogi-game__dialogue {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.55em;
+  align-items: center;
+  min-width: 0;
+  min-height: 3.2em;
+  max-height: 100%;
+  padding: 0.55em 0.75em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  line-height: 1.5;
+}
+.shogi-game__dialogue-icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.2em;
+  height: 1.5em;
+  filter: drop-shadow(0 0 0.25rem rgba(241, 165, 76, 0.45));
+}
+.shogi-game__dialogue-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.shogi-game__flame-outer { fill: var(--amber); }
+.shogi-game__flame-inner { fill: var(--ivory); }
+.shogi-game__dialogue-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 相棒が話すとき、炎の印の代わりに顔と名前(docs/jantama-reference-design.mdの11章)。盤の大きさと欄の高さは変えない。 */
+.shogi-game__dialogue-partner {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.05em;
+  align-items: center;
+  line-height: 1.1;
+}
+.shogi-game__dialogue-partner b {
+  color: var(--amber);
+  font-size: 0.68em;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.shogi-game__partner-face {
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
+  border: 0.1em solid rgba(255, 252, 244, 0.75);
+  border-radius: 50%;
+  background: #e9eef1;
+  object-fit: cover;
+  object-position: 50% 4%;
+}
+.shogi-game__partner-face--sprite {
+  background: #2b465b;
+  object-fit: contain;
+  object-position: 50% 0;
+  image-rendering: pixelated;
+}
+.shogi-game__result-partner .shogi-game__partner-face {
+  width: 2.6em;
+  height: 2.6em;
+}
+/* もう一言(N11)。「なぜ？」の小さなボタンと、足した1行。顔を押すとさっきの話。 */
+.shogi-game__why {
+  flex: none;
+  align-self: center;
+  min-height: 32px;
+  padding: 0 0.6em;
+  border: 1px solid var(--line, rgba(29, 48, 63, 0.3));
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(255, 252, 244, 0.6);
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 800;
+  cursor: pointer;
+}
+.shogi-game__dialogue-reason {
+  display: block;
+  margin-top: 0.25em;
+  font-size: 0.86em;
+  opacity: 0.85;
+}
+/*
+ * 「なぜ？」の手筋の名前の隣の「？」。押すと図鑑のその手筋を開く(docs/coach-advice-expansion-design.mdの13章)。
+ * 見た目は「なぜ？」と同じ丸。押せる広さは、見えない縁で44pxにする(U:7-4)。全体のボタンの書式より強く書く。
+ */
+.shogi-game .shogi-game__reason-dex {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  min-width: 0;
+  min-height: 0;
+  margin-left: 0.4em;
+  padding: 0;
+  border: 1px solid var(--line, rgba(29, 48, 63, 0.3));
+  border-radius: 50%;
+  color: inherit;
+  background: rgba(255, 252, 244, 0.6);
+  box-shadow: none;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.shogi-game .shogi-game__reason-dex::before {
+  content: "";
+  position: absolute;
+  inset: calc((1.9em - 44px) / 2);
+}
+.shogi-game__portrait { position: relative; }
+/*
+ * 顔の上に重ねる透明なボタン。全体のボタンの書式(.shogi-game button。背景・影・最低の高さ)より強く書く。
+ * 弱く書くと、最初の助言(「なぜ？」が出るとき)でこのボタンが出たとたん、ボタンの背景が立ち絵を塗りつぶす。
+ */
+.shogi-game .shogi-game__portrait-talk {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.shogi-game .shogi-game__portrait-talk:not(:disabled):is(:hover, :active) {
+  background: transparent;
+  transform: none;
+}
+/* 台詞の欄の上に重ねる(やこび姫の欄の中に収め、画面の端で切れないように)。 */
+.shogi-game__talk {
+  position: absolute;
+  left: 0.3em;
+  bottom: 0.3em;
+  z-index: 30;
+  display: grid;
+  gap: 0.3em;
+  width: min(22em, calc(100% - 0.6em));
+  max-height: calc(100% - 0.6em);
+  padding: 0.6em 0.75em;
+  overflow: auto;
+  border: 2px solid #f1a54c;
+  border-radius: 0.6em;
+  color: #1d303f;
+  background: #fffcf4;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.shogi-game__talk p { margin: 0; }
+.shogi-game__talk small { margin-right: 0.4em; color: #8a6a3a; font-weight: 800; }
+.shogi-game__talk-title { font-weight: 900; color: #b5651d; }
+.shogi-game__dialogue-text rt {
+  font-size: 0.55em;
+  color: var(--muted);
+}
+.shogi-game__assist-actions {
+  --assist-button-min-em: 5.5;
+  display: flex;
+  grid-area: actions;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  min-width: 0;
+}
+/* 押しやすい幅を保つ。表示補助の6つは、実寸が足りなければ折り畳む(useAssistTools.ts)。 */
+.shogi-game__assist-actions > button,
+.shogi-game__display-tools-summary,
+.shogi-game__display-tools-buttons > button {
+  flex: 1 1 calc(var(--assist-button-min-em) * 1em);
+  min-width: calc(var(--assist-button-min-em) * 1em);
+  min-height: max(3em, 44px);
+  padding: 0.4em 0.3em;
+  font-size: 1.02em;
+  line-height: 1.15;
+  white-space: normal;
+  word-break: keep-all;
+}
+/* 駒の利き（学習対局）は、閃き・待ったと同じ並びの切り替えボタンにする。 */
+.shogi-game .shogi-game__display-tools-buttons > .shogi-game__assist-toggle {
+  font-size: 1em;
+}
+.shogi-game .shogi-game__display-tools-buttons > .shogi-game__assist-toggle[aria-pressed="true"] {
+  border-color: var(--lavender);
+  color: var(--night-deep);
+  background: var(--lavender);
+  box-shadow: 0 2px 0 rgba(23, 38, 50, 0.6), inset 0 0 0 2px var(--night-deep);
+}
+/* 技の演出の「かんたん」(docs/formation-detect-design.mdの6-7)。押した色のまま、下に小さく今の段を添える。 */
+.shogi-game .shogi-game__assist-mode { display: block; font-size: 0.72em; font-weight: 800; opacity: 0.85; }
+/* 表示補助は、広いときは操作列と一続き、狭いときは上に開く折り畳み。 */
+.shogi-game__display-tools {
+  flex: 6 1 calc(var(--assist-button-min-em) * 6em + 2.5em);
+  min-width: calc(var(--assist-button-min-em) * 6em + 2.5em);
+}
+.shogi-game__display-tools-summary { display: none; cursor: pointer; list-style: none; }
+.shogi-game__display-tools-summary::-webkit-details-marker { display: none; }
+.shogi-game__display-tools-buttons { display: flex; gap: 0.5em; }
+.shogi-game__display-tools--collapsed { position: relative; flex: 1 1 calc(var(--assist-button-min-em) * 1em); min-width: calc(var(--assist-button-min-em) * 1em); }
+.shogi-game__display-tools--collapsed > .shogi-game__display-tools-summary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25em;
+  height: 100%;
+  border: 2px solid var(--line);
+  border-radius: 0.65em;
+  background: var(--slate);
+  color: var(--ink);
+  font-weight: 800;
+}
+.shogi-game__display-tools--collapsed[open] > .shogi-game__display-tools-summary { border-color: var(--lavender); }
+.shogi-game__display-tools--collapsed > .shogi-game__display-tools-buttons {
+  position: absolute;
+  bottom: calc(100% + 0.5em);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(20em, calc(100vw - 2em));
+  padding: 0.6em;
+  border: 2px solid var(--lavender);
+  border-radius: 0.7em;
+  background: var(--panel);
+  box-shadow: 0 0.3em 1em #0008;
+}
+.shogi-game__display-tools-count { padding: 0.05em 0.3em; border-radius: 0.5em; background: var(--lavender); color: var(--night-deep); }
+/*
+ * 駒の損得の札(状態表示の中)。色は駒得の数字・教室の札とそろえる(緑は得、赤は損)。色だけに頼らず、「駒得」「駒損」と文字でも出す。
+ */
+.shogi-game__material {
+  flex: none;
+  padding: 0.15em 0.55em;
+  border-radius: 999px;
+  color: #fffcf4;
+  background: #55697d;
+  font-size: 0.85em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.shogi-game__material--good { background: #1f8a4c; }
+.shogi-game__material--bad { background: #c0392b; }
+.shogi-game__assist-actions small {
+  margin-left: 0.15em;
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.shogi-game .shogi-game__awakening {
+  border-color: var(--amber);
+  color: var(--night-deep);
+  background: var(--amber);
+  box-shadow: 0 2px 0 var(--amber-shadow);
+}
+.shogi-game .shogi-game__awakening:disabled {
+  border-color: rgba(255, 252, 244, 0.2);
+  color: rgba(255, 252, 244, 0.45);
+  background: rgba(43, 70, 91, 0.5);
+  box-shadow: none;
+}
+.shogi-game .shogi-game__kansousen {
+  border-color: #d7d1fd;
+  color: var(--ivory);
+  background: #4a4a8a;
+}
+.shogi-game .shogi-game__kansousen[aria-pressed="true"] {
+  color: var(--night-deep);
+  background: #d7d1fd;
+}
+.shogi-game .shogi-game__analysis-button {
+  border-color: rgba(215, 209, 253, 0.62);
+  background: var(--slate);
+}
+
+/* ===== 棋譜解析 ===== */
+.shogi-game__analysis {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-area: analysis;
+  /* グラフの行は最低限の高さを保ち、細い線にしない。 */
+  grid-template-rows: auto auto auto minmax(5em, 1fr) auto;
+  gap: 0.3em;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.4em 0.5em;
+  border: 1px solid var(--amber);
+  border-radius: 0.3em;
+  color: var(--night-deep);
+  background: var(--ivory);
+  font-size: 0.92em;
+}
+/* 対局の振り返り。結果画面と解析欄の目立つ位置に開始ボタンを置く。 */
+.shogi-game .shogi-game__guided-start {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+  min-height: max(2.4em, 44px);
+  padding: 0.3em 1em;
+  border: 2px solid #b8742a;
+  border-radius: 0.4em;
+  color: var(--night-deep);
+  background: var(--amber);
+  box-shadow: 0 3px 0 #b8742a;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.shogi-game .shogi-game__guided-start:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.shogi-game .shogi-game__guided-start--result {
+  width: 100%;
+  min-height: max(3em, 44px);
+  margin: 0.2em 0 0.6em;
+  font-size: 1.15em;
+}
+.shogi-game .shogi-game__guided-start--inline {
+  min-height: 0;
+}
+.shogi-game__guided {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0.4em 0.5em;
+  border: 2px solid var(--amber);
+  border-radius: 0.4em;
+  color: var(--ivory);
+  background: var(--night-deep);
+}
+.shogi-game__guided-chara {
+  flex: none;
+  width: auto;
+  height: 3.4em;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.shogi-game__guided-body {
+  display: grid;
+  flex: 1;
+  gap: 0.25em;
+  min-width: 0;
+}
+.shogi-game__guided-move {
+  margin: 0;
+  color: var(--amber);
+  font-weight: 800;
+  font-size: 0.9em;
+}
+.shogi-game__guided-badge {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  color: var(--night-deep);
+  background: var(--amber);
+}
+.shogi-game__guided-text {
+  margin: 0;
+  min-height: 1.5em;
+  line-height: 1.5;
+}
+.shogi-game__guided-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+.shogi-game .shogi-game__guided-actions button {
+  min-height: max(2.2em, 44px);
+  padding: 0.2em 0.8em;
+  border: 1px solid var(--amber);
+  border-radius: 0.3em;
+  color: var(--ivory);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shogi-game .shogi-game__guided-actions .shogi-game__guided-primary {
+  color: var(--night-deep);
+  background: var(--amber);
+}
+.shogi-game__analysis-info {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  min-width: 0;
+}
+.shogi-game__analysis-info strong {
+  flex: none;
+}
+.shogi-game__analysis-info select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 18em;
+  min-height: max(2.2em, 44px);
+  border: 1px solid var(--slate);
+  border-radius: 0.2em;
+  color: var(--night-deep);
+  background: #fff;
+  font-size: 1em;
+}
+.shogi-game__analysis-progress {
+  color: var(--slate);
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* 分岐中の目印。押すと本筋の局面へ戻る。 */
+.shogi-game .shogi-game__analysis-branch {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: max(2.3em, 44px);
+  padding: 0.2em 0.7em;
+  overflow: hidden;
+  border: 1px solid var(--amber-shadow);
+  border-radius: 999px;
+  color: var(--night);
+  background: var(--amber);
+  font-weight: 700;
+  font-size: 0.85em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shogi-game .shogi-game__analysis-close {
+  flex: none;
+  min-width: 2.3em;
+  min-height: max(2.3em, 44px);
+  margin-left: auto;
+  padding: 0;
+  border-color: var(--slate);
+  color: var(--night-deep);
+  background: #fff;
+  box-shadow: none;
+  font-size: 1.1em;
+}
+.shogi-game__analysis-slider input[type="range"] {
+  width: 100%;
+  height: 1.4em;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: ew-resize;
+  touch-action: pan-x;
+}
+.shogi-game__analysis .evaluation-graph {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.shogi-game__analysis .evaluation-graph__svg {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.shogi-game__analysis .evaluation-graph__selection {
+  display: none;
+}
+/* 矢印と解析の操作を1列にまとめ、評価値グラフの高さを確保する。 */
+.shogi-game__analysis-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.3em;
+  min-width: 0;
+}
+.shogi-game__analysis-nav,
+.shogi-game__analysis-tools {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: nowrap;
+  gap: 0.2em;
+  min-width: 0;
+}
+.shogi-game__analysis-nav {
+  flex-grow: 0.85;
+}
+.shogi-game__analysis-tools {
+  flex-grow: 2;
+}
+/* 「その他」は▾まで収まるよう、ほかの操作より少し広くする。 */
+.shogi-game .shogi-game__analysis-actions .shogi-game__analysis-more {
+  flex-grow: 1.5;
+  padding-inline: 0.1em;
+  font-size: 0.94em;
+}
+.shogi-game .shogi-game__analysis-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: max(2.4em, 44px);
+  padding: 0.2em 0.25em;
+  white-space: nowrap;
+  border-color: var(--slate);
+  color: var(--night-deep);
+  background: #fff;
+  box-shadow: none;
+}
+.shogi-game .shogi-game__analysis-actions button:disabled {
+  border-color: #bbb;
+  color: #aaa;
+  background: #eee;
+}
+.shogi-game__analysis-menu {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: calc(100% + 0.3em);
+  display: grid;
+  gap: 0.3em;
+  min-width: 11em;
+  padding: 0.45em;
+  border: 1px solid var(--slate);
+  border-radius: 0.3em;
+  background: #fff;
+  box-shadow: 0 0.5em 1.5em rgba(7, 18, 26, 0.35);
+  animation: shogi-menu-in 140ms ease-out both;
+}
+.shogi-game .shogi-game__analysis-menu button {
+  width: 100%;
+  text-align: left;
+}
+
+/*
+ * 解析の欄を1つの帯にする(docs/stable-board-layout-design.mdの8-3)。スマホ縦と背の低い横画面。
+ * 包み(情報の行・操作の列)を display: contents にして、中身を帯のグリッドに直接並べる。
+ * 上: 振り返り(とじる×)/ まん中: 細い形勢のグラフ(進み具合と分岐の札を重ねる)/ 下: ⏮ ◀ [いまの手] ▶ ⏭ その他。
+ * つまみと凡例と「先手番」はしまう(いつも見るのは、いまの手と進む・戻るだけ。N:2-5)。
+ */
+.shogi-game__analysis--compact {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-rows: auto auto minmax(2.6em, 3.2em) auto;
+  grid-template-areas:
+    "top top top top top close"
+    "skill skill skill skill skill skill"
+    "graph graph graph graph graph graph"
+    "first prev pick next last more";
+  align-content: start;
+  gap: 0.3em;
+  overflow: hidden;
+}
+/* タブレットの縦積み(幅600px以上): グラフを盤の下に大きく出し、凡例も見せる(stable-board-layout-design.mdの11章)。 */
+.shogi-game--stack:not(.shogi-game--narrow) .shogi-game__analysis--compact {
+  grid-template-rows: auto auto minmax(7em, 9.5em) auto;
+}
+.shogi-game--stack:not(.shogi-game--narrow) .shogi-game__analysis--compact .evaluation-graph {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.shogi-game--stack:not(.shogi-game--narrow) .shogi-game__analysis--compact .evaluation-graph__legend {
+  display: flex;
+}
+.shogi-game__analysis--compact > .shogi-game__guided,
+.shogi-game__analysis--compact > .shogi-game__guided-start {
+  grid-area: top;
+}
+.shogi-game__analysis--compact > .shogi-game__guided {
+  max-height: 7.2em;
+  overflow-y: auto;
+}
+.shogi-game__analysis--compact > .shogi-game__guided-start {
+  min-height: 44px;
+  padding-block: 0.15em;
+}
+.shogi-game__analysis--compact .shogi-game__analysis-info,
+.shogi-game__analysis--compact .shogi-game__analysis-actions,
+.shogi-game__analysis--compact .shogi-game__analysis-nav,
+.shogi-game__analysis--compact .shogi-game__analysis-tools {
+  display: contents;
+}
+.shogi-game__analysis--compact .shogi-game__analysis-info > strong,
+.shogi-game__analysis--compact .shogi-game__analysis-slider,
+.shogi-game__analysis--compact .evaluation-graph__legend {
+  display: none;
+}
+.shogi-game__analysis--compact .shogi-game__analysis-info select {
+  grid-area: pick;
+  max-width: none;
+  font-weight: 700;
+}
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-close { grid-area: close; margin-left: 0; min-width: 44px; }
+.shogi-game__analysis--compact .shogi-game__skill { grid-area: skill; }
+.shogi-game__analysis--compact .evaluation-graph { grid-area: graph; grid-template-rows: minmax(0, 1fr); }
+.shogi-game__analysis--compact .shogi-game__analysis-progress,
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-branch {
+  z-index: 1;
+  grid-area: graph;
+  align-self: start;
+  margin: 0.15em;
+  font-size: 0.78em;
+}
+.shogi-game__analysis--compact .shogi-game__analysis-progress {
+  justify-self: end;
+  padding: 0 0.4em;
+  border-radius: 0.3em;
+  background: rgba(255, 252, 244, 0.9);
+}
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-branch { justify-self: start; min-height: 0; padding-block: 0.1em; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-nav > button { min-width: 44px; flex: none; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(1) { grid-area: first; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(2) { grid-area: prev; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(3) { grid-area: next; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(4) { grid-area: last; }
+.shogi-game .shogi-game__analysis--compact .shogi-game__analysis-more { grid-area: more; flex: none; padding-inline: 0.4em; }
+.shogi-game__analysis--compact .shogi-game__analysis-menu { right: 0.5em; bottom: 3.6em; }
+
+/* 横向きの右の列は狭いので、⏮⏭をしまい、◀ [いまの手] ▶ その他 にする(⏮⏭は手の選択でも行ける)。 */
+.shogi-game--side .shogi-game__analysis--compact {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "top top top close"
+    "skill skill skill skill"
+    "graph graph graph graph"
+    "prev pick next more";
+}
+.shogi-game.shogi-game--side .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(1),
+.shogi-game.shogi-game--side .shogi-game__analysis--compact .shogi-game__analysis-nav > button:nth-child(4) {
+  display: none;
+}
+
+/* ===== レイアウト: 縦積み ===== */
+/*
+ * 盤を動かさない縦画面(docs/stable-board-layout-design.md)。5段: 見出し・対局の札・盤・やこび姫の欄・操作列。
+ * 盤の段は、盤を画面の幅いっぱいにしたときの高さ(--stack-board-max。useResponsiveLayout.tsが画面の大きさから出す)
+ * までしか伸びず、残りはやこび姫の欄へ回す。やこび姫の欄には最低の高さ(--stack-dock-min)を先に取っておくので、
+ * 台詞の長さや札の出入りで、盤の大きさと位置は変わらない(グリッドは上限のある段を先に伸ばし、残りをfrの段に渡す)。
+ */
+.shogi-game--stack {
+  --stack-dock-min: 10.4em;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, var(--stack-board-max, 200vh)) minmax(var(--stack-dock-min), 1fr) auto;
+  grid-template-areas: "header" "summary" "board" "dock" "actions";
+  gap: 0.45em;
+  padding: 0.45em;
+  padding-bottom: max(0.45em, env(safe-area-inset-bottom));
+}
+.shogi-game--stack.shogi-game--short {
+  --stack-dock-min: 9em;
+}
+/* スマホ縦は、台詞2行と詰めた札1つの高さだけ先に取り、残りを盤へ回す(8-2)。 */
+.shogi-game--stack.shogi-game--narrow {
+  --stack-dock-min: 8.6em;
+}
+/* 解析中は盤が残りを使い、やこび姫の欄は台詞1つ分の決まった高さにする(台詞の長さで盤を動かさない)。 */
+.shogi-game--stack.shogi-game--analysis {
+  grid-template-rows: auto auto minmax(0, 1fr) auto 3.6em auto;
+  grid-template-areas: "header" "summary" "board" "analysis" "dock" "actions";
+}
+/* スマホ縦の解析では、対局の札(相手と戦型)をしまう。相手の名前は盤の名札にある。空いた高さは盤へ(8-3)。 */
+.shogi-game--stack.shogi-game--narrow.shogi-game--analysis .shogi-game__summary:has(> .shogi-game__summary-opponent) {
+  display: none;
+}
+/* 解析中のやこび姫の一言は2行。長いときは台詞の中でスクロールし、欄の外にはみ出さない(8-3)。 */
+.shogi-game--stack.shogi-game--analysis .shogi-game__dialogue {
+  overflow-y: auto;
+}
+/* やこび姫の欄。台詞が残りの高さ、補助は下に寄せて中身の高さ。補助のボタンは欄の下にそろい、台詞の長さでは動かない。 */
+.shogi-game--stack .shogi-game__dock {
+  display: flex;
+  flex-direction: column;
+  grid-area: dock;
+  gap: 0.45em;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.shogi-game--stack .shogi-game__coach {
+  flex: 1 1 0;
+  min-height: 4.4em;
+}
+/* 台詞の枠は顔の横で下にそろえ、文が長いと上へ伸びる。欄に入りきらない分は、台詞の中でスクロールする(欄の高さは変えない)。 */
+.shogi-game--stack .shogi-game__dialogue {
+  min-height: 4.4em;
+  max-height: 100%;
+}
+.shogi-game--stack .shogi-game__opening-guide {
+  flex: 0 1 auto;
+}
+.shogi-game--stack .shogi-game__opening-guide h2 {
+  display: none;
+}
+.shogi-game--stack .shogi-game__portrait {
+  align-self: flex-end;
+  width: 4em;
+  height: 4.4em;
+  border-bottom: 2px solid var(--amber);
+}
+.shogi-game--stack.shogi-game--analysis .shogi-game__opening-guide,
+.shogi-game--stack.shogi-game--analysis .shogi-game__portrait {
+  display: none;
+}
+.shogi-game--stack.shogi-game--analysis .shogi-game__coach {
+  min-height: 0;
+}
+.shogi-game--stack.shogi-game--short .shogi-game__coach,
+.shogi-game--stack.shogi-game--short .shogi-game__dialogue {
+  min-height: 3.6em;
+}
+.shogi-game--stack.shogi-game--analysis .shogi-game__dialogue {
+  min-height: 0;
+}
+.shogi-game--stack.shogi-game--short .shogi-game__portrait {
+  width: 3.4em;
+  height: 3.6em;
+}
+/*
+ * いま答える札(勝負メシ・作戦の提案・中断・飛車の振り先など)があるときは、札だけを出す。
+ * 作戦カード・「戦法・囲いを選ぶ」・案内の文はしまい、台詞は1行に縮めて顔もしまう(欄の高さと盤は変えない)。
+ */
+.shogi-game--stack .shogi-game__dock:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) .shogi-game__coach {
+  min-height: 2.2em;
+}
+.shogi-game--stack .shogi-game__dock:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) .shogi-game__dialogue {
+  min-height: 0;
+  padding-block: 0.3em;
+}
+.shogi-game--stack .shogi-game__dock:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) .shogi-game__portrait,
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__opening-guide:has(> .shogi-game__plan-interrupt, > .shogi-game__rook-choice) > :is(.shogi-game__opening-expand, .shogi-game__opening-plan, p) {
+  display: none;
+}
+/* 作戦カードは1行(小さな完成形・戦法と囲い・残りのマス・「完成形 ON」)。「作戦を変える」は、カードを押せば同じシートが開く。 */
+.shogi-game--stack .shogi-game__opening-plan {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.4em;
+}
+.shogi-game.shogi-game--stack .shogi-game__opening-plan-card {
+  gap: 0.5em;
+  padding: 0.2em 0.5em;
+}
+.shogi-game--stack .shogi-game__opening-plan-thumb {
+  flex-basis: 3.4em;
+  width: 3.4em;
+}
+.shogi-game--stack .shogi-game__opening-plan-text {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  column-gap: 0.7em;
+  font-size: 0.9em;
+}
+.shogi-game--stack .shogi-game__opening-plan-text > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shogi-game--stack .shogi-game__opening-plan-text small {
+  grid-column: 1 / -1;
+}
+.shogi-game--stack .shogi-game__opening-plan-actions {
+  flex-wrap: nowrap;
+}
+.shogi-game.shogi-game--stack .shogi-game__opening-plan-actions button {
+  flex: none;
+  padding-inline: 0.6em;
+}
+.shogi-game--stack .shogi-game__opening-plan-actions [data-plan-change],
+.shogi-game--stack .shogi-game__opening-plan-long {
+  display: none;
+}
+/* 案内の文(「先に受けよう：▲6八金」など)は1行。入りきらないところは「…」。 */
+.shogi-game--stack .shogi-game__opening-guide > p {
+  padding: 0.25em 0.5em;
+  overflow: hidden;
+  font-size: 0.85em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 札は、見出し1行(中断の理由は2行まで)と、ボタンを横1列にする(背の低い横画面も同じ)。 */
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__plan-interrupt,
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__rook-choice {
+  gap: 0.3em;
+  padding: 0.35em 0.45em;
+}
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__plan-interrupt > div,
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__rook-choice > div {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__plan-interrupt > p:first-child,
+:is(.shogi-game--stack, .shogi-game--side.shogi-game--short) .shogi-game__rook-choice > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.shogi-game--stack .shogi-game__opening-guide .shogi-game__plan-offer-basis {
+  font-size: 0.76em;
+}
+/* 背の低い画面では、作戦の提案の根拠(AIの読みの点数)を省く(提案そのものは台詞でも伝える。UI_Nintendo_Implementation.md 7-5の3)。 */
+.shogi-game--stack.shogi-game--short .shogi-game__opening-guide .shogi-game__plan-offer-basis {
+  display: none;
+}
+/* 対局の札: 中継の勝率を相手の行に並べて1行減らし、相手の名前の前の「対」を省く(docs/stable-board-layout-design.mdの2-4)。 */
+.shogi-game--stack .shogi-game__stage-band {
+  grid-template-columns: minmax(0, 1fr) minmax(9em, 50%);
+  column-gap: 0.6em;
+}
+.shogi-game--stack .shogi-game__stage-band > * {
+  grid-column: 1 / -1;
+}
+.shogi-game--stack .shogi-game__stage-band > .shogi-game__broadcast {
+  grid-row: 3;
+  grid-column: 2;
+}
+.shogi-game--stack .shogi-game__stage-band:has(> .shogi-game__broadcast) > .shogi-game__stage-opponent {
+  grid-row: 3;
+  grid-column: 1;
+}
+.shogi-game--stack .shogi-game__stage-band .shogi-game__stage-opponent {
+  flex-wrap: nowrap;
+}
+.shogi-game--stack .shogi-game__stage-vs {
+  display: none;
+}
+.shogi-game--stack .shogi-game__opponent-face {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+/* ===== レイアウト: 横並び（情報欄1列） ===== */
+.shogi-game--side {
+  grid-template-columns: var(--board-w) minmax(0, 34em);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "board header" "board summary" "board guide" "board coach" "board actions";
+  justify-content: center;
+}
+.shogi-game--side .shogi-game__board-shell,
+.shogi-game--wide .shogi-game__board-shell {
+  height: var(--board-h);
+  align-self: center;
+}
+.shogi-game--side .shogi-game__opening-guide {
+  max-height: 22em;
+}
+.shogi-game--side.shogi-game--analysis {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "board header" "board summary" "board analysis" "board coach" "board actions";
+}
+.shogi-game--side.shogi-game--analysis .shogi-game__opening-guide {
+  display: none;
+}
+.shogi-game--side.shogi-game--short {
+  gap: 0.4em;
+  padding: 0.4em;
+}
+.shogi-game--side.shogi-game--short .shogi-game__opening-guide h2 {
+  display: none;
+}
+/* 低い横画面では、補助を内容の高さまで広げつつ台詞欄の最低限の高さを残す。 */
+.shogi-game--side.shogi-game--short {
+  grid-template-rows: auto auto minmax(0, max-content) minmax(3.8em, 1fr) auto;
+}
+.shogi-game--side.shogi-game--short.shogi-game--analysis {
+  grid-template-rows: auto auto auto minmax(3.8em, 1fr) auto;
+}
+/* 横向きの解析は、解析の欄とやこび姫の一言を上下の2段にし、重ねない(8-1)。一言は欄の中でスクロールする。 */
+.shogi-game--side.shogi-game--analysis .shogi-game__coach {
+  min-height: 0;
+  overflow: hidden;
+}
+.shogi-game--side.shogi-game--analysis .shogi-game__dialogue {
+  overflow-y: auto;
+}
+.shogi-game--side.shogi-game--short .shogi-game__opening-guide {
+  max-height: none;
+}
+.shogi-game--side.shogi-game--short .shogi-game__assist-actions > button {
+  min-height: max(2.6em, 44px);
+}
+/*
+ * 背の低い画面で飛車の振り先などを選ぶあいだは、選ぶボタンを欄の中で隠さないよう(AGENTS.md)、
+ * ボタンを1行に並べ(「レイアウト: 縦積み」の札の決まり)、下の補足の文を省く(UI_Nintendo_Implementation.md 7-5の1と3)。
+ */
+.shogi-game--short .shogi-game__rook-choice ~ p {
+  display: none;
+}
+
+/* 立ち絵を欄いっぱいに表示し、台詞を下に重ねる（PC・タブレット横）。 */
+.shogi-game--wide .shogi-game__coach,
+.shogi-game--side:not(.shogi-game--short):not(.shogi-game--analysis) .shogi-game__coach {
+  min-height: 6em;
+}
+.shogi-game--wide .shogi-game__portrait,
+.shogi-game--side:not(.shogi-game--short):not(.shogi-game--analysis) .shogi-game__portrait {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+.shogi-game--wide .shogi-game__portrait::after,
+.shogi-game--side:not(.shogi-game--short):not(.shogi-game--analysis) .shogi-game__portrait::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0 55%, rgba(23, 38, 50, 0.6) 100%);
+  content: "";
+}
+.shogi-game--wide .shogi-game__dialogue,
+.shogi-game--side:not(.shogi-game--short):not(.shogi-game--analysis) .shogi-game__dialogue {
+  max-height: 60%;
+}
+.shogi-game--side.shogi-game--short .shogi-game__portrait,
+.shogi-game--side.shogi-game--analysis .shogi-game__portrait {
+  width: 3.4em;
+  height: 3.8em;
+  border-bottom: 2px solid var(--amber);
+}
+.shogi-game--side.shogi-game--short .shogi-game__dialogue,
+.shogi-game--side.shogi-game--analysis .shogi-game__dialogue {
+  min-height: 3.8em;
+  max-height: 100%;
+}
+.shogi-game--side.shogi-game--short .shogi-game__coach {
+  align-self: stretch;
+  align-items: stretch;
+}
+.shogi-game--side.shogi-game--short .shogi-game__portrait {
+  align-self: flex-end;
+}
+
+/* ===== レイアウト: PC（盤を中央） ===== */
+.shogi-game--wide {
+  grid-template-columns: minmax(0, 30em) var(--board-w) minmax(0, 30em);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "summary board header"
+    "guide board coach"
+    "kifu board coach"
+    "kifu board actions";
+  justify-content: center;
+}
+.shogi-game--wide.shogi-game--analysis {
+  grid-template-areas:
+    "summary board header"
+    "guide board coach"
+    "analysis board coach"
+    "analysis board actions";
+}
+.shogi-game--wide.shogi-game--analysis .shogi-game__kifu {
+  display: none;
+}
+.shogi-game--wide .shogi-game__header {
+  flex-wrap: wrap;
+}
+.shogi-game--wide .shogi-game__status {
+  flex-basis: 100%;
+}
+.shogi-game--wide .shogi-game__toolbar {
+  flex: 1 1 auto;
+}
+.shogi-game--wide .shogi-game__toolbar > button {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* 見出しの操作は画面の外へ出さない(docs/stable-board-layout-design.mdの8-1)。 */
+.shogi-game--wide .shogi-game__toolbar {
+  min-width: 0;
+}
+.shogi-game--wide .shogi-game__summary {
+  /* 右の見出し（状態と操作の2段）の高さに引き伸ばさず、内容の高さにする。 */
+  align-self: start;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.3em;
+  padding: 0.5em 0.7em;
+  font-size: 0.95em;
+}
+.shogi-game--wide .shogi-game__summary span {
+  white-space: normal;
+}
+.shogi-game--wide .shogi-game__opening-guide {
+  max-height: 26em;
+}
+
+/* ===== 補助ダイアログ ===== */
+.shogi-game__error {
+  position: absolute;
+  z-index: 90;
+  top: 3.8em;
+  left: 50%;
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+  width: min(34em, calc(100% - 1.2em));
+  padding: 0.55em 0.55em 0.55em 0.9em;
+  border: 1px solid var(--amber);
+  border-radius: 0.3em;
+  border-color: var(--rust);
+  color: var(--ivory);
+  background: var(--slate);
+  box-shadow: 0 0.6em 1.6em rgba(7, 18, 26, 0.5);
+  font-size: 0.88em;
+  transform: translateX(-50%);
+}
+.shogi-game__error p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.shogi-game .shogi-game__error button {
+  flex: none;
+  min-width: 2.2em;
+  min-height: max(2.2em, 44px);
+  padding: 0;
+}
+.shogi-game__confirm {
+  position: absolute;
+  z-index: 95;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1em;
+  background: rgba(7, 18, 26, 0.72);
+  backdrop-filter: blur(0.2rem);
+}
+.shogi-game__confirm-panel {
+  width: min(22em, 100%);
+  padding: 1.2em;
+  border: 1px solid rgba(241, 165, 76, 0.78);
+  border-top: 4px solid var(--amber);
+  border-radius: 0.3em;
+  background: var(--slate);
+  box-shadow: 0 1em 2.5em rgba(7, 18, 26, 0.58);
+  text-align: center;
+}
+.shogi-game__confirm-panel h2 {
+  margin: 0 0 0.4em;
+  font-size: 1.3em;
+}
+.shogi-game__confirm-panel p {
+  margin: 0 0 1em;
+  color: var(--muted);
+}
+/* 図鑑の棚。ホームの「しらべる」と同じ絵の大きなボタンを並べる。 */
+.shogi-game__dex-shelf {
+  z-index: 96;
+}
+.shogi-game__dex-shelf-panel {
+  width: min(30em, 100%);
+  max-height: calc(100% - 1em);
+  overflow-y: auto;
+}
+.shogi-game__confirm-panel > .shogi-game__dex-shelf-items {
+  grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+  margin-bottom: 0.8em;
+}
+.shogi-game .shogi-game__dex-shelf-item {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  min-height: 44px;
+  padding: 0.6em 0.4em;
+}
+.shogi-game .shogi-game__dex-shelf-icon {
+  width: 2.2em;
+  height: 2.2em;
+}
+.shogi-game__dex-shelf-item small {
+  color: var(--muted);
+  font-size: 0.78em;
+}
+.shogi-game__dex-shelf-close {
+  width: 100%;
+}
+/* 対局の上に開いた図鑑。対局は残したまま隠し、盤の中の大きなz-indexが図鑑の上に出ないようにする。 */
+.shogi-game--dex-over-match > :not(.shogi-dex):not(.opening-maker) {
+  visibility: hidden;
+}
+.shogi-game__confirm-panel > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6em;
+}
+.shogi-welcome {
+  width: min(26em, 100%);
+  max-height: calc(100% - 1em);
+  overflow-y: auto;
+}
+.shogi-welcome__chara {
+  display: block;
+  width: 4.5em;
+  height: auto;
+  margin: 0 auto 0.3em;
+  image-rendering: pixelated;
+}
+.shogi-welcome__choices {
+  display: grid;
+  gap: 0.55em;
+  margin: 0 0 0.7em;
+  padding: 0;
+  list-style: none;
+}
+.shogi-game .shogi-welcome__choices button {
+  display: grid;
+  gap: 0.25em;
+  width: 100%;
+  padding: 0.7em 0.95em;
+  text-align: left;
+}
+.shogi-welcome__choices strong {
+  color: var(--amber);
+  font-size: 1.08em;
+}
+.shogi-welcome__choices small {
+  color: var(--muted);
+  font-weight: 500;
+  line-height: 1.4;
+}
+/* 棋力測定の最初の相手の札。押す前に、最初の相手の段級位が分かるように1行添える。 */
+/* 札が5枚になるので、やこび姫を小さくして、縦長のスマホでも「やめる」まで1画面に収める(U:7-5)。 */
+.shogi-measure-start .shogi-welcome__chara { width: 3.2em; }
+.shogi-measure-start .shogi-welcome__choices button { padding-block: 0.5em; }
+.shogi-welcome__choices .shogi-measure-start__opponent {
+  color: var(--ivory);
+  font-weight: 700;
+}
+/*
+ * データリセットの種類を選ぶ札(docs/data-reset-design.md)。8つの札を縦長のスマホで1画面に収めるよう詰める(U:7-5)。
+ * いちばん下の「すべて」は、ほかと違う重い操作なので赤い縁で分ける(色だけでなく位置でも分かる。U:7-3)。
+ */
+.shogi-data-reset .shogi-welcome__choices { gap: 0.4em; }
+.shogi-game .shogi-data-reset .shogi-welcome__choices button { gap: 0.1em; padding-block: 0.45em; }
+.shogi-game .shogi-data-reset .shogi-welcome__choices .shogi-data-reset__all { border-color: #d9534f; }
+.shogi-data-reset .shogi-data-reset__all strong { color: #f08a86; }
+/* 大会ごとの札は2列にして1画面に収める。大会すべては横いっぱい */
+.shogi-data-reset .shogi-data-reset__parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shogi-data-reset .shogi-data-reset__parts-all { grid-column: 1 / -1; }
+/* 棋力テストの結果(docs/skill-assessment-design.mdの4-5)。見立てと幅、力ごとの見立ての棒、竜王戦への道。 */
+.shogi-skill-report .shogi-welcome__chara { width: 3.2em; }
+.shogi-skill-report__range {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.shogi-skill-report__abilities {
+  display: grid;
+  gap: 0.35em;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shogi-skill-report__abilities li {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) 6.5em;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.9em;
+}
+.shogi-skill-report__ability-label {
+  font-weight: 700;
+  text-align: left;
+}
+.shogi-skill-report__bar {
+  height: 0.6em;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.15);
+  overflow: hidden;
+}
+.shogi-skill-report__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #f1a54c);
+}
+.shogi-skill-report__ability-grade {
+  color: var(--ivory);
+  text-align: right;
+  white-space: nowrap;
+}
+.shogi-skill-report__praise {
+  margin: 0;
+  color: var(--ivory);
+  font-weight: 700;
+}
+.shogi-skill-report__tesuji {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em 0.5em;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.shogi-skill-report__tesuji span {
+  padding: 0.05em 0.6em;
+  border: 1px solid rgba(255, 252, 244, 0.35);
+  border-radius: 999px;
+  color: var(--ivory);
+}
+/* 解けた手筋は、アクセントの色で塗る(色だけでなく塗りの有無でも分かる)。 */
+.shogi-skill-report__tesuji span.is-solved {
+  border-color: var(--accent, #f1a54c);
+  color: var(--night-deep, #172632);
+  background: var(--accent, #f1a54c);
+  font-weight: 700;
+}
+.shogi-game .shogi-welcome__skip {
+  min-height: max(2.2em, 44px);
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+}
+.shogi-game .shogi-game__confirm-primary {
+  border-color: var(--amber);
+  color: var(--night-deep);
+  background: var(--amber);
+}
+/* プレイヤー名の札。入力欄は押せる高さ44px以上(U:7-4)、文字は16px以上(スマホで拡大されないように)。 */
+.shogi-game__name-panel { width: min(26em, 100%); max-height: calc(100dvh - 2em); overflow-y: auto; }
+.shogi-game .shogi-game__name-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 1em;
+  padding: 0.4em 0.7em;
+  border: 2px solid var(--amber);
+  border-radius: 0.5em;
+  color: #1d303f;
+  background: #fffcf4;
+  font: inherit;
+  font-size: max(16px, 1.1em);
+  font-weight: 700;
+}
+.shogi-game .shogi-game__name-input:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+/* 入れ方の切り替え(そのまま／名字と名前に分ける)。選んでいる方は塗りで見せる(色だけに頼らず、太字と縁も)。 */
+.shogi-game .shogi-game__name-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4em;
+  margin: 0 0 0.8em;
+}
+.shogi-game .shogi-game__name-panel .shogi-game__name-modes button {
+  min-height: 44px;
+  margin: 0;
+  padding: 0.3em 0.4em;
+  border: 2px solid var(--amber);
+  border-radius: 0.5em;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.92em;
+  font-weight: 600;
+}
+.shogi-game .shogi-game__name-panel .shogi-game__name-modes button[aria-checked="true"] {
+  color: #1d303f;
+  background: var(--amber);
+  font-weight: 900;
+}
+.shogi-game .shogi-game__name-panel .shogi-game__name-modes button[aria-checked="true"]::before { content: "✓ "; }
+.shogi-game .shogi-game__name-panel .shogi-game__name-modes button[aria-checked="false"]:hover { color: inherit; background: rgba(241, 165, 76, 0.18); }
+.shogi-game .shogi-game__name-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.6em;
+}
+.shogi-game .shogi-game__name-split label { display: grid; gap: 0.2em; font-size: 0.9em; font-weight: 700; }
+.shogi-game .shogi-game__name-split .shogi-game__name-input { margin-bottom: 0.6em; }
+.shogi-game .shogi-game__name-preview { margin: 0 0 1em; font-size: 0.9em; line-height: 1.6; }
+/* 百花の呼び方(4つのボタンと、分けて入れたときの名字／名前)。 */
+.shogi-game .shogi-game__name-call { margin: 0 0 0.6em; padding: 0; border: 0; }
+.shogi-game .shogi-game__name-call legend { margin: 0 0 0.3em; padding: 0; font-size: 0.9em; font-weight: 700; }
+.shogi-game .shogi-game__name-call .shogi-game__name-modes { margin-bottom: 0.4em; }
+.shogi-game .shogi-game__name-modes--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shogi-game .shogi-game__confirm-danger {
+  border-color: var(--rust);
+  color: var(--night-deep);
+  background: var(--rust);
+}
+
+/* ===== 対局準備 ===== */
+/* 設定は明るい用紙に「項目: 値 [変更]」の行で並べ、先手・後手・共通の条件を区切り線で分ける。 */
+.shogi-game__pregame {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.6em, 3vw, 2.5em);
+  background: rgba(23, 38, 50, 0.96);
+  backdrop-filter: blur(0.4rem);
+  --pregame-paper: #fffcf4;
+  --pregame-ink: #1d303f;
+  --pregame-sub: #56646f;
+  --pregame-frame: #c98a3d;
+  --pregame-rule: #d9cfbd;
+  --pregame-value: #b4401c;
+  --pregame-button: #3f4b55;
+  --pregame-button-shadow: #252d33;
+}
+.shogi-game__pregame-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(40em, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border: 3px solid var(--pregame-frame);
+  border-radius: 0.6em;
+  color: var(--pregame-ink);
+  background: var(--pregame-paper);
+  box-shadow: 0 1.2em 3em rgba(7, 18, 26, 0.52);
+}
+.shogi-game__pregame-titlebar {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  padding: 0.6em 7em;
+  background: var(--pregame-frame);
+  text-align: center;
+}
+.shogi-game__pregame-titlebar h2 {
+  margin: 0;
+  color: var(--pregame-paper);
+  font-size: 1.25em;
+  letter-spacing: 0.12em;
+}
+/*
+ * 上下中央はtransformを使わずに揃える。ボタン共通のホバーがtransformを上書きすると、
+ * ボタンが沈んでカーソルから外れ、押せなくなるため。
+ */
+.shogi-game .shogi-game__pregame-back {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.5em;
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  height: fit-content;
+  min-height: max(2.5em, 44px);
+  margin-block: auto;
+  padding: 0.3em 1em;
+  border: 1px solid rgba(255, 252, 244, 0.7);
+  border-radius: 999px;
+  color: var(--pregame-paper);
+  background: transparent;
+  box-shadow: none;
+  font-size: 1em;
+  font-weight: 700;
+}
+.shogi-game__pregame-body {
+  padding: 0 1.1em;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.shogi-game__pregame-kind {
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+  padding: 0.9em 0;
+}
+.shogi-game__pregame-kind > small {
+  color: var(--pregame-sub);
+  font-size: 0.8em;
+}
+.shogi-game__segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: min(22em, 100%);
+  padding: 3px;
+  border-radius: 999px;
+  background: #ebe4d6;
+}
+.shogi-game .shogi-game__segmented button {
+  min-height: max(2.3em, 44px);
+  padding: 0.3em 0.8em;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pregame-sub);
+  background: transparent;
+  box-shadow: none;
+}
+.shogi-game .shogi-game__segmented button[aria-checked="true"] {
+  color: var(--pregame-ink);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(29, 48, 63, 0.25);
+}
+.shogi-game__pregame-section {
+  display: grid;
+  gap: 0.6em;
+  padding: 0.9em 0;
+  border-top: 2px solid var(--pregame-rule);
+}
+.shogi-game__pregame-side-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 0.7em;
+  align-items: center;
+}
+.shogi-game__pregame-side-label {
+  min-width: 3.2em;
+  font-size: 1.05em;
+  font-weight: 800;
+}
+.shogi-game__pregame-side-label small {
+  display: block;
+  color: var(--pregame-sub);
+  font-size: 0.72em;
+  font-weight: 600;
+}
+/* 先手は玉、後手は王の駒画像で表す。どちらも正位置で読めるよう先手向きの画像を使う。 */
+.shogi-game__pregame-avatar {
+  display: block;
+  flex: none;
+  width: 2.4em;
+  height: 2.7em;
+  object-fit: contain;
+  user-select: none;
+}
+.shogi-game__pregame-name {
+  display: grid;
+  min-width: 0;
+}
+.shogi-game__pregame-name strong {
+  overflow: hidden;
+  color: var(--pregame-value);
+  font-size: 1.2em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shogi-game__pregame-name small {
+  color: var(--pregame-sub);
+  font-size: 0.85em;
+}
+.shogi-game .shogi-game__pregame-swap {
+  display: grid;
+  place-items: center;
+  width: max(2.7em, 44px);
+  min-height: max(2.7em, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 0.35em;
+  background: var(--pregame-button);
+  box-shadow: 0 2px 0 var(--pregame-button-shadow);
+}
+.shogi-game__pregame-swap svg {
+  width: 1.6em;
+  height: 1.6em;
+  fill: none;
+  stroke: var(--pregame-paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+.shogi-game__pregame-rows {
+  display: grid;
+  gap: 0.45em;
+}
+.shogi-game__pregame-side .shogi-game__pregame-rows {
+  padding-left: 3.9em;
+}
+.shogi-game__pregame-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 0.55em;
+  align-items: center;
+  /* 下の::afterで上下に広げる分と合わせ、行の押せる高さを44px以上にする(UI_Nintendo_Implementation.md 7-4)。 */
+  min-height: max(2.4em, 38px);
+  border-radius: 0.4em;
+}
+/*
+ * 「変更」ボタンの押せる範囲を行全体へ広げ、項目名や値を押しても選択シートが開くようにする。
+ * ボタンは1つのままなので、キーボードと読み上げでの操作は変わらない。
+ */
+.shogi-game .shogi-game__pregame-row .shogi-game__pregame-change:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: -0.25em -0.4em;
+  border-radius: 0.4em;
+}
+/* 押したときに沈ませると広げた範囲もずれ、行の端を押したときにクリックが外れるため、この行のボタンは沈ませない。 */
+.shogi-game .shogi-game__pregame-row .shogi-game__pregame-change:active {
+  transform: none;
+}
+@media (hover: hover) {
+  .shogi-game__pregame-row:has(.shogi-game__pregame-change:not(:disabled)):hover {
+    background: rgba(201, 138, 62, 0.1);
+  }
+}
+/* あなたの作戦の行は「おまかせ」と「変更」の2つのボタンを持つ。行全体を押せる範囲は「変更」に任せ、「おまかせ」はその上に出す。 */
+.shogi-game__pregame-plan-buttons {
+  display: inline-flex;
+  gap: 0.4em;
+}
+.shogi-game .shogi-game__pregame-row .shogi-game__pregame-auto {
+  position: relative;
+  z-index: 1;
+  background: var(--pregame-value);
+}
+.shogi-game .shogi-game__pregame-row .shogi-game__pregame-auto::after {
+  content: none;
+}
+.shogi-game__pregame-row-label {
+  font-weight: 600;
+}
+.shogi-game__pregame-value {
+  color: var(--pregame-value);
+  font-weight: 800;
+}
+.shogi-game__pregame-value--muted {
+  color: var(--pregame-sub);
+  font-weight: 600;
+}
+.shogi-game .shogi-game__pregame-change {
+  min-height: 2.1em;
+  padding: 0.2em 0.95em;
+  border: 0;
+  border-radius: 0.35em;
+  color: var(--pregame-paper);
+  background: var(--pregame-button);
+  box-shadow: 0 2px 0 var(--pregame-button-shadow);
+  font-size: 0.92em;
+}
+.shogi-game .shogi-game__pregame-change:disabled {
+  border: 0;
+  color: #8e969c;
+  background: #e2ddd3;
+  box-shadow: none;
+}
+.shogi-game .shogi-game__switch {
+  position: relative;
+  width: 3.3em;
+  min-height: 1.9em;
+  height: 1.9em;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #cfc7b8;
+  box-shadow: inset 0 1px 2px rgba(29, 48, 63, 0.25);
+}
+.shogi-game__switch > span {
+  position: absolute;
+  top: 0.2em;
+  left: 0.2em;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(29, 48, 63, 0.35);
+  transition: transform 150ms ease;
+}
+.shogi-game .shogi-game__switch[aria-checked="true"] {
+  background: #5dbb63;
+}
+.shogi-game__switch[aria-checked="true"] > span {
+  transform: translateX(1.4em);
+}
+.shogi-game__pregame-message {
+  margin: 0;
+  color: var(--pregame-sub);
+  font-size: 0.8em;
+}
+.shogi-game__pregame-message--error {
+  color: #b3261e;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-game__pregame-change:not(:disabled):hover,
+  .shogi-game .shogi-game__pregame-swap:not(:disabled):hover {
+    background-color: #53616c;
+  }
+  .shogi-game .shogi-game__segmented button:not(:disabled):hover {
+    background-color: rgba(255, 255, 255, 0.6);
+  }
+  .shogi-game .shogi-game__segmented button[aria-checked="true"]:not(:disabled):hover {
+    background-color: #fff;
+  }
+  .shogi-game .shogi-game__switch:not(:disabled):hover {
+    background-color: #c2b9a8;
+  }
+  .shogi-game .shogi-game__switch[aria-checked="true"]:not(:disabled):hover {
+    background-color: #52aa58;
+  }
+  .shogi-game .shogi-game__pregame-back:not(:disabled):hover {
+    border-color: var(--pregame-paper);
+    background-color: rgba(255, 252, 244, 0.15);
+  }
+}
+/*
+ * 背の低い画面では、区切りの余白を詰めて、押せる高さ(44px)を保ったまま1画面に収める
+ * (UI_Nintendo_Implementation.md 7-4・7-5)。
+ */
+@media (max-height: 800px) {
+  .shogi-game__pregame-kind { padding: 0.55em 0; }
+  .shogi-game__pregame-section { gap: 0.45em; padding: 0.45em 0; }
+  .shogi-game__pregame-rows { gap: 0.3em; }
+}
+/* 小さなスマホの縦向きでは、対局の種類の補足の文を省く(7-5の3。種類の名前は残す)。 */
+@media (orientation: portrait) and (max-height: 700px) {
+  .shogi-game__pregame-kind > small { display: none; }
+}
+/*
+ * 説明の文の中の「おすすめにする」は、文の高さのまま、押せる範囲だけ上下に広げて44px以上にする(7-4)。
+ * 欄の最後の行なので、下へ広げすぎると欄がスクロールする。上(文の1行目の側)へ多めに広げる。
+ */
+.shogi-game .shogi-game__pregame-message .shogi-game__pregame-change {
+  position: relative;
+}
+.shogi-game .shogi-game__pregame-message .shogi-game__pregame-change:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: -18px -4px -5px;
+}
+/* 学習対局の開始局面。1つだけ選ぶ設定だが、見た目はチェックボックスにする。 */
+.shogi-game__pregame-start-type {
+  gap: 0.45em;
+}
+.shogi-game__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 1.1em;
+}
+.shogi-game .shogi-game__check {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  min-height: max(2.3em, 44px);
+  padding: 0.2em 0.1em;
+  border: 0;
+  color: var(--pregame-ink);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.shogi-game__check-box {
+  position: relative;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  border: 2px solid #8a7a63;
+  border-radius: 0.25em;
+  background: #fff;
+}
+.shogi-game__check[aria-checked="true"] .shogi-game__check-box {
+  border-color: #4a9f50;
+  background: #5dbb63;
+}
+.shogi-game__check[aria-checked="true"] .shogi-game__check-box::after {
+  position: absolute;
+  top: 0.08em;
+  left: 0.36em;
+  width: 0.35em;
+  height: 0.7em;
+  border: solid #fff;
+  border-width: 0 0.18em 0.18em 0;
+  content: "";
+  transform: rotate(45deg);
+}
+.shogi-game .shogi-game__check[aria-checked="true"] {
+  color: var(--pregame-value);
+  font-weight: 800;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-game__check:not(:disabled):hover {
+    background-color: transparent;
+  }
+  .shogi-game .shogi-game__check:not(:disabled):hover .shogi-game__check-box {
+    border-color: var(--pregame-frame);
+  }
+}
+/* 新しく現れた行。背景を点滅させ、左で矢印を動かして気づかせる。 */
+.shogi-game__pregame-row--fresh {
+  margin-inline: -0.4em;
+  padding-inline: 0.4em;
+  border-radius: 0.4em;
+  animation: shogi-pregame-fresh 1s ease-in-out 3;
+}
+.shogi-game__pregame-fresh {
+  width: 0;
+  height: 0;
+  border-top: 0.45em solid transparent;
+  border-bottom: 0.45em solid transparent;
+  border-left: 0.7em solid #e3742b;
+  animation: shogi-pregame-arrow 0.6s ease-in-out infinite alternate;
+}
+@keyframes shogi-pregame-fresh {
+  0%, 100% { background-color: transparent; }
+  50% { background-color: #fbdcc0; }
+}
+@keyframes shogi-pregame-arrow {
+  from { transform: translateX(-0.3em); }
+  to { transform: translateX(0.15em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__pregame-row--fresh {
+    background-color: #fbe6d2;
+    animation: none;
+  }
+  .shogi-game__pregame-fresh {
+    animation: none;
+  }
+}
+/* 開始ボタンは用紙の下端に固定し、長い設定でも押しやすくする。 */
+.shogi-game__pregame-footer {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+  padding: 0.7em 1.1em 0.9em;
+  border-top: 2px solid var(--pregame-rule);
+}
+.shogi-game__pregame-note {
+  margin: 0;
+  color: var(--pregame-sub);
+  font-size: 0.85em;
+  text-align: center;
+}
+.shogi-game .shogi-game__pregame-start {
+  width: min(18em, 100%);
+  min-height: max(3em, 44px);
+  border-color: var(--amber-shadow);
+  color: var(--night-deep);
+  background: var(--amber);
+  box-shadow: 0 3px 0 var(--amber-shadow);
+  font-size: 1.1em;
+  font-weight: 800;
+}
+.shogi-game .shogi-game__pregame-start:disabled {
+  border-color: var(--pregame-rule);
+  color: #8e969c;
+  background: #e2ddd3;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-game__pregame-start:not(:disabled):hover {
+    background-color: #f5b563;
+  }
+}
+.shogi-game--narrow .shogi-game__pregame-body {
+  padding: 0 0.8em;
+}
+.shogi-game--narrow .shogi-game__pregame-titlebar {
+  padding-inline: 3.4em;
+}
+/* 狭い画面では戻るボタンを矢印だけにして、見出しと重ねない。 */
+.shogi-game--narrow .shogi-game__pregame-side .shogi-game__pregame-rows {
+  padding-left: 0.2em;
+}
+
+/* ===== 終局 ===== */
+.shogi-game__result {
+  position: absolute;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  padding: 1em;
+  background: rgba(23, 38, 50, 0.86);
+  backdrop-filter: blur(0.35rem);
+  animation: result-backdrop-in 360ms ease-out both;
+}
+.shogi-game__result--measure { --result-accent: #f1a54c; }
+.shogi-game__tournament-name { margin: 0.2em 0 0.6em; opacity: 0.8; }
+.shogi-game__tournament-title { margin: 0 0 0.8em; font-weight: 700; }
+/* 棋力の測定中の札: 太い棒(CPUの「考えています」と同じ色と流れ方)、段階と割合、やこび姫の話。 */
+.shogi-game .shogi-game__measure-wait h2 { font-size: clamp(1.6em, 6vw, 2.2em); white-space: nowrap; }
+.shogi-game__measure-wait p { margin: 0.4em 0 0.8em; }
+.shogi-game__measure-bar { display: grid; gap: 0.35em; margin: 0.6em 0 1em; }
+.shogi-game__measure-bar .shogi-game__think-track { height: 0.9em; }
+.shogi-game__measure-steps { display: flex; justify-content: space-between; gap: 0.6em; font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.shogi-game__measure-steps span { opacity: 0.85; }
+.shogi-game__measure-steps strong { color: var(--result-accent, var(--amber)); }
+.shogi-game .shogi-game__measure-tip { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); align-items: center; gap: 0.6em; min-height: 3.6em; text-align: left; font-size: 0.9em; line-height: 1.5; }
+.shogi-game__measure-tip img { width: 100%; height: auto; image-rendering: pixelated; }
+.shogi-game__measure-rating { margin: 0.4em 0 0; }
+.shogi-game__measure-rating strong { font-size: 2.6em; }
+.shogi-game__measure-range,
+.shogi-game__measure-note { margin: 0.3em 0 0.8em; font-size: 0.85em; opacity: 0.8; }
+/* 確かめの1局の案内。測定の色の縁で、結果の数字のすぐ下に置く(docs/skill-measure-design.mdの8章)。 */
+.shogi-game .shogi-game__measure-confirm {
+  display: grid;
+  gap: 0.5em;
+  margin: 0 0 0.8em;
+  padding: 0.6em 0.8em;
+  border-left: 4px solid var(--measure-accent);
+  border-radius: 0.4em;
+  background: rgba(241, 165, 76, 0.1);
+  text-align: left;
+}
+.shogi-game .shogi-game__measure-confirm p { margin: 0; font-size: 0.9em; line-height: 1.5; }
+.shogi-game__result-panel {
+  position: relative;
+  width: min(32em, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(1.2em, 4vw, 2.8em);
+  border: 1px solid var(--result-accent);
+  border-top-width: 4px;
+  border-radius: 0.3em;
+  color: var(--ivory);
+  background: var(--night-deep);
+  box-shadow: 0 1.2em 3.2em rgba(7, 18, 26, 0.62);
+  text-align: center;
+  animation: result-panel-in 620ms cubic-bezier(0.2, 1.3, 0.3, 1) both;
+}
+.shogi-game__result--victory {
+  --result-accent: var(--amber);
+  --result-glow: rgba(241, 165, 76, 0.18);
+}
+.shogi-game__result--defeat {
+  --result-accent: var(--lavender);
+  --result-glow: rgba(215, 209, 253, 0.16);
+}
+.shogi-game__result--draw {
+  --result-accent: rgba(255, 252, 244, 0.7);
+  --result-glow: rgba(255, 252, 244, 0.12);
+}
+.shogi-game__result h2 {
+  margin: 0;
+  color: var(--ivory);
+  font-size: clamp(2.6em, 12vmin, 4.6em);
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  text-shadow: 0 0.15rem 0 var(--slate);
+}
+.shogi-game__result--defeat h2 {
+  animation: result-defeat-pulse 2.2s ease-in-out infinite;
+}
+/* 決まり手。勝ち負けのすぐ下に置き、何で終わったかを一行で伝える。 */
+.shogi-game__result-lead {
+  margin: 0.8em 0 0;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+/* レーティングの増減は、上がったときだけ琥珀色の札にして嬉しさを伝える。 */
+.shogi-game__result-rating {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: baseline;
+  margin: 0.7em 0 0;
+  padding: 0.3em 0.9em;
+  border: 1px solid rgba(255, 252, 244, 0.35);
+  border-radius: 999px;
+  background: rgba(43, 70, 91, 0.6);
+}
+.shogi-game__result-rating strong { font-size: 1.25em; }
+.shogi-game__result-rating span { font-weight: 800; }
+.shogi-game__result-rating--up {
+  border-color: var(--amber);
+  color: var(--night-deep);
+  background: var(--amber);
+}
+/* 手合割・戦型などの記録は、見たい人だけが開く。 */
+.shogi-game__result-record {
+  margin: 0.6em 0 0.7em;
+  text-align: left;
+}
+/* 開く見出しは小さな文字のまま、押せる高さを44px以上にする(7-4)。 */
+.shogi-game__result-record summary {
+  width: fit-content;
+  margin-inline: auto;
+  padding: max(0.3em, calc((44px - 1.45em) / 2)) 0.8em;
+  color: var(--muted);
+  font-size: 0.9em;
+  cursor: pointer;
+}
+.shogi-game__result-details {
+  display: grid;
+  gap: 0.45em;
+  margin: 0.6em 0 0;
+  text-align: left;
+}
+.shogi-game__result-details > div {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 0.75em;
+  padding: 0.5em 0.65em;
+  border-bottom: 1px solid rgba(241, 165, 76, 0.3);
+  background: rgba(43, 70, 91, 0.35);
+}
+.shogi-game__result-details dt {
+  color: var(--result-accent);
+  font-weight: 700;
+}
+.shogi-game__result-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.shogi-game .shogi-game__rematch {
+  border-color: var(--amber);
+  color: var(--night-deep);
+  background: var(--amber);
+  box-shadow: 0 2px 0 var(--amber-shadow);
+}
+/* 通常の対局の結果では「対局を振り返る」を主役にし、ホームへ戻るボタンは脇役の色にする。 */
+.shogi-game .shogi-game__guided-start--result ~ .shogi-game__result-actions .shogi-game__rematch {
+  border-color: rgba(241, 165, 76, 0.68);
+  color: var(--ivory);
+  background: var(--slate);
+  box-shadow: 0 2px 0 rgba(10, 25, 35, 0.72);
+}
+/* 「もう一局」を主役にする(リトライは迅速に)。そのときは「対局を振り返る」を二番手の色にする。 */
+.shogi-game .shogi-game__rematch--primary {
+  width: 100%;
+  min-height: 3.2em;
+  margin: 1em 0 0.5em;
+  font-size: 1.2em;
+}
+.shogi-game .shogi-game__rematch--primary ~ .shogi-game__guided-start--result,
+.shogi-game .shogi-game__result-retry ~ .shogi-game__guided-start--result {
+  border-color: rgba(241, 165, 76, 0.68);
+  color: var(--ivory);
+  background: var(--slate);
+  box-shadow: 0 2px 0 rgba(10, 25, 35, 0.72);
+  font-size: 1em;
+}
+/* 次にすること(もう一局・振り返る・ホームへ)のまとまり。ふだんは並びに影響させない。 */
+.shogi-game__result-next { display: contents; }
+/* 負けたあとの一言と、級・段が上がったときの一言。 */
+.shogi-game__result-cheer {
+  margin: 0.4em 0 0;
+  color: var(--result-accent);
+  font-weight: 700;
+}
+.shogi-game__result-grade-up {
+  margin: 0.6em 0 0;
+  color: var(--amber);
+  font-size: 1.2em;
+  font-weight: 900;
+}
+/* 次の級・段までの帯。やこびノートの帯と同じ形にする。 */
+.shogi-game__result-goal {
+  margin: 0.7em auto 0;
+  max-width: 22em;
+}
+.shogi-game__result-goal p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.3em;
+  font-size: 0.92em;
+}
+.shogi-game__result-goal b {
+  color: var(--amber);
+}
+.shogi-game__result-goal-bar {
+  height: 0.6em;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.18);
+}
+.shogi-game__result-goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--amber);
+}
+/* この対局で手に入った印。初めてのものを琥珀色で大きく、前にも組んだ形と次の着せ替えまでの残りは小さく出す。 */
+.shogi-game__result-collection {
+  margin: 0.8em auto 0;
+  max-width: 24em;
+  padding: 0.55em 0.8em;
+  border: 1px solid rgba(241, 165, 76, 0.55);
+  border-radius: 0.5em;
+  background: rgba(43, 70, 91, 0.45);
+  text-align: left;
+}
+.shogi-game__result-collection p,
+.shogi-game__result-collection ul {
+  margin: 0.25em 0 0;
+}
+.shogi-game__result-collection > :first-child {
+  margin-top: 0;
+}
+.shogi-game__result-collection ul {
+  display: grid;
+  gap: 0.2em;
+  padding: 0;
+  list-style: none;
+}
+.shogi-game__result-collection-title {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.shogi-game__result-collection-new {
+  color: var(--amber);
+  font-weight: 800;
+}
+.shogi-game__result-collection-new small {
+  display: block;
+  color: var(--ivory);
+  font-size: 0.82em;
+  font-weight: 600;
+}
+.shogi-game__result-collection-new::before {
+  content: "★ ";
+}
+.shogi-game__result-collection-repeat,
+.shogi-game__result-collection-next {
+  font-size: 0.88em;
+}
+.shogi-game__result-collection-plans {
+  color: var(--ivory);
+  font-weight: 700;
+}
+.shogi-game__result-collection-plans em {
+  margin-right: 0.4em;
+  padding: 0.05em 0.4em;
+  border-radius: 0.3em;
+  color: #fff;
+  background: #c0392b;
+  font-size: 0.75em;
+  font-style: normal;
+}
+.shogi-game__result-collection-theme {
+  color: var(--lavender);
+  font-weight: 700;
+}
+/* 同じLvに続けて負けたときの選択肢。挑戦を続ける道を先頭にし、3つを同じ大きさで並べる。 */
+.shogi-game__result-retry {
+  margin: 1em 0 0.5em;
+}
+.shogi-game__result-retry p {
+  margin: 0 0 0.5em;
+  font-weight: 700;
+}
+.shogi-game__result-retry-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+  gap: 0.5em;
+}
+.shogi-game__result-retry-choices button {
+  min-width: 0;
+  min-height: max(3em, 44px);
+}
+.shogi-game__result-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+  gap: 0.65em;
+}
+.shogi-game__result-actions button {
+  min-width: 0;
+  min-height: max(3em, 44px);
+}
+/* 解析レベルの選択。結果画面では棋譜解析ボタンの下、解析メニューでは項目の1つとして置く。 */
+.shogi-game__skill {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(255, 252, 244, 0.35);
+  border-left: 5px solid #f1a54c;
+  border-radius: 0.4rem;
+  background: rgba(29, 48, 63, 0.8);
+  font-size: 0.9em;
+}
+.shogi-game__skill button {
+  justify-self: start;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #f1a54c;
+  border-radius: 0.4rem;
+  color: #172632;
+  background: #f1a54c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.shogi-game__skill button:disabled { opacity: 0.6; cursor: default; }
+.shogi-game__analysis-level {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 0.5em;
+  font-size: 0.9em;
+  font-weight: 700;
+}
+.shogi-game__analysis-level select {
+  min-height: max(2.2em, 44px);
+  padding: 0.15em 0.4em;
+  font: inherit;
+  font-weight: 400;
+}
+.shogi-game__analysis-level--menu {
+  justify-content: space-between;
+  margin: 0;
+  color: var(--night);
+}
+.shogi-game--short .shogi-game__result-details {
+  margin: 0.8em 0;
+}
+.shogi-game--short .shogi-game__result-details > div {
+  padding-block: 0.3em;
+}
+.shogi-game__confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.shogi-game__confetti i {
+  position: absolute;
+  top: -8%;
+  left: 50%;
+  width: 0.65rem;
+  height: 1.15rem;
+  background: var(--amber);
+  animation: result-confetti-fall 2.8s ease-in infinite;
+}
+.shogi-game__confetti i:nth-child(3n) { background: var(--lavender); }
+.shogi-game__confetti i:nth-child(3n + 1) { background: var(--ivory); }
+.shogi-game__confetti i:nth-child(1) { left: 8%; animation-delay: -0.4s; }
+.shogi-game__confetti i:nth-child(2) { left: 16%; animation-delay: -1.9s; }
+.shogi-game__confetti i:nth-child(3) { left: 25%; animation-delay: -0.8s; }
+.shogi-game__confetti i:nth-child(4) { left: 34%; animation-delay: -2.3s; }
+.shogi-game__confetti i:nth-child(5) { left: 42%; animation-delay: -1.2s; }
+.shogi-game__confetti i:nth-child(6) { left: 49%; animation-delay: -2.6s; }
+.shogi-game__confetti i:nth-child(7) { left: 57%; animation-delay: -0.2s; }
+.shogi-game__confetti i:nth-child(8) { left: 65%; animation-delay: -1.6s; }
+.shogi-game__confetti i:nth-child(9) { left: 73%; animation-delay: -2.1s; }
+.shogi-game__confetti i:nth-child(10) { left: 81%; animation-delay: -0.7s; }
+.shogi-game__confetti i:nth-child(11) { left: 89%; animation-delay: -1.4s; }
+.shogi-game__confetti i:nth-child(12) { left: 95%; animation-delay: -2.5s; }
+@keyframes result-backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes result-panel-in {
+  from { transform: scale(0.65) translateY(2rem); opacity: 0; }
+}
+@keyframes result-defeat-pulse {
+  50% { opacity: 0.72; text-shadow: 0 0 0.7rem var(--result-accent); }
+}
+@keyframes result-confetti-fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(115vh) rotate(720deg); opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__result,
+  .shogi-game__result-panel,
+  .shogi-game__result h2,
+  .shogi-game__confetti i,
+  .shogi-game__menu,
+  .shogi-game__analysis-menu {
+    animation: none;
+  }
+}
+
+/* ===== ホーム画面(原型) ===== */
+/* 縦画面メディアクエリの portrait 補助表示(display: grid)より優先させる。 */
+/* ホーム画面では対局UIを隠す。定跡図鑑はホームから開くため例外。 */
+/* ホームの上に出す確認(中断した対局を消す確認)と、物語のストーリー選択(.shogi-story)は、ホームを開いたままでも見せる。 */
+/*
+ * 棋力測定の札と結果の窓は、対局準備(z-index 100)とその選択シート(110)の上に出す。
+ * 対局準備の強さのシートの「棋力を測る」から開くため(docs/first-play-design.mdの13章)。
+ */
+.shogi-game__confirm--measure { z-index: 115; }
+.shogi-game--home > :not(.shogi-home):not(.shogi-dex):not(.shogi-game__confirm--over-home):not(.shogi-skill-test):not(.shogi-story):not(.disciple):not(.opening-maker):not(.pro-road-map) { display: none !important; }
+.shogi-home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  /* 下部のキャラクターの分を空け、メニューがキャラクターに重ならないようにする。 */
+  padding: 24px 24px clamp(150px, 27vh, 250px);
+  overflow: hidden;
+  /* 星と月を文字・カードの後ろへ回すため、背景だけを含む重なりの文脈を作る。 */
+  isolation: isolate;
+  background: #1d303f;
+  color: var(--ink, #fffcf4);
+  font-family: "Courier New", "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
+}
+.shogi-home__star { position: absolute; z-index: -1; pointer-events: none; }
+.shogi-home__star::before,
+.shogi-home__star::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+.shogi-home__star::before {
+  left: 33%;
+  top: 0;
+  width: 34%;
+  height: 100%;
+}
+.shogi-home__star::after {
+  left: 0;
+  top: 33%;
+  width: 100%;
+  height: 34%;
+}
+.shogi-home__moon {
+  position: absolute;
+  z-index: -1;
+  right: 12%;
+  top: 10%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffcf4;
+  box-shadow: inset -12px -6px 0 0 #1d303f;
+}
+.shogi-home__chara {
+  position: absolute;
+  left: 50%;
+  bottom: 3vh;
+  height: clamp(130px, 26vh, 220px);
+  width: auto;
+  pointer-events: none;
+  image-rendering: pixelated;
+  animation: shogi-home-chara-float 4.5s ease-in-out infinite;
+}
+/* 中央寄せはアニメーションのtransformと競合するため、keyframes側で行う。 */
+@keyframes shogi-home-chara-float {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-8px);
+  }
+}
+.shogi-home__title { text-align: center; }
+.shogi-home__title h1 {
+  margin: 0;
+  font-size: clamp(36px, 7vw, 64px);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: #fffcf4;
+  text-shadow: 3px 3px 0 #172632;
+}
+/* 同じ行に並ぶ対局と入門は、カードの高さをそろえる（名前が2行の入門のカードに合わせる）。 */
+.shogi-home__menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(16px, 3vw, 40px);
+}
+.shogi-home__group {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+}
+.shogi-home__group:last-child { grid-template-rows: none; }
+.shogi-home__group-title {
+  margin: 0;
+  padding-left: 4px;
+  color: #e8a04c;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+}
+.shogi-home__cards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(118px, 160px);
+  gap: clamp(10px, 2vw, 20px);
+}
+.shogi-home__group-note {
+  margin: -6px 0 0;
+  padding-left: 4px;
+  color: #cfd8de;
+  font-size: 12px;
+}
+.shogi-home__desc {
+  color: #cfd8de;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+.shogi-home__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 10px 18px;
+  border: 2px solid rgba(255, 252, 244, 0.4);
+  border-radius: 8px;
+  background: rgba(43, 70, 91, 0.9);
+  box-shadow: 4px 4px 0 rgba(23, 38, 50, 0.8);
+  color: #fffcf4;
+  font: inherit;
+  cursor: pointer;
+}
+.shogi-home__card:not(:disabled):hover {
+  border-color: #f1a54c;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(23, 38, 50, 0.8);
+}
+.shogi-home__card:disabled { cursor: default; opacity: 0.72; }
+/* 主役のカード（対局、または中断した対局の再開）は1枚だけにし、琥珀色の枠と少し明るい地色で目立たせる。 */
+.shogi-home .shogi-home__card--primary {
+  border-color: var(--amber);
+  background: #34546b;
+  box-shadow: 4px 4px 0 var(--amber-shadow);
+}
+.shogi-home .shogi-home__card--primary .shogi-home__label { color: #ffe2b8; }
+/* 脇役のカードは枠を控えめにし、主役のカードとの差をはっきりさせる。 */
+.shogi-home .shogi-home__card:not(.shogi-home__card--primary) { border-color: rgba(255, 252, 244, 0.3); }
+
+.shogi-home__icon { width: 56px; height: 56px; }
+.shogi-home__label { font-size: 16px; font-weight: 700; letter-spacing: 0.08em; }
+/* 「やこび姫の将棋教室」などの長い名前は、「やこび姫の」を小さく上の行に出して、カードの幅に収める。 */
+.shogi-home__label-prefix {
+  display: block;
+  margin-bottom: 2px;
+  color: #f1c68a;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+}
+.shogi-home__soon {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f1a54c;
+  color: #1d303f;
+  font-size: 10px;
+  font-weight: 700;
+}
+.shogi-home__koma-char {
+  font-size: 9px;
+  font-weight: 700;
+  fill: #1d303f;
+  text-anchor: middle;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+@media (max-width: 640px) {
+  /* 下部のキャラクターと重ならないよう、メニューを上側へ寄せる。 */
+  .shogi-home { gap: 24px; padding-bottom: clamp(140px, 26vh, 220px); }
+  .shogi-home__label { font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; }
+  .shogi-home__menu { flex-direction: column; align-items: stretch; width: 100%; max-width: 380px; gap: 18px; }
+  .shogi-home__cards { grid-auto-columns: minmax(0, 1fr); }
+  /* 図鑑の5枚は、狭い画面では2列に並べる。 */
+  .shogi-home__cards--dex { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 中断した対局があると対局の段が3枚になり、横に並べると文字が折れるため、「対局を再開」を1段目に広げる。 */
+  .shogi-home__cards:has(.shogi-home__card--resume) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shogi-home__card--resume { grid-column: 1 / -1; }
+  /* メニューが縦に長くなるため、月をタイトルと重ならない右上へ寄せる。 */
+  .shogi-home__moon { top: 3%; right: 6%; width: 32px; height: 32px; box-shadow: inset -9px -4px 0 0 #1d303f; }
+  /* 入門・対局・図鑑の3段が収まるよう、カードは「アイコン＋名前・説明」の横並びにする。 */
+  .shogi-home__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: center;
+    justify-items: start;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .shogi-home__icon { grid-row: 1 / 3; width: 36px; height: 36px; }
+  .shogi-home__desc { text-align: left; }
+}
+@media (max-width: 640px) and (max-height: 760px) {
+  .shogi-home { gap: 14px; padding-bottom: 104px; }
+  .shogi-home__chara { height: 92px; bottom: 8px; }
+  .shogi-home__icon { width: 32px; height: 32px; }
+}
+.shogi-home__bubble { display: none; }
+/* 広い画面では、左にタイトルとキャラクター、右にメニューを並べる。 */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .shogi-home {
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) minmax(0, 760px);
+    justify-content: center;
+    align-content: center;
+    column-gap: clamp(32px, 5vw, 88px);
+    padding: 40px clamp(32px, 5vw, 80px);
+  }
+  .shogi-home__hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .shogi-home__title h1 { font-size: clamp(36px, 3.6vw, 56px); white-space: nowrap; }
+  .shogi-home__bubble {
+    position: relative;
+    display: block;
+    margin: 28px 0 14px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #fffcf4;
+    box-shadow: 4px 4px 0 #172632;
+    color: #1d303f;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .shogi-home__bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    background: #fffcf4;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .shogi-home__chara {
+    position: static;
+    height: clamp(220px, 44vh, 380px);
+    animation-name: shogi-home-chara-float-wide;
+  }
+  /* 入門（教室・問題集）と対局（通常・学習）は2枚ずつなので、同じ幅で並べる。 */
+  .shogi-home__menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 32px 16px;
+  }
+  /* 入門と対局のカードは、同じ幅・同じ高さにそろえる。 */
+  .shogi-home__group { grid-template-rows: auto 1fr; }
+  .shogi-home__cards { grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+  /* 図鑑は1段下へ、メニューの幅いっぱいに並べる。 */
+  .shogi-home__group:last-child { grid-column: 1 / -1; grid-template-rows: none; }
+  /* 全体のボタンの書式（.shogi-game button）より優先させるため、.shogi-homeを付けて書く。 */
+  .shogi-home .shogi-home__card {
+    justify-content: center;
+    gap: 14px;
+    padding: 28px 14px 24px;
+    border: 2px solid rgba(255, 252, 244, 0.28);
+    border-radius: 8px;
+    background: rgba(43, 70, 91, 0.92);
+    box-shadow: 4px 4px 0 rgba(23, 38, 50, 0.8);
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, background-color 0.12s;
+  }
+  .shogi-home .shogi-home__card:not(:disabled):hover {
+    border-color: #f1a54c;
+    background-color: rgba(54, 87, 112, 0.95);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 rgba(23, 38, 50, 0.8);
+  }
+  .shogi-home .shogi-home__card--primary {
+    border-color: var(--amber);
+    background: #34546b;
+    box-shadow: 4px 4px 0 var(--amber-shadow);
+  }
+  .shogi-home .shogi-home__card--primary:not(:disabled):hover { box-shadow: 6px 6px 0 var(--amber-shadow); }
+  .shogi-home .shogi-home__card:focus-visible { outline: 3px solid #f1a54c; outline-offset: 3px; }
+  .shogi-home__icon { width: 64px; height: 64px; }
+  .shogi-home__label { font-size: clamp(15px, 1.35vw, 18px); white-space: nowrap; }
+  .shogi-home__desc { font-size: 12px; }
+  /* 図鑑は対局より小さめのカードにして、優先度の差を見せる。 */
+  .shogi-home .shogi-home__cards--dex .shogi-home__card { gap: 8px; padding: 16px 6px 14px; }
+  .shogi-home__cards--dex { gap: 12px; }
+  .shogi-home__cards--dex .shogi-home__icon { width: 44px; height: 44px; }
+  .shogi-home__cards--dex .shogi-home__label { font-size: clamp(12px, 1.1vw, 14px); letter-spacing: 0.02em; }
+  .shogi-home__cards--dex .shogi-home__desc { font-size: 11px; }
+  .shogi-home__moon { right: 6%; top: 7%; }
+}
+/* 大きな画面では、メニューとキャラクターをひと回り大きくする。 */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .shogi-home { grid-template-columns: minmax(300px, 460px) minmax(0, 980px); }
+  .shogi-home__title h1 { font-size: 64px; }
+  .shogi-home__bubble { font-size: 18px; padding: 12px 22px; }
+  .shogi-home__chara { height: clamp(380px, 46vh, 520px); }
+  .shogi-home__group-title { font-size: 16px; }
+  .shogi-home__group-note { font-size: 14px; }
+  .shogi-home .shogi-home__card { padding: 40px 16px 34px; gap: 18px; }
+  .shogi-home__icon { width: 84px; height: 84px; }
+  .shogi-home__label { font-size: 22px; }
+  .shogi-home__desc { font-size: 14px; }
+  .shogi-home .shogi-home__cards--dex .shogi-home__card { padding: 22px 8px 18px; gap: 10px; }
+  .shogi-home__cards--dex .shogi-home__icon { width: 56px; height: 56px; }
+  .shogi-home__cards--dex .shogi-home__label { font-size: 17px; }
+  .shogi-home__cards--dex .shogi-home__desc { font-size: 12px; }
+}
+@keyframes shogi-home-chara-float-wide {
+  0%,
+  100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (min-width: 1000px) and (min-height: 600px) and (prefers-reduced-motion: reduce) {
+  .shogi-home__chara { animation: none; }
+}
+/* ===== タイトル画面 =====
+ * 「つぎはこれ」を1枚だけ大きく出し、記録の帯、あそぶ・まなぶ・しらべるの入口の順に、上から重要な順で並べる。
+ * 大会の選択画面は .shogi-home__* の部品をそのまま使うので、タイトル画面は .shogi-title__* で別に組む。
+ * 寸法はすべてemで書き、画面の大きさに合わせて基準の文字サイズ（--title-base）だけを変える。
+ * 大きな画面では、ボタンもやこび姫も一緒に大きくなる。
+ */
+.shogi-home.shogi-home--title {
+  --title-base: clamp(14px, min(4.2vw, 2.1vh), 19px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 収まるときは上下の中央に置き、収まらないときは上から並べてスクロールする。 */
+  justify-content: safe center;
+  gap: 0.9em;
+  padding: max(0.9em, env(safe-area-inset-top)) 1em max(1em, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+  font-size: var(--title-base);
+}
+/*
+ * 引き継ぎ・同期のボタン(記録の帯の右)と、その右上の状態の印。docs/home-roadmap-design.mdの5章。
+ * 前はタイトルの下に引き継ぎとデータリセットの行があったが、スマホのブラウザで溢れるため記録の帯の行へ入れた。
+ */
+.shogi-game .shogi-title__sync {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  padding: 0.4em 0.85em;
+  border: 2px solid #fffcf4;
+  border-radius: 999px;
+  color: #fffcf4;
+  background: rgba(29, 48, 63, 0.85);
+  font: inherit;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shogi-game .shogi-title__sync:focus-visible { outline: 3px solid #f1a54c; outline-offset: 2px; }
+.shogi-title__sync .shogi-title__icon { flex: none; width: 1.3em; height: 1.3em; }
+.shogi-game .shogi-title__sync[data-sync-status="choose"] { border-color: #f1a54c; color: #ffd9a3; }
+.shogi-title__sync-mark {
+  position: absolute;
+  top: -0.3em;
+  right: -0.15em;
+  width: 0.8em;
+  height: 0.8em;
+  border: 2px solid #1d303f;
+  border-radius: 50%;
+  background: #6fd68a;
+}
+.shogi-title__sync-mark--busy { animation: shogi-title-sync-busy 1s ease-in-out infinite; }
+.shogi-title__sync-mark--off { background: #9aa8b2; }
+.shogi-title__sync-mark--choose {
+  top: -0.5em;
+  right: -0.35em;
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  background: #f1a54c;
+  color: #172632;
+  font-size: 0.8em;
+  font-weight: 900;
+  line-height: 1;
+}
+@keyframes shogi-title-sync-busy {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+/* 読み上げにだけ使う文(同期の状態)。 */
+.shogi-title__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* 同期の一言。行を増やさず、記録の帯のすぐ下に数秒重ねる。押せない札にして、下のタイルを押せるままにする。 */
+.shogi-title__sync-toast {
+  position: absolute;
+  top: calc(100% + 0.3em);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: min(22em, 100%);
+  margin: 0;
+  padding: 0.35em 0.9em;
+  border: 1px solid rgba(255, 252, 244, 0.3);
+  border-radius: 0.6em;
+  background: rgba(23, 38, 50, 0.96);
+  box-shadow: 0 0.3em 0.8em rgba(0, 0, 0, 0.4);
+  color: #fffcf4;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.shogi-title__hero {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "chara logo" "chara bubble";
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.6em;
+  row-gap: 0.3em;
+}
+.shogi-title__logo {
+  grid-area: logo;
+  margin: 0;
+  color: #fffcf4;
+  font-family: "Courier New", monospace;
+  font-size: 2.3em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  /* 「shogi-match」はハイフンで折り返さない。 */
+  white-space: nowrap;
+  text-shadow: 0.08em 0.08em 0 #172632;
+}
+.shogi-title__bubble {
+  grid-area: bubble;
+  justify-self: start;
+  position: relative;
+  margin: 0;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  color: #172632;
+  background: #fffcf4;
+  box-shadow: 0.2em 0.2em 0 rgba(23, 38, 50, 0.6);
+  font-size: 0.85em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.shogi-title__chara {
+  height: 7.5em;
+  width: auto;
+  image-rendering: pixelated;
+  animation: shogi-title-chara-float 4.5s ease-in-out infinite;
+}
+/* 百花はミニドット絵が届くまで全身の立ち絵(ドット絵の拡大のしかたを付けない)。 */
+.shogi-title__chara--portrait { image-rendering: auto; }
+@keyframes shogi-title-chara-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.3em); }
+}
+/*
+ * ホームの相棒(docs/jantama-reference-design.mdの22章)。絵は押せるボタン(44px以上。U:7-4)。
+ * 全体のボタンの書式(枠・面・影・浮き上がり)に負けないよう、.shogi-gameの中に書く。
+ */
+.shogi-game .shogi-title__chara-button {
+  grid-area: chara;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6em;
+  background: none;
+  box-shadow: none;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-title__chara-button:not(:disabled):hover {
+    border-color: transparent;
+    background: none;
+    transform: none;
+  }
+}
+/* 押したら小さく跳ねる(押したことへの反応。D:3-1)。 */
+.shogi-game .shogi-title__chara-button--hop { animation: shogi-title-chara-hop 0.36s ease-out; }
+@keyframes shogi-title-chara-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-0.45em) scale(1.03); }
+  70% { transform: translateY(0.05em); }
+  100% { transform: translateY(0); }
+}
+.shogi-title__bubble {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* やりとりの2行目は、話す相手の顔と名前を吹き出しの頭に出す(行の高さは変えない)。 */
+.shogi-title__bubble-who {
+  display: inline-flex;
+  gap: 0.2em;
+  align-items: center;
+  margin: -0.3em 0.4em -0.3em -0.35em;
+  vertical-align: middle;
+}
+.shogi-title__bubble-who .shogi-game__partner-face {
+  width: 1.4em;
+  height: 1.4em;
+  border-width: 0.08em;
+  border-color: rgba(23, 38, 50, 0.35);
+}
+.shogi-title__bubble-who b {
+  color: #9a5414;
+  font-size: 0.85em;
+  font-weight: 900;
+}
+.shogi-title__menu {
+  display: grid;
+  gap: 0.8em;
+  width: min(100%, 36em);
+}
+
+/* つぎはこれ */
+/*
+ * 2つ目の入口(香落ちで挑む・竜王戦の対策と続き・コツ)。主役の札より小さく、文字だけにする。
+ * つぎはこれの札の中の「はじめる」の右に重ねて置き、行を増やさない(docs/home-roadmap-design.mdの5章)。
+ * 札とは別のボタン(札のボタンの中にボタンを入れない)。押せる高さは44px。
+ */
+.shogi-title__next-wrap { position: relative; display: grid; }
+.shogi-game .shogi-title__next-sub {
+  position: absolute;
+  right: 1.2em;
+  bottom: 1.1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(56% - 1.6em);
+  min-height: max(2.75em, 44px);
+  padding: 0.2em 0.3em;
+  border: 0;
+  color: var(--ivory, #fffcf4);
+  background: transparent;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  box-shadow: none;
+  cursor: pointer;
+}
+.shogi-title__next-wrap--sub .shogi-title__next-go { margin-right: 56%; }
+.shogi-game .shogi-title__next {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon eyebrow"
+    "icon label"
+    "icon desc"
+    "go go";
+  align-items: center;
+  column-gap: 0.9em;
+  row-gap: 0.15em;
+  min-height: 0;
+  padding: 0.9em 1em 1em;
+  border: 0.18em solid var(--amber);
+  border-radius: 1em;
+  color: #fffcf4;
+  background: #34546b;
+  box-shadow: 0 0.35em 0 var(--amber-shadow);
+  font-size: 1em;
+  text-align: left;
+  white-space: normal;
+}
+@media (hover: hover) {
+  .shogi-game .shogi-title__next:not(:disabled):hover {
+    border-color: var(--amber);
+    background-color: #3c5f78;
+    transform: translateY(-0.12em);
+  }
+}
+.shogi-game .shogi-title__next:not(:disabled):active {
+  box-shadow: 0 0.1em 0 var(--amber-shadow);
+  transform: translateY(0.25em);
+}
+.shogi-title__next-eyebrow {
+  grid-area: eyebrow;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.7em;
+  color: var(--amber);
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+/* 強くなる道。5つの段を線でつないだ丸で見せる。終えた段は✓、いまの段は大きく光らせる。 */
+.shogi-title__road {
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: 0;
+}
+.shogi-title__road i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-left: 0.55em;
+  border: 0.12em solid rgba(255, 252, 244, 0.45);
+  border-radius: 50%;
+  color: rgba(255, 252, 244, 0.7);
+  font-size: 0.95em;
+  font-style: normal;
+  line-height: 1;
+}
+.shogi-title__road i:first-child { margin-left: 0; }
+/* 段と段をつなぐ線。 */
+.shogi-title__road i + i::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 0.55em;
+  height: 0.12em;
+  background: rgba(255, 252, 244, 0.45);
+}
+.shogi-title__road i.is-done {
+  border-color: var(--amber);
+  color: #172632;
+  background: var(--amber);
+}
+.shogi-title__road i.is-done + i::before { background: var(--amber); }
+.shogi-title__road i.is-current {
+  width: 1.8em;
+  height: 1.8em;
+  border-color: #fffcf4;
+  color: #172632;
+  background: #fffcf4;
+  box-shadow: 0 0 0 0.25em rgba(241, 165, 76, 0.45);
+  animation: shogi-road-glow 1.8s ease-in-out infinite;
+}
+@keyframes shogi-road-glow {
+  0%, 100% { box-shadow: 0 0 0 0.2em rgba(241, 165, 76, 0.35); }
+  50% { box-shadow: 0 0 0 0.35em rgba(241, 165, 76, 0.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-title__road i.is-current { animation: none; }
+}
+.shogi-title__next-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 0.9em;
+  background: #1d303f;
+}
+.shogi-title__next-icon .shogi-title__icon { width: 3em; height: 3em; }
+.shogi-title__next-label {
+  grid-area: label;
+  font-size: 1.6em;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.shogi-title__next-desc {
+  grid-area: desc;
+  color: #cfd8de;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+.shogi-title__next-go {
+  grid-area: go;
+  justify-self: stretch;
+  margin-top: 0.75em;
+  padding: 0.65em 0;
+  border-radius: 999px;
+  color: #172632;
+  background: var(--amber);
+  font-size: 1.15em;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 記録の帯 */
+.shogi-game .shogi-title__record {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 3.2em;
+  padding: 0.4em 1em;
+  border: 0.12em solid rgba(255, 252, 244, 0.3);
+  border-radius: 999px;
+  color: #fffcf4;
+  background: rgba(23, 38, 50, 0.85);
+  box-shadow: 0 0.2em 0 rgba(10, 25, 35, 0.75);
+  font-size: 1em;
+  font-weight: 700;
+}
+.shogi-title__record .shogi-title__icon { flex: none; width: 1.7em; height: 1.7em; }
+/* 記録の帯と、その左のプレイヤー名。名前は短く、帯が残りの幅を使う。 */
+.shogi-title__record-row { position: relative; display: flex; gap: 0.5em; align-items: stretch; width: 100%; min-width: 0; container-type: inline-size; }
+/*
+ * 名前・記録の帯・引き継ぎの3つが横に入らないとき(文字が幅のわりに大きいスマホ)は、
+ * 引き継ぎを「絵の下に小さな文字」の形にし、記録の帯の絵を外して、名前と棋力の幅を残す(docs/home-roadmap-design.mdの5章)。
+ * 単位のemは行の文字の大きさで決まるので、文字の大きさと幅の比で切り替わる。
+ */
+@container (max-width: 30em) {
+  .shogi-game .shogi-title__sync { flex-direction: column; justify-content: center; gap: 0.05em; padding: 0.2em 0.6em; border-radius: 0.8em; }
+  .shogi-title__sync .shogi-title__icon { width: 1.2em; height: 1.2em; }
+  .shogi-title__sync-label { font-size: max(0.72em, 10px); line-height: 1.15; }
+  .shogi-title__record-row .shogi-title__record > .shogi-title__icon { display: none; }
+}
+.shogi-title__record-row > .shogi-title__record { flex: 1 1 auto; min-width: 0; }
+.shogi-game .shogi-title__name {
+  display: flex;
+  /* 名前は縮めない(長い名前は最大の幅で…にする)。記録の帯のほうが札を折り返して縦に伸びる。 */
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  max-width: 40%;
+  min-height: 44px;
+  padding: 0.4em 0.8em;
+  border: 2px solid var(--amber);
+  border-radius: 0.6em;
+  color: #fffcf4;
+  background: rgba(29, 48, 63, 0.92);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.shogi-game .shogi-title__name--empty { border-style: dashed; color: var(--amber); }
+.shogi-title__name .shogi-title__icon { flex: none; width: 1.3em; height: 1.3em; }
+.shogi-title__name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 帯の中の札(R800・十七級など)は途中で折り返さない。入らなければ、札ごと次の行へ。 */
+.shogi-title__record-row .shogi-title__record-main > * { white-space: nowrap; }
+/* スマホの幅では、名前を細くして、帯(棋力とやこびノート)の幅を残す。 */
+@media (max-width: 480px) {
+  .shogi-game .shogi-title__name { max-width: 40%; padding-inline: 0.55em; gap: 0.3em; }
+  /* 「やこびノート」を「ノート」に縮めて、名前の幅を残す。 */
+  .shogi-title__record-row .shogi-title__record-link-head { display: none; }
+  .shogi-title__record-row > .shogi-title__record { gap: 0.45em; padding-inline: 0.8em; }
+}
+.shogi-title__record-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.6em;
+  min-width: 0;
+}
+.shogi-title__record-main strong { color: var(--amber); font-size: 1.3em; font-weight: 900; }
+.shogi-title__record-badge {
+  padding: 0.05em 0.5em;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  color: var(--amber);
+  font-size: 0.8em;
+}
+/* 続けて遊んだ日。所属の札と見分けられるよう、薄紫にする。 */
+.shogi-title__record-badge--streak {
+  border-color: var(--lavender);
+  color: var(--lavender);
+  white-space: nowrap;
+}
+.shogi-title__record-link {
+  flex: none;
+  color: #cfd8de;
+  font-size: 0.85em;
+}
+
+/*
+ * あそぶ・まなぶ・しらべる。区分を混ぜないよう、区分ごとに1行にして上から積む(横に並べない)。
+ * 区分を枠や背景で囲むとごちゃつくので、囲まずに、行の上の小さな見出しと余白で分ける。
+ * 区分の色は見出しの文字にだけ使い、タイルは区分によらず同じ見た目にする。
+ */
+.shogi-home--title {
+  --title-play: var(--amber);
+  --title-learn: #86d4a9;
+  --title-dex: var(--lavender);
+}
+.shogi-title__groups {
+  display: grid;
+  gap: 0.85em;
+}
+.shogi-title__group {
+  --group-color: var(--title-play);
+  display: grid;
+  gap: 0.35em;
+  min-width: 0;
+}
+.shogi-title__group--learn { --group-color: var(--title-learn); }
+.shogi-title__group--dex { --group-color: var(--title-dex); }
+.shogi-title__group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0;
+  padding-left: 0.15em;
+  color: var(--group-color);
+  font-size: 0.82em;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+}
+/* 見出しの前の小さな印。区分の色を、文字より目に入りやすくする。 */
+.shogi-title__group-title::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 0.15em;
+  background: var(--group-color);
+}
+.shogi-title__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5em;
+}
+.shogi-title__tiles--learn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* あそぶの行は、自由対局・終盤戦・師匠の1年・棋士の1年の4つ(大会と物語は上の主役の2枚。docs/home-roadmap-design.mdの6章、docs/pro-year-design.mdの39章)。 */
+.shogi-title__tiles--play { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* 読み込めなかったときの一言を読み上げる欄。見た目はやこび姫の吹き出しが受け持つ。 */
+.shogi-title__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shogi-game .shogi-title__tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon label" "icon desc";
+  align-items: center;
+  justify-items: start;
+  column-gap: 0.6em;
+  min-width: 0;
+  min-height: 4.4em;
+  padding: 0.6em 0.7em;
+  border: 0.12em solid rgba(255, 252, 244, 0.3);
+  border-radius: 0.8em;
+  color: #fffcf4;
+  background: rgba(43, 70, 91, 0.92);
+  box-shadow: 0 0.25em 0 rgba(23, 38, 50, 0.85);
+  font-size: 1em;
+  text-align: left;
+  white-space: normal;
+}
+.shogi-title__tile .shogi-title__icon { grid-area: icon; width: 2.6em; height: 2.6em; }
+/* ホームはアイコンとモード名だけの1行にし、削除した補足文の空き行を残さない。 */
+.shogi-game .shogi-home--title .shogi-title__tile {
+  grid-template-areas: "icon label";
+  grid-template-rows: auto;
+  align-content: center;
+}
+/* 強くなる道で、いまの段のおすすめの入口。琥珀の縁と小さな札で示す。 */
+.shogi-game .shogi-title__tile--recommended {
+  position: relative;
+  border-color: var(--amber);
+}
+.shogi-title__tile-badge {
+  position: absolute;
+  top: -0.65em;
+  right: 0.6em;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  color: #172632;
+  background: var(--amber);
+  font-size: 0.68em;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.shogi-title__label {
+  grid-area: label;
+  font-size: 1.1em;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.shogi-title__desc {
+  grid-area: desc;
+  color: #cfd8de;
+  font-size: 0.72em;
+  line-height: 1.3;
+}
+/*
+ * あそぶの行は、どの大きさの画面でもアイコンの下に名前を置く縦長のタイルにし、
+ * 名前の字の大きさをタイルの幅から決める(タイルはみな同じ幅なので、行の名前はそろう)。
+ * 「師匠の1年」(全角4字と数字1字)が枠に入る大きさ(20cqi)を上限1.1emで使う(docs/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
+ */
+.shogi-game .shogi-title__tiles--play .shogi-title__tile {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "icon" "label" "desc";
+  justify-items: center;
+  row-gap: 0.25em;
+  padding-inline: 0.2em;
+  text-align: center;
+}
+.shogi-game .shogi-home--title .shogi-title__tiles--play .shogi-title__tile {
+  grid-template-areas: "icon" "label";
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+.shogi-game .shogi-title__tiles--play .shogi-title__label {
+  max-width: 100%;
+  font-size: min(1.1em, 20cqi);
+}
+/* 細いタイルでも「おすすめ」の札を1行にし、タイルの上の真ん中に置く。 */
+.shogi-game .shogi-title__tiles--play .shogi-title__tile-badge {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+/* 縦向きの画面(スマホ・タブレット)では、あそぶ・まなぶの3つを横1列に収めるため、アイコンの下に名前を置く縦長のタイルにする。 */
+@media (orientation: portrait) and (max-width: 1099px) {
+  .shogi-game .shogi-title__tiles--play .shogi-title__tile,
+  .shogi-game .shogi-title__tiles--learn .shogi-title__tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "icon" "label" "desc";
+    justify-items: center;
+    row-gap: 0.2em;
+    min-height: 0;
+    padding: 0.55em 0.2em 0.5em;
+    text-align: center;
+  }
+  .shogi-game .shogi-home--title .shogi-title__tiles--play .shogi-title__tile,
+  .shogi-game .shogi-home--title .shogi-title__tiles--learn .shogi-title__tile {
+    grid-template-areas: "icon" "label";
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+  .shogi-title__tiles--play .shogi-title__icon,
+  .shogi-title__tiles--learn .shogi-title__icon { width: 2.2em; height: 2.2em; }
+  .shogi-title__tiles--play .shogi-title__desc,
+  .shogi-title__tiles--learn .shogi-title__desc { font-size: 0.66em; }
+  /* あそぶの名前の大きさは、上のタイルの幅から決める形(20cqi)のまま。 */
+  .shogi-title__tiles--play .shogi-title__desc { font-size: 0.6em; letter-spacing: -0.02em; }
+}
+/*
+ * しらべるは、5つの図鑑と研究の6枚を3つずつ2行に並べる(docs/home-roadmap-design.mdの7章)。
+ * あそぶの行と同じく、アイコンの下に名前を置き、名前の大きさをタイルの幅から決める(「将棋界図鑑」の5字が入る18cqi)。
+ */
+.shogi-title__tiles--dex { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shogi-game .shogi-title__tiles--dex .shogi-title__tile {
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "icon" "label";
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: center;
+  row-gap: 0.25em;
+  padding-inline: 0.2em;
+  text-align: center;
+}
+.shogi-game .shogi-title__tiles--dex .shogi-title__label {
+  max-width: 100%;
+  font-size: min(1.1em, 18cqi);
+}
+@media (hover: hover) {
+  .shogi-game .shogi-title__tile:not(:disabled):hover,
+  .shogi-game .shogi-title__record:not(:disabled):hover {
+    border-color: var(--amber);
+    background-color: rgba(54, 87, 112, 0.95);
+    transform: translateY(-0.12em);
+  }
+}
+
+/* スマホでは、月がタイトルやボタンに重なるため出さない。 */
+@media (max-width: 599px) {
+  .shogi-home--title .shogi-home__moon { display: none; }
+}
+/* タブレット縦と、2列にするには狭い画面: 1列のまま、基準の文字を大きくする。 */
+@media (min-width: 600px) and (min-height: 700px) {
+  .shogi-home.shogi-home--title { --title-base: clamp(16px, min(2.5vw, 1.9vh), 24px); }
+  .shogi-title__chara { height: 8em; }
+  .shogi-title__logo { font-size: 2.8em; }
+  .shogi-title__menu { width: min(100%, 34em); }
+  .shogi-game .shogi-title__tile { min-height: 4.6em; }
+}
+
+/* 広い画面: 左にタイトルと大きなやこび姫、右にメニュー。基準の文字は画面の幅と高さの小さいほうに合わせる。 */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .shogi-home.shogi-home--title {
+    --title-base: clamp(15px, min(1.3vw, 2.2vh), 32px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 38em);
+    align-content: center;
+    justify-content: center;
+    column-gap: 3.5em;
+    padding: 1.6em 2.4em;
+  }
+  .shogi-title__hero {
+    grid-template-columns: auto;
+    grid-template-areas: "logo" "bubble" "chara";
+    justify-items: center;
+    row-gap: 0.9em;
+  }
+  .shogi-title__logo { font-size: 3.4em; }
+  .shogi-title__bubble { justify-self: center; padding: 0.6em 1.2em; border-radius: 0.7em; font-size: 1em; }
+  .shogi-title__bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.5em;
+    border: 0.5em solid transparent;
+    border-top-color: #fffcf4;
+    border-bottom: 0;
+    transform: translateX(-50%);
+  }
+  .shogi-title__chara { height: min(24em, 58vh); }
+  .shogi-title__menu { gap: 1em; width: 100%; }
+  .shogi-game .shogi-title__next {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon eyebrow go"
+      "icon label go"
+      "icon desc go";
+    column-gap: 1.1em;
+    padding: 1.2em 1.4em;
+  }
+  .shogi-title__next-icon { width: 5.2em; height: 5.2em; }
+  .shogi-title__next-icon .shogi-title__icon { width: 3.6em; height: 3.6em; }
+  .shogi-title__next-label { font-size: 1.9em; }
+  .shogi-title__next-desc { font-size: 0.9em; }
+  .shogi-title__next-go { margin: 0; padding: 0.7em 1.4em; }
+  /* 「はじめる」が右の列にある配置では、2つ目の入口は札の下の右に置く(高さに余裕がある)。 */
+  .shogi-title__next-wrap--sub .shogi-title__next-go { margin-right: 0; }
+  .shogi-game .shogi-title__next-sub { position: static; justify-self: end; width: auto; margin-top: 0.2em; padding-inline: 0.8em; }
+  .shogi-title__groups { gap: 1em; }
+  .shogi-game .shogi-title__tile { min-height: 5em; padding: 0.7em 0.8em; }
+  .shogi-title__tile .shogi-title__icon { width: 2.8em; height: 2.8em; }
+  .shogi-title__label { font-size: 1.15em; }
+  .shogi-title__desc { font-size: 0.75em; }
+}
+/* 背の低いスマホの縦向き: 基準の文字を少し小さくし、すき間を詰めて、スクロールせずに1画面へ収める。 */
+@media (orientation: portrait) and (max-height: 800px) {
+  .shogi-home.shogi-home--title {
+    --title-base: clamp(12px, min(4vw, 2.05vh), 19px);
+    gap: 0.7em;
+  }
+  .shogi-title__chara { height: 5.8em; }
+  .shogi-title__menu { gap: 0.65em; }
+  .shogi-title__groups { gap: 0.6em; }
+  .shogi-title__next-go { margin-top: 0.55em; padding: 0.55em 0; }
+}
+/*
+ * 背の低い横長の画面(スマホの横向き): 縦に積むと入らないので、広い画面と同じく、
+ * 左にタイトルとやこび姫、右にメニューを置く。基準の文字は高さに合わせて小さくする。
+ */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1099px) {
+  .shogi-home.shogi-home--title {
+    --title-base: clamp(10px, 2.5vh, 16px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 40em);
+    align-content: center;
+    justify-content: center;
+    column-gap: 2em;
+    padding: 0.8em 1.6em;
+    overflow-y: hidden;
+  }
+  .shogi-title__hero {
+    grid-template-columns: auto;
+    grid-template-areas: "logo" "bubble" "chara";
+    justify-items: center;
+    row-gap: 0.5em;
+  }
+  .shogi-title__chara { height: min(13em, 48vh); }
+  .shogi-title__menu { gap: 0.6em; width: 100%; }
+  .shogi-game .shogi-title__next {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon eyebrow go"
+      "icon label go"
+      "icon desc go";
+    padding: 0.7em 1em;
+  }
+  .shogi-title__next-icon { width: 3.6em; height: 3.6em; }
+  .shogi-title__next-go { margin: 0; padding: 0.6em 1.2em; }
+  /* 「はじめる」が右の列にある配置では、2つ目の入口を「はじめる」の下に重ねる(背が低いので行を足さない)。 */
+  .shogi-title__next-wrap--sub .shogi-title__next-go { align-self: start; margin: 0; padding: 0.35em 1.2em; }
+  .shogi-game .shogi-title__next-sub { right: 0.6em; bottom: 0; width: auto; max-width: 14em; min-height: 44px; }
+  .shogi-title__groups { gap: 0.5em; }
+  .shogi-title__group { gap: 0.2em; }
+  /* 基準の文字が小さくなっても、タイルの押せる高さは44px以上にする(7-4)。 */
+  .shogi-game .shogi-title__tile { min-height: max(3.2em, 44px); padding: 0.35em 0.6em; }
+  .shogi-title__tile .shogi-title__icon { width: 2.2em; height: 2.2em; }
+}
+/*
+ * ホームのタブ(docs/home-roadmap-design.mdの6章、案B)。縦向きの画面は下の帯、横向きの画面は左の列。
+ * 帯の分だけホームの余白を空け、中身が帯に隠れないようにする。
+ */
+.shogi-home--title { --home-tabbar: max(3.9em, 56px); --home-rail: max(5.6em, 72px); }
+.shogi-title__tabs {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  background: rgba(15, 26, 35, 0.96);
+}
+.shogi-game .shogi-title__tab {
+  position: relative;
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15em;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.3em 0.2em;
+  border: 0;
+  border-radius: 0;
+  color: #9fb1bd;
+  background: transparent;
+  box-shadow: none;
+  font-size: max(0.8em, 10px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.shogi-game .shogi-title__tab--on { color: var(--amber); }
+.shogi-game .shogi-title__tab--on::before {
+  content: "";
+  position: absolute;
+  background: var(--amber);
+  border-radius: 999px;
+}
+.shogi-title__tab-icon { width: 2.1em; height: 2.1em; }
+.shogi-title__tab:not(.shogi-title__tab--on) .shogi-title__tab-icon { opacity: 0.75; }
+.shogi-title__tab-dot {
+  position: absolute;
+  top: 0.45em;
+  left: calc(50% + 0.9em);
+  width: 0.65em;
+  height: 0.65em;
+  border: 2px solid #0f1a23;
+  border-radius: 50%;
+  background: var(--amber);
+}
+@media (hover: hover) {
+  .shogi-game .shogi-title__tab:not(.shogi-title__tab--on):hover { color: #fffcf4; background: rgba(255, 252, 244, 0.06); }
+}
+@media (orientation: portrait) {
+  .shogi-home.shogi-home--title { padding-bottom: calc(var(--home-tabbar) + max(0.6em, env(safe-area-inset-bottom))); }
+  .shogi-title__tabs {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--home-tabbar) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(255, 252, 244, 0.22);
+  }
+  .shogi-game .shogi-title__tab--on::before { top: 0; left: 30%; right: 30%; height: 0.2em; }
+}
+@media (orientation: landscape) {
+  .shogi-home.shogi-home--title { padding-left: calc(var(--home-rail) + 1.2em); }
+  .shogi-title__tabs {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--home-rail);
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.6em;
+    padding-left: env(safe-area-inset-left);
+    border-right: 1px solid rgba(255, 252, 244, 0.22);
+  }
+  .shogi-game .shogi-title__tab { flex: none; padding-block: 0.7em; }
+  .shogi-game .shogi-title__tab--on::before { top: 25%; bottom: 25%; left: 0; width: 0.22em; }
+}
+
+/* 主役の2枚(大会・物語)。大きなアイコンと名前を横に並べ、大会は琥珀・物語は藤の色の縁で見分ける。 */
+.shogi-title__tiles--pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em; }
+.shogi-game .shogi-home--title .shogi-title__tile--pillar {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon label";
+  column-gap: 0.7em;
+  min-height: 4.6em;
+  padding: 0.6em 1em;
+  background: linear-gradient(135deg, rgba(64, 98, 124, 0.96), rgba(43, 70, 91, 0.96));
+}
+.shogi-title__tile--pillar .shogi-title__icon { width: 2.9em; height: 2.9em; }
+.shogi-title__tile--pillar .shogi-title__label { font-size: 1.45em; letter-spacing: 0.08em; }
+.shogi-game .shogi-title__tile--ryuo { border-color: var(--amber); box-shadow: 0 0.25em 0 #a8652a; }
+.shogi-game .shogi-title__tile--story { border-color: var(--lavender, #c8b8ff); box-shadow: 0 0.25em 0 #6f5fa8; }
+.shogi-title__tiles--pillars .shogi-title__tile-badge { right: 0.8em; }
+
+/*
+ * タブの中身は同じ場所に重ねて置き、見えないタブは隠す(inert)。どのタブでも中身の高さはホームのタブと同じになり、
+ * タブを替えてもタイトルとやこび姫が動かない(UD:2 迷わない)。
+ */
+.shogi-title__panels { display: grid; gap: inherit; }
+.shogi-title__panel { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.shogi-title__panel--home { display: grid; gap: inherit; }
+.shogi-title__panel--off { visibility: hidden; }
+/* まなぶ・しらべるのタブ。ホームの札がない分、タイルを大きくする。 */
+/* まなぶ・しらべるの札は、面の高さを等分して埋める(8章。前の「最低6em」はやめた)。 */
+.shogi-title__panels[data-home-tab="learn"] .shogi-title__group-title,
+.shogi-title__panels[data-home-tab="dex"] .shogi-title__group-title { font-size: 1em; }
+/*
+ * まなぶ・しらべるの進み具合の札(docs/home-roadmap-design.mdの8章、案A)。
+ * タブの面いっぱいに札を並べ、名前の下に「いまどこまでか」を出す(UD:4 主役を大きさで、UD:7-4 集めて眺めるとうれしい)。
+ * 3つのタブの面は同じ高さに重ねてある(6-6)ので、まなぶ・しらべるの面を伸ばし、札の段を残りの高さで等分する。
+ */
+.shogi-title__group--learn,
+.shogi-title__group--dex {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+.shogi-game .shogi-title__group--learn .shogi-title__tiles--learn {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  min-height: 0;
+}
+/* 終盤戦が入ると4枚(docs/pro-road-design.mdの3章)。横向きの面では2列にして、1枚ずつの高さを保つ。 */
+.shogi-game .shogi-title__group--learn .shogi-title__tiles--learn-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+.shogi-game .shogi-home--wide .shogi-title__group--learn .shogi-title__tiles--learn-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.shogi-game .shogi-title__group--dex .shogi-title__tiles--dex {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  min-height: 0;
+}
+@media (orientation: portrait) {
+  .shogi-game .shogi-title__group--dex .shogi-title__tiles--dex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}
+/* まなぶの札: 左にアイコン、右に名前と進み具合。右の端に「›」。 */
+.shogi-game .shogi-home--title .shogi-title__tiles--learn .shogi-title__card {
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon label" "icon info";
+  grid-template-rows: auto auto;
+  align-content: center;
+  justify-items: start;
+  column-gap: 0.9em;
+  row-gap: 0.25em;
+  min-height: 0;
+  padding: 0.6em 2.2em 0.6em 1em;
+  text-align: left;
+}
+.shogi-game .shogi-title__tiles--learn .shogi-title__card .shogi-title__icon { width: 3em; height: 3em; }
+.shogi-game .shogi-title__tiles--learn .shogi-title__card .shogi-title__label { font-size: 1.2em; }
+.shogi-title__card-info {
+  grid-area: info;
+  display: grid;
+  gap: 0.3em;
+  justify-self: stretch;
+  min-width: 0;
+  color: #d9e3ea;
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.shogi-title__card-line { overflow-wrap: anywhere; }
+.shogi-title__card-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5em;
+}
+.shogi-title__card-bar i {
+  display: block;
+  height: 0.5em;
+  overflow: hidden;
+  border-radius: 1em;
+  background: rgba(255, 252, 244, 0.18);
+}
+.shogi-title__card-bar i::before {
+  content: "";
+  display: block;
+  width: var(--card-p, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--amber);
+}
+.shogi-title__card-bar small,
+.shogi-title__card-week small { color: #fffcf4; font-size: 1em; white-space: nowrap; }
+.shogi-title__card-chips { display: flex; flex-wrap: wrap; gap: 0.3em; }
+.shogi-title__card-chips span {
+  padding: 0.05em 0.55em;
+  border: 1px solid rgba(255, 252, 244, 0.22);
+  border-radius: 1em;
+  background: rgba(23, 38, 50, 0.6);
+  white-space: nowrap;
+}
+.shogi-title__card-week { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em; }
+.shogi-title__card-week span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border: 1px solid rgba(255, 252, 244, 0.35);
+  border-radius: 50%;
+  font-size: 0.85em;
+}
+.shogi-title__card-week span.is-on { border-color: var(--amber); color: #172632; background: var(--amber); }
+.shogi-title__card-week span.is-today { border: 2px solid #fffcf4; }
+.shogi-title__card-week small { margin-left: 0.4em; }
+.shogi-title__card-go {
+  position: absolute;
+  top: 50%;
+  right: 0.8em;
+  color: rgba(255, 252, 244, 0.55);
+  font-size: 1.5em;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+/* しらべるの札: アイコンの下に名前と1行。名前の大きさはこれまでどおり札の幅から決める(7章)。 */
+.shogi-game .shogi-home--title .shogi-title__tiles--dex .shogi-title__card {
+  grid-template-areas: "icon" "label" "info";
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  row-gap: 0.2em;
+  min-height: 0;
+}
+.shogi-game .shogi-title__tiles--dex .shogi-title__card .shogi-title__icon { width: 2.8em; height: 2.8em; }
+.shogi-game .shogi-title__tiles--dex .shogi-title__card .shogi-title__card-info {
+  justify-self: center;
+  font-size: min(0.78em, 11cqi);
+  text-align: center;
+}
+/* 背の高い面では、しらべるの札のアイコンも大きくする。 */
+@media (min-height: 700px) {
+  .shogi-game .shogi-title__tiles--dex .shogi-title__card .shogi-title__icon { width: 3.4em; height: 3.4em; }
+}
+/* 背の低い面(スマホの横・小さいスマホ)では、札のアイコンを小さくして名前と1行を残す。 */
+@media (max-height: 600px) {
+  .shogi-game .shogi-title__tiles--learn .shogi-title__card .shogi-title__icon { width: 2.4em; height: 2.4em; }
+  .shogi-game .shogi-title__tiles--dex .shogi-title__card .shogi-title__icon { width: 2em; height: 2em; }
+  .shogi-game .shogi-home--title .shogi-title__tiles--learn .shogi-title__card { padding-block: 0.4em; }
+}
+@media (min-width: 1100px) and (min-height: 600px) {
+  .shogi-title__tile--pillar .shogi-title__icon { width: 3.4em; height: 3.4em; }
+  .shogi-game .shogi-home--title .shogi-title__tile--pillar { min-height: 5.8em; }
+  .shogi-title__tile--pillar .shogi-title__label { font-size: 1.6em; }
+  .shogi-game .shogi-home--title .shogi-title__tiles--play .shogi-title__tile { min-height: 5.6em; }
+}
+@media (orientation: portrait) and (max-height: 800px) {
+  .shogi-game .shogi-home--title .shogi-title__tile--pillar { min-height: 3.9em; padding-block: 0.4em; }
+  .shogi-title__tile--pillar .shogi-title__icon { width: 2.4em; height: 2.4em; }
+  .shogi-title__tile--pillar .shogi-title__label { font-size: 1.3em; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1099px) {
+  .shogi-game .shogi-home--title .shogi-title__tile--pillar { min-height: max(3.4em, 44px); padding-block: 0.3em; }
+  .shogi-title__tile--pillar .shogi-title__icon { width: 2.2em; height: 2.2em; }
+  .shogi-title__tile--pillar .shogi-title__label { font-size: 1.2em; }
+  .shogi-game .shogi-title__tab { padding-block: 0.3em; }
+  .shogi-title__tabs { gap: 0.2em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-title__chara { animation: none; }
+  .shogi-game .shogi-title__chara-button--hop { animation: none; }
+}
+/*
+ * 広い横向きの画面で、ホームから開いたノートは左のタブの列の右に置き、列を残す(docs/home-roadmap-design.mdの7章)。
+ * 列の幅(--note-rail)は対局画面が実際の列から測って渡す。
+ */
+.shogi-game .shogi-dex.shogi-note--beside-rail {
+  left: var(--note-rail, 0px);
+  border-left: 1px solid rgba(255, 252, 244, 0.22);
+}
+/* 縦向きでは、ホームから開いたノートを下のタブの帯の上までにし、帯を残す(8章。ノートの戻るは出さない)。 */
+.shogi-game .shogi-dex.shogi-note--above-bar {
+  bottom: var(--note-bar, 0px);
+  border-bottom: 1px solid rgba(255, 252, 244, 0.22);
+}
+/* 帯の「ノート」が光っていて、戻るもないので、背の低い画面では題名の行を省き、帯の分の高さを返す。 */
+@media (max-height: 760px) {
+  .shogi-game .shogi-dex.shogi-note--above-bar > .shogi-dex__header { display: none; }
+}
+
+/* ===== 学習対局 ===== */
+.shogi-game__toolbar--learning .shogi-game__turn {
+  grid-column: 1 / -1;
+}
+.shogi-game .shogi-game__command--attack[aria-pressed="true"],
+.shogi-game .shogi-game__command--material[aria-pressed="true"],
+.shogi-game .shogi-game__command--sensor[aria-pressed="true"],
+.shogi-game .shogi-game__command--waza[aria-pressed="true"],
+.shogi-game .shogi-game__command--blunder[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--amber, #f5a645);
+}
+
+/* ===== 押した感触 =====
+ * 押している間はボタンが影の分だけ沈む。:hoverの書式より後に置き、押している間はこちらを優先する。 */
+.shogi-game button:not(:disabled):active {
+  box-shadow: none;
+  transform: translateY(2px);
+  transition-duration: 40ms;
+}
+.shogi-home .shogi-home__card:not(:disabled):active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 rgba(23, 38, 50, 0.8);
+  transition-duration: 40ms;
+}
+.shogi-home .shogi-home__card--primary:not(:disabled):active {
+  box-shadow: 1px 1px 0 var(--amber-shadow);
+}
+
+/*
+ * 背の低い横長の画面(スマホの横向き)。結果と対局準備は縦に積むと入らないので、左右の2列に分ける。
+ * 結果: 左に勝ち負け・レーティング・次の目標、右に次にすること(もう一局・振り返る)。
+ * 対局準備: 先手と後手を左右に並べ、対局の種類と条件は横いっぱいに置く。
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game__result { padding: 0.5em; }
+  /* 左の列に勝ち負け・レーティング・次の目標、右の列に「次にすること」をまとめ、列ごとに上から詰める。 */
+  .shogi-game__result-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    column-gap: 1.4em;
+    width: min(50em, 100%);
+    padding: 0.8em 1.3em;
+  }
+  .shogi-game__result-panel > * { grid-column: 1; }
+  .shogi-game__result-panel > .shogi-game__result-next {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    align-content: start;
+  }
+  .shogi-game__result-panel > p { margin-top: 0.35em; margin-bottom: 0; }
+  .shogi-game__result h2 { font-size: 2em; }
+  .shogi-game__result-panel > .shogi-game__rematch--primary,
+  .shogi-game__result-panel > .shogi-game__result-retry { margin-top: 0; }
+  .shogi-game__result-record { margin: 0.5em 0 0; }
+  /* 測定中の札は中身が少ないので、2列にせず1列で細くする。 */
+  .shogi-game__result-panel.shogi-game__measure-wait { display: block; width: min(30em, 100%); }
+
+  .shogi-game__pregame { padding: 0.35em; }
+  .shogi-game__pregame-panel { width: min(58em, 100%); }
+  .shogi-game__pregame-titlebar { padding-block: 0.35em; }
+  .shogi-game__pregame-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 1.2em;
+  }
+  .shogi-game__pregame-body > * { grid-column: 1 / -1; }
+  /* CPUの欄がいちばん長いので右の列にひとりで置き、あなたの欄と対局の条件を左の列に並べる。 */
+  .shogi-game__pregame-body { grid-auto-flow: row dense; }
+  .shogi-game__pregame-body > .shogi-game__pregame-side,
+  .shogi-game__pregame-body > .shogi-game__pregame-section { grid-column: 1; align-self: start; }
+  .shogi-game__pregame-body > .shogi-game__pregame-side--cpu { grid-column: 2; grid-row: span 3; }
+  .shogi-game__pregame-kind { padding: 0.4em 0; gap: 0.2em; }
+  .shogi-game__pregame-kind > small { display: none; }
+  .shogi-game__pregame-titlebar h2 { font-size: 1.05em; }
+  /* はじめての案内: やこび姫を左に、あいさつと3つの道を右に置き、道は横に並べる。 */
+  .shogi-game__confirm-panel.shogi-welcome {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1em;
+    align-items: center;
+    width: min(48em, 100%);
+    text-align: left;
+  }
+  .shogi-welcome > * { grid-column: 2; }
+  .shogi-welcome .shogi-welcome__chara { grid-column: 1; grid-row: 1 / span 4; max-height: 9em; width: auto; }
+  .shogi-welcome .shogi-welcome__choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shogi-game__pregame-rows { gap: 0.25em; }
+  .shogi-game__pregame-side-head { padding-block: 0.3em; }
+  /* 下の帯は、準備のようすと「対局開始」を横に並べて細くする。 */
+  .shogi-game__pregame-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1em;
+    padding-block: 0.4em;
+  }
+  .shogi-game__pregame-footer .shogi-game__pregame-note { margin: 0; }
+  .shogi-game__pregame-footer .shogi-game__pregame-start { width: auto; min-width: 12em; }
+}
+
+/* 開幕の札の「将棋界の一番長い日」(A級の最終局)。 */
+.shogi-game__stage-card-longest {
+  color: #ffd27a;
+  font-family: var(--stage-mincho, "Hiragino Mincho ProN", "Yu Mincho", serif);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+/* 大会の終局の判子。期の画面の節目の判子と同じ朱。重さで3段の大きさ。盤の操作は妨げない。 */
+.shogi-game__finish-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 45;
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.shogi-game__finish-stamp b {
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  border: 0.18em solid #c8433a;
+  border-radius: 0.35em;
+  color: #c8433a;
+  background: rgba(255, 252, 244, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 2.2em;
+  font-weight: 900;
+  line-height: 1;
+  animation: shogi-finish-stamp 0.26s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+.shogi-game__finish-stamp--mid b { font-size: 2.8em; }
+.shogi-game__finish-stamp--big b { font-size: 3.4em; }
+.shogi-game__finish-stamp span {
+  padding: 0.2em 0.8em;
+  border-radius: 0.4em;
+  color: var(--ivory);
+  background: rgba(23, 38, 50, 0.9);
+  font-weight: 700;
+}
+/*
+ * 詰ませて勝ったときの寄せ(docs/mate-finish-design.md)。判子の下に、遅れて出す(判子が着いてから読む)。
+ * 長い寄せほど金に近い色にする(G:3-1 出来事の重さ)。升の強調ではないので、黄色を使ってよい札の色にそろえる。
+ */
+.shogi-game__finish-mate {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.25em 0.9em;
+  border: 2px solid rgba(255, 252, 244, 0.6);
+  border-radius: 0.45em;
+  color: var(--ivory);
+  background: rgba(23, 38, 50, 0.92);
+  font-style: normal;
+  font-weight: 900;
+  font-size: 1.1em;
+  white-space: nowrap;
+  animation: shogi-finish-mate 0.3s ease-out 0.35s both;
+}
+.shogi-game__finish-mate small { color: #ffd27a; font-size: 0.8em; }
+.shogi-game__finish-mate--long { border-color: #e6c15c; color: #ffe6a6; font-size: 1.25em; }
+.shogi-game__finish-mate--legend { border-color: #f1a54c; color: #ffd27a; font-size: 1.4em; box-shadow: 0 0 18px rgba(241, 165, 76, 0.55); }
+@keyframes shogi-finish-mate {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shogi-finish-stamp {
+  from { opacity: 0; transform: scale(1.8) rotate(-8deg); }
+  to { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+.shogi-game__confetti {
+  position: absolute;
+  inset: -40% -60%;
+  pointer-events: none;
+}
+.shogi-game__confetti i {
+  position: absolute;
+  top: 0;
+  left: calc(var(--piece) * 7%);
+  width: 0.5em;
+  height: 0.8em;
+  background: hsl(calc(var(--piece) * 47deg) 80% 62%);
+  animation: shogi-confetti 1.5s ease-in both;
+  animation-delay: calc(var(--piece) * 40ms);
+}
+@keyframes shogi-confetti {
+  from { opacity: 1; transform: translateY(-20%) rotate(0deg); }
+  to { opacity: 0; transform: translateY(260%) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__finish-stamp b { animation: none; transform: rotate(-4deg); }
+  .shogi-game__finish-mate { animation: none; }
+  .shogi-game__confetti { display: none; }
+}
+
+/* タイトル戦の二日制(docs/title-match-day-design.md)。封じ手の開封は、封じ手と同じ和紙の札で、開いた封筒。 */
+.shogi-game .shogi-game__stage-card--unseal {
+  border-color: var(--stage-red);
+  color: var(--night);
+  background: #f6eedd;
+}
+.shogi-game__stage-card--unseal small { color: #6b4b3a; }
+.shogi-game__stage-card--unseal span { font-size: 0.9em; font-weight: 700; }
+.shogi-game .shogi-game__stage-card--unseal b { color: var(--stage-red); font-size: 1.3em; }
+.shogi-game__stage-envelope--open {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--stage-red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) left top / 50% 45% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--stage-red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right top / 50% 45% no-repeat,
+    #fffcf4;
+}
+.shogi-game__stage-card-predict {
+  margin-top: 0.15em;
+  color: #6b4b3a;
+  font-size: 0.86em;
+  font-style: normal;
+  font-weight: 700;
+}
+.shogi-game__stage-card-predict--hit { color: #2f7a4a; }
+/*
+ * お昼の休憩の札(docs/title-match-day-design.mdの8-1)。封じ手と同じ和紙の札に、湯気の立つ器。
+ * 料理の絵は使わず、器の形と料理の名前で見せる(盤の升の色には触れない)。
+ */
+.shogi-game .shogi-game__stage-card--lunch {
+  border-color: var(--stage-red);
+  color: var(--night);
+  background: #f6eedd;
+}
+.shogi-game__stage-card--lunch small { color: #6b4b3a; }
+.shogi-game__stage-card--lunch span { font-size: 0.9em; font-weight: 700; }
+.shogi-game__stage-bowl {
+  position: relative;
+  width: 2.6em;
+  height: 1.9em;
+  margin-bottom: 0.1em;
+}
+/* 器(下半分の丸)と、縁の線。 */
+.shogi-game__stage-bowl::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1.2em;
+  border: 2px solid var(--stage-red);
+  border-top-width: 3px;
+  border-radius: 0 0 1.3em 1.3em;
+  background: linear-gradient(180deg, #fffcf4 0 30%, #e9d3ae 30% 100%);
+  content: "";
+}
+/* 湯気。動きは控えめにし、動きを減らす設定では止める。 */
+.shogi-game__stage-bowl::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.1em;
+  height: 0.7em;
+  border-top: 2px solid rgba(107, 75, 58, 0.55);
+  border-radius: 50%;
+  content: "";
+  transform: translateX(-50%);
+  animation: shogi-bowl-steam 1.2s ease-in-out infinite alternate;
+}
+@keyframes shogi-bowl-steam {
+  from { opacity: 0.35; transform: translate(-50%, 0.15em); }
+  to { opacity: 1; transform: translate(-50%, -0.1em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game__stage-bowl::after { animation: none; }
+}
+/* 勝負メシの札の、前にこの対局場で勝った品(勝ちメシ)の★。色だけでなく★の形でも分かるようにする。★は料理名と同じ行に置く。 */
+.shogi-game .shogi-game__lunch-offer button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.shogi-game .shogi-game__lunch-offer .shogi-game__lunch-win {
+  border-color: var(--stage-gold);
+}
+.shogi-game__lunch-star {
+  margin-right: 0.2em;
+  color: var(--stage-gold);
+}
+/* 結果の窓の「7手詰めで寄せ切り 自己最長」(docs/mate-finish-design.md)。 */
+.shogi-game__result-mate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.45em;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.2em 0;
+  font-weight: 800;
+}
+.shogi-game__result-mate b { color: var(--amber); font-size: 1.15em; }
+.shogi-game__result-mate small {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #172632;
+  background: var(--stage-gold, #e6c15c);
+  font-size: 0.8em;
+}
+/* 結果の窓の「教室のコツ 両取り・頭金 コツどおり！」(docs/nyumon-mode-design.mdの22-3)。 */
+.shogi-game__result-tips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.45em;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.2em 0;
+  font-weight: 800;
+}
+.shogi-game__result-tips b {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #10281b;
+  background: #8fdcaa;
+  font-size: 0.8em;
+}
+.shogi-game__result-tips small {
+  color: #8fdcaa;
+  font-size: 0.85em;
+}
+/* 結果の窓の「珍しい出来事 都詰め ★★★ 盤の真ん中、5五で詰ませた はじめて」(docs/jantama-reference-design.mdの9章)。 */
+.shogi-game__result-feat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.45em;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.2em 0;
+  font-weight: 800;
+}
+.shogi-game__result-feat b {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #2a1530;
+  background: #e7b3f2;
+  font-size: 0.8em;
+}
+.shogi-game__result-feat-stars {
+  color: #f1a54c;
+  letter-spacing: 0.05em;
+}
+.shogi-game__result-feat small {
+  color: #e7b3f2;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.shogi-game__result-feat em {
+  margin-left: 0.4em;
+  padding: 0 0.35em;
+  border-radius: 0.3em;
+  color: #2a1530;
+  background: #f6d2fb;
+  font-style: normal;
+  font-size: 0.85em;
+}
+/* 結果の窓の相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。顔は吹き出しと同じ丸。 */
+.shogi-game__result-partner {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: center;
+  margin: 0.3em 0;
+  text-align: left;
+  font-weight: 700;
+}
+.shogi-game__result-partner > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shogi-game__result-partner b {
+  margin-right: 0.15em;
+  color: #f6c7d6;
+}
+.shogi-game__result-partner small {
+  display: block;
+  color: #f6c7d6;
+  font-size: 0.82em;
+}
+/* 結果の窓の「寄せのふり返り」。寄せの速度計の大事な瞬間を押すと、その局面から検討する(docs/phase-guide-design.mdの10章)。 */
+.shogi-game__result-gauge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.45em;
+  align-items: center;
+  justify-content: center;
+  margin: 0.2em 0;
+}
+.shogi-game__result-gauge b {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #10281b;
+  background: #8fdcaa;
+  font-size: 0.8em;
+  font-weight: 800;
+}
+.shogi-game .shogi-game__result-gauge button {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.2em 0.7em;
+  border: 1px solid rgba(255, 252, 244, 0.45);
+  border-radius: 0.4em;
+  color: inherit;
+  background: rgba(255, 252, 244, 0.06);
+  box-shadow: none;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.shogi-game__result-gauge em {
+  font-style: normal;
+  font-weight: 800;
+}
+/* 色に加えて、言葉(受けた・見逃した)と線の形(実線と点線)で見分ける(U:7-3)。 */
+.shogi-game .shogi-game__result-gauge button.shogi-game__result-gauge--good {
+  border-color: #8fdcaa;
+}
+.shogi-game__result-gauge--good em {
+  color: #8fdcaa;
+}
+.shogi-game .shogi-game__result-gauge button.shogi-game__result-gauge--miss {
+  border: 1px dashed #ef9a8b;
+}
+.shogi-game__result-gauge--miss em {
+  color: #ef9a8b;
+}
+/* 結果の窓の「勝ちメシ ★ 海鮮丼」。 */
+.shogi-game__result-meal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.45em;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.2em 0;
+  font-weight: 800;
+}
+.shogi-game__result-meal b {
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  color: #172632;
+  background: var(--stage-gold);
+  font-size: 0.85em;
+}
+.shogi-game__result-meal span {
+  color: var(--stage-gold);
+}
+.shogi-game__result-meal small {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+/* 封じ手のあとの「2日目・まとめ」。押せると分かるよう、下線と枠を付ける(タップ領域は札の行の高さ)。 */
+.shogi-game .shogi-game__stage-day--button {
+  min-height: 1.9em;
+  border: 1px solid rgba(255, 252, 244, 0.7);
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+/* 見た目は札の行に収め、押せる範囲だけ上下に広げる(44pxに近づける)。 */
+.shogi-game .shogi-game__stage-day--button { position: relative; }
+.shogi-game .shogi-game__stage-day--button::after { position: absolute; inset: -0.6rem -0.3rem; content: ""; }
+
+/* ---- 団体戦の仲間の速報の札(docs/team-battle-design.mdの19章の2)。盤の上の端に重ねる(盤の大きさを変えない) ---- */
+.shogi-game .shogi-game__team-peek-marks { margin-left: 0.15em; font-size: 0.85em; letter-spacing: 0.05em; }
+.shogi-game .shogi-game__team-news {
+  position: fixed; top: max(0.5rem, env(safe-area-inset-top)); left: 50%; z-index: 70; display: flex; align-items: stretch;
+  width: min(calc(100vw - 1rem), 27rem); transform: translateX(-50%);
+  border: 0.12rem solid rgba(255, 252, 244, 0.6); border-radius: 0.9rem; color: #fffcf4; background: #172632;
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.45); animation: shogi-team-news-in 260ms ease-out;
+}
+.shogi-game .shogi-game__team-news--win { border-color: #7fc6ff; }
+.shogi-game .shogi-game__team-news--loss { border-color: #ff9c8f; }
+.shogi-game .shogi-game__team-news-main {
+  display: flex; flex: 1; align-items: flex-start; gap: 0.55rem; min-width: 0; padding: 0.5rem 0.2rem 0.5rem 0.6rem;
+  border: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; box-shadow: none;
+}
+.shogi-game .shogi-game__team-news-main:hover, .shogi-game .shogi-game__team-news-main:focus-visible { background: rgba(255, 252, 244, 0.06); transform: none; }
+.shogi-game .shogi-game__team-news-face {
+  flex: none; width: 2.8rem; height: 2.8rem; border-radius: 50%; object-fit: cover; object-position: 50% 4%;
+  border: 0.12rem solid rgba(255, 252, 244, 0.7); background: #e9eef1;
+}
+.shogi-game .shogi-game__team-news-face--sprite { object-position: 50% 0; image-rendering: pixelated; background: #2b465b; }
+.shogi-game .shogi-game__team-news-face--char { display: inline-grid; place-items: center; color: #172632; font-weight: 900; }
+.shogi-game .shogi-game__team-news-text { display: grid; gap: 0.15rem; min-width: 0; }
+.shogi-game .shogi-game__team-news-text > small { color: var(--amber, #f1a54c); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.2em; }
+.shogi-game .shogi-game__team-news-text > strong { font-size: 1.05rem; }
+.shogi-game .shogi-game__team-news-marks { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.shogi-game .shogi-game__team-news-marks > span {
+  display: inline-flex; align-items: baseline; gap: 0.2rem; padding: 0 0.45rem; border-radius: 999px;
+  background: rgba(43, 70, 91, 0.9); font-size: 0.78rem; font-weight: 800;
+}
+.shogi-game .shogi-game__team-news-marks small { color: #cfd8de; font-size: 0.65rem; }
+.shogi-game .shogi-game__team-news-mark--win { color: #7fc6ff; }
+.shogi-game .shogi-game__team-news-mark--loss { color: #ff9c8f; }
+.shogi-game .shogi-game__team-news-mark--you { color: var(--amber, #f1a54c); }
+.shogi-game .shogi-game__team-news-mark--playing { color: #cfd8de; }
+.shogi-game .shogi-game__team-news-tally { font-size: 0.82rem; font-weight: 800; }
+.shogi-game .shogi-game__team-news-line { color: #e8eef2; font-size: 0.8rem; line-height: 1.4; }
+.shogi-game .shogi-game__team-news-close {
+  flex: none; width: 44px; min-height: 44px; border: 0; border-left: 0.08rem solid rgba(255, 252, 244, 0.2); border-radius: 0 0.8rem 0.8rem 0;
+  color: #fffcf4; background: transparent; font: inherit; font-size: 1.2rem; cursor: pointer; box-shadow: none;
+}
+@keyframes shogi-team-news-in { from { opacity: 0; transform: translate(-50%, -0.6rem); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game .shogi-game__team-news { animation: none; }
+}
+
+/* ===== 相棒が立つホームの、メニューとあそぶのタブ(docs/home-roadmap-design.mdの9-7・9-8) =====
+ * ホームのタブそのもの・背景・色・下の帯は src/screens/home/HomeLobby.css(9-19)。
+ */
+
+/* ≡のメニューのシート(9-8) */
+.shogi-stage__veil { position: absolute; inset: 0; z-index: 20; background: rgba(15, 27, 37, 0.6); }
+.shogi-stage__sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.6em;
+  max-height: 100%;
+  padding: 1.2em 1.2em max(1.6em, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-top: 2px solid var(--amber);
+  border-radius: 1.5em 1.5em 0 0;
+  background: #1d303f;
+}
+.shogi-stage__sheet-logo {
+  margin: 0 0 0.3em;
+  color: #fffcf4;
+  font-family: "Courier New", monospace;
+  font-size: 2em;
+  font-weight: 700;
+  text-shadow: 0.08em 0.08em 0 #172632;
+}
+.shogi-game .shogi-stage__sheet-row {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto auto;
+  gap: 0.9em;
+  align-items: center;
+  min-height: 4.1em;
+  padding: 0.4em 1.1em;
+  border: 0;
+  border-radius: 0.9em;
+  color: #fffcf4;
+  background: #34546b;
+  box-shadow: none;
+  font-size: 1.1em;
+  font-weight: 800;
+  text-align: left;
+}
+.shogi-stage__sheet-row .home-icon { width: 1.8em; height: 1.8em; }
+.shogi-stage__sheet-row small { display: block; overflow: hidden; color: #cfd8de; font-size: 0.72em; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.shogi-stage__sheet-row i { color: #cfd8de; font-style: normal; }
+.shogi-stage__sheet-badge { padding: 0.1em 0.6em; border-radius: 999px; color: #172632; background: var(--amber); font-size: 0.72em; font-style: normal; font-weight: 900; }
+.shogi-game .shogi-stage__sheet-close { justify-self: center; min-width: 10em; margin-top: 0.3em; }
+
+/* あそぶのタブ(9-7)。大会の選択の中身。面の高さを段ごとに分け、スクロールさせない。 */
+.shogi-home--stage .shogi-play {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  padding: calc(var(--stage-top) + 0.2em) 0.9em 0.7em;
+}
+.shogi-play__head { margin: 0.2em 0 0; color: var(--amber); font-size: 0.95em; font-weight: 900; letter-spacing: 0.14em; }
+.shogi-play__titles { display: grid; flex: 1.25 1 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; min-height: 0; }
+.shogi-play__pair { display: grid; flex: 0.8 1 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; min-height: 0; }
+.shogi-play__pair--last { flex-grow: 0.9; }
+.shogi-play__road { flex: 1.3 1 0; min-height: 0; }
+.shogi-game .shogi-play__card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25em;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5em 0.25em;
+  border: 1.5px solid var(--stage-line);
+  border-radius: 1em;
+  color: #fffcf4;
+  background: rgba(52, 84, 107, 0.96);
+  box-shadow: none;
+  text-align: center;
+}
+.shogi-play__card .home-icon { width: 2.4em; height: 2.4em; }
+.shogi-play__name { max-width: 100%; font-size: 1.05em; font-weight: 900; white-space: nowrap; }
+.shogi-play__card small { max-width: 100%; word-break: auto-phrase; color: #dfe7ec; font-size: 0.78em; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+/* 2枚ずつの札は、アイコンを左に、名前と一言を右に置く。 */
+.shogi-game .shogi-play__pair .shogi-play__card {
+  container-type: inline-size;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "icon note";
+  justify-items: start;
+  gap: 0.15em 0.7em;
+  padding: 0.4em 0.8em;
+  text-align: left;
+}
+.shogi-play__pair .shogi-play__card .home-icon { grid-area: icon; width: 2.2em; height: 2.2em; }
+.shogi-play__pair .shogi-play__name { grid-area: name; font-size: min(1.1em, 11cqi); }
+.shogi-play__pair .shogi-play__card small { grid-area: note; }
+.shogi-game .shogi-play__card--big {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "icon note";
+  justify-items: start;
+  column-gap: 0.7em;
+  padding: 0.6em 0.8em;
+  border: 2px solid var(--amber);
+  background: rgba(43, 70, 91, 0.97);
+  box-shadow: 0 4px 0 var(--amber-shadow, #a8652a);
+  text-align: left;
+}
+.shogi-play__card--big .home-icon { grid-area: icon; width: 2.9em; height: 2.9em; }
+.shogi-play__card--big .shogi-play__name { grid-area: name; font-size: 1.35em; }
+.shogi-play__card--big small { grid-area: note; }
+.shogi-game .shogi-play__card--story { border: 2px solid var(--story); box-shadow: 0 4px 0 var(--story-deep); }
+.shogi-play__tag {
+  position: absolute;
+  top: -0.7em;
+  right: 0.7em;
+  padding: 0.05em 0.6em;
+  border-radius: 999px;
+  color: #172632;
+  background: var(--amber);
+  font-size: 0.78em;
+  font-weight: 900;
+}
+.shogi-play__danger { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.2em; margin: 0; }
+.shogi-game .shogi-play__danger button {
+  min-height: 44px;
+  padding: 0 0.3em;
+  border: 0;
+  color: #cfd8de;
+  background: none;
+  box-shadow: none;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shogi-game .shogi-play__danger button:disabled { color: rgba(207, 216, 222, 0.45); background: none; }
+.shogi-play__danger small { flex-basis: 100%; color: #fffcf4; font-size: 0.82em; text-align: center; }
+
+/* 背の低い縦の画面(小さいスマホ): 小さな札の一言を出さない(9-9)。 */
+@media (orientation: portrait) and (max-height: 700px) {
+  .shogi-home--stage :is(.shogi-play__pair .shogi-play__card small, .pro-road--strip .pro-road__note) { display: none; }
+}
+/* 横向き(9-19): メニューは幅を決めて中央に出す。 */
+.shogi-home--wide .shogi-stage__sheet { right: 50%; bottom: 50%; left: auto; width: min(480px, 90%); border: 2px solid var(--amber); border-radius: 1.5em; translate: 50% 50%; }

@@ -4,7 +4,7 @@
 // - 目隠しの詰将棋: 盤は初めの局面のまま、手順を文字で進め、最後の詰ませる手を3つから選ぶ。
 // 問題の元は、棋力テストの束(エンジンで確かめた局面)と問題集の詰将棋。データは画面が読み込んで渡す(この処理は持たない)。
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state';
+import { enumerateLegalMoves } from '../../board/game-state';
 import { materialSwing, profitableCaptures } from '../skill/skill-test-promise.mjs';
 
 /** 直観の一手の段。秒は選ぶ時間、maxBは出す問題の難しさの上限(棋力テストの束のb。Lvの目安)。 */

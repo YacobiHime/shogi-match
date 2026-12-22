@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STANDARD_SFEN, appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { STANDARD_SFEN, appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import {
   JUDGE_QUIZ_FROM, MOVE_QUIZ_FROM, NOTES_LIMIT, PREDICT_UNTIL_PLY, QUIZ_GAP, QUIZ_KEY, SEEN_LIMIT, addNote, boardPredictions, highlightPlan,
   judgeOf, judgeReason, loadNotes, loadPredictions, loadQuiz, markSeen, moveQuizFits, pickWinner, quizChoices, quizSpots, quizStars,

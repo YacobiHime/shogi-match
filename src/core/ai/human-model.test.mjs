@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { Position } from "tsshogi";
-import { enumerateLegalMoves } from "../../game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 import { chooseAwareMove } from "./aware-move-choice.mjs";
 import {
   OPENING_SIGMA_SCALE, RUIN_LOSS, allowedMatePlies, allowsMateInOne, beliefScores, blunderKind, chanceHardReasons, chanceHardness, characterHuman,

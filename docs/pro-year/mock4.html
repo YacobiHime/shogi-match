@@ -14,7 +14,7 @@
 :root {
   --page: #0f171f;
   --page-ink: #dfe7ee;
-  /* 対局画面・大会の画面と同じ色(src/ShogiMatchGame.css) */
+  /* 対局画面・大会の画面と同じ色(src/screens/match/ShogiMatchGame.css) */
   --night: #1d303f;
   --night-deep: #172632;
   --slate: #2b465b;
@@ -269,7 +269,7 @@ const ME0 = [57, 52, 57, 49, 59, 60, 54, 58];
 const rank = (v) => (v >= 90 ? "S" : v >= 80 ? "A" : v >= 70 ? "B" : v >= 60 ? "C" : v >= 50 ? "D" : v >= 40 ? "E" : v >= 20 ? "F" : "G");
 const R = (v) => `<b class="r r--${rank(v)}">${rank(v)}</b>`;
 
-/** src/RadarChart.vueと同じ形(8軸・輪5つ・半径108・名前と値)。 */
+/** src/screens/parts/RadarChart.vueと同じ形(8軸・輪5つ・半径108・名前と値)。 */
 function radar(values, compare, { width = 300 } = {}) {
   const size = 360, margin = 60, c = size / 2, rad = 108;
   const pt = (i, v) => { const a = -Math.PI / 2 + (i / 8) * Math.PI * 2; const r = (rad * v) / 100; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; };

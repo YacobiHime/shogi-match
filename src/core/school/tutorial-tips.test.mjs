@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { isPieceLoose, unsafeDestinations } from "../coach/board-insight.mjs";
 import { attackersOf, parseSfenState } from "../rules/piece-movement.mjs";
 import { problemById } from "../problems/problem-set.mjs";

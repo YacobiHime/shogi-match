@@ -28,5 +28,5 @@
 ## 3. 実装（2026-11-08、実装・自動テスト済み）
 
 - `src/core/events/power-scouter.mjs`（`battlePower`・`powerText`・`scouterGrade`・`scoutReading`・`rollingPower`）とテスト`power-scouter.test.mjs`。
-- `src/PowerScouter.vue`（ボタン`data-scouter-open`・レンズ`data-scouter`・閉じる`data-scouter-close`、`goBack`）。
+- `src/screens/parts/PowerScouter.vue`（ボタン`data-scouter-open`・レンズ`data-scouter`・閉じる`data-scouter-close`、`goBack`）。
 - 置いた画面：`ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`・`ShogiTeamBattle.vue`（相手のLvは`career.current.players`から`pendingOpponent`）・`ShogiProYear.vue`（`view.pending.level`）。各画面の`goBack`で先に閉じる。

@@ -21,7 +21,7 @@ import './lib/ts-register.mjs';
 const { OPENING_SUBMIT_ENDPOINT, anonFingerprint } = await import('../src/core/opening/opening-submit.mjs');
 const { communityFileText, communityIdOf, submissionIssue, submissionToOpening, SUBMISSION_LABEL } = await import('../src/core/opening/opening-submission-review.mjs');
 const { checkMyOpening } = await import('../src/core/opening/my-openings.mjs');
-const { appendUsiMove, createGameRecord, enumerateLegalMoves } = await import('../src/game-state.ts');
+const { appendUsiMove, createGameRecord, enumerateLegalMoves } = await import('../src/board/game-state.ts');
 
 const args = process.argv.slice(2);
 const has = (name) => args.includes(name);

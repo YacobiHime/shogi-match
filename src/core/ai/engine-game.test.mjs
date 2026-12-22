@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { addAdvice, adviceSpec } from '../disciple/disciple-advice.mjs';
 import {
   LEVEL_STRENGTH, LIGHT_NODES_FLOOR, clearEngineGameProgress, engineGameResult, engineLevel, engineMark, engineStrength,

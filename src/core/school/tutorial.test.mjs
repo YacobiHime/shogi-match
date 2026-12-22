@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Position } from "tsshogi";
-import { createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { TIPS_LESSONS, TUTORIAL_LESSONS, TUTORIAL_VOLUMES, tutorialLesson } from "./tutorial-curriculum.mjs";
 import {
   attemptTutorialChoice,

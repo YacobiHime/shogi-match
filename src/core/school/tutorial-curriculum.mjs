@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 import { OPENING_CASTLES, OPENING_GUIDE_ROUTINES, OPENING_STRATEGIES } from "../opening/opening-guide.mjs";
 import { controlCount, isPieceLoose } from "../coach/board-insight.mjs";
 import { castleInsight } from "./castle-insight.mjs";

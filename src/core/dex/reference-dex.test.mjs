@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Position, Square } from "tsshogi";
-import { createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { ZUKOU_SET, judgeProblemMove } from "../problems/problem-set.mjs";
 import { MASUDA_KOZO_KYO_OCHI_KIFU } from "../../data/reference-kifu.mjs";
 import {

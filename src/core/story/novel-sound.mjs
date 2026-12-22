@@ -1,5 +1,5 @@
 // ノベルの場面の文字の音とクリックの音(docs/novel-scene-design.mdの11章)。画面と音の出し方(Web Audio)に依存しない。
-// 音はファイルを使わず、その場で作る(src/novel-audio.ts)。ここでは「どの字で・どんな音を・どの高さで鳴らすか」だけを決める。
+// 音はファイルを使わず、その場で作る(src/audio/novel-audio.ts)。ここでは「どの字で・どんな音を・どの高さで鳴らすか」だけを決める。
 
 /**
  * 文字の音の種類(読み方の設定で選ぶ)。
@@ -121,7 +121,7 @@ export function normalizeVoiceStyle(value) {
 }
 
 /**
- * 台本の効果音(docs/novel-scene-design.mdの12章)。ファイルを使わず、短い音を数字で作る(src/novel-audio.tsのsfx)。
+ * 台本の効果音(docs/novel-scene-design.mdの12章)。ファイルを使わず、短い音を数字で作る(src/audio/novel-audio.tsのsfx)。
  * tonesは音の高さ(freqからtoへ滑らせてもよい)、noiseは雑音(filterの高さで音色を変える)。atは鳴り始め、msは長さ(ミリ秒)。
  * 立ち上がりを速く、余韻を短く(G:3-3)。大きさは文字の音より少し大きく、押した音より大きくしない程度。
  * @type {Readonly<Record<string, { label: string, use: string, tones?: { type: OscillatorType, freq: number, to?: number, at: number, ms: number, gain: number }[], noise?: { at: number, ms: number, gain: number, filter: number }[] }>>}

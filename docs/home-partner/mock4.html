@@ -5,7 +5,7 @@
   docs/home-roadmap-design.mdの9-15のモックアップ。ユーザーが見せた参考の3枚（ブルーアーカイブ・学園アイドルマスター・ウマ娘のホーム）に、配置と見た目をできるだけ寄せた。
   スマホは案A（学園アイドルマスター型）と案B（ウマ娘型）、PCは案C（ブルーアーカイブ型）と案D（ブルーアーカイブの画面に、学マス・ウマ娘の5つのタブと大きなボタンを入れた型）。
   埋めるものは、このゲームにある機能と記録だけ（通貨・スタミナ・ガチャ・ショップは足さない。9-1の「取らないもの」）。
-  立ち絵は今の素材(public/characters/)。アイコンは今のアプリのドット絵(src/HomeIcon.vue)と同じ形。背景は絵がまだないので、CSSで描いた仮の部屋。文字・数字は見本。
+  立ち絵は今の素材(public/characters/)。アイコンは今のアプリのドット絵(src/screens/home/HomeIcon.vue)と同じ形。背景は絵がまだないので、CSSで描いた仮の部屋。文字・数字は見本。
 -->
 <style>
 :root {
@@ -292,7 +292,7 @@ body.shot { padding: 0; } body.shot .frame { border: 0; border-radius: 0; }
 </div>
 
 <script>
-// ---- アイコン(src/HomeIcon.vueと同じ形。16×16のドット絵) ----
+// ---- アイコン(src/screens/home/HomeIcon.vueと同じ形。16×16のドット絵) ----
 const AMBER = "#f1a54c", IVORY = "#fffcf4", NAVY = "#1d303f", DEEP = "#172632";
 const ICONS = {
   tournament: [[AMBER, [[4, 2, 8, 1], [4, 3, 8, 4], [2, 3, 2, 1], [12, 3, 2, 1], [5, 7, 6, 1], [7, 8, 2, 3], [5, 11, 6, 2]]]],

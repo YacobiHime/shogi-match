@@ -1,7 +1,7 @@
 // お祝いの音(docs/sound-design.mdの2章・docs/pro-year-design.mdの40章)。
 // 師匠の1年の昇級の場面で鳴る「きらり」(novel-sound.mjsのSFX.chime。三角波の高い音を3つ、少しずつずらして重ねる)と
 // 同じ作りで、出来事の重さ(G:3-1)ごとに4段の音を作る。音のファイルは使わず、ブラウザの中で作る(読み込みを待たない)。
-// 鳴らすのは src/sfx-audio.ts の createSfxAudio。効果音のオン/オフに従う。
+// 鳴らすのは src/audio/sfx-audio.ts の createSfxAudio。効果音のオン/オフに従う。
 
 import { SFX } from '../story/novel-sound.mjs';
 

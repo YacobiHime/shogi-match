@@ -8,7 +8,7 @@ import { benchmarkGames } from "./lib/kifu-benchmark-games.mjs";
 import { STANDARD_SFEN, createNodeEngine, search } from "./lib/node-engine.mjs";
 import { settleMultiPvCandidates } from "../src/core/coach/match-assists.mjs";
 import { flipSideToMove } from "../src/core/ai/engine-mate-check.mjs";
-import { appendUsiMove, createGameRecord } from "../src/game-state";
+import { appendUsiMove, createGameRecord } from "../src/board/game-state";
 import {
   INSIGHT_INTERVAL_PLIES,
   SLIP_MAX_PER_GAME,

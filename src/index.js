@@ -1,12 +1,12 @@
 import { defineCustomElement } from "vue";
-import ShogiMatchBoard from "./ShogiMatchBoard.vue";
-import ShogiMatchGame from "./ShogiMatchGame.vue";
+import ShogiMatchBoard from "./screens/parts/ShogiMatchBoard.vue";
+import ShogiMatchGame from "./screens/match/ShogiMatchGame.vue";
 import {
   buildGameUrl,
   openShogiMatch,
   parseMatchResultMessage,
   registerTyranoShogiMatch,
-} from "./novel-bridge";
+} from "./embed/novel-bridge";
 
 export { ShogiMatchBoard, ShogiMatchGame };
 export {

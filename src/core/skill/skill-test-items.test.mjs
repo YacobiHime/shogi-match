@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state';
+import { enumerateLegalMoves } from '../../board/game-state';
 import { SKILL_TEST_ITEMS } from '../../data/skill-test-items.mjs';
 import { SKILL_TEST_BANK } from './skill-test-bank.mjs';
 import { isCaptureMove, profitableCaptures, savingMoves } from './skill-test-promise.mjs';

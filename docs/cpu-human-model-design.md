@@ -852,7 +852,7 @@ GPTに渡す指示書は、この設計が決まってから別に作ります�
 
 - `src/core/ai/human-model.mjs`：レベル表の各点に`limitA`・`limitB`・`k`を足し、`humanSettingsForLevel`が`limit`（`{A, B}`）と`candidates`を返す。序盤のぶれの倍率`OPENING_SIGMA_SCALE`、1局の記録`noteHumanBlunder`（手数と種類。待ったで戻した手の記録は捨てる）・`normalizeHumanBlunders`（保存から読む）・残りの許し`humanBlunderAllowance`（`{A, B}`）。`preventsBlunder`と`beliefScores`は、残りの許し（`allowance`）があればそれで、なければ今までの`blunderAllowed`で決める。`characterHuman`が上限をずらす（14-1の2）。
 - `src/core/ai/aware-move-choice.mjs`：`blunderAllowance`を受け取り、人間らしい選び方では確認・詰めろの見落とし・損の上限をそれで決める。候補を`candidates`で切る。作戦の定跡手がある手番はぶれを`OPENING_SIGMA_SCALE`倍にする。
-- `src/ShogiMatchGame.vue`：CPUの台無しの記録`cpuHumanBlunders`（保存・復元・待った・新しい対局）。`src/core/ai/engine-game.mjs`（観戦の本局）と`scripts/cpu-level-selfplay.mjs`は手番ごとに記録する。
+- `src/screens/match/ShogiMatchGame.vue`：CPUの台無しの記録`cpuHumanBlunders`（保存・復元・待った・新しい対局）。`src/core/ai/engine-game.mjs`（観戦の本局）と`scripts/cpu-level-selfplay.mjs`は手番ごとに記録する。
 - 自己対局の選手指定`L<n>prev`：14章の前の版（候補数12・A級とB級を分けない今までの回数と間隔）で指す。比べる用。
 - 自動テスト（`human-model.test.mjs`の「1局の上限・候補数・序盤のぶれ(14章)」）：表の値、記録と残りの許し、使い切った種類の台無しを止める・残っている種類は止めない、詰めろの見落としの種類（1手詰めはA級・3手詰めはB級）、棋士の特徴による上限のずれ。
 

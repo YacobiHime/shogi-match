@@ -37,8 +37,8 @@
 
 ## 3. 実装（2026-10-29、実装・自動テスト済み）
 
-- 対局画面（`src/ShogiMatchGame.vue`）：
-  - ノート：`noteFromTournament`（大会から開いた）・`noteInitialTab`・`openYakobiNote`・`openNoteFromTournament`・`closeYakobiNote`。ノートの部品は`initialTab`で開く項目を受け取る（`src/YakobiNote.vue`。覚えている項目は変えない）。
+- 対局画面（`src/screens/match/ShogiMatchGame.vue`）：
+  - ノート：`noteFromTournament`（大会から開いた）・`noteInitialTab`・`openYakobiNote`・`openNoteFromTournament`・`closeYakobiNote`。ノートの部品は`initialTab`で開く項目を受け取る（`src/screens/note/YakobiNote.vue`。覚えている項目は変えない）。
   - 対局準備：`pregameReturn`（`{ to: "note" }`か`{ to: "dex", fromNote }`）・`pregameBackLabel`・`leavePregame`（「←」と戻る操作）。`openPregame`で忘れ、ノート・図鑑から開いたときは開いたあとで入れ直す。作戦カードは`planSheetFromNote`で、選ばずに閉じたら`leavePregame`。
   - 図鑑：`dexFromNote`。閉じたら（定跡図鑑・駒や手筋の図鑑のどちらでも）ノートを開き直す。`dexBackLabel`は「ノートへ戻る」。
   - 棋力テスト：`skillTestFrom`（ノート・対局準備・4つの大会。前は`skillTestFromNote`。docs/first-play-design.mdの13章）・`returnToMeasureOrigin`・`closeSkillTest`・`closeSkillTestReport`。結果から竜王戦へ進む・1局指して確かめるときは忘れる。

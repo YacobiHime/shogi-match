@@ -1,5 +1,5 @@
 // 棋譜解析ベンチマークで使う棋譜。図鑑の代表局(プロ・古典)と、悪手の出る低レベルの自動対局を合わせる。
-// src/game-stateはTypeScriptなので、Nodeから直接使えるtsshogiで局面を作る。
+// src/board/game-stateはTypeScriptなので、Nodeから直接使えるtsshogiで局面を作る。
 import fs from "node:fs";
 import path from "node:path";
 import { Position, importKIF } from "tsshogi";

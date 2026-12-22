@@ -242,7 +242,7 @@
 
 ### 13-3. 実装（2026-10-31、実装・自動テスト済み）
 
-- `src/PregamePicker.vue`（`action`・`PickerAction`・`data-picker-action`）、`src/core/skill/skill-estimate.mjs`（`MEASURE_PICKER_ACTION`）、`src/ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`（難易度のシートの`action`と`measure`の知らせ）、`src/ShogiMatchGame.vue`（`openMeasureStart`・`openMeasureFromTournament`・`cancelMeasureStart`・`skillTestFrom`・`skillTestBackLabel`・`returnToMeasureOrigin`、案内を消した）、`src/core/app/welcome.mjs`（鍵だけ）。
+- `src/screens/parts/PregamePicker.vue`（`action`・`PickerAction`・`data-picker-action`）、`src/core/skill/skill-estimate.mjs`（`MEASURE_PICKER_ACTION`）、`src/screens/events/ShogiTournament.vue`・`ShogiMeijin.vue`・`ShogiShoreikai.vue`・`ShogiKenshukai.vue`（難易度のシートの`action`と`measure`の知らせ）、`src/screens/match/ShogiMatchGame.vue`（`openMeasureStart`・`openMeasureFromTournament`・`cancelMeasureStart`・`skillTestFrom`・`skillTestBackLabel`・`returnToMeasureOrigin`、案内を消した）、`src/core/app/welcome.mjs`（鍵だけ）。
 - テスト：`match-ui-regression.test.mjs`（案内がないこと、5つのシートの「棋力を測る」、来た場所へ戻ること、対局準備へ戻るとき強さにすること）。`welcome.test.mjs`は消した（消した関数のテスト）。`exhibit-reset.test.mjs`・`home-roadmap.test.mjs`は、前の版の答えを保存に直に書く形にした。
 - 確かめたこと：テスト・型・ビルド。ブラウザ（この作業環境のChromium、390×844・820×1180・1366×768）で、記録を全部消して開くと案内が出ずにホームが出ること、自由対局の対局準備で強さの「変更」→「棋力を測る」→札→「やめる」で対局準備へ戻ること、もう一度測って札を選ぶと棋力テストが対局準備の上に開くこと、竜王戦の入口の「変える」→難易度→「棋力を測る」→札→「やめる」で竜王戦の入口へ戻ることを見た。横のはみ出しなし。
 - 確かめていないこと：テストを最後まで解いて、対局準備へ「Lv.Nにする」で戻る・竜王戦へ戻る流れと、名人戦・奨励会・研修会のシートからの流れは、ブラウザでは確かめていない（自動テストのみ）。実際に遊んでの分かりやすさは未確認。

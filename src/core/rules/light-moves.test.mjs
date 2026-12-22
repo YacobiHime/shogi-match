@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Position } from 'tsshogi';
-import { enumerateLegalMoves } from '../../game-state';
+import { enumerateLegalMoves } from '../../board/game-state';
 import { stateFromSfen, playLight } from '../ai/logic-position.mjs';
 import { isCheckmated, legalMoves } from './light-moves.mjs';
 import { createRng } from '../events/ryuo/ryuo.mjs';

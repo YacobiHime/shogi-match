@@ -8,7 +8,7 @@ import {
   openingDefinitionRookStyle,
 } from '../opening/opening-guide.mjs';
 import { CPU_ADAPTIVE_CASTLES, castleStartedForPlan, opponentOpeningStance } from '../ai/cpu-opening-repertoire.mjs';
-import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';
 import { parseSfenBoard } from '../rules/sfen-board.mjs';
 
 /** 段(覚える順番)。 */

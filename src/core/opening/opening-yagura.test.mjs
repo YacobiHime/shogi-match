@@ -1,6 +1,6 @@
 // 矢倉の手順と、角換わりで角がいないときの囲い(docs/opening-guide-ux-design.mdの14-2・14-8)。
 import { describe, expect, it } from 'vitest';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { isOpeningPlanComplete, nextOpeningPlanMove, openingPlanCompatibility, OPENING_CASTLES } from './opening-guide.mjs';
 
 const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';

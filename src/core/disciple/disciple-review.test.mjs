@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_MAX, addBookGame, aiHint, bookEntry, bookList, evalWord, reviewRows, sfenAt, thoughtLine, thoughtReading } from './disciple-review.mjs';
-import { STANDARD_SFEN } from '../../game-state';
+import { STANDARD_SFEN } from '../../board/game-state';
 
 const entries = [
   { move: '7g7f', eval: 40 },

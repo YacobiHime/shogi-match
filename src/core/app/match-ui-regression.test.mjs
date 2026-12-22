@@ -146,19 +146,19 @@ describe("match screen regressions", () => {
   it("shows the player's own abilities in the notebook like the roster players, with a roster player to compare", () => {
     // 対局画面は、最近の対局の要約と竜王戦の難易度(能力の物差し)をノートへ渡す。
     expect(source).toMatch(/<YakobiNote[\s\S]*?:insight-games="playInsight\.games"[\s\S]*?:ryuo-difficulty="/);
-    const note = readFileSync(new URL("../../YakobiNote.vue", import.meta.url), "utf8");
+    const note = readFileSync(new URL("../../screens/note/YakobiNote.vue", import.meta.url), "utf8");
     expect(note).toMatch(/\{ id: "ability", label: "能力"/);
     // 横長の画面は2列(左にチャート、右にランク・型・特殊能力)。戦法の使用率は「戦型」の項目に出す(docs/player-world-note-design.mdの8-3)。
     expect(note).toMatch(/v-if="tab === 'ability'"[\s\S]*?<PlayerAbilityPanel :view="myAbility\.view" :compare="abilityCompare" part="chart" \/>[\s\S]*?<PlayerAbilityPanel :view="myAbility\.view" :compare="abilityCompare" part="details" :openings="false" \/>/);
     expect(note).toMatch(/myAbilityProfile\(\{\s*games: props\.insightGames,/);
     // 比べる棋士は、名鑑と同じ能力の値(abilityValues)を使う。
     expect(note).toMatch(/abilityValues\(rival\)/);
-    const panel = readFileSync(new URL("../../PlayerAbilityPanel.vue", import.meta.url), "utf8");
+    const panel = readFileSync(new URL("../../screens/parts/PlayerAbilityPanel.vue", import.meta.url), "utf8");
     expect(panel).toMatch(/<RadarChart[^>]*:compare="compareValues"/);
   });
   it("fits each notebook item on one screen and scrolls only the lists inside their frames", () => {
-    const note = readFileSync(new URL("../../YakobiNote.vue", import.meta.url), "utf8");
-    const book = readFileSync(new URL("../../RyuoRosterBook.vue", import.meta.url), "utf8");
+    const note = readFileSync(new URL("../../screens/note/YakobiNote.vue", import.meta.url), "utf8");
+    const book = readFileSync(new URL("../../screens/events/RyuoRosterBook.vue", import.meta.url), "utf8");
     // 項目の欄は中身の欄の高さいっぱい。一覧は枠の中で動き、下に続きがあれば下の端を薄くする(vScrollMore)。
     expect(note).toMatch(/\.shogi-note__pane > \.shogi-note__panel--fit \{ flex: 1 1 0; min-height: 0;/);
     expect(note).toMatch(/\.shogi-note__scroll\[data-more="true"\]/);
@@ -183,9 +183,9 @@ describe("match screen regressions", () => {
   it("keeps sheet close buttons still under the finger (no transform centering, 44px target)", () => {
     // ボタン共通の触れたとき・押したときのtransformが、真ん中寄せのtranslateY(-50%)を上書きして×が逃げていた。
     const sheets = [
-      ["../../PregamePicker.vue", "pregame-picker__close"],
-      ["../../OpeningPlanSheet.vue", "plan-sheet__close"],
-      ["../../ShogiOpeningDex.vue", "shogi-dex__fortune-close"],
+      ["../../screens/parts/PregamePicker.vue", "pregame-picker__close"],
+      ["../../screens/match/OpeningPlanSheet.vue", "plan-sheet__close"],
+      ["../../screens/dex/ShogiOpeningDex.vue", "shogi-dex__fortune-close"],
     ];
     for (const [file, className] of sheets) {
       const css = readFileSync(new URL(file, import.meta.url), "utf8");
@@ -196,7 +196,7 @@ describe("match screen regressions", () => {
     }
   });
   it("uses the aware selector in match and review, and falls back to Lv10 without bypassing opening restrictions", () => {
-    expect(source).toContain('import { chooseAwareMove } from "./core/ai/aware-move-choice.mjs"');
+    expect(source).toContain('import { chooseAwareMove } from "../../core/ai/aware-move-choice.mjs"');
     expect(source).toContain('selectionStrength.logicHybrid ? chooseAwareMove : chooseCpuMove');
     expect(source).toMatch(/strength\.logicHybrid[\s\S]*?await chooseAwareMove\([\s\S]*?chooseLogicMove\([\s\S]*?level: 10/);
     expect(source).toMatch(/logicLevel === null && !selectionStrength\.logicHybrid[\s\S]*?allowedOpeningMove/);
@@ -331,7 +331,7 @@ describe("match screen regressions", () => {
   });
 
   it("keeps the Ryuo screen buttons the same size and lets Yakobihime do the explaining", () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     // 選択肢の高さ・大きな操作ボタンの高さを、共通の値にそろえ、選択肢は等分のグリッドで並べる。
     expect(tournament).toContain("--tr-control: 2.75rem;");
     expect(tournament).toContain("--tr-action: 3.25rem;");
@@ -355,7 +355,7 @@ describe("match screen regressions", () => {
   });
 
   it("opens the Ryuo season with one goal and shows what the next game is for", () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     // 入口は1画面・1ボタン。目標の1行と、設定の要約。説明は「竜王戦ってなに？」で開く(docs/ryuo-ux-redesign.mdの4-1)。
     expect(tournament).toMatch(/data-entry-goal>\{\{ entryGoal \}\}/);
     expect(tournament).toMatch(/v-if="settingsOpen" class="shogi-tournament__settings"/);
@@ -392,7 +392,7 @@ describe("match screen regressions", () => {
     expect(tournament).toMatch(/<ShogiMeijin\s+v-(?:else-)?if="screen === 'meijin'"/);
     // 名人戦の3つの画面は、どれも同じ上の帯の左上に、行き先を書いた戻るを置く。入口は大会の選択へ、期の画面と結果は入口(五重塔)へ。
     // 大会の選択から選んだら入口から。対局から戻ったときだけ、期の画面を直接開く。
-    const meijin = readFileSync(new URL("../../ShogiMeijin.vue", import.meta.url), "utf8");
+    const meijin = readFileSync(new URL("../../screens/events/ShogiMeijin.vue", import.meta.url), "utf8");
     expect(meijin.match(/<header class="shogi-tournament__topbar meijin__topbar">/g)).toHaveLength(3);
     // 左上の戻るボタンは「戻る」で、押すと1つ前の画面へ(docs/return-path-design.mdの5章)。
     expect(meijin).toMatch(/const backLabel = computed\(\(\) => "戻る"\);/);
@@ -423,7 +423,7 @@ describe("match screen regressions", () => {
     // 名人戦の分身の回戦(22章): リーグ表の上のボードで回戦の対局を本局にして進め、見終えたら分身の局と同じ回戦の結果を記録する。
     expect(tournament).toMatch(/function startMeijinLive\([\s\S]*?meijinLiveRound\([\s\S]*?realRoundSpecs\([\s\S]*?beginLive\(specs, round\.avatarKey, [^)]*"meijin"/);
     expect(tournament).toMatch(/if \(kind === "meijin"\) \{\s*emit\("meijin-watch-play", real, meijinRound\);\s*return;\s*\}/);
-    const meijinScreen = readFileSync(new URL("../../ShogiMeijin.vue", import.meta.url), "utf8");
+    const meijinScreen = readFileSync(new URL("../../screens/events/ShogiMeijin.vue", import.meta.url), "utf8");
     expect(meijinScreen).toMatch(/data-meijin-avatar-enter @click="enter\(true\)"/);
     expect(meijinScreen).toMatch(/data-meijin-watch-skip @click="emit\('watch-skip'\)"/);
     // 残りの対局が確定していない期は、回戦の対局を本局にする(20-10)。
@@ -759,7 +759,7 @@ describe("match screen regressions", () => {
   it("starts an endgame from a famous game without loading the game records up front", () => {
     // 代表局の棋譜は重いので、押したときに読み込む(最初に読むJSに入れない)。
     expect(source).not.toMatch(/^import [^;]*endgame-start\.mjs/m);
-    expect(source).toMatch(/await import\("\.\/core\/match\/endgame-start\.mjs"\)/);
+    expect(source).toMatch(/await import\("\.\.\/\.\.\/core\/match\/endgame-start\.mjs"\)/);
     expect(source).toMatch(/data-endgame-tile\s+@click="startEndgameMatch"/);
     const start = source.split("async function startEndgameNow(")[1]?.split(/\r?\n\}\r?\n/)[0] ?? "";
     expect(start).toMatch(/startPositionMatch\(start\.sfen, start\.playerColor, ENDGAME_START_LABEL\)/);
@@ -768,7 +768,7 @@ describe("match screen regressions", () => {
   });
 
   it("brings back a struggled problem days later in the problem set", () => {
-    const problemSet = readFileSync(new URL("../../ShogiProblemSet.vue", import.meta.url), "utf8");
+    const problemSet = readFileSync(new URL("../../screens/problems/ShogiProblemSet.vue", import.meta.url), "utf8");
     expect(problemSet).toMatch(/data-review-due[\s\S]*?openProblem\(reviewDueProblem\.id, \{ review: true \}\)/);
     // 解き終えたとき・答えを見たときに、復習の箱へ反映する。
     expect(problemSet).toMatch(/recordProblemSolved\([\s\S]*?recordReview\(problem, firstTry\)/);
@@ -779,12 +779,12 @@ describe("match screen regressions", () => {
     // 推しの棋士は名鑑で選び、大会の画面を開くたびに読み直して渡す。
     expect(source).toMatch(/watch\(tournamentOpen, \(open\) => \{[\s\S]*?loadOshi\(browserStorage\(\)\)/);
     expect(source).toMatch(/:oshi="ryuoOshi"/);
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/v-else-if="sheet === 'predict' && predictionOptions"[\s\S]*?data-prediction/);
     // 予想の的中は、計算(computed)の中ではなくwatchで一度だけ記録する。
     expect(tournament).toMatch(/watch\(predictionResult, countPredictionHit, \{ immediate: true \}\)/);
     expect(tournament).toMatch(/:oshi-id="oshi\?\.id \?\? ''"/);
-    const book = readFileSync(new URL("../../RyuoRosterBook.vue", import.meta.url), "utf8");
+    const book = readFileSync(new URL("../../screens/events/RyuoRosterBook.vue", import.meta.url), "utf8");
     expect(book).toMatch(/data-oshi-toggle[\s\S]*?@click="toggleOshi\(member\.id\)"/);
     // 名鑑は、顔の判子と肩書きの一覧から、くわしい情報を重ねて開く(個性の一言はくわしい情報に)。
     expect(book).toMatch(/selected\.catchphrase/);
@@ -795,9 +795,9 @@ describe("match screen regressions", () => {
     // 1局指し終えたら数える(すぐ投了した対局は数えない)。開いただけでは数えない。
     expect(source).toMatch(/if \(matchResult\.moveCount >= 2 && !researchMatch\.value\) savePlayStreak\(browserStorage\(\), recordPlay\(loadPlayStreak\(browserStorage\(\)\)\)\)/);
     expect(source).not.toMatch(/onMounted\([^)]*recordPlay/);
-    const problemSet = readFileSync(new URL("../../ShogiProblemSet.vue", import.meta.url), "utf8");
+    const problemSet = readFileSync(new URL("../../screens/problems/ShogiProblemSet.vue", import.meta.url), "utf8");
     expect(problemSet).toMatch(/recordReview\(problem, firstTry\);[\s\S]{0,80}recordPlay\(loadPlayStreak\(storage\)\)/);
-    const tutorial = readFileSync(new URL("../../ShogiTutorial.vue", import.meta.url), "utf8");
+    const tutorial = readFileSync(new URL("../../screens/school/ShogiTutorial.vue", import.meta.url), "utf8");
     expect(tutorial).toMatch(/recordLessonCleared\([\s\S]{0,120}recordPlay\(loadPlayStreak\(storage\)\)/);
     // 「今日やらないと」と急かす言葉は使わない。
     expect(source + problemSet + tutorial).not.toMatch(/今日やらないと|記録が消え|途切れちゃう/);
@@ -818,12 +818,12 @@ describe("match screen regressions", () => {
     expect(world.indexOf("oshiStandings")).toBeLessThan(world.indexOf("applySeasonToRoster"));
     expect(source).toMatch(/const oshiLine = restOpen\(season\) \? "" : applyRyuoWorld\(season, career\.group\);/);
     expect(source).toMatch(/function settleRyuoSeason\(\) \{[\s\S]*?const settled = settleRest\(season\);\s*const oshiLine = applyRyuoWorld\(settled, ryuoCareer\.value\.group\);/);
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/props\.view\?\.result\?\.oshiLine/);
   });
 
   it("keeps the classroom lessons moving without hunting for buttons", () => {
-    const tutorial = readFileSync(new URL("../../ShogiTutorial.vue", import.meta.url), "utf8");
+    const tutorial = readFileSync(new URL("../../screens/school/ShogiTutorial.vue", import.meta.url), "utf8");
     // 説明は画面のどこを押しても進む。「次へ」のボタンは置かない。
     // 盤のマスはクリックを止めるので、キャプチャ段階で受け取り、盤を押しても進む。
     expect(tutorial).toMatch(/data-tutorial-stage @click\.capture="onStageTap"/);
@@ -843,7 +843,7 @@ describe("match screen regressions", () => {
   });
 
   it("lays the classroom out as one map and chains short lessons within a chapter", () => {
-    const tutorial = readFileSync(new URL("../../ShogiTutorial.vue", import.meta.url), "utf8");
+    const tutorial = readFileSync(new URL("../../screens/school/ShogiTutorial.vue", import.meta.url), "utf8");
     // 本棚と巻の一覧のかわりに、1本の道の地図。マスを押せばすぐ始まる。
     // はじめて開いたときだけ、地図の前に「どのくらい知ってる？」の札を出す(設計17章)。
     expect(tutorial).toMatch(/v-if="view === 'map' && placementOpen"[\s\S]*?data-tutorial-placement/);
@@ -871,10 +871,10 @@ describe("match screen regressions", () => {
     expect(source).toContain(":action=\"pregamePicker === 'strength' ? MEASURE_PICKER_ACTION : null\"");
     expect(source).toContain("@action=\"pregamePicker = ''; openMeasureStart('pregame')\"");
     expect(source).toContain('@measure="openMeasureFromTournament"');
-    const tournamentSource = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournamentSource = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournamentSource).toContain(":action=\"entryPicker === 'difficulty' ? MEASURE_PICKER_ACTION : null\"");
     for (const [file, kind] of [["ShogiMeijin", "meijin"], ["ShogiShoreikai", "shoreikai"], ["ShogiKenshukai", "kenshukai"]]) {
-      const child = readFileSync(new URL(`../../${file}.vue`, import.meta.url), "utf8");
+      const child = readFileSync(new URL(`../../screens/events/${file}.vue`, import.meta.url), "utf8");
       expect(child, file).toContain(":action=\"picker === 'difficulty' ? MEASURE_PICKER_ACTION : null\"");
       expect(child, file).toContain("@action=\"picker = ''; emit('measure')\"");
       expect(tournamentSource, file).toContain(`@measure="emit('measure', '${kind}')"`);
@@ -929,14 +929,14 @@ describe("match screen regressions", () => {
     // データリセットは引き継ぎのシートから開き、やめたらシートへ戻る。
     expect(source).toMatch(/:reset="exhibit"[\s\S]{0,80}?@reset="openResetFromTransfer"/);
     expect(source).toMatch(/function closeExhibitReset\(\) \{\s*exhibitResetOpen\.value = false;\s*if \(resetFromTransfer\) \{/);
-    const sheet = readFileSync(new URL("../../SaveTransferSheet.vue", import.meta.url), "utf8");
+    const sheet = readFileSync(new URL("../../screens/home/SaveTransferSheet.vue", import.meta.url), "utf8");
     expect(sheet).toMatch(/v-if="reset"[\s\S]{0,300}?data-exhibit-reset @click="emit\('reset'\)"/);
     // 同期の一言は押せない札(下のタイルを押せるまま)。
     expect(source).toMatch(/\.shogi-title__sync-toast \{[\s\S]*?pointer-events: none;/);
   });
 
   it('団体戦は大会の画面から入り、自分の局を指して記録し、終わったら団体戦の画面へ戻る(docs/team-battle-design.md)', () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/data-tournament="team" @click="chooseTeam"/);
     expect(tournament).toMatch(/<ShogiTeamBattle\s+v-else-if="screen === 'team'"/);
     expect(tournament).toMatch(/else if \(screen\.value === "team" && teamEl\.value\?\.goBack\(\)\) return;/);
@@ -946,7 +946,7 @@ describe("match screen regressions", () => {
   });
 
   it('棋士の1年はホームのあそぶ(師匠の1年の隣)から入り、自分の対局を指して記録し、終わったら棋士の1年の画面へ戻る(docs/pro-year-design.mdの39章)', () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).not.toMatch(/data-tournament="pro-year"/);
     expect(source).toMatch(/data-disciple-tile @click="openDisciple">[\s\S]{0,1200}?data-pro-year-tile @click="openTournamentAt\('pro-year'\)"/);
     // 相棒が立つホームと大会の選択では、棋士の道の駅から入る(docs/pro-road-design.md)。大会の選択から来たら、戻ると大会の選択へ。
@@ -958,7 +958,7 @@ describe("match screen regressions", () => {
     // 千日手は指し直し。分身に任せた対局はレーティングに数えない(対局しないので記録の道を通らない)。
     expect(source).toMatch(/function autoProYearGame\(\) \{[\s\S]{0,600}?recordProGame\(state, "auto"\)/);
     // 分身に任せるは取り消せないので、はじめに「自分で指す」を選んでおく(UD:5-2)。
-    const year = readFileSync(new URL("../../ShogiProYear.vue", import.meta.url), "utf8");
+    const year = readFileSync(new URL("../../screens/pro-year/ShogiProYear.vue", import.meta.url), "utf8");
     expect(year).toMatch(/ref="autoCancel"[^>]*data-pro-auto-cancel/);
     expect(year).toMatch(/function openAuto\(\) \{\s*autoOpen\.value = true;\s*confirmShownAt = Date\.now\(\);\s*void nextTick\(\(\) => autoCancel\.value\?\.focus\(\)\);/);
     // 確認は押した段のその場で答え、出てすぐの2回押しは受けない(docs/pro-year-design.mdの16-3の4)。
@@ -967,13 +967,13 @@ describe("match screen regressions", () => {
   });
 
   it('棋士の暮らし: 研究の道具を買い、研究会の練習対局は公式戦と別に記録し、観戦記を書かない(docs/pro-year-design.mdの10章)', () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/@life="emit\('pro-year-life', \$event\)"/);
     expect(source).toMatch(/@pro-year-life="proYearLife"/);
     expect(source).toMatch(/function proYearLife\(action[\s\S]{0,400}?buyProYearGear\(state\)[\s\S]{0,300}?joinProYearStudy\(state, action\.date\)[\s\S]{0,500}?leaveProYearStudy\(state\)/);
     // 中断から戻しても、公式戦でない印は残る。
     expect(source).toMatch(/practice: savedRyuo\.practice === true,/);
-    const year = readFileSync(new URL("../../ShogiProYear.vue", import.meta.url), "utf8");
+    const year = readFileSync(new URL("../../screens/pro-year/ShogiProYear.vue", import.meta.url), "utf8");
     // 研究会の練習対局は分身に任せず、帰ってもよい(D:9-2)。研究会とまつりは、今週の行動で選ぶ(13-3の2)。
     expect(year).toMatch(/v-if="view\.pending\.kind === 'study'"[^>]*data-pro-leave-study/);
     // 週を過ごす・おまかせは、決める音を鳴らしてから同じイベントを送る(docs/sound-design.mdの3章)。
@@ -995,7 +995,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/v-if="teamPeekBoards\.length"[\s\S]{0,300}?data-team-peek-open\s+@click="teamPeekSeat = null; openTeamPeek\(\)"/);
     expect(source).toMatch(/const teamPeekBoards = computed\(\(\) => \(matchKind\.value === "tournament" && ryuoGame\.value\?\.event === "team" && !reviewMode\.value/);
     // 棋譜を作る処理は、開いたときに読み込む(最初に読むJSに入れない)。
-    expect(source).toMatch(/const \{ useTeamPeek \} = await import\("\.\/composables\/match\/useTeamPeek"\);/);
+    expect(source).toMatch(/const \{ useTeamPeek \} = await import\("\.\.\/\.\.\/composables\/match\/useTeamPeek"\);/);
     expect(source).toMatch(/const TeamPeekSheet = lazyScreen\(\(\) => import\("\.\/TeamPeekSheet\.vue"\)\);/);
     expect(source).toMatch(/teamPeek\?\.stop\(\);\s*teamPeekOpen\.value = false;/);
   });
@@ -1011,9 +1011,9 @@ describe("match screen regressions", () => {
 
   it('ホームの主役の2枚の物語は、押すとストーリー選択を開く(docs/story-mode-design.md・docs/home-roadmap-design.mdの6章)', () => {
     expect(source).toMatch(/class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory"/);
-    expect(source).toMatch(/const ShogiStory = lazyScreen\(\(\) => import\("\.\/ShogiStory\.vue"\)\);/);
+    expect(source).toMatch(/const ShogiStory = lazyScreen\(\(\) => import\("\.\.\/story\/ShogiStory\.vue"\)\);/);
     // 団体戦で見た場面は、物語のサブの話として開く(物語の処理は押したときに読み込む)。
-    expect(source).toMatch(/import\("\.\/core\/story\/story-mode\.mjs"\)/);
+    expect(source).toMatch(/import\("\.\.\/\.\.\/core\/story\/story-mode\.mjs"\)/);
     expect(source).toMatch(/unlockStorySceneLater\(format === "school" \? "invite-school" : "invite-pro"\);/);
     expect(source).toMatch(/<p class="shogi-title__live" role="status">\{\{ loadNotice \}\}<\/p>/);
     expect(source).toMatch(/\.shogi-title__tiles--play \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
@@ -1021,14 +1021,14 @@ describe("match screen regressions", () => {
 
   it('ホームのあそぶの行の師匠の1年は、押すと弟子を育てる画面を開く(docs/disciple-mode-design.mdの23章)', () => {
     expect(source).toMatch(/class="shogi-title__tile" data-disciple-tile @click="openDisciple"/);
-    expect(source).toMatch(/const ShogiDisciple = lazyScreen\(\(\) => import\("\.\/ShogiDisciple\.vue"\)\);/);
+    expect(source).toMatch(/const ShogiDisciple = lazyScreen\(\(\) => import\("\.\.\/disciple\/ShogiDisciple\.vue"\)\);/);
     // 研究で開いた棋譜を見ているあいだは、戻る操作は研究へ(docs/disciple-mode-design.mdの33-4)。
     expect(source).toMatch(/<ShogiDisciple v-if="discipleOpen" v-show="!researchOpen"[^>]*@research="openResearch\(\$event\)"/);
     expect(source).toMatch(/:not\(\.shogi-story\):not\(\.disciple\)/);
   });
 
   it('問題集は解く時間を測り、正解で止めて自己ベストを残す(docs/problem-set-timing-design.md)', () => {
-    const problemSet = readFileSync(new URL("../../ShogiProblemSet.vue", import.meta.url), "utf8");
+    const problemSet = readFileSync(new URL("../../screens/problems/ShogiProblemSet.vue", import.meta.url), "utf8");
     expect(problemSet).toMatch(/const ms = answerSeen\.value \? null : clockElapsed\(\);[\s\S]{0,200}?recordProblemSolved\(progress\.value, problem\.id, \{ firstTry, ms \}\)/);
     // 答えを見たら測らない。画面を離れているあいだは止める。
     expect(problemSet).toMatch(/function openAnswer\(\) \{[\s\S]{0,200}?answerSeen\.value = true;\s*stopClock\(\);/);
@@ -1085,7 +1085,7 @@ describe("match screen regressions", () => {
   });
   it("まなぶ・しらべるの札は進み具合を出し、数える処理は遅れて読む(docs/home-roadmap-design.mdの8章)", () => {
     expect(source).not.toMatch(/^import .*home-tab-stats/m);
-    expect(source).toMatch(/await import\("\.\/core\/home\/home-tab-stats\.mjs"\)/);
+    expect(source).toMatch(/await import\("\.\.\/\.\.\/core\/home\/home-tab-stats\.mjs"\)/);
     expect(source).toMatch(/data-learn-card="tutorial"[\s\S]*?learnCardView\.tutorial\.line/);
     expect(source).toMatch(/\{\{ dexCardLines\[shelf\.kind\] \}\}/);
     expect(source).toMatch(/\.shogi-title__group--learn,\s*\.shogi-title__group--dex \{\s*align-self: stretch;/);
@@ -1175,7 +1175,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/:home-select="homeStage \|\| proRoadOpen"/);
   });
   it("相棒が立つホームは、11の入口をどれも本物の行き先につなぐ(docs/home-roadmap-design.mdの9-19・docs/pro-road-design.md)", () => {
-    const lobby = readFileSync(new URL("../../HomeLobby.vue", import.meta.url), "utf8");
+    const lobby = readFileSync(new URL("../../screens/home/HomeLobby.vue", import.meta.url), "utf8");
     const ids = ["tournament", "road", "story", "match", "tutorial", "problems", "endgame", "brain", "dex", "research", "note"];
     for (const id of ids) {
       expect(lobby).toContain(`{ id: "${id}", label:`);
@@ -1338,7 +1338,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/<p v-if="resultMeal" class="shogi-game__result-meal" data-result-meal>/);
   });
   it("奨励会は大会の画面から入り、1局を挑戦に記録して奨励会の画面へ戻る(docs/shoreikai-design.md)", () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/<ShogiShoreikai\s+v-else-if="screen === 'shoreikai'"/);
     expect(tournament).toMatch(/if \(id === "kenshukai"\) chooseKenshukai\(\);\s*else if \(id === "shoreikai"\) chooseShoreikai\(\);/);
     // 戻る操作は、奨励会の画面の中で重ねたものから閉じる。
@@ -1346,7 +1346,7 @@ describe("match screen regressions", () => {
   });
 
   it("研修会は大会の画面から入り、指導対局は駒落ちで始め、A2で奨励会へ編入できる(docs/kenshukai-design.md)", () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/<ShogiKenshukai\s+v-else-if="screen === 'kenshukai'"/);
     expect(tournament).toMatch(/kenshukaiEl\.value\?\.goBack\(\)/);
     // 奨励会の挑戦の途中は、編入できない(終えてから)。
@@ -1374,7 +1374,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/if \(!stage\?\.twoDay \|\| !day\) \{[\s\S]{0,600}?writeGameKansenki\(\{/);
   });
   it("ふつうの期も、対局後に同じ回戦のほかの対局を中継ボードで見て、本局の結果で回戦を決める(docs/tournament-relay-design.mdの35章)", () => {
-    const tournament = readFileSync(new URL("../../ShogiTournament.vue", import.meta.url), "utf8");
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     // 速報で伝えた対局は、ボードではじめから終局した札にする。
     expect(source).toMatch(/const settled = matchNews\.slice\(0, matchNewsShown\)\.map\(\(item\) => \[\.\.\.item\.pair\]\);/);
     // 大会の画面へ戻るときだけボードを開く。ボードのあいだは記録する前の期を見せ、見終えたら決め直す。
@@ -1399,8 +1399,8 @@ describe('遅れて読み込む部分が読めなかったとき(docs/chunk-relo
   });
 
   it("研究モード: 研究の対局は閃き・待ったが∞で記録に数えず、研究へ戻れる。研究の画面は開いたときに読む(docs/research-mode-design.md)", () => {
-    const research = readFileSync(new URL("../../ShogiResearch.vue", import.meta.url), "utf8");
-    expect(source).toMatch(/const ShogiResearch = lazyScreen\(\(\) => import\("\.\/ShogiResearch\.vue"\)\)/);
+    const research = readFileSync(new URL("../../screens/research/ShogiResearch.vue", import.meta.url), "utf8");
+    expect(source).toMatch(/const ShogiResearch = lazyScreen\(\(\) => import\("\.\.\/research\/ShogiResearch\.vue"\)\)/);
     expect(source).not.toMatch(/import ShogiResearch from/);
     expect(source).toMatch(/function matchHintAllowance\(\) \{[\s\S]{0,160}if \(researchMatch\.value\) return Number\.POSITIVE_INFINITY;/);
     expect(source).toMatch(/function matchUndoAllowance\(\) \{\s*if \(researchMatch\.value\) return Number\.POSITIVE_INFINITY;/);
@@ -1445,8 +1445,8 @@ describe('遅れて読み込む部分が読めなかったとき(docs/chunk-relo
 });
 
 describe('棋士の1年の結果の札と防衛(docs/pro-year-design.mdの19章)', () => {
-  const year = readFileSync(new URL('../../ShogiProYear.vue', import.meta.url), 'utf8');
-  const results = readFileSync(new URL('../../ProYearResults.vue', import.meta.url), 'utf8');
+  const year = readFileSync(new URL('../../screens/pro-year/ShogiProYear.vue', import.meta.url), 'utf8');
+  const results = readFileSync(new URL('../../screens/pro-year/ProYearResults.vue', import.meta.url), 'utf8');
 
   it('終局の窓は、見ていない結果の札があれば「結果を見る」、判子は防衛を「獲得」と言わない', () => {
     expect(source).toMatch(/action\.kind === "results-seen"[\s\S]{0,120}clearProYearResults\(state\)/);
@@ -1463,7 +1463,7 @@ describe('棋士の1年の結果の札と防衛(docs/pro-year-design.mdの19章)
 });
 
 describe('防衛戦の夜(docs/pro-year-design.mdの20章)', () => {
-  const year = readFileSync(new URL('../../ShogiProYear.vue', import.meta.url), 'utf8');
+  const year = readFileSync(new URL('../../screens/pro-year/ShogiProYear.vue', import.meta.url), 'utf8');
   it('封じ手の夜は防衛戦を見分け、節目の夜は結果の札のあと・絆の場面より先に出す', () => {
     expect(source).toMatch(/defense: Boolean\(stage\.sides\?\.some\(\(side: \{ you: boolean; role: string \}\) => side\.you && side\.role !== "挑戦者"\)\)/);
     expect(year).toMatch(/const queued = queuedProYearScene\(state\);\s*if \(queued\) openScene\(queued, null\);\s*else \{/);

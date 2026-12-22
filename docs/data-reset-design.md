@@ -42,7 +42,7 @@
 
 - 種類と消し方は`src/core/save/data-reset.mjs`（`RESET_GROUPS`・`resetData`・`resetGroup`・`isMatchSnapshotKey`）。鍵の名前はここに直接書く（各モジュールを読み込むと最初に読むJSが重くなるため）。「すべて」は今までの`clearExhibitRecords`を使う。
 - `src/core/save/data-reset.test.mjs`は、`src/`の中の`…KEY… = "…"`の形の保存の鍵を全部集め、どれかの種類か「消さない設定」（テストの`SETTING_KEYS`）に入っていることを確かめる。新しい保存の鍵を足したら、どちらかに入れないとテストが落ちる。
-- 画面は`src/ShogiMatchGame.vue`の`resetChoice`・`chooseDataReset`・`acceptExhibitReset`、戻る操作は`screens`（確認の窓→一覧→閉じる）。
+- 画面は`src/screens/match/ShogiMatchGame.vue`の`resetChoice`・`chooseDataReset`・`acceptExhibitReset`、戻る操作は`screens`（確認の窓→一覧→閉じる）。
 - ブラウザ（390×844・820×1180・1366×768）で、一覧が1画面に収まり、横にはみ出さないこと、「大会の進み具合」の確認の文、「戻る」で一覧へ戻ること、消したあと竜王戦の期が消えてレーティングと名前が残ることを見た。
 - 実際に遊んでの確かめは未確認。
 

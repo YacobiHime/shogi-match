@@ -1,7 +1,7 @@
 // 操作と育成の音(docs/sound-design.mdの3章)。
 // お祝いの音(celebration-sound.mjs)と同じ三角波・正弦波の家族で、押した・選んだ・決めた・閉じた・伸びた・休んだを鳴らし分ける。
 // 操作の音はお祝いの音より短く小さく(G:3-1 出来事の重さ)、どれも0.6秒以内に鳴り終える(G:3-2)。
-// 鳴らすのは src/sfx-audio.ts の createSfxAudio。効果音のオン/オフに従う。
+// 鳴らすのは src/audio/sfx-audio.ts の createSfxAudio。効果音のオン/オフに従う。
 
 /**
  * @typedef {import('./celebration-sound.mjs').Tone} Tone

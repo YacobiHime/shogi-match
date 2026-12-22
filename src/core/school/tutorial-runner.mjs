@@ -1,4 +1,4 @@
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import { formatHintMove } from "../coach/match-assists.mjs";
 import { formatAnalysisScore, scoreToGraphValue } from "../analysis/kifu-analysis.mjs";
 import { pieceReachSquares } from "../rules/piece-reach.mjs";

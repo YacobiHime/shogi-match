@@ -2,7 +2,7 @@
 // エディターの保存は、環境変数を立ててからモジュールを読むと使われる。vitestはテストのファイルごとにモジュールを読み直すので、
 // ほかのテスト(組み込みの定義のまま)には影響しない。
 import { beforeAll, describe, expect, it } from 'vitest';
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 
 process.env.OPENING_GUIDE_EDITOR_OVERRIDES = '1';
 

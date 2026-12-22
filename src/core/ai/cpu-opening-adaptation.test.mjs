@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Square } from "tsshogi";
-import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../game-state";
+import { appendUsiMove, createGameRecord, enumerateLegalMoves } from "../../board/game-state";
 import {
   CPU_ADAPTIVE_CASTLES,
   CPU_OPENING_REPERTOIRES,

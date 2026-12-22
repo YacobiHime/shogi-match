@@ -3,7 +3,7 @@
 // 損をする側が分かれ目で悪手を指し、勝つ側が最善を指すように手を選ぶ。手はどれも合法で、終局は投了か詰み、勝者は決まった勝者。
 // 持ち時間(1手の考えた時間・秒読み)と時刻(休憩・封じ手)も、ここで決める。エンジンの呼び出しは、引数のsearchに任せる(画面に依存しない)。
 
-import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../game-state';
+import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import { createRng, gauss } from '../events/ryuo/ryuo-random.mjs';
 import { comparableScore, winRate } from '../ai/move-selection.mjs';
 import { settleMultiPvCandidates } from '../coach/match-assists.mjs';

@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { importCSA } from 'tsshogi';
-import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/game-state';
+import { createGameRecord, appendUsiMove, enumerateLegalMoves, STANDARD_SFEN } from '../src/board/game-state';
 import { createNaturalnessEvaluator } from '../src/core/ai/move-naturalness.mjs';
 import { moveContext } from '../src/core/coach/god-move.mjs';
 import { chooseLogicMove } from '../src/core/ai/logic-ai.mjs';

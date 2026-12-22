@@ -111,13 +111,13 @@
 ### 4-6. 置き場所
 
 - 画面に依存しない処理（速さの表・オートの待ち・設定と既読の保存・ログの行・言葉）は`src/core/story/novel-ui.mjs`、テストは`novel-ui.test.mjs`。
-- 画面は`src/NovelScene.vue`。戻る操作のために`goBack()`を出し、団体戦（`ShogiTeamBattle.vue`）と将棋まつり（`ProFestival.vue`）の戻る操作から先に呼ぶ。
+- 画面は`src/screens/parts/NovelScene.vue`。戻る操作のために`goBack()`を出し、団体戦（`ShogiTeamBattle.vue`）と将棋まつり（`ProFestival.vue`）の戻る操作から先に呼ぶ。
 - あらすじは台本の`summary`（団体戦の場面は`team-story.mjs`、トークショーは`pro-festival.mjs`の`talkScene`）。
 
 ## 5. 実装（2026-11-01、実装・自動テスト済み）
 
 - 処理：`src/core/story/novel-ui.mjs`（速さの表`TEXT_SPEEDS`・`AUTO_SPEEDS`、`charDelayMs`・`autoWaitMs`、設定の保存`loadNovelSettings`・`saveNovelSettings`、読んだ印`lineKey`・`markLineRead`・`isSceneRead`・`shouldShowSummary`、ログの行`backlogEntries`、表情の跳ね`faceChangedAt`、言葉`NOVEL_UI_TEXT`）。テストは`novel-ui.test.mjs`（8件）。
-- 画面：`src/NovelScene.vue`を作り直した（場所の札`data-novel-place`、窓`data-novel-box`、操作の帯`data-novel-log`・`data-novel-auto`・`data-novel-hide`・`data-novel-settings`、シート`data-novel-log-sheet`・`data-novel-settings-sheet`・`data-novel-summary`、速さ`data-novel-text-speed`・`data-novel-auto-speed`、あらすじの`data-novel-keep-reading`・`data-novel-skip-now`）。戻る操作は`goBack()`を出し、`ShogiTeamBattle.vue`・`ProFestival.vue`の戻る操作から先に呼ぶ。
+- 画面：`src/screens/parts/NovelScene.vue`を作り直した（場所の札`data-novel-place`、窓`data-novel-box`、操作の帯`data-novel-log`・`data-novel-auto`・`data-novel-hide`・`data-novel-settings`、シート`data-novel-log-sheet`・`data-novel-settings-sheet`・`data-novel-summary`、速さ`data-novel-text-speed`・`data-novel-auto-speed`、あらすじの`data-novel-keep-reading`・`data-novel-skip-now`）。戻る操作は`goBack()`を出し、`ShogiTeamBattle.vue`・`ProFestival.vue`の戻る操作から先に呼ぶ。
 - あらすじ：団体戦の10の場面に`summary`を足し（`team-story.mjs`。`teamScene`が渡す）、トークショーにも足した（`pro-festival.mjs`の`talkScene`）。
 - 保存：`novel-settings:v1`はデータリセットで消さない設定（`data-reset.test.mjs`の`SETTING_KEYS`）、`novel-read:v1`は「大会の進み具合」で消す（`data-reset.mjs`）。
 - 対局画面の全体の書式（`.shogi-game button`のhover・影）が場面のボタンに勝っていたので、場面のボタンの書式は`.novel .novel__tool`のように場面の中に限って書く。
@@ -152,7 +152,7 @@
 | 場所の札 | 窓の上の段の1行 | 画面の左上に重ねる（立ち絵の段を狭めない） |
 
 - 原則：主役（話している人と文）を大きく濃く（UD:4 情報の優先順位、N:2-8）、読みやすさを先に（UD:7-3 新鮮さより可読性）、メニューは世界を語る（D:8-4。紙の札と駒の印で将棋の物語らしく）。
-- 実装（2026-11-01、実装・自動テスト済み）：`src/NovelScene.vue`の書式を作り直した（`.novel__stage`の`container-type: size`と`--bust`・`--slot`・`--aspect`で絵の高さ`--h`を出す、`.novel__box`の帯、`.novel__name`の札、`.novel__next`の印）。言葉は`novel-ui.mjs`の`NOVEL_UI_TEXT.next`・`end`。
+- 実装（2026-11-01、実装・自動テスト済み）：`src/screens/parts/NovelScene.vue`の書式を作り直した（`.novel__stage`の`container-type: size`と`--bust`・`--slot`・`--aspect`で絵の高さ`--h`を出す、`.novel__box`の帯、`.novel__name`の札、`.novel__next`の印）。言葉は`novel-ui.mjs`の`NOVEL_UI_TEXT.next`・`end`。
 - 確かめたこと：`npm test`・`npm run typecheck`・`npm run build`、ブラウザ（390×844・820×1180・1366×768・844×390）で団体戦の誘いの場面の写真（上半身・大きな文・名前の札・つぎへ）、ログ・設定・オート・隠す・あらすじ・飛ばすの操作、トークショーの選択肢（390×844・1366×768・844×390）。どの大きさでも横にはみ出さない。
 - まだ確かめていないこと：本物のスマホ・タブレットでの見え方（`cqh`・`cqw`の単位は新しめのブラウザが要る。Safariは16以降）、実際に読んでの文の大きさ（未確認）。スマホの横向きは窓が画面の半分近くを取り、立ち絵は小さめ。
 
@@ -250,8 +250,8 @@
 ### 11-4. 置き場所
 
 - どの字で・どんな音を・どの高さで鳴らすか（画面と音の出し方に依存しない）は`src/core/story/novel-sound.mjs`（`VOICE_STYLES`・`VOICE_PITCH`・`BLIP_MIN_GAP_MS`・`NOVEL_SOUND_GAIN`・`voiceKind`・`blipPlan`・`clickPlan`・`normalizeVoiceStyle`）、テストは`novel-sound.test.mjs`。
-- 音を作って鳴らすのは`src/novel-audio.ts`（`createNovelAudio`。効果音のオン/オフは`move-sound.ts`の`loadSoundEnabled`で毎回見る）。
-- 場面の画面は`src/NovelScene.vue`（`blipChar`・`clickSound`・`userAdvance`・`previewVoice`、設定のシートの`data-novel-voice`）、物語の画面は`src/ShogiStory.vue`。
+- 音を作って鳴らすのは`src/audio/novel-audio.ts`（`createNovelAudio`。効果音のオン/オフは`move-sound.ts`の`loadSoundEnabled`で毎回見る）。
+- 場面の画面は`src/screens/parts/NovelScene.vue`（`blipChar`・`clickSound`・`userAdvance`・`previewVoice`、設定のシートの`data-novel-voice`）、物語の画面は`src/screens/story/ShogiStory.vue`。
 - 設定の値は`novel-ui.mjs`の`DEFAULT_NOVEL_SETTINGS.voice`、言葉は`NOVEL_UI_TEXT.voice`・`voiceNote`。
 
 ### 11-5. 実装（2026-11-01、実装・自動テスト済み）
@@ -374,8 +374,8 @@ summary: 4月1日、プロ棋士になった朝。……
 | 演出の語彙・人・背景・場面の状態（行ごとに誰が出ているか・表情・背景・色）・検査 | `src/core/story/novel-direction.mjs` |
 | 台本のテキストの読み込み | `src/core/story/novel-script.mjs` |
 | 台本の置き場所と読み込み | `src/story/scenes/*.md`、`src/core/story/novel-library.mjs` |
-| 画面 | `src/NovelScene.vue`（演出を見せる）、効果音は`src/novel-audio.ts`の`sfx`、音の数字は`src/core/story/novel-sound.mjs`の`SFX` |
-| 試し読み | `novel-editor.html`、`src/novel-editor/` |
+| 画面 | `src/screens/parts/NovelScene.vue`（演出を見せる）、効果音は`src/audio/novel-audio.ts`の`sfx`、音の数字は`src/core/story/novel-sound.mjs`の`SFX` |
+| 試し読み | `novel-editor.html`、`src/tools/novel-editor/` |
 | 検査の道具 | `scripts/novel-check.mjs` |
 | 書き方 | `docs/novel-authoring-guide.md` |
 
@@ -383,10 +383,10 @@ summary: 4月1日、プロ棋士になった朝。……
 
 - 処理：`src/core/story/novel-direction.mjs`（人物`NOVEL_CHARACTERS`・表情の呼び名`FACE_LABELS`・動き`NOVEL_ACTS`・漫符`NOVEL_EMOTES`・画面`NOVEL_SCREEN`・色`NOVEL_TONES`・背景の呼び名`BACKGROUND_LABELS`・文`NOVEL_TEXT_STYLES`、行の演出`lineDirection`、舞台`stageAt`・`initialStage`・`stageSlots`、文の待ち`lineStartDelayMs`・速さ`speedFactor`、差し込み`fillScene`、検査`checkScene`）、`src/core/story/novel-script.mjs`（`parseNovelScript`・`formatProblems`）、`src/core/story/novel-library.mjs`（`librarySceneIds`・`libraryScene`）、効果音の数字は`novel-sound.mjs`の`SFX`、背景4つは`novel-ui.mjs`の`NOVEL_BACKGROUND_CSS`。
 - 退場は「その行を言い終えてから」にした（「またね！ [exit]」と書ける。登場はその行のはじめ）。castにいて最初の出来事が登場の人は、はじめは出ていない。
-- 画面：`src/NovelScene.vue`に、背景と立ち絵の層`novel__world`（背景は重ねて替わる・色・揺れ）、立ち絵を包む`novel__person`（席・登場と退場の`TransitionGroup`）と絵`novel__figure`（動き`novel__figure--<id>`）、漫符`novel__emote`、画面の効果`novel__fx`。`startAt`で途中の行から始められる。縦の画面では漫符を頭の内側に寄せた（右の人の漫符が画面の端で切れたため）。文の大きさは行の高さを変えずに字だけ大きくする（窓の高さを動かさない。4-1）。効果音は`novel-audio.ts`の`sfx`。
+- 画面：`src/screens/parts/NovelScene.vue`に、背景と立ち絵の層`novel__world`（背景は重ねて替わる・色・揺れ）、立ち絵を包む`novel__person`（席・登場と退場の`TransitionGroup`）と絵`novel__figure`（動き`novel__figure--<id>`）、漫符`novel__emote`、画面の効果`novel__fx`。`startAt`で途中の行から始められる。縦の画面では漫符を頭の内側に寄せた（右の人の漫符が画面の端で切れたため）。文の大きさは行の高さを変えずに字だけ大きくする（窓の高さを動かさない。4-1）。効果音は`novel-audio.ts`の`sfx`。
 - 組み込みの場面：`team-story.mjs`・`pro-year-scenes.mjs`の`line()`に4つめの演出を足し、`teamScene`・`proYearScene`は行をそのまま写す。誘いの百花の「前に出る」、全国大会の百花の「ぶるぶる」と汗、優勝の「大喜び」ときらきら、デビューの日の百花のぴょん、初手合の羽音のおじぎと駒音、前夜の終わりの暗く、などを足した。
 - 物語：`story-mode.mjs`の`episodeState`・`mainEpisodeOpen`。メインの話は台本があれば読め、第二話からは前の話を読むと開く。いまのメインはまだ準備中のまま。
-- 道具：`scripts/novel-check.mjs`（`npm run novel:check`）、試し読みのページ`novel-editor.html`・`src/novel-editor/`（`npm run novel-editor`。下書きはこのページだけの`novel-editor-draft`に残し、ゲームの保存とは別）。
+- 道具：`scripts/novel-check.mjs`（`npm run novel:check`）、試し読みのページ`novel-editor.html`・`src/tools/novel-editor/`（`npm run novel-editor`。下書きはこのページだけの`novel-editor-draft`に残し、ゲームの保存とは別）。
 - 見本の台本：`src/story/scenes/sample-direction.md`（全部の種類の演出を使う。物語の目録には載せない）。書いている途中で、検査が見本のまちがい（百花にない表情`smile`）を見つけた。
 - 確かめたこと：
   - 自動テスト：`npm test`（197ファイル・2549件）、`npm run typecheck`、`npm run build`、`git diff --check`、`npm run novel:check`（まちがい・注意0件。まちがいを入れた台本で終わりのコードが1になる）。

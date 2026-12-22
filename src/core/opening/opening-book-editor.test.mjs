@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STANDARD_SFEN } from "../../game-state";
+import { STANDARD_SFEN } from "../../board/game-state";
 import { createOpeningBookDraft, createOpeningBookLibrary, deleteOpeningBookFromLibrary, deleteOpeningDefinitionFromLibrary, normalizeMoveConditionBranches, normalizeMovePositionPrerequisites, openingBookDraftKey, parseOpeningBook, parseOpeningBookLibrary, replayOpeningBranch, saveOpeningBookToLibrary, serializeOpeningBook, serializeOpeningBookLibrary, validateOpeningBook } from "./opening-book-editor.mjs";
 
 function draft() {

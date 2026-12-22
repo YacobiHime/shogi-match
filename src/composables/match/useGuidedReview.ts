@@ -20,7 +20,7 @@ import {
 import type { AnalysisPoint } from "./analysisEngines";
 import { addReviewProblems, buildReviewProblem, loadReviewProblems, saveReviewProblems } from "../../core/problems/review-problems.mjs";
 import { loadReviewQueue, recordReviewResult, saveReviewQueue } from "../../core/problems/review-queue.mjs";
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 
 export type GuidedReviewQuiz = {
   type: string;

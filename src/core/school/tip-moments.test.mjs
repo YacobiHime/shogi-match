@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { appendUsiMove, createGameRecord } from "../../game-state";
+import { appendUsiMove, createGameRecord } from "../../board/game-state";
 import { OPENING_CASTLES } from "../opening/opening-guide.mjs";
 import { TIP_CALLOUT_LIMIT, TIP_MOMENTS, TIP_USES_KEY, loadTipUses, mateTipMoments, noteTipUse, startTipMoments, tipCalloutDue, tipMoment, tipMoments, tipShapesHolding } from "./tip-moments.mjs";
 import { problemById } from "../problems/problem-set.mjs";

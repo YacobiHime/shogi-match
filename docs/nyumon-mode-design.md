@@ -56,7 +56,7 @@ src/core/school/tutorial-curriculum.mjs   巻・章・レッスンの一覧（�
 src/data/tutorial/volume1.mjs など  レッスンの中身（ステップの配列）
 src/core/school/tutorial-runner.mjs       ステップの進行と正誤判定（画面から独立した純粋関数）
 src/core/school/tutorial-progress.mjs     進捗の保存と読み込み
-src/ShogiTutorial.vue              入門モードの画面
+src/screens/school/ShogiTutorial.vue              入門モードの画面
 ```
 
 レッスン1件の形の例：
@@ -139,7 +139,7 @@ src/ShogiTutorial.vue              入門モードの画面
 
 - 実装済みのステップ：`explain`・`move-piece`・`find-move`（`anyDropOf`対応）・`mate`・`choose`・`open-dex`・`play`・`replay`
 - 中身のあるレッスン：48（準備中なし）。
-- ファイル：`src/core/school/tutorial-curriculum.mjs`（カリキュラム）、`src/core/school/tutorial-runner.mjs`（正誤判定）、`src/core/school/tutorial-progress.mjs`（進捗）、`src/core/school/tutorial-watch-games.mjs`（観戦の棋譜）、`src/ShogiTutorial.vue`（画面）
+- ファイル：`src/core/school/tutorial-curriculum.mjs`（カリキュラム）、`src/core/school/tutorial-runner.mjs`（正誤判定）、`src/core/school/tutorial-progress.mjs`（進捗）、`src/core/school/tutorial-watch-games.mjs`（観戦の棋譜）、`src/screens/school/ShogiTutorial.vue`（画面）
 - `replay`ステップは棋譜（`moves`）を`from`手目の局面から「戻る」「次の手」で1手ずつ再生する。`notes`は、その手を指した直後の手数をキーにした解説で、解説のない手は「▲7六歩と指したよ。」と表示する。最後の手まで見ると「次へ」を出す。棋譜の途中で「実力者の次の一手」を当てる問いは同じ棋譜の手順を`moves`に持つ`find-move`・`mate`ステップを間に挟んで作る。
 - 観戦の棋譜2局は8手目までを手で決め、先手（実力者）をやねうら王の15万nodes探索の最善手、後手（初心者）をCPU Lv12・Lv8で指し継いで作った（`scripts/tutorial-watch-game.mjs`。乱数の種を指定すれば同じ棋譜を再現できる）。後手の悪手の指摘はそのときの最善手をもとに書いている。自動テストで、解説の先頭に書いた指し手が棋譜の手と一致することを確かめている。
 - 「3手詰めに挑戦」の3題は、1手詰めがなく、正解の初手に相手がどう応じても次の1手で詰むことを自動テストで確かめている。
@@ -395,7 +395,7 @@ UI_Nintendo_Design.md 10章の形：
 | 囲いを組もう | `src/core/school/tutorial-runner.mjs` | 目標のマス・動かせる駒・完成の判定。囲いの定義は`opening-guide.mjs`から読む |
 | 新しいステップの種類 | `attack-test`（攻めくらべ）、`build`（囲いを組もう） | `INTERACTIVE_STEP_TYPES`に足す。`find-move`に相手の応手を決めた`line`、課題に`kiki`・`danger`・`refute`の指定を足す |
 | 利きメガネの所持と付け外し | `src/core/school/tutorial-progress.mjs` | 「利きを見よう」をクリア（またはスキップ）したら所持。付け外しは別の鍵に保存する |
-| 画面 | `src/ShogiTutorial.vue` | 浮かぶ数字、合計の欄、メガネのボタン、半透明の駒、逃げ道の印。盤には`ShogiMatchBoard`の`attackMarks`・`markSquares`を使う。半透明の駒と赤い輪は`BoardView.vue`に足す |
+| 画面 | `src/screens/school/ShogiTutorial.vue` | 浮かぶ数字、合計の欄、メガネのボタン、半透明の駒、逃げ道の印。盤には`ShogiMatchBoard`の`attackMarks`・`markSquares`を使う。半透明の駒と赤い輪は`BoardView.vue`に足す |
 
 ### 13-10. テスト
 
@@ -478,7 +478,7 @@ UI_Nintendo_Design.md 10章の形：
 
 - にがての記録は`src/core/school/tutorial-progress.mjs`（`TUTORIAL_WEAK_KEY`・`weakReviewLesson`）。復習のレッスンのIDは`review:<章のID>`で、地図の進捗（★・解放）には数えない。読み込むときに、番号が課題でなくなった記録は捨てる。
 - 駒を並べようは`build`に`drop: true`を付けたステップ。違うマスに打とうとしたらまちがいに数え、その駒を置くマスを「金は6九に置こう」のように伝える。盤の駒を動かそうとしたときはまちがいに数えない。
-- 対局の取られるマス・逃げ道・囲い完成の知らせは`src/ShogiMatchGame.vue`の`boardRiskDestinations`・`boardEscapeMarks`・`showCastleCallout`。利きメガネの所持は対局を始めるたびに読み直す。
+- 対局の取られるマス・逃げ道・囲い完成の知らせは`src/screens/match/ShogiMatchGame.vue`の`boardRiskDestinations`・`boardEscapeMarks`・`showCastleCallout`。利きメガネの所持は対局を始めるたびに読み直す。
 - 実装・自動テスト済み。ヘッドレスChromeで、駒を並べよう（違うマス→完成）→地図の「にがて1」→にがてをもう1回→「にがて克服！」と、学習対局で舟囲いを組むと「はじめて！ 舟囲い 完成！」が出ること、王手されたときに逃げ道（緑）と赤い×が出ることを確かめた。実機での手動確認は未実施。
 
 ## 15. 駒得まで指す手筋と、序盤・中盤・終盤の作戦（2026-10-18）
@@ -644,7 +644,7 @@ UI_Nintendo_Design.md 10章の形：
 | 盤の上のひとことの文とマス（16-3のきまり）と、位置の計算（印と駒を避ける） | `src/core/school/tutorial-callout.mjs`（新。画面から独立した純粋な処理にしてテストする） |
 | 読み上げの読み方の直し | `src/core/school/tutorial-voice.mjs`（新） |
 | 盤の上の札の描画 | 盤の部品（`BoardView.vue`の`float-label`と同じ重ね方）か、`ShogiTutorial.vue`の盤の上の重ね |
-| 色の札・図鑑の行めくり・格言札・読み上げのボタン | `src/ShogiTutorial.vue` |
+| 色の札・図鑑の行めくり・格言札・読み上げのボタン | `src/screens/school/ShogiTutorial.vue` |
 | 格言帳の★の記録 | `src/core/school/tutorial-progress.mjs`（新しいキー） |
 
 ### 16-7. テスト
@@ -813,7 +813,7 @@ UI_Nintendo_Design.md 10章の形：
 | 始めるところより前を「とばした」にする処理、「はじめから学ぶ」の行き先 | `src/core/school/tutorial-progress.mjs`（`applyPlacement`・`firstSkippedLesson`。今の`recordLessonSkipped`を使う） |
 | 問いを出すかの判定、ホームの案内の答えからおすすめを決める処理 | `src/core/school/tutorial-progress.mjs`（`shouldAskPlacement`・`recommendedPlacement`） |
 | 安全網を出すかの判定と、復習の行き先 | `src/core/school/tutorial-progress.mjs`（`shouldOfferReview`・`markReviewOffered`）、`src/core/school/tutorial-map.mjs`（`reviewLessonBefore`） |
-| 画面 | `src/ShogiTutorial.vue`（問いのシート、地図の「はじめから学ぶ」、安全網の一言） |
+| 画面 | `src/screens/school/ShogiTutorial.vue`（問いのシート、地図の「はじめから学ぶ」、安全網の一言） |
 | ホームの案内の答え | 今の`welcome.mjs`の保存（`welcomeChoiceFrom`）を読むだけ。`ShogiMatchGame.vue`から教室へ渡す |
 
 ### 17-8. テスト
