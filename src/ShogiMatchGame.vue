@@ -467,13 +467,7 @@
                 <small>{{ playCardNotes.meijin }}</small>
               </button>
             </div>
-            <div class="shogi-play__minis">
-              <button type="button" class="shogi-play__card" data-tournament="kenshukai" @click="openTournamentFromPlay('kenshukai')">
-                <HomeIcon name="road" /><span class="shogi-play__name">研修会</span><small>{{ playCardNotes.kenshukai }}</small>
-              </button>
-              <button type="button" class="shogi-play__card" data-tournament="shoreikai" @click="openTournamentFromPlay('shoreikai')">
-                <HomeIcon name="road" /><span class="shogi-play__name">奨励会</span><small>{{ playCardNotes.shoreikai }}</small>
-              </button>
+            <div class="shogi-play__pair">
               <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
                 <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small>{{ playCardNotes.team }}</small>
               </button>
@@ -481,27 +475,19 @@
                 <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small>{{ playCardNotes.tsume }}</small>
               </button>
             </div>
-            <h2 class="shogi-play__head">物語</h2>
-            <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory">
-              <HomeIcon name="story" />
-              <span class="shogi-play__name">物語</span>
-              <small>羽音や百花たちの話を読む</small>
-            </button>
-            <h2 class="shogi-play__head">ひとりで遊ぶ</h2>
-            <div class="shogi-play__minis shogi-play__minis--solo">
+            <!-- 棋士の道(docs/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
+            <h2 class="shogi-play__head">棋士の道</h2>
+            <ProRoad class="shogi-play__road" :road="proRoadView" :asset-base-url="assetBaseUrl" @open="openRoadStation" />
+            <h2 class="shogi-play__head">物語と自由対局</h2>
+            <div class="shogi-play__pair shogi-play__pair--last">
+              <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory">
+                <HomeIcon name="story" />
+                <span class="shogi-play__name">物語</span>
+                <small>羽音や百花たちの話を読む</small>
+              </button>
               <button type="button" class="shogi-play__card" :class="homeTileClass('match')" data-play-match @click="openMatchSetup('normal')">
                 <span v-if="homeTile('match').recommended" class="shogi-play__tag">おすすめ</span>
-                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span>
-              </button>
-              <button type="button" class="shogi-play__card" :class="homeTileClass('endgame')" data-endgame-tile @click="startEndgameMatch">
-                <span v-if="homeTile('endgame').recommended" class="shogi-play__tag">おすすめ</span>
-                <HomeIcon name="endgame" /><span class="shogi-play__name">終盤戦</span>
-              </button>
-              <button type="button" class="shogi-play__card" data-disciple-tile @click="openDisciple">
-                <HomeIcon name="disciple" /><span class="shogi-play__name">師匠の1年</span>
-              </button>
-              <button type="button" class="shogi-play__card" data-pro-year-tile @click="openTournamentAt('pro-year')">
-                <HomeIcon name="pro-year" /><span class="shogi-play__name">棋士の1年</span>
+                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small>相手と持ち時間を選んで指す</small>
               </button>
             </div>
             <!-- 取り消せない操作は小さく奥に(UD:5-2)。確認は大会の画面のシートのまま。 -->
@@ -526,7 +512,7 @@
           </section>
           <section class="shogi-title__panel shogi-title__group shogi-title__group--learn" :class="{ 'shogi-title__panel--off': homeTab !== 'learn' }" :inert="homeTab !== 'learn'" aria-labelledby="shogi-home-school" data-home-group="learn">
             <h2 id="shogi-home-school" class="shogi-title__group-title">まなぶ</h2>
-            <div class="shogi-title__tiles shogi-title__tiles--learn">
+            <div class="shogi-title__tiles shogi-title__tiles--learn" :class="{ 'shogi-title__tiles--learn-4': homeStage }">
               <button type="button" class="shogi-title__tile shogi-title__card" :class="homeTileClass('tutorial')" data-learn-card="tutorial" @click="tutorialOpen = true">
                 <span v-if="homeTile('tutorial').recommended" class="shogi-title__tile-badge">おすすめ</span>
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -572,6 +558,14 @@
                   <span v-if="learnCardView.problems.bar" class="shogi-title__card-bar"><i :style="{ '--card-p': `${Math.round(learnCardView.problems.bar.ratio * 100)}%` }"></i><small>{{ learnCardView.problems.bar.text }}</small></span>
                   <span v-if="learnCardView.problems.chips.length" class="shogi-title__card-chips"><span v-for="chip in learnCardView.problems.chips" :key="chip">{{ chip }}</span></span>
                 </span>
+                <span class="shogi-title__card-go" aria-hidden="true">›</span>
+              </button>
+              <!-- 終盤戦(docs/pro-road-design.mdの3章)。寄せの練習なので、詰みを覚える問題集の隣に置く。前のホーム(下)では「あそぶ」の行のまま。 -->
+              <button v-if="homeStage" type="button" class="shogi-title__tile shogi-title__card" :class="homeTileClass('endgame')" data-learn-card="endgame" data-endgame-tile @click="startEndgameMatch">
+                <span v-if="homeTile('endgame').recommended" class="shogi-title__tile-badge">おすすめ</span>
+                <HomeIcon name="endgame" class="shogi-title__icon" />
+                <span class="shogi-title__label">終盤戦</span>
+                <span class="shogi-title__card-info"><span class="shogi-title__card-line">名局の終盤を引き継いで、寄せきろう</span></span>
                 <span class="shogi-title__card-go" aria-hidden="true">›</span>
               </button>
               <!-- 脳トレ道場(docs/brain-training-design.mdの11章)。計算力と記憶力の2つの部屋。 -->
@@ -707,6 +701,9 @@
       </div>
     </div>
 
+    <!-- 棋士の道の地図(docs/pro-road-design.md)。横向きのホームの下の帯と、緑の札から開く。駅を閉じるとここへ戻る。 -->
+    <ProRoadMap v-if="proRoadOpen && homeOpen" :road="proRoadView" :asset-base-url="assetBaseUrl" :bg="homeSkin.bg" @open="openRoadStation" @close="proRoadOpen = false" />
+
     <ShogiTutorial
       v-if="tutorialOpen"
       :auto-start="tutorialAutoStart"
@@ -800,7 +797,9 @@
       :user-level="ratingLevel(ratingState.rating)"
       :rating-text="`R${ratingState.rating}`"
       :start-at="tournamentStartAt"
-      :home-select="homeStage"
+      :home-select="homeStage || proRoadOpen"
+      :pro-road="proRoadView"
+      @disciple="openDiscipleFromSelect"
       :start-sheet="tournamentStartSheet"
       @to-select="onTournamentToSelect"
       :from-game="tournamentFromGame && playedBoard?.event !== 'ryuo'"
@@ -3473,8 +3472,10 @@ import DexIcon from "./DexIcon.vue";
 import HomeBackdrop from "./HomeBackdrop.vue";
 import HomeIcon from "./HomeIcon.vue";
 import HomeLobby from "./HomeLobby.vue";
+import ProRoad from "./ProRoad.vue";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "./core/tournament-cards.mjs";
 import { champCardNote, champTitle, loadChampRecord, longMateWins } from "./core/tsume-champ-record.mjs";
+import { peekDisciple, proRoad } from "./core/pro-road.mjs";
 import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "./core/hanane-rivalry.mjs";
 import { dexLines, learnCards } from "./core/home-tab-cards.mjs";
 import { useBackNavigation } from "./composables/useBackNavigation";
@@ -3901,6 +3902,7 @@ const TsumeChampionship = lazyScreen(() => import("./TsumeChampionship.vue"));
 const ShogiBrainTraining = lazyScreen(loadBrainTraining);
 const ShogiStory = lazyScreen(() => import("./ShogiStory.vue"));
 const ShogiDisciple = lazyScreen(() => import("./ShogiDisciple.vue"));
+const ProRoadMap = lazyScreen(() => import("./ProRoadMap.vue"));
 const ShogiResearch = lazyScreen(() => import("./ShogiResearch.vue"));
 const SaveTransferSheet = lazyScreen(() => import("./SaveTransferSheet.vue"));
 const FeedbackSheet = lazyScreen(() => import("./FeedbackSheet.vue"));
@@ -11050,6 +11052,42 @@ watch(homeTab, (tab) => {
   if (tab === "play") playTsumeRecord.value = loadChampRecord(browserStorage());
   else playTabNotice.value = "";
 });
+/*
+ * 棋士の道(docs/pro-road-design.md)。4つの駅の状態は今ある保存から作る。弟子と一門は別の画面が書くので、ホームや画面の開け閉めのたびに読み直す。
+ * 地図の画面(横向きのホームの下の帯・緑の札から)を開いているあいだに駅を開いて閉じると、地図へ戻る。
+ */
+const proRoadOpen = ref(false);
+const roadDisciple = computed(() => {
+  void [homeOpen.value, discipleOpen.value, tournamentOpen.value];
+  const storage = browserStorage();
+  return { run: peekDisciple(storage), ichimon: loadIchimon(storage) };
+});
+const proRoadView = computed(() => proRoad({
+  kenshukai: { view: kenshukaiView.value, career: kenshukaiCareer.value },
+  shoreikai: { view: shoreikaiView.value, career: shoreikaiCareer.value },
+  proYear: proYearSlotCards.value.find((card: { active: boolean }) => card.active)?.summary ?? null,
+  disciple: roadDisciple.value.run,
+  ichimon: roadDisciple.value.ichimon,
+}));
+function openRoadStation(id: string) {
+  if (id === "disciple") openDisciple();
+  else if (id === "pro-year") openTournamentAt("pro-year");
+  else if (id === "kenshukai" || id === "shoreikai") openTournamentFromPlay(id);
+}
+/** 大会の選択の「棋士の道」から師匠の1年へ。閉じたら大会の選択へ戻す(docs/return-path-design.md)。 */
+let discipleFromSelect = false;
+function openDiscipleFromSelect() {
+  tournamentOpen.value = false;
+  discipleFromSelect = true;
+  openDisciple();
+}
+watch(discipleOpen, (open) => {
+  if (open || !discipleFromSelect) return;
+  discipleFromSelect = false;
+  if (homeOpen.value) openTournamentScreen();
+});
+// 対局や対局準備へ進んだら(ホームがなくなったら)、地図も閉じる。
+watch(homeOpen, (open) => { if (!open) proRoadOpen.value = false; });
 /** 大会の画面を、あそぶのタブの札から開く(大会の選択でその札を押したのと同じ)。 */
 function openTournamentFromPlay(id: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "tsume") {
   openTournamentSheet(`choose:${id}`);
@@ -11070,6 +11108,7 @@ watch(tournamentOpen, (open) => {
 function onTournamentToSelect(notice: string) {
   tournamentOpen.value = false;
   if (notice) {
+    proRoadOpen.value = false;
     playTabNotice.value = notice;
     homeTab.value = "play";
   }
@@ -11758,8 +11797,7 @@ function openHomeMode(id: string) {
   else if (id === "story") openStory();
   else if (id === "match") openMatchSetup("normal");
   else if (id === "endgame") startEndgameMatch();
-  else if (id === "disciple") openDisciple();
-  else if (id === "pro-year") openTournamentAt("pro-year");
+  else if (id === "road") proRoadOpen.value = true;
   else if (id === "tutorial") tutorialOpen.value = true;
   else if (id === "problems") problemSetOpen.value = true;
   else if (id === "brain") openBrainTraining();
@@ -11917,6 +11955,8 @@ function navigateBack() {
     // 研究は、重ねて開いたもの(シート・読み筋・局面編集)から閉じ、最後に研究を閉じる。
     if (researchView.value) researchView.value.goBack();
     else closeResearch();
+  } else if (homeOpen.value && proRoadOpen.value) {
+    proRoadOpen.value = false;
   } else if (homeOpen.value && homeMenuOpen.value) {
     homeMenuOpen.value = false;
   } else if (homeOpen.value && homeDressOpen.value) {
@@ -11957,7 +11997,7 @@ function navigateBack() {
 // ホームを出す単体表示のときだけ、ブラウザの戻るをアプリ内の戻るにする。埋め込み先の履歴には触れない。
 useBackNavigation({
   enabled: props.showHome,
-  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || homeMenuOpen.value || homeViewing.value || homeDressOpen.value || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
+  canGoBack: () => !homeOpen.value || homeTab.value !== "home" || proRoadOpen.value || homeMenuOpen.value || homeViewing.value || homeDressOpen.value || ladderNoticeOpen.value || exhibitResetOpen.value || saveTransferOpen.value || feedbackOpen.value || Boolean(discardSuspendedPending.value) || nameDialogOpen.value || Boolean(measureStartFrom.value) || skillTestOpen.value || Boolean(skillTestReport.value) || tournamentOpen.value || tutorialOpen.value || problemSetOpen.value || brainTrainingOpen.value || storyOpen.value || discipleOpen.value || researchOpen.value || dexOpen.value || openingMakerOpen.value || yakobiNoteOpen.value || Boolean(referenceDexKind.value),
   goBack: navigateBack,
 });
 

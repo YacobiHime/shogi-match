@@ -7,7 +7,8 @@
 // タイルの名前がはみ出していないか(5-7)と、中身が下のタブ・左の列に重なっていないか(6章)も見る。
 // 相棒が立つホーム(縦向きと、高さのある横向き。9章・9-19)では、4つの色のそれぞれで、四隅の札・左右のボタン・文の窓・下のボタン・
 // 下の帯が画面に入り、互いに重ならないか、相棒の顔に掛からないか、文が切れないか、押す所が44px・字が12px以上あるかと、
-// あそぶのタブが溢れないかを見る。色ごとに相棒も替え、きせかえのシートも開いて見る。
+// あそぶ・まなぶのタブと「棋士の道」の地図が溢れないかを見る。色ごとに相棒も替え、きせかえのシートも開いて見る。
+// 1度に何枚かのページを並べて開く(--jobs。省くと8)。
 // Playwrightはリポジトリの依存に入れない。入っている環境(require('playwright')か/opt/node-tools)のものを使う。
 
 import { createRequire } from 'node:module';
@@ -190,9 +191,9 @@ function measureStage() {
   return { overlaps, outside, small, tiny, clipped, pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
 
-/** あそぶのタブ(9-5)が1画面に収まり、下のタブに重ならないか。 */
-function measurePlay() {
-  const play = document.querySelector('.shogi-play');
+/** あそぶ(9-5)・まなぶのタブが1画面に収まり、下のタブに重ならず、札の字が札の外へ出ていないか。 */
+function measureTab(selector) {
+  const play = document.querySelector(selector);
   const bar = document.querySelector('.shogi-title__tabs').getBoundingClientRect();
   const under = [...play.querySelectorAll('button')].filter((el) => {
     const b = el.getBoundingClientRect();
@@ -202,7 +203,20 @@ function measurePlay() {
     const b = el.getBoundingClientRect();
     return b.width > 0 && b.height < 43.5;
   }).map((el) => `${el.className.split(' ')[0]}:${Math.round(el.getBoundingClientRect().height)}`);
-  return { overflow: play.scrollHeight - play.clientHeight, under, small };
+  return { overflow: play.scrollHeight - play.clientHeight, under, small, spill: spillOf(play) };
+  /** 札の中の字が、札の枠から出ている札の名前。 */
+  function spillOf(root) {
+    return [...root.querySelectorAll('button')].filter((card) => {
+      const c = card.getBoundingClientRect();
+      const range = document.createRange();
+      return c.width > 0 && [...card.querySelectorAll('strong, small, b, .shogi-title__label')].some((el) => {
+        if (el.getBoundingClientRect().width === 0 || getComputedStyle(el).position === 'absolute') return false;
+        range.selectNodeContents(el);
+        const t = range.getBoundingClientRect();
+        return t.right > c.right + 1 || t.left < c.left - 1 || t.bottom > c.bottom + 1 || t.top < c.top - 1;
+      });
+    }).map((card) => card.textContent.trim().slice(0, 8));
+  }
 }
 
 const { chromium } = loadPlaywright();
@@ -212,66 +226,85 @@ let failed = 0;
 const isStage = (width, height) => height >= width || (width >= 960 && height >= 560);
 // 「はじめて」の段は、まだ何も開いていない人のきせかえ(条件の1行と、押したときの一言が増えて、いちばん高くなる)。
 const runs = ['real', 'stress', 'first'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? SKINS : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
-for (const { mode, size: [name, width, height], skin: [skin, partner, bg] } of runs) {
-  {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 900 });
-    await page.addInitScript(([seed, look]) => {
-      if (sessionStorage.getItem('home-fit-seeded')) return;
-      sessionStorage.setItem('home-fit-seeded', '1');
-      localStorage.clear();
-      const prefix = 'yacobihime:shogi-match:';
-      localStorage.setItem(`${prefix}welcome:v1`, JSON.stringify({ choice: 'player', at: 1 }));
-      localStorage.setItem(`${prefix}player-name:v1`, JSON.stringify({ name: 'やこび' }));
-      localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
-      localStorage.setItem(`${prefix}partner:v1`, JSON.stringify({ selected: look.partner, met: { hanane: true, momoka: true }, bonds: {} }));
-      for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
-    }, [seed, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);
-    await page.goto(url);
-    await page.waitForSelector('.shogi-home');
-    if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
-    // 動きの途中で測らない。おしらせは、進み具合を数え終えてから出る(1.5秒後)。
-    await page.addStyleTag({ content: '.lobby *, .lobby { animation: none !important; transition: none !important; }' });
-    await page.waitForTimeout(mode === 'real' && isStage(width, height) ? 2300 : 400);
-    if (mode === 'stress') await page.evaluate(stress, skin !== 'blue');
-    await page.waitForTimeout(100);
-    if (await page.locator('[data-home-stage]').count()) {
-      const shot = `${out}/${mode}-${name}-${skin}`;
-      const st = await page.evaluate(measureStage);
-      const describe = (m) => `${m.overlaps.length ? ` 重なる: ${m.overlaps.join(' ')}` : ''}${m.outside.length ? ` 画面の外: ${m.outside.join(' ')}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.tiny.length ? ` 12px未満: ${m.tiny.join(' ')}` : ''}${m.clipped.length ? ` 文が切れる: ${m.clipped.join(' ')}` : ''}${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}`;
-      if (out) await page.screenshot({ path: `${shot}.png` });
-      // きせかえのシート(書き換えていないときだけ)。
-      let dress = '';
-      if (mode !== 'stress') {
-        await page.click('[data-home-dress-open]');
-        if (mode === 'first') await page.click('[data-dress="skin:blue"]');
-        await page.waitForTimeout(150);
-        dress = describe(await page.evaluate(measureStage));
-        if (out) await page.screenshot({ path: `${shot}-dress.png` });
-        await page.click('[data-home-dress-close]');
-      }
-      // 横向きは、下の帯の「大会」であそぶの画面へ。
-      if (width > height) await page.click('[data-lobby-mode="tournament"]');
-      else await page.click('[data-home-tab-button="play"]');
-      await page.waitForTimeout(250);
-      const pl = await page.evaluate(measurePlay);
-      const play = `${pl.overflow > 1 ? ` 溢れ${pl.overflow}px` : ''}${pl.under ? ` タブに重なる: ${pl.under}` : ''}${pl.small.length ? ` 44px未満: ${pl.small.join(' ')}` : ''}`;
-      const stage = describe(st);
-      const ok = !stage && !dress && !play;
-      if (!ok) failed += 1;
-      console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} ${skin.padEnd(5)} 相棒のホーム${stage} / きせかえ${dress} / あそぶ${play}`);
-      if (out) await page.screenshot({ path: `${shot}-play.png` });
-      await page.close();
-      continue;
+const describeTab = (m) => `${m.overflow > 1 ? ` 溢れ${m.overflow}px` : ''}${m.under ? ` タブに重なる: ${m.under}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 字が札の外: ${m.spill.join('・')}` : ''}`;
+async function check({ mode, size: [name, width, height], skin: [skin, partner, bg] }) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 900 });
+  await page.addInitScript(([seed, look]) => {
+    if (sessionStorage.getItem('home-fit-seeded')) return;
+    sessionStorage.setItem('home-fit-seeded', '1');
+    localStorage.clear();
+    const prefix = 'yacobihime:shogi-match:';
+    localStorage.setItem(`${prefix}welcome:v1`, JSON.stringify({ choice: 'player', at: 1 }));
+    localStorage.setItem(`${prefix}player-name:v1`, JSON.stringify({ name: 'やこび' }));
+    localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
+    localStorage.setItem(`${prefix}partner:v1`, JSON.stringify({ selected: look.partner, met: { hanane: true, momoka: true }, bonds: {} }));
+    for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
+  }, [seed, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);
+  await page.goto(url);
+  await page.waitForSelector('.shogi-home');
+  if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
+  // 動きの途中で測らない。おしらせは、進み具合を数え終えてから出る(1.5秒後)。
+  await page.addStyleTag({ content: '.lobby *, .lobby { animation: none !important; transition: none !important; }' });
+  await page.waitForTimeout(mode === 'real' && isStage(width, height) ? 2300 : 400);
+  if (mode === 'stress') await page.evaluate(stress, skin !== 'blue');
+  await page.waitForTimeout(100);
+  if (await page.locator('[data-home-stage]').count()) {
+    const shot = `${out}/${mode}-${name}-${skin}`;
+    const st = await page.evaluate(measureStage);
+    const describe = (m) => `${m.overlaps.length ? ` 重なる: ${m.overlaps.join(' ')}` : ''}${m.outside.length ? ` 画面の外: ${m.outside.join(' ')}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.tiny.length ? ` 12px未満: ${m.tiny.join(' ')}` : ''}${m.clipped.length ? ` 文が切れる: ${m.clipped.join(' ')}` : ''}${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}`;
+    if (out) await page.screenshot({ path: `${shot}.png` });
+    // きせかえのシート(書き換えていないときだけ)。
+    let dress = '';
+    if (mode !== 'stress') {
+      await page.click('[data-home-dress-open]');
+      if (mode === 'first') await page.click('[data-dress="skin:blue"]');
+      await page.waitForTimeout(150);
+      dress = describe(await page.evaluate(measureStage));
+      if (out) await page.screenshot({ path: `${shot}-dress.png` });
+      await page.click('[data-home-dress-close]');
     }
-    const m = await page.evaluate(measure);
-    const portrait = height > width && height >= 540 && width >= 320;
-    const ok = (!portrait || m.scroll <= 0) && m.pageOverflowX <= 0 && !m.subOverGo && m.small.length === 0 && m.spill.length === 0 && m.underBar === 0;
+    // 横向きは、下の帯の「大会」であそぶの画面へ。
+    if (width > height) await page.click('[data-lobby-mode="tournament"]');
+    else await page.click('[data-home-tab-button="play"]');
+    await page.waitForTimeout(250);
+    const play = describeTab(await page.evaluate(measureTab, '.shogi-play'));
+    if (out) await page.screenshot({ path: `${shot}-play.png` });
+    await page.click('[data-home-tab-button="learn"]');
+    await page.waitForTimeout(150);
+    const learn = describeTab(await page.evaluate(measureTab, '.shogi-title__tiles--learn'));
+    if (out) await page.screenshot({ path: `${shot}-learn.png` });
+    // 棋士の道の地図(横向きの帯と緑の札から開く)。
+    await page.click('[data-home-tab-button="home"]');
+    await page.waitForTimeout(100);
+    let map = '';
+    if (await page.locator('[data-lobby-mode="road"]').count()) {
+      await page.click('[data-lobby-mode="road"]');
+      await page.waitForSelector('[data-pro-road-map]');
+      await page.waitForTimeout(150);
+      map = await page.evaluate(() => {
+        const root = document.querySelector('[data-pro-road-map]');
+        const cards = [...root.querySelectorAll('[data-road-station], [data-pro-road-close], [data-pro-road-says]')];
+        const outside = cards.filter((el) => { const b = el.getBoundingClientRect(); return b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1; }).length;
+        return `${outside ? ` 画面の外: ${outside}` : ''}${root.scrollHeight > root.clientHeight + 1 ? ` 溢れ${root.scrollHeight - root.clientHeight}px` : ''}`;
+      });
+      if (out) await page.screenshot({ path: `${shot}-road.png` });
+    }
+    const stage = describe(st);
+    const ok = !stage && !dress && !play && !learn && !map;
     if (!ok) failed += 1;
-    console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} 中身 ${m.contentTop}〜${m.contentBottom}/${m.viewHeight}px スクロール ${Math.max(0, m.scroll)}px${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}${m.subOverGo ? ' 2つ目の入口が「はじめる」に重なる' : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 名前がはみ出す: ${m.spill.join('・')}` : ''}${m.underBar ? ` タブに重なる: ${m.underBar}` : ''}`);
-    if (out) await page.screenshot({ path: `${out}/${mode}-${name}.png` });
+    console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} ${skin.padEnd(5)} 相棒のホーム${stage} / きせかえ${dress} / あそぶ${play} / まなぶ${learn} / 棋士の道${map}`);
     await page.close();
+    return;
   }
+  const m = await page.evaluate(measure);
+  const portrait = height > width && height >= 540 && width >= 320;
+  const ok = (!portrait || m.scroll <= 0) && m.pageOverflowX <= 0 && !m.subOverGo && m.small.length === 0 && m.spill.length === 0 && m.underBar === 0;
+  if (!ok) failed += 1;
+  console.log(`${ok ? 'OK ' : 'NG '} ${mode.padEnd(6)} ${name.padEnd(17)} ${width}x${height} 中身 ${m.contentTop}〜${m.contentBottom}/${m.viewHeight}px スクロール ${Math.max(0, m.scroll)}px${m.pageOverflowX > 0 ? ` 横はみ出し${m.pageOverflowX}px` : ''}${m.subOverGo ? ' 2つ目の入口が「はじめる」に重なる' : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 名前がはみ出す: ${m.spill.join('・')}` : ''}${m.underBar ? ` タブに重なる: ${m.underBar}` : ''}`);
+  if (out) await page.screenshot({ path: `${out}/${mode}-${name}.png` });
+  await page.close();
 }
+await Promise.all(Array.from({ length: Number(option('jobs', 8)) }, async () => { while (runs.length) await check(runs.shift()); }));
 await browser.close();
 if (failed) {
   console.log(`${failed}件が収まらない`);

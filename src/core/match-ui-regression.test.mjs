@@ -981,8 +981,10 @@ describe("match screen regressions", () => {
     const tournament = readFileSync(new URL("../ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).not.toMatch(/data-tournament="pro-year"/);
     expect(source).toMatch(/data-disciple-tile @click="openDisciple">[\s\S]{0,1200}?data-pro-year-tile @click="openTournamentAt\('pro-year'\)"/);
+    // 相棒が立つホームと大会の選択では、棋士の道の駅から入る(docs/pro-road-design.md)。大会の選択から来たら、戻ると大会の選択へ。
+    expect(source).toMatch(/if \(id === "disciple"\) openDisciple\(\);\s*else if \(id === "pro-year"\) openTournamentAt\("pro-year"\);/);
+    expect(tournament).toMatch(/if \(screen\.value === "pro-year" && !proYearFromSelect\.value\) \{\s*emit\("close"\);/);
     expect(tournament).toMatch(/const proYearPick = ref\(props\.startAt === "pro-year" && !props\.fromGame\);/);
-    expect(tournament).toMatch(/if \(screen\.value === "pro-year"\) \{\s*emit\("close"\);\s*return;\s*\}/);
     expect(tournament).toMatch(/<ShogiProYear\s+v-if="screen === 'pro-year'"/);
     expect(tournament).toMatch(/else if \(screen\.value === "pro-year" && proYearEl\.value\?\.goBack\(\)\) return;/);
     expect(source).toMatch(/ryuoGame\.value = \{ opponentId: pending\.opponentId, label: pending\.label \?\? "", event: "pro-year", practice: !pending\.gameId \};\s*proYearResultLine\.value = "";\s*startRyuoMatch\(\);/);
@@ -1219,14 +1221,18 @@ describe("match screen regressions", () => {
     expect(source).toContain('HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 960px) and (min-height: 560px)"');
     expect(source).toMatch(/v-if="homeStage"[\s\S]*?data-home-group="play-tab"/);
     // 大会の画面の選択は、縦向きではあそぶのタブへ戻す。
-    expect(source).toMatch(/:home-select="homeStage"[\s\S]{0,200}?@to-select="onTournamentToSelect"/);
+    expect(source).toMatch(/:home-select="homeStage[^"]*"[\s\S]{0,240}?@to-select="onTournamentToSelect"/);
+    // 棋士の道の地図は、駅を閉じると地図へ戻り、戻る操作で閉じる(docs/pro-road-design.mdの4章)。
+    expect(source).toMatch(/:home-select="homeStage \|\| proRoadOpen"/);
+    expect(source).toMatch(/\} else if \(homeOpen\.value && proRoadOpen\.value\) \{\s*proRoadOpen\.value = false;/);
+    expect(source).toMatch(/\|\| proRoadOpen\.value \|\| homeMenuOpen\.value/);
     // 眺めるとメニューは戻る操作で閉じる。
     expect(source).toMatch(/homeMenuOpen\.value \|\| homeViewing\.value \|\| homeDressOpen\.value/);
     expect(source).toMatch(/\} else if \(homeOpen\.value && homeDressOpen\.value\) \{\s*homeDressOpen\.value = false;/);
   });
-  it("相棒が立つホームは、12の入口をどれも本物の行き先につなぐ(docs/home-roadmap-design.mdの9-19)", () => {
+  it("相棒が立つホームは、11の入口をどれも本物の行き先につなぐ(docs/home-roadmap-design.mdの9-19・docs/pro-road-design.md)", () => {
     const lobby = readFileSync(new URL("../HomeLobby.vue", import.meta.url), "utf8");
-    const ids = ["tournament", "story", "match", "endgame", "disciple", "pro-year", "tutorial", "problems", "brain", "dex", "research", "note"];
+    const ids = ["tournament", "road", "story", "match", "tutorial", "problems", "endgame", "brain", "dex", "research", "note"];
     for (const id of ids) {
       expect(lobby).toContain(`{ id: "${id}", label:`);
       expect(source).toContain(`if (id === "${id}")`);
@@ -1394,7 +1400,7 @@ describe("match screen regressions", () => {
   it("奨励会は大会の画面から入り、1局を挑戦に記録して奨励会の画面へ戻る(docs/shoreikai-design.md)", () => {
     const tournament = readFileSync(new URL("../ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/<ShogiShoreikai\s+v-else-if="screen === 'shoreikai'"/);
-    expect(tournament).toMatch(/@click="item\.id === 'shoreikai' \? chooseShoreikai\(\) : chooseKenshukai\(\)"/);
+    expect(tournament).toMatch(/if \(id === "kenshukai"\) chooseKenshukai\(\);\s*else if \(id === "shoreikai"\) chooseShoreikai\(\);/);
     // 戻る操作は、奨励会の画面の中で重ねたものから閉じる。
     expect(tournament).toMatch(/shoreikaiEl\.value\?\.goBack\(\)/);
     // 新しい対局を始めるときは、中断した対局を消す確認を挟む。

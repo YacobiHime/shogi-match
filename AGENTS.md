@@ -89,6 +89,7 @@
 | 団体戦 | `src/core/team-*.mjs`、`src/ShogiTeamBattle.vue` | `team-battle-design.md` |
 | 棋士の1年 | `src/core/pro-*.mjs`、`src/ShogiProYear.vue` | `pro-year-design.md` |
 | 師匠の1年 | `src/core/disciple-*.mjs`、`src/ShogiDisciple.vue` | `disciple-mode-design.md` |
+| 棋士の道（研修会→奨励会→棋士の1年→師匠の1年の入口） | `src/core/pro-road.mjs`、`src/ProRoad.vue`・`ProRoadMap.vue` | `pro-road-design.md` |
 | 研修会・奨励会 | `src/core/kenshukai.mjs`・`shoreikai.mjs`、`src/ShogiKenshukai.vue`・`ShogiShoreikai.vue` | `kenshukai-design.md`・`shoreikai-design.md` |
 | 詰将棋解答選手権 | `src/core/tsume-champ.mjs`・`tsume-champ-record.mjs`、`src/TsumeChampionship.vue` | `jantama-reference-design.md`（21章） |
 | 大会をやめる・難易度を変える・世界を戻す | `src/core/tournament-withdraw.mjs`・`world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
@@ -307,11 +308,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/pro-road-design.md`）。
 - 2026-12-22: ホームを見本（`docs/mockups/home-lobby-2/`）のとおりに作り替えた。4つの色と4つの背景のきせかえ、PC・タブレット横の相棒のホームと12の入口、遊ぶと開く仕組み（`docs/home-roadmap-design.md`の9-19）。
 - 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
 - 2026-12-21: 効果音を手元のGPUのStable Audio Openで作る指示書と生成の道具に替えた（`docs/stable-audio-brief.md`・`scripts/sfx-gen/generate.py`。GPUでは流していない）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 - 2026-12-21: READMEを人間向けの入口の案内にした（約28.8万バイト→約0.9万バイト）。機能のくわしい説明は`docs/features.md`、組み込みと公開の設定は`docs/embedding.md`へそのまま移した。
-- 2026-12-21: リポジトリの直下にコミットされていた確認用の写真（`name-*.png`・`browser-check/`）を消し、`browser-check.mjs`の写真の既定の置き場所をOSの一時フォルダーにした。
 
 ### 次の候補
 

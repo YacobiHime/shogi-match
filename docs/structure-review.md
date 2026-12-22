@@ -147,3 +147,7 @@ docs/         design（設計） guide（書き方・手順） results mockups a
 | --- | --- | --- |
 | 最初に読むJS（`runtime`） | 2,134KB（gzip 682KB） | 1,941KB（gzip 637KB） |
 | 大会の画面（`ShogiTournament`） | 458KB | 322KB |
+
+### 7-2. 「棋士の道」を1つの入口にする（2026-12-22、実装・自動テスト済み）
+
+案7のとおり作った。形と確かめたことは`docs/pro-road-design.md`。PCの下の帯の入口は12個から11個に、あそぶの組は6つから4つに減った。

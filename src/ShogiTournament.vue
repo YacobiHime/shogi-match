@@ -90,29 +90,10 @@
               </button>
             </div>
           </section>
-          <section class="shogi-title__group" aria-labelledby="shogi-tournament-road">
-            <h2 id="shogi-tournament-road" class="shogi-title__group-title">プロへの道</h2>
-            <div class="shogi-title__tiles shogi-tournament__soon-tiles">
-              <!-- 研修会(docs/kenshukai-design.md)と奨励会(docs/shoreikai-design.md)。研修会でA2に上がると、奨励会6級に編入できる。 -->
-              <button
-                v-for="item in ROAD"
-                :key="item.id"
-                type="button"
-                class="shogi-title__tile"
-                :data-tournament="item.id"
-                @click="item.id === 'shoreikai' ? chooseShoreikai() : chooseKenshukai()"
-              >
-                <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-                  <g fill="#f1a54c">
-                    <rect x="2" y="11" width="4" height="3" />
-                    <rect x="6" y="8" width="4" height="6" />
-                    <rect x="10" y="4" width="4" height="10" />
-                  </g>
-                </svg>
-                <span class="shogi-title__label">{{ item.label }}</span>
-                <small class="shogi-title__desc">{{ item.id === "shoreikai" ? shoreikaiCardNote : kenshukaiCardNote }}</small>
-              </button>
-            </div>
+          <!-- 棋士の道(docs/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年の4つの駅。あそぶのタブと同じ帯。 -->
+          <section v-if="proRoad" class="shogi-title__group" aria-labelledby="shogi-tournament-road">
+            <h2 id="shogi-tournament-road" class="shogi-title__group-title">棋士の道</h2>
+            <ProRoad :road="proRoad" :asset-base-url="assetBaseUrl" @open="chooseRoad" />
           </section>
           <!-- 羽音と組む団体戦(docs/team-battle-design.md)。 -->
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-more">
@@ -1106,7 +1087,7 @@ import ShogiShoreikai, { type ShoreikaiView } from "./ShogiShoreikai.vue";
 import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
 import { champCardNote, loadChampRecord } from "./core/tsume-champ-record.mjs";
-import { kenshukaiCardNote as kenshukaiNote, meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, shoreikaiCardNote as shoreikaiNote, teamCardNote as teamNote } from "./core/tournament-cards.mjs";
+import { meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, teamCardNote as teamNote } from "./core/tournament-cards.mjs";
 import RelayGameList from "./RelayGameList.vue";
 import RelayViewer from "./RelayViewer.vue";
 import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, ryuoRelayGames } from "./core/relay-games.mjs";
@@ -1131,6 +1112,7 @@ import WorldNews from "./WorldNews.vue";
 import { nextGoalLine } from "./core/tournament-goals.mjs";
 import { awardLine } from "./core/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "./PregamePicker.vue";
+import ProRoad from "./ProRoad.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "./PowerScouter.vue";
 import { MEASURE_PICKER_ACTION } from "./core/skill-estimate.mjs";
@@ -1261,6 +1243,8 @@ const props = defineProps({
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
+  /** 棋士の道の4つの駅(core/pro-road.mjs)。大会の選択に帯で出す。 */
+  proRoad: { type: Object as PropType<ReturnType<typeof import("./core/pro-road.mjs").proRoad> | null>, default: null },
   /**
    * 開いてすぐ出すもの(ホームの丸いボタン・あそぶのタブから)。シートは book・news・goals・world-reset・withdraw:<大会>。
    * choose:<大会> は、大会の選択でその大会の札を押したのと同じ。
@@ -1424,6 +1408,8 @@ const emit = defineEmits<{
   "lazy-error": [error: unknown];
   /** 詰将棋解答選手権で3位までに入った(tsume-champ.mjsのchampAwardInput)。 */
   "tsume-award": [input: any];
+  /** 棋士の道の「師匠の1年」。 */
+  disciple: [];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
   "to-select": [notice: string];
   "team-scene-seen": [id: string];
@@ -1462,7 +1448,6 @@ const HOME_STARS = [
   { id: "t7", style: "left:12%;top:70%;width:8px;height:8px;color:#f1a54c;" },
   { id: "t8", style: "left:88%;top:66%;width:8px;height:8px;color:#d7d1fd;" },
 ];
-const ROAD = [{ id: "kenshukai", label: "研修会" }, { id: "shoreikai", label: "奨励会" }];
 
 const charaUrl = computed(() => `${props.assetBaseUrl}/characters/yakobihime-mini.webp?v=4`);
 const inProgress = computed(() => Boolean(props.view && !props.view.result));
@@ -1482,7 +1467,6 @@ const meijinEl = ref<{ goBack: () => boolean; closeLiveSheet: () => boolean } | 
 const shoreikaiEl = ref<{ goBack: () => boolean } | null>(null);
 /** 対局から奨励会へ戻ってきた(判子と最終日の結果発表を1回だけ出す)。大会の選択から選び直したら出さない。 */
 const shoreikaiFromGame = ref(props.fromGame && props.startAt === "shoreikai");
-const shoreikaiCardNote = computed(() => shoreikaiNote(props.shoreikaiView, props.shoreikaiCareer));
 function chooseShoreikai() {
   shoreikaiFromGame.value = false;
   screen.value = "shoreikai";
@@ -1521,9 +1505,20 @@ const proYearEl = ref<{ goBack: () => boolean } | null>(null);
 const relayViewerEl = ref<{ goBack: () => boolean } | null>(null);
 /*
  * ホームの「棋士の1年」から入った(中身の入った枠があれば、記録の一覧を先に出す。37章)。対局から戻ったときは出さない。
- * 棋士の1年は大会の選択から外し、ホームのあそぶに置いた(39章)。戻るとホームへ。
+ * ホームから直接来たときは、戻るとホームへ(39章)。大会の選択の「棋士の道」から来たときは、大会の選択へ戻る(docs/pro-road-design.md)。
  */
 const proYearPick = ref(props.startAt === "pro-year" && !props.fromGame);
+const proYearFromSelect = ref(false);
+/** 棋士の道の駅。師匠の1年は別の画面なので、対局画面に開いてもらう。 */
+function chooseRoad(id: string) {
+  if (id === "kenshukai") chooseKenshukai();
+  else if (id === "shoreikai") chooseShoreikai();
+  else if (id === "pro-year") {
+    proYearPick.value = true;
+    proYearFromSelect.value = true;
+    screen.value = "pro-year";
+  } else emit("disciple");
+}
 // ---- 研修会(docs/kenshukai-design.md)
 const kenshukaiEl = ref<{ goBack: () => boolean } | null>(null);
 /** 対局から研修会へ戻ってきた(判子を1回だけ出す)。 */
@@ -1532,7 +1527,6 @@ const kenshukaiFromGame = ref(props.fromGame && props.startAt === "kenshukai");
 const kenshukaiFromFailed = ref(false);
 /** 奨励会の挑戦の途中(研修会からの編入は、それを終えてから)。 */
 const shoreikaiBusy = computed(() => ["exam", "reikai", "league"].includes(props.shoreikaiView?.phase ?? ""));
-const kenshukaiCardNote = computed(() => kenshukaiNote(props.kenshukaiView, props.kenshukaiCareer));
 function chooseKenshukai({ fromFailed = false }: { fromFailed?: boolean } = {}) {
   kenshukaiFromGame.value = false;
   kenshukaiFromFailed.value = fromFailed;
@@ -1646,8 +1640,8 @@ function goBack() {
   else backToSelect();
 }
 function backToSelect() {
-  // 棋士の1年は大会の選択にないので、戻るとホームへ(39章)。
-  if (screen.value === "pro-year") {
+  // ホームから直接来た棋士の1年は、戻るとホームへ(39章)。
+  if (screen.value === "pro-year" && !proYearFromSelect.value) {
     emit("close");
     return;
   }

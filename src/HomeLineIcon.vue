@@ -17,6 +17,7 @@ const SHAPES: Record<string, string> = {
   match: '<path class="f" d="M5 5h14v14H5z"/><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
   endgame: '<path class="f" d="m12 3 5.5 3L20 21H4L6.5 6z"/><path d="m12 3 5.500 3L20 21H4L6.500 6zM9 10h6M9.500 13.500h5M9 17h6M12 10v7"/>',
   "pro-year": '<path class="f" d="M4 9h16v11H4z"/><path d="M4 5h16v15H4zM4 9.500h16M8 3v4M16 3v4M8 13h2M14 13h2M8 16.500h2"/>',
+  road: '<path class="f" d="M4 16h5v-4h5V8h6v12H4z"/><path d="M4 20v-4h5v-4h5V8h6M4 20h16M20 8V3M20 3h-4.500v3H20"/>',
   disciple: '<path class="f" d="M12 19 3 10a13 13 0 0 1 18 0z"/><path d="M12 19 3 10a13 13 0 0 1 18 0zM12 19 8.300 7M12 19l3.700-12"/><circle class="s" cx="12" cy="19" r="1.600"/>',
   tutorial: '<path class="f" d="m12 5 9 4-9 4-9-4z"/><path d="m12 5 9 4-9 4-9-4zM7 11v5c3 2.500 7 2.500 10 0v-5M21 9v6"/>',
   problems: '<path class="f" d="m12 3 5.500 3L20 21H4L6.500 6z"/><path d="m12 3 5.500 3L20 21H4L6.500 6zM10 11c0-2.500 4-2.500 4 0 0 1.500-2 1.700-2 3.200"/><circle class="s" cx="12" cy="17.300" r="1.100"/>',

@@ -171,7 +171,7 @@
       </div>
     </div>
 
-    <!-- 横向きの下の帯: 12の入口を、縦向きのタブと同じ名前の3つの組に分ける(UD:3-2・UD:9)。大会と図鑑は、そのタブの画面を開く。 -->
+    <!-- 横向きの下の帯: 11の入口を、縦向きのタブと同じ名前の3つの組に分ける(UD:3-2・UD:9)。大会と図鑑は、そのタブの画面を開く。 -->
     <nav v-if="wide && !viewing" class="l-dock" :class="{ 'l-g': !green }" aria-label="あそぶ・まなぶ・しらべる">
       <template v-for="(group, index) in DOCK" :key="group.label">
         <div class="l-dock__group" role="group" :aria-label="group.label">
@@ -268,18 +268,18 @@ const RECORDS = [
 ];
 const RECORDS_UMA = [RECORDS[2], RECORDS[0], RECORDS[1]];
 const SQUARES = [
+  { id: "road", label: "棋士の道", icon: "road" },
   { id: "match", label: "自由対局", icon: "match" },
   { id: "endgame", label: "終盤戦", icon: "endgame" },
-  { id: "disciple", label: "師匠の1年", icon: "disciple" },
 ];
 const DOCK = [
   {
     label: "あそぶ",
     items: [
       { id: "tournament", label: "大会", icon: "tournament" },
+      { id: "road", label: "棋士の道", icon: "road" },
       { id: "story", label: "物語", icon: "story" },
-      ...SQUARES,
-      { id: "pro-year", label: "棋士の1年", icon: "pro-year" },
+      { id: "match", label: "自由対局", icon: "match" },
     ],
   },
   {
@@ -287,6 +287,7 @@ const DOCK = [
     items: [
       { id: "tutorial", label: "将棋教室", icon: "tutorial" },
       { id: "problems", label: "問題集", icon: "problems" },
+      { id: "endgame", label: "終盤戦", icon: "endgame" },
       { id: "brain", label: "脳トレ", icon: "brain" },
     ],
   },

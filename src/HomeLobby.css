@@ -293,7 +293,7 @@
 .lobby--wide .l-cta.is-long strong { font-size: max(14px, calc(20 * var(--u))); }
 
 /* 横向きの下の帯 */
-.lobby .l-dock { position: absolute; z-index: 2; right: calc(26 * var(--u)); bottom: calc(16 * var(--u) + env(safe-area-inset-bottom)); left: calc(26 * var(--u)); display: grid; grid-template-columns: 6fr 3fr 3fr; box-sizing: border-box; height: max(calc(92 * var(--u)), 68px); padding: 0 calc(10 * var(--u)); }
+.lobby .l-dock { position: absolute; z-index: 2; right: calc(26 * var(--u)); bottom: calc(16 * var(--u) + env(safe-area-inset-bottom)); left: calc(26 * var(--u)); display: grid; grid-template-columns: 4fr 4fr 3fr; box-sizing: border-box; height: max(calc(92 * var(--u)), 68px); padding: 0 calc(10 * var(--u)); }
 .lobby--warm .l-dock { --b-r: calc(46 * var(--u)); padding: 0 calc(24 * var(--u)); }
 .l-dock__group { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; padding: calc(13 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); }
 .l-dock__group + .l-dock__group { border-left: 1px solid var(--line); }
@@ -423,7 +423,7 @@ button.u-chip > span { background: #b9560a; }
 .lobby--wide .u-go__b b { -webkit-text-stroke-width: calc(8 * var(--u)); }
 .lobby--wide .u-go__b .home-icon { width: calc(60 * var(--u)); height: calc(60 * var(--u)); }
 .lobby--wide .u-go__cap { margin-top: calc(9 * var(--u)); padding-block: calc(3 * var(--u)); font-size: max(12px, calc(17 * var(--u))); }
-.lobby--uma .l-dock { right: 0; bottom: 0; left: 0; grid-template-columns: 6fr 1.5fr 3fr 3fr; align-items: end; height: calc(max(98 * var(--u), 70px) + env(safe-area-inset-bottom)); padding: 0 calc(12 * var(--u)) env(safe-area-inset-bottom); border-top: 4px solid #fff; color: #fff; background: linear-gradient(#36861f, #27701a); }
+.lobby--uma .l-dock { right: 0; bottom: 0; left: 0; grid-template-columns: 4fr 1.5fr 4fr 3fr; align-items: end; height: calc(max(98 * var(--u), 70px) + env(safe-area-inset-bottom)); padding: 0 calc(12 * var(--u)) env(safe-area-inset-bottom); border-top: 4px solid #fff; color: #fff; background: linear-gradient(#36861f, #27701a); }
 .lobby--uma .l-dock__group { align-self: stretch; padding: calc(4 * var(--u)) 0 0; }
 .lobby--uma .l-dock__group + .l-dock__group { border-left: 1px solid #ffffff55; }
 .lobby--uma .l-dock__group h2 { display: none; }
@@ -497,7 +497,7 @@ button.u-chip > span { background: #b9560a; }
 .shogi-game .shogi-home--stage .shogi-title__tab.shogi-title__tab { background: none; }
 @media (hover: hover) { .shogi-game .shogi-home--stage .shogi-title__tab.shogi-title__tab:not(.shogi-title__tab--on):hover { color: var(--ink); background: none; filter: brightness(1.12); }
   .shogi-game .shogi-home--stage.shogi-home--skin-green .shogi-title__tab.shogi-title__tab:hover { color: #fff; } }
-/* 横向きのホームのタブでは12の入口の帯を出すので、タブはしまう(場所は残し、ノートの下の余白を測れるようにする)。 */
+/* 横向きのホームのタブでは11の入口の帯を出すので、タブはしまう(場所は残し、ノートの下の余白を測れるようにする)。 */
 .shogi-home--stage.shogi-home--dock .shogi-title__tabs,
 .shogi-home--stage.shogi-home--viewing .shogi-title__tabs { visibility: hidden; }
 
