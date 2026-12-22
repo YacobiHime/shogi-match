@@ -1,5 +1,5 @@
 /**
- * 人間らしいCPU(docs/cpu-human-model-design.md)。Lv11〜39(もとの校正のLv。表示のLvではsource)で、
+ * 人間らしいCPU(docs/design/cpu-human-model-design.md)。Lv11〜39(もとの校正のLv。表示のLvではsource)で、
  * 「見えたものの中で最善を尽くし、弱さは見え方の限界から出す」ための、画面に依存しない部分。
  * - 気づきの表(6-2の表2)と、見えにくい手の倍率(3-3): humanPerception
  * - 判断のぶれ(4-3): 候補ごとに正規分布のぶれを1回引く。温度の抽選(ガンベルのぶれ)より裾が軽く、理由のない大損が出にくい
@@ -27,11 +27,11 @@ const AWAY = 4;
  * レベルごとの値(6-2の表2・表3)。点の間は直線で補う。lvはもとの校正のLv(表示のLvのsource)。
  * miss*: 見落とし率(major・minor: 直前の手の大駒・小駒への当たり、other: ほかの当たり、free: 取れる駒、fork: 両取り)。
  * prevent*: 指す前の確認で防ぐ確率(A: 1手で見える台無し、B: 3手前後で見える台無し、small: 1手で見える小さな損)。
- * sigma: 判断のぶれ(温度に掛ける倍率)。自己対局で今の強さにそろえて決めた(docs/difficulty-calibration.md)。
+ * sigma: 判断のぶれ(温度に掛ける倍率)。自己対局で今の強さにそろえて決めた(docs/results/difficulty-calibration.md)。
  * w: 大局観の重み、depth: 見えている取り合いの手数、mateSight: 相手の詰みに半分の確率で気づく手数(13-3)。
  * limitA・limitB: 1局で指してよい台無しの手の回数(A級・B級を分けて数える。6-2の表3)。点の間では上の点の値(表3の「16〜18」のように、その帯に入ったら下げる)。
  * k: 候補数の上限(6-2の表1)。上限で落ちる手は「目に付かなかった手」になる。下の級ほど絞る。Lv35・39の点は今までと同じ12(上で絞ると、
- *    自己対局でLv40は強く・Lv46は弱くと向きがそろわず揺れたため。docs/cpu-human-model-design.mdの14-3)。
+ *    自己対局でLv40は強く・Lv46は弱くと向きがそろわず揺れたため。docs/design/cpu-human-model-design.mdの14-3)。
  */
 export const HUMAN_TABLE = Object.freeze([
   { lv: 11, major: 0.02, minor: 0.08, other: 0.15, free: 0.05, fork: 0.45, preventA: 0.9, preventB: 0.5, preventSmall: 0.5, sigma: 1.28, w: 0.5, depth: 2, mateSight: 2.4, limitA: 1, limitB: 2, k: 4 },
@@ -123,7 +123,7 @@ function shiftLogit(probability, delta) {
  * 棋士の特徴と能力の配分(player-character.mjsのつまみ)を、人間らしいCPUの値のずれにする(6-4・13-2)。
  * blindは見落とし率の倍率(×(1+blind)。負なら見落としにくい。視野の能力・視野の特殊能力)、
  * wShiftは大局観の重みのずれ(大局観の能力。1を超えない)、sightは相手の詰めろに気づく手数のずれ(受けの能力)。
- * docs/player-abilities-design.mdの13章。
+ * docs/design/player-abilities-design.mdの13章。
  * @param {ReturnType<typeof humanSettingsForLevel>} human
  * @param {{ sharpen?: number, steady?: number, overlook?: number, loose?: number, mate?: number, blind?: number, nodes?: number,
  *   wShift?: number, sight?: number }} knobs

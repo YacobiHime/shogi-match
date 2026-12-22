@@ -174,7 +174,7 @@ export function validateHiraganaSuishoFormations(value) {
 
 /**
  * 局面の戦型の規則。囲い(enc_match)・戦型(bt_match1)・振り飛車の筋(bt_match2)は、原典どおり並びの最初に当たった1つ。
- * allCastlesを真にすると、囲いは当たったものを全部返す(いちばん具体的なものを選ぶため。docs/formation-detect-design.mdの7-4)。
+ * allCastlesを真にすると、囲いは当たったものを全部返す(いちばん具体的なものを選ぶため。docs/design/formation-detect-design.mdの7-4)。
  * @param {string} sfen
  * @param {any} master
  * @param {{ allCastles?: boolean }} [options]

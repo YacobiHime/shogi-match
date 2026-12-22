@@ -1,6 +1,6 @@
 <template>
   <!--
-    ノベルの場面(docs/novel-scene-design.md。台本の形はdocs/team-battle-design.mdの6章)。後の物語モードでも使う。
+    ノベルの場面(docs/design/novel-scene-design.md。台本の形はdocs/design/team-battle-design.mdの6章)。後の物語モードでも使う。
     押す(クリック・Enter・Space・→・ホイールの下)と、文の出かけは全部出し、出ていれば次の行。
     窓の操作の帯: ログ(読み返し)・オート・隠す・設定(文字とオートの速さ)。右上の「飛ばす」は、まだ読んでいない場面ならあらすじを見せる。
     Ctrlを押している間は読んだ行を早送り、右クリック・Hで窓を隠す、↑・ホイールの上でログ(4-2)。

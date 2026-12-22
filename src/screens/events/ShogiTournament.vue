@@ -21,7 +21,7 @@
         <div class="shogi-title__groups">
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-titles">
             <h2 id="shogi-tournament-titles" class="shogi-title__group-title">タイトル戦</h2>
-            <!-- 名人戦(順位戦から名人へ。docs/meijin-design.md)。順位戦と名人戦は1つの大会にまとめた。 -->
+            <!-- 名人戦(順位戦から名人へ。docs/design/meijin-design.md)。順位戦と名人戦は1つの大会にまとめた。 -->
             <div class="shogi-title__tiles shogi-tournament__title-tiles" data-title-tournaments>
               <button type="button" class="shogi-title__tile" data-tournament="ryuo" @click="chooseRyuo">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -73,7 +73,7 @@
                 <span class="shogi-title__label">賞状帳</span>
                 <small class="shogi-title__desc">{{ awards.length ? `${awards.length}枚` : "期を終えるともらえる" }}</small>
               </button>
-              <!-- 棋界ニュース(docs/tournament-design.mdの案A)。期を終えた表彰式のあとに開いた紙面を読み返す。 -->
+              <!-- 棋界ニュース(docs/design/tournament-design.mdの案A)。期を終えた表彰式のあとに開いた紙面を読み返す。 -->
               <button type="button" class="shogi-title__tile" data-world-news-open :disabled="!newsList.length" @click="openNews(latestNewsEvent, false)">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <rect x="2" y="3" width="12" height="10" fill="#f4efe2" />
@@ -90,12 +90,12 @@
               </button>
             </div>
           </section>
-          <!-- 棋士の道(docs/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年の4つの駅。あそぶのタブと同じ帯。 -->
+          <!-- 棋士の道(docs/design/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年の4つの駅。あそぶのタブと同じ帯。 -->
           <section v-if="proRoad" class="shogi-title__group" aria-labelledby="shogi-tournament-road">
             <h2 id="shogi-tournament-road" class="shogi-title__group-title">棋士の道</h2>
             <ProRoad :road="proRoad" :asset-base-url="assetBaseUrl" @open="chooseRoad" />
           </section>
-          <!-- 羽音と組む団体戦(docs/team-battle-design.md)。 -->
+          <!-- 羽音と組む団体戦(docs/design/team-battle-design.md)。 -->
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-more">
             <h2 id="shogi-tournament-more" class="shogi-title__group-title">ほかの大会</h2>
             <div class="shogi-title__tiles shogi-tournament__soon-tiles" data-more-tournaments>
@@ -113,7 +113,7 @@
                 <span class="shogi-title__label">団体戦</span>
                 <small class="shogi-title__desc">{{ teamCardNote }}</small>
               </button>
-              <!-- 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。 -->
+              <!-- 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。 -->
               <button v-if="tsumeComponent" type="button" class="shogi-title__tile" data-tournament="tsume" @click="screen = 'tsume'">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
@@ -133,7 +133,7 @@
           </section>
         </div>
         <!--
-          大会を途中でやめる(docs/tournament-withdraw-design.md)。進行中の大会ごとに1つ。竜王戦・名人戦は棄権(残りは不戦敗)、
+          大会を途中でやめる(docs/design/tournament-withdraw-design.md)。進行中の大会ごとに1つ。竜王戦・名人戦は棄権(残りは不戦敗)、
           奨励会は退会、研修会はやめる。取り消せないので確認を出す(UD:5-2)。ふだんの道(対局する)の邪魔にならない下の端に置く。
         -->
         <p v-if="withdraw.length || withdrawDone" class="shogi-tournament__world-reset shogi-tournament__withdraw" data-withdraw>
@@ -148,7 +148,7 @@
           <small v-if="withdrawDone" role="status" data-withdraw-done>{{ withdrawDone }}</small>
         </p>
         <!--
-          棋士の世界を最初に戻す(docs/player-world-note-design.mdの7章)。名簿(棋士の年齢・段位・強さ・組・タイトル・順位戦)を作り直す。
+          棋士の世界を最初に戻す(docs/design/player-world-note-design.mdの7章)。名簿(棋士の年齢・段位・強さ・組・タイトル・順位戦)を作り直す。
           あなたの組・クラスと記録はそのまま。取り消せないので確認を出す(UD:5-2)。期・挑戦の途中は押せない。
         -->
         <p v-if="worldReset.available" class="shogi-tournament__world-reset">
@@ -161,7 +161,7 @@
     </template>
 
     <template v-else>
-      <!-- 期の画面は、上の帯を1本にする(戻るボタンは期の画面の帯に置く。docs/ryuo-stages-design.mdの5章)。 -->
+      <!-- 期の画面は、上の帯を1本にする(戻るボタンは期の画面の帯に置く。docs/design/ryuo-stages-design.mdの5章)。 -->
       <header v-if="screen !== 'season' && screen !== 'meijin' && screen !== 'shoreikai' && screen !== 'kenshukai' && screen !== 'team' && screen !== 'pro-year' && screen !== 'tsume'" class="shogi-dex__header">
         <button type="button" class="shogi-dex__back" @click="goBack">
           <span aria-hidden="true">←</span> {{ backText }}
@@ -388,7 +388,7 @@
           @back="backToSelect"
         />
         <!--
-          竜王戦の入口(docs/ryuo-ui-renewal-design.mdの5-1)。山の全景の上に題字と期。開くと、カメラが頂上の竜王から麓の自分まで降りる。
+          竜王戦の入口(docs/design/ryuo-ui-renewal-design.mdの5-1)。山の全景の上に題字と期。開くと、カメラが頂上の竜王から麓の自分まで降りる。
           下の枠に、この期の目標・やこび姫の一言・設定の要約・「出場する」。設定と説明は、押すと重ねて開く(必要な人だけ。U:6-1)。
         -->
         <div v-if="screen === 'ryuo'" class="shogi-tournament__stage shogi-tournament__stage--entry" data-screen="ryuo">
@@ -497,7 +497,7 @@
         </div>
 
         <!--
-          竜王戦の期の画面(docs/ryuo-ui-renewal-design.mdの5-2、docs/ryuo-stages-design.md)。ドット絵の山の地図(竜王への道)、
+          竜王戦の期の画面(docs/design/ryuo-ui-renewal-design.mdの5-2、docs/design/ryuo-stages-design.md)。ドット絵の山の地図(竜王への道)、
           いま見ている段階(① 組のトーナメント・② 決勝トーナメント・③ 番勝負)の表、次の一局の枠。
           上の帯は1本: 戻る・期と推しの段・段階の道のり(押すと、その段階の表)・予想。
           狭い画面では地図と表をタブで切り替え、広い画面(幅1200px以上の横長)では、真ん中の列に横長の地図と、その下に表、右に次の一局。
@@ -543,9 +543,9 @@
               </template>
             </nav>
             <button v-if="predictionOptions" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-prediction-open @click="sheet = 'predict'">予想</button>
-            <!-- ほかの棋士の対局の中継(docs/tournament-relay-design.mdの7章)。 -->
+            <!-- ほかの棋士の対局の中継(docs/design/tournament-relay-design.mdの7章)。 -->
             <button v-if="relayEngineFactory" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-relay-open @click="openRelayList('ryuo')">中継</button>
-            <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章)。観戦のあとの見届けでは出さない。 -->
+            <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章)。観戦のあとの見届けでは出さない。 -->
             <WorldDifficultyChip v-if="!afterWatch && (worldDifficulty?.ryuo ?? null) !== null" ref="worldChip" :difficulty="worldDifficulty?.ryuo ?? null" :choices="difficultyChoices" @change="emit('world-change', { event: 'ryuo', difficulty: $event })" />
           </header>
 
@@ -742,7 +742,7 @@
                   <div><dt>手番</dt><dd class="shogi-tournament__tile-text">{{ view.pending.color === "black" ? "先手" : "後手" }}</dd><span class="shogi-tournament__tile-note">振り駒</span></div>
                 </dl>
                 <HananeRivalryCard v-if="rivalry && view.pending.opponent.story === 'hanane'" :view="rivalry" />
-                <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/player-world-note-design.mdの3-5)。能力の図はこの期の相手のもの。 -->
+                <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/design/player-world-note-design.mdの3-5)。能力の図はこの期の相手のもの。 -->
                 <RosterMemberDetail v-if="opponentBookMember" :member="opponentBookMember" :ability="opponentAbility" data-tournament-opponent-book />
                 <template v-else>
                   <PlayerAbilityPanel v-if="opponentAbility" :view="opponentAbility" data-tournament-opponent-ability />
@@ -757,7 +757,7 @@
                     <div><dt>対戦</dt><dd>{{ opponentProfile.vsUser }}</dd></div>
                   </dl>
                 </template>
-                <!-- 相手のこの期の対局を、中継で見て対策を考える(docs/tournament-relay-design.mdの7章)。 -->
+                <!-- 相手のこの期の対局を、中継で見て対策を考える(docs/design/tournament-relay-design.mdの7章)。 -->
                 <button
                   v-if="opponentRelayCount && relayEngineFactory"
                   type="button"
@@ -798,7 +798,7 @@
           </div>
 
           <!--
-            いま見ている段階の表(docs/ryuo-stages-design.mdの3・4章)。①②は試合の札の表、③は番勝負。
+            いま見ている段階の表(docs/design/ryuo-stages-design.mdの3・4章)。①②は試合の札の表、③は番勝負。
             狭い画面では「トーナメント表」のタブで地図の場所に出し、広い画面では地図の横にいつも出す。表は枠の中で動かす(U:7-5)。
           -->
           <section
@@ -861,7 +861,7 @@
         </div>
 
         <!--
-          期の結果(docs/ryuo-ui-renewal-design.mdの5-5)。山の全景で今期どこまで登ったか、左の番付で来期の組(昇級・竜王は判子)。
+          期の結果(docs/design/ryuo-ui-renewal-design.mdの5-5)。山の全景で今期どこまで登ったか、左の番付で来期の組(昇級・竜王は判子)。
           下の枠に、数字の札3枚・次の期の目標・やこび姫の一言・「次の期へ」。統計とレーダーチャートと解説は「くわしく」の奥。
         -->
         <div v-else-if="screen === 'result' && view?.result" class="shogi-tournament__stage shogi-tournament__stage--result" data-screen="result" data-result-screen>
@@ -979,7 +979,7 @@
         </div>
       </div>
     </div>
-    <!-- 賞状帳(docs/season-award-design.md)。古い順に並べ、押すとその賞状を開く。 -->
+    <!-- 賞状帳(docs/design/season-award-design.md)。古い順に並べ、押すとその賞状を開く。 -->
     <div v-if="bookOpen" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="賞状帳" data-award-list @click.self="bookOpen = false">
       <div class="shogi-tournament__sheet-panel shogi-tournament__detail">
         <h2>賞状帳</h2>
@@ -995,7 +995,7 @@
         <button type="button" class="shogi-tournament__sub shogi-tournament__sheet-close" @click="bookOpen = false">閉じる</button>
       </div>
     </div>
-    <!-- 対局中継の一覧と、中継の画面(docs/tournament-relay-design.md)。大会の画面の上に重ねる。 -->
+    <!-- 対局中継の一覧と、中継の画面(docs/design/tournament-relay-design.md)。大会の画面の上に重ねる。 -->
     <RelayGameList
       v-if="relayList && !relayEntry"
       :entries="[...myRelayEntries, ...(relayList.event === 'meijin' ? meijinRelayGameList : ryuoRelayGameList)]"
@@ -1212,7 +1212,7 @@ type View = {
     wins: number; losses: number; standing: number | null; exitLabel: string; path: { stage: string; label: string; text: string }[];
     titles?: { id: string; label: string; detail: string }[];
     oshiLine?: string;
-    /** 途中で棄権した期と、その不戦敗の数(docs/tournament-withdraw-design.md)。 */
+    /** 途中で棄権した期と、その不戦敗の数(docs/design/tournament-withdraw-design.md)。 */
     withdrawn?: boolean;
     forfeits?: number;
   };
@@ -1239,7 +1239,7 @@ const props = defineProps({
   /** 開いたときの画面。ryuoは竜王戦の入口(期の途中なら期の画面)。棋力測定の結果の「竜王戦に出る」から。 */
   startAt: { type: String as PropType<"select" | "season" | "meijin" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "tsume">, default: "select" },
   /**
-   * 大会の選択をホームの「あそぶ」のタブに置く画面(スマホの縦向き。docs/home-roadmap-design.mdの9章)。
+   * 大会の選択をホームの「あそぶ」のタブに置く画面(スマホの縦向き。docs/design/home-roadmap-design.mdの9章)。
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
@@ -1252,7 +1252,7 @@ const props = defineProps({
   startSheet: { type: String, default: "" },
   /** 棋士の世界を最初に戻すボタン(名簿があれば出す。blockedは、戻せない理由「竜王戦の期の途中」など)。 */
   worldReset: { type: Object as PropType<{ available: boolean; blocked: string | null }>, default: () => ({ available: false, blocked: null }) },
-  /** いま途中でやめられる大会(docs/tournament-withdraw-design.md。core/events/tournament-withdraw.mjsのwithdrawOptions)。 */
+  /** いま途中でやめられる大会(docs/design/tournament-withdraw-design.md。core/events/tournament-withdraw.mjsのwithdrawOptions)。 */
   withdraw: { type: Array as PropType<WithdrawOption[]>, default: () => [] },
   /** いまの竜王(プレイヤーが竜王ならnull)。入口の山で、七番勝負に顔を出す。 */
   ryuoHolder: { type: Object as PropType<{ id: string; name: string; attack?: number; story?: string | null } | null>, default: null },
@@ -1268,14 +1268,14 @@ const props = defineProps({
   oshi: { type: Object as PropType<{ id: string; name: string } | null>, default: null },
   /** 中断した、この期の次の一局の手数(なければnull)。あれば「対局する」を「対局を再開」にする。 */
   suspendedMoves: { type: Number as PropType<number | null>, default: null },
-  // ---- 世界の物差し(core/world/tournament-world.mjs。docs/tournament-strength-spread-design.md)
+  // ---- 世界の物差し(core/world/tournament-world.mjs。docs/design/tournament-strength-spread-design.md)
   /** いまの棋力からのおすすめの番号(defaultDifficultyは、世界があれば「いつもの世界」の番号)。 */
   recommendedDifficulty: { type: Number as PropType<number | null>, default: null },
   /** 保存した世界の物差し。なければ、はじめての大会(おすすめで決める)。 */
   world: { type: Object as PropType<{ level: number; difficulty: number; playerLevel: number; at: number } | null>, default: null },
   /** 世界を決めたときからの棋力のずれ(強くなった・弱くなった・2期続けて降級した)。 */
   worldReview: { type: Object as PropType<{ kind: "grown" | "dropped" | "struggling"; delta: number } | null>, default: null },
-  // ---- 名人戦(docs/meijin-design.md)
+  // ---- 名人戦(docs/design/meijin-design.md)
   meijinView: { type: Object as PropType<MeijinView | null>, default: null },
   meijinCareer: { type: Object as PropType<{ no: number; best: string; titles: number; eternal: boolean }>, default: () => ({ no: 0, best: "C2", titles: 0, eternal: false }) },
   meijinEntryClass: { type: String as PropType<"C2" | "C1" | "B2" | "B1" | "A" | "meijin">, default: "C2" },
@@ -1287,18 +1287,18 @@ const props = defineProps({
   meijinSuspendedMoves: { type: Number as PropType<number | null>, default: null },
   /** 賞状帳(core/events/season-award.mjs。古い順)。期が終わったときに、対局画面が足す。 */
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },
-  // ---- 奨励会(docs/shoreikai-design.md)
+  // ---- 奨励会(docs/design/shoreikai-design.md)
   shoreikaiView: { type: Object as PropType<ShoreikaiView | null>, default: null },
   shoreikaiCareer: { type: Object as PropType<{ history: { result: string; kishiNumber: number | null }[]; pro: { kishiNumber: number } | null; settings?: Record<string, unknown> }>, default: () => ({ history: [], pro: null }) },
   shoreikaiMentors: { type: Array as PropType<{ id: string; name: string; dan: string; age: number; party: string; partyLabel: string; styleLabel: string; repertoire: string }[]>, default: () => [] },
   shoreikaiRecommendedRank: { type: Number, default: 0 },
   shoreikaiSuspendedMoves: { type: Number as PropType<number | null>, default: null },
-  // ---- 研修会(docs/kenshukai-design.md)
+  // ---- 研修会(docs/design/kenshukai-design.md)
   kenshukaiView: { type: Object as PropType<KenshukaiView | null>, default: null },
   kenshukaiCareer: { type: Object as PropType<{ history: { result: string; best: string }[]; best: number | null; settings?: Record<string, unknown> }>, default: () => ({ history: [], best: null }) },
   kenshukaiRecommendedClass: { type: Number, default: 0 },
   kenshukaiSuspendedMoves: { type: Number as PropType<number | null>, default: null },
-  // ---- 団体戦(docs/team-battle-design.md)
+  // ---- 団体戦(docs/design/team-battle-design.md)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamView: { type: Object as PropType<any>, default: null },
   teamCareer: {
@@ -1308,7 +1308,7 @@ const props = defineProps({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamDraftMembers: { type: Array as PropType<any[]>, default: () => [] },
   teamMyAbilities: { type: Object as PropType<Record<string, number> | null>, default: null },
-  /** 自分の能力(仲間のステータスの自分。docs/team-battle-design.mdの16章)。 */
+  /** 自分の能力(仲間のステータスの自分。docs/design/team-battle-design.mdの16章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   teamMyProfile: { type: Object as PropType<any>, default: null },
   /** 名簿(出場の画面で羽音とドラフトの棋士のステータスを見せる)。 */
@@ -1321,21 +1321,21 @@ const props = defineProps({
   tsumeComponent: { type: [Object, Function] as PropType<any>, default: null },
   teamSuspendedMoves: { type: Number as PropType<number | null>, default: null },
   teamNews: { type: String, default: "" },
-  // ---- 棋士の1年(docs/pro-year-design.md)
+  // ---- 棋士の1年(docs/design/pro-year-design.md)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   proYearState: { type: Object as PropType<any>, default: null },
   proYearSettings: { type: Object as PropType<Record<string, any> | null>, default: null },
   proYearSuspendedMoves: { type: Number as PropType<number | null>, default: null },
-  /** 「勝負どころから指す」の局面を作っているあいだ(docs/pro-year-design.mdの13-3の6)。 */
+  /** 「勝負どころから指す」の局面を作っているあいだ(docs/design/pro-year-design.mdの13-3の6)。 */
   proYearCutBusy: { type: Boolean, default: false },
-  /** 記録の枠の札(core/pro-year/pro-year-slots.mjsのslotCards。docs/pro-year-design.mdの37章)。 */
+  /** 記録の枠の札(core/pro-year/pro-year-slots.mjsのslotCards。docs/design/pro-year-design.mdの37章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   proYearSlots: { type: Array as PropType<any[]>, default: () => [] },
-  /** 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Object as PropType<Record<string, number | null> | null>, default: null },
-  /** 年度のまとめの「棋士の世界に残す」の札の中身(docs/pro-year-design.mdの15-3の8)。 */
+  /** 年度のまとめの「棋士の世界に残す」の札の中身(docs/design/pro-year-design.mdの15-3の8)。 */
   proYearWriteBack: { type: Array as PropType<{ ok: boolean; text: string }[] | null>, default: null },
-  // ---- 対局中継(docs/tournament-relay-design.md)。期の保存の形(見られる対局を集める)と、棋譜を作るエンジン。
+  // ---- 対局中継(docs/design/tournament-relay-design.md)。期の保存の形(見られる対局を集める)と、棋譜を作るエンジン。
   ryuoSeason: { type: Object as PropType<any>, default: null },
   /** 回戦ごとの観戦の保存(観戦の期と、期ごとのめくった数。core/events/ryuo/ryuo-watch-store.mjs)。 */
   ryuoWatch: { type: Object as PropType<any>, default: null },
@@ -1347,14 +1347,14 @@ const props = defineProps({
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
   /** スマホ・タブレット縦(中継の棋譜を作る読みの量を減らす)。 */
   compact: { type: Boolean, default: false },
-  /** 開いたらすぐ見る、自分の対局の中継の鍵(core/relay/my-games.mjsのmyRelayKey。終局の「中継で振り返る」。docs/mate-finish-design.md)。 */
+  /** 開いたらすぐ見る、自分の対局の中継の鍵(core/relay/my-games.mjsのmyRelayKey。終局の「中継で振り返る」。docs/design/mate-finish-design.md)。 */
   relayKey: { type: String, default: "" },
   /**
-   * ふつうの期の、対局後の回戦の中継ボード(docs/tournament-relay-design.mdの35章)。自分の対局を記録する前の期(before)・勝ち負け・
+   * ふつうの期の、対局後の回戦の中継ボード(docs/design/tournament-relay-design.mdの35章)。自分の対局を記録する前の期(before)・勝ち負け・
    * 自分の対局の中継の項目(user)・速報で伝えた対局(settled)。あれば、開いたらすぐボードで見る(このあいだ、期は記録する前の形で渡る)。
    */
   playedBoard: { type: Object as PropType<{ event: "ryuo" | "meijin"; before: any; outcome: "win" | "loss"; user: any | null; settled: string[][] } | null>, default: null },
-  /** 棋界ニュース(core/world/world-news.mjs)。竜王戦・名人戦の、いちばん新しい期のもの。docs/tournament-design.mdの案A。 */
+  /** 棋界ニュース(core/world/world-news.mjs)。竜王戦・名人戦の、いちばん新しい期のもの。docs/design/tournament-design.mdの案A。 */
   worldNews: { type: Object as PropType<{ ryuo: any; meijin: any } | null>, default: null },
   /** 棋士人生の目標(core/events/tournament-goals.mjsのtournamentGoals)。案D。 */
   goals: { type: Object as PropType<any>, default: null },
@@ -1430,11 +1430,11 @@ const emit = defineEmits<{
   "pro-year-next-year": [];
   /** 記録の枠を開く・消す(37章)。 */
   "pro-year-slot": [payload: { kind: "open" | "delete"; index: number }];
-  /** 棋士の暮らしの操作(研究の道具・研究会・将棋まつり。docs/pro-year-design.mdの10章)。 */
+  /** 棋士の暮らしの操作(研究の道具・研究会・将棋まつり。docs/design/pro-year-design.mdの10章)。 */
   "pro-year-life": [action: { kind: string; [key: string]: unknown }];
   /** relayKeyの中継を開いた(対局画面は鍵を消す)。 */
   "relay-shown": [];
-  /** 難易度のシートの「棋力を測る」。どの大会から来たかを渡し、測ったあとにそこへ戻す(docs/first-play-design.mdの13章)。 */
+  /** 難易度のシートの「棋力を測る」。どの大会から来たかを渡し、測ったあとにそこへ戻す(docs/design/first-play-design.mdの13章)。 */
   measure: [from: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year"];
 }>();
 
@@ -1463,7 +1463,7 @@ const screen = ref<"select" | "ryuo" | "season" | "result" | "meijin" | "shoreik
         : "select",
 );
 const meijinEl = ref<{ goBack: () => boolean; closeLiveSheet: () => boolean } | null>(null);
-// ---- 奨励会(docs/shoreikai-design.md)
+// ---- 奨励会(docs/design/shoreikai-design.md)
 const shoreikaiEl = ref<{ goBack: () => boolean } | null>(null);
 /** 対局から奨励会へ戻ってきた(判子と最終日の結果発表を1回だけ出す)。大会の選択から選び直したら出さない。 */
 const shoreikaiFromGame = ref(props.fromGame && props.startAt === "shoreikai");
@@ -1481,13 +1481,13 @@ function leaveShoreikaiTo(target: "ryuo" | "meijin" | "kenshukai") {
   if (target === "meijin") chooseMeijin();
   else chooseRyuo();
 }
-// ---- 団体戦(docs/team-battle-design.md)
+// ---- 団体戦(docs/design/team-battle-design.md)
 const teamEl = ref<{ goBack: () => boolean } | null>(null);
 const teamCardNote = computed(() => teamNote(props.teamView, props.teamCareer));
 function chooseTeam() {
   screen.value = "team";
 }
-// ---- 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。画面は対局画面から遅れて読む部品を受け取る(問題のデータを大会の画面に入れない)。
+// ---- 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。画面は対局画面から遅れて読む部品を受け取る(問題のデータを大会の画面に入れない)。
 const tsumeEl = ref<{ goBack: () => boolean } | null>(null);
 const tsumeRecord = ref(loadChampRecord(typeof localStorage === "undefined" ? null : localStorage));
 const tsumeCardNote = computed(() => champCardNote(tsumeRecord.value));
@@ -1500,12 +1500,12 @@ async function onTsumeAward(input: { runNo: number }) {
   await nextTick();
   openCeremony(`tsume-${input.runNo}`);
 }
-// ---- 棋士の1年(docs/pro-year-design.md)
+// ---- 棋士の1年(docs/design/pro-year-design.md)
 const proYearEl = ref<{ goBack: () => boolean } | null>(null);
 const relayViewerEl = ref<{ goBack: () => boolean } | null>(null);
 /*
  * ホームの「棋士の1年」から入った(中身の入った枠があれば、記録の一覧を先に出す。37章)。対局から戻ったときは出さない。
- * ホームから直接来たときは、戻るとホームへ(39章)。大会の選択の「棋士の道」から来たときは、大会の選択へ戻る(docs/pro-road-design.md)。
+ * ホームから直接来たときは、戻るとホームへ(39章)。大会の選択の「棋士の道」から来たときは、大会の選択へ戻る(docs/design/pro-road-design.md)。
  */
 const proYearPick = ref(props.startAt === "pro-year" && !props.fromGame);
 const proYearFromSelect = ref(false);
@@ -1519,7 +1519,7 @@ function chooseRoad(id: string) {
     screen.value = "pro-year";
   } else emit("disciple");
 }
-// ---- 研修会(docs/kenshukai-design.md)
+// ---- 研修会(docs/design/kenshukai-design.md)
 const kenshukaiEl = ref<{ goBack: () => boolean } | null>(null);
 /** 対局から研修会へ戻ってきた(判子を1回だけ出す)。 */
 const kenshukaiFromGame = ref(props.fromGame && props.startAt === "kenshukai");
@@ -1574,14 +1574,14 @@ function chooseRyuo() {
   sheet.value = "";
 }
 
-/** 左上の戻るボタンの言葉(どの画面も「戻る」。押すと1つ前の画面へ。docs/return-path-design.mdの5章)。 */
+/** 左上の戻るボタンの言葉(どの画面も「戻る」。押すと1つ前の画面へ。docs/design/return-path-design.mdの5章)。 */
 const backText = computed(() => "戻る");
 /**
  * 戻る操作。重ねて開いたもの(くわしい情報・トーナメント表・説明)があれば、まずそれを閉じる。
  * 結果は見終えたことにして、大会の選択へ。ほかの画面も、大会の選択へ。選択の画面なら、閉じる。
  */
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 function goBack() {
   // 羽音との節目の場面(案C)は、場面の中の重ねたもの(ログなど)から閉じ、最後に場面を閉じる。
@@ -1659,7 +1659,7 @@ function backToSelect() {
 defineExpose({ goBack });
 const livePanelEl = ref<InstanceType<typeof RelayLivePanel> | null>(null);
 
-// ---- 対局中継(docs/tournament-relay-design.md)。決着した棋士どうしの対局を、解説つきで見る。
+// ---- 対局中継(docs/design/tournament-relay-design.md)。決着した棋士どうしの対局を、解説つきで見る。
 /**
  * まだ見ていない(伏せる)対局。表のtagごとの札のid。中継の一覧と表から外す。
  * 観戦の期は同じ回戦のほかの試合(18章)、敗退後の観戦は、いま見ている回戦から後ろの全部(19章)。
@@ -1720,7 +1720,7 @@ const meijinRelayGameList = computed(() => {
 const relayList = ref<{ event: "ryuo" | "meijin"; playerId: string } | null>(null);
 /** いま見ている中継の対局(relay-games.mjsの項目)。 */
 const relayEntry = ref<any>(null);
-/** 棋士の1年の大盤解説の仕事(中継の次の一手)。閉じたら当たった数で仕事を終える(docs/pro-year-design.mdの14-3の1)。 */
+/** 棋士の1年の大盤解説の仕事(中継の次の一手)。閉じたら当たった数で仕事を終える(docs/design/pro-year-design.mdの14-3の1)。 */
 const relayJobHits = ref(0);
 watch(relayEntry, (now, before) => {
   if (now?.job) relayJobHits.value = 0;
@@ -1741,7 +1741,7 @@ function openRelayList(event: "ryuo" | "meijin", playerId = "") {
   myRelayEntries.value = loadMyGames(relayStorage()).map(myRelaySpec);
   relayList.value = { event, playerId: playerId || "" };
 }
-/** 自分の対局の中継(docs/mate-finish-design.md)。一覧の「あなたの対局」に、どの大会の対局も新しい順に並べる。 */
+/** 自分の対局の中継(docs/design/mate-finish-design.md)。一覧の「あなたの対局」に、どの大会の対局も新しい順に並べる。 */
 const myRelayEntries = shallowRef<any[]>([]);
 /** 終局の「中継で振り返る」から開いたとき、その対局の中継を開く。 */
 function openMyRelay(key: string) {
@@ -1779,7 +1779,7 @@ const opponentRelayCount = computed(() => {
 const relayPool = computed(() => {
   const key = relayEntry.value?.key ?? "";
   // 自分の対局は、その大会のいまの期の棋士から解説者を選ぶ(奨励会・研修会は竜王戦の棋士)。
-  // 棋士の1年の観戦(docs/pro-year-design.mdの10-2の2)は、その1年の棋士から解説者を選ぶ。
+  // 棋士の1年の観戦(docs/design/pro-year-design.mdの10-2の2)は、その1年の棋士から解説者を選ぶ。
   if (key.startsWith("pro-year:")) return [...Object.values(props.proYearState?.players ?? {}), ...Object.values(props.teamRoster?.players ?? {})];
   const season = key.startsWith("mine:")
     ? (relayEntry.value?.event === "meijin" ? props.meijinSeason : props.ryuoSeason) ?? props.ryuoSeason ?? props.meijinSeason
@@ -2510,7 +2510,7 @@ function banzuke(you: number) {
 }
 
 // ---- エントリー設定
-/** 強さの山のいちばん上(名簿でいちばん強い棋士の目安。docs/rating-realism-design.md)。 */
+/** 強さの山のいちばん上(名簿でいちばん強い棋士の目安。docs/design/rating-realism-design.md)。 */
 const TOP_RATING = 2130;
 const COACH_OPTIONS = [
   { value: "off", label: "なし" },
@@ -2775,7 +2775,7 @@ const opponentFace = computed(() => {
   return opponent ? { name: opponent.name, char: opponent.name.slice(0, 1), tone: opponentStyleTone.value, story: opponent.story ?? null } : null;
 });
 
-// ---- 節目(core/events/ryuo/ryuo-milestone.mjs。docs/ryuo-ux-redesign.mdの4-5・4-6)
+// ---- 節目(core/events/ryuo/ryuo-milestone.mjs。docs/design/ryuo-ux-redesign.mdの4-5・4-6)
 /** 節目の札を出している長さ(ms)。動きは1.5秒以内に終わり、読むために少し残す。押せばすぐ閉じる。 */
 const MILESTONE_SHOW_MS = 3200;
 /** 判子が紙に着く時刻(ms)。CSSの判子の動き(遅れ450ms・長さ260msの7割)に合わせて、音を鳴らす。 */
@@ -2951,12 +2951,12 @@ function enter(watch = false) {
   settingsOpen.value = false;
   screen.value = "season";
 }
-// ---- 表彰式と賞状帳(docs/season-award-design.md)
+// ---- 表彰式と賞状帳(docs/design/season-award-design.md)
 /** 開いている賞状。表彰式(期の結果から)なら、閉じると期を見終えて大会の選択へ。 */
 const awardShown = ref<SeasonAwardData | null>(null);
 const awardCeremony = ref(false);
 const bookOpen = ref(false);
-// ---- 棋士の世界を最初に戻す(docs/player-world-note-design.mdの7章)
+// ---- 棋士の世界を最初に戻す(docs/design/player-world-note-design.mdの7章)
 const worldResetOpen = ref(false);
 const worldResetDone = ref(false);
 const worldResetCancel = ref<HTMLButtonElement | null>(null);
@@ -2971,7 +2971,7 @@ function confirmWorldReset() {
   emit("world-reset");
   worldResetDone.value = true;
 }
-// ---- 大会を途中でやめる(docs/tournament-withdraw-design.md)
+// ---- 大会を途中でやめる(docs/design/tournament-withdraw-design.md)
 type WithdrawOption = { id: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year"; label: string; action: string; note: string };
 const withdrawItem = ref<WithdrawOption | null>(null);
 const withdrawDone = ref("");
@@ -3017,7 +3017,7 @@ function finishCeremony() {
   // 研修会の修了証は、受け取ったあとも頂点の画面に戻る(編入するか、終えるかを選ぶ)。団体戦も結果の画面に戻る。
   if (screen.value === "kenshukai" || screen.value === "team" || screen.value === "tsume") return;
   if (screen.value === "shoreikai") {
-    // 四段の免状を受け取ったら、挑戦を終えて(経歴に残して)棋士の1年の入口へ(奨励会からデビューする。docs/pro-year-design.mdの18章)。
+    // 四段の免状を受け取ったら、挑戦を終えて(経歴に残して)棋士の1年の入口へ(奨励会からデビューする。docs/design/pro-year-design.mdの18章)。
     // 棋士の1年がもう始まっていれば、前と同じく大会の選択へ(進行中の1年は上書きしない)。
     emit("shoreikai-close");
     screen.value = props.proYearState ? "select" : "pro-year";
@@ -3031,7 +3031,7 @@ function finishCeremony() {
   backToSelect();
 }
 
-// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/tournament-design.mdの「決めたこと（2026-12-11）」。
+// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/design/tournament-design.mdの「決めたこと（2026-12-11）」。
 const newsList = computed(() => [props.worldNews?.ryuo, props.worldNews?.meijin].filter(Boolean));
 /** 記録の札で開く大会(読んでいないほう、なければ竜王戦)。 */
 const latestNewsEvent = computed<"ryuo" | "meijin">(() => {
@@ -3069,7 +3069,7 @@ function meijinResultSeen() {
   showFreshNews("meijin");
 }
 const goalsOpen = ref(false);
-// ---- 羽音との因縁(docs/tournament-design.mdの案C)
+// ---- 羽音との因縁(docs/design/tournament-design.mdの案C)
 const rivalOpen = ref(false);
 const rivalry = computed(() => rivalryView({
   roster: props.teamRoster,
@@ -3145,7 +3145,7 @@ watch(() => props.view?.pending?.label, () => {
   groupChoice.value = null;
 });
 
-// ---- 3つの段階(docs/ryuo-stages-design.md)
+// ---- 3つの段階(docs/design/ryuo-stages-design.md)
 /** PCの配置(幅1200px以上の横長。CSSの同じ条件と合わせる)。地図を横長にして、表の上に置く。 */
 const PC_WIDE_QUERY = "(min-width: 1200px) and (min-aspect-ratio: 4/3)";
 const pcWideList = typeof matchMedia === "function" ? matchMedia(PC_WIDE_QUERY) : null;
@@ -3218,12 +3218,12 @@ const playText = computed(() => {
 });
 
 // ---- 結果
-// 途中で棄権した期は「途中で棄権」(docs/tournament-withdraw-design.md)。
+// 途中で棄権した期は「途中で棄権」(docs/design/tournament-withdraw-design.md)。
 const outcomeHeadline = computed(() => (props.view?.result ? (props.view.result.withdrawn ? "途中で棄権" : outcomeText(props.view.result.outcome)) : ""));
 const outcomeDetail = computed(() => {
   const result = props.view?.result;
   if (!result) return "";
-  // 途中で棄権した期は、そのことを先に言う(docs/tournament-withdraw-design.md)。
+  // 途中で棄権した期は、そのことを先に言う(docs/design/tournament-withdraw-design.md)。
   const record = `${result.wins}勝${result.losses}敗${result.withdrawn ? `（途中で棄権。不戦敗${result.forfeits}局）` : ""}`;
   if (result.outcome === "champion") return `${record}。竜王になりました。次の期は防衛戦です。`;
   if (result.outcome === "defense-lost") return `${record}。竜王の座を明け渡し、次の期は1組から挑戦します。`;
@@ -3274,7 +3274,7 @@ const statTiles = computed(() => {
   return tiles;
 });
 /*
- * スマホの縦向きでは、大会の選択はホームの「あそぶ」のタブ(docs/home-roadmap-design.mdの9章)。
+ * スマホの縦向きでは、大会の選択はホームの「あそぶ」のタブ(docs/design/home-roadmap-design.mdの9章)。
  * 選択の画面に戻ったら、上に開いたものがなくなりしだい閉じて、対局画面にあそぶのタブ(か来たタブ)を見せてもらう。
  */
 const selectOverlayOpen = computed(() => Boolean(
@@ -3715,7 +3715,7 @@ onMounted(() => {
 /*
  * 名前の字の大きさをタイルの幅から決める。2列のタイルはみな同じ幅なので、どの名前もそろう。
  * いちばん長い「棋界ニュース」(全角6字)が390pxの幅でも枠の内に入る大きさ(10cqi)を、上限1.1emで使う
- * (ホームのタイルと同じ決め方。docs/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
+ * (ホームのタイルと同じ決め方。docs/design/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
  */
 .shogi-game .shogi-tournament-home .shogi-title__tile { container-type: inline-size; }
 .shogi-game .shogi-tournament-home .shogi-title__label { max-width: 100%; font-size: min(1.1em, 10cqi); }
@@ -3959,7 +3959,7 @@ onMounted(() => {
   .shogi-game .shogi-tournament__next-goal { grid-column: 1 / -1; }
 }
 
-/* ===== 竜王戦の節目(docs/ryuo-ux-redesign.mdの段階3) ===== */
+/* ===== 竜王戦の節目(docs/design/ryuo-ux-redesign.mdの段階3) ===== */
 /* 節目の札。画面の上の方に浮かべ、下の操作の帯は覆わない。押すと閉じる。 */
 .shogi-game .shogi-tournament__milestone {
   position: fixed;
@@ -4041,7 +4041,7 @@ onMounted(() => {
 .shogi-game .shogi-tournament__milestone-seal { animation: none; }
 }
 
-/* ===== 期の画面: ドット絵の山の地図と、次の一局の枠(docs/ryuo-ui-renewal-design.mdの5-2) ===== */
+/* ===== 期の画面: ドット絵の山の地図と、次の一局の枠(docs/design/ryuo-ui-renewal-design.mdの5-2) ===== */
 .shogi-game .shogi-tournament__body.shogi-tournament__body--stage {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -4500,7 +4500,7 @@ onMounted(() => {
   }
 }
 
-/* ===== 入口と結果: 山の全景と番付(docs/ryuo-ui-renewal-design.mdの5-1・5-5) ===== */
+/* ===== 入口と結果: 山の全景と番付(docs/design/ryuo-ui-renewal-design.mdの5-1・5-5) ===== */
 .shogi-game .shogi-tournament__stage--entry,
 .shogi-game .shogi-tournament__stage--result { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "map" "hud"; }
 /* 題字。山の上に重ねる。 */

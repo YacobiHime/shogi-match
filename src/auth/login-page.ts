@@ -1,5 +1,5 @@
 /**
- * ログインのページ(auth.html)の中身(docs/cloud-sync-design.mdの5章)。
+ * ログインのページ(auth.html)の中身(docs/design/cloud-sync-design.mdの5章)。
  * FirebaseのSDKでGoogleの窓を開いてログインし、得た「更新のための印」をこの端末の保存(cloud-sync.mjsのCLOUD_SYNC_KEY)に書いて、
  * 来たページへ戻る。SDKの保存は使わない(inMemoryPersistence。印の置き場所は1つだけにする)。
  * 対局画面からは読まない(SDKは最初に読むJSに入れない。vite.auth.config.jsで別に作る)。

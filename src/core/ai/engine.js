@@ -296,7 +296,7 @@ export class ShogiEngine {
    */
   async go(goOptions = {}) {
     let cmd = 'go';
-    // 研究モードの検討(docs/research-mode-design.mdの3-3)は、止めるまで読み続ける(infinite)か、深さで区切る。
+    // 研究モードの検討(docs/design/research-mode-design.mdの3-3)は、止めるまで読み続ける(infinite)か、深さで区切る。
     if (goOptions.infinite) cmd += ' infinite';
     if (goOptions.movetime) cmd += ' movetime ' + goOptions.movetime;
     if (goOptions.depth) cmd += ' depth ' + goOptions.depth;

@@ -1,4 +1,4 @@
-// 将棋AI(論理)の駒の価値(docs/disciple-mode-design.mdの39章)。理由で指す棋士の探索(logic-search.mjs・reason-search.mjs)が使う。
+// 将棋AI(論理)の駒の価値(docs/design/disciple-mode-design.mdの39章)。理由で指す棋士の探索(logic-search.mjs・reason-search.mjs)が使う。
 // 盤上の成り駒の価値を「元の駒の価値」と「成った分」に分ける。成り駒を取ると、取った側の持ち駒になるのは元の駒なので、
 // 取る側にとって、と金は歩と同じ価値(取った得は、相手の盤から消えると金と、持ち駒の歩)。
 // 成った分は、相手に成られたときの損として小さめに持つ(と金の怖さは、敵陣の利き・玉に迫る駒の点で数える)。

@@ -1,4 +1,4 @@
-// 脳トレ「記憶力」の場所法の学校と毎日の練習(docs/brain-training-design.mdの11-6)。
+// 脳トレ「記憶力」の場所法の学校と毎日の練習(docs/design/brain-training-design.mdの11-6)。
 // 自分の宮殿(palace-builder.mjs)に、覚えたいものを1つずつ「場所とからんで動く絵」にして置き、場所をたどって思い出す。
 // 講1〜9で方法を身につけ、講3を終えると毎日の練習(きのうの言葉・宮殿に置く・数字)が開く。画面に依存しない。
 
@@ -58,7 +58,7 @@ export const DIGIT_MAX = 40;
 
 /**
  * 講2の「絵にするコツ」。いちばん効くのは場所とかかわり合う絵、次に動き。大げさな絵はときどき混ぜるだけ
- * (docs/brain-training-design.mdの14-3のB25〜B27)。
+ * (docs/design/brain-training-design.mdの14-3のB25〜B27)。
  */
 export const IMAGE_TIPS = Object.freeze([
   { title: '場所とからめる', text: 'ドアにはさまる・冷蔵庫からあふれる' },

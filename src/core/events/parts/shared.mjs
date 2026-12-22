@@ -1,4 +1,4 @@
-// 大会の部品(docs/tournament-parts-design.md)が共通で使う形。画面と保存に依存しない。
+// 大会の部品(docs/design/tournament-parts-design.md)が共通で使う形。画面と保存に依存しない。
 
 /** 大会の種類。保存(中断した対局・記録・レーティング)に書く名前なので変えない。 */
 export const TOURNAMENT_EVENTS = Object.freeze(['ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year']);

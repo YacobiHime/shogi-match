@@ -1,4 +1,4 @@
-// 自由対局の相手としての将棋AI（論理）(docs/disciple-mode-design.mdの41章)。
+// 自由対局の相手としての将棋AI（論理）(docs/design/disciple-mode-design.mdの41章)。
 // 強さは、師匠の1年の棋士と同じ4つの能力値(読み・作戦・安定・詰み)のLvで選び、4つをそろえて指す。
 // 選択肢の言葉に、そのLvがエンジンのCPUのどのLvくらいかを添える(自己対局で測った対応。41-3)。画面・保存の仕組みに依存しない。
 
@@ -10,7 +10,7 @@ export const REASON_LEVELS = Object.freeze([12, 16, 20, 25, 30, 35, 40, 45, 49])
 export const DEFAULT_REASON_LEVEL = 25;
 
 /**
- * 能力値のLv(4つとも)と、およそ同じ強さのエンジンのCPUのLv(自己対局で測った点。41-3。Lv12はdocs/magic-move-design.mdの8章で測り直した)。
+ * 能力値のLv(4つとも)と、およそ同じ強さのエンジンのCPUのLv(自己対局で測った点。41-3。Lv12はdocs/design/magic-move-design.mdの8章で測り直した)。
  * 間は線でつなぐ。
  */
 export const REASON_EQUIVALENT = Object.freeze([

@@ -1,5 +1,5 @@
 /**
- * 自作の定跡の分かれ(docs/custom-opening-design.mdの11章)。画面に依存しない。
+ * 自作の定跡の分かれ(docs/design/custom-opening-design.mdの11章)。画面に依存しない。
  *
  * 人が相手の手ごとの分かれを考えるのは難しいので、遊ぶ人は自分の手の基本の手順だけを指し、
  * ここで「相手がよく指す手」(プロの序盤の手の数 pro-opening-book.mjs。表にない局面は将棋AI(論理)の浅い読み)と

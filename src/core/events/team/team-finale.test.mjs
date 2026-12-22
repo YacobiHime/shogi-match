@@ -19,7 +19,7 @@ const pro = (seed = 5) => createTeamRun({
 });
 const NO_KEIGO = /です|ます|ございます|ください|！/;
 
-describe('仲間の局を知らせる手数(docs/team-battle-design.mdの19章の1)', () => {
+describe('仲間の局を知らせる手数(docs/design/team-battle-design.mdの19章の1)', () => {
   it('仲間の局は28〜80手目のどこかで知らせる(自分の対局のあいだに届くように)', () => {
     const reveals = [];
     for (let seed = 1; seed <= 30; seed += 1) {

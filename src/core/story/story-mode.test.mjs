@@ -14,7 +14,7 @@ const memory = () => {
   return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), data };
 };
 
-describe('ストーリー選択の目録(docs/story-mode-design.md)', () => {
+describe('ストーリー選択の目録(docs/design/story-mode-design.md)', () => {
   it('タブはメインとサブ。メインは「第一話」、サブは出どころの帯', () => {
     expect(STORY_TABS.map((tab) => tab.id)).toEqual(['main', 'sub']);
     expect(STORY_TABS.map((tab) => tab.label)).toEqual(['メイン', 'サブ']);

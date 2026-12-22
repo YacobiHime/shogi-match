@@ -1,6 +1,6 @@
 // やこび姫の作戦の助言(飛車を振る提案)が、1局に何回出るかを数える開発用スクリプト。
 // 図鑑の代表局と低いレベルの自動対局(棋譜解析ベンチマークと同じ棋譜)の平手の局面を、両方の側から見て、
-// 対局画面と同じ読み(上位5手・6万局面)と確かめの読み(2手・20万局面)で判定する。設計は docs/coach-plan-advice-design.md。
+// 対局画面と同じ読み(上位5手・6万局面)と確かめの読み(2手・20万局面)で判定する。設計は docs/design/coach-plan-advice-design.md。
 // 使い方: node scripts/calibrate/coach-plan-advice-report.mjs [--nodes 60000] [--confirm 200000] [--games 0]
 import { benchmarkGames } from "../lib/kifu-benchmark-games.mjs";
 import { STANDARD_SFEN, createNodeEngine, search } from "../lib/node-engine.mjs";

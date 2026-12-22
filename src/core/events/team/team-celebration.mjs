@@ -1,7 +1,7 @@
-// 団体戦の優勝を喜べる仕組み(docs/team-battle-design.mdの21章)。画面に依存しない。
+// 団体戦の優勝を喜べる仕組み(docs/design/team-battle-design.mdの21章)。画面に依存しない。
 // 優勝インタビューの台本(ノベルの場面の形。答えは選択肢)、号外(新聞の札)、トロフィー棚、称号、連覇。
 // 優勝したかの記録(run.celebrations)は team-battle.mjs が作る(closeSchoolStage・finishRun)。
-// 羽音は敬語と「！」なし(docs/hanane-character.md)。百花は明るく「！」を使う(0章)。
+// 羽音は敬語と「！」なし(docs/guide/hanane-character.md)。百花は明るく「！」を使う(0章)。
 
 import { SCHOOL_SEATS, SCHOOL_STAGES, TEAM_FORMATS, TEAM_USER_ID, USER_TEAM } from './team-battle.mjs';
 import { stageKnockout, stageMatchIds, stageTallies } from './team-ceremony.mjs';

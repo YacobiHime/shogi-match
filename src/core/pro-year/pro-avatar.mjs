@@ -1,4 +1,4 @@
-// 棋士の1年の「分身を育てる」(docs/pro-year-design.mdの14-3の2)。画面に依存しない。
+// 棋士の1年の「分身を育てる」(docs/design/pro-year-design.mdの14-3の2)。画面に依存しない。
 // 分身は8つの能力(player-abilities.mjsのABILITIES)ごとに経験を持ち、経験からLv(1〜10)が決まる。
 // 週の行動・仕事・自分で指した対局で経験がたまり、分身に任せる対局と勝負どころの局面に効く(自分で指すときの強さは変えない)。
 
@@ -114,7 +114,7 @@ export function avatarView(avatar, weekGains = {}) {
 }
 
 /**
- * 分身を名鑑の棋士と同じ形にする(docs/pro-year-design.mdの16-3の6)。能力は「あなたの能力(対局の解析の配分)＋育てた分」。
+ * 分身を名鑑の棋士と同じ形にする(docs/design/pro-year-design.mdの16-3の6)。能力は「あなたの能力(対局の解析の配分)＋育てた分」。
  * 名鑑と同じ部品(PlayerAbilityPanel・ryuo-book.mjsのmemberAbilityView)で見せるため。
  * levelsを渡すと、その能力のLv(今週のはじめなど)で育てた分を数える。
  * @param {{ rating: number, base?: Record<string, number> | null, traits?: any[] | null, avatar?: any, levels?: Record<string, number> | null }} options

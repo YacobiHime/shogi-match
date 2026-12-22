@@ -1,6 +1,6 @@
 /**
  * 大会(竜王戦・名人戦)の対局の始めに、やこび姫が相手の棋風と特殊能力から「どう戦うか」を1行で言う。
- * 設計は docs/coach-plan-advice-design.md の9章(案C)。名鑑と同じ特殊能力の札(player-character.mjs)を元にする。
+ * 設計は docs/design/coach-plan-advice-design.md の9章(案C)。名鑑と同じ特殊能力の札(player-character.mjs)を元にする。
  */
 import { attackStyleLabel, traitById } from '../world/player-character.mjs';
 
@@ -27,7 +27,7 @@ const TRAIT_ADVICE = Object.freeze({
   tenacious: '劣勢でも崩れない相手だよ。リードしても、最後まで丁寧に指そう！',
   'late-bloom': '指すほど強くなる相手だよ。序盤からリードを取りにいこう！',
   'big-stage': '大舞台に強い相手だよ。こっちも気持ちで負けないで！',
-  // 視野・発想の特殊能力(docs/player-abilities-design.mdの13-7)。低い相手には、突ける場所を言う(D:4-9)。
+  // 視野・発想の特殊能力(docs/design/player-abilities-design.mdの13-7)。低い相手には、突ける場所を言う(D:4-9)。
   clairvoyance: '「千里眼」の持ち主だよ。両取りやタダの駒の見落としは、まず期待できないよ。地道に形勢を良くしよう！',
   myoshu: '「妙手」の持ち主だよ。思いもよらない捨て駒が飛んでくるから、玉のまわりに隙を作らないでね！',
   'wide-vision': '視野が広い相手だよ。小さな見落としは期待しないで、手堅く指そう！',
@@ -64,7 +64,7 @@ export function opponentStyleAdvice(character, name) {
 }
 
 /**
- * 相手が師匠の1年で育てた弟子なら、やこび姫の始めの一言(docs/disciple-mode-design.mdの32章)。棋風の一言より先に言う。
+ * 相手が師匠の1年で育てた弟子なら、やこび姫の始めの一言(docs/design/disciple-mode-design.mdの32章)。棋風の一言より先に言う。
  * 羽音の弟子(師匠の1年で弟子と競った同期)にも一言。
  * @param {{ name?: string, disciple?: object | null, rivalDisciple?: object | null } | null | undefined} opponent
  */

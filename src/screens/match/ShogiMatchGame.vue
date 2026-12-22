@@ -26,7 +26,7 @@
       }] : ''"
       aria-label="ホーム"
     >
-      <!-- 相棒が立つホームの背景(docs/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
+      <!-- 相棒が立つホームの背景(docs/design/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
       <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" />
       <template v-if="!homeStage">
       <span
@@ -47,7 +47,7 @@
       -->
       <div v-if="!homeStage" class="shogi-title__hero">
         <h1 class="shogi-title__logo">shogi-match</h1>
-        <!-- ホームの相棒(docs/jantama-reference-design.mdの22章)。絵と吹き出しを押すと一言話す。吹き出しは1行(一言は20字まで)。 -->
+        <!-- ホームの相棒(docs/design/jantama-reference-design.mdの22章)。絵と吹き出しを押すと一言話す。吹き出しは1行(一言は20字まで)。 -->
         <p
           class="shogi-title__bubble"
           :class="{ 'shogi-title__bubble--other': homeBubbleOther }"
@@ -84,10 +84,10 @@
       <nav class="shogi-title__menu" aria-label="メニュー">
         <!--
           つぎはこれの札。2つ目の入口(香落ち・竜王戦の対策と続き・コツ)は札の中の「はじめる」の右に重ねて置く(札のボタンの中にボタンを入れない)。
-          ホームをスマホのブラウザで1画面に収めるため(docs/home-roadmap-design.mdの5章)。
+          ホームをスマホのブラウザで1画面に収めるため(docs/design/home-roadmap-design.mdの5章)。
         -->
         <div class="shogi-title__panels" :data-home-tab="homeTab">
-        <!-- 相棒が立つホーム(縦向きと、高さのある横向き。docs/home-roadmap-design.mdの9章・9-19)。形はHomeLobby.vue、ここは値と行き先だけ。 -->
+        <!-- 相棒が立つホーム(縦向きと、高さのある横向き。docs/design/home-roadmap-design.mdの9章・9-19)。形はHomeLobby.vue、ここは値と行き先だけ。 -->
         <div
           v-if="homeStage"
           class="shogi-title__panel"
@@ -124,7 +124,7 @@
           :data-next="homeNext.id"
           @click="startHomeNext"
         >
-          <!-- 強くなる道(docs/home-roadmap-design.md)。5つの段のどこにいるかを、つぎはこれの見出しの横に見せる。 -->
+          <!-- 強くなる道(docs/design/home-roadmap-design.md)。5つの段のどこにいるかを、つぎはこれの見出しの横に見せる。 -->
           <span class="shogi-title__next-eyebrow">
             <span>つぎはこれ</span>
             <span
@@ -220,7 +220,7 @@
           <small class="shogi-title__next-desc">{{ homeNext.description }}</small>
           <span class="shogi-title__next-go" aria-hidden="true">▶ はじめる</span>
         </button>
-        <!-- 立て直しのときだけ、小さな2つ目の入口(香落ちで、連敗したLvに挑む)。主役は上の1枚(docs/home-next-adaptive-design.mdの6章)。 -->
+        <!-- 立て直しのときだけ、小さな2つ目の入口(香落ちで、連敗したLvに挑む)。主役は上の1枚(docs/design/home-next-adaptive-design.mdの6章)。 -->
         <button
           v-if="homeNextHandicap"
           type="button"
@@ -228,7 +228,7 @@
           data-next-handicap
           @click="startQuickMatch({ level: homeNext.handicapLevel, handicapId: homeNext.handicapId?.id ?? 'lance' })"
         >{{ homeNext.handicapId?.label ?? "香落ち" }}でLv.{{ homeNext.handicapLevel }}に挑む</button>
-        <!-- 竜王戦の期の途中: 主役でない方(対策か続き)を、小さな2つ目の入口にする(docs/home-next-adaptive-design.mdの13-3)。 -->
+        <!-- 竜王戦の期の途中: 主役でない方(対策か続き)を、小さな2つ目の入口にする(docs/design/home-next-adaptive-design.mdの13-3)。 -->
         <button
           v-if="homeNext.sub"
           type="button"
@@ -239,7 +239,7 @@
         </div>
 
         <!--
-          記録の帯の横に、プレイヤー名。押すと名前を入れる札を開く(docs/player-name-design.md)。
+          記録の帯の横に、プレイヤー名。押すと名前を入れる札を開く(docs/design/player-name-design.md)。
           入れていなければ「名前を入れる」。名前は盤の名札・対局準備・竜王戦の表とVS画面に出る。
         -->
         <div class="shogi-title__record-row">
@@ -292,8 +292,8 @@
           <span class="shogi-title__record-link"><span class="shogi-title__record-link-head">やこび</span>ノート <span aria-hidden="true">›</span></span>
         </button>
         <!--
-          引き継ぎ・同期(docs/save-transfer-design.md・docs/cloud-sync-design.md)。記録の帯の右に置き、同期の状態は右上の印で見せる
-          (緑の点=同期済み・琥珀の「!」=どちらを使うか選ぶ・灰色=止まっている。docs/home-roadmap-design.mdの5章)。
+          引き継ぎ・同期(docs/design/save-transfer-design.md・docs/design/cloud-sync-design.md)。記録の帯の右に置き、同期の状態は右上の印で見せる
+          (緑の点=同期済み・琥珀の「!」=どちらを使うか選ぶ・灰色=止まっている。docs/design/home-roadmap-design.mdの5章)。
           状態の文は読み上げ用に隠して残す。データリセットは引き継ぎのシートのいちばん下から開く。
         -->
         <button type="button" class="shogi-title__sync" data-save-transfer-open :data-sync-status="cloudSyncStatus" @click="openSaveTransfer">
@@ -315,7 +315,7 @@
         </div>
 
         <!--
-          ホームの作り直し(docs/home-roadmap-design.mdの6章、案B 下のタブ)。ホームのタブは、つぎはこれ・記録の帯・主役の2枚(大会・物語)・あそぶの3つ。
+          ホームの作り直し(docs/design/home-roadmap-design.mdの6章、案B 下のタブ)。ホームのタブは、つぎはこれ・記録の帯・主役の2枚(大会・物語)・あそぶの3つ。
           まなぶ・しらべるは下のタブ(広い画面は左の列)で切り替える。ノートのタブはやこびノートを開く。
         -->
         <div class="shogi-title__groups">
@@ -400,7 +400,7 @@
                 </svg>
                 <span class="shogi-title__label">終盤戦</span>
               </button>
-              <!-- 師匠の1年(docs/disciple-mode-design.md)。弟子をとって育てる。将棋が得意でなくても遊べる。 -->
+              <!-- 師匠の1年(docs/design/disciple-mode-design.md)。弟子をとって育てる。将棋が得意でなくても遊べる。 -->
               <button type="button" class="shogi-title__tile" data-disciple-tile @click="openDisciple">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
@@ -414,7 +414,7 @@
                 </svg>
                 <span class="shogi-title__label">師匠の1年</span>
               </button>
-              <!-- 棋士の1年(docs/pro-year-design.md)。大会の選択から出して、師匠の1年の隣に置く(39章)。 -->
+              <!-- 棋士の1年(docs/design/pro-year-design.md)。大会の選択から出して、師匠の1年の隣に置く(39章)。 -->
               <button type="button" class="shogi-title__tile" data-pro-year-tile @click="openTournamentAt('pro-year')">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
@@ -442,7 +442,7 @@
         </div>
         </div>
           <!--
-            あそぶのタブ(スマホの縦向き。docs/home-roadmap-design.mdの9-7)。大会の選択の画面の中身をここへ移した。
+            あそぶのタブ(スマホの縦向き。docs/design/home-roadmap-design.mdの9-7)。大会の選択の画面の中身をここへ移した。
             大会の札を押すと、大会の選択でその札を押したのと同じ画面を開く。戻るとこのタブへ戻る。
           -->
           <section
@@ -476,7 +476,7 @@
                 <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small>{{ playCardNotes.tsume }}</small>
               </button>
             </div>
-            <!-- 棋士の道(docs/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
+            <!-- 棋士の道(docs/design/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
             <h2 class="shogi-play__head">棋士の道</h2>
             <ProRoad class="shogi-play__road" :road="proRoadView" :asset-base-url="assetBaseUrl" @open="openRoadStation" />
             <h2 class="shogi-play__head">物語と自由対局</h2>
@@ -561,7 +561,7 @@
                 </span>
                 <span class="shogi-title__card-go" aria-hidden="true">›</span>
               </button>
-              <!-- 終盤戦(docs/pro-road-design.mdの3章)。寄せの練習なので、詰みを覚える問題集の隣に置く。前のホーム(下)では「あそぶ」の行のまま。 -->
+              <!-- 終盤戦(docs/design/pro-road-design.mdの3章)。寄せの練習なので、詰みを覚える問題集の隣に置く。前のホーム(下)では「あそぶ」の行のまま。 -->
               <button v-if="homeStage" type="button" class="shogi-title__tile shogi-title__card" :class="homeTileClass('endgame')" data-learn-card="endgame" data-endgame-tile @click="startEndgameMatch">
                 <span v-if="homeTile('endgame').recommended" class="shogi-title__tile-badge">おすすめ</span>
                 <HomeIcon name="endgame" class="shogi-title__icon" />
@@ -569,7 +569,7 @@
                 <span class="shogi-title__card-info"><span class="shogi-title__card-line">名局の終盤を引き継いで、寄せきろう</span></span>
                 <span class="shogi-title__card-go" aria-hidden="true">›</span>
               </button>
-              <!-- 脳トレ道場(docs/brain-training-design.mdの11章)。計算力と記憶力の2つの部屋。 -->
+              <!-- 脳トレ道場(docs/design/brain-training-design.mdの11章)。計算力と記憶力の2つの部屋。 -->
               <button type="button" class="shogi-title__tile shogi-title__card" data-learn-card="brain" data-brain-tile @click="openBrainTraining">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#fffcf4">
@@ -598,7 +598,7 @@
               </button>
             </div>
           </section>
-          <!-- 図鑑は種類ごとに1枚ずつのタイルにし、押すとその図鑑をすぐ開く。研究と合わせて3つずつ2行(docs/home-roadmap-design.mdの7章)。 -->
+          <!-- 図鑑は種類ごとに1枚ずつのタイルにし、押すとその図鑑をすぐ開く。研究と合わせて3つずつ2行(docs/design/home-roadmap-design.mdの7章)。 -->
           <section class="shogi-title__panel shogi-title__group shogi-title__group--dex" :class="{ 'shogi-title__panel--off': homeTab !== 'dex' }" :inert="homeTab !== 'dex'" aria-labelledby="shogi-home-dex" data-home-group="dex">
             <h2 id="shogi-home-dex" class="shogi-title__group-title">しらべる</h2>
             <div class="shogi-title__tiles shogi-title__tiles--dex">
@@ -614,7 +614,7 @@
                 <span class="shogi-title__label">{{ shelf.label }}</span>
                 <span class="shogi-title__card-info">{{ dexCardLines[shelf.kind] }}</span>
               </button>
-              <!-- 研究モード(docs/research-mode-design.md)。好きな局面をAIと一緒に調べる。 -->
+              <!-- 研究モード(docs/design/research-mode-design.md)。好きな局面をAIと一緒に調べる。 -->
               <button type="button" class="shogi-title__tile shogi-title__card" data-research-tile @click="openResearch()">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g>
@@ -673,7 +673,7 @@
           <span v-if="tab.id === 'learn' && homeLearnRecommended && homeTab !== 'learn'" class="shogi-title__tab-dot" data-home-tab-dot aria-label="おすすめあり"></span>
         </button>
       </div>
-      <!-- ≡のメニュー(docs/home-roadmap-design.mdの9-8)。下から出るシート。名前・引き継ぎ・意見・設定はホームの札からここへ移した。 -->
+      <!-- ≡のメニュー(docs/design/home-roadmap-design.mdの9-8)。下から出るシート。名前・引き継ぎ・意見・設定はホームの札からここへ移した。 -->
       <div v-if="homeStage && homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
         <div class="shogi-stage__sheet" role="dialog" aria-modal="true" aria-label="メニュー">
           <p class="shogi-stage__sheet-logo">shogi-match</p>
@@ -707,7 +707,7 @@
       </div>
     </div>
 
-    <!-- 棋士の道の地図(docs/pro-road-design.md)。横向きのホームの下の帯と、緑の札から開く。駅を閉じるとここへ戻る。 -->
+    <!-- 棋士の道の地図(docs/design/pro-road-design.md)。横向きのホームの下の帯と、緑の札から開く。駅を閉じるとここへ戻る。 -->
     <ProRoadMap v-if="proRoadOpen && homeOpen" :road="proRoadView" :asset-base-url="assetBaseUrl" :bg="homeBackdropId" @open="openRoadStation" @close="proRoadOpen = false" />
 
     <ShogiTutorial
@@ -729,7 +729,7 @@
       :asset-base-url="assetBaseUrl"
       @close="brainTrainingOpen = false"
     />
-    <!-- 研究モード(docs/research-mode-design.md)。ホームの「研究」・検討の「研究で開く」・研究の対局から戻ったときに開く。 -->
+    <!-- 研究モード(docs/design/research-mode-design.md)。ホームの「研究」・検討の「研究で開く」・研究の対局から戻ったときに開く。 -->
     <ShogiResearch
       v-if="researchOpen"
       ref="researchView"
@@ -744,10 +744,10 @@
       @close="closeResearch"
       @start-match="startResearchMatch"
     />
-    <!-- 師匠の1年(docs/disciple-mode-design.md)。 -->
-    <!-- 研究で開いた棋譜(docs/disciple-mode-design.mdの33-4)を見ているあいだは隠し、研究を閉じたら師匠の1年へ戻る。 -->
+    <!-- 師匠の1年(docs/design/disciple-mode-design.md)。 -->
+    <!-- 研究で開いた棋譜(docs/design/disciple-mode-design.mdの33-4)を見ているあいだは隠し、研究を閉じたら師匠の1年へ戻る。 -->
     <ShogiDisciple v-if="discipleOpen" v-show="!researchOpen" ref="discipleView" :asset-base-url="assetBaseUrl" :engine-factory="ensureEngineFactory" :player-name="playerDisplayName(playerName)" :master-openings="masterOpeningChoices" @close="discipleOpen = false" @research="openResearch($event)" />
-    <!-- 物語のストーリー選択(docs/story-mode-design.md)。 -->
+    <!-- 物語のストーリー選択(docs/design/story-mode-design.md)。 -->
     <ShogiStory
       :player-profile="playerProfile"
       v-if="storyOpen"
@@ -1065,7 +1065,7 @@
             @click="suspendConfirmOpen = true"
           >中断</button>
         </template>
-        <!-- 研究の対局(docs/research-mode-design.mdの3-6)。対局の途中でも終局後でも、指した手を分岐に入れて研究へ戻る。 -->
+        <!-- 研究の対局(docs/design/research-mode-design.mdの3-6)。対局の途中でも終局後でも、指した手を分岐に入れて研究へ戻る。 -->
         <button
           v-if="researchMatch && showHome"
           type="button"
@@ -1083,7 +1083,7 @@
           data-match-dex
           @click="openDexShelf"
         ><DexIcon kind="tesuji" class="shogi-game__dex-open-icon" />図鑑</button>
-        <!-- 高校の団体戦は、仲間の盤をのぞく(docs/team-battle-design.mdの14章)。対局のはじめから置き、途中で出たり消えたりしない。 -->
+        <!-- 高校の団体戦は、仲間の盤をのぞく(docs/design/team-battle-design.mdの14章)。対局のはじめから置き、途中で出たり消えたりしない。 -->
         <button
           v-if="teamPeekBoards.length"
           type="button"
@@ -1138,7 +1138,7 @@
           @click="exportCurrentKifu"
         >{{ KIFU_EXPORT_TEXT.button }}</button>
         <p v-if="kifuExportNotice" class="shogi-game__menu-notice" role="status" data-kifu-export-notice>{{ kifuExportNotice }}</p>
-        <!-- 開発者に意見を送る(docs/feedback-design.md)。対局中なら今の局面もつけられる。 -->
+        <!-- 開発者に意見を送る(docs/design/feedback-design.md)。対局中なら今の局面もつけられる。 -->
         <button
           v-if="feedbackAllowed"
           type="button"
@@ -1441,7 +1441,7 @@
     />
 
     <!--
-      対戦相手と戦型の欄。行の数は対局の種類ごとに決め、対局の途中で増やさない(docs/stable-board-layout-design.mdの2-4)。
+      対戦相手と戦型の欄。行の数は対局の種類ごとに決め、対局の途中で増やさない(docs/design/stable-board-layout-design.mdの2-4)。
       戦型の行は、決まる前から取っておく。
     -->
     <section
@@ -1450,7 +1450,7 @@
       aria-label="対戦相手と戦型"
     >
       <!--
-        大会の1局は、対局の札にする(docs/match-stage-design.md)。どの大会の、どの局で、何を賭けているかを、対局中ずっと見せる。
+        大会の1局は、対局の札にする(docs/design/match-stage-design.md)。どの大会の、どの局で、何を賭けているかを、対局中ずっと見せる。
         番勝負は星取り(○勝ち・●負け・◇この局)も出す。タイトル戦は対局場と、二日制の何日目かも出す。
       -->
       <div
@@ -1465,7 +1465,7 @@
           <strong>{{ matchStage.shortLabel ?? matchStage.label }}</strong>
           <!--
             昼休みのあとは「1日目・ふりかえり」、封じ手のあとは「2日目・まとめ」のボタン。押すと、そこまでの将棋を盤でふりかえる
-            (docs/title-match-day-design.mdの1章と9章)。
+            (docs/design/title-match-day-design.mdの1章と9章)。
           -->
           <button
             v-if="stageDayText && titleDay?.meal"
@@ -1497,7 +1497,7 @@
           <span v-if="stageFormationText" class="shogi-game__stage-formations" data-stage-formations>{{ stageFormationText }}</span>
         </p>
         <!--
-          中継の勝率バー(docs/tournament-match-presence-design.mdの3章)。左が先手(青)、右が後手(赤)。数字は自分の勝率だけ。
+          中継の勝率バー(docs/design/tournament-match-presence-design.mdの3章)。左が先手(青)、右が後手(赤)。数字は自分の勝率だけ。
           助言の読みの評価値から、棋譜解析の振り返りと同じ式で出す。助言が「なし」のときと、設定で中継を切ったときは出さない。
         -->
         <div
@@ -1517,7 +1517,7 @@
           <span class="shogi-game__broadcast-rate">あなた {{ formatWinRate(broadcastRate) }}</span>
         </div>
         <p class="shogi-game__stage-opponent">
-          <!-- 相手の顔(期の画面と同じ判子。羽音は絵)。表情は形勢で3段(docs/tournament-match-presence-design.mdの2章)。 -->
+          <!-- 相手の顔(期の画面と同じ判子。羽音は絵)。表情は形勢で3段(docs/design/tournament-match-presence-design.mdの2章)。 -->
           <span
             v-if="opponentFace"
             class="shogi-game__opponent-face"
@@ -1543,7 +1543,7 @@
         ><span v-if="presenceLine" :key="presenceLine.id" :title="presenceLine.text">{{ presenceLine.text }}</span></p>
       </div>
       <!--
-        棋力測定の対局の札(docs/skill-measure-design.mdの6章)。測定中だと、対局中ずっと分かるようにする。
+        棋力測定の対局の札(docs/design/skill-measure-design.mdの6章)。測定中だと、対局中ずっと分かるようにする。
         何局目か・相手・補助がお休みなことを、大会の対局の札と同じ場所に1枚で出す。
       -->
       <div v-else-if="measureBand" class="shogi-game__measure-band" data-measure-band>
@@ -1599,7 +1599,7 @@
       @pointercancel.capture="reviewSwipe = null"
     >
       <span v-if="boardImpact" :key="boardImpact.id" class="shogi-game__board-impact" aria-hidden="true"></span>
-      <!-- 封じ手の番の帯(docs/seal-break-design.mdの2-1)。盤の上の端に細く出し、盤はふさがない。 -->
+      <!-- 封じ手の番の帯(docs/design/seal-break-design.mdの2-1)。盤の上の端に細く出し、盤はふさがない。 -->
       <p v-if="sealTurn && !sealConfirm" class="shogi-game__seal-band" role="status" data-seal-band>
         <i class="shogi-game__stage-envelope" aria-hidden="true"></i>この手が封じ手
       </p>
@@ -1671,7 +1671,7 @@
         </div>
       </Transition>
       <!--
-        大会の大一番とタイトル戦の、開幕の札と封じ手の札(docs/match-stage-design.md)。盤の操作は妨げず、盤を触るとすぐ消える。
+        大会の大一番とタイトル戦の、開幕の札と封じ手の札(docs/design/match-stage-design.md)。盤の操作は妨げず、盤を触るとすぐ消える。
       -->
       <Transition name="shogi-game__callout">
         <div
@@ -1693,7 +1693,7 @@
           <template v-else-if="stageCard.kind === 'opening' && matchStage">
             <!--
               羽音との一局は、札の上に羽音の胸から上(立ち絵)と「ライバル」の名札を出す。
-              立ち絵は、この札だけ。ほかの場面(VS画面も)はドット絵(docs/hanane-rival-design.mdの12章)。
+              立ち絵は、この札だけ。ほかの場面(VS画面も)はドット絵(docs/design/hanane-rival-design.mdの12章)。
             -->
             <span v-if="rivalName" class="shogi-game__stage-card-rival" data-stage-card-rival>
               <HananePortrait crop="bust" small :asset-base-url="assetBaseUrl" />
@@ -1701,7 +1701,7 @@
             </span>
             <small>{{ matchStage.eventText }}</small>
             <em v-if="matchStage.longestDay" class="shogi-game__stage-card-longest" data-longest-day>将棋界の一番長い日</em>
-            <!-- 師匠の1年で育てた弟子との一局(docs/disciple-mode-design.mdの32章)。 -->
+            <!-- 師匠の1年で育てた弟子との一局(docs/design/disciple-mode-design.mdの32章)。 -->
             <em v-if="tournamentOpponent?.disciple" class="shogi-game__stage-card-longest" data-stage-card-disciple>弟子との一局</em>
             <em v-else-if="tournamentOpponent?.rivalDisciple" class="shogi-game__stage-card-longest" data-stage-card-disciple>羽音の弟子との一局</em>
             <strong>{{ matchStage.shortLabel ?? matchStage.label }}</strong>
@@ -1720,14 +1720,14 @@
             <span>この手を封筒にしまって、2日目に開けるよ</span>
             <em v-if="unsealView?.predicted" class="shogi-game__stage-card-predict" data-seal-predict>控室の予想は{{ unsealView.predicted }}</em>
           </template>
-          <!-- 2日目の朝(docs/seal-break-design.mdの2-6)。このあと開封の札、そして封じ手が盤に指される。 -->
+          <!-- 2日目の朝(docs/design/seal-break-design.mdの2-6)。このあと開封の札、そして封じ手が盤に指される。 -->
           <template v-else-if="stageCard.kind === 'morning' && matchStage">
             <i class="shogi-game__stage-sun" aria-hidden="true"></i>
             <small>{{ matchStage.eventText }} {{ matchStage.shortLabel ?? matchStage.label }}</small>
             <strong data-morning-card>2日目の朝</strong>
             <span>両対局者が盤の前にそろったよ。立会人が封筒を開けるよ</span>
           </template>
-          <!-- お昼の休憩(docs/title-match-day-design.mdの8-1)。器の絵と、選んだ勝負メシ・一言・相手の注文。 -->
+          <!-- お昼の休憩(docs/design/title-match-day-design.mdの8-1)。器の絵と、選んだ勝負メシ・一言・相手の注文。 -->
           <template v-else-if="stageCard.kind === 'lunch' && lunchShown">
             <i class="shogi-game__stage-bowl" aria-hidden="true"></i>
             <small>{{ lunchShown.title }}</small>
@@ -1757,7 +1757,7 @@
         </div>
       </Transition>
       <!--
-        大会の終局の判子(docs/tournament-match-presence-design.mdの6章)。勝った瞬間に盤の上へ押し、1.2秒で結果の窓へ。
+        大会の終局の判子(docs/design/tournament-match-presence-design.mdの6章)。勝った瞬間に盤の上へ押し、1.2秒で結果の窓へ。
         言葉は期の画面の節目の判子と同じ。盤を触ると、すぐ結果の窓へ進む。負けたときは押さない。
       -->
       <div
@@ -1770,7 +1770,7 @@
       >
         <b>{{ finishStampShown.seal }}</b>
         <span v-if="finishStampShown.title">{{ finishStampShown.title }}</span>
-        <!-- 詰ませて勝ったときの寄せ(docs/mate-finish-design.md)。長い寄せほど目立たせ、自己最長なら添える。 -->
+        <!-- 詰ませて勝ったときの寄せ(docs/design/mate-finish-design.md)。長い寄せほど目立たせ、自己最長なら添える。 -->
         <em v-if="finishMate" :class="['shogi-game__finish-mate', `shogi-game__finish-mate--${finishMate.tier}`]" data-finish-mate>
           {{ finishMate.text }}<small v-if="finishMate.best">自己最長！</small>
         </em>
@@ -1778,7 +1778,7 @@
           <i v-for="piece in 14" :key="piece" :style="{ '--piece': piece }"></i>
         </i>
       </div>
-      <!-- 技の演出(docs/move-waza-design.md)。手筋・囲い・戦法の名前の帯。押せない(盤の操作を止めない)。 -->
+      <!-- 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法の名前の帯。押せない(盤の操作を止めない)。 -->
       <WazaCutin v-if="wazaCutin && !checkCallout && !stageCard" :key="wazaCutin.id" :cutin="wazaCutin" />
       <!-- 囲い完成の知らせ。教室の「囲いを組もう」と同じく、組み上げた瞬間をほめる(技の演出を消しているとき)。 -->
       <Transition name="shogi-game__callout">
@@ -1806,7 +1806,7 @@
     </div>
 
     <!--
-      やこび姫の欄(docs/stable-board-layout-design.md)。台詞と補助(定跡の案内・札)を1つの入れ物に入れる。
+      やこび姫の欄(docs/design/stable-board-layout-design.md)。台詞と補助(定跡の案内・札)を1つの入れ物に入れる。
       縦積みでは盤の下の決まった高さの欄にし、中身が変わっても盤を動かさない。横並びとPCでは包みを消し(display: contents)、
       台詞と補助をそれぞれグリッドに置く。
     -->
@@ -1838,7 +1838,7 @@
           <p v-for="line in recentTalk" :key="`${line.ply}-${line.text}`"><small>{{ line.ply }}手目</small>{{ line.text }}</p>
         </div>
         <div v-if="hintText || guideText" class="shogi-game__dialogue" :class="{ 'shogi-game__dialogue--partner': partnerSpeaking }">
-          <!-- 相棒が話すときは、炎の印の代わりに顔と名前を出す(docs/jantama-reference-design.mdの11章)。 -->
+          <!-- 相棒が話すときは、炎の印の代わりに顔と名前を出す(docs/design/jantama-reference-design.mdの11章)。 -->
           <span v-if="partnerSpeaking" class="shogi-game__dialogue-partner" :data-partner-speaker="partnerSpeaking.id">
             <img
               class="shogi-game__partner-face"
@@ -1898,7 +1898,7 @@
         <h2>{{ openingGuideShown || !phaseGuide ? "定跡の案内" : phaseGuide.title }}</h2>
         <p v-if="openingGuideShown && !openingGuideAvailable" class="shogi-game__opening-guide-note">駒落ちや完成形からの対局では、定跡の道しるべはお休みだよ。</p>
         <!--
-          定跡の案内が終わったら、同じ欄の中身を、中盤は作戦ボード、終盤は寄せの速度計に替える(docs/phase-guide-design.md)。
+          定跡の案内が終わったら、同じ欄の中身を、中盤は作戦ボード、終盤は寄せの速度計に替える(docs/design/phase-guide-design.md)。
           答えの手は言わず、考える場所だけを出す。欄の大きさと位置は変えない。
         -->
         <div
@@ -1949,7 +1949,7 @@
           </div>
         </div>
         <!--
-          作戦は、完成形の小さな盤が描かれた作戦カードで選ぶ(docs/opening-guide-ux-design.md)。
+          作戦は、完成形の小さな盤が描かれた作戦カードで選ぶ(docs/design/opening-guide-ux-design.md)。
           作戦を選んでいないあいだは、何をする欄かを1行で伝えるボタンにたたむ。押すと作戦カードのシートを開く。
           序盤(PLAN_CHOICE_MAX_PLY手目まで)を過ぎたり、今の局面から組める作戦がなくなったりしたら、ボタンごと消す(13章)。
         -->
@@ -2013,7 +2013,7 @@
           </div>
         </div>
         <!--
-          やこび姫の作戦の助言(docs/coach-plan-advice-design.md)。AIが飛車を振る手を強く勧めるときに出す。
+          やこび姫の作戦の助言(docs/design/coach-plan-advice-design.md)。AIが飛車を振る手を強く勧めるときに出す。
           根拠は2手に絞って読み直した点数。「にする」で作戦カードに入れ、矢印と薄い駒で案内する。
         -->
         <div v-if="coachPlanOffer" class="shogi-game__plan-interrupt shogi-game__plan-offer" data-plan-offer role="status">
@@ -2033,7 +2033,7 @@
             <button type="button" data-plan-offer-dismiss @click="dismissCoachPlanOffer">このまま指す</button>
           </div>
         </div>
-        <!-- 囲いの組み替え(docs/opening-guide-ux-design.mdの14-4)。おすすめに任せた囲いを組み始めたあと、相手が振った・角換わりになったら1回だけ聞く。 -->
+        <!-- 囲いの組み替え(docs/design/opening-guide-ux-design.mdの14-4)。おすすめに任せた囲いを組み始めたあと、相手が振った・角換わりになったら1回だけ聞く。 -->
         <div v-if="castleSwitchOffer" class="shogi-game__plan-interrupt shogi-game__castle-switch" data-castle-switch role="status">
           <p><b>囲いの組み替え</b>{{ castleSwitchOffer.text }}</p>
           <div>
@@ -2041,7 +2041,7 @@
             <button type="button" data-castle-switch-dismiss @click="dismissCastleSwitch">このまま</button>
           </div>
         </div>
-        <!-- この先の形(docs/opening-guide-ux-design.mdの14-5)。囲いが完成したら、上の囲いへ続けられる。 -->
+        <!-- この先の形(docs/design/opening-guide-ux-design.mdの14-5)。囲いが完成したら、上の囲いへ続けられる。 -->
         <div v-if="castleEvolveOffer" class="shogi-game__plan-interrupt shogi-game__castle-evolve" data-castle-evolve role="status">
           <p><b>この先の形</b>{{ castleEvolveOffer.from }}から、もっと堅い形へ組めるよ。</p>
           <div>
@@ -2056,7 +2056,7 @@
           </div>
         </div>
         <!--
-          タイトル戦の勝負メシ(docs/title-match-day-design.mdの2章と8章)。20手を越えたら、対局場の名物から選ぶ。
+          タイトル戦の勝負メシ(docs/design/title-match-day-design.mdの2章と8章)。20手を越えたら、対局場の名物から選ぶ。
           強さには関係しない。選ばずに6手指すと「おまかせ」(1品目)が運ばれる。前にこの対局場で勝った品(勝ちメシ)には★。
         -->
         <div v-if="lunchOffer" class="shogi-game__plan-interrupt shogi-game__lunch-offer" data-lunch-offer role="status">
@@ -2073,7 +2073,7 @@
             ><span v-if="item.win" class="shogi-game__lunch-star" aria-hidden="true">★</span>{{ item.meal }}</button>
           </div>
         </div>
-        <!-- 休憩の札(昼休み・2日目の朝)。次に自分が指すまで、ここまでの将棋を盤でふりかえるのを勧める(docs/title-match-day-design.mdの9章)。 -->
+        <!-- 休憩の札(昼休み・2日目の朝)。次に自分が指すまで、ここまでの将棋を盤でふりかえるのを勧める(docs/design/title-match-day-design.mdの9章)。 -->
         <div v-if="dayBreakOffer" class="shogi-game__plan-interrupt shogi-game__day-break" data-day-break role="status">
           <p><b>{{ dayBreakOffer === "lunch" ? "昼休み" : "2日目の朝" }}</b>{{ dayBreakOffer === "lunch" ? "午前の将棋を盤でふりかえる？" : "1日目の将棋を盤でふりかえる？" }}</p>
           <div>
@@ -2192,7 +2192,7 @@
             data-danger-sensor
             @click="toggleDangerSensor"
           >危機<wbr>センサー</button>
-          <!-- 技の演出(docs/move-waza-design.md)。手筋・囲い・戦法を使ったら、名前の帯と光を出す(はじめは付いている)。 -->
+          <!-- 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法を使ったら、名前の帯と光を出す(はじめは付いている)。 -->
           <button
             type="button"
             class="shogi-game__assist-toggle shogi-game__command--waza"
@@ -2202,7 +2202,7 @@
             data-waza-toggle
             @click="toggleWazaEffect"
           >技の<wbr>演出<small v-if="wazaEffectChoice === 'simple'" class="shogi-game__assist-mode">かんたん</small></button>
-          <!-- 危ないマス(docs/coach-advice-expansion-design.mdの14章)。駒を選ぶと、動かすと駒損になる行き先に赤い輪。はじめは消えている。 -->
+          <!-- 危ないマス(docs/design/coach-advice-expansion-design.mdの14章)。駒を選ぶと、動かすと駒損になる行き先に赤い輪。はじめは消えている。 -->
           <button
             type="button"
             class="shogi-game__assist-toggle shogi-game__command--blunder"
@@ -2229,7 +2229,7 @@
     </div>
 
     <!--
-      棋譜解析の欄。スマホ縦と背の低い横画面では「1つの帯」(docs/stable-board-layout-design.mdの8-3)にして、盤を大きく残す:
+      棋譜解析の欄。スマホ縦と背の低い横画面では「1つの帯」(docs/design/stable-board-layout-design.mdの8-3)にして、盤を大きく残す:
       上に振り返り、まん中に細い形勢のグラフ、下に「⏮ ◀ [いまの手] ▶ ⏭ その他」。手の一覧は、いまの手の選択から開く。
     -->
     <section
@@ -2391,7 +2391,7 @@
             @click="skillDiagnosisVisible = !skillDiagnosisVisible"
           >棋力診断：{{ skillDiagnosisVisible ? "表示中" : "非表示" }}</button>
           <button v-if="reviewNavigation.branch" type="button" role="menuitem" @click="analysisMenuOpen = false; returnToMainLine()">本筋に戻る</button>
-          <!-- 研究モードで開く(docs/research-mode-design.mdの4章)。この対局の棋譜を、いま見ている手から研究する。 -->
+          <!-- 研究モードで開く(docs/design/research-mode-design.mdの4章)。この対局の棋譜を、いま見ている手から研究する。 -->
           <button v-if="showHome" type="button" role="menuitem" data-open-research @click="analysisMenuOpen = false; openResearchFromReview()">研究で開く</button>
           <button
             v-if="result?.reason === 'resignation'"
@@ -2439,7 +2439,7 @@
 
     <!--
       図鑑の棚。対局中の「図鑑」から開き、選んだ図鑑を閉じると対局へ戻る。
-      ホームの「しらべる」は図鑑ごとのタイルなので、棚を挟まない(docs/home-roadmap-design.mdの7章)。
+      ホームの「しらべる」は図鑑ごとのタイルなので、棚を挟まない(docs/design/home-roadmap-design.mdの7章)。
     -->
     <div
       v-if="dexShelfOpen"
@@ -2491,7 +2491,7 @@
     </div>
 
     <!--
-      棋力測定の最初の相手を選ぶ札(docs/skill-measure-design.mdの9章)。選んだ目安より少しやさしい相手から始める。
+      棋力測定の最初の相手を選ぶ札(docs/design/skill-measure-design.mdの9章)。選んだ目安より少しやさしい相手から始める。
       札ごとに最初の相手の段級位を書く(押す前に分かるように)。
     -->
     <div
@@ -2525,7 +2525,7 @@
       </div>
     </div>
 
-    <!-- 仲間の盤(団体戦のチラ見。docs/team-battle-design.mdの14章)。のぞいている間も、自分の対局は止めない。 -->
+    <!-- 仲間の盤(団体戦のチラ見。docs/design/team-battle-design.mdの14章)。のぞいている間も、自分の対局は止めない。 -->
     <TeamPeekSheet
       v-if="teamPeekOpen && teamPeekBoards.length"
       :boards="teamPeekBoards"
@@ -2539,7 +2539,7 @@
       @close="teamPeekOpen = false"
     />
     <!--
-      団体戦の仲間の速報の札(docs/team-battle-design.mdの19章の2)。盤の上の端に重ねて6秒出す(盤の大きさは変えない)。
+      団体戦の仲間の速報の札(docs/design/team-battle-design.mdの19章の2)。盤の上の端に重ねて6秒出す(盤の大きさは変えない)。
       押すとその席の仲間の盤を開く。やこび姫の助言を「なし」にしていても出す(チームの大事な知らせ)。
     -->
     <div
@@ -2569,7 +2569,7 @@
       <button type="button" class="shogi-game__team-news-close" aria-label="速報を閉じる" data-team-news-close @click="teamNewsCard = null">×</button>
     </div>
 
-    <!-- 棋力テスト(docs/skill-assessment-design.mdの4章)。札を選んだら、対局の代わりに16問で測る。 -->
+    <!-- 棋力テスト(docs/design/skill-assessment-design.mdの4章)。札を選んだら、対局の代わりに16問で測る。 -->
     <ShogiSkillTest
       v-if="skillTestOpen"
       :asset-base-url="assetBaseUrl"
@@ -2581,7 +2581,7 @@
     />
     <!--
       棋力テストの結果。棋力はテストだけでなく、これまでの勝ち負けと対局の中身を合わせた見立て(棋力カルテ)。
-      測定は竜王戦の難易度を決めるためのものなので、竜王戦へ進む道を主ボタンにする(docs/skill-measure-design.mdの10章)。
+      測定は竜王戦の難易度を決めるためのものなので、竜王戦へ進む道を主ボタンにする(docs/design/skill-measure-design.mdの10章)。
     -->
     <div
       v-if="skillTestReport"
@@ -2610,12 +2610,12 @@
           </li>
         </ul>
         <p v-if="skillTestReportPraise" class="shogi-skill-report__praise">{{ skillTestReportPraise }}</p>
-        <!-- 出てきた手筋の名前(解けたものは色を付ける)。手筋図鑑はホームから開ける(docs/skill-assessment-design.mdの10-7)。 -->
+        <!-- 出てきた手筋の名前(解けたものは色を付ける)。手筋図鑑はホームから開ける(docs/design/skill-assessment-design.mdの10-7)。 -->
         <p v-if="skillTestReport.tesuji.length" class="shogi-skill-report__tesuji" data-skill-report-tesuji>
           出てきた手筋:
           <span v-for="(entry, index) in skillTestReport.tesuji" :key="index" :class="{ 'is-solved': entry.correct }">{{ entry.name }}</span>
         </p>
-        <!-- 大会の難易度のシートから測ったときは、その大会へ戻るのがいちばん大きいボタン(docs/first-play-design.mdの13章)。 -->
+        <!-- 大会の難易度のシートから測ったときは、その大会へ戻るのがいちばん大きいボタン(docs/design/first-play-design.mdの13章)。 -->
         <template v-if="skillTestFromTournament">
           <p class="shogi-game__measure-welcome">{{ skillTestFromTournament }}は難易度{{ ryuoDefaultDifficulty }}がちょうどいいよ</p>
           <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-skill-report-close @click="closeSkillTestReport">{{ skillTestBackLabel }}</button>
@@ -2633,7 +2633,7 @@
     </div>
 
     <!--
-      段級位の作り直し(2026-10-22。docs/level-ladder-design.mdの4章)のあと、前の記録を移した人に1回だけ。
+      段級位の作り直し(2026-10-22。docs/design/level-ladder-design.mdの4章)のあと、前の記録を移した人に1回だけ。
       数字が大きく変わって見えるので、段級位の名前が同じ(か、どれになったか)を先に言う。
     -->
     <div
@@ -2663,7 +2663,7 @@
     </div>
 
     <!--
-      データリセット(docs/data-reset-design.md)。まず消す種類を選び、選んだ種類だけを確認してから消す。
+      データリセット(docs/design/data-reset-design.md)。まず消す種類を選び、選んだ種類だけを確認してから消す。
       消すと元に戻せないので、確認の窓の最初のフォーカスは「戻る」(UI_Nintendo_Implementation.mdの3-1)。
     -->
     <div
@@ -2712,7 +2712,7 @@
       @close="closeSaveTransfer"
       @reset="openResetFromTransfer"
     />
-    <!-- 大会の進み具合は、大会ごとにも選べる(docs/data-reset-design.mdの6章) -->
+    <!-- 大会の進み具合は、大会ごとにも選べる(docs/design/data-reset-design.mdの6章) -->
     <div
       v-if="exhibitResetOpen && resetTournamentList && !resetChoice"
       class="shogi-game__confirm shogi-game__confirm--over-home"
@@ -2845,7 +2845,7 @@
       </form>
     </div>
 
-    <!-- 封じ手の記入の確認(docs/seal-break-design.mdの2-2)。記入したあとは取り消せないので、はじめは「考え直す」を選ぶ。 -->
+    <!-- 封じ手の記入の確認(docs/design/seal-break-design.mdの2-2)。記入したあとは取り消せないので、はじめは「考え直す」を選ぶ。 -->
     <div
       v-if="sealConfirm"
       class="shogi-game__confirm"
@@ -2938,19 +2938,19 @@
             :aria-label="`${gradeName(resultNextGoal.label)}まで${resultNextGoal.percent}%`"
           ><span :style="{ width: `${resultNextGoal.percent}%` }"></span></div>
         </div>
-        <!-- この対局で使えた教室のコツ(docs/nyumon-mode-design.mdの22-3)。 -->
+        <!-- この対局で使えた教室のコツ(docs/design/nyumon-mode-design.mdの22-3)。 -->
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
         </p>
-        <!-- この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
+        <!-- この対局の珍しい出来事(docs/design/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
         <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
           <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
         </p>
-        <!-- この対局で使えるようになった決め手の演出(docs/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
+        <!-- この対局で使えるようになった決め手の演出(docs/design/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
         </p>
-        <!-- 相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
+        <!-- 相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
         <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
           <img
             class="shogi-game__partner-face"
@@ -2960,7 +2960,7 @@
             draggable="false"
           ><span><b>{{ partnerResult.short }}</b>「{{ partnerResult.text }}」<small v-if="partnerResult.gained">絆 Lv{{ partnerResult.level }}<template v-if="partnerResult.levelUp">に深まった！</template><template v-else-if="partnerResult.rest">（次のLvまであと{{ partnerResult.rest }}）</template><template v-else>（いちばん深い絆）</template></small></span>
         </p>
-        <!-- 寄せの速度計の大事な瞬間(docs/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
+        <!-- 寄せの速度計の大事な瞬間(docs/design/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
         <div v-if="gaugeMomentRows.length" class="shogi-game__result-gauge" data-result-gauge>
           <b>{{ PHASE_GUIDE_TEXT.momentsTitle }}</b>
           <button
@@ -3017,7 +3017,7 @@
             強さを1つ下げる・香落ちを同じ大きさで並べる(自動では変えない)。教室と棋力測定の対局には出さない。
           -->
           <!-- 竜王戦の次の相手の対策を終えたら、本番(竜王戦の期の画面)へ。もう一度対策も小さく残す(13-5)。 -->
-          <!-- 研究の対局(docs/research-mode-design.mdの3-6)は、指した手を分岐に入れて研究へ戻るのがいちばん大きいボタン。 -->
+          <!-- 研究の対局(docs/design/research-mode-design.mdの3-6)は、指した手を分岐に入れて研究へ戻るのがいちばん大きいボタン。 -->
           <div v-if="researchMatch" class="shogi-game__result-step" data-research-result>
             <p>指した手は、研究の棋譜に分岐で入るよ。</p>
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-research-return @click="returnToResearch">研究に戻る</button>
@@ -3039,7 +3039,7 @@
               <button type="button" @click="rematch({ handicapId: resultRetrySuggestion.handicapId })">{{ resultRetrySuggestion.handicapLabel }}で挑む</button>
             </div>
           </div>
-          <!-- 勝ったら、次のLvへ(香落ちで勝ったら平手へ)。同じ相手ともう一局は、小さく残す(docs/home-next-adaptive-design.mdの4-2)。 -->
+          <!-- 勝ったら、次のLvへ(香落ちで勝ったら平手へ)。同じ相手ともう一局は、小さく残す(docs/design/home-next-adaptive-design.mdの4-2)。 -->
           <div v-else-if="!tutorialMatch && !measureSession && resultNextStep" class="shogi-game__result-step" data-next-step>
             <p>{{ resultNextStep.reason }}</p>
             <button
@@ -3109,15 +3109,15 @@
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
         </p>
-        <!-- この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
+        <!-- この対局の珍しい出来事(docs/design/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
         <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
           <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
         </p>
-        <!-- この対局で使えるようになった決め手の演出(docs/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
+        <!-- この対局で使えるようになった決め手の演出(docs/design/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
         </p>
-        <!-- 相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
+        <!-- 相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
         <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
           <img
             class="shogi-game__partner-face"
@@ -3127,7 +3127,7 @@
             draggable="false"
           ><span><b>{{ partnerResult.short }}</b>「{{ partnerResult.text }}」<small v-if="partnerResult.gained">絆 Lv{{ partnerResult.level }}<template v-if="partnerResult.levelUp">に深まった！</template><template v-else-if="partnerResult.rest">（次のLvまであと{{ partnerResult.rest }}）</template><template v-else>（いちばん深い絆）</template></small></span>
         </p>
-        <!-- 寄せの速度計の大事な瞬間(docs/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
+        <!-- 寄せの速度計の大事な瞬間(docs/design/phase-guide-design.mdの10章)。押すと、その局面から検討する。 -->
         <div v-if="gaugeMomentRows.length" class="shogi-game__result-gauge" data-result-gauge>
           <b>{{ PHASE_GUIDE_TEXT.momentsTitle }}</b>
           <button
@@ -3140,13 +3140,13 @@
             @click="openGaugeMoment(moment.ply)"
           >{{ moment.move }}手目 {{ moment.text }}<em>{{ moment.outcome }}</em></button>
         </div>
-        <!-- タイトル戦で勝った局の勝負メシは「勝ちメシ」。次に同じ対局場で選ぶとき★が付く(docs/title-match-day-design.mdの8-4)。 -->
+        <!-- タイトル戦で勝った局の勝負メシは「勝ちメシ」。次に同じ対局場で選ぶとき★が付く(docs/design/title-match-day-design.mdの8-4)。 -->
         <p v-if="resultMeal" class="shogi-game__result-meal" data-result-meal>
           <b>勝ちメシ</b><span aria-hidden="true">★</span>{{ resultMeal.meal }}<small>{{ resultMeal.venue }}</small>
         </p>
-        <!-- この1局で決まったことの1行。団体戦はチームの試合の結果(docs/team-battle-design.mdの3章)、棋士の1年は予選突破・敗退・タイトル獲得など(docs/pro-year-design.md)。 -->
+        <!-- この1局で決まったことの1行。団体戦はチームの試合の結果(docs/design/team-battle-design.mdの3章)、棋士の1年は予選突破・敗退・タイトル獲得など(docs/design/pro-year-design.md)。 -->
         <p v-if="!ryuoGame.replay && tournamentLine" class="shogi-game__tournament-title" data-result-line>{{ tournamentLine }}</p>
-        <!-- 相手が師匠の1年で育てた弟子なら、恩返しか師匠の壁(docs/disciple-mode-design.mdの31章)。 -->
+        <!-- 相手が師匠の1年で育てた弟子なら、恩返しか師匠の壁(docs/design/disciple-mode-design.mdの31章)。 -->
         <p v-if="!ryuoGame.replay && ongaeshiText" class="shogi-game__tournament-title" data-result-ongaeshi>{{ ongaeshiText }}</p>
         <p v-if="ryuoGame.replay" class="shogi-game__tournament-title">千日手になりました。先後を入れ替えて、指し直します。</p>
         <p v-else-if="tournamentResult.done" class="shogi-game__tournament-title">{{ tournamentResult.doneText }}</p>
@@ -3157,14 +3157,14 @@
             {{ tournamentResult.done ? "結果を見る" : tournamentResult.back }}
           </button>
           <button v-if="resultKansenki" type="button" class="shogi-game__analysis-button" data-kansenki-open @click="kansenkiShown = resultKansenki">観戦記を読む</button>
-          <!-- 自分の対局を、解説とコメントつきの中継で振り返る(docs/mate-finish-design.md)。 -->
+          <!-- 自分の対局を、解説とコメントつきの中継で振り返る(docs/design/mate-finish-design.md)。 -->
           <button v-if="lastMyRelayKey && !ryuoGame.replay" type="button" class="shogi-game__analysis-button" data-my-relay @click="watchOwnRelay">中継で振り返る</button>
           <button type="button" class="shogi-game__analysis-button" @click="startKifuAnalysis">棋譜解析</button>
           <button type="button" class="shogi-game__analysis-button" @click="leaveFinishedMatch({ toHome: true })">{{ showHome ? "ホームへ" : "対局準備" }}</button>
         </div>
       </div>
     </div>
-    <!-- タイトル戦の1日目のまとめと観戦記(docs/title-match-day-design.md)。結果の窓の上にも重ねて開く。 -->
+    <!-- タイトル戦の1日目のまとめと観戦記(docs/design/title-match-day-design.md)。結果の窓の上にも重ねて開く。 -->
     <TitleDaySheet
       v-if="daySummaryOpen && daySummaryView"
       mode="summary"
@@ -3231,7 +3231,7 @@
         <h2 id="measure-result-title">棋力測定の結果</h2>
         <!--
           測れる手が足りないときは、相手の強さを近づけて、もう1局(手は持ち越して合わせて診断する)。
-          最初の1局を含めて3局まで。docs/skill-measure-design.md
+          最初の1局を含めて3局まで。docs/design/skill-measure-design.md
         -->
         <template v-if="skillDiagnosis.insufficient && measureNext">
           <p class="shogi-game__measure-rating" data-measure-short>
@@ -3256,7 +3256,7 @@
           </p>
         </template>
         <!--
-          棋力測定は、竜王戦・名人戦のちょうどいい難易度を決めるためのもの(docs/skill-measure-design.mdの10章)。
+          棋力測定は、竜王戦・名人戦のちょうどいい難易度を決めるためのもの(docs/design/skill-measure-design.mdの10章)。
           測れたら(測りきれなくても、続けて測らないなら)、竜王戦へ進む道を主ボタンにして、結果の札のいちばん上に置く。
           ホーム画面がない表示では、大会の画面がないので出さない。
         -->
@@ -3275,7 +3275,7 @@
         </div>
         <template v-if="!skillDiagnosis.insufficient">
           <!--
-            推定の幅が広いときは、推定したLvの相手ともう1局指して確かめられる(上げ下げ式。docs/skill-measure-design.mdの8・11章)。
+            推定の幅が広いときは、推定したLvの相手ともう1局指して確かめられる(上げ下げ式。docs/design/skill-measure-design.mdの8・11章)。
             竜王戦への道を先にし、確かめは選べる形で添える(10章)。
           -->
           <div v-if="measureNext?.kind === 'confirm'" class="shogi-game__measure-confirm" data-measure-confirm>
@@ -3877,7 +3877,7 @@ const loadBrainTraining = () => import("../brain/ShogiBrainTraining.vue");
 const loadYakobiNote = () => import("../note/YakobiNote.vue");
 const loadTournament = () => import("../events/ShogiTournament.vue");
 const loadSkillTest = () => import("../skill/ShogiSkillTest.vue");
-// 読み込めなかったら(公開し直して古い部分のファイルが無いなど)、黙らずに読み込み直すか一言で知らせる(docs/chunk-reload-design.md)。
+// 読み込めなかったら(公開し直して古い部分のファイルが無いなど)、黙らずに読み込み直すか一言で知らせる(docs/design/chunk-reload-design.md)。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyScreen = (loader: () => Promise<any>) => defineAsyncComponent({
   loader,
@@ -3892,7 +3892,7 @@ const ShogiOpeningDex = lazyScreen(loadOpeningDex);
 const ShogiReferenceDex = lazyScreen(loadReferenceDex);
 const ShogiTutorial = lazyScreen(loadTutorial);
 const ShogiProblemSet = lazyScreen(loadProblemSet);
-/** 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。大会の画面の中に出すが、問題のデータを読むので遅れて読む。 */
+/** 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。大会の画面の中に出すが、問題のデータを読むので遅れて読む。 */
 const TsumeChampionship = lazyScreen(() => import("../problems/TsumeChampionship.vue"));
 const ShogiBrainTraining = lazyScreen(loadBrainTraining);
 const ShogiStory = lazyScreen(() => import("../story/ShogiStory.vue"));
@@ -3941,7 +3941,7 @@ const props = defineProps({
   /** ホームにデータリセットを出す。確認後、記録を消して読み直す。公開game.htmlでは既定で有効。 */
   exhibit: { type: Boolean, default: false },
 });
-// Googleアカウントでの同期(docs/cloud-sync-design.md)。各画面が保存を書く前の記録で「この端末が変わったか」を決めるため、準備の最初に呼ぶ。
+// Googleアカウントでの同期(docs/design/cloud-sync-design.md)。各画面が保存を書く前の記録で「この端末が変わったか」を決めるため、準備の最初に呼ぶ。
 const cloudSync = useCloudSync({ enabled: props.showHome, onChoose: () => openCloudChoice(), canApply: () => canApplyCloudSave() });
 const { status: cloudSyncStatus, statusText: cloudSyncStatusText, toast: cloudSyncToast, signedIn: cloudSyncSignedIn } = cloudSync;
 
@@ -3952,7 +3952,7 @@ type MatchKind = "normal" | "learning" | "tournament";
 type LearningStartType = "standard" | "handicap" | "formation";
 const matchKind = ref<MatchKind>("normal");
 const freeOpponent = ref<GameMode>(props.mode === "local" ? "local" : "cpu");
-// 自由対局のCPUの考え方。engineはやねうら王の強さの表、reasonは将棋AI(論理)(docs/disciple-mode-design.mdの41章)。
+// 自由対局のCPUの考え方。engineはやねうら王の強さの表、reasonは将棋AI(論理)(docs/design/disciple-mode-design.mdの41章)。
 const cpuBrain = ref<"engine" | "reason">("engine");
 /** 将棋AI(論理)の強さ(4つの能力値をそろえたLv)。 */
 const reasonLevel = ref(DEFAULT_REASON_LEVEL);
@@ -3971,7 +3971,7 @@ const learningUndoLimit = ref(3);
 const learningStartLabel = ref("");
 const attackGuideEnabled = ref(false);
 /**
- * 駒の損得の表示(docs/material-guide-design.md)。付けると、状態表示に自分から見た駒の損得を出し、駒を取ったマスに数字を浮かべる。
+ * 駒の損得の表示(docs/design/material-guide-design.md)。付けると、状態表示に自分から見た駒の損得を出し、駒を取ったマスに数字を浮かべる。
  * 付け外しは端末に覚える(補助は本人が選ぶ。U:4-1)。
  */
 const MATERIAL_GUIDE_KEY = "yacobihime:shogi-match:material-guide:v1";
@@ -3983,7 +3983,7 @@ const materialGuideEnabled = ref((() => {
   }
 })());
 /**
- * 危機感知センサー(docs/coach-advice-expansion-design.mdの12章)。相手が指した直後、取られて損をする自分の駒に赤い輪を出し、
+ * 危機感知センサー(docs/design/coach-advice-expansion-design.mdの12章)。相手が指した直後、取られて損をする自分の駒に赤い輪を出し、
  * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と7級までの相手)。
  */
 const DANGER_SENSOR_KEY = "yacobihime:shogi-match:danger-sensor:v1";
@@ -4043,11 +4043,11 @@ function isBlackMoveIndex(index: number) {
 }
 
 function matchHintAllowance() {
-  // 研究の対局は、感想戦と同じく閃きを何回でも使える(docs/research-mode-design.mdの3-6)。
+  // 研究の対局は、感想戦と同じく閃きを何回でも使える(docs/design/research-mode-design.mdの3-6)。
   if (researchMatch.value) return Number.POSITIVE_INFINITY;
   // 棋力測定では、閃き(最善手を教える)を使えない。使うと、その手の損が測れなくなる。
   if (measureMode.value) return 0;
-  // 棋士の1年の公式戦は、調子と対策の当たりで閃きが増減する(docs/pro-year-design.mdの13-3の3)。
+  // 棋士の1年の公式戦は、調子と対策の当たりで閃きが増減する(docs/design/pro-year-design.mdの13-3の3)。
   const proYearBonus = matchKind.value === "tournament" && ryuoGame.value?.event === "pro-year" ? Number(proYearState.value?.pending?.hintBonus ?? 0) : 0;
   if (proYearBonus) {
     const base = assistAllowance(Number(tournamentSeasonOf(ryuoGame.value)?.settings?.hintLimit ?? 3));
@@ -4116,7 +4116,7 @@ const openingDexInitialId = ref("");
 // 駒図鑑・手筋図鑑・将棋界図鑑のうち、開いているもの。
 const referenceDexKind = ref<"" | "piece" | "tesuji" | "world" | "glossary" | "kifu">("");
 /*
- * 来た場所へ戻る(UD:3-2 導線のルール。docs/return-path-design.md)。ノートから開いた図鑑・対局準備・棋力テストは、閉じるとノートへ戻る。
+ * 来た場所へ戻る(UD:3-2 導線のルール。docs/design/return-path-design.md)。ノートから開いた図鑑・対局準備・棋力テストは、閉じるとノートへ戻る。
  * 図鑑の戦法占いから開いた対局準備は、図鑑へ戻る。先へ進んだら(対局を始めた・大会へ進んだ)忘れる。
  */
 const dexFromNote = ref(false);
@@ -4127,7 +4127,7 @@ watch(() => dexOpen.value || Boolean(referenceDexKind.value), (open) => {
 });
 type PregameReturn = { to: "note" } | { to: "dex"; fromNote: boolean } | null;
 const pregameReturn = ref<PregameReturn>(null);
-/** 対局準備の左上の戻るボタンの言葉(押すと来た場所へ。docs/return-path-design.mdの5章)。 */
+/** 対局準備の左上の戻るボタンの言葉(押すと来た場所へ。docs/design/return-path-design.mdの5章)。 */
 const pregameBackLabel = computed(() => "戻る");
 /** 対局準備の「←」と戻る操作。開いた元(ノート・図鑑)があればそこへ、なければタイトルへ。 */
 function leavePregame() {
@@ -4144,7 +4144,7 @@ function leavePregame() {
 /** ノートのコレクションから開いた作戦カード。選ばずに閉じたら、対局準備を通さずにノートへ戻る。 */
 let planSheetFromNote = false;
 /**
- * 棋力テストを始めた場所(docs/first-play-design.mdの13章・docs/return-path-design.md)。やめたとき・結果を閉じたときにそこへ戻る。
+ * 棋力テストを始めた場所(docs/design/first-play-design.mdの13章・docs/design/return-path-design.md)。やめたとき・結果を閉じたときにそこへ戻る。
  * 対局準備の強さのシートからなら、見立てたLvを強さにして戻る。大会の難易度のシートからなら、その大会の入口へ戻る。
  */
 type MeasureOrigin = "" | "note" | "pregame" | "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year";
@@ -4195,7 +4195,7 @@ const DEX_SHELF = [
   { kind: "opening", label: "定跡図鑑", desc: "戦法と囲い" },
   { kind: "world", label: "将棋界図鑑", desc: "棋士とタイトル" },
   { kind: "glossary", label: "用語辞典", desc: "ことばの意味" },
-  // 棋譜図鑑(docs/kifu-dex-design.md)。名手の対局を1手ずつ並べる。
+  // 棋譜図鑑(docs/design/kifu-dex-design.md)。名手の対局を1手ずつ並べる。
   { kind: "kifu", label: "棋譜図鑑", desc: "名手の対局" },
 ] as const;
 type DexKind = (typeof DEX_SHELF)[number]["kind"];
@@ -4222,7 +4222,7 @@ function openDexFromShelf(kind: DexKind) {
   dexFromMatch.value = true;
   openDex(kind);
 }
-/** ホームの「しらべる」の図鑑のタイル。棚を挟まずにその図鑑を開き、閉じるとしらべるのタブへ戻る(docs/home-roadmap-design.mdの7章)。 */
+/** ホームの「しらべる」の図鑑のタイル。棚を挟まずにその図鑑を開き、閉じるとしらべるのタブへ戻る(docs/design/home-roadmap-design.mdの7章)。 */
 function openDexFromHome(kind: DexKind) {
   dexFromMatch.value = false;
   openDex(kind);
@@ -4234,22 +4234,22 @@ const referenceDexView = ref<InstanceType<typeof ShogiReferenceDexComponent> | n
 // やこび姫の将棋問題集を開いているか。
 const problemSetOpen = ref(false);
 const problemSetView = ref<InstanceType<typeof ShogiProblemSetComponent> | null>(null);
-// 脳トレ道場(docs/brain-training-design.md)を開いているか。
+// 脳トレ道場(docs/design/brain-training-design.md)を開いているか。
 const brainTrainingOpen = ref(false);
-// ---- 物語(docs/story-mode-design.md)。ホームの「物語」から開くストーリー選択。
+// ---- 物語(docs/design/story-mode-design.md)。ホームの「物語」から開くストーリー選択。
 const storyOpen = ref(false);
 const storyView = ref<{ goBack: () => boolean } | null>(null);
 function openStory() {
   storyOpen.value = true;
 }
-// ---- 師匠の1年(docs/disciple-mode-design.md)。ホームの「師匠の1年」から開く。
+// ---- 師匠の1年(docs/design/disciple-mode-design.md)。ホームの「師匠の1年」から開く。
 const discipleOpen = ref(false);
 const discipleView = ref<{ goBack: () => boolean } | null>(null);
 function openDisciple() {
   discipleOpen.value = true;
 }
 /**
- * 団体戦で見たノベルの場面を、物語のサブの話として開く(docs/story-mode-design.mdの3章の7)。
+ * 団体戦で見たノベルの場面を、物語のサブの話として開く(docs/design/story-mode-design.mdの3章の7)。
  * 物語の処理は押したときに読み込む(最初に読むJSに入れない)。読めなくても、物語の画面を開いたときに拾い直す。
  */
 function unlockStorySceneLater(sceneId: string) {
@@ -4263,7 +4263,7 @@ function unlockStorySceneLater(sceneId: string) {
     });
 }
 const brainTrainingView = ref<InstanceType<typeof ShogiBrainTrainingComponent> | null>(null);
-// ---- 研究モード(docs/research-mode-design.md)。ホームの「研究」・検討の「研究で開く」・研究の対局から戻ったときに開く。
+// ---- 研究モード(docs/design/research-mode-design.md)。ホームの「研究」・検討の「研究で開く」・研究の対局から戻ったときに開く。
 const researchOpen = ref(false);
 // 開くたびに作り直す(開く研究・戻す手順を、開いたときの値で決めるため)。
 const researchKey = ref(0);
@@ -4353,7 +4353,7 @@ function dismissLadderNoticeDialog() {
 /** 自由対局の中身の記録(core/skill/play-insight.mjs)。見立ての内容の強さと、弱点の練習に使う。 */
 const playInsight = ref(loadPlayInsight(browserStorage()));
 /**
- * 棋力カルテ(core/skill/skill-profile.mjs。docs/skill-assessment-design.mdの6章)。棋力テストの結果と札・申告の幅を持ち、
+ * 棋力カルテ(core/skill/skill-profile.mjs。docs/design/skill-assessment-design.mdの6章)。棋力テストの結果と札・申告の幅を持ち、
  * CPUとの勝ち負け(レーティングの履歴)・対局の場面採点(playInsightの要約)と合わせて、棋力と幅を見立てる。
  */
 const skillProfile = ref(loadSkillProfile(browserStorage()));
@@ -4403,11 +4403,11 @@ type RyuoGame = {
   outcome?: "win" | "loss";
   replay?: boolean;
   event?: TournamentEvent;
-  /** 対局を始めたときの舞台(docs/match-stage-design.md)。終局後に期が次の局へ進んでも、この局の札のまま。 */
+  /** 対局を始めたときの舞台(docs/design/match-stage-design.md)。終局後に期が次の局へ進んでも、この局の札のまま。 */
   stage?: MatchStage | null;
-  /** タイトル戦(二日制)の記録。勝率・考えた時間・勝負メシ・封じ手(docs/title-match-day-design.md)。 */
+  /** タイトル戦(二日制)の記録。勝率・考えた時間・勝負メシ・封じ手(docs/design/title-match-day-design.md)。 */
   day?: ReturnType<typeof emptyDay>;
-  /** 公式戦でない対局(棋士の1年の研究会・将棋まつりの指導対局。docs/pro-year-design.mdの10章)。観戦記は書かない。 */
+  /** 公式戦でない対局(棋士の1年の研究会・将棋まつりの指導対局。docs/design/pro-year-design.mdの10章)。観戦記は書かない。 */
   practice?: boolean;
 };
 const ryuoCareer = ref(loadCareer(browserStorage()));
@@ -4435,7 +4435,7 @@ let ryuoCpuMoves: { ply: number; kind: string; traits: string[] }[] = [];
 const ryuoView = computed(() => (ryuoSeason.value ? describeSeason(ryuoSeason.value) : null));
 const ryuoOpponent = computed(() => (ryuoGame.value ? tournamentSeasonOf(ryuoGame.value)?.players?.[ryuoGame.value.opponentId] ?? null : null));
 /*
- * 大会の相手を生きて見せる・ほかの対局の速報(docs/tournament-match-presence-design.mdの2章と4章)。
+ * 大会の相手を生きて見せる・ほかの対局の速報(docs/design/tournament-match-presence-design.mdの2章と4章)。
  * 顔の表情は、助言の読みのプレイヤーから見た評価値で決める(助言が「なし」なら、ふつうの顔のまま)。
  */
 const PRESENCE_LINE_MS = { speech: 2500, trait: 3500, news: 6000, room: 4000 } as const;
@@ -4446,7 +4446,7 @@ const reasonThought = ref<{ id: number; lines: string[]; text: string; ply: numb
 let reasonExpects = "";
 const presenceLine = ref<{ id: number; kind: "speech" | "trait" | "news" | "room"; tone: string; text: string } | null>(null);
 /**
- * 団体戦の仲間の速報の札(docs/team-battle-design.mdの19章の2)。盤の上の端に重ねて6秒出す(盤の大きさを変えない)。
+ * 団体戦の仲間の速報の札(docs/design/team-battle-design.mdの19章の2)。盤の上の端に重ねて6秒出す(盤の大きさを変えない)。
  * 押すと、その席の仲間の盤を開く。teamMarksは、知らせた席の○●(「仲間」のボタンに出す)。
  */
 type TeamNewsCard = {
@@ -4480,11 +4480,11 @@ const matchSky = computed(() => skyPhase(moveCount.value));
 /** 勝って終局したときの判子。期の結果を記録したときの節目から決める。 */
 const FINISH_STAMP_MS = 1200;
 const FINISH_STAMP_SOUND_AT = 300;
-/** この終局で流した決め手の演出の長さ(判子を出す長さを、これより短くしない。docs/jantama-reference-design.mdの10章)。 */
+/** この終局で流した決め手の演出の長さ(判子を出す長さを、これより短くしない。docs/design/jantama-reference-design.mdの10章)。 */
 let finishFxMs = 0;
 const finishStampShown = ref<null | { id: number; seal: string; title: string; size: string; confetti: boolean }>(null);
 /**
- * 大会で詰ませて勝ったときの寄せ(docs/mate-finish-design.md)。何手詰めか、寄せの最初の手数、重さ、言葉、自己最長か。
+ * 大会で詰ませて勝ったときの寄せ(docs/design/mate-finish-design.md)。何手詰めか、寄せの最初の手数、重さ、言葉、自己最長か。
  * 判子の下と結果の窓に出し、観戦記と自分の対局の中継にも残す。
  */
 type FinishMate = { plies: number; from: number; tier: string; label: string; text: string; best: boolean };
@@ -4557,7 +4557,7 @@ function resetPresence() {
   finishCrowned = false;
 }
 /**
- * 大会の対局の、各手の考えた時間(秒)。両者の手を数える(自分の対局の中継で、考慮時間として見せる。docs/mate-finish-design.md)。
+ * 大会の対局の、各手の考えた時間(秒)。両者の手を数える(自分の対局の中継で、考慮時間として見せる。docs/design/mate-finish-design.md)。
  * 待ったで戻したら、戻した手数より後を消す。
  */
 let moveSeconds: number[] = [];
@@ -4595,7 +4595,7 @@ function saveOwnGame(matchResult: MatchResult) {
   return myRelayKey(record);
 }
 /*
- * ふつうの期の、対局後の回戦の中継ボード(docs/tournament-relay-design.mdの35章)。自分の対局を記録する前の期(before)と勝ち負け、
+ * ふつうの期の、対局後の回戦の中継ボード(docs/design/tournament-relay-design.mdの35章)。自分の対局を記録する前の期(before)と勝ち負け、
  * 自分の対局の中継の項目、対局中に速報で伝えた対局([勝者, 敗者])を控え、大会の画面に戻ったときにボードで見る。
  * 見終えたら(途中で戻っても)、終わった本局の結果で回戦を決め直す(replayUserRound)。ボードのあいだ、大会の画面には記録する前の期を見せる
  * (次の相手が決まるのは回戦が終わってから)。
@@ -4796,13 +4796,13 @@ watch(result, (value) => {
   if (!value || value.winner === null || !tournamentOpponent.value) return;
   sayOpponent(value.winner === humanColor.value ? "loss" : "win");
 });
-/** いま指している大会の1局の舞台(対局の札・開幕の札・名札の肩書。docs/match-stage-design.md)。 */
+/** いま指している大会の1局の舞台(対局の札・開幕の札・名札の肩書。docs/design/match-stage-design.md)。 */
 const matchStage = computed(() => (matchKind.value === "tournament" && matchStarted.value ? ryuoGame.value?.stage ?? null : null));
 
-// ---- 名人戦(順位戦から名人へ。docs/meijin-design.md)。竜王戦とは別々の暦で進む。
+// ---- 名人戦(順位戦から名人へ。docs/design/meijin-design.md)。竜王戦とは別々の暦で進む。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const meijinCareer = ref<any>(loadMeijinCareer(browserStorage()));
-// 順位戦の世界は名簿に1つ(docs/player-world-note-design.mdの2章)。前の保存(名人戦のキャリアのleague)は、ここで名簿へ移す。
+// 順位戦の世界は名簿に1つ(docs/design/player-world-note-design.mdの2章)。前の保存(名人戦のキャリアのleague)は、ここで名簿へ移す。
 {
   const migrated = ensureJunniWorld(ryuoRoster.value, meijinCareer.value);
   if (migrated.changed) {
@@ -4819,7 +4819,7 @@ const meijinSeason = shallowRef<any>((() => {
 })());
 const meijinView = computed(() => describeMeijinSeason(meijinSeason.value));
 
-// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/tournament-design.mdの「決めたこと（2026-12-11）」。
+// ---- 棋界ニュース(案A)と棋士人生の目標(案D)。docs/design/tournament-design.mdの「決めたこと（2026-12-11）」。
 // 判子の記録は、はじめて読むときに、いままでに越えた段を判子なしで記録する(まとめて押されないように)。
 const goalMarks = ref<string[]>(ensureGoalMarks(browserStorage(), { ryuo: ryuoCareer.value, meijin: meijinCareer.value }));
 const tournamentGoalsView = computed(() => tournamentGoals({ ryuo: ryuoCareer.value, meijin: meijinCareer.value, marks: goalMarks.value }));
@@ -4893,7 +4893,7 @@ function tournamentSeasonOf(game: RyuoGame | null) {
   return EVENT_PARTS[event].season(tournamentHosts[event].state());
 }
 /**
- * 竜王戦の次の相手の対策(学習対局。docs/home-next-adaptive-design.mdの13-5)。レーティングにも竜王戦にも数えない。
+ * 竜王戦の次の相手の対策(学習対局。docs/design/home-next-adaptive-design.mdの13-5)。レーティングにも竜王戦にも数えない。
  * 相手の棋風と特殊能力・得意戦法で指し、盤の名札に「（対策）」を添える。
  */
 const ryuoCounter = ref<{ opponentId: string; label: string; key: string } | null>(null);
@@ -4909,12 +4909,12 @@ const ryuoHolder = computed(() => {
 });
 /** 竜王戦の対局から戻ったところ。竜王への道で、前の段から登る動きを見せる。 */
 const tournamentFromGame = ref(false);
-/** 大会の画面を開いたら、すぐ見る自分の対局の中継の鍵(終局の「中継で振り返る」。docs/mate-finish-design.md)。 */
+/** 大会の画面を開いたら、すぐ見る自分の対局の中継の鍵(終局の「中継で振り返る」。docs/design/mate-finish-design.md)。 */
 const tournamentRelayKey = ref("");
 /** 大会の難易度のおすすめ。1局あたり勝率7割を目安にする難易度。 */
 const ryuoDefaultDifficulty = computed(() => recommendedDifficulty(ratingLevel(ratingState.value.rating)));
 /**
- * 世界の物差し(core/world/tournament-world.mjs。docs/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準を、
+ * 世界の物差し(core/world/tournament-world.mjs。docs/design/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準を、
  * 竜王戦・名人戦・奨励会・研修会で共有し、期をまたいで使い続ける。入口では「いつもの世界」の番号を選んでおく。
  */
 const tournamentWorld = ref(loadTournamentWorld(browserStorage()));
@@ -4926,7 +4926,7 @@ const tournamentWorldReview = computed(() => worldReview({
 /**
  * 入口で選んだ番号から世界を決めて保存し、期の設定に入れる値(基準の棋士を指させるLv)を返す。
  * 分身を出場させる期(keep: false)は、その期の世界を決めるだけで「いつもの世界」は変えない。いつもの世界は、
- * やこびノートの能力値の物差しでもあるので、分身の期の難易度で自分の能力値が動かないようにする(docs/tournament-relay-design.mdの40章)。
+ * やこびノートの能力値の物差しでもあるので、分身の期の難易度で自分の能力値が動かないようにする(docs/design/tournament-relay-design.mdの40章)。
  */
 function commitTournamentWorld(difficulty: number, { keep = true }: { keep?: boolean } = {}) {
   // 番号がない(研修会からの編入など)ときは、いつもの世界のまま(なければ前の換算)。
@@ -4994,25 +4994,25 @@ onBeforeUnmount(() => { if (measureTipTimer) clearInterval(measureTipTimer); });
 const measureReportDismissed = ref(false);
 /**
  * はじめての案内から始めた棋力測定の答え(少し指せる・よく指している)。測れたら、結果をそのままレーティングにし、
- * 結果の画面に竜王戦への道を出す(docs/first-play-design.mdの5-2)。対局準備・ホームへ戻ると捨てる。
+ * 結果の画面に竜王戦への道を出す(docs/design/first-play-design.mdの5-2)。対局準備・ホームへ戻ると捨てる。
  */
 const measureWelcome = ref<"" | "some" | "player">("");
 /**
  * 測る前の目安(最初に選んだ札の幅と、測定を始める前の最近のCPUとの対局の勝ち負け。skill-estimate.mjsのmeasurePrior)。
  * 測定を始めるときに作り、続けて測る間は持ち越す。棋力は「CPUと五分に指せるLv」なので、実績を診断に入れる
- * (docs/skill-measure-design.mdの11章)。
+ * (docs/design/skill-measure-design.mdの11章)。
  */
 type MeasurePrior = { band: number[] | null; results: { opponent: number; score: number }[] };
 const measurePriorState = ref<MeasurePrior | null>(null);
 /**
  * 測れる手が足りなかった測定対局から持ち越した手と、その対局の数。次の測定対局の手と合わせて診断する。
- * 測定の対局を続けている間だけ持ち、対局準備・ホームへ戻ると捨てる(docs/skill-measure-design.md)。
+ * 測定の対局を続けている間だけ持ち、対局準備・ホームへ戻ると捨てる(docs/design/skill-measure-design.md)。
  */
 /** 測定対局の勝ち負け(相手のLvと、勝ち1・引き分け0.5・負け0)。棋力診断で、手の損と合わせて使う。 */
 type MeasureResult = { opponent: number; score: number };
 const measureCarry = ref<{ moves: { loss: number; standing: number }[]; games: number; results: MeasureResult[] } | null>(null);
 /**
- * 棋力測定の対局中の札(docs/skill-measure-design.mdの6章)。対局中だけ出す(終局後は測定中・結果の札が出る)。
+ * 棋力測定の対局中の札(docs/design/skill-measure-design.mdの6章)。対局中だけ出す(終局後は測定中・結果の札が出る)。
  * 続けて測る2局目からは、前の対局の勝ち負けと合わせて測ることを添える。
  */
 const measureBand = computed(() => {
@@ -5025,7 +5025,7 @@ const measureBand = computed(() => {
   };
 });
 /**
- * 測定の1局目は指導対局(docs/skill-measure-design.mdの13章)。相手は強めに読んで、形勢を「あなたが少しリード」の帯へ
+ * 測定の1局目は指導対局(docs/design/skill-measure-design.mdの13章)。相手は強めに読んで、形勢を「あなたが少しリード」の帯へ
  * 少しずつ寄せ、あなたの駒に当てる手(守れるかの問い)を選ぶ。勝ち負けは相手が加減したのでレーティングに数えず、
  * 指し手の中身(場面採点)で測る。続けて指す「確かめの1局」(持ち越しがある局)は本気で指す。
  */
@@ -5040,7 +5040,7 @@ const recommendedStrengthPreset = computed(() => {
   return CPU_STRENGTH_PRESETS.find((preset) => preset.level === level)!;
 });
 /**
- * 次の対局の見立て(core/home/play-coach.mjs。docs/home-next-adaptive-design.md)。勝ち越せそうな相手のLvと、勧める理由。
+ * 次の対局の見立て(core/home/play-coach.mjs。docs/design/home-next-adaptive-design.md)。勝ち越せそうな相手のLvと、勧める理由。
  * 「つぎはこれ」の対局・対局準備のおすすめ・終盤戦の相手に使う。
  */
 const playPlan = computed(() => recommendPlay(ratingState.value, {
@@ -5138,10 +5138,10 @@ const guideText = ref(INITIAL_GUIDE_TEXT);
  * 助言以外の文(定跡の案内など)に替わったら、鍵を消す(理由のボタンを出さない)。
  */
 const currentAdviceKey = ref("");
-/** いまの助言の「なぜ？」で言う、その手の中身(最善手の手筋の名前など。docs/coach-advice-expansion-design.mdの11-4)。なければ鍵で決まる一般の理由。 */
+/** いまの助言の「なぜ？」で言う、その手の中身(最善手の手筋の名前など。docs/design/coach-advice-expansion-design.mdの11-4)。なければ鍵で決まる一般の理由。 */
 const currentAdviceReason = ref("");
 /**
- * いまの助言の「なぜ？」が手筋の名前のとき、その手筋の図鑑の項目(docs/coach-advice-expansion-design.mdの13章)。
+ * いまの助言の「なぜ？」が手筋の名前のとき、その手筋の図鑑の項目(docs/design/coach-advice-expansion-design.mdの13章)。
  * 理由の隣の「？」で、対局の上に図鑑を開く。
  */
 type ReasonDex = { kind: "tesuji" | "glossary"; id: string; name: string };
@@ -5250,7 +5250,7 @@ const suspendConfirmOpen = ref(false);
 const discardSuspendedPending = ref<(() => void) | null>(null);
 /**
  * プレイヤー名(core/progress/player-name.mjs)。入れていなければ空。
- * 入れ方は「そのまま」と「名字と名前に分ける」(docs/player-name-design.md の2章)。分けたときは、呼びかけ(「○○さん」)に名字を使う。
+ * 入れ方は「そのまま」と「名字と名前に分ける」(docs/design/player-name-design.md の2章)。分けたときは、呼びかけ(「○○さん」)に名字を使う。
  */
 const playerProfile = ref(loadPlayerProfile(browserStorage()));
 const playerName = computed(() => playerProfile.value.name);
@@ -5285,7 +5285,7 @@ function acceptPlayerName() {
     saveSeason(browserStorage(), renamed);
   }
 }
-/** 賞状帳(core/events/season-award.mjs、docs/season-award-design.md)。竜王戦・名人戦の期が終わったら、賞状を1枚足す。 */
+/** 賞状帳(core/events/season-award.mjs、docs/design/season-award-design.md)。竜王戦・名人戦の期が終わったら、賞状を1枚足す。 */
 const seasonAwards = ref(loadAwards(browserStorage()));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function awardRyuoSeason(season: any) {
@@ -5390,9 +5390,9 @@ type CpuOpeningPlan = {
 let cpuOpeningPlan: CpuOpeningPlan | null = null;
 /** CPUが大きな悪手を指した手数。1局の回数と間隔の制限に使い、待ったで戻した分は数えない。 */
 let cpuBlunderPlies: number[] = [];
-/** 人間らしいCPUの台無しの手(A級・B級を分けて1局の上限まで数える。docs/cpu-human-model-design.mdの14章)。 */
+/** 人間らしいCPUの台無しの手(A級・B級を分けて1局の上限まで数える。docs/design/cpu-human-model-design.mdの14章)。 */
 let cpuHumanBlunders: { ply: number, kind: "A" | "B" }[] = [];
-/** CPUの手(指したあとの手数)ごとに、人間らしいCPUが気づかなかったこと。振り返りで間違えた理由を言う(docs/cpu-human-model-design.mdの13-4)。 */
+/** CPUの手(指したあとの手数)ごとに、人間らしいCPUが気づかなかったこと。振り返りで間違えた理由を言う(docs/design/cpu-human-model-design.mdの13-4)。 */
 let cpuNotes: { [ply: number]: CpuOversight[] } = {};
 const positionAnalysisCache = createPositionAnalysisCache();
 const assistSearchControl = createAssistSearchControl();
@@ -5490,7 +5490,7 @@ const canAnalyzeReviewPosition = computed(() => (
 // CPU対局ではCPU側の名前にレベルを添え、棋力の説明を2行目に出す。
 const cpuColor = computed(() => (normalizedMode.value === "cpu" ? reverseColor(humanColor.value) : null));
 const cpuStrengthPreset = computed(() => strengthPresetFor(searchNodes.value));
-/** ロジックAIで指すLv(24級〜16級)なら、ロジックAIのLv(小数)。ほかはnull(docs/level-ladder-design.mdの12章)。 */
+/** ロジックAIで指すLv(24級〜16級)なら、ロジックAIのLv(小数)。ほかはnull(docs/design/level-ladder-design.mdの12章)。 */
 const cpuLogicLevel = computed(() => logicLevelOf(searchNodes.value));
 const cpuDisplayName = computed(() => {
   // 大会では、対戦相手の棋士の名前と段位を出す。
@@ -5551,7 +5551,7 @@ const canUseHint = computed(() =>
 const canUndo = computed(() =>
   active.value
   && !thinking.value
-  // 封じ手を記入したら、封じ手より前に戻す手段はない(docs/seal-break-design.mdの2-2)。
+  // 封じ手を記入したら、封じ手より前に戻す手段はない(docs/design/seal-break-design.mdの2-2)。
   && !sealPending.value
   && (reviewMode.value || undosRemaining.value > 0)
   && (reviewMode.value
@@ -5625,7 +5625,7 @@ watch(sideToMoveInCheck, (inCheck) => {
 });
 onBeforeUnmount(() => clearTimeout(checkCalloutTimer));
 /**
- * 振り駒の知らせ。ホームからすぐ始める対局で、盤の上に歩5枚と先後を短く出す(docs/game-improvement-plan.mdの1-2)。
+ * 振り駒の知らせ。ホームからすぐ始める対局で、盤の上に歩5枚と先後を短く出す(docs/design/game-improvement-plan.mdの1-2)。
  * 音が鳴るときは、歩を振る音(約1.9秒)のあいだ駒を揺らし、駒台に撒く音(FURIGOMA_LAND_AT)で表と裏を見せる。
  * 知らせを押すか、どちらかが指すと、振る音を止めて撒く音だけを鳴らし、すぐ結果を見せる(演出は飛ばせる)。
  * 音を消しているときは、振らずにすぐ結果を見せる(待たせない)。盤の操作は妨げない(先手ならすぐ指せる)。
@@ -5670,7 +5670,7 @@ watch(moveCount, (ply) => {
   if (ply > furigomaStartPly) landFurigoma({ skipped: true });
 });
 /**
- * 大会の舞台の札(docs/match-stage-design.md)。大一番とタイトル戦の開幕に、どの局で何を賭けているかを盤の上に出す。
+ * 大会の舞台の札(docs/design/match-stage-design.md)。大一番とタイトル戦の開幕に、どの局で何を賭けているかを盤の上に出す。
  * タイトル戦(二日制)は、1日目の終わりの手数を越えて最初にプレイヤーが指した手を封じ手にし、2日目へ進める。
  * どちらも盤の操作は妨げない(盤を触ると消える)。
  */
@@ -5686,11 +5686,11 @@ function hideStageCard() {
   clearTimeout(stageCardTimer);
   const kind = stageCard.value?.kind;
   stageCard.value = null;
-  // 2日目の朝(docs/seal-break-design.mdの2-6): 「2日目の朝」の札 → 封じ手の開封の札 → 封じ手の手を盤に指す(盤を触って閉じたときも)。
+  // 2日目の朝(docs/design/seal-break-design.mdの2-6): 「2日目の朝」の札 → 封じ手の開封の札 → 封じ手の手を盤に指す(盤を触って閉じたときも)。
   if (kind === "morning" && active.value && unsealView.value) showStageCard("unseal");
   else if ((kind === "morning" || kind === "unseal") && sealMorning.value) playSealedMove();
 }
-/** 対局の札の日付。封じ手の3手前から「あと○手で封じ手」、封じ手の番は「次の手が封じ手」(docs/seal-break-design.mdの2-1)。 */
+/** 対局の札の日付。封じ手の3手前から「あと○手で封じ手」、封じ手の番は「次の手が封じ手」(docs/design/seal-break-design.mdの2-1)。 */
 const stageDayText = computed(() => (titleDay.value?.seal
   ? stageDayLabel(matchStage.value, Math.max(moveCount.value, stageSealPly(activePlayerColor.value)), activePlayerColor.value)
   : stageDayLabel(matchStage.value, moveCount.value, activePlayerColor.value)));
@@ -5710,7 +5710,7 @@ watch(moveCount, (ply, previous) => {
     if (record.value.position.color !== humanColor.value) dayBreak.value = null;
     // 封じ手は、盤に出す前に記入する(confirmSeal)。前の版の流れの保存(封じ手のない局)だけ、指したあとで封じ手にする。
     if (ply === stageSealPly(activePlayerColor.value) && !titleDay.value?.seal) legacySealTitleDay(ply);
-    // 勝負メシ(docs/title-match-day-design.mdの8章)。選ばずに指し続けたら「おまかせ」を運び、選んだ少しあとに控室が湧く。
+    // 勝負メシ(docs/design/title-match-day-design.mdの8章)。選ばずに指し続けたら「おまかせ」を運び、選んだ少しあとに控室が湧く。
     else if (lunchAutoDue(titleDay.value, ply)) chooseLunch(lunchMenu(stage.venue ?? "")[0], { auto: true });
     else if (lunchRushDue(titleDay.value, ply)) {
       const meal = titleDay.value?.meal ?? "";
@@ -5722,14 +5722,14 @@ watch(moveCount, (ply, previous) => {
   else thinkStartedAt = 0;
 });
 
-// ---- タイトル戦の二日制(docs/title-match-day-design.md): 1日目のまとめ・封じ手の開封・勝負メシ・観戦記
+// ---- タイトル戦の二日制(docs/design/title-match-day-design.md): 1日目のまとめ・封じ手の開封・勝負メシ・観戦記
 /** いまの局の記録。タイトル戦(二日制)だけ。 */
 const titleDay = computed(() => (matchStage.value?.twoDay ? ryuoGame.value?.day ?? null : null));
 const daySummaryOpen = ref(false);
 const kansenkiShown = ref<KansenkiView | null>(null);
 /** 終えた局の観戦記(結果の窓の「観戦記を読む」)。 */
 const resultKansenki = ref<KansenkiView | null>(null);
-/** 「お昼の休憩」の札の中身(docs/title-match-day-design.mdの8-1)。 */
+/** 「お昼の休憩」の札の中身(docs/design/title-match-day-design.mdの8-1)。 */
 const lunchShown = ref<ReturnType<typeof lunchCard> | null>(null);
 /** 勝負メシ帳(対局場ごとの食べた回数と勝った回数)。勝った局の勝負メシは勝ちメシ(8-4)。 */
 const mealBook = ref(loadMealBook(browserStorage()));
@@ -5738,7 +5738,7 @@ const resultMeal = ref<{ meal: string; venue: string } | null>(null);
 /** 控室の第1候補(助言の読みの最善手)。封じ手の前の局面のものを、封じ手予想にする。 */
 let roomPick: { ply: number; move: string } | null = null;
 /**
- * 助言の強化・段階1(docs/coach-advice-expansion-design.md)の、対局ごとの記録。
+ * 助言の強化・段階1(docs/design/coach-advice-expansion-design.md)の、対局ごとの記録。
  * lastInsightPly: 最善手の種類(N1)を最後に言った手数。opponentSlips・lastChancePly: 相手のミス(N5)を言った回数と手数。
  * aiStreak: AIの最善手と同じ手の連続(N10)。lastThreatAdvice: 相手の狙いを言った手数と、その狙いの手(N10)。
  * matchWeaknessKinds: 対局の始めにあった弱点(N8)。mateRun: 勝ちの詰みを最初に言った手数と手数(自分で詰ませたときのほめ言葉)。
@@ -5841,7 +5841,7 @@ onBeforeUnmount(() => {
 });
 /**
  * 大会の対局の、手番ごとの勝率の記録([手数, プレイヤーから見た勝率%])。やこび姫の読みがあったときだけ残る。
- * ふつうの対局の観戦記の「勝負を分けた一手」に使う(docs/mate-finish-design.md)。タイトル戦は1日目のまとめにも残す。
+ * ふつうの対局の観戦記の「勝負を分けた一手」に使う(docs/design/mate-finish-design.md)。タイトル戦は1日目のまとめにも残す。
  */
 let gameRates: Array<[number, number]> = [];
 /** 手番ごとの勝率(中継と同じ式)を残す。待ったで戻したときは、戻した手数より後の記録を消す。 */
@@ -5868,7 +5868,7 @@ const dayFormation = (color: Color) => {
   return text === UNDETERMINED_FORMATION ? "" : text;
 };
 /**
- * 封じ手を記入する(docs/seal-break-design.mdの2-2)。手は盤に出さず(moveHistoryに入れず)、pendingで控える。
+ * 封じ手を記入する(docs/design/seal-break-design.mdの2-2)。手は盤に出さず(moveHistoryに入れず)、pendingで控える。
  * 予想・駒の損得・戦型は記入の直前の局面で残し、勝負メシを選んでいなければ1品目にする。考えた時間もここで残す。
  */
 function sealTitleDay(ply: number, move: string) {
@@ -5893,7 +5893,7 @@ function legacySealTitleDay(ply: number) {
     seal: { ply, move, predicted, material: playerMaterialBalance(), black: dayFormation(Color.BLACK), white: dayFormation(Color.WHITE), pending: false },
   }));
 }
-/** 封じ手の番(二日制で、プレイヤーの手番で、次の手が封じ手。docs/seal-break-design.mdの2-1)。 */
+/** 封じ手の番(二日制で、プレイヤーの手番で、次の手が封じ手。docs/design/seal-break-design.mdの2-1)。 */
 const sealTurn = computed(() => Boolean(
   matchStage.value?.twoDay && titleDay.value && !titleDay.value.seal && active.value && !result.value && !reviewMode.value
   && normalizedMode.value === "cpu" && record.value.position.color === humanColor.value
@@ -5951,7 +5951,7 @@ function setSealBreakStep(step: "card" | "summary" | "novel" | "ready") {
   updateTitleDay((day) => ({ ...day, sealBreak: step }));
   persistMatchState();
 }
-/** 2日目を始める: 「2日目の朝」の札 → 開封の札 → 封じ手を盤に指す(docs/seal-break-design.mdの2-6)。 */
+/** 2日目を始める: 「2日目の朝」の札 → 開封の札 → 封じ手を盤に指す(docs/design/seal-break-design.mdの2-6)。 */
 function startSecondDay() {
   if (!sealPending.value) return;
   setSealBreakStep("ready");
@@ -5995,8 +5995,8 @@ watch([proYearTwoDay, sealBreakShown], async ([needed]) => {
   }
 }, { immediate: true });
 /**
- * 休憩の画面にはさむノベルの場面(docs/seal-break-design.mdの2-5)。いまは棋士の1年の二日制の番勝負だけ(星でリード・タイ・カド番)。
- * 相手が羽音・善彦なら相手ごとの夜(docs/pro-year-design.mdの22-3の3。羽音は応援の電話をかけてこない)。
+ * 休憩の画面にはさむノベルの場面(docs/design/seal-break-design.mdの2-5)。いまは棋士の1年の二日制の番勝負だけ(星でリード・タイ・カド番)。
+ * 相手が羽音・善彦なら相手ごとの夜(docs/design/pro-year-design.mdの22-3の3。羽音は応援の電話をかけてこない)。
  * 竜王戦・名人戦の大会は、まだ出さない(同じ口で、あとで足せる)。
  */
 const sealBreakScene = computed(() => {
@@ -6012,10 +6012,10 @@ const sealBreakScene = computed(() => {
   const proYearSeed = `${stage.eventText ?? ""}:${proYearState.value?.fy ?? ""}`;
   const sceneId = proYearSealSceneId({
     ...series,
-    // 保持者として指す防衛戦は、受けて立つ側の夜(docs/pro-year-design.mdの20-3の3)。
+    // 保持者として指す防衛戦は、受けて立つ側の夜(docs/design/pro-year-design.mdの20-3の3)。
     defense: Boolean(stage.sides?.some((side: { you: boolean; role: string }) => side.you && side.role !== "挑戦者")),
     rival: proYearRival(ryuoOpponent.value),
-    // 同じ場合が続く夜は、局ごとに次の台本へ(docs/pro-year-design.mdの31-3)。種は棋戦と年度。
+    // 同じ場合が続く夜は、局ごとに次の台本へ(docs/design/pro-year-design.mdの31-3)。種は棋戦と年度。
     seed: proYearSeed,
     // 番勝負の中の流れ(2連敗・2連勝して迎えた夜。32-3)。
     recent: marks.map((mark: string) => mark === "win"),
@@ -6052,7 +6052,7 @@ const unsealView = computed(() => {
 });
 /**
  * 勝負メシの札。20手を越えたら出し、選ぶか、選ばずに6手たって「おまかせ」になるまで出す。
- * 前にこの対局場で勝った品(勝ちメシ)には★を付ける(ゲン担ぎ。docs/title-match-day-design.mdの8-4)。
+ * 前にこの対局場で勝った品(勝ちメシ)には★を付ける(ゲン担ぎ。docs/design/title-match-day-design.mdの8-4)。
  */
 const lunchOffer = computed(() => {
   const day = titleDay.value;
@@ -6096,7 +6096,7 @@ function recordTitleMeal(win: boolean) {
   if (win) resultMeal.value = { meal, venue: stage.venue };
 }
 /**
- * 休憩のふりかえり(docs/title-match-day-design.mdの9章)。昼休み(勝負メシのあと)は「午前のふりかえり」(いまの局面まで)、
+ * 休憩のふりかえり(docs/design/title-match-day-design.mdの9章)。昼休み(勝負メシのあと)は「午前のふりかえり」(いまの局面まで)、
  * 封じ手のあとは「1日目のまとめ」(封じ手まで)。どちらも、盤で1手ずつ戻して見られる(局面・指し手・形勢が動いたところ)。
  */
 const daySummaryView = computed<DaySummaryView | null>(() => {
@@ -6170,7 +6170,7 @@ const dayBreakOffer = computed(() => (
 const TOURNAMENT_EVENT_TEXT: { [event in TournamentEvent]: string } = { ryuo: "竜王戦", meijin: "名人戦", shoreikai: "奨励会", kenshukai: "研修会", team: "団体戦", "pro-year": "棋士の1年" };
 /**
  * 大会の対局の観戦記を書く(やこびノートの「大会」で読み返せる)。タイトル戦(二日制)は1日目のまとめと封じ手つきの観戦記、ほかの対局は短い観戦記
- * (docs/mate-finish-design.md)。詰ませて勝ったら、最後の寄せを書く。
+ * (docs/design/mate-finish-design.md)。詰ませて勝ったら、最後の寄せを書く。
  */
 function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
   const game = ryuoGame.value;
@@ -6188,7 +6188,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
   const mate = win && finishMate.value ? { plies: finishMate.value.plies, from: finishMate.value.from } : null;
   const moveText = (ply: number) => dayMoveText(ply, moveHistory[ply - 1] ?? "");
   const formations = { black: dayFormation(Color.BLACK), white: dayFormation(Color.WHITE) };
-  // 新聞の記事の材料(docs/mate-finish-design.mdの6章): 棋譜・終わり方・相手(CPU)が気づかなかったことのある手数・相手の段と得意戦法。
+  // 新聞の記事の材料(docs/design/mate-finish-design.mdの6章): 棋譜・終わり方・相手(CPU)が気づかなかったことのある手数・相手の段と得意戦法。
   const opponent = ryuoOpponent.value as { dan?: string; style?: { label?: string } | null } | null;
   const story = {
     moves: [...moveHistory], initialSfen: matchInitialSfen.value, reason, seed: `${game.opponentId}:${Date.now()}`,
@@ -6226,11 +6226,11 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
 }
 onBeforeUnmount(() => clearTimeout(stageCardTimer));
 /*
- * 大会の秒読みの演出(エントリー設定の「秒読みの演出」。docs/tournament-match-presence-design.mdの7章)。
+ * 大会の秒読みの演出(エントリー設定の「秒読みの演出」。docs/design/tournament-match-presence-design.mdの7章)。
  * プレイヤーの手番だけ、自分の名札に残り秒の輪を出す。閃き・図鑑・開幕の札のあいだは止め、0秒でも負けにはしない。
  */
 /*
- * 大会の対局の持ち時間(docs/tournament-match-presence-design.mdの15章)。名札の横の時計。
+ * 大会の対局の持ち時間(docs/design/tournament-match-presence-design.mdの15章)。名札の横の時計。
  * プレイヤーの時計は実際の時間で減り、相手の時計は考えているあいだ早送りで減る。相手は残り時間で手が荒くなる。
  */
 const matchClock = useMatchClock({
@@ -6943,7 +6943,7 @@ function observeFormations(sfen: string) {
     formationSnapshotForSfen(sfen),
     formationMove(sfen, record.value.current.ply),
   );
-  // 1局で組んだ囲い・戦法(崩されても残る。docs/formation-detect-design.mdの7-5)をコレクション用に控える。
+  // 1局で組んだ囲い・戦法(崩されても残る。docs/design/formation-detect-design.mdの7-5)をコレクション用に控える。
   if (active.value && !reviewMode.value && normalizedMode.value === "cpu") {
     for (const name of formedNamesFromState(formationState.value, playerColorKey.value)) matchFormationNames.add(name);
   }
@@ -6953,7 +6953,7 @@ function observeFormations(sfen: string) {
  * コレクション(core/progress/collection.mjs)。対局で組んだ戦法・囲い、初めて勝ったLv、神の一手を印として残す。
  * 対CPUの対局すべてが対象で、Lvの壁だけはレーティングの対象の対局で数える。
  */
-// 作戦カードの目録に、作戦カードのない戦型(銀冠穴熊・ビッグ4など)を足した目録(docs/formation-detect-design.mdの4章)。
+// 作戦カードの目録に、作戦カードのない戦型(銀冠穴熊・ビッグ4など)を足した目録(docs/design/formation-detect-design.mdの4章)。
 const PLAN_COLLECTION_CATALOG = collectionCatalog({ strategies: OPENING_STRATEGIES, castles: OPENING_CASTLES });
 const COLLECTION_CATALOG = formationCatalog(PLAN_COLLECTION_CATALOG);
 const CASTLE_LABELS = new Set(COLLECTION_CATALOG.filter(({ kind }) => kind === "castle").map(({ label }) => label));
@@ -6969,7 +6969,7 @@ const collectionResult = ref<{
   plans: string[];
 } | null>(null);
 /*
- * 決め手の演出(docs/jantama-reference-design.mdの10章)。プレイヤーがCPUに詰ませて勝った一手に、選んだ演出を盤の上で流す。
+ * 決め手の演出(docs/design/jantama-reference-design.mdの10章)。プレイヤーがCPUに詰ませて勝った一手に、選んだ演出を盤の上で流す。
  * finishFxは盤に渡す演出、effectUnlocksはこの対局で使えるようになった演出の名前(結果の窓で1回だけ知らせる)。
  */
 const finishFx = ref<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>(null);
@@ -7015,7 +7015,7 @@ function playFinishEffect(matchResult: MatchResult, outcome: string): number {
   return ms;
 }
 /**
- * この対局の珍しい出来事(docs/jantama-reference-design.mdの9章)。結果の窓に1行ずつ出す。初めての札は「はじめて」。
+ * この対局の珍しい出来事(docs/design/jantama-reference-design.mdの9章)。結果の窓に1行ずつ出す。初めての札は「はじめて」。
  */
 const matchFeats = ref<ReturnType<typeof rareFeatLines>>([]);
 /**
@@ -7043,7 +7043,7 @@ function recordRareFeats(matchResult: MatchResult): string[] {
   return ids;
 }
 /*
- * 相棒(docs/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+ * 相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
  * matchPartnerIdは、この対局で話す相棒(やこび姫のとき・相手がその相棒のとき・CPUとの対局でないときはnull)。
  */
 const partnerState = ref(loadPartner(browserStorage()));
@@ -7060,7 +7060,7 @@ let partnerVoiceTimers: ReturnType<typeof setTimeout>[] = [];
 /** 声は、文の頭の数文字だけ鳴らす(ノベルの文字の音。話す人ごとの高さ。効果音のオン/オフに従う)。 */
 const PARTNER_VOICE_CHARS = 6;
 const PARTNER_VOICE_GAP_MS = 80;
-/** 相棒の顔。羽音はドット絵、百花はミニドット絵が届くまで立ち絵の顔の切り抜き(docs/team-battle-design.mdの0章)。 */
+/** 相棒の顔。羽音はドット絵、百花はミニドット絵が届くまで立ち絵の顔の切り抜き(docs/design/team-battle-design.mdの0章)。 */
 const PARTNER_FACES: { [id: string]: { file: string; kind: "sprite" | "portrait" } } = {
   hanane: { file: "hanane-mini.webp", kind: "sprite" },
   momoka: { file: "sakurano-momoka-320.webp", kind: "portrait" },
@@ -7152,7 +7152,7 @@ function recordPartnerOutcome(matchResult: MatchResult, outcome: string) {
   const recorded = recordPartnerGame(state, {
     partner: id, plies: moveHistory.length, won: outcome === "win", tournament: matchKind.value === "tournament" && Boolean(ryuoGame.value),
   });
-  // ホームの相棒が「最近の対局」で話題にする(docs/jantama-reference-design.mdの22-4)。
+  // ホームの相棒が「最近の対局」で話題にする(docs/design/jantama-reference-design.mdの22-4)。
   const checkmateWin = outcome === "win" && matchResult.reason === "checkmate";
   state = rememberLastGame(recorded.state, {
     at: Date.now(),
@@ -7181,7 +7181,7 @@ function recordCollection(won: boolean) {
   const level = cpuStrengthLevel();
   const before = loadCollection(browserStorage());
   const recorded = recordMatchCollection(before, {
-    // 目録にない呼び方(「棒銀」「矢倉」など)も、目録の名前へ寄せて数える(docs/player-world-note-design.mdの9章)。
+    // 目録にない呼び方(「棒銀」「矢倉」など)も、目録の名前へ寄せて数える(docs/design/player-world-note-design.mdの9章)。
     formations: collectionFormationNames(matchFormationNames, FORMATION_LABELS),
     tesuji: [...matchTesuji],
     tesujiNames: WAZA_TESUJI_NAMES,
@@ -7296,7 +7296,7 @@ const learningFormationResult = computed(() => {
   });
 });
 /*
- * 教室の見える化を対局でも同じ見た目で出す(docs/nyumon-mode-design.mdの14章)。対局の種類(学習・通常・竜王戦)は問わない。
+ * 教室の見える化を対局でも同じ見た目で出す(docs/design/nyumon-mode-design.mdの14章)。対局の種類(学習・通常・竜王戦)は問わない。
  * - 利きメガネ(教室で手に入れる道具)を持っていて、「駒の利き」を付けているとき、駒を選ぶと取られるマスに赤い輪を出す。
  * - 「駒の利き」を付けているとき、自分の玉が王手されたら、玉の逃げ道(緑)と相手の利き(×)を出す。
  * - 詰んだ局面を見ているとき(終局後・検討中)は、詰んだ玉のまわりに印を出す(詰みの理由)。
@@ -7306,7 +7306,7 @@ const attackGuideVisible = computed(() => (
   attackGuideEnabled.value && matchStarted.value && !pregameOpen.value
 ));
 /*
- * 悪手のマス(docs/coach-advice-expansion-design.mdの14章)。表示補助の「危ないマス」を付けると、駒を選んだり持ったりしたときに、
+ * 悪手のマス(docs/design/coach-advice-expansion-design.mdの14章)。表示補助の「危ないマス」を付けると、駒を選んだり持ったりしたときに、
  * 動かすと駒損になる行き先(タダで取られる・守りが外れてほかの駒が取られる)に赤い輪を出す。実力によっては邪魔なので、はじめは消えている。
  */
 const BLUNDER_GUARD_KEY = "yacobihime:shogi-match:blunder-guard:v1";
@@ -7364,7 +7364,7 @@ function showCastleCallout(label: string) {
 }
 
 /*
- * 技の演出(docs/move-waza-design.md)。手筋・囲い・戦法を使った手に、名前の帯と盤の光を出す。
+ * 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法を使った手に、名前の帯と盤の光を出す。
  * 自分の技は大きく(1局で同じ技の2回目からと相手の技は小さく)。詰ませた手・終局の手では出さない(終局の判子が出る)。
  * 表示補助の「技の演出」で消せる(はじめは付いている)。
  */
@@ -7374,7 +7374,7 @@ const FORMATION_LABELS = new Set(COLLECTION_CATALOG.map(({ label }) => label));
 function lastFormedCastle(side: { formed?: string[] }) {
   return [...(side.formed ?? [])].reverse().find((name) => CASTLE_LABELS.has(name)) ?? "";
 }
-// 全部・かんたん(どの★も小さな帯だけ)・なし(docs/formation-detect-design.mdの6-7。棋桜の簡易表示にならう)。
+// 全部・かんたん(どの★も小さな帯だけ)・なし(docs/design/formation-detect-design.mdの6-7。棋桜の簡易表示にならう)。
 const WAZA_EFFECT_ORDER = ["on", "simple", "off"] as const;
 const wazaEffectChoice = ref<"on" | "simple" | "off">((() => {
   try {
@@ -7399,7 +7399,7 @@ function toggleWazaEffect() {
 }
 const wazaCutin = ref<WazaCutinView | null>(null);
 const wazaGlow = ref<{ id: number; square: string; tier: string; mine: boolean; targets: string[]; pieces?: string[]; edge?: boolean; look?: string } | null>(null);
-// 形を作る駒を光らせるための、名前ごとの形(規則と定跡補助の完成形。docs/formation-detect-design.mdの6-2)。
+// 形を作る駒を光らせるための、名前ごとの形(規則と定跡補助の完成形。docs/design/formation-detect-design.mdの6-2)。
 const FORMATION_SHAPES = formationShapes(hiraganaFormationMaster, [...OPENING_CASTLES, ...OPENING_STRATEGIES]);
 let wazaSeq = 0;
 let wazaTimer: ReturnType<typeof setTimeout> | undefined;
@@ -7464,7 +7464,7 @@ function noteWaza(previous: string, usi: string, before: { player: Set<string>; 
 }
 
 /*
- * 対局でコツの形ができた瞬間(docs/nyumon-mode-design.mdの21-14-2と22章)。教室の「すぐ使えるコツ」でクリアしたコツが
+ * 対局でコツの形ができた瞬間(docs/design/nyumon-mode-design.mdの21-14-2と22章)。教室の「すぐ使えるコツ」でクリアしたコツが
  * プレイヤーの手でできたら数え、囲いの札と同じ場所に「コツどおり！」を出す。同じコツは1局に1回。
  * 札は、そのコツを使ったのが3回目までのあいだだけ(慣れたら数えるだけ)。詰ませた手のコツは結果の窓の行にだけ出す。
  * 対局の始め(と復元した局面)ですでにできている形は、その対局では出さない。
@@ -7497,7 +7497,7 @@ function useTips(moments: { id: string; short: string; title: string; line: stri
   return callout;
 }
 function tipsCounted() {
-  // 研究の対局は記録に数えない(docs/research-mode-design.mdの3-6)。
+  // 研究の対局は記録に数えない(docs/design/research-mode-design.mdの3-6)。
   return !reviewMode.value && !measureMode.value && !tutorialMatch.value && !researchMatch.value && normalizedMode.value === "cpu";
 }
 function notePlayerTipMoment(previous: string, usi: string) {
@@ -7541,7 +7541,7 @@ const pregameUsesCustomStart = computed(() => (
   matchKind.value === "learning" && learningStartType.value !== "standard"
 ));
 
-// ===== 作戦カード(docs/opening-guide-ux-design.md) =====
+// ===== 作戦カード(docs/design/opening-guide-ux-design.md) =====
 /** 開いている作戦カードのシート。対局準備から開くか、対局中の補助の欄から開くか。 */
 const planSheet = ref<"" | "pregame" | "game" | "cpu">("");
 const showAllPlans = ref(loadShowAllPlans(browserStorage()));
@@ -7660,7 +7660,7 @@ const openingGuideShown = computed(() => (
   || (matchKind.value === "learning" && !openingGuideAvailable.value && !phaseGuide.value)
 ));
 
-// ---- 序盤のあとの補助(docs/phase-guide-design.md)。定跡の案内が終わった欄を、中盤は作戦ボード、終盤は寄せの速度計にする。
+// ---- 序盤のあとの補助(docs/design/phase-guide-design.md)。定跡の案内が終わった欄を、中盤は作戦ボード、終盤は寄せの速度計にする。
 
 /**
  * やこび姫の助言が読んだ局面と、その読み(評価値はプレイヤーから見た値)。欄は今の局面の読みだけを使い、新しく探索しない(6章)。
@@ -7703,7 +7703,7 @@ const phaseGuide = computed((): ReturnType<typeof middleBoard> | ReturnType<type
   return middleBoard({ sfen, color, materialDiff, reading });
 });
 /**
- * 盤から数える1手詰め(docs/phase-guide-design.mdの10章)。助言の設定によらず使う。同じ局面は1回だけ数える。
+ * 盤から数える1手詰め(docs/design/phase-guide-design.mdの10章)。助言の設定によらず使う。同じ局面は1回だけ数える。
  * プレイヤーの手番: mateNow=1手詰めがある、threatNow=手番を渡すと相手に1手詰め(自玉が詰めろ)。
  * 相手の手番(指したあと): threatNow=相手に1手詰め(詰めろが残った)、mateNow=手番を渡すとプレイヤーに1手詰め(詰めろをかけた)。
  */
@@ -7774,14 +7774,14 @@ watch(() => phaseEnd.value?.attack.level ?? 0, (level, previous) => {
   phaseAttackFlashTimer = setTimeout(() => { phaseAttackFlash.value = false; }, 600);
 });
 /*
- * 自作の定跡(docs/custom-opening-design.md)。保存を読んで定跡補助と作戦カードに入れる。
+ * 自作の定跡(docs/design/custom-opening-design.md)。保存を読んで定跡補助と作戦カードに入れる。
  * 分かれのある自作の定跡は、相手の手が分かれと合ったら、その分かれの手順に入れ直す(11章。syncMyOpeningLine)。
  */
 const myOpenings = ref<MyOpening[]>(loadMyOpenings(browserStorage()));
 const myOpeningsVersion = ref(0);
 let myOpeningLines: { [id: string]: string[] } = {};
 registerMyOpenings(myOpenings.value);
-/** 師匠の1年で弟子に教えられる定跡(自作とみんなの定跡。docs/custom-opening-design.mdの12章)。 */
+/** 師匠の1年で弟子に教えられる定跡(自作とみんなの定跡。docs/design/custom-opening-design.mdの12章)。 */
 const masterOpeningChoices = computed(() => [...myOpenings.value, ...communityOpenings()].map((entry) => ({
   id: entry.id, label: entry.label, kind: entry.kind, moves: entry.blackMoves.length, author: entry.id.startsWith("cm-") ? entry.author : "",
 })));
@@ -7861,7 +7861,7 @@ function planEntries(context: "pregame" | "game"): OpeningPlanEntry[] {
   const formations = planFormations.value;
   const { strategies, castles: castleIds } = planAvailability(context);
   const seen = seenPlanIds.value;
-  // 自作の定跡のカード(docs/custom-opening-design.md)。保存を直したら並べ直す。
+  // 自作の定跡のカード(docs/design/custom-opening-design.md)。保存を直したら並べ直す。
   void myOpeningsVersion.value;
   return [...ALL_OPENING_PLANS, ...CUSTOM_OPENING_PLANS].flatMap((plan) => {
     if (plan.strategyId && !strategies.has(plan.strategyId)) return [];
@@ -7977,7 +7977,7 @@ function togglePlanSwitch(on: boolean) {
   showAllPlans.value = on;
   saveShowAllPlans(browserStorage(), on);
 }
-/** 囲いのおすすめに使う、相手の飛車と角換わり(docs/opening-guide-ux-design.mdの14-3)。対局準備ではCPUの作戦の指定から。 */
+/** 囲いのおすすめに使う、相手の飛車と角換わり(docs/design/opening-guide-ux-design.mdの14-3)。対局準備ではCPUの作戦の指定から。 */
 function castleAdviceContext(context: "pregame" | "game") {
   if (context === "pregame") return { opponentRook: opponentRangingFor("pregame") ? "ranging" : "", bishopExchanged: false };
   const playerIsBlack = humanColor.value === Color.BLACK;
@@ -8054,7 +8054,7 @@ function opponentRangingFor(context: "pregame" | "game") {
   }) === "ranging";
 }
 /**
- * やこび姫のおすすめ(docs/opening-guide-ux-design.mdの13章)。使える作戦(対局中は今の局面から組める作戦)から、
+ * やこび姫のおすすめ(docs/design/opening-guide-ux-design.mdの13章)。使える作戦(対局中は今の局面から組める作戦)から、
  * まだ完成させていない・やさしい・目録の順で1枚に決める。押すたびに変わらないよう、くじ引きにはしない。
  */
 const recommendedPlanId = computed(() => {
@@ -8402,7 +8402,7 @@ const pregamePickerConfig = computed<{ title: string; sections: PickerSection[];
   ] }]);
   if (id === "reasonStrength") return single(REASON_OPPONENT_TEXT.strength, reasonLevel.value, [{ options: reasonStrengthOptions() }]);
   if (id === "strength") {
-    // 50個を、はじめの級・級・段・プロの4つに分けて並べる(docs/level-ladder-design.mdの5章・12章)。同じ名前の段は、Rと成績で見分ける。
+    // 50個を、はじめの級・級・段・プロの4つに分けて並べる(docs/design/level-ladder-design.mdの5章・12章)。同じ名前の段は、Rと成績で見分ける。
     const band = (from: number, to: number) => strengthPickerOptions.value.filter((_, level) => level >= from && level <= to);
     return single("CPUの強さ", searchNodes.value, [
       { label: "はじめの級（Lv.0〜9）", options: band(0, 9) },
@@ -8496,7 +8496,7 @@ function enterRyuoSeason(settings: {
       saveRoster(browserStorage(), withStory);
     }
   }
-  // 四段になった師匠の1年の弟子は、期の始めに名簿に入る(docs/disciple-mode-design.mdの31章)。
+  // 四段になった師匠の1年の弟子は、期の始めに名簿に入る(docs/design/disciple-mode-design.mdの31章)。
   debutPendingDisciples();
   // 分身の期の難易度は、その期だけのもの(いつもの世界と能力値の物差しは変えない。40章)。
   const world = commitTournamentWorld(settings.difficulty, { keep: !settings.watch });
@@ -8509,7 +8509,7 @@ function enterRyuoSeason(settings: {
     seed,
     userName: playerDisplayName(playerName.value),
   });
-  // 「分身を出場させる」なら、自分の席を分身にする。期の進み方と記録はふつうの期と同じ(docs/tournament-relay-design.mdの17・18章)。
+  // 「分身を出場させる」なら、自分の席を分身にする。期の進み方と記録はふつうの期と同じ(docs/design/tournament-relay-design.mdの17・18章)。
   if (settings.watch) asAvatarSeason(season, avatarMember(settings.difficulty, world));
   ryuoSeason.value = season;
   saveSeason(browserStorage(), season);
@@ -8522,7 +8522,7 @@ function enterRyuoSeason(settings: {
   finalizeRyuoSeason();
 }
 
-// ---- 分身で観戦参加と、回戦ごとの観戦(docs/tournament-relay-design.mdの13章)
+// ---- 分身で観戦参加と、回戦ごとの観戦(docs/design/tournament-relay-design.mdの13章)
 const ryuoWatch = ref(loadWatchStore(browserStorage()));
 /**
  * 竜王戦の難易度(ノートの能力と同じ物差し)。分身を出場させた期の難易度は使わない(分身の期で自分の能力値を動かさない。40章)。
@@ -8534,7 +8534,7 @@ const ryuoAbilityDifficulty = computed(() => {
 });
 /** 分身の能力(やこびノートの「能力」と同じ計算)。 */
 /**
- * 分身の得意戦法(組んだ戦法・囲いの回数から。docs/tournament-relay-design.mdの28章)。対局が終わってコレクションが増えたら作り直す。
+ * 分身の得意戦法(組んだ戦法・囲いの回数から。docs/design/tournament-relay-design.mdの28章)。対局が終わってコレクションが増えたら作り直す。
  */
 const avatarRepertoire = computed(() => {
   void planCollectionVersion.value;
@@ -8590,7 +8590,7 @@ function noteRyuoWatch(seasonId: string, revealed: number) {
 
 /**
  * 終わった期を、キャリア(組・竜王の期数)と、プロフィール(称号)に反映する。1期につき1回だけ。
- * 敗退した期は、残りの対局(敗退後の観戦で本局にする。docs/tournament-relay-design.mdの20-10)が確定してから名簿を進める(settleRyuoSeason)。
+ * 敗退した期は、残りの対局(敗退後の観戦で本局にする。docs/design/tournament-relay-design.mdの20-10)が確定してから名簿を進める(settleRyuoSeason)。
  */
 function finalizeRyuoSeason() {
   const season = ryuoSeason.value;
@@ -8689,12 +8689,12 @@ function startRyuoMatch() {
   const pending = season?.pending;
   const opponent = pending ? season.players[pending.opponentId] : null;
   if (!pending || !opponent) return;
-  // 研修会の指導対局は駒落ち(上手のCPUが後手の側から先に指す。docs/kenshukai-design.mdの4章)。レーティングには数えない(平手でないため)。
-  // 棋士の1年の将棋まつりの指導対局は、あなたが上手(handicapGiver: "player"。後手で先に指す。docs/pro-year-design.mdの10-2の6)。
+  // 研修会の指導対局は駒落ち(上手のCPUが後手の側から先に指す。docs/design/kenshukai-design.mdの4章)。レーティングには数えない(平手でないため)。
+  // 棋士の1年の将棋まつりの指導対局は、あなたが上手(handicapGiver: "player"。後手で先に指す。docs/design/pro-year-design.mdの10-2の6)。
   const handicapStart = pending.handicap
     ? learningStartPosition({ startType: "handicap", handicapId: pending.handicap, handicapGiver: pending.handicapGiver === "player" ? "player" : "cpu", standardSfen: props.initialSfen })
     : null;
-  // 棋士の1年の「勝負どころから指す」は、作っておいた局面から(docs/pro-year-design.mdの13-3の6)。平手の初期局面でないので、レーティングには数えない。
+  // 棋士の1年の「勝負どころから指す」は、作っておいた局面から(docs/design/pro-year-design.mdの13-3の6)。平手の初期局面でないので、レーティングには数えない。
   const cutStart = !handicapStart && tournamentEventOf(ryuoGame.value?.event) === "pro-year" ? proYearCutStart : null;
   proYearCutStart = null;
   matchInitialSfen.value = handicapStart?.sfen ?? cutStart?.sfen ?? props.initialSfen;
@@ -8737,7 +8737,7 @@ function startRyuoMatch() {
   matchClock.start(tournamentTimeControl({ event, season }), { usedPlies: cutStart ? PRO_YEAR_CUT_USED_PLIES : 0 });
   startPresence();
   // 大一番とタイトル戦は、開幕の札とやこび姫の一言で始める。ふだんの1局は、相手の棋風と特殊能力から戦い方を一言。
-  // 相手が育てた弟子なら、棋風より先に弟子だと言う(docs/disciple-mode-design.mdの32章)。
+  // 相手が育てた弟子なら、棋風より先に弟子だと言う(docs/design/disciple-mode-design.mdの32章)。
   const opponentLine = discipleMatchAdvice(opponent) ?? opponentStyleAdvice(opponent.character, opponent.name);
   if (cutStart && coachLevel.value !== "off") guideText.value = PRO_YEAR_CUT_LINE;
   else if (stage?.coachLine && coachLevel.value !== "off") guideText.value = stage.coachLine;
@@ -8752,7 +8752,7 @@ function startRyuoMatch() {
 }
 
 /**
- * 竜王戦の次の相手の対策(docs/home-next-adaptive-design.mdの13-5)。相手のLv・棋風・特殊能力と、相手の手番でいちばん多い戦法で、
+ * 竜王戦の次の相手の対策(docs/design/home-next-adaptive-design.mdの13-5)。相手のLv・棋風・特殊能力と、相手の手番でいちばん多い戦法で、
  * 本番と同じ手番の学習対局を始める。レーティングにも竜王戦にも数えない。対策をしたことは、次の一局の印で覚える。
  */
 function startRyuoCounter() {
@@ -8819,7 +8819,7 @@ const ryuoStats = useRyuoStatsAnalysis({
   onInsight: onPlayInsightUpdated,
 });
 
-// ---- 自由対局の中身の記録のための、裏の解析(docs/home-next-adaptive-design.mdの5章)。対局中は止める。
+// ---- 自由対局の中身の記録のための、裏の解析(docs/design/home-next-adaptive-design.mdの5章)。対局中は止める。
 const playInsightAnalysis = usePlayInsightAnalysis({
   storage: browserStorage,
   engineFactory: ensureEngineFactory,
@@ -8871,7 +8871,7 @@ function enterMeijinSeason(settings: { difficulty: number; scale: string; coachL
     no: (world.no ?? 0) + 1, league: world, roster: ryuoRoster.value, settings: { ...settings, recommended: settings.difficulty === ryuoDefaultDifficulty.value, world: strengthWorld },
     userLevel: ratingLevel(ratingState.value.rating), userName: playerDisplayName(playerName.value), userDan: meijinDan(career), seed,
   });
-  // 「分身を出場させる」なら、自分の席を分身にする。期の進み方と記録はふつうの期と同じ(docs/tournament-relay-design.mdの21章)。
+  // 「分身を出場させる」なら、自分の席を分身にする。期の進み方と記録はふつうの期と同じ(docs/design/tournament-relay-design.mdの21章)。
   if (settings.watch) meijinSeason.value = asAvatarMeijinSeason(meijinSeason.value, avatarMember(settings.difficulty, strengthWorld));
   saveMeijinSeason(browserStorage(), meijinSeason.value);
   // 分身を出場させたか(watch)は、その期だけのもの。次の期の設定には残さない。
@@ -8948,7 +8948,7 @@ function playMeijinWatchGame(real: any = null, round: any[] = []) {
   saveMeijinSeason(browserStorage(), next);
   finalizeMeijinSeason(next);
 }
-// ---- 奨励会(docs/shoreikai-design.md)。入会試験から四段まで。挑戦(run)は1つずつ、端末に保存する(竜王戦・名人戦とは別の暦)。
+// ---- 奨励会(docs/design/shoreikai-design.md)。入会試験から四段まで。挑戦(run)は1つずつ、端末に保存する(竜王戦・名人戦とは別の暦)。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const shoreikaiCareer = shallowRef<any>(loadShoreikai(browserStorage()));
 const shoreikaiView = computed(() => describeShoreikai(shoreikaiCareer.value.run));
@@ -8993,15 +8993,15 @@ function closeShoreikai() {
   if (!run || (run.phase !== "pro" && run.phase !== "retired")) return;
   setShoreikaiCareer(closeShoreikaiRun(shoreikaiCareer.value));
 }
-// ---- 研修会(docs/kenshukai-design.md)。入会試験からクラスを上げ、A2で奨励会6級へ編入できる。挑戦(run)は1つずつ、端末に保存する。
+// ---- 研修会(docs/design/kenshukai-design.md)。入会試験からクラスを上げ、A2で奨励会6級へ編入できる。挑戦(run)は1つずつ、端末に保存する。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const kenshukaiCareer = shallowRef<any>(loadKenshukai(browserStorage()));
-// ---- 団体戦(docs/team-battle-design.md)。羽音と組んで出る高校の団体戦と、プロの早指し団体戦。
+// ---- 団体戦(docs/design/team-battle-design.md)。羽音と組んで出る高校の団体戦と、プロの早指し団体戦。
 const teamCareer = shallowRef<any>(loadTeamBattle(browserStorage()));
 const teamView = computed(() => teamRunView(teamCareer.value.current));
 /** プロの試合で、仲間が指した直前の局の結果(大会の画面の速報の札)。 */
 const teamNews = ref("");
-// ---- 仲間の盤のチラ見(docs/team-battle-design.mdの14章)。高校の団体戦の自分の対局のあいだだけ。
+// ---- 仲間の盤のチラ見(docs/design/team-battle-design.mdの14章)。高校の団体戦の自分の対局のあいだだけ。
 const teamPeekBoards = computed(() => (matchKind.value === "tournament" && ryuoGame.value?.event === "team" && !reviewMode.value
   ? peekBoards(teamCareer.value?.current) : []));
 const teamPeekOpen = ref(false);
@@ -9047,7 +9047,7 @@ const teamMyAbilities = computed(() => {
 /** 詰将棋解答選手権の3位までの賞状を賞状帳に足す(表彰式は大会の画面が開く)。 */
 function addTsumeAward(input: Parameters<typeof tsumeAward>[0]) {
   seasonAwards.value = addAward(browserStorage(), tsumeAward(input, { playerName: playerDisplayName(playerName.value) }));
-  // 優勝したら部門の称号(docs/jantama-reference-design.mdの21-7)。通算の回数は選手権の画面が先に保存した記録から。
+  // 優勝したら部門の称号(docs/design/jantama-reference-design.mdの21-7)。通算の回数は選手権の画面が先に保存した記録から。
   const title = input.prize === "優勝" ? champTitle(input.division, loadChampRecord(browserStorage()).divisions[input.division]?.wins ?? 0) : null;
   if (title) {
     profileState.value = grantTitle(profileState.value, title);
@@ -9060,7 +9060,7 @@ function ensureRyuoRoster() {
   saveRoster(browserStorage(), ryuoRoster.value);
   debutPendingDisciples();
 }
-// ---- 師匠の1年の弟子のデビューと恩返し(docs/disciple-mode-design.mdの31章)
+// ---- 師匠の1年の弟子のデビューと恩返し(docs/design/disciple-mode-design.mdの31章)
 /** 四段になった一門の弟子を、名簿に新四段として入れる(名簿があるときだけ。まだの人だけ)。 */
 function debutPendingDisciples() {
   if (!ryuoRoster.value) return;
@@ -9141,13 +9141,13 @@ function teamNewsPly() {
   if (Number.isFinite(nextAt) && ply > (nextAt as number)) ply = nextAt as number;
   return ply;
 }
-/** 試合の結果発表を見た(docs/team-battle-design.mdの19章)。 */
+/** 試合の結果発表を見た(docs/design/team-battle-design.mdの19章)。 */
 function teamFinaleSeen() {
   const run = teamCareer.value.current;
   if (!run?.finale || run.finale.seen) return;
   setTeamCareer({ ...teamCareer.value, current: markTeamFinaleSeen(run) });
 }
-/** 表彰式を見た(docs/team-battle-design.mdの20章)。 */
+/** 表彰式を見た(docs/design/team-battle-design.mdの20章)。 */
 function teamCeremonySeen() {
   const run = teamCareer.value.current;
   if (!run?.ceremony || run.ceremony.seen) return;
@@ -9192,7 +9192,7 @@ function closeTeam() {
   teamNews.value = "";
   setTeamCareer(finishTeamRun(teamCareer.value, teamCareer.value.current));
 }
-// ---- 棋士の1年(docs/pro-year-design.md)。新四段として4月1日から、カレンダーの対局日に12の棋戦を指す。名簿は読むだけ。
+// ---- 棋士の1年(docs/design/pro-year-design.md)。新四段として4月1日から、カレンダーの対局日に12の棋戦を指す。名簿は読むだけ。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const proYearState = shallowRef<any>(loadProYear(browserStorage(), ryuoRoster.value));
 /** やめたあとの入口の初期値(前の1年の設定)。 */
@@ -9205,7 +9205,7 @@ function setProYear(state: any) {
   saveProYear(browserStorage(), state);
   proYearSlotsTick.value += 1;
 }
-// ---- 記録の枠(docs/pro-year-design.mdの37章)。遊んでいる枠はpro-year:v1、ほかはpro-year-slots:v1にしまう。
+// ---- 記録の枠(docs/design/pro-year-design.mdの37章)。遊んでいる枠はpro-year:v1、ほかはpro-year-slots:v1にしまう。
 const proYearSlotsTick = ref(0);
 /** 遊んでいる枠に中断した対局があるか(あればほかの枠は開けない。中断した対局は今の枠の相手と結びついている)。 */
 const proYearSuspended = computed(() => suspendedMatch.value?.event === "pro-year" && Boolean(suspendedMatch.value?.ryuoOpponentId));
@@ -9232,7 +9232,7 @@ function proYearSlot({ kind, index }: { kind: "open" | "delete"; index: number }
   proYearSlotsTick.value += 1;
 }
 /**
- * 棋士の1年のタイトル・冠・棋戦優勝を、やこびノートの「所属と称号」に入れる(docs/pro-year-design.mdの17章)。
+ * 棋士の1年のタイトル・冠・棋戦優勝を、やこびノートの「所属と称号」に入れる(docs/design/pro-year-design.mdの17章)。
  * 状態が変わるたびに(読み込んだときも)照らし合わせ、新しいか中身(通算期数)が変わった称号だけ書く。
  */
 function syncProYearTitles(state: any) {
@@ -9251,7 +9251,7 @@ function syncProYearTitles(state: any) {
 }
 watch(proYearState, (state) => syncProYearTitles(state), { immediate: true });
 /*
- * やこびノートとホームに出す称号は、棋士の1年で得たものだけ(docs/pro-year-design.mdの39章)。
+ * やこびノートとホームに出す称号は、棋士の1年で得たものだけ(docs/design/pro-year-design.mdの39章)。
  * どの記録の枠の称号も合わせ、永世称号の資格を得たタイトルは永世称号だけにする。代表の称号はノートで選ぶ(プロフィールのfeatured)。
  */
 const noteTitles = computed(() => noteTitleBadges(bestTitles([...proYearProfileTitles(proYearState.value), ...otherSlotTitles(browserStorage())])));
@@ -9264,7 +9264,7 @@ function chooseFeaturedTitle(id: string) {
 /**
  * 入口の「デビューする」。今日の年度の4月1日から(名簿がなければ作る)。
  * 「奨励会から」を選んだら、奨励会の四段の記録でデビューの日を決める(後期の三段リーグは4月1日、前期は前の年度の10月1日。
- * docs/pro-year-design.mdの18章。core/pro-year/pro-year-origin.mjs)。
+ * docs/design/pro-year-design.mdの18章。core/pro-year/pro-year-origin.mjs)。
  */
 function enterProYear({ settings }: { settings: { [key: string]: unknown } }) {
   ensureRyuoRoster();
@@ -9283,7 +9283,7 @@ function enterProYear({ settings }: { settings: { [key: string]: unknown } }) {
     userLevel: ratingLevel(ratingState.value.rating),
     userName: playerDisplayName(playerName.value),
     userGroup: ryuoCareer.value.group,
-    // 奨励会で選んだ師匠(棋士の1年の師匠。docs/pro-year-design.mdの15-3の1)。
+    // 奨励会で選んだ師匠(棋士の1年の師匠。docs/design/pro-year-design.mdの15-3の1)。
     mentorName: typeof shoreikaiCareer.value?.pro?.mentor === "string" ? shoreikaiCareer.value.pro.mentor : "",
   }));
 }
@@ -9292,7 +9292,7 @@ function advanceProYear() {
   if (!proYearState.value) return;
   setProYear(advanceProYearToNextGame(proYearState.value));
 }
-// ---- 勝負どころから指す(docs/pro-year-design.mdの13-3の6)
+// ---- 勝負どころから指す(docs/design/pro-year-design.mdの13-3の6)
 const PRO_YEAR_CUT_LABEL = "勝負どころから";
 /** 勝負どころから指すとき、持ち時間をそこまで使ったとみなす手数(勝負どころは36〜44手目。pro-cut.mjs)。 */
 const PRO_YEAR_CUT_USED_PLIES = 40;
@@ -9365,7 +9365,7 @@ function autoProYearGame() {
   setProYear(result.state);
   awardProYear(result.champions ?? []);
 }
-/** 棋士の暮らしの操作(docs/pro-year-design.mdの10章)。研究の道具を買う・研究会に参加する・帰る。 */
+/** 棋士の暮らしの操作(docs/design/pro-year-design.mdの10章)。研究の道具を買う・研究会に参加する・帰る。 */
 function proYearLife(action: { kind: string; [key: string]: unknown }) {
   const state = proYearState.value;
   if (!state) return;
@@ -9399,7 +9399,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
     if (!seen.includes(action.key)) setProYear({ ...state, scenes: [...seen, action.key] });
     unlockStorySceneLater(action.key.split(":")[0]);
   } else if (action.kind === "week-action" && typeof action.slot === "number") {
-    // 今週の行動を選ぶ・週を進める・おまかせ・今年の目標(docs/pro-year-design.mdの13章)。
+    // 今週の行動を選ぶ・週を進める・おまかせ・今年の目標(docs/design/pro-year-design.mdの13章)。
     setProYear(chooseProYearWeekAction(state, action.slot, typeof action.action === "string" ? action.action : null));
   } else if (action.kind === "week-push" && typeof action.action === "string") {
     // 行動の札を押す(16-3の2。いちばん新しい枠に入り、いっぱいなら古い方が押し出される)。
@@ -9407,7 +9407,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
   } else if (action.kind === "week-clear") {
     setProYear(clearProYearWeekActions(state));
   } else if (action.kind === "results-seen") {
-    // 結果の札を見終えた(docs/pro-year-design.mdの19-3の7)。
+    // 結果の札を見終えた(docs/design/pro-year-design.mdの19-3の7)。
     setProYear(clearProYearResults(state));
   } else if (action.kind === "week-advance") {
     setProYear(advanceProYearWeek(state));
@@ -9416,7 +9416,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
   } else if (action.kind === "set-goals" && Array.isArray(action.ids)) {
     setProYear(setProYearGoals(state, action.ids.map(String)));
   } else if (action.kind === "interview") {
-    // 取材に答える(docs/pro-year-design.mdの14-3の5)。答えずに閉じるときはnull。
+    // 取材に答える(docs/design/pro-year-design.mdの14-3の5)。答えずに閉じるときはnull。
     setProYear(answerProYearInterview(state, typeof action.answer === "string" ? action.answer : null));
   } else if (action.kind === "work-quick" || action.kind === "work-done") {
     // 仕事を終える(さっと済ませる・遊んだ出来。14-3の1)。
@@ -9433,7 +9433,7 @@ function proYearLife(action: { kind: string; [key: string]: unknown }) {
     problemSetDrill.value = { section: "tsume", kind: "tsume", plies: 5, count: 3, title: "詰将棋の監修", doneLabel: "棋士の1年へ戻る" } as PracticeDrill;
     problemSetOpen.value = true;
   } else if (action.kind === "close-year") {
-    // 公式戦が残っていない年度を締める(docs/pro-year-design.mdの15-3の6)。
+    // 公式戦が残っていない年度を締める(docs/design/pro-year-design.mdの15-3の6)。
     setProYear(closeProYearEarly(state));
   } else if (action.kind === "bond-scene" && typeof action.id === "string") {
     // 絆の場面を見た(15-3の4)。見た印を残し、物語のサブに開く。
@@ -9490,7 +9490,7 @@ function awardProYear(champions: { cycle: string; name: string; short: string; t
   }
 }
 /**
- * 棋士の世界を最初に戻す(docs/player-world-note-design.mdの7章)。名簿があれば出し、期・挑戦の途中は戻せない。
+ * 棋士の世界を最初に戻す(docs/design/player-world-note-design.mdの7章)。名簿があれば出し、期・挑戦の途中は戻せない。
  * 戻すと、名簿を作り直し(プレイヤーの竜王・順位戦のクラスはそのまま)、推しを外す。キャリアと賞状帳は変えない。
  */
 const worldResetState = computed(() => ({
@@ -9514,7 +9514,7 @@ function resetTournamentWorld() {
   saveRivalry(browserStorage(), hananeRivalry.value);
 }
 /**
- * 大会を途中でやめる(docs/tournament-withdraw-design.md)。竜王戦・名人戦は棄権(残りは不戦敗で、期はほかの棋士どうしで最後まで決まる。
+ * 大会を途中でやめる(docs/design/tournament-withdraw-design.md)。竜王戦・名人戦は棄権(残りは不戦敗で、期はほかの棋士どうしで最後まで決まる。
  * 結果・昇級降級・賞状・名簿は、ふつうに期が終わったときと同じ)。奨励会は退会、研修会はやめる。不戦敗はレーティングに数えない。
  */
 const tournamentWithdraw = computed(() => withdrawOptions({
@@ -9568,7 +9568,7 @@ function transferKenshukai() {
   const base = shoreikaiRun?.phase === "pro" || shoreikaiRun?.phase === "retired" ? closeShoreikaiRun(shoreikaiCareer.value) : shoreikaiCareer.value;
   setShoreikaiCareer({ ...base, run: null, transfer: { from: "kenshukai", label } });
 }
-// ---- 大会の進め方(docs/tournament-parts-design.md)。どの大会も同じ流れで始め・記録し・やめる。大会ごとの決まりは部品(src/core/events/parts/)、
+// ---- 大会の進め方(docs/design/tournament-parts-design.md)。どの大会も同じ流れで始め・記録し・やめる。大会ごとの決まりは部品(src/core/events/parts/)、
 // ここに書くのは、保存する場所と、その大会だけの後始末(名簿の更新・統計の解析・速報など)。
 /** 終局の窓に添える、この1局で決まったことの1行(「チームは2勝1敗で勝ち」「棋聖戦 一次予選を突破」)。 */
 const tournamentLine = ref("");
@@ -9737,7 +9737,7 @@ const tournamentResult = computed(() => {
 });
 
 /**
- * 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。docs/tournament-strength-spread-design.mdの11章)。
+ * 大会ごとの、期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。docs/design/tournament-strength-spread-design.mdの11章)。
  * 終わった期・挑戦のない大会はnull(札を出さない)。
  */
 const tournamentWorldDifficulty = computed<{ [event: string]: number | null }>(() => Object.fromEntries(
@@ -9855,7 +9855,7 @@ function startMatchFromNote() {
 }
 /**
  * やこびノート(とホームの紹介)から、棋力測定を始める。先に「どのくらい指せる？」の札で最初の相手を選んでもらい、
- * 選んだら対局準備を通さずに始める(平手・先手・作戦おまかせ・助言なし)。docs/skill-measure-design.mdの9章。
+ * 選んだら対局準備を通さずに始める(平手・先手・作戦おまかせ・助言なし)。docs/design/skill-measure-design.mdの9章。
  */
 function startMeasureMatch() {
   confirmDiscardSuspended(() => openMeasureStart(yakobiNoteOpen.value ? "note" : "home"));
@@ -9884,7 +9884,7 @@ const measureStartOptions = computed(() => measureStartChoices({
   ratedLevel: ratingState.value.games > 0 ? recommendedLevel(ratingState.value.rating) : null,
 }));
 /**
- * 札を選んだら、棋力テストを始める(docs/skill-assessment-design.mdの4章)。札の目安の幅は棋力カルテにも残す
+ * 札を選んだら、棋力テストを始める(docs/design/skill-assessment-design.mdの4章)。札の目安の幅は棋力カルテにも残す
  * (自己申告として、勝ち負けやテストと合わせて見立てる)。「いつもの強さから」は幅を持たず、今の見立てから始める。
  */
 function chooseMeasureStart(choice: { level: number; band: readonly number[] | null }) {
@@ -9908,7 +9908,7 @@ type SkillTestFinish = {
 };
 /** 棋力テストの結果の札(テストの結果と、それを合わせた棋力カルテの見立てと、出てきた手筋)。 */
 const skillTestReport = ref<{ result: SkillTestFinish["result"]; estimate: ReturnType<typeof estimateProfile>; tesuji: { name: string; correct: boolean }[] } | null>(null);
-/** 答えを名前なしで送るかの同意と、送ってよい場所か(公式の公開先で、展示用でない。docs/skill-assessment-design.mdの7章)。 */
+/** 答えを名前なしで送るかの同意と、送ってよい場所か(公式の公開先で、展示用でない。docs/design/skill-assessment-design.mdの7章)。 */
 const skillDataConsent = ref(loadSkillDataConsent(browserStorage()));
 const skillDataAllowed = computed(() => canSendSkillData({ hostname: typeof location === "undefined" ? "" : location.hostname, exhibit: props.exhibit }));
 function decideSkillDataConsent(value: "yes" | "no") {
@@ -9916,7 +9916,7 @@ function decideSkillDataConsent(value: "yes" | "no") {
   saveSkillDataConsent(browserStorage(), value);
 }
 /**
- * 遊んでいる人の数(docs/play-stats-design.md)。1台の端末が1日に、開いたことと遊んだモードを1回ずつ名前なしで送る。
+ * 遊んでいる人の数(docs/design/play-stats-design.md)。1台の端末が1日に、開いたことと遊んだモードを1回ずつ名前なしで送る。
  * 公式の公開先だけで送り、やこびノートの設定で止められる。
  */
 const playStatsOptOut = ref(loadPlayStatsOptOut(browserStorage()));
@@ -10096,7 +10096,7 @@ function startEndgameMatch() {
   confirmDiscardSuspended(() => { void startEndgameNow(); });
 }
 async function startEndgameNow({ excludeSfen = "", ownOnly = false } = {}) {
-  // 読み込みや局面選びで失敗しても、黙って何もしないことはしない(押しても始まらない不具合。docs/chunk-reload-design.md)。
+  // 読み込みや局面選びで失敗しても、黙って何もしないことはしない(押しても始まらない不具合。docs/design/chunk-reload-design.md)。
   let start;
   let endgameIntro: (start: { title: string; playerColor: "black" | "white"; winner: "black" | "white" }) => string;
   try {
@@ -10221,7 +10221,7 @@ function openTournamentAt(startAt: "ryuo" | "meijin" | "shoreikai" | "kenshukai"
   if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
 }
 function openTournamentScreen() {
-  // スマホの縦向きでは、大会の選択はホームのあそぶのタブ(docs/home-roadmap-design.mdの9-7)。
+  // スマホの縦向きでは、大会の選択はホームのあそぶのタブ(docs/design/home-roadmap-design.mdの9-7)。
   if (homeStage.value) {
     homeTab.value = "play";
     if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
@@ -10411,7 +10411,7 @@ function openHome() {
   homeOpen.value = true;
 }
 
-// ===== 開発者に意見を送る(docs/feedback-design.md) =====
+// ===== 開発者に意見を送る(docs/design/feedback-design.md) =====
 const feedbackAllowed = computed(() => canSendFeedback({ hostname: typeof location === "undefined" ? "" : location.hostname }));
 const feedbackOpen = ref(false);
 const feedbackView = ref<{ goBack: () => boolean } | null>(null);
@@ -10430,7 +10430,7 @@ function closeFeedback() {
   feedbackOpen.value = false;
 }
 
-// ===== 引き継ぎ(別の端末へ記録を運ぶ。docs/save-transfer-design.md) =====
+// ===== 引き継ぎ(別の端末へ記録を運ぶ。docs/design/save-transfer-design.md) =====
 const saveTransferOpen = ref(false);
 const saveTransferView = ref<{ goBack: () => boolean } | null>(null);
 /** 引き継ぎコードを使えるか(公式の公開先だけ)。ほかではファイルで運ぶ。 */
@@ -10448,7 +10448,7 @@ function openSaveTransfer() {
 function closeSaveTransfer() {
   saveTransferOpen.value = false;
 }
-/** どちらの記録を使うか聞く(docs/cloud-sync-design.mdの6章)。ホームならすぐ開き、対局中などはホームへ戻ったときに開く。 */
+/** どちらの記録を使うか聞く(docs/design/cloud-sync-design.mdの6章)。ホームならすぐ開き、対局中などはホームへ戻ったときに開く。 */
 let cloudChoicePending = false;
 function canApplyCloudSave() {
   return homeOpen.value && !nameDialogOpen.value && !tournamentOpen.value && !tutorialOpen.value
@@ -10460,7 +10460,7 @@ function openCloudChoice() {
   else cloudChoicePending = true;
 }
 
-// ===== データリセット(展示モードの「最初から」と、種類を選んで消す。docs/data-reset-design.md) =====
+// ===== データリセット(展示モードの「最初から」と、種類を選んで消す。docs/design/data-reset-design.md) =====
 const exhibitResetOpen = ref(false);
 const exhibitResetCancel = ref<HTMLButtonElement | null>(null);
 const resetConfirmCancel = ref<HTMLButtonElement | null>(null);
@@ -10476,7 +10476,7 @@ const resetChoice = ref("");
 const resetTournamentList = ref(false);
 const resetTournamentBack = ref<HTMLButtonElement | null>(null);
 const resetChoiceGroup = computed(() => (resetChoice.value ? resetGroup(resetChoice.value) : null));
-/** 引き継ぎのシートから開いたデータリセット。やめたらシートへ戻る(来た場所へ戻る。docs/return-path-design.md)。 */
+/** 引き継ぎのシートから開いたデータリセット。やめたらシートへ戻る(来た場所へ戻る。docs/design/return-path-design.md)。 */
 let resetFromTransfer = false;
 function openResetFromTransfer() {
   saveTransferOpen.value = false;
@@ -10529,7 +10529,7 @@ const homeLessonsDone = ref(0);
 /** 強くなる道(core/home/home-roadmap.mjs)を決める記録。タイトル画面を開くたびに読み直す。 */
 const homeTutorialProgress = ref(loadTutorialProgress(browserStorage()));
 const homeProblemsSolved = ref(0);
-/** あと少しのご褒美(docs/home-next-adaptive-design.mdの15章): 勝ったことのあるLvと、次の着せ替えまでの印の残り。 */
+/** あと少しのご褒美(docs/design/home-next-adaptive-design.mdの15章): 勝ったことのあるLvと、次の着せ替えまでの印の残り。 */
 const homeReward = ref<{ wonLevels: number[]; themeRemaining: number | null }>({ wonLevels: [], themeRemaining: null });
 /** 開いたことのある遊び(まだ見ていない遊びの紹介に使う)。 */
 const seenFeatures = ref<string[]>(loadSeenFeatures(browserStorage()));
@@ -10567,7 +10567,7 @@ watch([homeOpen, tutorialOpen, problemSetOpen], ([home, tutorial, problems]) => 
 }, { immediate: true });
 
 /**
- * 強くなる道。5つの段のどこにいるかを、保存してある記録だけで決める(docs/home-roadmap-design.md)。
+ * 強くなる道。5つの段のどこにいるかを、保存してある記録だけで決める(docs/design/home-roadmap-design.md)。
  * つぎはこれ・入口のおすすめ・薄くする入口・やこび姫の一言は、いまの段から決める。
  */
 /** 竜王戦で指したことがあるか(竜王戦のレーティングの対局か、終えた期がある)。 */
@@ -10590,7 +10590,7 @@ const homeRoadmapStep = computed(() => homeRoadmapState.value.steps[homeRoadmapS
 function homeTile(id: string) {
   return roadmapTile(id, homeRoadmapState.value.current);
 }
-/** ホームのタブ(docs/home-roadmap-design.mdの6章、案B)。ノートはやこびノートを開くだけで、タブは切り替えない。 */
+/** ホームのタブ(docs/design/home-roadmap-design.mdの6章、案B)。ノートはやこびノートを開くだけで、タブは切り替えない。 */
 type HomeTabId = "play" | "home" | "learn" | "dex" | "note";
 const HOME_TABS: readonly { id: HomeTabId; label: string }[] = [
   { id: "home", label: "ホーム" },
@@ -10598,7 +10598,7 @@ const HOME_TABS: readonly { id: HomeTabId; label: string }[] = [
   { id: "dex", label: "しらべる" },
   { id: "note", label: "ノート" },
 ];
-/** スマホの縦向きのタブ(docs/home-roadmap-design.mdの9-3)。あそぶを足して5つにし、ホームを中央に置く。 */
+/** スマホの縦向きのタブ(docs/design/home-roadmap-design.mdの9-3)。あそぶを足して5つにし、ホームを中央に置く。 */
 const HOME_STAGE_TABS: readonly { id: HomeTabId; label: string }[] = [
   { id: "play", label: "あそぶ" },
   { id: "learn", label: "まなぶ" },
@@ -10609,7 +10609,7 @@ const HOME_STAGE_TABS: readonly { id: HomeTabId; label: string }[] = [
 type HomeTab = Exclude<HomeTabId, "note">;
 const homeTab = ref<HomeTab>("home");
 /*
- * 相棒が立つホーム(docs/home-roadmap-design.mdの9章・9-19)。縦向きの画面と、高さのある横向きの画面(PC・タブレットの横)。
+ * 相棒が立つホーム(docs/design/home-roadmap-design.mdの9章・9-19)。縦向きの画面と、高さのある横向きの画面(PC・タブレットの横)。
  * 高さの足りない横向き(スマホの横)は、相棒を大きく立たせると札が入らないので、今までのホームのまま。
  */
 const PORTRAIT_QUERY = "(orientation: portrait)";
@@ -10681,7 +10681,7 @@ watch(homeTab, (tab) => {
   else playTabNotice.value = "";
 });
 /*
- * 棋士の道(docs/pro-road-design.md)。4つの駅の状態は今ある保存から作る。弟子と一門は別の画面が書くので、ホームや画面の開け閉めのたびに読み直す。
+ * 棋士の道(docs/design/pro-road-design.md)。4つの駅の状態は今ある保存から作る。弟子と一門は別の画面が書くので、ホームや画面の開け閉めのたびに読み直す。
  * 地図の画面(横向きのホームの下の帯・緑の札から)を開いているあいだに駅を開いて閉じると、地図へ戻る。
  */
 const proRoadOpen = ref(false);
@@ -10702,7 +10702,7 @@ function openRoadStation(id: string) {
   else if (id === "pro-year") openTournamentAt("pro-year");
   else if (id === "kenshukai" || id === "shoreikai") openTournamentFromPlay(id);
 }
-/** 大会の選択の「棋士の道」から師匠の1年へ。閉じたら大会の選択へ戻す(docs/return-path-design.md)。 */
+/** 大会の選択の「棋士の道」から師匠の1年へ。閉じたら大会の選択へ戻す(docs/design/return-path-design.md)。 */
 let discipleFromSelect = false;
 function openDiscipleFromSelect() {
   tournamentOpen.value = false;
@@ -10766,13 +10766,13 @@ function selectHomeTab(id: HomeTabId) {
   homeTab.value = id;
 }
 /*
- * 広い横向きの画面では、ホームから開いたノートを左のタブの列の右に置き、列を残す(docs/home-roadmap-design.mdの7章。UD:3-2 階層を浅く)。
+ * 広い横向きの画面では、ホームから開いたノートを左のタブの列の右に置き、列を残す(docs/design/home-roadmap-design.mdの7章。UD:3-2 階層を浅く)。
  * 列の幅は実際の列から測る(文字の大きさが画面の高さで変わるため)。縦向き(下の帯)と狭い横向き(スマホの横)ではいつものように画面いっぱい。
  */
 const NOTE_RAIL_MIN_WIDTH = 900;
 const homeTabsEl = ref<HTMLElement | null>(null);
 const homeRailWidth = ref(0);
-/** 縦向きで、ホームから開いたノートの下に残す、下のタブの帯の高さ(docs/home-roadmap-design.mdの8章)。 */
+/** 縦向きで、ホームから開いたノートの下に残す、下のタブの帯の高さ(docs/design/home-roadmap-design.mdの8章)。 */
 const homeBarHeight = ref(0);
 function measureHomeRail() {
   const el = homeTabsEl.value;
@@ -10817,7 +10817,7 @@ function homeTabOn(id: HomeTabId) {
   return noteBesideRail.value || noteAboveBar.value ? id === "note" : homeTab.value === id;
 }
 /*
- * まなぶ・しらべるの札の「いまどこまでか」(docs/home-roadmap-design.mdの8章、案A 進み具合の札)。
+ * まなぶ・しらべるの札の「いまどこまでか」(docs/design/home-roadmap-design.mdの8章、案A 進み具合の札)。
  * 教室・問題集・用語辞典の大きなデータを読むので、数える処理はホームが見えているときに遅れて読む(最初のJSに入れない)。
  * 数がまだないあいだは、何ができるかの1行を出す。教室・問題集・脳トレ・研究・ノートから戻るたびに数え直す。
  */
@@ -10869,7 +10869,7 @@ type HomeNext = {
   /** 主役でない方の小さな入口。竜王戦の期の途中の対策か続き、またはすぐ使えるコツ(21-14-4)。 */
   sub?: { id: "ryuo-season" | "ryuo-counter" | "tips"; label: string } | null;
 };
-/** 竜王戦の期の途中の「つぎはこれ」(対策か続き。docs/home-next-adaptive-design.mdの13-3)。 */
+/** 竜王戦の期の途中の「つぎはこれ」(対策か続き。docs/design/home-next-adaptive-design.mdの13-3)。 */
 const homeRyuoPlan = computed(() => {
   const season = ryuoSeason.value;
   const pending = ryuoView.value?.pending;
@@ -10884,10 +10884,10 @@ const homeRyuoPlan = computed(() => {
   });
 });
 /**
- * すぐ使えるコツの小さな入口(docs/nyumon-mode-design.mdの21-14-4)。強くなる道の1段目(教室で駒の動き)を終え、
+ * すぐ使えるコツの小さな入口(docs/design/nyumon-mode-design.mdの21-14-4)。強くなる道の1段目(教室で駒の動き)を終え、
  * コツにまだ触れていない人に、「つぎはこれ」の下へ出す。ほかの小さな入口が出ているときは出さない(1つまで)。
  */
-/** つぎはこれの札の中の2つ目の入口(香落ちで挑む)。docs/home-roadmap-design.mdの5章。 */
+/** つぎはこれの札の中の2つ目の入口(香落ちで挑む)。docs/design/home-roadmap-design.mdの5章。 */
 const homeNextHandicap = computed(() => homeNext.value.handicapLevel !== undefined && homeNext.value.handicapLevel !== null);
 const homeNextHasSub = computed(() => homeNextHandicap.value || Boolean(homeNext.value.sub));
 /** 引き継ぎのボタンの右上の印(同期の状態)。ログアウト中は出さない。 */
@@ -10978,7 +10978,7 @@ function openTutorialLesson() {
   tutorialAutoStart.value = true;
   tutorialOpen.value = true;
 }
-/** 「つぎはこれ」の弱点の練習で開く教室の章(docs/first-play-design.mdの6-1)。教室を閉じたら捨てる。 */
+/** 「つぎはこれ」の弱点の練習で開く教室の章(docs/design/first-play-design.mdの6-1)。教室を閉じたら捨てる。 */
 const tutorialStartChapter = ref<{ chapterId: string; fromLessonId?: string } | null>(null);
 /** まだ見ていない遊びの紹介(15章)。 */
 const homeDiscovery = computed(() => discoveryPlan({
@@ -11005,7 +11005,7 @@ const homeNextIcon = computed(() => {
   if (id === "tutorial" || via === "tutorial") return "tutorial";
   return id;
 });
-/** 大会への誘い(docs/first-play-design.mdの6-2)。 */
+/** 大会への誘い(docs/design/first-play-design.mdの6-2)。 */
 const homeInvite = computed(() => tournamentInvite({
   ryuoEntered: homeRyuoPlayed.value || Boolean(ryuoSeason.value),
   ryuoSeasons: ryuoCareer.value.seasons ?? 0,
@@ -11062,7 +11062,7 @@ function startHomeNext() {
 }
 /** 問題集を開いたときに、すぐ出す問題(「つぎはこれ」の復習の1問・詰みの解き直し)。 */
 const problemSetStart = ref<{ id: string; review: boolean } | null>(null);
-/** 問題集を開いたときの5問の練習(「つぎはこれ」の弱点の練習。docs/first-play-design.mdの6-1)。 */
+/** 問題集を開いたときの5問の練習(「つぎはこれ」の弱点の練習。docs/design/first-play-design.mdの6-1)。 */
 const problemSetDrill = ref<PracticeDrill | null>(null);
 watch(problemSetOpen, (open) => {
   if (!open) {
@@ -11071,8 +11071,8 @@ watch(problemSetOpen, (open) => {
   }
 });
 /**
- * 「つぎはこれ」の練習(docs/home-next-adaptive-design.mdの4章(ウ)(エ))。始めたことを記録し、次の2局は対局を勧める。
- * 弱点の練習は、行き先(docs/first-play-design.mdの6-1)が教室の章ならその章、問題集なら5問の練習。今までの練習は次のとおり。
+ * 「つぎはこれ」の練習(docs/design/home-next-adaptive-design.mdの4章(ウ)(エ))。始めたことを記録し、次の2局は対局を勧める。
+ * 弱点の練習は、行き先(docs/design/first-play-design.mdの6-1)が教室の章ならその章、問題集なら5問の練習。今までの練習は次のとおり。
  * - review・mate: 問題集のその1問
  * - ending: 自分の最近の対局の終盤から指す
  * - free: 「駒の利き」を付けた学習対局(同じLv。レーティングの対象外)
@@ -11110,7 +11110,7 @@ function startPractice(practice: PracticeStep) {
   }
 }
 /**
- * 苦手な戦型の練習(docs/home-next-adaptive-design.mdの14章)。CPUの戦法の傾向を「居飛車」か「振り飛車」にした、
+ * 苦手な戦型の練習(docs/design/home-next-adaptive-design.mdの14章)。CPUの戦法の傾向を「居飛車」か「振り飛車」にした、
  * おすすめの強さの学習対局(振り駒)。レーティングには数えない。CPUの設定は、練習の対局を離れたら戻す。
  */
 function startMatchupPractice(rook: "static" | "ranging") {
@@ -11149,7 +11149,7 @@ function browserSession(): Storage | null {
 }
 /**
  * 遅れて読み込む部分が読めなかったとき。公開し直して古いファイルが無いときは、1回だけ読み込み直して新しい版にする。
- * 続けて失敗したら、読み込み直しを繰り返さず一言で知らせる(docs/chunk-reload-design.md)。
+ * 続けて失敗したら、読み込み直しを繰り返さず一言で知らせる(docs/design/chunk-reload-design.md)。
  */
 function onLazyLoadError(error: unknown) {
   console.error(error);
@@ -11228,10 +11228,10 @@ onBeforeUnmount(() => {
   if (homeBannerTimer) clearInterval(homeBannerTimer);
 });
 /*
- * ホームの相棒(docs/jantama-reference-design.mdの22章)。ノートで選んだ相棒がホームに立ち、押すと一言話す。
+ * ホームの相棒(docs/design/jantama-reference-design.mdの22章)。ノートで選んだ相棒がホームに立ち、押すと一言話す。
  * 押した回数は保存しない(ホームを開き直すと1つ目の話題から)。押しても強さと絆は変わらない。
  */
-/** ホームの絵。百花はミニドット絵が届くまで全身の立ち絵(docs/team-battle-design.mdの0章)。 */
+/** ホームの絵。百花はミニドット絵が届くまで全身の立ち絵(docs/design/team-battle-design.mdの0章)。 */
 const HOME_PARTNER_ART: { [id: string]: { file: string; kind: "sprite" | "portrait" } } = {
   yakobihime: { file: "yakobihime-mini.webp?v=4", kind: "sprite" },
   hanane: { file: `${HANANE_SPRITE.file}?v=${HANANE_SPRITE.version}`, kind: "sprite" },
@@ -11340,7 +11340,7 @@ onBeforeUnmount(() => {
 const homeAffiliation = computed(() => featuredProTitle.value?.label ?? currentAffiliation(profileState.value)?.label ?? "");
 
 /*
- * きせかえ(docs/home-roadmap-design.mdの9-19)。色と背景は遊ぶと少しずつ開く(core/home/home-skin.mjs)。
+ * きせかえ(docs/design/home-roadmap-design.mdの9-19)。色と背景は遊ぶと少しずつ開く(core/home/home-skin.mjs)。
  * ホームに戻るたびに条件を見て、開いたらホームで1回だけ小さく知らせる(結果の窓では出さない。G:3)。
  */
 /** 条件に使う記録。1局指し終えたかは、レーティング・印・相棒の「最後の対局」のどれかで分かる。 */
@@ -11517,14 +11517,14 @@ const homeLobbyView = computed(() => {
 });
 
 /*
- * 重ねて開く画面の一覧(手前に出る順。docs/tournament-parts-design.mdの4章)。ブラウザの戻る・画面の戻るは、この並びの手前から1段ずつ閉じる。
+ * 重ねて開く画面の一覧(手前に出る順。docs/design/tournament-parts-design.mdの4章)。ブラウザの戻る・画面の戻るは、この並びの手前から1段ずつ閉じる。
  * 新しい画面を足したら、ここに1行足す(ホームの上なら戻れるかの判定も、この一覧から決まる)。
  * 対局中と振り返り中は、保存を消さないよう対局画面から離れない。ホームでは元のページへ戻る。
  */
 const screens = createScreenStack([
   // 封じ手の確認は「考え直す」と同じ。
   { id: "seal-confirm", on: "match", open: () => Boolean(sealConfirm.value), back: () => { sealConfirm.value = null; } },
-  // 休憩の画面は、段を進める(対局から離れない。docs/seal-break-design.mdの2-3)。
+  // 休憩の画面は、段を進める(対局から離れない。docs/design/seal-break-design.mdの2-3)。
   { id: "seal-break", on: "match", open: () => sealBreakShown.value, back: () => { sealBreakView.value?.goBack(); } },
   { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
   { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
@@ -11639,7 +11639,7 @@ function openPregame() {
   if (matchKind.value === "tournament") matchKind.value = "normal";
   suspendedMatch.value = null;
   suspendConfirmOpen.value = false;
-  // 研究の対局から離れたら、研究の前の強さに戻す(docs/research-mode-design.mdの3-6)。
+  // 研究の対局から離れたら、研究の前の強さに戻す(docs/design/research-mode-design.mdの3-6)。
   if (researchMatch.value && researchStrengthBefore !== null) searchNodes.value = researchStrengthBefore;
   researchMatch.value = null;
   researchStrengthBefore = null;
@@ -11849,7 +11849,7 @@ function syncPosition(usi = "") {
     const castle = [...matchFormationNames].find((name) => !formationsBefore.has(name) && CASTLE_LABELS.has(name));
     // 同じ手で教室のコツの形もできたら、コツの札にまとめる(1つの手に札は1つ。囲いはコレクションの印で残る)。
     const tip = notePlayerTipMoment(previous, usi);
-    // 技の演出(docs/move-waza-design.md)。出したら、コツと囲いの札はまとめて出さない(1つの手に札は1つ。4-2の5)。
+    // 技の演出(docs/design/move-waza-design.md)。出したら、コツと囲いの札はまとめて出さない(1つの手に札は1つ。4-2の5)。
     if (noteWaza(previous, usi, { player: formationsBefore, opponent: opponentFormationsBefore }, Boolean(tip))) return;
     if (tip) showTipCallout(tip);
     else if (castle) showCastleCallout(castle);
@@ -11939,7 +11939,7 @@ function persistMatchState() {
     cpuBlunderPlies: cpuBlunderPlies.filter((ply) => ply < moveHistory.length),
     cpuHumanBlunders: normalizeHumanBlunders(cpuHumanBlunders, moveHistory.length),
     cpuNotes: normalizeCpuNotes(cpuNotes, moveHistory.length),
-    // 大会の対局の持ち時間(手数ごとの残り。docs/tournament-match-presence-design.mdの15章)。
+    // 大会の対局の持ち時間(手数ごとの残り。docs/design/tournament-match-presence-design.mdの15章)。
     matchClock: matchKind.value === "tournament" ? matchClock.snapshot() : null,
     coachLevel: coachLevel.value,
     selectedStrategy: selectedStrategy.value,
@@ -12178,7 +12178,7 @@ function restorePersistedMatch({ resume = false } = {}): boolean {
     thinking.value = false;
     guideText.value = coachLevel.value === "off" ? "" : "前の局面から対局を再開したよ！";
     if (matchKind.value === "tournament" && ryuoGame.value) {
-      // 封じ手の休憩の途中なら、まとめから(④まで進んでいたら④から)出す(docs/seal-break-design.mdの3章)。
+      // 封じ手の休憩の途中なら、まとめから(④まで進んでいたら④から)出す(docs/design/seal-break-design.mdの3章)。
       sealMorning.value = false;
       if (ryuoGame.value.day?.seal?.pending) {
         const step = resumeSealBreakStep(ryuoGame.value.day.sealBreak);
@@ -12231,7 +12231,7 @@ function displayCoachAdvice(advice: {
     displayingStructuredCoachAdvice = false;
     settingStructuredAdvice = false;
   }
-  // 相棒の一言は、名前を添えて「さっきの話」に残し、文の頭だけ声を鳴らす(docs/jantama-reference-design.mdの11章)。
+  // 相棒の一言は、名前を添えて「さっきの話」に残し、文の頭だけ声を鳴らす(docs/design/jantama-reference-design.mdの11章)。
   if (advice.speaker) speakPartner(advice.speaker, advice.text);
   const talk = advice.speaker ? `${partnerEntry(advice.speaker).short}「${advice.text}」` : advice.text;
   if (!reviewMode.value) recentTalk.value = addRecentTalk(recentTalk.value, { ply: moveCount.value, text: talk });
@@ -12259,7 +12259,7 @@ function showCoachAdvice(
   } | null,
   at?: { sfen: string; ply: number },
 ) {
-  // 封じ手のあと(休憩・2日目の朝)は、封じ手の前の局面の助言を出さない(docs/seal-break-design.mdの2-2)。
+  // 封じ手のあと(休憩・2日目の朝)は、封じ手の前の局面の助言を出さない(docs/design/seal-break-design.mdの2-2)。
   if (advice && sealPending.value) return;
   coachAdviceScheduler.present(advice ? {
     ...withPartnerVoice(advice),
@@ -12914,7 +12914,7 @@ async function updateDedicatedCoachAdvice(
   // N3 終盤の「攻めるか、受けるか」。詰めろの一言(mate-risk-top3)の代わりと、評価の崖より先。
   // 最善手が相手玉に詰めろをかけるかは、終盤で、自玉が詰めろでなく最善手が王手でないときだけ1回読んで確かめる。
   let policyLine: { key: string; text: string } | null = null;
-  // 最善手が相手玉に詰めろをかけるか(確かめたときだけ。寄せの速度計でも使う。docs/phase-guide-design.mdの6章)。
+  // 最善手が相手玉に詰めろをかけるか(確かめたときだけ。寄せの速度計でも使う。docs/design/phase-guide-design.mdの6章)。
   let bestGivesMateThreat: boolean | null = null;
   const endgame = coachLevel.value === "detailed" && !winningMate && !moveFeedback && bestMove
     && !inCheck && isEndgame(currentSfen.value, analyzedHistoryLength);
@@ -12941,7 +12941,7 @@ async function updateDedicatedCoachAdvice(
       playerScore: score ?? null,
     }) : null;
   }
-  // 作戦ボード・寄せの速度計に、この局面の読みを残す(新しく探索しない。docs/phase-guide-design.mdの6章)。
+  // 作戦ボード・寄せの速度計に、この局面の読みを残す(新しく探索しない。docs/design/phase-guide-design.mdの6章)。
   phaseReading.value = {
     sfen: analyzedAt.sfen,
     score: score ?? null,
@@ -13547,7 +13547,7 @@ function revealResult() {
 // 判子は結果の窓へ渡すまでの演出。窓が開いたら消す(閉じて棋譜解析や盤へ戻っても、また出さない)。
 watch(resultDialogOpen, (open) => {
   if (open) finishStampShown.value = null;
-  // 決め手の演出も、結果の窓が開いたら盤から消す(docs/jantama-reference-design.mdの10章)。
+  // 決め手の演出も、結果の窓が開いたら盤から消す(docs/design/jantama-reference-design.mdの10章)。
   if (open) finishFx.value = null;
 });
 /** 止めと、結果画面を出す予約を取り消す。新しい対局を始めるとき・対局準備へ戻るときに呼ぶ。 */
@@ -13560,7 +13560,7 @@ function cancelResultReveal() {
 }
 /** 止めの間に盤を触ったら、止めを打ち切る。 */
 /**
- * 解析のあいだ、盤を左右にはらうと1手戻る・進む(docs/stable-board-layout-design.mdの8-3。指の届く場所で操作できる。U:7-4)。
+ * 解析のあいだ、盤を左右にはらうと1手戻る・進む(docs/design/stable-board-layout-design.mdの8-3。指の届く場所で操作できる。U:7-4)。
  * 駒を動かす操作とぶつからないよう、はらい終えたときに局面が変わっていない(駒を指していない)ときだけ進める。
  */
 const reviewSwipe = ref<{ x: number; y: number; at: number; sfen: string } | null>(null);
@@ -13720,7 +13720,7 @@ const skillDiagnosis = computed(() => {
   if (!reviewMode.value || reviewCpuEnabled.value || analysisRunning.value || analyzedLevel.value < 0) return null;
   if (normalizedMode.value !== "cpu" || !analysisPoints.value.length) return null;
   // 棋力測定の対局は、棋力カルテの見立てで出す(この局の勝ち負けは履歴に、中身はこの局の場面採点で入れる。
-  // docs/skill-assessment-design.mdの6章)。
+  // docs/design/skill-assessment-design.mdの6章)。
   if (measureSession.value) {
     const estimate = estimateProfile({
       history: ratingState.value.history,
@@ -13817,7 +13817,7 @@ function continueMeasure() {
   };
   startMeasureMatchNow({ level: next.level, carry });
 }
-/** 診断に合わせた、測る前の対局の数(実績。docs/skill-measure-design.mdの11章)。 */
+/** 診断に合わせた、測る前の対局の数(実績。docs/design/skill-measure-design.mdの11章)。 */
 const measurePriorGames = computed(() => (measureSession.value ? measurePriorState.value?.results.length ?? 0 : 0));
 const measureStats = computed(() => (
   measureSession.value && skillDiagnosis.value && !skillDiagnosis.value.insufficient
@@ -13906,13 +13906,13 @@ function recordRatedGame(matchResult: MatchResult) {
     // 将棋AI(論理)はCPUの強さの表とは別の物差しなので、レーティングに数えない(41章)。
     && !usesReasonAi.value
     && matchInitialSfen.value === STANDARD_SFEN
-    // Lv0(駒の動きを覚えたて)は練習相手で、レーティングに数えない(docs/level-ladder-design.md)。
+    // Lv0(駒の動きを覚えたて)は練習相手で、レーティングに数えない(docs/design/level-ladder-design.md)。
     && isRatedLevel(level);
   // 竜王戦の千日手は、先後を入れ替えて指し直す(recordTournamentOutcome)ので、指し直した対局の結果だけを数える。
   if (!rated || (tournament && !matchResult.winner)) return;
   const outcome = !matchResult.winner ? "draw" : matchResult.winner === humanColor.value ? "win" : "loss";
   // 棋力測定の指導対局は、相手が加減したので勝ち負けをレーティングに数えない。中身(場面採点)だけ裏で解析して、棋力カルテに入れる
-  // (docs/skill-measure-design.mdの13章。棋戦の印 guided で、ふつうの対局と見分ける)。
+  // (docs/design/skill-measure-design.mdの13章。棋戦の印 guided で、ふつうの対局と見分ける)。
   if (measureMode.value && !measureCarry.value) {
     const insight = enqueuePlayInsight(loadPlayInsight(browserStorage()), {
       moves: [...moveHistory], color: humanColor.value === Color.WHITE ? "white" : "black", outcome, level, event: "guided",
@@ -13933,7 +13933,7 @@ function recordRatedGame(matchResult: MatchResult) {
     profile: {
       battle: formationState.value.battle,
       rook: own.rook,
-      // 囲いは終局の形でなく、1局でいちばん後に組んだ囲い(崩されても数える。docs/formation-detect-design.mdの17章)。
+      // 囲いは終局の形でなく、1局でいちばん後に組んだ囲い(崩されても数える。docs/design/formation-detect-design.mdの17章)。
       castle: own.castle || lastFormedCastle(own),
       opponentRook: other.rook,
       opponentCastle: other.castle || lastFormedCastle(other),
@@ -13944,11 +13944,11 @@ function recordRatedGame(matchResult: MatchResult) {
     event: tournament ? ryuoGame.value?.event ?? "ryuo" : "free",
     opponent: tournament ? ryuoOpponent.value?.name : undefined,
     stage: tournament ? ryuoGame.value?.label : undefined,
-    // 大会の世界の難易度(やこびノートの「竜王戦（世界難度5）」。docs/tournament-strength-spread-design.mdの10章)。
+    // 大会の世界の難易度(やこびノートの「竜王戦（世界難度5）」。docs/design/tournament-strength-spread-design.mdの10章)。
     difficulty: tournament ? tournamentSeasonOf(ryuoGame.value)?.settings?.difficulty : undefined,
   });
   ratingState.value = applied.state;
-  // 棋力カルテに材料があれば、Eloの代わりにカルテの見立てをレーティングにする(docs/skill-assessment-design.mdの6-3)。
+  // 棋力カルテに材料があれば、Eloの代わりにカルテの見立てをレーティングにする(docs/design/skill-assessment-design.mdの6-3)。
   const profiled = applySkillProfileToRating({ mark: "game" });
   const after = profiled ? profiled.rating : applied.after;
   ratingChange.value = { before: applied.before, after, delta: after - applied.before };
@@ -13957,7 +13957,7 @@ function recordRatedGame(matchResult: MatchResult) {
     anon, app: "web", opponent: level as number, outcome, event: tournament ? ryuoGame.value?.event ?? "ryuo" : "free", plies: moveHistory.length,
   }));
   // 自由対局と、竜王戦のほかの大会の対局は、中身を裏で解析して、見立て・弱点の練習・自分の能力に使う(竜王戦は大会の統計で解析する)。
-  // 棋譜解析を押さなくても読む。対局を始めたら止め、続きは次の機会に読む(docs/home-next-adaptive-design.mdの14章)。
+  // 棋譜解析を押さなくても読む。対局を始めたら止め、続きは次の機会に読む(docs/design/home-next-adaptive-design.mdの14章)。
   const ryuoStatsGame = tournament && (ryuoGame.value?.event ?? "ryuo") === "ryuo";
   if (!ryuoStatsGame) {
     const insight = enqueuePlayInsight(loadPlayInsight(browserStorage()), {
@@ -14002,7 +14002,7 @@ function finish(matchResult: MatchResult) {
   } else {
     revealResult();
   }
-  // 研究の対局は、レーティング・コレクション・コツの回数に数えない(docs/research-mode-design.mdの3-6)。
+  // 研究の対局は、レーティング・コレクション・コツの回数に数えない(docs/design/research-mode-design.mdの3-6)。
   finishFxMs = 0;
   if (researchMatch.value) {
     ratingChange.value = null;
@@ -14029,7 +14029,7 @@ function finish(matchResult: MatchResult) {
   const tournamentFinish = matchKind.value === "tournament" && Boolean(ryuoGame.value) && Boolean(matchResult.winner);
   finishMilestone = null;
   finishCrowned = false;
-  // 相手が師匠の1年の弟子かを見るため、期を記録する前の相手(docs/disciple-mode-design.mdの31章)。
+  // 相手が師匠の1年の弟子かを見るため、期を記録する前の相手(docs/design/disciple-mode-design.mdの31章)。
   const finishedOpponentId = ryuoGame.value?.opponentId ?? "";
   // 詰ませて勝ったら、最後の寄せを数える(期を記録すると、相手と回戦が次の局に変わるので、その前に)。
   finishMate.value = tournamentFinish && outcome === "win" && matchResult.reason === "checkmate" ? noteMateFinish() : null;
@@ -14102,7 +14102,7 @@ function applyMove(usi: string, actor: "player" | "cpu") {
   const contextBefore = actor === "player" && !reviewMode.value && coachLevel.value === "detailed"
     ? moveContext(currentSfen.value, usi, moveHistory.at(-1) ?? "")
     : null;
-  // 人の目に悪く見える手か(手損・利きの悪い駒打ち・悪形。神の一手の見つけにくさ。docs/magic-move-design.mdの4章)。
+  // 人の目に悪く見える手か(手損・利きの悪い駒打ち・悪形。神の一手の見つけにくさ。docs/design/magic-move-design.mdの4章)。
   const uglyBefore = contextBefore ? uglyMove(currentSfen.value, usi, { history: moveHistory, context: contextBefore }).kinds : [];
   const sfenBeforeMove = currentSfen.value;
   const move = active.value ? record.value.position.createMoveByUSI(usi) : null;
@@ -14208,7 +14208,7 @@ function applyMove(usi: string, actor: "player" | "cpu") {
   if (actor === "player" && !reviewMode.value) holdForImpact(impact.stage);
   // コレクションのために、プレイヤーが指した手筋(手筋図鑑の項目)を控える。
   if (actor === "player" && !reviewMode.value && normalizedMode.value === "cpu") {
-    // 技の演出と同じ目録(docs/move-waza-design.mdの4-3)。垂れ歩・割り打ちの銀なども印になる。
+    // 技の演出と同じ目録(docs/design/move-waza-design.mdの4-3)。垂れ歩・割り打ちの銀なども印になる。
     for (const { id } of detectWazaTesuji({ sfenBefore: sfenBeforeMove, usi, checkmate: terminalResult?.reason === "checkmate" })) {
       matchTesuji.add(id);
     }
@@ -14530,7 +14530,7 @@ function returnToMainLine() {
 
 function onPlayerMove(usi: string) {
   if (!canMove.value) return;
-  // 封じ手の番は、盤に出す前に確認する(docs/seal-break-design.mdの2-2)。
+  // 封じ手の番は、盤に出す前に確認する(docs/design/seal-break-design.mdの2-2)。
   if (sealTurn.value) {
     askSeal(usi);
     return;
@@ -14723,7 +14723,7 @@ async function reasonCpuMove(planMove: string | null, legalMoves: string[]) {
   return move ? { move } : chooseLogicMove({ sfen: record.value.position.sfen, legalMoves, moveHistory, level: 10, planMove });
 }
 
-// 将棋AI(論理)の心の声(docs/disciple-mode-design.mdの43章)。盤の枠が十分に大きい画面(タブレット・PC)だけ、上側の名札の横に出す。
+// 将棋AI(論理)の心の声(docs/design/disciple-mode-design.mdの43章)。盤の枠が十分に大きい画面(タブレット・PC)だけ、上側の名札の横に出す。
 // 選んだ理由(考えたときの記録)を言葉にするだけで、新しく読まない。言葉の部品は将棋AI(論理)と一緒に遅れて読む。
 let reasonVoiceModule: typeof import("../../core/ai/reason-voice.mjs") | null = null;
 async function noteReasonThought(sfen: string, thought: any, lastMove: string | null, ply: number) {
@@ -14887,7 +14887,7 @@ async function scheduleCpuMove() {
       } else if (usesNaturalMoveOnly(searchNodes.value)) {
         usi = await naturalCpuMove();
       } else if (engine && engineReady.value) {
-        // 棋力測定の指導対局は、強めの読み(GUIDE_SEARCH)で候補を多く読み、帯へ寄せる手を選ぶ(docs/skill-measure-design.mdの13章)。
+        // 棋力測定の指導対局は、強めの読み(GUIDE_SEARCH)で候補を多く読み、帯へ寄せる手を選ぶ(docs/design/skill-measure-design.mdの13章)。
         const guideStrength = measureGuided.value ? { nodes: GUIDE_SEARCH.nodes } : null;
         engine.applyStrengthOptions({ multiPv: guideStrength ? GUIDE_SEARCH.multiPv : strength.multiPv });
         cpuSearchRunning = true;
@@ -15222,7 +15222,7 @@ const reviewCompleteLabel = computed(() => {
   return props.showHome ? "完了してホームへ" : "完了して対局準備へ";
 });
 
-/** 「完了して○○へ」の行き先(見出しのボタンの2行目。狭い画面でも手数を押し出さない。docs/stable-board-layout-design.mdの8-4)。 */
+/** 「完了して○○へ」の行き先(見出しのボタンの2行目。狭い画面でも手数を押し出さない。docs/design/stable-board-layout-design.mdの8-4)。 */
 /** 解析の欄を1つの帯に詰めるか(スマホ縦の縦積みと、背の低い横画面)。 */
 const analysisBand = computed(() => uiLayout.value === "stack" || (uiLayout.value === "side" && uiShort.value));
 const reviewCompleteDest = computed(() => reviewCompleteLabel.value.replace(/^完了して/, ""));

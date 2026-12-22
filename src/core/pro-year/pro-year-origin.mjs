@@ -1,4 +1,4 @@
-// 奨励会から棋士の1年へ(docs/pro-year-design.mdの18章)。画面と保存の仕組みに依存しない。
+// 奨励会から棋士の1年へ(docs/design/pro-year-design.mdの18章)。画面と保存の仕組みに依存しない。
 // 奨励会の四段の記録(shoreikai.mjsのcloseShoreikaiRunが残すcareer.pro)から、棋士の1年のはじまり(origin)と
 // デビューの日を決め、デビューの場面・棋士の歩み・やこびノートの札に出す言葉を作る。
 //

@@ -1,4 +1,4 @@
-// 棋士の能力値(パワプロの基本能力に当たる)。設計は docs/player-abilities-design.md(項目は13章の案1「考える順番」、13-7)。
+// 棋士の能力値(パワプロの基本能力に当たる)。設計は docs/design/player-abilities-design.md(項目は13章の案1「考える順番」、13-7)。
 // 8つの能力は「何が強いか」の物差しで、人が1手を決める順番(見る→方針→候補→読む→確かめる)に1つずつ対応し、
 // どれも人間らしいCPUのつまみに1つずつつながる(player-character.mjsのabilityEffect、human-model.mjsのcharacterHuman)。
 // - 研究: 序盤の作戦と定跡(序盤の手の選び方の鋭さ)

@@ -1,4 +1,4 @@
-// 順位戦の世界を1期進める(docs/player-world-note-design.mdの2章)。
+// 順位戦の世界を1期進める(docs/design/player-world-note-design.mdの2章)。
 // 世界は名簿のroster.junniに1つだけあり、作る・名簿と照らし合わせる・控えを書くのはryuo-league.mjs。
 // ここは、世界を1期進める2つの道と、プレイヤーの参加、前の保存の移しかえ:
 // - 名人戦の期が終わった(プレイヤーのクラスは実際の成績、ほかは自動): applyMeijinSeasonToRoster

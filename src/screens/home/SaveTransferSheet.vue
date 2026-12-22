@@ -1,10 +1,10 @@
 <template>
   <!--
-    引き継ぎ(docs/save-transfer-design.md)。ホームの「引き継ぎ」から開く。
+    引き継ぎ(docs/design/save-transfer-design.md)。ホームの「引き継ぎ」から開く。
     送る(コードを作る・ファイルに書き出す)と受け取る(コードを入れる・ファイルを読み込む)の2組。
     受け取るときは、置き換える前に両方の記録の要約を並べて確かめる。最初のフォーカスは「戻る」(UD:5-2、U:3-1)。
     置き換えたらページを読み直す(データリセットと同じ。どの画面も新しい記録から始まる)。
-    Googleアカウントの同期(docs/cloud-sync-design.mdの6章)：メニューのいちばん上の組(ログイン・状態・今すぐ同期・ログアウト)と、
+    Googleアカウントの同期(docs/design/cloud-sync-design.mdの6章)：メニューのいちばん上の組(ログイン・状態・今すぐ同期・ログアウト)と、
     どちらの記録を使うかの段(cloud-choice。初期フォーカスは「あとで決める」)、クラウドの記録を消す段(cloud-delete)。
   -->
   <div
@@ -75,7 +75,7 @@
         <p v-if="!cloud" class="save-transfer__note">{{ T.cloudOff }}</p>
         <p v-if="notice" class="save-transfer__notice" role="status" data-transfer-notice>{{ notice }}</p>
         <p v-if="error" class="save-transfer__error" role="alert" data-transfer-error>{{ error }}</p>
-        <!-- データリセット(docs/data-reset-design.md)。ホームの1行を減らすため、記録の出し入れのいちばん下に置く(docs/home-roadmap-design.mdの5章)。 -->
+        <!-- データリセット(docs/design/data-reset-design.md)。ホームの1行を減らすため、記録の出し入れのいちばん下に置く(docs/design/home-roadmap-design.mdの5章)。 -->
         <section v-if="reset" class="save-transfer__group save-transfer__reset" data-transfer-reset-group>
           <h3>{{ T.resetHead }}</h3>
           <p class="save-transfer__note">{{ T.resetNote }}</p>
@@ -295,7 +295,7 @@ async function makeCode() {
   go("busy");
   try {
     const made = await uploadSave(encodeSave(collectSave(storage())));
-    // 受け取られなかったら、期限のあとにこの端末が消す(docs/save-transfer-design.mdの6章)。
+    // 受け取られなかったら、期限のあとにこの端末が消す(docs/design/save-transfer-design.mdの6章)。
     rememberTransferCode(storage(), made);
     madeCode.value = made.code;
     madeUntil.value = made.expireAt;

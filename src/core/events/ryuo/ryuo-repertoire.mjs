@@ -65,7 +65,7 @@ function mixWeights(eraWeights, baseWeights) {
 
 /**
  * 得意戦法を作る。styles[0]が、いちばんの得意戦法。
- * eraを渡すと、その時代のプロの棋譜の割合(pro-eras.mjs。docs/disciple-mode-design.mdの40章)で、振り飛車党の割合と戦法の重みを決める。
+ * eraを渡すと、その時代のプロの棋譜の割合(pro-eras.mjs。docs/design/disciple-mode-design.mdの40章)で、振り飛車党の割合と戦法の重みを決める。
  * 組の差(上位ほど振り飛車党が少ない)は、今までの割合の比で掛ける。乱数を使う回数は、eraがあってもなくても同じ。
  * @param {{ next(): number }} rng
  * @param {number} group

@@ -1,4 +1,4 @@
-// 回戦ごとの観戦の保存(docs/tournament-relay-design.mdの13-2)。観戦の期1つと、期ごとのめくった数。画面に依存しない。
+// 回戦ごとの観戦の保存(docs/design/tournament-relay-design.mdの13-2)。観戦の期1つと、期ごとのめくった数。画面に依存しない。
 
 export const RYUO_WATCH_KEY = 'yacobihime:shogi-match:ryuo-watch:v1';
 /** めくった数を残す期の数(古いものから消す)。 */

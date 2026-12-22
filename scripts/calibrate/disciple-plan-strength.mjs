@@ -1,4 +1,4 @@
-// 師匠の1年の作戦(戦法＋囲い)ごとの強さを、理由で指す棋士どうしの自己対局で測る(docs/disciple-mode-design.mdの35-14。O5)。
+// 師匠の1年の作戦(戦法＋囲い)ごとの強さを、理由で指す棋士どうしの自己対局で測る(docs/design/disciple-mode-design.mdの35-14。O5)。
 // 両側とも同じ能力値・同じ熟練度にして、作戦だけを変える。測る作戦は、相手の作戦(居飛車と振り飛車の2枚)と先後を入れ替えて指す。
 // 段の高い作戦ほど、熟練度が同じなら少し勝ちやすいか、を見る。
 // 使い方: npx vite-node scripts/calibrate/disciple-plan-strength.mjs -- [--cards shiken+mino,ibisha+yagura] [--games 4] [--level 25] [--mastery 40] [--plies 160]

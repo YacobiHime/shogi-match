@@ -12,7 +12,7 @@ function setup({ home = true, open = [] } = {}) {
   return { stack, opened, state };
 }
 
-describe('画面の一覧(docs/tournament-parts-design.mdの4章)', () => {
+describe('画面の一覧(docs/design/tournament-parts-design.mdの4章)', () => {
   it('手前の画面から1段ずつ閉じる', () => {
     const { stack, opened } = setup({ open: ['tab', 'tournament', 'name'] });
     expect(stack.top()?.id).toBe('name');

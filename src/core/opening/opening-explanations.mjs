@@ -74,7 +74,7 @@ export const OPENING_EXPLANATIONS = Object.freeze({
   nakahara: { overview: "玉を低く構えて、横歩取りの乱戦に強い！", weakness: "持久戦に弱いよ。早めに決着をつけよう。", development: "なし（これが完成形）", compatibleStrategies: "横歩取り・横歩取り3三角型" },
   kanigakoi: { overview: "どの戦型にも組み替えやすい！", weakness: "堅さは控えめだよ。", development: "金矢倉・雁木", compatibleStrategies: "棒銀" },
   bonanza: { overview: "角が守りに加わって、守備範囲が広い！", weakness: "組む順番を間違えると急戦を受けるよ。", development: "なし（これが完成形）", compatibleStrategies: "相掛かり・角換わり" },
-  // 上の囲い(docs/opening-guide-ux-design.mdの14-5)。
+  // 上の囲い(docs/design/opening-guide-ux-design.mdの14-5)。
   "silver-crown-anaguma": { overview: "穴熊の銀を8七に上げて、上からの攻めにも強くした穴熊！", weakness: "組むのに手数がかかるよ。急戦に気をつけよう。", development: "ビッグ4", compatibleStrategies: "対 振り飛車の持久戦" },
   big4: { overview: "金銀4枚がくっついた、いちばん堅い穴熊のひとつ！", weakness: "攻めに使える駒が少なくなるよ。", development: "なし（これが完成形）", compatibleStrategies: "対 振り飛車の持久戦" },
   "yagura-anaguma": { overview: "矢倉から玉を9九へ潜らせた、とても堅い形！", weakness: "組み替えに手数がかかるよ。相手の速い攻めに注意しよう。", development: "なし（これが完成形）", compatibleStrategies: "相矢倉の持久戦" },

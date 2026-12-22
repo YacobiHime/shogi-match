@@ -21,7 +21,7 @@ function stampDays(record, room, days) {
   return days.reduce((next, day) => stampRoom(next, room, day), record);
 }
 
-describe('今週の判子と週の目安(docs/brain-training-design.mdの14-9)', () => {
+describe('今週の判子と週の目安(docs/design/brain-training-design.mdの14-9)', () => {
   test('週は月曜はじまり', () => {
     // 2026-11-02は月曜日。
     expect(weekStart('2026-11-02')).toBe('2026-11-02');

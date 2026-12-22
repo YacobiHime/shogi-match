@@ -1,6 +1,6 @@
 <template>
   <!--
-    囲い・戦法の系統の紋(docs/formation-detect-design.mdの6-1)。人物の絵は使わず、形で系統を見せる。色は親の帯の色(currentColor)。
+    囲い・戦法の系統の紋(docs/design/formation-detect-design.mdの6-1)。人物の絵は使わず、形で系統を見せる。色は親の帯の色(currentColor)。
   -->
   <svg class="waza-mon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
     <g v-if="mon.shape === 'yagura'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">

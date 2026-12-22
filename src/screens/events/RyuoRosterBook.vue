@@ -1,10 +1,10 @@
 <template>
   <!--
-    棋士名鑑(docs/player-world-note-design.mdの3-3)。竜王戦と名人戦(順位戦)の棋士を、顔の判子と肩書きで覚えられるようにする。
+    棋士名鑑(docs/design/player-world-note-design.mdの3-3)。竜王戦と名人戦(順位戦)の棋士を、顔の判子と肩書きで覚えられるようにする。
     絞り込み(あなたのまわり・タイトル・竜王戦・順位戦・注目)と、1人1行の一覧。一覧は枠の中だけを動かす。
     押すと、くわしい情報を重ねて開く。閉じると一覧の同じ位置に戻る。
     横長の広い画面では、くわしい情報を一覧の右にいつも並べ、はじめは一覧の先頭の棋士を出しておく
-    (どの棋士を押しても、同じ場所に出る。docs/player-world-note-design.mdの8-3)。
+    (どの棋士を押しても、同じ場所に出る。docs/design/player-world-note-design.mdの8-3)。
     タイトル保持者は「タイトル」の絞り込みで見る(行に持っているタイトルの名前が出る)。
   -->
   <section :class="['shogi-note__card', 'shogi-note__book', { 'shogi-note__book--open': selected, 'shogi-note__book--side': side }]" aria-labelledby="shogi-note-book" data-note-roster-book>

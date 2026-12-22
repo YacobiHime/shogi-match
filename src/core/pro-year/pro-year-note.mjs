@@ -1,4 +1,4 @@
-// やこびノートの「大会」の棋士の1年の札(docs/pro-year-design.mdの12章)。保存(pro-year:v1)をそのまま読み、
+// やこびノートの「大会」の棋士の1年の札(docs/design/pro-year-design.mdの12章)。保存(pro-year:v1)をそのまま読み、
 // 1年を組み立て直さずに、いまの年度・今年度の成績・順位戦のクラス・タイトル・これまでの年度を出す(ノートを軽く保つ)。
 
 import { PRO_EVENTS, PRO_USER_ID as USER_ID, PRO_YEAR_KEY, proEvent } from './pro-year.mjs';
@@ -26,7 +26,7 @@ function countRows(counts) {
 }
 
 /**
- * 永世称号の呼び名。名人は「二十世名人」と呼ぶ(実在の永世名人は十九世まで。docs/pro-year-design.mdの39章)。
+ * 永世称号の呼び名。名人は「二十世名人」と呼ぶ(実在の永世名人は十九世まで。docs/design/pro-year-design.mdの39章)。
  * @param {string} id
  */
 export const eternalLabel = (id) => (id === 'meijin' ? '二十世名人' : ETERNAL_RULES[/** @type {keyof typeof ETERNAL_RULES} */ (id)]?.name ?? '');
@@ -143,7 +143,7 @@ function titleOrderOf(id) {
 }
 
 /**
- * やこびノートに並べる称号(棋士の1年のものだけ。docs/pro-year-design.mdの39章)。
+ * やこびノートに並べる称号(棋士の1年のものだけ。docs/design/pro-year-design.mdの39章)。
  * どの記録の枠の称号も合わせたもの(pro-year-slots.mjsのbestTitles)を受け取り、永世称号の資格を得たタイトルは
  * 「竜王」を消して「永世竜王」だけにする。高い称号から、同じ高さならタイトルの格の順。
  * @param {{ id: string, label: string, detail?: string, rank: number, weight?: number }[]} titles

@@ -99,7 +99,7 @@ describe('本局(20章の段階1)', () => {
     expect(game.entries.at(-1).eval).toBeGreaterThan(2000);
   }, 60000);
 
-  it('師匠の1年の弟子は能力値の設定で指し、手ごとに崩れた理由の記録を残す(docs/disciple-mode-design.mdの24章)', async () => {
+  it('師匠の1年の弟子は能力値の設定で指し、手ごとに崩れた理由の記録を残す(docs/design/disciple-mode-design.mdの24章)', async () => {
     const { search } = fakeSearch();
     const strength = discipleStrength({ stats: { reading: 500, plan: 500, steady: 500, mate: 500 }, skills: ['fujii-curve'] });
     const game = await playEngineGame({
@@ -200,7 +200,7 @@ describe('回戦の全局を本局にする(20-9)', () => {
     expect(other.black.level).toBe(engineLevel(WORLD_BASE_RATING + 200, 24, { light: true }));
     const rival = realGameSpec({ ...base, white: { ...base.white, story: HANANE } }, { world: 24 });
     expect(rival.light).toBe(false);
-    // 羽音も、レーティングのまま(勝ち上がり補正は外した。docs/hanane-rival-design.mdの13章)。
+    // 羽音も、レーティングのまま(勝ち上がり補正は外した。docs/design/hanane-rival-design.mdの13章)。
     expect(rival.white.level).toBe(engineLevel(WORLD_BASE_RATING, 24));
     const avatar = realGameSpec({ ...base, black: { ...base.black, id: 'user' } }, { world: 24 });
     expect(avatar.light).toBe(false);
@@ -211,7 +211,7 @@ describe('回戦の全局を本局にする(20-9)', () => {
   });
 });
 
-describe('本物の世界の本局(docs/tournament-strength-spread-design.mdの9章)', () => {
+describe('本物の世界の本局(docs/design/tournament-strength-spread-design.mdの9章)', () => {
   const base = {
     key: 'ryuo:1:main:n1', winner: 'black', how: 'middle', story: [1, 2, 3],
     black: { id: 'p1', rating: GROUP_MEAN_RATING[1], level: 10, story: null },
@@ -301,7 +301,7 @@ describe('師匠の教え(師匠の1年の51章)', () => {
   });
 });
 
-describe('駒落ちの局(docs/disciple-mode-design.mdの37章)', () => {
+describe('駒落ちの局(docs/design/disciple-mode-design.mdの37章)', () => {
   it('はじめの局面(spec.sfen)から上手が先に指し、読みにははじめの局面を渡す', async () => {
     const { LEARNING_HANDICAPS } = await import('../match/learning-setup.mjs');
     const lance = LEARNING_HANDICAPS.find((item) => item.id === 'lance').sfen;

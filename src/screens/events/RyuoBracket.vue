@@ -1,6 +1,6 @@
 <template>
   <!--
-    竜王戦の試合の札の表(docs/ryuo-stages-design.mdの3章)。1試合を1枚の札にして上下に2人を置き、左から右へ回戦を並べる。
+    竜王戦の試合の札の表(docs/design/ryuo-stages-design.mdの3章)。1試合を1枚の札にして上下に2人を置き、左から右へ回戦を並べる。
     名前は横書き。自分は琥珀、次の相手と次の対局は朱、推しは薄紫の札、ライバルは行の左の紫の帯と紫の名前（札にすると名前が見切れる）。
     広い枠では高さいっぱいに広げ(下を空けない)、狭い枠では回戦の列を横にすべらせる(列ごとに止まる)。
   -->
@@ -48,7 +48,7 @@
             <!-- 決勝トーナメントは、段位の代わりに組と順位(1組優勝など)を右に出す(名前の幅を残す)。 -->
             <i v-if="match[side].label" class="ryuo-bracket__label">{{ match[side].label }}</i>
             <span v-else class="ryuo-bracket__dan">{{ match[side].dan }}</span>
-            <!-- 行を押すと、その名前のくわしい情報(団体戦の学校のシート。docs/team-battle-design.mdの22章)。 -->
+            <!-- 行を押すと、その名前のくわしい情報(団体戦の学校のシート。docs/design/team-battle-design.mdの22章)。 -->
             <button
               v-if="pickable && match[side].pid"
               type="button"
@@ -59,7 +59,7 @@
             />
           </div>
           <!--
-            回戦の中継ボード(docs/tournament-relay-design.mdの18章)。何手目・形勢のバー(上の棋士の勝率。色は先後の色)・視聴者数。
+            回戦の中継ボード(docs/design/tournament-relay-design.mdの18章)。何手目・形勢のバー(上の棋士の勝率。色は先後の色)・視聴者数。
           -->
           <div v-if="live[match.id]" class="ryuo-bracket__live" :data-live-match="match.id">
             <span :class="['ryuo-bracket__live-ply', { 'ryuo-bracket__live-ply--on': !live[match.id].done }]">{{ live[match.id].done ? "終局" : `${live[match.id].ply}手目` }}</span>
@@ -69,7 +69,7 @@
             <span class="ryuo-bracket__live-viewers"><span aria-hidden="true">👁</span>{{ live[match.id].viewers }}</span>
           </div>
           <span v-if="match.pending && !live[match.id]" class="ryuo-bracket__vs" aria-hidden="true">VS</span>
-          <!-- 決着した棋士どうしの試合は、押すと中継を開く(docs/tournament-relay-design.mdの7章)。 -->
+          <!-- 決着した棋士どうしの試合は、押すと中継を開く(docs/design/tournament-relay-design.mdの7章)。 -->
           <button
             v-if="live[match.id] || (watchable && canWatch(match))"
             type="button"
@@ -111,7 +111,7 @@ const props = defineProps({
   watchable: { type: Boolean, default: false },
   /** 回戦の中継ボードの、試合ごとのようす(18章)。ある試合は札に1行足し、押すと中継を開く。 */
   live: { type: Object as PropType<Record<string, LiveCard>>, default: () => ({}) },
-  /** 行を押せるようにする(pickを出す。団体戦の表の学校名。docs/team-battle-design.mdの22章)。 */
+  /** 行を押せるようにする(pickを出す。団体戦の表の学校名。docs/design/team-battle-design.mdの22章)。 */
   pickable: { type: Boolean, default: false },
 });
 const emit = defineEmits<{ watch: [matchId: string]; pick: [pid: string] }>();

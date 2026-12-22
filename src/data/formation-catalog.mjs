@@ -1,4 +1,4 @@
-// 戦型の目録の名前ごとの決まり(docs/formation-detect-design.mdの4・5章、F1)。
+// 戦型の目録の名前ごとの決まり(docs/design/formation-detect-design.mdの4・5章、F1)。
 // 形の条件そのものは、ひらがなすいしょうの判定式(hiragana_suisho_formations.json)と定跡補助の完成形(opening-guide.mjs)。
 // ここには、名前ごとの種類・アルバムのページ・系統・★(レア度1〜5)・進化のもと(1つ前の形)を書く。
 //

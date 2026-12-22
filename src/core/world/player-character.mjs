@@ -5,10 +5,10 @@
 // - 悪手の抑え(moveLossCap・blunderLimit・oversightRate): 大きな悪手や見落としの出にくさ
 // - 棋風の重み(style): 最善手に近い候補の中で、攻めの手と受けの手のどちらを選びやすいか
 // - 詰みを見つける確率(mateFinding): n手詰めを、どれだけの確率で詰ますか
-// - 人間らしいCPU(human): 見落とし率・指す前の確認・判断のぶれ・詰めろに気づく手数(human-model.mjsのcharacterHuman、docs/cpu-human-model-design.mdの13-2)
-// - 最善手と上位の手が候補に入る率(engineBestVisibility・engineTopVisibility): 発想(insight。docs/player-abilities-design.mdの13-7)
+// - 人間らしいCPU(human): 見落とし率・指す前の確認・判断のぶれ・詰めろに気づく手数(human-model.mjsのcharacterHuman、docs/design/cpu-human-model-design.mdの13-2)
+// - 最善手と上位の手が候補に入る率(engineBestVisibility・engineTopVisibility): 発想(insight。docs/design/player-abilities-design.mdの13-7)
 // 効果は、そのレベルの元の値に対する割合や確率のずらしで掛け、レベルに応じて上がり幅が変わるようにする。
-// 設計は docs/tournament-design.md の「棋風と特徴」。
+// 設計は docs/design/tournament-design.md の「棋風と特徴」。
 
 import { TOP_NODES } from '../ai/strength-settings.mjs';
 import { clockEffect } from '../match/time-control.mjs';
@@ -117,7 +117,7 @@ export const TRAITS = Object.freeze([
     effect: (d) => ({ sharpen: d * 0.4 }),
   },
   {
-    // 視野が広い: 当たり・タダの駒・両取りを見落としにくい(人間らしいCPUの見落とし率。docs/player-abilities-design.mdの13-3)。
+    // 視野が広い: 当たり・タダの駒・両取りを見落としにくい(人間らしいCPUの見落とし率。docs/design/player-abilities-design.mdの13-3)。
     id: 'wide-vision', kind: 'strength', label: (d) => `視野が${DEGREE_WORDS[d]}広い`,
     when: {},
     effect: (d) => ({ blind: -0.3 * d }),
@@ -583,7 +583,7 @@ export function activeTraits(character, situation) {
 const round2 = (value) => Math.round(value * 100) / 100;
 
 /**
- * 能力の配分(平均からの差、±30まで)の、この場面での効き方(docs/player-abilities-design.mdの13-7)。
+ * 能力の配分(平均からの差、±30まで)の、この場面での効き方(docs/design/player-abilities-design.mdの13-7)。
  * どれも特徴の「やや」と同じくらいを上限にし、人間らしいCPUのつまみ(human-model.mjsのcharacterHuman)に1つずつ対応させる。
  * - 研究: 序盤で、差30で手の選び方が「やや」鋭い(sharpen 0.5)
  * - 大局観: 中盤で差30でsharpen 0.5(ほかの局面は半分。判断のぶれ)、大局観の重みwを差30で±0.2(wShift)

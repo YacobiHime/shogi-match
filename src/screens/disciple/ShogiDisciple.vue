@@ -1,6 +1,6 @@
 <template>
   <!--
-    師匠の1年(docs/disciple-mode-design.md)。弟子を選び、半月ごとに予定を選んで育て、研修会の入会試験と例会を弟子が指す。
+    師匠の1年(docs/design/disciple-mode-design.md)。弟子を選び、半月ごとに予定を選んで育て、研修会の入会試験と例会を弟子が指す。
     立ち絵を真ん中に大きく置き、ターン・目標・能力・やる気と体力・予定のボタンをその上に重ねる(18章。弟子の絵はまだないので百花の立ち絵で代用)。
     段階1(23章): 予定は稽古・休む・出かけるの3つ。観戦の見立ては段階2で足す(結果だけ見る)。
   -->
@@ -895,7 +895,7 @@ const props = defineProps({
   engineFactory: { type: Function as PropType<(() => Promise<EngineFactory>) | null>, default: null },
   /** 場面の地の文の名前(師匠)。 */
   playerName: { type: String, default: "" },
-  /** 師匠が作った定跡(自作とみんなの定跡。docs/custom-opening-design.mdの12章)。弟子に教えられる。 */
+  /** 師匠が作った定跡(自作とみんなの定跡。docs/design/custom-opening-design.mdの12章)。弟子に教えられる。 */
   masterOpenings: { type: Array as PropType<{ id: string; label: string; kind: string; moves: number; author?: string }[]>, default: () => [] },
 });
 const emit = defineEmits<{ close: []; research: [request: { sfen: string; moves: string[]; ply: number; name?: string }] }>();
@@ -988,7 +988,7 @@ function commit(next: any) {
   state.value = next;
   saveDiscipleRun(storage(), next);
 }
-// ---- 操作と育成の音(docs/sound-design.mdの3章)。押した・開いた・伸びた・休んだを、短い音で返す(D:3-1 無反応をなくす)。
+// ---- 操作と育成の音(docs/design/sound-design.mdの3章)。押した・開いた・伸びた・休んだを、短い音で返す(D:3-1 無反応をなくす)。
 const uiAudio = createSfxAudio();
 function uiSound(name: string) {
   uiAudio.play(uiSoundPlan(name));
@@ -1756,7 +1756,7 @@ function revealMoves(current: Watch, upto: number, { quiet = false }: { quiet?: 
     // 心得で選んだ手は、技の帯より先に「心得どおり！」(52-3のK4。教えたことが本局で効いたことを見せる)。
     const ruled = stage === "rule" && mineMove;
     const ruleGood = (entry.d as { v?: number } | undefined)?.v === 1;
-    // 妙手のスキルで指した手は「妙手！」の大きな帯(docs/magic-move-design.mdの5章)。
+    // 妙手のスキルで指した手は「妙手！」の大きな帯(docs/design/magic-move-design.mdの5章)。
     const magic = stage === "magic" && mineMove;
     const step = magic ? watchMagicStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })
       : taught ? watchAdviceStep(wazaTracker, { usi: entry.move, name: view.value?.name ?? "", simple: choice === "simple" })

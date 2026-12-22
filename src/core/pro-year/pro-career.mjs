@@ -1,4 +1,4 @@
-// 棋士の1年の「何期も続く棋士人生」(docs/pro-year-design.mdの15-3の5・7)。画面に依存しない。
+// 棋士の1年の「何期も続く棋士人生」(docs/design/pro-year-design.mdの15-3の5・7)。画面に依存しない。
 // 昇段は名簿と同じ決まり(ryuo-league.mjsのapplyDanRules・勝数規定)。棋士の歩みは年度ごとの1行と通算。
 
 import { DAN_ORDER, WINS_TO_PROMOTE } from '../events/ryuo/ryuo-league.mjs';
@@ -66,7 +66,7 @@ export function careerRoad(history, current = null) {
     group: item.group ? `${item.group}組${item.groupUp ? ' 昇級' : ''}` : '',
     honors: [...(item.titles ?? []), ...(item.champions ?? [])].join('・'),
     headline: item.headlines?.[0]?.headline ?? '',
-    // 年度の途中にデビューした半年の年度(docs/pro-year-design.mdの18章)。「10月から」と添える。
+    // 年度の途中にデビューした半年の年度(docs/design/pro-year-design.mdの18章)。「10月から」と添える。
     half: Boolean(item.half),
     since: item.half && typeof item.debut === 'string' ? `${Number(item.debut.slice(5, 7))}月から` : '',
   }));

@@ -135,7 +135,7 @@ describe('コレクション', () => {
     // 前の版で覚えた「囲い」のページは、居飛車の囲いで開く。
     expect(albumPageId('castle')).toBe('castle-static');
     expect(albumPageId('levels')).toBe('levels');
-    // 教室のコツのページは、そのほかの手筋の次(docs/nyumon-mode-design.mdの22-3)。
+    // 教室のコツのページは、そのほかの手筋の次(docs/design/nyumon-mode-design.mdの22-3)。
     expect(albumPageId('tips')).toBe('tips');
     expect(ALBUM_PAGES.filter(({ group }) => group === 'そのほか').map(({ id }) => id)).toEqual(['tesuji', 'tips', 'feats', 'levels', 'memorial']);
     expect(albumPageId('???')).toBe('static');

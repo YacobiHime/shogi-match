@@ -1,4 +1,4 @@
-// 対局の場面採点(docs/skill-assessment-design.mdの5章)。1手ごとの損の平均ではなく、局面で起きた場面ごとに
+// 対局の場面採点(docs/design/skill-assessment-design.mdの5章)。1手ごとの損の平均ではなく、局面で起きた場面ごとに
 // 「できたか」を数え、棋力テストと同じ式(skill-test.mjsのposteriorLevel)で1局の中身の強さ(Lv)と幅を出す。
 // 場面: 取れる駒(見る)・守る駒(見る)・駒損をしない(見る)・詰み(読む)。画面とエンジンに依存しない(解析の点を使う)。
 
@@ -15,7 +15,7 @@ const HANG_SWING = 400;
 const MAX_MATE_PLIES = 7;
 /**
  * 場面の難しさ(Lv)と傾き(1Lvでできる割合がどのくらい変わるか)。強さの分かっているCPU(Lv8〜44)の対局160局を、アプリと同じ段階解析で読み、
- * 場面の種類ごとに最尤で決めた(scripts/calibrate/content-calibration.mjs。docs/skill-measure-design.mdの14章)。
+ * 場面の種類ごとに最尤で決めた(scripts/calibrate/content-calibration.mjs。docs/design/skill-measure-design.mdの14章)。
  * 取れる駒・守る駒は、どのLvでもかなりできるので傾きが小さい(1つの場面で分かることは少ないが、数が多い)。
  * 駒損をしないは97%ができ、弱いLvだけを見分ける。詰みは手数が長いほど難しい(1手詰めはほぼ全員が詰ます)。
  * 前の値(棋力テストの問題の難しさから決めた初めの値。傾きは全部0.5)は、CPUのLvの差がほとんど出なかった(13-3)。

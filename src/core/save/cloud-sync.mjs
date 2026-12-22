@@ -1,5 +1,5 @@
 /**
- * Googleアカウントで記録を同期する(docs/cloud-sync-design.md)。
+ * Googleアカウントで記録を同期する(docs/design/cloud-sync-design.md)。
  * ログインはログインのページ(auth.html・src/auth/login-page.ts)がFirebaseのSDKで行い、得た「更新のための印」をこの端末に置く。
  * 対局画面はSDKを使わず、RESTで印を作り直し、Firestoreの cloudSaves/{uid} を読み書きする(最初に読むJSを重くしない)。
  * - 記録の単位は引き継ぎと同じまとめ(save-transfer.mjs)。縮めて分けて置く(save-cloud.mjsのpackText・splitParts)。

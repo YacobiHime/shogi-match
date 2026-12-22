@@ -1,4 +1,4 @@
-﻿# 展示用のローカルサーバー(Windows PowerShell 5.1以上)。docs/exhibit-design.md
+﻿# 展示用のローカルサーバー(Windows PowerShell 5.1以上)。docs/design/exhibit-design.md
 # app フォルダーを http://127.0.0.1:<port>/ で配信し、Chrome を開く。
 # 将棋エンジン(WASM)のために、COOP/COEP のヘッダーを付ける(ファイルを直接開くと、エンジンは動かない)。
 # インターネットにはつながない。ほかのPCからは見えない(127.0.0.1だけで待つ)。

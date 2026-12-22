@@ -1,5 +1,5 @@
 // 対局の場面採点(src/core/skill/play-content.mjs)の、場面ごとの難しさと傾きを、強さの分かっているCPUの対局から合わせる開発用スクリプト
-// (docs/skill-measure-design.mdの14章)。
+// (docs/design/skill-measure-design.mdの14章)。
 // 1. --analyze: scripts/calibrate/cpu-level-selfplay.mjsの--outのJSON(複数可。カンマ区切り)を、アプリと同じ段階解析(PCの設定)で読み、
 //    L<n>の側の場面(contentEvents)を、そのLvと一緒に--eventsのJSONへ書く(指導役Gの側は数えない)。
 // 2. --fit: --eventsのJSONから、場面の種類(取れる駒・守る駒・駒損なし・詰みの手数)ごとに、難しさbと傾きaを最尤で決め、

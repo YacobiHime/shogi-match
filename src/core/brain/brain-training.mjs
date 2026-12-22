@@ -1,4 +1,4 @@
-// 脳トレの記録・難しさの階段・判子のカレンダー(docs/brain-training-design.mdの11章)。画面に依存しない。
+// 脳トレの記録・難しさの階段・判子のカレンダー(docs/design/brain-training-design.mdの11章)。画面に依存しない。
 // 計算力と記憶力の2つの部屋。今の将棋の種目(ちらっと盤・頭の中の盤・盤面の記憶)は、各部屋の「将棋の棚」に残す(11-7)。
 
 import { cleanCalcProgram, cleanMemoryProgram, emptyCalcProgram, emptyMemoryProgram } from './brain-program.mjs';
@@ -178,7 +178,7 @@ export function dayKey(date = new Date()) {
 
 /**
  * 問題の数が多い速さの種目(ちらっと見る・ちらっと盤・色で切り替え)の階段。3問続けて正解で1段上、1問まちがえで1段下。
- * 正答率およそ79%(8割)に落ち着く(docs/brain-training-design.mdの14-3。B19・B20)。
+ * 正答率およそ79%(8割)に落ち着く(docs/design/brain-training-design.mdの14-3。B19・B20)。
  */
 export const SPEED_STAIR_UP = 3;
 

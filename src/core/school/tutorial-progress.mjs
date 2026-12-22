@@ -112,7 +112,7 @@ export function recommendedPlacement(welcomeChoice) {
 
 /**
  * はじめての案内で「ルールは分かる」と答えた人は、札を選ぶ代わりに1手詰めを1問解いて、始める場所を決める
- * (docs/first-play-design.mdの4章)。教室を初めて開いたときだけ。
+ * (docs/design/first-play-design.mdの4章)。教室を初めて開いたときだけ。
  * @param {{ lessons: Record<string, any>, placement?: string }} progress
  * @param {{ welcomeChoice?: string, storageAvailable?: boolean }} [options]
  */
@@ -318,7 +318,7 @@ export function saveKikiGlassesOn(storage, on) {
 
 // ===== 格言帳 =====
 /**
- * 教室の格言札で出会った格言(手筋図鑑のID)。手筋図鑑の項目に★を付ける(docs/nyumon-mode-design.mdの16-5)。
+ * 教室の格言札で出会った格言(手筋図鑑のID)。手筋図鑑の項目に★を付ける(docs/design/nyumon-mode-design.mdの16-5)。
  * 読めなくても、壊れていても、空の帳面として遊べるようにする。
  */
 export const TUTORIAL_PROVERBS_KEY = "yacobihime:shogi-match:tutorial-proverbs:v1";

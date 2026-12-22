@@ -1,17 +1,17 @@
-// 棋士の1年の物語の場面の台本(docs/pro-year-design.mdの12章)。デビューの日・羽音との公式戦・タイトル戦の前夜。
+// 棋士の1年の物語の場面の台本(docs/design/pro-year-design.mdの12章)。デビューの日・羽音との公式戦・タイトル戦の前夜。
 // どの場面をいつ見せるかはpro-year-story.mjs。ここは本文と、画面に出す形にする処理だけで、開いたときに読む
 // (対局画面・pro-year.mjsから静的にimportしない。最初に読むJSに台本が全部入ってしまう。docs/structure-review.mdの7-1)。
 // 台本の形は団体戦と同じ(team-story.mjs。NovelScene.vueで見せる)。物語のストーリー選択のサブからも読み直せる。
-// 羽音は敬語と「！」を使わない(docs/hanane-character.md)。百花は明るく「！」を使う。ノベルのミステリーの部分は使わない。
+// 羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)。百花は明るく「！」を使う。ノベルのミステリーの部分は使わない。
 // 遊びを止めない(D:8-2)ので、どの場面も12行まで。
 
 import { NOVEL_PEOPLE, sceneText } from '../events/team/team-story.mjs';
 import { STUDY_LINES, YOSHIHIKO_NAME, proYearRival, rivalResultText, seenProYearScene } from './pro-year-story.mjs';
 import { PRO_YEAR_YOSHIHIKO_SCENES, PRO_YEAR_HANANE_LOST_SCENES, PRO_YEAR_HANANE_SCENES, PRO_YEAR_LIFE_SCENES, PRO_YEAR_MOOD_SCENES, PRO_YEAR_MORE_SCENES } from './pro-year-scenes-more.mjs';
 
-/** 台本の1行。fxは演出(docs/novel-scene-design.mdの12章、書き方はdocs/novel-authoring-guide.md)。 */
+/** 台本の1行。fxは演出(docs/design/novel-scene-design.mdの12章、書き方はdocs/guide/novel-authoring-guide.md)。 */
 const line = (who, face, text, fx = {}) => Object.freeze({ who, face, text, ...fx });
-/** 立ち絵のない、声だけの人の台詞(善彦。novel-direction.mjsのEXTRA_WHO。docs/novel-authoring-guide.mdの4-1)。 */
+/** 立ち絵のない、声だけの人の台詞(善彦。novel-direction.mjsのEXTRA_WHO。docs/guide/novel-authoring-guide.mdの4-1)。 */
 const voice = (name, text, fx = {}) => Object.freeze({ who: 'extra', face: 'neutral', name, text, ...fx });
 
 /**
@@ -95,7 +95,7 @@ export const PRO_YEAR_SCENES = Object.freeze({
       line('narration', 'neutral', '電話を切ると、部屋は静かになった。明日の朝、対局が始まる。', { tone: 'dim' }),
     ],
   }),
-  // 防衛戦の夜(docs/pro-year-design.mdの20章)。保持者として受けて立つ側の前夜と、永世称号がかかる「記録の前夜」。
+  // 防衛戦の夜(docs/design/pro-year-design.mdの20章)。保持者として受けて立つ側の前夜と、永世称号がかかる「記録の前夜」。
   'pro-defense-eve': Object.freeze({
     id: 'pro-defense-eve',
     title: '防衛戦の前夜',
@@ -205,7 +205,7 @@ export const PRO_YEAR_SCENES = Object.freeze({
       line('narration', 'neutral', '電話を切る。明日から、また挑戦する側だ。', { tone: 'dim' }),
     ],
   }),
-  // 封じ手の夜(docs/seal-break-design.mdの2-5)。二日制の番勝負の1日目のあと。番勝負の星で3通り(リード・タイ・カド番)。
+  // 封じ手の夜(docs/design/seal-break-design.mdの2-5)。二日制の番勝負の1日目のあと。番勝負の星で3通り(リード・タイ・カド番)。
   'pro-seal-lead': Object.freeze({
     id: 'pro-seal-lead',
     title: '封じ手の夜（リード）',
@@ -303,7 +303,7 @@ export const PRO_YEAR_SCENES = Object.freeze({
       line('narration', 'neutral', '窓の外は真っ暗だ。それでも、朝はちゃんと来る。', { tone: 'dim' }),
     ],
   }),
-  // 相手が羽音・善彦のときの場面(docs/pro-year-design.mdの22章)。羽音が相手なら、羽音は電話で応援しない。
+  // 相手が羽音・善彦のときの場面(docs/design/pro-year-design.mdの22章)。羽音が相手なら、羽音は電話で応援しない。
   // 善彦は立ち絵がないので声だけ。{record}は永世称号・連覇の1行(なければ行ごと出さない)、{series}は番勝負の星の1行、
   // {result}は番勝負の結果の1行。
   'pro-yoshihiko': Object.freeze({
@@ -554,7 +554,7 @@ export const PRO_YEAR_SCENES = Object.freeze({
       line('narration', 'neutral', '電話を切る。次の挑戦は、もう始まっている。', { tone: 'dim' }),
     ],
   }),
-  // 場合分けを増やした台本(docs/pro-year-design.mdの31章)。
+  // 場合分けを増やした台本(docs/design/pro-year-design.mdの31章)。
   ...PRO_YEAR_MORE_SCENES,
   // 勝ち方・負け方と調子で分かれる台本(32章)。
   ...PRO_YEAR_MOOD_SCENES,
@@ -635,7 +635,7 @@ export function queuedProYearScene(state) {
 
 /**
  * 22章より前の版で積んだ失冠の夜(`pro-title-lost`)のうち、タイトルを取ったのが羽音・善彦のものを、相手ごとの場面に読みかえる
- * (docs/pro-year-design.mdの23章。羽音に取られた夜に、羽音が慰めの電話をかけてこないように)。見た印の鍵も読みかえる。
+ * (docs/design/pro-year-design.mdの23章。羽音に取られた夜に、羽音が慰めの電話をかけてこないように)。見た印の鍵も読みかえる。
  * @param {any} state
  * @param {any} item
  */

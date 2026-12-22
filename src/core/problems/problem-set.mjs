@@ -177,7 +177,7 @@ function tsumeSet(entries, source, prefix) {
 /** 詰将棋（駒の少ない問題）。 */
 export const TSUME_SET = tsumeSet(TSUME_PROBLEMS, "tsume", "");
 
-/** 9〜15手詰め（駒の少ない詰将棋。各手数15問・計60問。docs/jantama-reference-design.mdの21-7・21-8）。 */
+/** 9〜15手詰め（駒の少ない詰将棋。各手数15問・計60問。docs/design/jantama-reference-design.mdの21-7・21-8）。 */
 export const LONG_TSUME_SET = tsumeSet(LONG_TSUME_PROBLEMS, "tsume", "");
 
 /** 実戦詰将棋（対局に出た、盤に駒がたくさんある局面）。 */
@@ -211,11 +211,11 @@ export function tsumeKindPlies(kindId) {
 
 /** 「つぎはこれ」の練習の一区切りの問題数(play-coach.mjsのDRILL_PROBLEMSと同じ)。 */
 export const DRILL_PROBLEMS_PER_ROUND = 5;
-/** 「つぎはこれ」の練習で、7手詰めへ進む前に解いておく5手詰めの数(docs/first-play-design.mdの6-1)。 */
+/** 「つぎはこれ」の練習で、7手詰めへ進む前に解いておく5手詰めの数(docs/design/first-play-design.mdの6-1)。 */
 export const DRILL_SEVEN_AFTER = 10;
 
 /**
- * 「つぎはこれ」の5問の練習で出す問題の並び(docs/first-play-design.mdの6-1)。まだ解いていない問題を先に並べる。
+ * 「つぎはこれ」の5問の練習で出す問題の並び(docs/design/first-play-design.mdの6-1)。まだ解いていない問題を先に並べる。
  * 詰将棋は手数を選ぶ: pliesがnullなら、まだ解き終えていない最も短い手数。5手詰めは、10問解いていれば7手詰め。
  * 選んだ手数を解き終えていたら、まだ解き終えていない次の手数にする(全部解いていれば、選んだ手数を解き直す)。
  * @param {{ section: string, kind?: string, plies?: number | null }} drill

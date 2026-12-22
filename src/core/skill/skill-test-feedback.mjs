@@ -1,5 +1,5 @@
 /**
- * 棋力テストの問いの文と、答えたあとの一言・盤の印(docs/skill-assessment-design.mdの10-4と10-7)。
+ * 棋力テストの問いの文と、答えたあとの一言・盤の印(docs/design/skill-assessment-design.mdの10-4と10-7)。
  * 問いは約束なので、問いの文と正解の一覧(問題のaccepted)は同じ約束を言う。答えのあとは、何が起きるところだったかを盤で見せる。
  * 棋力テストの画面(ShogiSkillTest.vue)だけが読む。
  */

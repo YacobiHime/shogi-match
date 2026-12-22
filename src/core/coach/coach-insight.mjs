@@ -1,5 +1,5 @@
 /**
- * やこび姫の助言の強化、段階1(docs/coach-advice-expansion-design.md)。
+ * やこび姫の助言の強化、段階1(docs/design/coach-advice-expansion-design.md)。
  * - N1 最善手の翻訳: 最善手の種類(タダで取る・手筋・王手・打つ…)を、答えを言わずに言葉にする
  * - N4 見逃し: 指す前にあった詰み・タダの駒を、指した手で逃したとき
  * - N5 相手のミス: CPUが読みの最善より大きく悪い手を指したとき
@@ -27,7 +27,7 @@ const BIG_PIECES = new Set(['B', 'R', '+B', '+R']);
 
 /**
  * 「教える」助言(最善手の種類。評価の崖のときは除く)を、続けて言わない手数(プレイヤーの4手 = 8手)。
- * しゃべりすぎないため(docs/coach-advice-expansion-design.mdの2章、G:9-1)。
+ * しゃべりすぎないため(docs/design/coach-advice-expansion-design.mdの2章、G:9-1)。
  */
 export const INSIGHT_INTERVAL_PLIES = 8;
 
@@ -431,7 +431,7 @@ export function selfMatePraise(plies = 0) {
   return Number.isInteger(plies) && plies > 1 ? `自分の力で${plies}手の詰みを読みきったね！ お見事！` : '自分の力で詰ませたね！ お見事！';
 }
 
-// ---- 段階2(docs/coach-advice-expansion-design.mdの10章)。N3 終盤の方針(N7 閃きの3段階は、2026-10-29に外した。10-3)。
+// ---- 段階2(docs/design/coach-advice-expansion-design.mdの10章)。N3 終盤の方針(N7 閃きの3段階は、2026-10-29に外した。10-3)。
 
 /** この手数からは終盤として方針を言う(N3)。 */
 export const ENDGAME_PLY = 60;
@@ -490,7 +490,7 @@ export function endgamePolicyAdvice({ mateThreat, bestGivesCheck, bestGivesMateT
   return null;
 }
 
-// ---- 段階3(docs/coach-advice-expansion-design.mdの11章)。N6 格言・N9 大会の物語・N11 もう一言。
+// ---- 段階3(docs/design/coach-advice-expansion-design.mdの11章)。N6 格言・N9 大会の物語・N11 もう一言。
 
 /** 格言(N6)。dexは手筋図鑑の項目(格言帳に入れる。図鑑にない格言は'')。 */
 export const COACH_PROVERBS = Object.freeze({

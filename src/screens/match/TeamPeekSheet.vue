@@ -1,6 +1,6 @@
 <template>
   <!--
-    仲間の盤(団体戦のチラ見。docs/team-battle-design.mdの14章)。自分の対局の上に重ね、席のタブで羽音・百花の盤をのぞく。
+    仲間の盤(団体戦のチラ見。docs/design/team-battle-design.mdの14章)。自分の対局の上に重ね、席のタブで羽音・百花の盤をのぞく。
     盤は触れない。自分の手数に合わせて進み、速報の手数までは終局を見せない。形勢のバーと、仲間と相手の心の声。
     のぞいている間も、自分の対局は止めない(相手は考え続ける)。閉じるボタン・Esc・戻る操作で閉じる。
   -->
@@ -65,7 +65,7 @@
             <span class="team-peek__bubble"><small>{{ view.board.themName }}（心の声）</small>{{ view.themThought }}</span>
           </li>
         </ul>
-        <!-- 終局後に見守るときの早送りなど(docs/team-battle-design.mdの19章の6)。 -->
+        <!-- 終局後に見守るときの早送りなど(docs/design/team-battle-design.mdの19章の6)。 -->
         <slot name="extra" />
         <button type="button" class="team-peek__back" data-team-peek-back @click="emit('close')">{{ backLabel }}</button>
       </div>

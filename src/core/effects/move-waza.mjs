@@ -1,5 +1,5 @@
 /**
- * 技の演出(docs/move-waza-design.md)。手筋・囲い・戦法を使った手に、名前と段階(★)を付ける。画面に依存しない。
+ * 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法を使った手に、名前と段階(★)を付ける。画面に依存しない。
  * 手筋の判定は、今の2つ(コレクションの detectTesuji と棋力テストの detectTesujiShape)をまとめ、垂れ歩と尻金を足す。
  * 盤の形だけで決める(良い手かどうかは見ない。名前を覚えるのが目的。4-1)。
  * 自分の手筋はこの目録のIDでコレクションの手筋の印にする(4-3)。
@@ -123,7 +123,7 @@ export function formationWaza({ before, after, castles, strategies }) {
     if (had.has(name)) continue;
     const kind = castles.has(name) ? 'castle' : strategies.has(name) ? 'strategy' : null;
     if (!kind) continue;
-    // 段階は戦型の目録の★から(★1〜2は★、★3〜4は★★、★5は★★★。docs/formation-detect-design.mdの5章)。
+    // 段階は戦型の目録の★から(★1〜2は★、★3〜4は★★、★5は★★★。docs/design/formation-detect-design.mdの5章)。
     out.push({ kind: /** @type {'castle' | 'strategy'} */ (kind), id: name, name, tier: wazaTierOfRarity(formationRarity(name)), rarity: formationRarity(name), to: '', targets: [] });
   }
   return out.sort(byPriority);
@@ -151,7 +151,7 @@ export const WAZA_HOLD_MS = Object.freeze({ normal: 500, rare: 700, legend: 900 
 /**
  * 帯の見せ方(4-2)。mineは自分の技、repeatは同じ対局で同じ側が前にも使った技、firstはコレクションにまだない技、
  * tipは同じ手で教室のコツの形ができたか。
- * 囲い・戦法(rarityのあるもの)は★1〜5で見せ方を変える(docs/formation-detect-design.mdの5・6章)。evolvedは進化のもとの名前、
+ * 囲い・戦法(rarityのあるもの)は★1〜5で見せ方を変える(docs/design/formation-detect-design.mdの5・6章)。evolvedは進化のもとの名前、
  * simpleは表示補助の「かんたん」(どの★も小さな帯だけ)。
  * @param {{ kind: 'tesuji' | 'castle' | 'strategy', name: string, tier: 'normal' | 'rare' | 'legend', rarity?: number }} waza
  * @param {{ mine: boolean, repeat?: boolean, first?: boolean, tip?: boolean, evolved?: string, simple?: boolean }} options

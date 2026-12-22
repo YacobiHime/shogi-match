@@ -1,5 +1,5 @@
 /**
- * データリセットの種類(docs/data-reset-design.md)。すべてを消す「最初から」のほかに、大会・最近の対局・レーティング・
+ * データリセットの種類(docs/design/data-reset-design.md)。すべてを消す「最初から」のほかに、大会・最近の対局・レーティング・
  * 教室・問題集・脳トレ・コレクション・物語を分けて消せる。画面に依存しない。
  * 鍵の名前はここに直接書く(各モジュールを読み込むと、ホームの最初に読むJSが重くなるため)。鍵が変わったらここも直す
  * (data-reset.test.mjsが、各モジュールの鍵と食い違っていないかを確かめる)。
@@ -80,25 +80,25 @@ export const RESET_GROUPS = Object.freeze([
     keys: Object.freeze([
       `${Y}collection:v1`, `${Y}collection-seen:v1`, `${Y}mate-finish:v1`, `${Y}awards`, `${Y}kansenki:v1`, `${Y}meal-book:v1`,
       `${Y}relay-notes:v1`, `${Y}opening-fortune:v1`, `${Y}coach-plans:v1`,
-      // 自作の定跡と、送った数(docs/custom-opening-design.md)。
+      // 自作の定跡と、送った数(docs/design/custom-opening-design.md)。
       `${Y}my-openings:v1`, `${Y}opening-submit:v1`,
-      // 珍しい出来事と決め手の演出(docs/jantama-reference-design.mdの9・10章)。
+      // 珍しい出来事と決め手の演出(docs/design/jantama-reference-design.mdの9・10章)。
       `${Y}rare-feats:v1`, `${Y}finish-effect:v1`,
-      // ホームのきせかえ(開いた色と背景。docs/home-roadmap-design.mdの9-19)。
+      // ホームのきせかえ(開いた色と背景。docs/design/home-roadmap-design.mdの9-19)。
       `${Y}home-skin:v1`,
     ]),
   }),
-  // 物語(docs/story-mode-design.mdの3章の10)。ノベルの場面の読んだ印(既読)も、ここで消す。
+  // 物語(docs/design/story-mode-design.mdの3章の10)。ノベルの場面の読んだ印(既読)も、ここで消す。
   Object.freeze({
     id: "story",
     label: "物語",
     summary: "開いた話・読んだ話と、場面の読んだ印・相棒の絆",
     erases: "物語の開いた話・読んだ話、ノベルの場面の読んだ印（既読の早送りと、飛ばす前のあらすじの印）、相棒の出会いと絆（選んだ相棒はやこび姫に戻ります）",
     keeps: "大会の進み具合・名前・場面の文字の速さは残ります。",
-    // 相棒(docs/jantama-reference-design.mdの11章)は、物語の人物との関係なのでここで消す。
+    // 相棒(docs/design/jantama-reference-design.mdの11章)は、物語の人物との関係なのでここで消す。
     keys: Object.freeze([`${Y}story:v1`, `${Y}novel-read:v1`, `${Y}partner:v1`]),
   }),
-  // 研究モード(docs/research-mode-design.mdの3-8)。研究帳の研究を消す。読む長さなどの設定は残す。
+  // 研究モード(docs/design/research-mode-design.mdの3-8)。研究帳の研究を消す。読む長さなどの設定は残す。
   Object.freeze({
     id: "research",
     label: "研究",
@@ -119,7 +119,7 @@ export const RESET_GROUPS = Object.freeze([
 ]);
 
 /**
- * 「大会の進み具合」を、大会ごとに分けて消す(docs/data-reset-design.mdの6章)。棋士の世界(名簿・順位戦)・大会の難易度・
+ * 「大会の進み具合」を、大会ごとに分けて消す(docs/design/data-reset-design.mdの6章)。棋士の世界(名簿・順位戦)・大会の難易度・
  * 推し・中継の記録はどの大会でも使うので、ここでは消さない(「大会すべて」で消す)。中断した対局は、その大会の対局だけ消す。
  * @typedef {ResetGroup & { events: readonly string[] }} TournamentPart
  * @type {readonly TournamentPart[]}
@@ -130,7 +130,7 @@ export const TOURNAMENT_PARTS = Object.freeze([
     id: "tournament:ryuo", label: "竜王戦", summary: "竜王戦の期と経歴",
     erases: "竜王戦の期と経歴、期の途中の続き、観戦の記録、勝敗の予想、棋界ニュースと棋士人生の目標の判子、羽音との因縁の記録、竜王戦の中断した対局",
     keeps: PART_KEEPS,
-    // 棋界ニュースと目標の判子(docs/tournament-design.mdの案A・D)も消す。判子は、残った名人戦の経歴から判子なしで記録し直す。
+    // 棋界ニュースと目標の判子(docs/design/tournament-design.mdの案A・D)も消す。判子は、残った名人戦の経歴から判子なしで記録し直す。
     keys: Object.freeze([
       `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-counter:v1`, `${Y}ryuo-watch:v1`, `${Y}ryuo-prediction`, `${Y}engine-game:v1`,
       `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}hanane-rivalry:v1`,

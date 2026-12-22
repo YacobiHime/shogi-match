@@ -1,4 +1,4 @@
-// プロの棋譜から、序盤の局面ごとに「どの手を何局で指したか」を数える(docs/disciple-mode-design.mdの40-9)。
+// プロの棋譜から、序盤の局面ごとに「どの手を何局で指したか」を数える(docs/design/disciple-mode-design.mdの40-9)。
 // アプリに入れるのは、いくつもの局に出た局面(MIN_GAMES局以上)の、手ごとの局の数だけ(src/data/pro-opening-book.mjs)。棋譜そのものは入れない。
 // 数は時代ごと(江戸・明治〜昭和前期・昭和後期・平成・令和・奨励会)に分けて持ち、棋士の育った時代の手を指しやすくする。
 // 使い方:
@@ -83,7 +83,7 @@ const text = JSON.stringify(kept);
 console.log(`数えた局: ${games}、${PLIES}手まで。残した局面: ${Object.keys(kept).length}、手: ${moveCount}、大きさ: ${Math.round(text.length / 1024)}KB`);
 
 if (args.includes('--write')) {
-  writeFileSync(OUT, `// 序盤の局面ごとの、プロが指した手の局の数(docs/disciple-mode-design.mdの40-9)。scripts/build/pro-opening-book.mjs --writeで作る。手で書き換えない。
+  writeFileSync(OUT, `// 序盤の局面ごとの、プロが指した手の局の数(docs/design/disciple-mode-design.mdの40-9)。scripts/build/pro-opening-book.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)の${games}局を、${PLIES}手まで数えた。${MIN_GAMES}局以上に出た局面の、2局以上で指された手だけを残し、棋譜そのものは入れていない。
 // 鍵は局面(SFENの盤・手番・持ち駒)。値は「手:江戸,明治〜昭和前期,昭和後期,平成,令和,奨励会の局の数」を空白で区切ったもの(src/core/pro-year/pro-book.mjsが読む)。
 

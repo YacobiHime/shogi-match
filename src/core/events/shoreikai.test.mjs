@@ -249,7 +249,7 @@ describe('ほかの奨励会員の世界', () => {
   });
 });
 
-describe('局数の見積もり(docs/shoreikai-design.mdの2章)', () => {
+describe('局数の見積もり(docs/design/shoreikai-design.mdの2章)', () => {
   it('みじかいは、勝率7割なら四段まで40〜110局ほど', () => {
     const counts = [];
     for (let seed = 1; seed <= 6; seed += 1) {
@@ -328,7 +328,7 @@ describe('羽音の一言', () => {
   });
 });
 
-describe('自分から奨励会をやめる(docs/tournament-withdraw-design.md)', () => {
+describe('自分から奨励会をやめる(docs/design/tournament-withdraw-design.md)', () => {
   it('会員なら退会として経歴に残し、入会試験の途中なら経歴に残さず閉じる', () => {
     const member = withdrawShoreikaiRun({ ...createShoreikaiCareer(), run: passed() });
     expect(member.run).toBeNull();

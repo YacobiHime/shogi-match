@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 遊んでいる人の数と、Firebaseの無料の上限までの余裕を出す(docs/play-stats-design.md)。
+// 遊んでいる人の数と、Firebaseの無料の上限までの余裕を出す(docs/design/play-stats-design.md)。
 //
 //   node scripts/ops/play-stats-report.mjs            # 直近14日
 //   node scripts/ops/play-stats-report.mjs --days 30

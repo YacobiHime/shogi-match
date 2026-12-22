@@ -1,4 +1,4 @@
-// 戦型の判定の監査(docs/formation-detect-design.mdの9章)。
+// 戦型の判定の監査(docs/design/formation-detect-design.mdの9章)。
 // 棋譜を1手ずつ判定して、名前ごとの出た局の数・はじめて出た手数・同じ局での矛盾を出す。
 // 使い方:
 //   node scripts/check/formation-audit.mjs [--logic 20] [--seed 7] [--baseline <前の版のformation-tracker.mjs>]
@@ -119,7 +119,7 @@ const rows = [...byName].sort((a, b) => b[1].games - a[1].games);
 for (const [name, { games, plies }] of rows) {
   const sorted = [...plies].sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)];
-  // ★4以上(珍しい形)が1割を超える側に出たら、★か形を見直す(docs/formation-detect-design.mdの17章)。
+  // ★4以上(珍しい形)が1割を超える側に出たら、★か形を見直す(docs/design/formation-detect-design.mdの17章)。
   const rarity = formationMeta(name)?.rarity ?? 0;
   const flag = games > sides / 2 ? " ←出すぎ" : rarity >= 4 && games > sides / 10 ? " ←★のわりに多い" : "";
   console.log(`  ${name}\t★${rarity || "-"}\t${games}\t中央${median}手\t最大${sorted.at(-1)}手${flag}`);

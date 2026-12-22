@@ -10,7 +10,7 @@
 ## できること
 
 主役は**大会**です。そのほかの機能は、大会をもっと楽しむために強くなるためのものです。
-各機能のくわしい説明は[機能の説明](docs/features.md)にあります。
+各機能のくわしい説明は[機能の説明](docs/guide/features.md)にあります。
 
 ### 大会と物語
 
@@ -56,7 +56,7 @@ npm run opening-editor
 開発サーバーが起動したら、<http://127.0.0.1:5173/game.html> を開きます。
 
 `game.html`は`dist/`のビルド結果を読み込みます。`src/`を変えたら、`npm run build`をやり直してから開き直してください。
-初回の準備と、よくある問題の対処は[ローカル起動・定跡編集ガイド](docs/local-development.md)にまとめています。
+初回の準備と、よくある問題の対処は[ローカル起動・定跡編集ガイド](docs/guide/local-development.md)にまとめています。
 
 ### 自分のサーバーへ置く
 
@@ -77,7 +77,7 @@ Cross-Origin-Embedder-Policy: require-corp
 - **iframe連携**: `game.html`をiframeで開くと、結果を`postMessage`で受け取れます。ティラノスクリプト用のタグもあります。
 - **RPG向けランタイム**: `integrations/shogi-rpg.js`で、対局準備・消費する棋具・セーブ連携・敵ごとの定跡を扱えます。
 
-属性・イベント・パラメーターの一覧は[組み込みガイド](docs/embedding.md)にあります。
+属性・イベント・パラメーターの一覧は[組み込みガイド](docs/guide/embedding.md)にあります。
 
 ## 開発
 
@@ -101,35 +101,35 @@ Cross-Origin-Embedder-Policy: require-corp
 | 場所 | 内容 |
 | --- | --- |
 | `src/screens/match/ShogiMatchGame.vue` | 対局画面の本体（ホーム、対局準備、対局、検討） |
-| `src/*.vue`、`src/screens/brain/` | 各モードの画面（教室・図鑑・大会・ノートなど） |
-| `src/core/` | 画面に依存しない処理とテスト（定跡案内、CPU、大会、保存、解析など） |
+| `src/screens/` | 各モードの画面（ホーム・大会・教室・図鑑・ノートなど）。分野ごとのフォルダ |
+| `src/core/` | 画面に依存しない処理とテスト（定跡案内、CPU、大会、保存、解析など）。画面と同じ分野ごとのフォルダ |
 | `src/composables/` | 対局画面から切り出した処理 |
 | `src/data/` | 戦型の定義・問題・棋譜などのデータ（生成物を含む） |
-| `src/story/scenes/` | ノベルの台本（書き方は`docs/novel-authoring-guide.md`） |
+| `src/story/scenes/` | ノベルの台本（書き方は`docs/guide/novel-authoring-guide.md`） |
 | `src/tools/opening-editor/`、`src/tools/novel-editor/` | 定跡エディターと、台本の試し読みのページ |
 | `integrations/shogi-rpg.js` | 将棋RPG用の対局画面 |
 | `vendor/` | やねうら王（WASM）と評価データ |
-| `scripts/` | ビルド・確認・測定の道具 |
-| `docs/` | 機能の説明・設計文書・調整の記録・手動検証の記録 |
+| `scripts/` | 確認（`check`）・測定（`calibrate`）・データと配布物の作成（`build`）・運用（`ops`）の道具 |
+| `docs/` | 機能の説明と書き方（`guide`）・設計文書（`design`）・測定の結果（`results`）・手動検証の記録 |
 | `dist/`、`firebase-public/` | 生成物（直接編集しない） |
 
 ### 定跡エディター
 
-`npm run opening-editor`で開く「やこび姫 定跡編集」で、戦法・囲いの案内手順を画面上で編集できます。下書きはそのブラウザにだけ保存されます。公開版へ反映するには、書き出したJSONを`npm run import:opening-library`で取り込んでコミットします。手順は[ローカル起動・定跡編集ガイド](docs/local-development.md)にあります。
+`npm run opening-editor`で開く「やこび姫 定跡編集」で、戦法・囲いの案内手順を画面上で編集できます。下書きはそのブラウザにだけ保存されます。公開版へ反映するには、書き出したJSONを`npm run import:opening-library`で取り込んでコミットします。手順は[ローカル起動・定跡編集ガイド](docs/guide/local-development.md)にあります。
 
 ### Firebase Hostingへ公開
 
-Firebase CLIでログインしていれば、`npm run deploy`で`.firebaserc`に設定したプロジェクトへ公開できます。GitHubのActionsの「Firebase Hostingへ公開」からも公開できます。キャッシュとFirestoreの設定は[組み込みガイド](docs/embedding.md#firebase-hostingへ公開)にあります。
+Firebase CLIでログインしていれば、`npm run deploy`で`.firebaserc`に設定したプロジェクトへ公開できます。GitHubのActionsの「Firebase Hostingへ公開」からも公開できます。キャッシュとFirestoreの設定は[組み込みガイド](docs/guide/embedding.md#firebase-hostingへ公開)にあります。
 
 ### 関連文書
 
-- [機能の説明](docs/features.md)：各機能のくわしい説明
-- [組み込みガイド](docs/embedding.md)：URLパラメーター・Custom Element・iframe連携
-- [ローカル起動・定跡編集ガイド](docs/local-development.md)
+- [機能の説明](docs/guide/features.md)：各機能のくわしい説明
+- [組み込みガイド](docs/guide/embedding.md)：URLパラメーター・Custom Element・iframe連携
+- [ローカル起動・定跡編集ガイド](docs/guide/local-development.md)
 - [やりたいことリスト](docs/wishlist.md)：まだ作っていない案
 - [手動検証の記録](docs/yakobihime-opening-guide-verification.md)
-- [CPU難易度の調整方針](docs/difficulty-calibration.md)
-- 設計文書：`docs/*-design.md`（機能ごと）、遊びとUIの指針は`docs/nintendo-design/`
+- [CPU難易度の調整方針](docs/results/difficulty-calibration.md)
+- 設計文書：`docs/design/`（機能ごと）、遊びとUIの指針は`docs/nintendo-design/`
 - 開発に参加するときの約束事：[AGENTS.md](AGENTS.md)
 
 ## ライセンス

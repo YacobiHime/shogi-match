@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 送られた自作の定跡を読む道具(docs/custom-opening-design.mdの10章)。
+// 送られた自作の定跡を読む道具(docs/design/custom-opening-design.mdの10章)。
 //
 // 使い方:
 //   node scripts/ops/opening-submissions.mjs --list                 # まだIssueにしていない投稿を並べる

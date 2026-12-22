@@ -4,7 +4,7 @@ import { PLACE_KINDS, placeDeck } from '../../data/palace-cards.mjs';
 import { CASTLE_LOCI, imageQuiz, locusKind, palaceWordSet, sceneImages } from './memory-palace.mjs';
 import { addLocus, cleanLocus, createPalace, renameLocus } from './palace-builder.mjs';
 
-describe('場所とからむ絵(docs/brain-training-design.mdの14-9)', () => {
+describe('場所とからむ絵(docs/design/brain-training-design.mdの14-9)', () => {
   test('どの束のどのカードにも、見本のお城のどの場所にも、動きの種類がある', () => {
     const cards = [...PLACE_KINDS.filter(({ id }) => id !== 'free').flatMap(({ id }) => placeDeck(id)), ...CASTLE_LOCI];
     const missing = cards.filter((card) => !LOCUS_KIND_BY_NAME[card.name]).map(({ name }) => name);

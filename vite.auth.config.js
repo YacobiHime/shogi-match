@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 /**
- * ログインのページ(auth.html)の中身だけを作る(docs/cloud-sync-design.mdの5章)。
+ * ログインのページ(auth.html)の中身だけを作る(docs/design/cloud-sync-design.mdの5章)。
  * FirebaseのSDKはこのページだけが読むので、対局画面(vite.config.js)とは別に作り、dist/auth/login.jsの1つのファイルにする。
  * npm run buildが、対局画面のあとに続けて作る。
  */

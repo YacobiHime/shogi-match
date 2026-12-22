@@ -13,7 +13,7 @@ function memoryStorage(entries = {}) {
   return { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
 }
 
-describe('ホームのまなぶ・しらべるの札(docs/home-roadmap-design.mdの8章)', () => {
+describe('ホームのまなぶ・しらべるの札(docs/design/home-roadmap-design.mdの8章)', () => {
   it('数がまだないときは、何ができるかを1行で言う', () => {
     const cards = learnCards(null);
     expect(cards.tutorial.line).toBe(HOME_TAB_FALLBACK.tutorial);

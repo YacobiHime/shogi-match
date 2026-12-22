@@ -1,7 +1,7 @@
-// 団体戦の試合の結果発表と、自分が先に終わったときに仲間の盤を見守る(docs/team-battle-design.mdの19章)。画面に依存しない。
+// 団体戦の試合の結果発表と、自分が先に終わったときに仲間の盤を見守る(docs/design/team-battle-design.mdの19章)。画面に依存しない。
 // 結果発表の記録(run.finale)は、試合が決まったときに team-battle.mjs の recordTeamGame・chooseTeamPlayer が作る。
 // ここでは、その記録から画面の形(席の行・決めた局・羽音と百花の一言)と、見守る盤の進み方を決める。
-// 羽音は敬語と「！」なし、プレイヤーを「君」と呼ぶ(docs/hanane-character.md)。百花は明るく「！」を使い、名前に「さん」(0章)。
+// 羽音は敬語と「！」なし、プレイヤーを「君」と呼ぶ(docs/guide/hanane-character.md)。百花は明るく「！」を使い、名前に「さん」(0章)。
 
 import { SCHOOL_SEATS, TEAM_HANANE_ID, TEAM_MOMOKA_ID } from './team-battle.mjs';
 import { peekBoardsOf } from './team-peek.mjs';

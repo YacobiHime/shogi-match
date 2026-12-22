@@ -1,4 +1,4 @@
-// 研修会(docs/kenshukai-design.md)。入会試験でクラスが決まり、例会でF2からSまでの13クラスを上がる。
+// 研修会(docs/design/kenshukai-design.md)。入会試験でクラスが決まり、例会でF2からSまでの13クラスを上がる。
 // A2に上がったら、試験なしで奨励会6級に編入できる。2回に1回の例会の4局目は、プロの先生との駒落ちの指導対局。
 // 研修会員は、竜王戦の名簿・奨励会の世界とは別の架空の世界に持つ。画面・保存の仕組み・暦に依存しない(後で作る棋士モードからも呼ぶ)。
 // 登場する人物はすべて架空で、実在の人物とは関係がない。
@@ -60,7 +60,7 @@ export const HANDICAP_LABELS = Object.freeze({
 export const SHIDO_BONUS = Object.freeze({ '2pieces': 200, 'rook-lance': 160, rook: 120, bishop: 90, lance: 40, '': 20 });
 
 /**
- * 規模(docs/kenshukai-design.mdの2章)。lowはF1へ、midはE2〜C1へ、highはB2〜Sへの昇級の規定。
+ * 規模(docs/design/kenshukai-design.mdの2章)。lowはF1へ、midはE2〜C1へ、highはB2〜Sへの昇級の規定。
  * streakは連勝、marksは[勝ち, 負けの上限]。examは入会試験の局数と、1つ上(up)・そのまま(stay)で入る勝ち数。
  * 降級点は、奨励会の同じ規模の値を使う(shoreikaiScale)。
  */
@@ -126,7 +126,7 @@ export function promotionRule(scale, cls) {
 const emptySlump = () => ({ wins: 0, losses: 0 });
 
 /**
- * 入会試験の成績で入るクラス(受験クラスから1つ上・そのまま・1つ下)。落ちない(研修会は奨励会の安全網。docs/kenshukai-design.mdの4章)。
+ * 入会試験の成績で入るクラス(受験クラスから1つ上・そのまま・1つ下)。落ちない(研修会は奨励会の安全網。docs/design/kenshukai-design.mdの4章)。
  * @param {{ exam: { up: number, stay: number } }} scale
  * @param {number} cls 受験クラス
  * @param {number} wins
@@ -138,7 +138,7 @@ export function examJoinClass(scale, cls, wins) {
 
 /**
  * 世界の物差しを持たない前の挑戦で、研修会員の強さ(名簿の尺度)を、相手のLvに換算する。研修会員はどれも6組の平均より300以上低く、そのままでは
- * 全員が勝率8割の下限に張り付くので、6組の平均のまわりに縮めて写す(docs/kenshukai-design.mdの7章)。F2は勝率8割、Sは6割くらい。
+ * 全員が勝率8割の下限に張り付くので、6組の平均のまわりに縮めて写す(docs/design/kenshukai-design.mdの7章)。F2は勝率8割、Sは6割くらい。
  * @param {number} rating
  * @param {number} difficulty
  * @param {number} userLevel
@@ -184,7 +184,7 @@ function createMember(world, rng, used, { cls, age, talent = gauss(rng) * 35 }) 
   const id = `k${world.nextId}`;
   world.nextId += 1;
   const rating = Math.round(CLASS_RATINGS[cls] + gauss(rng) * 12);
-  // 研修会員は今の子どもたちなので、令和のプロの棋譜の作戦の割合(docs/disciple-mode-design.mdの40章)。
+  // 研修会員は今の子どもたちなので、令和のプロの棋譜の作戦の割合(docs/design/disciple-mode-design.mdの40章)。
   const repertoire = createRepertoire(rng, 6, { era: 'reiwa' });
   const style = styleEntry(repertoire.styles[0]);
   const woman = rng.next() < 0.3;
@@ -303,7 +303,7 @@ function playDay(world, rng, busy = [], { teai = false } = {}) {
     for (let index = 0; index + 1 < order.length; index += 2) {
       const a = order[index];
       const b = order[index + 1];
-      // 手合い(師匠の1年。docs/disciple-mode-design.mdの36-4)。香落ちの下手は、そのぶん強く指す。
+      // 手合い(師匠の1年。docs/design/disciple-mode-design.mdの36-4)。香落ちの下手は、そのぶん強く指す。
       const decided = teai ? nextTeai({ a: { id: a.id, rank: a.cls }, b: { id: b.id, rank: b.cls }, memory: (world.teai ??= {}), rng }) : null;
       const aWins = decided
         ? simulateMemberGame(rng, { ...a, rating: a.rating + teaiRatingBonus(decided, a.id) }, { ...b, rating: b.rating + teaiRatingBonus(decided, b.id) }).aWins
@@ -359,7 +359,7 @@ function teacherPool(roster, rng) {
   }));
 }
 
-/** 名簿のない挑戦(師匠の1年)の、架空の幹事の先生(docs/disciple-mode-design.mdの36-4)。挑戦の乱数とは別の種で作る。 */
+/** 名簿のない挑戦(師匠の1年)の、架空の幹事の先生(docs/design/disciple-mode-design.mdの36-4)。挑戦の乱数とは別の種で作る。 */
 const FALLBACK_TEACHER_DANS = Object.freeze(['七段', '六段', '五段']);
 /** @param {number} seed */
 function fallbackTeachers(seed) {
@@ -377,7 +377,7 @@ function fallbackTeachers(seed) {
 }
 
 /**
- * 相手を指させるLv。世界の物差しを持つ挑戦は、会の中の差を残す(いちばん下のクラスを基準。docs/tournament-strength-spread-design.mdの4-4)。
+ * 相手を指させるLv。世界の物差しを持つ挑戦は、会の中の差を残す(いちばん下のクラスを基準。docs/design/tournament-strength-spread-design.mdの4-4)。
  * @param {any} run
  * @param {any} opponent
  * @param {{ kind?: string, handicap?: string, userLevel?: number }} options
@@ -390,7 +390,7 @@ function kenshukaiOpponentLevel(run, opponent, { kind = '', handicap = '', userL
 }
 
 /**
- * 研修会の途中で難易度(世界)を変える(docs/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
+ * 研修会の途中で難易度(世界)を変える(docs/design/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
  * @param {any} run
  * @param {{ difficulty: number, world: number, userLevel?: number }} next
  */

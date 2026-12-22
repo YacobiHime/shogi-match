@@ -119,7 +119,7 @@ describe("CPU opening adaptation", () => {
     const moves = ["7g7f", "3c3d", "2g2f", "4c4d", "2f2e", "8b4b"];
     const plan = createAdaptiveCpuPlan(CPU_OPENING_REPERTOIRES.ibisha);
     const pick = (level, value) => adapt(plan, moves, "black", { level, random: () => value }).castleId;
-    // 低級は左美濃と舟囲いが大半(左美濃が先頭。docs/opening-guide-ux-design.mdの15章)、プロ級はミレニアムなど手数のかかる囲いを選びやすい。
+    // 低級は左美濃と舟囲いが大半(左美濃が先頭。docs/design/opening-guide-ux-design.mdの15章)、プロ級はミレニアムなど手数のかかる囲いを選びやすい。
     expect(pick(3, 0.1)).toBe("left-mino");
     expect(pick(3, 0.5)).toBe("funagakoi");
     expect(pick(40, 0.5)).not.toBe("funagakoi");
@@ -175,7 +175,7 @@ describe("CPU opening adaptation", () => {
   });
 });
 
-describe("左美濃の途中で角換わりになったら矢倉へ組み替える(docs/opening-guide-ux-design.mdの15章)", () => {
+describe("左美濃の途中で角換わりになったら矢倉へ組み替える(docs/design/opening-guide-ux-design.mdの15章)", () => {
   // 先手CPUが左美濃を組みかけ(7八銀・7九玉)、角を交換した局面(両方の角が持ち駒)。
   const exchanged = "lnsgkgsnl/1r7/pppppp1pp/6p2/9/2P6/PP1PPPPPP/2S4R1/LNKG1GSNL b Bb 1";
   // 序盤の早いうちの角換わりは角換わりの作戦への切り替えが先に効くので、それを済ませた(exchangeHandled)作戦で確かめる。

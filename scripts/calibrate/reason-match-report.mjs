@@ -1,4 +1,4 @@
-// 理由で指す棋士の手が、プロの手とどれだけ同じかを測る(一致率。docs/disciple-mode-design.mdの40章)。
+// 理由で指す棋士の手が、プロの手とどれだけ同じかを測る(一致率。docs/design/disciple-mode-design.mdの40章)。
 // 手元に集めた棋譜(scripts/build/fetch-pro-kifu.mjsの.kifu-cache/)から、局面をいくつか選び、その局面で理由で指す棋士が選ぶ手とプロの指した手を比べる。
 // 使い方(problem-solverがTypeScriptなのでvite-nodeで動かす):
 //   npx vite-node scripts/calibrate/reason-match-report.mjs -- [--players T30-30-30-30b,T45-45-45-45b] [--games 40] [--positions 8] [--groups edo,early,showa,heisei,reiwa,shoreikai] [--seed 1]

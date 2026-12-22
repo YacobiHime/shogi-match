@@ -1,4 +1,4 @@
-// 人の目に悪く見える手の物差し(docs/magic-move-design.mdの3章)。
+// 人の目に悪く見える手の物差し(docs/design/magic-move-design.mdの3章)。
 // 神の一手の判定(god-move.mjs)・育成の妙手スキル(reason-think.mjs)・低いLvのAIが同じ物差しを使う。
 // 種類は、捨て駒(歩以外)・手損・利きの悪い駒打ち・悪形の4つ。歩の突き捨ては入れない(プロも多く指し、半分以上が最善)。
 

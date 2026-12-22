@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// プレイヤーから届いた意見を読む(docs/feedback-design.md)。開発者だけが使う。
+// プレイヤーから届いた意見を読む(docs/design/feedback-design.md)。開発者だけが使う。
 //
 //   node scripts/ops/feedback.mjs              # まだ読んでいない意見(古い順)
 //   node scripts/ops/feedback.mjs --all        # 読んだものも全部

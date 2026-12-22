@@ -1,4 +1,4 @@
-// 自分の対局の中継(docs/mate-finish-design.md)。大会の自分の対局の棋譜(手と考えた時間)を残し、あとで中継の画面で振り返れる形にする。
+// 自分の対局の中継(docs/design/mate-finish-design.md)。大会の自分の対局の棋譜(手と考えた時間)を残し、あとで中継の画面で振り返れる形にする。
 // 中継の項目(relay-games.mjsの項目と同じ形)は、棋譜を作らず、残した手を読み直して見せる(relay-game.mjsのreplayKifuGame)。
 // 画面と保存の仕組みに依存しない。
 

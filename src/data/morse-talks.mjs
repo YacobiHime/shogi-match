@@ -1,9 +1,9 @@
-// モールス信号で話す「無線で話す」の交信(docs/brain-training-design.mdの18-5)。
+// モールス信号で話す「無線で話す」の交信(docs/design/brain-training-design.mdの18-5)。
 // sendは相手が送る文(A〜Zと空白)、meanはその訳、leadは届いたときの相手の一言(sendの中身は言わない。耳だけで読めるように)。
 // repliesは通じる返事。wordsのどれか(空白は無視)なら通じる。freeは何でも受け取る(名前など)。reactは通じたときの相手の一言。
 // 文の中の{TEXT}は届いた返事、{GREET}は時刻のあいさつ(GM・GA・GE)、{GREET_MEAN}はその訳に置きかえる(morse-talk.mjs)。
 // endの交信は、相手が送り終えたらおしまい。sayはそのときの一言。clueは2回伝わらなかったときの一言(返事の符号も見せる)。
-// 羽音は敬語と「！」を使わない(docs/hanane-character.md)。
+// 羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)。
 
 export const TALK_PARTNERS = Object.freeze({
   yacobi: Object.freeze({ id: 'yacobi', name: 'やこび姫', mark: '姫', faster: false, agn: 'ごめん、うまく読めなかった。AGNは「もう一度」だよ。' }),

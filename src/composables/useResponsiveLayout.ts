@@ -95,7 +95,7 @@ export function useResponsiveLayout({ analysisVisible }: ResponsiveLayoutOptions
   const uiFontPx = ref(15);
   const uiBoardSize = ref({ width: 0, height: 0 });
   // 縦積みで、盤を画面の幅いっぱいにしたときの高さ。盤の段はここまでしか伸びず、残りはやこび姫の欄へ回す
-  // (docs/stable-board-layout-design.md)。画面の大きさだけで決まり、台詞や札の出入りでは変わらない。
+  // (docs/design/stable-board-layout-design.md)。画面の大きさだけで決まり、台詞や札の出入りでは変わらない。
   const uiStackBoardMax = ref(0);
   const uiShort = ref(false);
   const uiNarrow = ref(false);
@@ -152,7 +152,7 @@ export function useResponsiveLayout({ analysisVisible }: ResponsiveLayoutOptions
   }
 
   // 大きさが変わったら、1コマに1回だけ計算し直す(回している途中の何度もの変化で、盤が行ったり来たりしないように)。
-  // 配置は根の大きさから毎回はじめから決め、前の配置の値を使わない(docs/stable-board-layout-design.mdの8-1)。
+  // 配置は根の大きさから毎回はじめから決め、前の配置の値を使わない(docs/design/stable-board-layout-design.mdの8-1)。
   let frame = 0;
   let rootChanged = false;
   function schedule(root: boolean) {

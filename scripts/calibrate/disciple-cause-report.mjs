@@ -1,4 +1,4 @@
-// 師匠の1年の崩れ方の見立て(docs/disciple-mode-design.mdの33-5)を、弟子の本局を何局も指して数える。
+// 師匠の1年の崩れ方の見立て(docs/design/disciple-mode-design.mdの33-5)を、弟子の本局を何局も指して数える。
 // 分類の偏り(どれかに寄りすぎていないか)・印にならなかった手の割合・作戦負けの区間の出かたを見る。
 // 使い方: npx vite-node scripts/calibrate/disciple-cause-report.mjs -- [--games 8] [--disciple tsumugi]
 import { createNodeEngine } from '../lib/node-engine.mjs';

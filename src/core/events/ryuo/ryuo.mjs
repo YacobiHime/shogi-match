@@ -1,7 +1,7 @@
 // 竜王戦の再現(大会モード)。画面に依存しない。
 // 全員のトーナメント表を作り、プレイヤー以外の対局は棋力から自動で決める。プレイヤーの対局だけを、実際に指す。
 // 制度の要点(6組のランキング戦→敗者復活→決勝トーナメント→挑戦者決定三番勝負→七番勝負)を、
-// 規模を縮小して再現する簡易版で、実際の規定そのものではない。出典は docs/ryuo-sen-research.md。
+// 規模を縮小して再現する簡易版で、実際の規定そのものではない。出典は docs/design/ryuo-sen-research.md。
 
 import { aggregateSeasonStats } from './ryuo-stats.mjs';
 import { createRng } from './ryuo-random.mjs';
@@ -71,14 +71,14 @@ export const scaleById = (id) => SCALES.find((scale) => scale.id === id) ?? SCAL
 function seasonPlayer(roster, id, settings, userLevel = null) {
   const entry = seasonEntry(roster, id);
   const rating = entry.rating + hananeGrudgeBonus(entry, entry.vsUser);
-  // 本物の世界(docs/tournament-strength-spread-design.mdの9章)の天鷺善彦は、いつも藤井聡太並み(Lv49)。
+  // 本物の世界(docs/design/tournament-strength-spread-design.mdの9章)の天鷺善彦は、いつも藤井聡太並み(Lv49)。
   if (isRealWorld(settings?.world) && entry.story === YOSHIHIKO) return { ...entry, level: MAX_CPU_LEVEL };
   return { ...entry, level: seasonLevelFor(rating, settings, userLevel) };
 }
 
 /**
  * 期の設定で、名簿のレーティングratingの棋士を指させるLv。世界の物差し(settings.world)を持つ期は、棋士の差を残す
- * (docs/tournament-strength-spread-design.md)。持たない前の期は、前の換算のまま(おすすめは勝率6〜8割に収める)。
+ * (docs/design/tournament-strength-spread-design.md)。持たない前の期は、前の換算のまま(おすすめは勝率6〜8割に収める)。
  * @param {number} rating
  * @param {{ difficulty: number, world?: number, worldSpread?: number, recommended?: boolean }} settings
  * @param {number | null} [userLevel]
@@ -251,14 +251,14 @@ function overrideFor(overrides, key, a, b) {
  * @returns {{ state: 'user', nodeId: string } | { state: 'root', nodeId: string } | { state: 'finished' }}
  */
 export function advanceBracket(bracket, players, rng, userId = USER_ID, { stopAtRoot = false, overrides = null } = {}) {
-  // 羽音の勝ち上がり補正(+120)は外した(docs/hanane-rival-design.mdの13章)。羽音もレーティングのとおりに勝ち負けが決まる。
+  // 羽音の勝ち上がり補正(+120)は外した(docs/design/hanane-rival-design.mdの13章)。羽音もレーティングのとおりに勝ち負けが決まる。
   const ratingOf = (member) => member.rating;
   const finalId = rootNodeId(bracket);
   for (;;) {
     const ready = readyNodes(bracket, { stopAtRoot });
     if (!ready.length) break;
     // プレイヤーの試合が見つかっても、同じ回戦のほかの試合は先に決め切る。
-    // 対局中に「速報」として少しずつ見せるため(docs/tournament-match-presence-design.mdの4章)。
+    // 対局中に「速報」として少しずつ見せるため(docs/design/tournament-match-presence-design.mdの4章)。
     let userNode = null;
     for (const node of ready) {
       const a = sidePid(bracket, node.a);
@@ -852,7 +852,7 @@ export function recordUserGame(season, outcome, { game: simulated = null } = {})
   return done;
 }
 
-// ---- 敗退後の残りの対局(docs/tournament-relay-design.mdの20-10)
+// ---- 敗退後の残りの対局(docs/design/tournament-relay-design.mdの20-10)
 
 /** 期の対局の鍵(決めてある結果の鍵)。表の札はそのid、番勝負は「tag#局の番号」。 */
 export const restGameKey = (tag, id) => (tag === 'playoff' || tag === 'finals' ? `${tag}#${id}` : String(id));
@@ -918,7 +918,7 @@ export function settleRest(season) {
 /** 残りの対局が、まだ確定していないか(敗退後の観戦で、本局の結果が変わりうる)。 */
 export const restOpen = (season) => Boolean(season?.rest?.base && !season.rest.settled);
 
-// ---- 観戦の期(分身。docs/tournament-relay-design.mdの13章)
+// ---- 観戦の期(分身。docs/design/tournament-relay-design.mdの13章)
 
 /**
  * 分身(プレイヤーの能力を持った棋士)が出る、観戦の期。本番の記録(キャリア・名簿・称号)には数えない。名簿は読むだけ(写しを使う)。
@@ -952,7 +952,7 @@ export function asAvatarSeason(season, avatar, { live = true } = {}) {
   if (live) season.live = true;
   season.players[USER_ID] = {
     ...season.players[USER_ID], kind: 'avatar', nickname: avatar.nickname ?? '', rating: avatar.rating, character: structuredClone(avatar.character ?? { abilities: {}, traits: [] }),
-    // 得意戦法(プレイヤーが組んだ戦法から。docs/tournament-relay-design.mdの28章)。なければ、序盤はエンジンに任せる。
+    // 得意戦法(プレイヤーが組んだ戦法から。docs/design/tournament-relay-design.mdの28章)。なければ、序盤はエンジンに任せる。
     repertoire: avatar.repertoire ? structuredClone(avatar.repertoire) : null,
   };
   return season;
@@ -992,7 +992,7 @@ export function applyRoundResults(season, results = [], { played = false } = {})
 /**
  * 観戦の期の、分身の次の一局を決めて記録する(ほかの棋士と同じ自動対局。結果は期の種と局の数で決まる)。
  * 決めた対局は、ほかの棋士の対局と同じく中継に並ぶ(relay-games.mjsのtags.self)。
- * realは、エンジンが本当に指した本局の結果(engine-game.mjsのengineGameResult。docs/tournament-relay-design.mdの20章)。
+ * realは、エンジンが本当に指した本局の結果(engine-game.mjsのengineGameResult。docs/design/tournament-relay-design.mdの20章)。
  * あれば、自動対局の代わりにそれを記録する。roundは、同じ回戦のほかの本局の結果(applyRoundResults)。
  * @param {any} season 観戦の期
  * @param {{ real?: ReturnType<typeof simulateMemberGame> | null, round?: RoundResult[] }} [options]
@@ -1013,7 +1013,7 @@ export function playSpectatorGame(season, { real = null, round = [] } = {}) {
   return next;
 }
 
-// ---- ふつうの期の回戦の中継ボード(docs/tournament-relay-design.mdの35章)
+// ---- ふつうの期の回戦の中継ボード(docs/design/tournament-relay-design.mdの35章)
 
 /**
  * ふつうの期(自分で指す期)で、自分の対局のあとに同じ回戦のほかの対局を中継ボードで見たとき、その本局の結果で回戦を決め直す。
@@ -1172,14 +1172,14 @@ export function describeSeason(season) {
     milestone: lastGameMilestone(season, { promote: scaleById(season.settings.scale).promote, revivalPromotes: revivalPromotes(season.startGroup, scaleById(season.settings.scale)) }),
     upset: latestUpsetLine(season),
     series: seriesViews,
-    // 3つの段階(① 組のトーナメント・② 決勝トーナメント・③ 番勝負。core/events/ryuo/ryuo-stages.mjs、docs/ryuo-stages-design.md)。
+    // 3つの段階(① 組のトーナメント・② 決勝トーナメント・③ 番勝負。core/events/ryuo/ryuo-stages.mjs、docs/design/ryuo-stages-design.md)。
     stages: stagesView(season),
     pending: pendingView,
     // 直前のプレイヤーの対局(相手と、相手の特徴が出た場面)。
     lastGame: lastGameView(season),
     // ライバル(羽音)のid。この期に出ていなければnull。トーナメント表の印に使う。
     rivalId: Object.keys(season.players).find((pid) => season.players[pid]?.story === HANANE) ?? null,
-    // 師匠の1年で育てた弟子のid(docs/disciple-mode-design.mdの31章。トーナメント表の印)。
+    // 師匠の1年で育てた弟子のid(docs/design/disciple-mode-design.mdの31章。トーナメント表の印)。
     discipleIds: Object.keys(season.players).filter((pid) => season.players[pid]?.disciple),
     result: season.result,
     resultSeen: season.resultSeen === true,
@@ -1223,7 +1223,7 @@ function previewMain(season, brief) {
 }
 
 /**
- * 3つの段階の一覧と、段階ごとの表・番勝負(docs/ryuo-stages-design.md)。
+ * 3つの段階の一覧と、段階ごとの表・番勝負(docs/design/ryuo-stages-design.md)。
  * ①は、プレイヤーの組のランキング戦と昇級者決定戦(出場者決定戦)、決まっていればほかの組の表も。②は決勝トーナメント(まだなら下見)。
  */
 /**

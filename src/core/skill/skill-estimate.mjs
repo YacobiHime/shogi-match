@@ -1,5 +1,5 @@
 // 棋力(このゲームのCPUと五分に指せるLv)を、CPUとの対局の勝ち負けと、指した手の評価値の損から推定する
-// (2026-10-27の作り直し。docs/skill-measure-design.mdの11章)。勝ち負け(測定の対局と、測る前の実績)と、
+// (2026-10-27の作り直し。docs/design/skill-measure-design.mdの11章)。勝ち負け(測定の対局と、測る前の実績)と、
 // 最初に選んだ目安の幅が本体で、手の損は少ない局数で絞り込む補助。結果は目安として扱う。
 // 損とLvの対応は、強さの分かっているCPUどうしの対局を、アプリと同じ段階解析で読んで作った表で決める(7・8章)。
 
@@ -33,7 +33,7 @@ export const PRIOR_HISTORY_GAMES = 15;
 const LOG_OFFSET = 10;
 /**
  * 勝ち負けの起こりやすさの、1Lvあたりのレーティング差。段級位の表は1Lv＝R60だが、測定のまねの96局の勝ち負けに
- * Elo式を当てはめると、1Lvあたり約R75だった(2026-10-25。docs/skill-measure-design.mdの8章)。
+ * Elo式を当てはめると、1Lvあたり約R75だった(2026-10-25。docs/design/skill-measure-design.mdの8章)。
  */
 const RATING_PER_LEVEL = 75;
 const MAX_LEVEL = CPU_STRENGTH_PRESETS.at(-1).level;
@@ -244,7 +244,7 @@ export function estimateSkill(points, color, carried = [], { results = [], plan 
 
 /**
  * 測れる手が足りなかったときに、続けて指す測定対局の数の上限(最初の1局を含む)。
- * 2局を合わせると、力の差が大きい組み合わせでもほぼ足りる(docs/skill-measure-design.mdの2章)。
+ * 2局を合わせると、力の差が大きい組み合わせでもほぼ足りる(docs/design/skill-measure-design.mdの2章)。
  */
 export const MAX_MEASURE_GAMES = 3;
 /**
@@ -263,13 +263,13 @@ export function nextMeasureLevel({ level, outcome }) {
 }
 
 /**
- * 棋力測定の最初の相手を決める札(docs/skill-measure-design.mdの9章)。自分で選んだ目安の幅の、下の方のLvから始める。
+ * 棋力測定の最初の相手を決める札(docs/design/skill-measure-design.mdの9章)。自分で選んだ目安の幅の、下の方のLvから始める。
  * 前は、はじめての案内からLv24(1級)で始め、強すぎて萎えることがあった。思っているより下げるのが、たいてい正しい(G:4-10)。
  * 弱すぎたら、続けて測るとき(measureFollowUp)に相手を上げる。
  * level: 最初の相手のLv(段級位の表のLv)。band: 札の目安の幅(Lv)。診断の事前の目安にする(measurePrior。11章)。
  */
 /**
- * 強さ・難易度を選ぶシートの先頭に置く「棋力を測る」(docs/first-play-design.mdの13章)。はじめての案内をやめたので、
+ * 強さ・難易度を選ぶシートの先頭に置く「棋力を測る」(docs/design/first-play-design.mdの13章)。はじめての案内をやめたので、
  * 強さに迷ったときにその場で測れるようにする。
  */
 export const MEASURE_PICKER_ACTION = Object.freeze({ label: "棋力を測る", description: "16問のテストで、ちょうどいい強さを見つけるよ" });
@@ -309,7 +309,7 @@ function gradeOf(/** @type {number} */ level) {
 /**
  * 確かめの1局を勧める、推定の幅(標準偏差、Lv)。推定の幅がこれ以上なら、推定したLvの相手ともう1局指す
  * (上げ下げ式。勝てば上がり、負ければ下がる)。測定のまねの96局で、3局までこの決め方で指すと、
- * 平均2.8局で誤差1.7Lv(1局だけなら3.5Lv。docs/skill-measure-design.mdの11章)。
+ * 平均2.8局で誤差1.7Lv(1局だけなら3.5Lv。docs/design/skill-measure-design.mdの11章)。
  */
 export const CONFIRM_SPREAD = 3;
 

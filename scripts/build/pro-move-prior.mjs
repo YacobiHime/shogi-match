@@ -1,4 +1,4 @@
-// プロの棋譜から、人が指しそうな手の好みの重みを数える(docs/disciple-mode-design.mdの40章のL3)。
+// プロの棋譜から、人が指しそうな手の好みの重みを数える(docs/design/disciple-mode-design.mdの40章のL3)。
 // 局面ごとに、プロの手の特徴(move-prior.mjsのmoveFeatures)と、合法手全体の中の特徴の割合を数え、その比の対数を重みにする。
 // アプリに入れるのは重みだけ(src/data/pro-move-prior.mjs)。棋譜は入れない。
 // 使い方:
@@ -82,7 +82,7 @@ for (const [phase, w] of Object.entries(weights)) {
 }
 if (args.includes('--write')) {
   const body = Object.entries(weights).map(([phase, w]) => `  ${phase}: Object.freeze(${JSON.stringify(Object.fromEntries(Object.entries(w).sort()))}),`).join('\n');
-  writeFileSync(OUT, `// 人が指しそうな手の好みの重み(docs/disciple-mode-design.mdの40章のL3)。scripts/build/pro-move-prior.mjs --writeで作る。手で書き換えない。
+  writeFileSync(OUT, `// 人が指しそうな手の好みの重み(docs/design/disciple-mode-design.mdの40章のL3)。scripts/build/pro-move-prior.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)で、プロの手がその特徴を持つ割合と、合法手全体の中の割合の比の対数。棋譜そのものは入れていない。
 // op=序盤(30手まで)・mid=中盤(80手まで)・end=終盤。特徴の名前はmove-prior.mjsのmoveFeatures。
 

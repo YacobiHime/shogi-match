@@ -1,4 +1,4 @@
-// ノベルの場面のUIの、画面に依存しない処理(docs/novel-scene-design.md)。
+// ノベルの場面のUIの、画面に依存しない処理(docs/design/novel-scene-design.md)。
 // 文字とオートの速さ、設定と読んだ行の印の保存、読み返し(ログ)の行、操作の言葉。画面はNovelScene.vue。
 // 文字の音とクリックの音の決め方はnovel-sound.mjs(11章)。
 
@@ -40,7 +40,7 @@ export const DEFAULT_NOVEL_SETTINGS = Object.freeze({ text: 'normal', auto: 'nor
 
 /**
  * 場面の背景(CSSで描く。画像を足さない)。教室の夕方(壁と床)、会館(畳と障子の色)、会場(明かり)、夜。
- * ノベルの場面(NovelScene.vue)と、ストーリー選択のカードの小さな絵(PickCard.vue)で同じものを使う(docs/story-mode-design.mdの1章)。
+ * ノベルの場面(NovelScene.vue)と、ストーリー選択のカードの小さな絵(PickCard.vue)で同じものを使う(docs/design/story-mode-design.mdの1章)。
  */
 export const NOVEL_BACKGROUND_CSS = Object.freeze({
   classroom: 'repeating-linear-gradient(90deg, rgba(90, 60, 40, 0.25) 0 2px, transparent 2px 120px), linear-gradient(180deg, #ffd9a8 0%, #f4b27a 52%, #8a5a3e 53%, #4a3326 100%)',

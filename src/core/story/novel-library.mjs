@@ -1,6 +1,6 @@
-// 台本のファイル(src/story/scenes/<id>.md)を読む(docs/novel-scene-design.mdの12-6)。
+// 台本のファイル(src/story/scenes/<id>.md)を読む(docs/design/novel-scene-design.mdの12-6)。
 // ファイルの中身はビルドのときに文字として取り込み(Viteのimport.meta.glob)、読むのは使うときに1回だけ。
-// 書き方はdocs/novel-authoring-guide.md。台本はnovel-library.test.mjsが全部検査する。
+// 書き方はdocs/guide/novel-authoring-guide.md。台本はnovel-library.test.mjsが全部検査する。
 
 import { parseNovelScript } from './novel-script.mjs';
 import { fillScene } from './novel-direction.mjs';

@@ -1,4 +1,4 @@
-// 本局: 観戦する対局を、エンジンが本当に指して勝ち負けを決める(docs/tournament-relay-design.mdの20章、段階1)。
+// 本局: 観戦する対局を、エンジンが本当に指して勝ち負けを決める(docs/design/tournament-relay-design.mdの20章、段階1)。
 // 両側とも、プレイヤーが当たるときと同じCPU(Lvの強さ設定・棋風と特徴・得意戦法の定跡)で指す。勝ち負けは盤の上で決まる。
 // 1手ごとに中継の棋譜と同じ形(relay-game.mjsのRelayMoveEntry)で渡すので、中継の画面と回戦のボードはそのまま使える。
 // エンジンの呼び出しは、引数のsearchに任せる(画面に依存しない)。途中までの棋譜(resume)から続きを指せる。
@@ -74,12 +74,12 @@ export function engineStrength(player, { light = false } = {}) {
 }
 
 /**
- * CPU同士の自己対局で測った、Lvごとの強さ(L14を0とするレーティング。docs/tournament-relay-design.mdの20-6・20-9)。
+ * CPU同士の自己対局で測った、Lvごとの強さ(L14を0とするレーティング。docs/design/tournament-relay-design.mdの20-6・20-9)。
  * fullは対局用の読み、lightは観戦用の読み(L30以下はほぼ同じ読みなので、同じ値。L34から上は、L22・L26・L30で尺度を合わせた測定値)。
  * lightのL49は、測定でほかに全勝して値が決まらなかったので、対局用のL46とL49のあいだに置いた見積もり。測り直したら、ここを差し替える。
  * 測定はLvの割り当てが2026-10-23の版(level-ladder.mjsのV3_SOURCES)のときのもの。強さはsourceで決まるので、
  * 表の点のLvを、同じsourceの今のLvへ引き直して使う(currentLevelFromV3。2026-11-13・2026-11-14にLv20〜47のsourceを直した。
- * docs/difficulty-calibration.md)。割り当てを直しても、この表は自動でついてくる。
+ * docs/results/difficulty-calibration.md)。割り当てを直しても、この表は自動でついてくる。
  */
 const V3_LEVEL_STRENGTH = Object.freeze({
   full: [[14, 0], [18, 157], [22, 541], [26, 823], [30, 1043], [34, 1389], [38, 1542], [42, 1782], [46, 1882], [49, 2220]],
@@ -132,12 +132,12 @@ export function engineLevel(rating, world, { light = false, base = WORLD_BASE_RA
  */
 export function realGameSpec(spec, { world = null } = {}) {
   const avatar = spec.black?.id === 'user' || spec.white?.id === 'user';
-  // 本物の世界(docs/tournament-strength-spread-design.mdの9章)は、プロどうしの対局を見せるので、観戦用の読みにしない。
+  // 本物の世界(docs/design/tournament-strength-spread-design.mdの9章)は、プロどうしの対局を見せるので、観戦用の読みにしない。
   const real = isRealWorld(world);
   const light = !real && !isMainCharacter(spec.black) && !isMainCharacter(spec.white);
   const base = { ...spec, winner: null, how: null, story: null, light };
   if (avatar || !Number.isFinite(world)) return base;
-  // 羽音の勝ち上がり補正は外した(docs/hanane-rival-design.mdの13章)。羽音もレーティングのまま。
+  // 羽音の勝ち上がり補正は外した(docs/design/hanane-rival-design.mdの13章)。羽音もレーティングのまま。
   const ratingOf = (player) => Number(player.rating) || 0;
   // 本物の世界は、プレイヤーが当たるときと同じ段級位の強さのLv(天鷺善彦は藤井聡太並みのLv49)。ほかの世界は、強さの表で当て直す。
   const levelOf = (player) => ({
@@ -191,7 +191,7 @@ export function shouldEngineResign({ ply, best, lastValue, style = resignStyleBy
  * @returns {Promise<import('../relay/relay-game.mjs').RelayGame | null>} 止めたらnull
  */
 export async function playEngineGame({ spec, search: baseSearch, formationMaster = null, onMove = () => {}, isCancelled = () => false, resume = [], think = thinkHere }) {
-  // 駒落ちの局(spec.sfen。docs/disciple-mode-design.mdの37章)は、その局面から指す。上手(後手の側)が先に指す。
+  // 駒落ちの局(spec.sfen。docs/design/disciple-mode-design.mdの37章)は、その局面から指す。上手(後手の側)が先に指す。
   const startSfen = spec.sfen || STANDARD_SFEN;
   const whiteFirst = startSfen.split(' ')[1] === 'w';
   const sideOf = (ply) => (whiteFirst ? standardSideOf(ply + 1) : standardSideOf(ply));
@@ -203,7 +203,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
   // 持ち時間の時計だけに使う筋書き(勝ち負けは決めない。手数の目安で時間を配る)。
   const clock = createRelayClock(spec, relayPlan({ ...spec, winner: spec.winner ?? 'black' }));
   const plans = { black: openingPlanOf(spec, 'black'), white: openingPlanOf(spec, 'white') };
-  // 理由で指す棋士(師匠の1年の観戦の局)は、3手詰め以内が読めてから投げる(docs/disciple-mode-design.mdの39章)。
+  // 理由で指す棋士(師匠の1年の観戦の局)は、3手詰め以内が読めてから投げる(docs/design/disciple-mode-design.mdの39章)。
   const resignStyleFor = (player) => (player?.reason ? confirmedMateStyle(resignStyleOf(player)) : resignStyleOf(player));
   const resignStyles = { black: resignStyleFor(spec.black), white: resignStyleFor(spec.white) };
   const record = createGameRecord(startSfen);
@@ -211,7 +211,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
   const entries = [];
   const seen = new Map([[positionKey(record.position.sfen), 1]]);
   const blunderPlies = { black: [], white: [] };
-  /** 人間らしいCPUの台無しの手(A級・B級を分けて1局の上限まで数える。docs/cpu-human-model-design.mdの14章)。 */
+  /** 人間らしいCPUの台無しの手(A級・B級を分けて1局の上限まで数える。docs/design/cpu-human-model-design.mdの14章)。 */
   const humanBlunders = { black: [], white: [] };
   const lastBest = { black: null, white: null };
   let formations = createFormationState();
@@ -263,7 +263,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
     const random = () => rng.next();
     const disciple = player?.disciple ?? null;
     const situation = player?.character || disciple ? characterSituation({ sfen, ply }) : null;
-    // 師匠の1年の弟子(docs/disciple-mode-design.mdの22章)は、能力値・スキル・戦い方・持ち時間の適性で1手ごとの設定を作る。
+    // 師匠の1年の弟子(docs/design/disciple-mode-design.mdの22章)は、能力値・スキル・戦い方・持ち時間の適性で1手ごとの設定を作る。
     const pressure = clock.remaining[side] <= 0 ? 'byoyomi' : clock.remaining[side] < clock.control.main * DISCIPLE_LOW_TIME ? 'low' : null;
     const withCharacter = (advantage) => (disciple
       ? discipleMoveSettings(disciple.strength, disciple.profile ?? {}, {
@@ -273,7 +273,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
       : situation
         ? applyCharacter(strength.settings, player.character, { ...situation, advantage }, { skill: strength.skill })
         : strength.settings);
-    // 師匠の1年の棋士の作戦は、相手の飛車の向きで囲いを組み替え、完成したら囲いの続きへ進む(docs/disciple-mode-design.mdの35章)。
+    // 師匠の1年の棋士の作戦は、相手の飛車の向きで囲いを組み替え、完成したら囲いの続きへ進む(docs/design/disciple-mode-design.mdの35章)。
     if (plans[side]?.adapt || plans[side]?.chain?.length) {
       plans[side] = advancePlan(plans[side], {
         color: side, sfen,

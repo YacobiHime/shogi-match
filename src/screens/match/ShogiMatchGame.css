@@ -400,7 +400,7 @@
 }
 
 /*
- * スマホ縦では、ふつうの対局の札を1行にする(相手・先手の戦型・後手の戦型。docs/stable-board-layout-design.mdの8-2)。
+ * スマホ縦では、ふつうの対局の札を1行にする(相手・先手の戦型・後手の戦型。docs/design/stable-board-layout-design.mdの8-2)。
  * 見出しの「対戦相手」と「先手」「後手」の字は印(☗☖の向きと▲△)に替え、行を減らして盤の段に回す。
  */
 .shogi-game--stack.shogi-game--narrow .shogi-game__summary:has(> .shogi-game__summary-opponent) {
@@ -421,7 +421,7 @@
 }
 
 /*
- * 棋力測定の対局の札(docs/skill-measure-design.mdの6章)。測定の結果の札と同じ色(--measure-accent)の札と縁で、
+ * 棋力測定の対局の札(docs/design/skill-measure-design.mdの6章)。測定の結果の札と同じ色(--measure-accent)の札と縁で、
  * ふつうの対局と見分ける。中身は3行(棋力測定・相手・補助はお休み)。
  */
 .shogi-game {
@@ -477,7 +477,7 @@
   color: var(--measure-accent);
 }
 
-/* ===== 大会の舞台(docs/match-stage-design.md) ===== */
+/* ===== 大会の舞台(docs/design/match-stage-design.md) ===== */
 /* 対局の札。ふつうの1局・大一番・タイトル戦の3段階で、少しずつ重くする。 */
 .shogi-game .shogi-game__stage-band {
   display: grid;
@@ -555,7 +555,7 @@
   color: var(--stage-gold);
 }
 /*
- * 札の行は、対局の途中で増やさない(docs/stable-board-layout-design.mdの2-4)。
+ * 札の行は、対局の途中で増やさない(docs/design/stable-board-layout-design.mdの2-4)。
  * 星取りの行は星取りのない局でも取っておき、戦型が決まったら右に入れる。見出しの行は「2日目・まとめ」のボタンの高さを先に取る。
  */
 .shogi-game .shogi-game__stage-band .shogi-game__stage-line {
@@ -750,7 +750,7 @@
     var(--night);
 }
 /*
- * 竜王戦・名人戦の背景の景色(docs/tournament-match-presence-design.mdの5章)。盤と升の色には触れない。
+ * 竜王戦・名人戦の背景の景色(docs/design/tournament-match-presence-design.mdの5章)。盤と升の色には触れない。
  * 竜王戦は勝ち上がるほど山の上へ(麓・中腹・雪の稜線)。名人戦は手数で暮れていく空と、夜に灯る町の明かり。
  * 大一番の朱の明かり(--stage-light)は、景色の上に重ねる。タイトル戦は今の金屏風のまま。
  */
@@ -768,7 +768,7 @@
 .shogi-game--stage-big {
   --stage-light: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(226, 85, 59, 0.18), transparent 72%);
 }
-/* 奨励会(docs/shoreikai-design.mdの7章)は道場。暗い木の壁と、下に畳の縁と名札掛けの影。 */
+/* 奨励会(docs/design/shoreikai-design.mdの7章)は道場。暗い木の壁と、下に畳の縁と名札掛けの影。 */
 .shogi-game--scenery-dojo {
   --scenery-ground: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Crect x='0' y='18' width='100' height='12' fill='%23566a3e' fill-opacity='.45'/%3E%3Cg fill='%232a2416' fill-opacity='.7'%3E%3Crect x='0' y='18' width='100' height='1'/%3E%3Crect x='33' y='18' width='1' height='12'/%3E%3Crect x='66' y='18' width='1' height='12'/%3E%3C/g%3E%3Cg fill='%233a2512' fill-opacity='.75'%3E%3Crect x='6' y='4' width='22' height='10'/%3E%3C/g%3E%3Cg fill='%23d9b57a' fill-opacity='.55'%3E%3Crect x='8' y='6' width='1.4' height='6'/%3E%3Crect x='10.5' y='6' width='1.4' height='6'/%3E%3Crect x='13' y='6' width='1.4' height='6'/%3E%3Crect x='15.5' y='6' width='1.4' height='6'/%3E%3Crect x='18' y='6' width='1.4' height='6'/%3E%3Crect x='20.5' y='6' width='1.4' height='6'/%3E%3Crect x='23' y='6' width='1.4' height='6'/%3E%3C/g%3E%3C/svg%3E");
   --scenery-sky: linear-gradient(180deg, #2a1f17 0%, #3a2a1c 62%, #4a3523 100%);
@@ -863,7 +863,7 @@
   font-size: 0.95em;
   text-align: center;
 }
-/* ===== 作戦ボード(中盤)と寄せの速度計(終盤)。docs/phase-guide-design.md ===== */
+/* ===== 作戦ボード(中盤)と寄せの速度計(終盤)。docs/design/phase-guide-design.md ===== */
 .shogi-game__phase-guide {
   --phase-off: rgba(255, 252, 244, 0.16);
   --phase-good: #6fcf8a;
@@ -1361,7 +1361,7 @@
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
-/* 開幕の札と封じ手の札(docs/match-stage-design.md)。振り駒の知らせと同じ置き方で、盤の操作は妨げない。 */
+/* 開幕の札と封じ手の札(docs/design/match-stage-design.md)。振り駒の知らせと同じ置き方で、盤の操作は妨げない。 */
 .shogi-game__stage-card {
   position: absolute;
   top: 50%;
@@ -1480,7 +1480,7 @@
     linear-gradient(to bottom left, transparent calc(50% - 1px), var(--stage-red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) right top / 50% 62% no-repeat,
     #fffcf4;
 }
-/* 封じ手の番の帯(docs/seal-break-design.mdの2-1)。盤の上の端に細く出し、盤はふさがない(押しても盤に届く)。 */
+/* 封じ手の番の帯(docs/design/seal-break-design.mdの2-1)。盤の上の端に細く出し、盤はふさがない(押しても盤に届く)。 */
 .shogi-game__seal-band {
   position: absolute;
   top: 0;
@@ -1685,7 +1685,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* 相棒が話すとき、炎の印の代わりに顔と名前(docs/jantama-reference-design.mdの11章)。盤の大きさと欄の高さは変えない。 */
+/* 相棒が話すとき、炎の印の代わりに顔と名前(docs/design/jantama-reference-design.mdの11章)。盤の大きさと欄の高さは変えない。 */
 .shogi-game__dialogue-partner {
   display: inline-flex;
   flex: none;
@@ -1742,7 +1742,7 @@
   opacity: 0.85;
 }
 /*
- * 「なぜ？」の手筋の名前の隣の「？」。押すと図鑑のその手筋を開く(docs/coach-advice-expansion-design.mdの13章)。
+ * 「なぜ？」の手筋の名前の隣の「？」。押すと図鑑のその手筋を開く(docs/design/coach-advice-expansion-design.mdの13章)。
  * 見た目は「なぜ？」と同じ丸。押せる広さは、見えない縁で44pxにする(U:7-4)。全体のボタンの書式より強く書く。
  */
 .shogi-game .shogi-game__reason-dex {
@@ -1850,7 +1850,7 @@
   background: var(--lavender);
   box-shadow: 0 2px 0 rgba(23, 38, 50, 0.6), inset 0 0 0 2px var(--night-deep);
 }
-/* 技の演出の「かんたん」(docs/formation-detect-design.mdの6-7)。押した色のまま、下に小さく今の段を添える。 */
+/* 技の演出の「かんたん」(docs/design/formation-detect-design.mdの6-7)。押した色のまま、下に小さく今の段を添える。 */
 .shogi-game .shogi-game__assist-mode { display: block; font-size: 0.72em; font-weight: 800; opacity: 0.85; }
 /* 表示補助は、広いときは操作列と一続き、狭いときは上に開く折り畳み。 */
 .shogi-game__display-tools {
@@ -2187,7 +2187,7 @@
 }
 
 /*
- * 解析の欄を1つの帯にする(docs/stable-board-layout-design.mdの8-3)。スマホ縦と背の低い横画面。
+ * 解析の欄を1つの帯にする(docs/design/stable-board-layout-design.mdの8-3)。スマホ縦と背の低い横画面。
  * 包み(情報の行・操作の列)を display: contents にして、中身を帯のグリッドに直接並べる。
  * 上: 振り返り(とじる×)/ まん中: 細い形勢のグラフ(進み具合と分岐の札を重ねる)/ 下: ⏮ ◀ [いまの手] ▶ ⏭ その他。
  * つまみと凡例と「先手番」はしまう(いつも見るのは、いまの手と進む・戻るだけ。N:2-5)。
@@ -2284,7 +2284,7 @@
 
 /* ===== レイアウト: 縦積み ===== */
 /*
- * 盤を動かさない縦画面(docs/stable-board-layout-design.md)。5段: 見出し・対局の札・盤・やこび姫の欄・操作列。
+ * 盤を動かさない縦画面(docs/design/stable-board-layout-design.md)。5段: 見出し・対局の札・盤・やこび姫の欄・操作列。
  * 盤の段は、盤を画面の幅いっぱいにしたときの高さ(--stack-board-max。useResponsiveLayout.tsが画面の大きさから出す)
  * までしか伸びず、残りはやこび姫の欄へ回す。やこび姫の欄には最低の高さ(--stack-dock-min)を先に取っておくので、
  * 台詞の長さや札の出入りで、盤の大きさと位置は変わらない(グリッドは上限のある段を先に伸ばし、残りをfrの段に渡す)。
@@ -2455,7 +2455,7 @@
 .shogi-game--stack.shogi-game--short .shogi-game__opening-guide .shogi-game__plan-offer-basis {
   display: none;
 }
-/* 対局の札: 中継の勝率を相手の行に並べて1行減らし、相手の名前の前の「対」を省く(docs/stable-board-layout-design.mdの2-4)。 */
+/* 対局の札: 中継の勝率を相手の行に並べて1行減らし、相手の名前の前の「対」を省く(docs/design/stable-board-layout-design.mdの2-4)。 */
 .shogi-game--stack .shogi-game__stage-band {
   grid-template-columns: minmax(0, 1fr) minmax(9em, 50%);
   column-gap: 0.6em;
@@ -2615,7 +2615,7 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-/* 見出しの操作は画面の外へ出さない(docs/stable-board-layout-design.mdの8-1)。 */
+/* 見出しの操作は画面の外へ出さない(docs/design/stable-board-layout-design.mdの8-1)。 */
 .shogi-game--wide .shogi-game__toolbar {
   min-width: 0;
 }
@@ -2780,7 +2780,7 @@
   font-weight: 700;
 }
 /*
- * データリセットの種類を選ぶ札(docs/data-reset-design.md)。8つの札を縦長のスマホで1画面に収めるよう詰める(U:7-5)。
+ * データリセットの種類を選ぶ札(docs/design/data-reset-design.md)。8つの札を縦長のスマホで1画面に収めるよう詰める(U:7-5)。
  * いちばん下の「すべて」は、ほかと違う重い操作なので赤い縁で分ける(色だけでなく位置でも分かる。U:7-3)。
  */
 .shogi-data-reset .shogi-welcome__choices { gap: 0.4em; }
@@ -2790,7 +2790,7 @@
 /* 大会ごとの札は2列にして1画面に収める。大会すべては横いっぱい */
 .shogi-data-reset .shogi-data-reset__parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shogi-data-reset .shogi-data-reset__parts-all { grid-column: 1 / -1; }
-/* 棋力テストの結果(docs/skill-assessment-design.mdの4-5)。見立てと幅、力ごとの見立ての棒、竜王戦への道。 */
+/* 棋力テストの結果(docs/design/skill-assessment-design.mdの4-5)。見立てと幅、力ごとの見立ての棒、竜王戦への道。 */
 .shogi-skill-report .shogi-welcome__chara { width: 3.2em; }
 .shogi-skill-report__range {
   margin: 0;
@@ -3437,7 +3437,7 @@
 .shogi-game__measure-rating strong { font-size: 2.6em; }
 .shogi-game__measure-range,
 .shogi-game__measure-note { margin: 0.3em 0 0.8em; font-size: 0.85em; opacity: 0.8; }
-/* 確かめの1局の案内。測定の色の縁で、結果の数字のすぐ下に置く(docs/skill-measure-design.mdの8章)。 */
+/* 確かめの1局の案内。測定の色の縁で、結果の数字のすぐ下に置く(docs/design/skill-measure-design.mdの8章)。 */
 .shogi-game .shogi-game__measure-confirm {
   display: grid;
   gap: 0.5em;
@@ -3815,7 +3815,7 @@
 /* ホームの上に出す確認(中断した対局を消す確認)と、物語のストーリー選択(.shogi-story)は、ホームを開いたままでも見せる。 */
 /*
  * 棋力測定の札と結果の窓は、対局準備(z-index 100)とその選択シート(110)の上に出す。
- * 対局準備の強さのシートの「棋力を測る」から開くため(docs/first-play-design.mdの13章)。
+ * 対局準備の強さのシートの「棋力を測る」から開くため(docs/design/first-play-design.mdの13章)。
  */
 .shogi-game__confirm--measure { z-index: 115; }
 .shogi-game--home > :not(.shogi-home):not(.shogi-dex):not(.shogi-game__confirm--over-home):not(.shogi-skill-test):not(.shogi-story):not(.disciple):not(.opening-maker):not(.pro-road-map) { display: none !important; }
@@ -4166,7 +4166,7 @@
   font-size: var(--title-base);
 }
 /*
- * 引き継ぎ・同期のボタン(記録の帯の右)と、その右上の状態の印。docs/home-roadmap-design.mdの5章。
+ * 引き継ぎ・同期のボタン(記録の帯の右)と、その右上の状態の印。docs/design/home-roadmap-design.mdの5章。
  * 前はタイトルの下に引き継ぎとデータリセットの行があったが、スマホのブラウザで溢れるため記録の帯の行へ入れた。
  */
 .shogi-game .shogi-title__sync {
@@ -4297,7 +4297,7 @@
   50% { transform: translateY(-0.3em); }
 }
 /*
- * ホームの相棒(docs/jantama-reference-design.mdの22章)。絵は押せるボタン(44px以上。U:7-4)。
+ * ホームの相棒(docs/design/jantama-reference-design.mdの22章)。絵は押せるボタン(44px以上。U:7-4)。
  * 全体のボタンの書式(枠・面・影・浮き上がり)に負けないよう、.shogi-gameの中に書く。
  */
 .shogi-game .shogi-title__chara-button {
@@ -4364,7 +4364,7 @@
 /* つぎはこれ */
 /*
  * 2つ目の入口(香落ちで挑む・竜王戦の対策と続き・コツ)。主役の札より小さく、文字だけにする。
- * つぎはこれの札の中の「はじめる」の右に重ねて置き、行を増やさない(docs/home-roadmap-design.mdの5章)。
+ * つぎはこれの札の中の「はじめる」の右に重ねて置き、行を増やさない(docs/design/home-roadmap-design.mdの5章)。
  * 札とは別のボタン(札のボタンの中にボタンを入れない)。押せる高さは44px。
  */
 .shogi-title__next-wrap { position: relative; display: grid; }
@@ -4546,7 +4546,7 @@
 .shogi-title__record-row { position: relative; display: flex; gap: 0.5em; align-items: stretch; width: 100%; min-width: 0; container-type: inline-size; }
 /*
  * 名前・記録の帯・引き継ぎの3つが横に入らないとき(文字が幅のわりに大きいスマホ)は、
- * 引き継ぎを「絵の下に小さな文字」の形にし、記録の帯の絵を外して、名前と棋力の幅を残す(docs/home-roadmap-design.mdの5章)。
+ * 引き継ぎを「絵の下に小さな文字」の形にし、記録の帯の絵を外して、名前と棋力の幅を残す(docs/design/home-roadmap-design.mdの5章)。
  * 単位のemは行の文字の大きさで決まるので、文字の大きさと幅の比で切り替わる。
  */
 @container (max-width: 30em) {
@@ -4661,7 +4661,7 @@
   gap: 0.5em;
 }
 .shogi-title__tiles--learn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-/* あそぶの行は、自由対局・終盤戦・師匠の1年・棋士の1年の4つ(大会と物語は上の主役の2枚。docs/home-roadmap-design.mdの6章、docs/pro-year-design.mdの39章)。 */
+/* あそぶの行は、自由対局・終盤戦・師匠の1年・棋士の1年の4つ(大会と物語は上の主役の2枚。docs/design/home-roadmap-design.mdの6章、docs/design/pro-year-design.mdの39章)。 */
 .shogi-title__tiles--play { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* 読み込めなかったときの一言を読み上げる欄。見た目はやこび姫の吹き出しが受け持つ。 */
 .shogi-title__live {
@@ -4733,7 +4733,7 @@
 /*
  * あそぶの行は、どの大きさの画面でもアイコンの下に名前を置く縦長のタイルにし、
  * 名前の字の大きさをタイルの幅から決める(タイルはみな同じ幅なので、行の名前はそろう)。
- * 「師匠の1年」(全角4字と数字1字)が枠に入る大きさ(20cqi)を上限1.1emで使う(docs/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
+ * 「師匠の1年」(全角4字と数字1字)が枠に入る大きさ(20cqi)を上限1.1emで使う(docs/design/home-roadmap-design.mdの5-7。U:7-5 並びを変える)。
  */
 .shogi-game .shogi-title__tiles--play .shogi-title__tile {
   container-type: inline-size;
@@ -4786,7 +4786,7 @@
   .shogi-title__tiles--play .shogi-title__desc { font-size: 0.6em; letter-spacing: -0.02em; }
 }
 /*
- * しらべるは、5つの図鑑と研究の6枚を3つずつ2行に並べる(docs/home-roadmap-design.mdの7章)。
+ * しらべるは、5つの図鑑と研究の6枚を3つずつ2行に並べる(docs/design/home-roadmap-design.mdの7章)。
  * あそぶの行と同じく、アイコンの下に名前を置き、名前の大きさをタイルの幅から決める(「将棋界図鑑」の5字が入る18cqi)。
  */
 .shogi-title__tiles--dex { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -4935,7 +4935,7 @@
   .shogi-title__tile .shogi-title__icon { width: 2.2em; height: 2.2em; }
 }
 /*
- * ホームのタブ(docs/home-roadmap-design.mdの6章、案B)。縦向きの画面は下の帯、横向きの画面は左の列。
+ * ホームのタブ(docs/design/home-roadmap-design.mdの6章、案B)。縦向きの画面は下の帯、横向きの画面は左の列。
  * 帯の分だけホームの余白を空け、中身が帯に隠れないようにする。
  */
 .shogi-home--title { --home-tabbar: max(3.9em, 56px); --home-rail: max(5.6em, 72px); }
@@ -5044,7 +5044,7 @@
 .shogi-title__panels[data-home-tab="learn"] .shogi-title__group-title,
 .shogi-title__panels[data-home-tab="dex"] .shogi-title__group-title { font-size: 1em; }
 /*
- * まなぶ・しらべるの進み具合の札(docs/home-roadmap-design.mdの8章、案A)。
+ * まなぶ・しらべるの進み具合の札(docs/design/home-roadmap-design.mdの8章、案A)。
  * タブの面いっぱいに札を並べ、名前の下に「いまどこまでか」を出す(UD:4 主役を大きさで、UD:7-4 集めて眺めるとうれしい)。
  * 3つのタブの面は同じ高さに重ねてある(6-6)ので、まなぶ・しらべるの面を伸ばし、札の段を残りの高さで等分する。
  */
@@ -5060,7 +5060,7 @@
   grid-template-rows: repeat(3, minmax(0, 1fr));
   min-height: 0;
 }
-/* 終盤戦が入ると4枚(docs/pro-road-design.mdの3章)。横向きの面では2列にして、1枚ずつの高さを保つ。 */
+/* 終盤戦が入ると4枚(docs/design/pro-road-design.mdの3章)。横向きの面では2列にして、1枚ずつの高さを保つ。 */
 .shogi-game .shogi-title__group--learn .shogi-title__tiles--learn-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 .shogi-game .shogi-home--wide .shogi-title__group--learn .shogi-title__tiles--learn-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5204,7 +5204,7 @@
   .shogi-game .shogi-title__chara-button--hop { animation: none; }
 }
 /*
- * 広い横向きの画面で、ホームから開いたノートは左のタブの列の右に置き、列を残す(docs/home-roadmap-design.mdの7章)。
+ * 広い横向きの画面で、ホームから開いたノートは左のタブの列の右に置き、列を残す(docs/design/home-roadmap-design.mdの7章)。
  * 列の幅(--note-rail)は対局画面が実際の列から測って渡す。
  */
 .shogi-game .shogi-dex.shogi-note--beside-rail {
@@ -5371,7 +5371,7 @@
   font-weight: 700;
 }
 /*
- * 詰ませて勝ったときの寄せ(docs/mate-finish-design.md)。判子の下に、遅れて出す(判子が着いてから読む)。
+ * 詰ませて勝ったときの寄せ(docs/design/mate-finish-design.md)。判子の下に、遅れて出す(判子が着いてから読む)。
  * 長い寄せほど金に近い色にする(G:3-1 出来事の重さ)。升の強調ではないので、黄色を使ってよい札の色にそろえる。
  */
 .shogi-game__finish-mate {
@@ -5425,7 +5425,7 @@
   .shogi-game__confetti { display: none; }
 }
 
-/* タイトル戦の二日制(docs/title-match-day-design.md)。封じ手の開封は、封じ手と同じ和紙の札で、開いた封筒。 */
+/* タイトル戦の二日制(docs/design/title-match-day-design.md)。封じ手の開封は、封じ手と同じ和紙の札で、開いた封筒。 */
 .shogi-game .shogi-game__stage-card--unseal {
   border-color: var(--stage-red);
   color: var(--night);
@@ -5449,7 +5449,7 @@
 }
 .shogi-game__stage-card-predict--hit { color: #2f7a4a; }
 /*
- * お昼の休憩の札(docs/title-match-day-design.mdの8-1)。封じ手と同じ和紙の札に、湯気の立つ器。
+ * お昼の休憩の札(docs/design/title-match-day-design.mdの8-1)。封じ手と同じ和紙の札に、湯気の立つ器。
  * 料理の絵は使わず、器の形と料理の名前で見せる(盤の升の色には触れない)。
  */
 .shogi-game .shogi-game__stage-card--lunch {
@@ -5512,7 +5512,7 @@
   margin-right: 0.2em;
   color: var(--stage-gold);
 }
-/* 結果の窓の「7手詰めで寄せ切り 自己最長」(docs/mate-finish-design.md)。 */
+/* 結果の窓の「7手詰めで寄せ切り 自己最長」(docs/design/mate-finish-design.md)。 */
 .shogi-game__result-mate {
   display: flex;
   flex-wrap: wrap;
@@ -5530,7 +5530,7 @@
   background: var(--stage-gold, #e6c15c);
   font-size: 0.8em;
 }
-/* 結果の窓の「教室のコツ 両取り・頭金 コツどおり！」(docs/nyumon-mode-design.mdの22-3)。 */
+/* 結果の窓の「教室のコツ 両取り・頭金 コツどおり！」(docs/design/nyumon-mode-design.mdの22-3)。 */
 .shogi-game__result-tips {
   display: flex;
   flex-wrap: wrap;
@@ -5551,7 +5551,7 @@
   color: #8fdcaa;
   font-size: 0.85em;
 }
-/* 結果の窓の「珍しい出来事 都詰め ★★★ 盤の真ん中、5五で詰ませた はじめて」(docs/jantama-reference-design.mdの9章)。 */
+/* 結果の窓の「珍しい出来事 都詰め ★★★ 盤の真ん中、5五で詰ませた はじめて」(docs/design/jantama-reference-design.mdの9章)。 */
 .shogi-game__result-feat {
   display: flex;
   flex-wrap: wrap;
@@ -5586,7 +5586,7 @@
   font-style: normal;
   font-size: 0.85em;
 }
-/* 結果の窓の相棒のひとことと絆(docs/jantama-reference-design.mdの11章)。顔は吹き出しと同じ丸。 */
+/* 結果の窓の相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。顔は吹き出しと同じ丸。 */
 .shogi-game__result-partner {
   display: flex;
   gap: 0.5em;
@@ -5609,7 +5609,7 @@
   color: #f6c7d6;
   font-size: 0.82em;
 }
-/* 結果の窓の「寄せのふり返り」。寄せの速度計の大事な瞬間を押すと、その局面から検討する(docs/phase-guide-design.mdの10章)。 */
+/* 結果の窓の「寄せのふり返り」。寄せの速度計の大事な瞬間を押すと、その局面から検討する(docs/design/phase-guide-design.mdの10章)。 */
 .shogi-game__result-gauge {
   display: flex;
   flex-wrap: wrap;
@@ -5697,7 +5697,7 @@
 .shogi-game .shogi-game__stage-day--button { position: relative; }
 .shogi-game .shogi-game__stage-day--button::after { position: absolute; inset: -0.6rem -0.3rem; content: ""; }
 
-/* ---- 団体戦の仲間の速報の札(docs/team-battle-design.mdの19章の2)。盤の上の端に重ねる(盤の大きさを変えない) ---- */
+/* ---- 団体戦の仲間の速報の札(docs/design/team-battle-design.mdの19章の2)。盤の上の端に重ねる(盤の大きさを変えない) ---- */
 .shogi-game .shogi-game__team-peek-marks { margin-left: 0.15em; font-size: 0.85em; letter-spacing: 0.05em; }
 .shogi-game .shogi-game__team-news {
   position: fixed; top: max(0.5rem, env(safe-area-inset-top)); left: 50%; z-index: 70; display: flex; align-items: stretch;
@@ -5742,7 +5742,7 @@
   .shogi-game .shogi-game__team-news { animation: none; }
 }
 
-/* ===== 相棒が立つホームの、メニューとあそぶのタブ(docs/home-roadmap-design.mdの9-7・9-8) =====
+/* ===== 相棒が立つホームの、メニューとあそぶのタブ(docs/design/home-roadmap-design.mdの9-7・9-8) =====
  * ホームのタブそのもの・背景・色・下の帯は src/screens/home/HomeLobby.css(9-19)。
  */
 

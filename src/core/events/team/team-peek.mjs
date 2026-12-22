@@ -1,7 +1,7 @@
-// 団体戦の仲間の盤のチラ見(docs/team-battle-design.mdの14章)。高校の団体戦で、自分の対局のあいだに隣の羽音・百花の盤をのぞく。
+// 団体戦の仲間の盤のチラ見(docs/design/team-battle-design.mdの14章)。高校の団体戦で、自分の対局のあいだに隣の羽音・百花の盤をのぞく。
 // 仲間の局の勝ち負けは大会が決めてある(pending.teamBoardsのwon)。その勝ち負けに沿って、中継と同じ軽いエンジンで棋譜を作り
 // (useRelayGenerator)、自分の手数に合わせて進める。速報の手数(reveal)より先に結果を見せない。保存しない(種から毎回同じ)。
-// 羽音は敬語と「！」なし(docs/hanane-character.md)、百花は明るく「！」を使い、プレイヤーを名前に「さん」で呼ぶ(0章)。
+// 羽音は敬語と「！」なし(docs/guide/hanane-character.md)、百花は明るく「！」を使い、プレイヤーを名前に「さん」で呼ぶ(0章)。
 
 import { HANANE } from '../ryuo/ryuo-story.mjs';
 import { attackStyleLabel } from '../../world/player-character.mjs';

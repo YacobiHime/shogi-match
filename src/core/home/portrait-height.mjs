@@ -1,6 +1,6 @@
 /**
  * 立ち絵の身長(cm。ユーザーの指定 2026-11-01)と、絵の中の体の範囲。
- * ノベルの場面(team-story.mjs)とホーム(docs/home-roadmap-design.mdの9-19)の両方が使う。ホームの最初のJSに台本を入れないため、ここに分けた。
+ * ノベルの場面(team-story.mjs)とホーム(docs/design/home-roadmap-design.mdの9-19)の両方が使う。ホームの最初のJSに台本を入れないため、ここに分けた。
  */
 export const PORTRAIT_HEIGHT_CM = Object.freeze({ hanane: 147, momoka: 158 });
 

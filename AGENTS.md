@@ -2,14 +2,14 @@
 
 このリポジトリは、Vue Custom Elementとして配布する将棋対局ランタイムです。
 ふだん変更するのは`src/`です。公開の入口は`game.html`、Firebase Hostingの設定は`firebase.json`にあります。
-人間向けの入口の案内は`README.md`（短く保つ）、機能のくわしい説明は`docs/features.md`、組み込みの説明は`docs/embedding.md`、ローカルでの起動と定跡編集の手順は`docs/local-development.md`にあります。
+人間向けの入口の案内は`README.md`（短く保つ）、機能のくわしい説明は`docs/guide/features.md`、組み込みの説明は`docs/guide/embedding.md`、ローカルでの起動と定跡編集の手順は`docs/guide/local-development.md`にあります。
 遊びとUIの設計の指針（桜井政博・任天堂のゲーム論とUI論）は`docs/nintendo-design/`にあります。ゲームデザインやUIデザインに関わる作業では、必ずこれを読んでから始めます（下の「遊びとUIの設計指針」）。
 
 ## このゲームの柱
 
 - 主役は**大会**（竜王戦・名人戦）と**物語モード**（後で作る）です。
 - 将棋教室・問題集（詰将棋）・図鑑・終盤戦・自由対局は、主役を楽しむために強くなるための機能です。
-- 設計で迷ったら「大会（と物語）をもっと楽しむことにつながるか」を問います。「つぎはこれ」の練習も、最後は大会へ戻る道として勧めます（`docs/first-play-design.md`の0章）。
+- 設計で迷ったら「大会（と物語）をもっと楽しむことにつながるか」を問います。「つぎはこれ」の練習も、最後は大会へ戻る道として勧めます（`docs/design/first-play-design.md`の0章）。
 
 ## ユーザーとの約束（会話を消しても、毎回守ること）
 
@@ -27,18 +27,18 @@
   終わったら、公開先（`https://shogi-64125.web.app`）とコミット、公開したサイトをブラウザで確かめたかどうかを報告します。前にpushしただけでmainに出していなかったコミットも一緒に公開されるので、それも伝えます。
 - **AIのモデルの名前や型番**を、コミット・文書・コードのコメントに書きません（コミットの末尾の署名の行はセッションの指示どおり）。
 - **確かめていないことを確かめたと書きません。** 検証記録（`docs/yakobihime-opening-guide-verification.md`）には「実装・自動テスト済み」と書き、実際に遊んでの確認はユーザーがするまで「未確認」とします。報告でも、テスト・型・ビルド・ブラウザのどれを確かめたかを分けて言います。
-- 羽音は敬語を使いません。「！」もふだん使いませんが、物語の内容によってごく稀に使う予定です（2026-11-28のユーザーの指定。ノベルの台本では頭に`exclaim: 羽音`を書いた場面だけ許し、検査は止めずに知らせる。推敲の道具に機械的に消させない。`docs/text-polish-design.md`の2章）。CPUの強さの上限はLv49（下の「CPU」）。
-- **ノベルのリポジトリ（`YacobiHime/novel`）はミステリー作品**です。**ミステリーの部分（黒姫真理の計画と裏の顔・犯罪組織YATA・事件・暗号と情報戦・続が真理の協力者であること）だけは使わず、それ以外（人物の性格・口調・経歴・人間関係、燈ヶ丘高校などの舞台、テーマ、将棋の設定）は自由に参考にしてよい**です。将棋の作品にうまく取り込めるなら何でも使ってかまいません（2026-11-01のユーザーの指定。2026-10-31の「キャラクター性だけ」から広げた）。使える部分のまとめは`docs/novel-reference.md`、羽音の性格と口調は`docs/hanane-character.md`。このゲームですでに決めたこと（羽音がプロの新四段・敬語と「！」なし、など）と食い違うときは、このゲームの決定を優先します。
+- 羽音は敬語を使いません。「！」もふだん使いませんが、物語の内容によってごく稀に使う予定です（2026-11-28のユーザーの指定。ノベルの台本では頭に`exclaim: 羽音`を書いた場面だけ許し、検査は止めずに知らせる。推敲の道具に機械的に消させない。`docs/design/text-polish-design.md`の2章）。CPUの強さの上限はLv49（下の「CPU」）。
+- **ノベルのリポジトリ（`YacobiHime/novel`）はミステリー作品**です。**ミステリーの部分（黒姫真理の計画と裏の顔・犯罪組織YATA・事件・暗号と情報戦・続が真理の協力者であること）だけは使わず、それ以外（人物の性格・口調・経歴・人間関係、燈ヶ丘高校などの舞台、テーマ、将棋の設定）は自由に参考にしてよい**です。将棋の作品にうまく取り込めるなら何でも使ってかまいません（2026-11-01のユーザーの指定。2026-10-31の「キャラクター性だけ」から広げた）。使える部分のまとめは`docs/guide/novel-reference.md`、羽音の性格と口調は`docs/guide/hanane-character.md`。このゲームですでに決めたこと（羽音がプロの新四段・敬語と「！」なし、など）と食い違うときは、このゲームの決定を優先します。
 - 型エラーは0件のままにします（下の「検証」）。
 - **盤面や駒を画面に出すときは、既存の盤と駒の素材を使います**（2026-11-21のユーザーの指定）。自分で升目や漢字の駒を描かず、対局と同じ部品`ShogiMatchBoard.vue`（読むだけなら`allow-move`を切る。枠の大きさの合わせ方は`TeamPeekSheet.vue`の`onBoardResize`・`layoutBoardBox`）を使います。モックアップでも、なるべく既存の素材の写真を使います。キャラクターも同じで、モックアップには`public/characters/`の立ち絵を使います（2026-12-22のユーザーの指定）。
 
 ## 1つの依頼の進め方
 
 1. **読む**: ゲームやUIに触れるなら`docs/nintendo-design/`（下の「遊びとUIの設計指針」）、上の索引で関係する場所と設計文書（くわしくは`docs/agents/code-map.md`の行）。
-2. **設計する**: 新しい遊びや画面は、その機能の設計文書（`docs/*-design.md`）に章を足して、「機能設計メモのテンプレート」の形で決めたことと原則を書きます。続きの依頼は同じ文書に章を足します（例: `docs/tournament-relay-design.md`の11〜13章）。
+2. **設計する**: 新しい遊びや画面は、その機能の設計文書（`docs/design/*-design.md`）に章を足して、「機能設計メモのテンプレート」の形で決めたことと原則を書きます。続きの依頼は同じ文書に章を足します（例: `docs/design/tournament-relay-design.md`の11〜13章）。
 3. **作る**: 画面に依存しない処理は`src/core/<分野>/*.mjs`に置き、テスト（`*.test.mjs`）を書きます。画面はVueの部品、対局画面とのつなぎは`ShogiMatchGame.vue`か`src/composables/match/`。
 4. **確かめる**: `npm test`・`npm run typecheck`・`npm run build`・`git diff --check`と、画面を変えたらブラウザで3つの大きさ（下の「検証」）。
-5. **文書を直す**: 設計文書に「実装（日付、実装・自動テスト済み）」の節、`docs/features.md`の機能の説明（新しいモードならREADMEの「できること」にも1行）、`docs/agents/code-map.md`の行（新しい分野ならこの`AGENTS.md`の索引にも1行）、検証記録の1行。
+5. **文書を直す**: 設計文書に「実装（日付、実装・自動テスト済み）」の節、`docs/guide/features.md`の機能の説明（新しいモードならREADMEの「できること」にも1行）、`docs/agents/code-map.md`の行（新しい分野ならこの`AGENTS.md`の索引にも1行）、検証記録の1行。
 6. **コミットしてpush**し、ユーザーに日本語で短く報告します（何ができたか、確かめたこと、確かめていないこと）。
 
 ### コミットの本文と、設計原則の書き方
@@ -57,51 +57,61 @@
 
 ## 最初に確認する場所
 
-分野ごとの入口だけを書きます。関数・保存の鍵・CSSのクラス・章の番号まで書いたくわしい版は`docs/agents/code-map.md`です。作業する分野の行を`grep`で引いて読みます（全部は読まない）。設計文書は`docs/`の下です。
+分野ごとの入口だけを書きます。関数・保存の鍵・CSSのクラス・章の番号まで書いたくわしい版は`docs/agents/code-map.md`です。作業する分野の行を`grep`で引いて読みます（全部は読まない）。設計文書は`docs/design/`の下です（ほかの場所のものだけ、`guide/`・`results/`から書きます）。
+
+フォルダは分野で分けています。`src/core/<分野>/`（画面に依存しない処理とテスト）と`src/screens/<分野>/`（画面）は同じ名前です。新しいファイルは、いちばん近い分野のフォルダに置きます（`src/`・`src/core/`・`scripts/`・`docs/`の直下には足さない）。
+
+| 場所 | 中身 |
+| --- | --- |
+| `src/core/` | `rules`（ルールと盤）・`ai`（CPUとエンジン）・`coach`（やこび姫の助言）・`effects`（演出と音の判定）・`analysis`（棋譜解析と研究）・`opening`（定跡と戦型）・`match`（対局の進み方と保存）・`skill`（棋力）・`events`（大会。`parts`・`ryuo`・`team`）・`world`（棋士の世界）・`relay`（中継）・`pro-year`・`disciple`・`school`（教室）・`problems`・`brain`・`dex`・`home`・`story`・`progress`（ノートと記録）・`save`（保存・同期・通信）・`app`（画面の一覧など全体）・`embed`（組み込む側に出す部品） |
+| `src/screens/` | 上と同じ分野の画面。`match`に対局画面、いくつもの画面で使う部品は`parts` |
+| `src/`のほか | `composables`・`audio`（音を鳴らす）・`board`（局面）・`data`・`story`（台本）・`renderer`（盤の描画）・`tools`（エディター）・`embed`（ノベル連携） |
+| `scripts/` | `check`（画面・台本・定跡の確かめ）・`calibrate`（強さの測定）・`build`（データと配布物を作る）・`ops`（届いた意見と定跡）・`lib` |
+| `docs/` | `design`（設計）・`guide`（説明と書き方）・`results`（測定の結果）・`mockups`・`agents`・`nintendo-design` |
 
 | 分野 | 入口のファイル | 設計文書 |
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
-| 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
+| 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`src/core/skill/play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
 | ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
-| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/check/layout-resize-check.mjs` | `stable-board-layout-design.md` |
+| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`src/screens/match/ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/check/layout-resize-check.mjs` | `stable-board-layout-design.md` |
 | 戦法・囲いの手順・完成条件・分類 | `src/core/opening/opening-guide.mjs`・`opening-audit.mjs`、`scripts/check/opening-guide-audit.mjs` | `opening-guide-integrity-design.md` |
 | 作戦カード・囲いのおすすめ | `src/core/opening/opening-catalog.mjs`・`opening-unlocks.mjs`・`opening-formation.mjs`・`castle-advice.mjs`、`src/screens/match/OpeningPlanSheet.vue` | `opening-guide-ux-design.md` |
 | 自作の定跡 | `src/core/opening/my-openings.mjs`・`my-opening-branches.mjs`・`opening-submit.mjs`、`src/screens/match/OpeningMaker.vue` | `custom-opening-design.md` |
 | 序盤のあとの補助（作戦ボード・寄せの速度計） | `src/core/opening/phase-guide.mjs` | `phase-guide-design.md` |
-| 定跡エディターの上書きデータ・解説文 | `src/data/opening-guide-overrides.mjs`（生成物）・`src/core/opening/opening-explanations.mjs` | `local-development.md` |
+| 定跡エディターの上書きデータ・解説文 | `src/data/opening-guide-overrides.mjs`（生成物）・`src/core/opening/opening-explanations.mjs` | `guide/local-development.md` |
 | 戦型検出・★の演出 | `src/core/opening/formation-tracker.mjs`・`formation-catalog.mjs`、`src/data/formation-rules.mjs`・`formation-catalog.mjs` | `formation-detect-design.md` |
 | やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
-| CPUの強さ・選び方 | `src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
+| CPUの強さ・選び方 | `src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `results/difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
 | 将棋AI（論理）・理由で指す | `src/core/ai/reason-think.mjs`・`logic-search.mjs`・`reason-opponent.mjs` | `disciple-mode-design.md`（34・40・41章） |
 | 棋譜解析・振り返り | `src/core/analysis/kifu-analysis.mjs`・`guided-review.mjs`、`src/composables/match/analysisEngines.ts`・`useGuidedReview.ts` | — |
 | リロード復元 | `src/core/match/match-persistence.mjs` | — |
 | プレイヤー名 | `src/core/progress/player-name.mjs` | `player-name-design.md` |
 | 棋力測定・棋力テスト | `src/core/skill/skill-estimate.mjs`・`player-rating.mjs`・`guided-play.mjs`・`skill-profile.mjs`・`skill-test.mjs`、`src/screens/skill/ShogiSkillTest.vue`（問題の束は`scripts/build/build-skill-test-items.mjs`で作る。手で書き換えない） | `skill-measure-design.md`・`skill-assessment-design.md` |
 | 大会の部品（どの大会も同じ流れで始め・記録し・やめる。足し方は3章） | `src/core/events/parts/`、対局画面の`tournamentHosts` | `tournament-parts-design.md` |
-| 竜王戦・名人戦・棋士の世界 | `src/core/events/ryuo/ryuo*.mjs`・`meijin.mjs`・`tournament-world.mjs`・`time-control.mjs`・`match-stage.mjs`・`match-presence.mjs`、`src/screens/events/ShogiTournament.vue`・`ShogiMeijin.vue` | `tournament-design.md`・`meijin-design.md`・`tournament-strength-spread-design.md`・`tournament-match-presence-design.md`・`player-abilities-design.md`・`player-world-note-design.md` |
-| 中継（観戦）・本局 | `src/core/relay/relay-*.mjs`・`engine-game.mjs`、`src/screens/relay/RelayViewer.vue`・`RelayLivePanel.vue` | `tournament-relay-design.md` |
-| 寄せの記録・観戦記・自分の対局の中継 | `src/core/match/mate-finish.mjs`・`game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
+| 竜王戦・名人戦・棋士の世界 | `src/core/events/ryuo/ryuo*.mjs`・`src/core/events/meijin.mjs`・`src/core/world/tournament-world.mjs`・`src/core/match/time-control.mjs`・`match-stage.mjs`・`match-presence.mjs`、`src/screens/events/ShogiTournament.vue`・`ShogiMeijin.vue` | `tournament-design.md`・`meijin-design.md`・`tournament-strength-spread-design.md`・`tournament-match-presence-design.md`・`player-abilities-design.md`・`player-world-note-design.md` |
+| 中継（観戦）・本局 | `src/core/relay/relay-*.mjs`・`src/core/ai/engine-game.mjs`、`src/screens/relay/RelayViewer.vue`・`RelayLivePanel.vue` | `tournament-relay-design.md` |
+| 寄せの記録・観戦記・自分の対局の中継 | `src/core/match/mate-finish.mjs`・`src/core/relay/game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
 | タイトル戦の二日制・封じ手 | `src/core/match/title-day.mjs`、`src/screens/match/TitleDaySheet.vue`・`SealBreak.vue` | `title-match-day-design.md`・`seal-break-design.md` |
-| 賞状 | `src/core/events/season-award.mjs`、`src/screens/events/SeasonAward.vue`（縦書きは`VerticalText.vue`） | `season-award-design.md` |
+| 賞状 | `src/core/events/season-award.mjs`、`src/screens/events/SeasonAward.vue`（縦書きは`src/screens/parts/VerticalText.vue`） | `season-award-design.md` |
 | 団体戦 | `src/core/events/team/team-*.mjs`、`src/screens/events/ShogiTeamBattle.vue` | `team-battle-design.md` |
 | 棋士の1年 | `src/core/pro-year/pro-*.mjs`、`src/screens/pro-year/ShogiProYear.vue` | `pro-year-design.md` |
 | 師匠の1年 | `src/core/disciple/disciple-*.mjs`、`src/screens/disciple/ShogiDisciple.vue` | `disciple-mode-design.md` |
 | 棋士の道（研修会→奨励会→棋士の1年→師匠の1年の入口） | `src/core/pro-year/pro-road.mjs`、`src/screens/pro-year/ProRoad.vue`・`ProRoadMap.vue` | `pro-road-design.md` |
 | 研修会・奨励会 | `src/core/events/kenshukai.mjs`・`shoreikai.mjs`、`src/screens/events/ShogiKenshukai.vue`・`ShogiShoreikai.vue` | `kenshukai-design.md`・`shoreikai-design.md` |
 | 詰将棋解答選手権 | `src/core/problems/tsume-champ.mjs`・`tsume-champ-record.mjs`、`src/screens/problems/TsumeChampionship.vue` | `jantama-reference-design.md`（21章） |
-| 大会をやめる・難易度を変える・世界を戻す | `src/core/events/tournament-withdraw.mjs`・`world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
-| 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs` | `story-mode-design.md` |
-| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/novel-authoring-guide.md`を読む** | `novel-scene-design.md` |
+| 大会をやめる・難易度を変える・世界を戻す | `src/core/events/tournament-withdraw.mjs`・`src/core/world/world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
+| 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`src/screens/parts/PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs` | `story-mode-design.md` |
+| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む** | `novel-scene-design.md` |
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
-| 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`partner.mjs`・`home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md` |
-| 盤の見える化（駒の損得・利き） | `src/core/rules/piece-points.mjs`・`board-insight.mjs`・`exchange-eval.mjs` | `material-guide-design.md` |
+| 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`src/core/progress/partner.mjs`・`src/core/home/home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md` |
+| 盤の見える化（駒の損得・利き） | `src/core/rules/piece-points.mjs`・`src/core/coach/board-insight.mjs`・`src/core/rules/exchange-eval.mjs` | `material-guide-design.md` |
 | 将棋問題集 | `src/screens/problems/ShogiProblemSet.vue`、`src/core/problems/problem-set.mjs`・`review-problems.mjs`・`problem-solver.ts`（`src/data/*tsume*`は外部データ。手で書き換えない） | `missed-mate-problems-design.md`・`problem-set-timing-design.md` |
-| 研究モード | `src/screens/research/ShogiResearch.vue`、`src/composables/useResearchEngine.ts`、`src/core/analysis/research-*.mjs`・`position-editor.mjs` | `research-mode-design.md` |
+| 研究モード | `src/screens/research/ShogiResearch.vue`、`src/composables/useResearchEngine.ts`、`src/core/analysis/research-*.mjs`・`src/core/rules/position-editor.mjs` | `research-mode-design.md` |
 | 図鑑 | `src/screens/dex/ShogiOpeningDex.vue`・`ShogiReferenceDex.vue`、`src/core/dex/reference-dex.mjs`、`src/data/kifu-dex-games.mjs` | `match-dex-design.md`・`kifu-dex-design.md` |
 | やこびノート | `src/screens/note/YakobiNote.vue`、`src/core/progress/collection.mjs`・`my-abilities.mjs`・`style-usage.mjs` | `player-world-note-design.md` |
 | 脳トレ道場 | `src/screens/brain/ShogiBrainTraining.vue`・`src/screens/brain/`、`src/core/brain/brain-*.mjs`・`memory-*.mjs`・`palace-*.mjs`・`morse-*.mjs` | `brain-training-design.md` |
@@ -136,20 +146,20 @@
     - `Game_Nintendo_Design.md`と`Game_Nintendo_Implementation.md`：遊び・演出・ご褒美・難易度・教え方
     - `UI_Nintendo_Design.md`と`UI_Nintendo_Implementation.md`：画面・操作・文言
     - `UI_Nintendo.md`：UI論の根拠と出典
-- 設計を決めたら、どの原則に基づいたかを、設計文書（`docs/`）か、コミットの本文に書きます。新しい遊びや画面は、`Game_Nintendo_Design.md`の「機能設計メモのテンプレート」の形で設計文書に残します。
+- 設計を決めたら、どの原則に基づいたかを、設計文書（`docs/design/`）か、コミットの本文に書きます。新しい遊びや画面は、`Game_Nintendo_Design.md`の「機能設計メモのテンプレート」の形で設計文書に残します。
 - 実装したら、`*_Implementation.md`の「実装後のチェックリスト」で確かめます。
 - これらの文書にある時間や段階の数値は初期値です。触って調整したら、文書の表も直します。
 - これらの文書とこの`AGENTS.md`が食い違ったら、`AGENTS.md`に従い、文書のほうを直します。
 
 ### 文章の推敲（yomiyasu）
 
-- 日本語の文章を推敲するときは、このリポジトリに写したyomiyasu（`.claude/skills/yomiyasu/`。出どころは`VENDOR.md`）の手順を使います（2026-11-29のユーザーの指定。`docs/text-polish-design.md`の3章）。写したフォルダの中身は書き換えず、このゲームの決まりはこの節と`.yomiyasu-words/`（直さない語の`allow.txt`、見直す語の`flag.txt`）に書きます。
-- 推敲してよいのは、設計文書・README・`docs/features.md`・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
+- 日本語の文章を推敲するときは、このリポジトリに写したyomiyasu（`.claude/skills/yomiyasu/`。出どころは`VENDOR.md`）の手順を使います（2026-11-29のユーザーの指定。`docs/design/text-polish-design.md`の3章）。写したフォルダの中身は書き換えず、このゲームの決まりはこの節と`.yomiyasu-words/`（直さない語の`allow.txt`、見直す語の`flag.txt`）に書きます。
+- 推敲してよいのは、設計文書・README・`docs/guide/features.md`・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
   - 台詞の最後の「。」は外さない（このゲームの台本は台詞に句点を打つ書き方でそろえている。yomiyasuの`script`の型は、指定がないと外す）。
-  - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/hanane-character.md`。やこび姫・百花の「！」も残す）。
+  - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/guide/hanane-character.md`。やこび姫・百花の「！」も残す）。
   - 識別子・保存の鍵・設計の章の番号・数字は変えない。
 - 推敲しないもの: 中継の視聴者のコメント（`relay-commentary.mjs`。わざと崩した言葉）と、ユーザーが入力した台詞（善彦の解説など）。
-- textlintは使いません（人物の「！」や句点のない画面の言葉を咎め、小説の規則は台本の書式を壊す。`docs/text-polish-design.md`の2章）。
+- textlintは使いません（人物の「！」や句点のない画面の言葉を咎め、小説の規則は台本の書式を壊す。`docs/design/text-polish-design.md`の2章）。
 - 推敲したら、yomiyasuの検査（`yomiyasu_check.py run`の前後の差分）で意味の変化の候補を確かめ、ノベルの台本なら`npm run novel:check`も通します。検査の状態フォルダ`.yomiyasu/`はgitに入れません。
 
 ### 戦法・囲いの案内
@@ -196,7 +206,7 @@
   - 対局の「中断」（ホーム画面がある表示だけ）は、保存を残したままホームへ戻ります。スナップショットの`suspended`を真にし、盤の状態は消します。再開はホームの「対局を再開」から`restorePersistedMatch({ resume: true })`で行います。リロードしたときは、中断した対局を自動では復元しません。
   - 中断した対局を消す操作（新しい対局・教室の対局・棋力測定の開始）には、`confirmDiscardSuspended`で確認を挟みます。ホームの上に出す確認は、`.shogi-game--home`が他の要素を隠すため、`shogi-game__confirm--over-home`を付けます。
 - 縦画面では、飛車の選択などの操作を固定高で隠さないでください。スマホ幅とタブレット縦の両方を確認します。
-- 縦画面（縦積み）では、盤の大きさと位置を中身で変えないでください（`docs/stable-board-layout-design.md`）。
+- 縦画面（縦積み）では、盤の大きさと位置を中身で変えないでください（`docs/design/stable-board-layout-design.md`）。
   - 盤の段は`--stack-board-max`まで、残りはやこび姫の欄（`shogi-game__dock`。最低の高さ`--stack-dock-min`を先に取る）です。台詞や補助の欄に何を足しても、盤は動きません。
   - 補助の欄に新しい札を足すときは、`shogi-game__plan-interrupt`か`shogi-game__rook-choice`の形にします。札のあいだは作戦カードなどがしまわれ、ボタンが横1列になります。
   - 対局の札（上の欄）に、対局の途中で出たり消えたりする行を足さないでください。足すなら、最初から行を取っておきます（戦型の行と同じ）。
@@ -204,7 +214,7 @@
   - `<select>`は直接置かず、`pregameSides`か`pregameCommonRows`に行を足します。
   - `pregamePickerConfig`と`onPregamePick`に、選択肢と反映先を足します。
 - ホーム画面がある表示（`show-home`）では、ブラウザの戻る操作をアプリ内の戻る操作として扱います。
-  - 重ねて開く画面やダイアログを増やしたら、対局画面の画面の一覧`screens`の、手前に出る順の場所に1行足します（`docs/tournament-parts-design.md`の4章。ホームで戻れるかの判定も、この一覧から決まる）。
+  - 重ねて開く画面やダイアログを増やしたら、対局画面の画面の一覧`screens`の、手前に出る順の場所に1行足します（`docs/design/tournament-parts-design.md`の4章。ホームで戻れるかの判定も、この一覧から決まる）。
   - 対局中と検討中は、戻る操作で対局画面から離れないでください。離れると保存した対局が消えるためです。
 
 ## 盤面の色の使い分け
@@ -213,7 +223,7 @@
 
 | 色 | 意味 | 定義場所 |
 | --- | --- | --- |
-| 緑 | 駒が動いた跡、図鑑・教室の「大事なマス」（`square-mark--key`） | `src/renderer/view/primitive/board/params.ts`の`lastMoveTo`、`BoardView.vue`の`.square-mark--key` |
+| 緑 | 駒が動いた跡、図鑑・教室の「大事なマス」（`square-mark--key`） | `src/renderer/view/primitive/board/params.ts`の`lastMoveTo`、`src/renderer/view/primitive/BoardView.vue`の`.square-mark--key` |
 | 青い点 | 駒の動けるマス（`square-mark--reach`） | `BoardView.vue`の`.square-mark--reach` |
 | 赤 | ねらう駒・目標のマス（`square-mark--target`）、駒を選んだときの相手の駒を取れる移動先 | `BoardView.vue`の`.square-mark--target`、`params.ts`の`captureDestination` |
 | 青・赤・紫の面と数字 | 駒の利き（対局の「駒の利き」。学習・通常・竜王戦のどれでも使える。教室の利きメガネ）。青は先手、赤は後手、紫は両方の利き | `BoardView.vue`の`.attack-tint--*`・`.attack-count--*` |
@@ -244,7 +254,7 @@ git diff --check
   - 完成条件
   - 分類
 - 定跡エディターの上書きデータを直したら、`src/core/opening/opening-guide-integrity.test.mjs`（本番と同じデータ）が通ることを確かめます。一覧は`node scripts/check/opening-guide-audit.mjs`で出せます。
-- `src/core/app/match-ui-regression.test.mjs`は、`ShogiMatchGame.vue`のソースを正規表現で調べるテストです。
+- `src/core/app/match-ui-regression.test.mjs`は、`src/screens/match/ShogiMatchGame.vue`のソースを正規表現で調べるテストです。
   - 調べるソースは、`ShogiMatchGame.vue`・`ShogiMatchGame.css`・`src/composables/match/*.ts`をつないだもの（`src/core/match/match-screen-source.mjs`）です。対局画面の処理を`src/composables/match/`へ移しても、同じテストで確かめられます。
   - 画面の書き方を変えると失敗することがあります。
   - 失敗したら、守りたい性質が新しい書き方でも保たれているかを確かめてから、パターンを直してください。
@@ -276,15 +286,15 @@ git diff --check
 - 教室・問題集・図鑑・やこびノート・大会の画面は、`ShogiMatchGame.vue`から`defineAsyncComponent`で開いたときに読み込みます。
   - 入口から静的にたどれるモジュールは、`vite.config.js`の`codeSplitting`で`dist/chunks/runtime-<hash>.js`にまとめます。遅延チャンクが入口の`shogi-match.js`（`?v=`なし）をimportして、同じモジュールが2回読まれるのを防ぐためです。
   - 対局画面から、これらの画面だけが使う重いモジュール（`reference-dex.mjs`・`problem-set.mjs`・`tutorial-curriculum.mjs`・棋士の1年の台本`pro-year-scenes.mjs`など）を静的にimportしないでください。最初に読むJSに入ってしまいます。
-  - 公開し直すと遅延チャンクのファイルが入れ替わり、開いたままのページは古い名前を読んで失敗します。画面は`lazyScreen`、終盤戦などの`import()`は`try`で包み、失敗は`onLazyLoadError`に渡します（1回だけ読み込み直すか、一言で知らせる。`src/core/app/chunk-reload.mjs`、設計は`docs/chunk-reload-design.md`）。黙って何もしない形にしないでください。
+  - 公開し直すと遅延チャンクのファイルが入れ替わり、開いたままのページは古い名前を読んで失敗します。画面は`lazyScreen`、終盤戦などの`import()`は`try`で包み、失敗は`onLazyLoadError`に渡します（1回だけ読み込み直すか、一言で知らせる。`src/core/app/chunk-reload.mjs`、設計は`docs/design/chunk-reload-design.md`）。黙って何もしない形にしないでください。
   - ビルドの後でJSの中身を書き換えないでください。チャンクの名前のハッシュが変わらず、長期キャッシュに古い中身が残ります。エンジンの版は`vite.config.js`の`engineVersionPlugin`が埋め込みます。
 
 ## 文書の保守
 
-- 機能を足したり変えたりしたら、`docs/features.md`の説明を直します。`README.md`は人間向けの入口の案内なので、新しいモードを足したときに「できること」へ1行足すだけにし、くわしい説明や識別子は書きません。
-- 公開API、URLパラメーター、Custom Elementの属性とイベント、配布物が変わったら、`docs/embedding.md`を更新します（READMEの「組み込む」の要約も合わなくなったら直す）。
-- ローカルでの起動方法や、定跡エディターの操作が変わったら、`docs/local-development.md`を更新します。
-- 難易度の実際の値を変えたら、`docs/difficulty-calibration.md`を更新します。必要なら`docs/fujii-sota-strength-calibration.md`も更新します。
+- 機能を足したり変えたりしたら、`docs/guide/features.md`の説明を直します。`README.md`は人間向けの入口の案内なので、新しいモードを足したときに「できること」へ1行足すだけにし、くわしい説明や識別子は書きません。
+- 公開API、URLパラメーター、Custom Elementの属性とイベント、配布物が変わったら、`docs/guide/embedding.md`を更新します（READMEの「組み込む」の要約も合わなくなったら直す）。
+- ローカルでの起動方法や、定跡エディターの操作が変わったら、`docs/guide/local-development.md`を更新します。
+- 難易度の実際の値を変えたら、`docs/results/difficulty-calibration.md`を更新します。必要なら`docs/results/fujii-sota-strength-calibration.md`も更新します。
 - やこび姫の補助の実装を変えたら、検証記録へ「実装・自動テスト済み」として追記します。実際の対局で確認されるまでは、手動検証済みとは区別します。
 - 自己対局・校正・速さの測定などの結果のJSONは、`docs/`の直下ではなく`docs/results/`に置き、文書からは`results/<ファイル名>`で参照します。
 - 案を出して作らなかったもの、作らずに残した「まだ作っていないもの」は、`docs/wishlist.md`に1行足します。作ったら、その行を消します。
@@ -298,21 +308,21 @@ git diff --check
 
 ### ユーザーが決めたこと・ユーザーの答えを待っていること
 
-- 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/novel-authoring-guide.md`と`story-mode.mjs`の`STORY_EPISODES`。
+- 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-mode.mjs`の`STORY_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
-- ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/home-roadmap-design.md`の9-19。
-- 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/sound-design.md`の6章、指示書`docs/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
-- 雀魂を参考にした案のD・E、詰将棋以外の14〜20章の案（H・J・K）は、ユーザーが選ぶまで作らない（`docs/jantama-reference-design.md`）。大会の強化の案Eは作らない。
+- ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。
+- 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/design/sound-design.md`の6章、指示書`docs/guide/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
+- 雀魂を参考にした案のD・E、詰将棋以外の14〜20章の案（H・J・K）は、ユーザーが選ぶまで作らない（`docs/design/jantama-reference-design.md`）。大会の強化の案Eは作らない。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
 ### 最近の依頼
 
-- 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
-- 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/home-roadmap-design.md`の9-20）。
-- 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/pro-road-design.md`）。
-- 2026-12-22: ホームを見本（`docs/mockups/home-lobby-2/`）のとおりに作り替えた。4つの色と4つの背景のきせかえ、PC・タブレット横の相棒のホームと12の入口、遊ぶと開く仕組み（`docs/home-roadmap-design.md`の9-19）。
-- 2026-12-21: `AGENTS.md`を軽くした（くわしい地図を`docs/agents/code-map.md`へ、引き継ぎを`docs/agents/history.md`へ移した）。
+- 2026-12-22: `src/core`・画面・`scripts`・`docs`を分野のフォルダに分けた（中身は変えず移しただけ。`docs/structure-review.md`の7-4）。
+- 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/design/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
+- 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/design/home-roadmap-design.md`の9-20）。
+- 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/design/pro-road-design.md`）。
+- 2026-12-22: ホームを見本（`docs/mockups/home-lobby-2/`）のとおりに作り替えた。4つの色と4つの背景のきせかえ、PC・タブレット横の相棒のホームと12の入口、遊ぶと開く仕組み（`docs/design/home-roadmap-design.md`の9-19）。
 
 ### 次の候補
 

@@ -1,4 +1,4 @@
-// 戦型の演出(docs/formation-detect-design.mdのF4。5・6章)。
+// 戦型の演出(docs/design/formation-detect-design.mdのF4。5・6章)。
 import { describe, expect, test } from 'vitest';
 import { formationGlowSquares, formationMon, rarityLook } from './formation-catalog.mjs';
 import { wazaPresentation } from '../effects/move-waza.mjs';

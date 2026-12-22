@@ -1,4 +1,4 @@
-// 大会の対局の舞台(docs/match-stage-design.md)。竜王戦・名人戦の1局を、ふつうの対局と見分けられる形にする。
+// 大会の対局の舞台(docs/design/match-stage-design.md)。竜王戦・名人戦の1局を、ふつうの対局と見分けられる形にする。
 // 重さは3段階: ふつうの1局(plain)は対局の札だけ、大一番(big)は開幕の札も、タイトル戦(title)は対局場・和室の背景・封じ手・肩書の名札も。
 // 期の保存形式は読むだけで、書き換えない。画面には、対局を始めたときに作った舞台をそのまま持たせる(終局後に次の局へ変わらないように)。
 
@@ -12,13 +12,13 @@ export const STAGE_CARD_MS = 1800;
 const EVENTS = Object.freeze({
   ryuo: { name: '竜王戦', title: '竜王' },
   meijin: { name: '名人戦', title: '名人' },
-  // 奨励会(docs/shoreikai-design.md)。タイトル戦はない。期の番号の代わりに、いまの段階の名前(pending.eventText)を出す。
+  // 奨励会(docs/design/shoreikai-design.md)。タイトル戦はない。期の番号の代わりに、いまの段階の名前(pending.eventText)を出す。
   shoreikai: { name: '奨励会', title: '四段' },
-  // 研修会(docs/kenshukai-design.md)。奨励会と同じく、いまの段階の名前を出す。
+  // 研修会(docs/design/kenshukai-design.md)。奨励会と同じく、いまの段階の名前を出す。
   kenshukai: { name: '研修会', title: 'Sクラス' },
-  // 団体戦(docs/team-battle-design.md)。大会の名前(pending.eventText)を出す。
+  // 団体戦(docs/design/team-battle-design.md)。大会の名前(pending.eventText)を出す。
   team: { name: '団体戦', title: '優勝' },
-  // 棋士の1年(docs/pro-year-design.md)。棋戦ごとに名前とタイトルが変わる(pending.eventText・pending.titleName)。
+  // 棋士の1年(docs/design/pro-year-design.md)。棋戦ごとに名前とタイトルが変わる(pending.eventText・pending.titleName)。
   'pro-year': { name: '棋士の1年', title: 'タイトル' },
 });
 
@@ -153,9 +153,9 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
 }
 
 /**
- * 背景の景色(docs/tournament-match-presence-design.mdの5章)。
+ * 背景の景色(docs/design/tournament-match-presence-design.mdの5章)。
  * 竜王戦は勝ち上がるほど山の上へ(麓・中腹・雪の稜線)、名人戦は暮れていく空、タイトル戦は今の金屏風。
- * 奨励会は道場(畳と木の壁)。三段リーグだけは、名人戦と同じ暮れていく空(夕方の将棋会館。docs/shoreikai-design.mdの7-2)。
+ * 奨励会は道場(畳と木の壁)。三段リーグだけは、名人戦と同じ暮れていく空(夕方の将棋会館。docs/design/shoreikai-design.mdの7-2)。
  * 研修会も道場。
  */
 function stageScenery(event, pending, title) {
@@ -218,7 +218,7 @@ export function stageDay(stage, ply, userColor) {
   return ply >= stageSealPly(userColor) ? '2日目' : '1日目';
 }
 
-/** 封じ手の予告を出し始める、プレイヤーの残りの手番の数(docs/seal-break-design.mdの2-1)。 */
+/** 封じ手の予告を出し始める、プレイヤーの残りの手番の数(docs/design/seal-break-design.mdの2-1)。 */
 export const SEAL_COUNTDOWN_FROM = 3;
 
 /**

@@ -119,7 +119,7 @@ const OPENING_DISTRIBUTION = Object.freeze({
 /**
  * 強さのLv（0〜49）から、戦法分布・囲い選びに使う棋力帯（0〜3）を返す。
  * Lv0〜19は6級程度まで、Lv20〜24は5級〜1級、Lv25〜39はアマ初段〜五段、Lv40以上はアマ六段〜藤井聡太並み
- * (2026-10-23の50段階のLv。docs/level-ladder-design.md)。
+ * (2026-10-23の50段階のLv。docs/design/level-ladder-design.md)。
  */
 export function cpuOpeningTier(level) {
   if (!Number.isFinite(level)) return 1;
@@ -134,7 +134,7 @@ export function cpuOpeningTier(level) {
  * どの組み合わせも、組み込み定義と編集データの双方で先後とも完成まで進められることをテストしている。
  */
 // 居飛車の作戦は、定跡補助のおすすめ(castle-advice.mjs)と同じく、相手が居飛車なら矢倉、振り飛車なら左美濃を先頭にする
-// (docs/opening-guide-ux-design.mdの15章)。舟囲いは級位者らしい急戦の囲いとして2番目に残す。
+// (docs/design/opening-guide-ux-design.mdの15章)。舟囲いは級位者らしい急戦の囲いとして2番目に残す。
 const ADAPTIVE_CASTLES = Object.freeze({
   ibisha: { static: ["yagura", "left-mino", "gangi", "nakazumai"], ranging: ["left-mino", "funagakoi", "elmo", "ibisha-anaguma", "millennium"] },
   bougin: { static: ["yagura", "left-mino", "kanigakoi"], ranging: ["left-mino", "funagakoi", "elmo"] },

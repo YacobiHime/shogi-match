@@ -1,6 +1,6 @@
 <template>
   <!--
-    棋士のくわしい情報の中身(docs/player-world-note-design.mdの3-5)。棋士名鑑のくわしい情報と、大会の次の相手の「くわしく」で共通。
+    棋士のくわしい情報の中身(docs/design/player-world-note-design.mdの3-5)。棋士名鑑のくわしい情報と、大会の次の相手の「くわしく」で共通。
     紹介・竜王戦と順位戦の場所・あなたとの対戦・能力の図・棋風から「あなたも組んだ形」まで。見出しと閉じるボタンは使う側が持つ。
   -->
   <div class="roster-member-detail" :data-member-detail="member.id">

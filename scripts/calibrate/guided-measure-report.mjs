@@ -1,4 +1,4 @@
-// 棋力測定の指導対局(docs/skill-measure-design.mdの13章)の物差しの確かめ。開発用。
+// 棋力測定の指導対局(docs/design/skill-measure-design.mdの13章)の物差しの確かめ。開発用。
 // scripts/calibrate/cpu-level-selfplay.mjsの--outのJSON(選手G=指導役と、強さの分かっているCPUのL<n>)を、アプリと同じ段階解析(PCの設定)で読み、
 // CPU(L<n>)の側について、(1) 形勢がどのくらい帯(L側から見て少しリード)に収まったか、(2) 場面採点(play-content.mjs)の見立てのLvを出す。
 // 同じファイルにL<n>どうしの対局があれば、比べのために、ふつうの対局の場面採点も出す。

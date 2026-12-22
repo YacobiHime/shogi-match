@@ -1,4 +1,4 @@
-// 師匠の1年(docs/disciple-mode-design.md)の育成の進み(23章)。弟子を選び、半月ごとに予定を選んで能力を伸ばし、
+// 師匠の1年(docs/design/disciple-mode-design.md)の育成の進み(23章)。弟子を選び、半月ごとに予定を選んで能力を伸ばし、
 // 研修会の入会試験と例会を弟子が指して、奨励会への編入の資格(A2)を目指す。
 // 画面と保存の仕組みに依存しない(保存の文字列にするのはsaveDiscipleRun)。研修会の規定と世界はkenshukai.mjsをそのまま使い、
 // 勝ち負けだけをこのモジュールが能力値から決める(観戦しない局。disciple-strength.mjsのeffectiveLevel・winChance)。
@@ -626,7 +626,7 @@ export function learnPlan(state, cardId) {
 }
 
 /**
- * 師匠の定跡を教える(docs/custom-opening-design.mdの12章)。師匠が作った定跡(自作・みんなの定跡)を作戦帳に入れる。
+ * 師匠の定跡を教える(docs/design/custom-opening-design.mdの12章)。師匠が作った定跡(自作・みんなの定跡)を作戦帳に入れる。
  * はじめの熟練度は作戦の勉強で覚えたカードと同じ。たどれる手数は作戦の能力値と熟練度で決まる(lineLimit)。
  * @param {any} state
  * @param {string} openingId 自作の定跡のid(my-・cm-)
@@ -1132,7 +1132,7 @@ export function watchSpec(state, { plan = null, charm = null } = {}) {
     id: 'disciple', name: next.name, level: Math.round(effectiveLevel(strength)), kind: eventKind,
     disciple: { strength: { ...strength, attack }, profile: { weakness: next.weakness, aptitudes: aptitudeRanks(next), style: next.style }, time: 'fast' },
     // 弟子は今の子どもなので、令和のプロの序盤の手(40-9)。
-    // 本局で効くスキル(妙手。docs/magic-move-design.mdの5章)。
+    // 本局で効くスキル(妙手。docs/design/magic-move-design.mdの5章)。
     reason: { levels: { ...strength.levels }, mastery, notes: ownCard ? researchNotes(book, ownCard.id) : {}, advice: adviceSpec(book), rules: rulesSpec(book), era: 'reiwa', magic: magicChance(next.skills, next.style) },
   };
   const opponentLevels = { reading: level, plan: level, steady: level, mate: level };
@@ -1220,7 +1220,7 @@ export function applyFindings(state, marks, guesses, { praised = '' } = {}) {
   // 好手をほめたら、1局に1回やる気が上がる(33-6。D:5-4)。
   if (praised) {
     next.mood = clamp((next.mood ?? 0) + 1, -2, 2);
-    // ほめた好手の数(妙手のスキルを覚える条件。docs/magic-move-design.mdの5章)。
+    // ほめた好手の数(妙手のスキルを覚える条件。docs/design/magic-move-design.mdの5章)。
     next.praises = (next.praises ?? 0) + 1;
     next.log.push({ turn: next.turn, text: `好手「${praised}」をほめた` });
   }

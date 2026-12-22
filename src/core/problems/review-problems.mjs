@@ -1,7 +1,7 @@
 /**
  * 振り返りで見つけた局面を、問題集の問題にする(段階4の「間をあけた出し直し」の続き)。
  * 対局で見逃したn手詰めを「あなたの対局から」の詰ませる問題として残し、問題集の「あなたの対局」の棚と、
- * 復習の箱(日をあけて出す)から解けるようにする(docs/missed-mate-problems-design.md)。
+ * 復習の箱(日をあけて出す)から解けるようにする(docs/design/missed-mate-problems-design.md)。
  *
  * 解析の読み筋が詰みまで確かめられたら、その手順を答えにする(kind: 'line'、source: 'game')。読み筋と違う王手は、
  * 問題集の詰み探索で詰むかを確かめて、詰めば正解にする(別の正しい答えを不正解にしない)。
@@ -34,7 +34,7 @@ export function isReviewProblemId(id) {
 
 /**
  * 見逃した詰みの局面から、詰ませる問題を作る。手数が長すぎる・手順を確かめられないときはnull。
- * 中継の投了図の詰将棋(docs/tournament-relay-design.mdの47章)も、題・問い・解説を差し替えて同じ棚に残す。
+ * 中継の投了図の詰将棋(docs/design/tournament-relay-design.mdの47章)も、題・問い・解説を差し替えて同じ棚に残す。
  * @param {{ sfen: string, mateLength: number, line?: readonly string[] | null, at?: number, title?: string, question?: string, explanation?: string }} found
  *   sfenは詰ませる側の手番の局面、lineは解析の読み筋(詰みまでの手順)
  */

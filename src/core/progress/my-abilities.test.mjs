@@ -27,7 +27,7 @@ describe('自分の能力', () => {
     for (const key of Object.keys(AXIS_MODELS)) {
       const total = axisAt(key, 20, 1000);
       const value = 'sum' in total ? total.sum / total.n : total.hit / total.n;
-      // 当てはめは前の割り当てのLvで測ったので、同じ強さの今のLvに戻る(docs/difficulty-calibration.mdの2026-11-13の節)。
+      // 当てはめは前の割り当てのLvで測ったので、同じ強さの今のLvに戻る(docs/results/difficulty-calibration.mdの2026-11-13の節)。
       expect(axisLevel(key, { n: total.n, value })).toBeCloseTo(currentLevelFromV3(20), 0);
     }
     expect(axisLevel('opening', { n: 0, value: 0 })).toBeNull();
@@ -91,7 +91,7 @@ describe('自分の能力', () => {
   });
 });
 
-describe('分身の得意戦法と棋風(docs/tournament-relay-design.mdの28章)', () => {
+describe('分身の得意戦法と棋風(docs/design/tournament-relay-design.mdの28章)', () => {
   const catalog = collectionCatalog({ strategies: OPENING_STRATEGIES, castles: OPENING_CASTLES });
   const labelOf = (kind, id) => catalog.find((entry) => entry.kind === kind && entry.id === id).label;
 

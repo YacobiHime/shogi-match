@@ -1,6 +1,6 @@
 <template>
   <!--
-    棋士の1年(docs/pro-year-design.md)。大会の画面(ShogiTournament.vue)の中に出し、研修会・団体戦と同じ部品の見た目を使う。
+    棋士の1年(docs/design/pro-year-design.md)。大会の画面(ShogiTournament.vue)の中に出し、研修会・団体戦と同じ部品の見た目を使う。
     入口: 12の棋戦の札と設定、「デビューする」。1年: 下の欄に次の対局の札(「次の対局日へ」「対局する」「分身に任せる」)、
     上に月のカレンダー・棋戦の一覧・成績のタブ。日のマスを押すとその日の対局、棋戦を押すと段階ごとの表。年度の終わりはまとめと「次の年度へ」。
   -->
@@ -146,7 +146,7 @@
           <h1 id="shogi-tournament-title">{{ view.fy }}年度 棋士の1年</h1>
           <p class="shogi-tournament__topbar-sub" data-pro-sub>{{ yearSub }}</p>
         </div>
-        <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章) -->
+        <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章) -->
         <WorldDifficultyChip v-if="worldDifficulty !== null" ref="worldChip" :difficulty="worldDifficulty" :choices="difficultyChoices" @change="emit('world-change', $event)" />
       </header>
 
@@ -1032,7 +1032,7 @@
       </div>
 
     </div>
-    <!-- 物語の場面(デビューの日・羽音との公式戦・タイトル戦の前夜。docs/pro-year-design.mdの12章) -->
+    <!-- 物語の場面(デビューの日・羽音との公式戦・タイトル戦の前夜。docs/design/pro-year-design.mdの12章) -->
     <NovelScene
       v-if="storyScene"
       ref="sceneEl"
@@ -1100,7 +1100,7 @@ type Card = { id: string; name: string; dan?: string; you?: boolean } | null | u
 type Cell = { date: string; day: number; inMonth: boolean; today: boolean; past: boolean; items: any[] };
 
 const props = defineProps({
-  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   /** 棋士の1年の状態(core/pro-year/pro-year.mjs)。なければ入口。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1118,7 +1118,7 @@ const props = defineProps({
   suspendedMoves: { type: Number as PropType<number | null>, default: null },
   /** 「勝負どころから指す」の局面を作っているあいだ。 */
   cutBusy: { type: Boolean, default: false },
-  /** 年度のまとめの「棋士の世界に残す」の札の中身(docs/pro-year-design.mdの15-3の8)。nullなら札を出さない。 */
+  /** 年度のまとめの「棋士の世界に残す」の札の中身(docs/design/pro-year-design.mdの15-3の8)。nullなら札を出さない。 */
   writeBack: { type: Array as PropType<{ ok: boolean; text: string }[] | null>, default: null },
   backLabel: { type: String, default: "戻る" },
   /** あなたの能力(やこびノートの「能力」と同じ解析の配分と特殊能力)。解析が足りなければnull(16-3の6)。 */
@@ -1132,7 +1132,7 @@ const props = defineProps({
   slotPick: { type: Boolean, default: false },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 const emit = defineEmits<{
   /** 途中で難易度を変えた(番号)。 */
@@ -1184,7 +1184,7 @@ function deleteSlotNow(card: SlotCard) {
   deleteAsk.value = -1;
   emit("slot", { kind: "delete", index: card.index });
 }
-/** 入口の「戻る」。記録の一覧から来たなら一覧へ戻る(docs/return-path-design.md)。 */
+/** 入口の「戻る」。記録の一覧から来たなら一覧へ戻る(docs/design/return-path-design.md)。 */
 function entryBack() {
   if (props.slots.some((card) => !card.empty)) slotsShown.value = true;
   else emit("back");
@@ -1298,7 +1298,7 @@ const pendingColor = computed(() => {
   const pending = props.state?.pending;
   return pending ? proEvent(props.state.games[pending.gameId]?.event)?.color ?? "#f1a54c" : "#f1a54c";
 });
-// ---- 今週(docs/pro-year-design.mdの13章)
+// ---- 今週(docs/design/pro-year-design.mdの13章)
 const week = computed(() => (props.state ? weekView(props.state) : null));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type WeekAction = { id: string; label: string; icon: string; note: string; effect: string; target?: Card; name?: string; dateText?: string };
@@ -1345,7 +1345,7 @@ function slotNumbers(id: string) {
 const autoMarked = (id: string) => slotNumbers(id).some((index) => week.value?.marks?.[index] === "auto");
 const chosenCount = computed(() => (week.value?.chosen ?? []).filter(Boolean).length);
 const firstWeeks = computed(() => (week.value?.number ?? 99) <= 3);
-// ---- 操作の音(docs/sound-design.mdの3章)。札を入れた・外した・週を過ごすを短い音で返す(D:3-1)。
+// ---- 操作の音(docs/design/sound-design.mdの3章)。札を入れた・外した・週を過ごすを短い音で返す(D:3-1)。
 const uiAudio = createSfxAudio();
 onBeforeUnmount(() => uiAudio.close());
 function pressAct(id: string) {
@@ -2005,7 +2005,7 @@ defineExpose({ goBack });
   color: inherit; background: rgba(23, 38, 50, 0.85); text-align: left; cursor: pointer;
 }
 .shogi-game .pro-year__avatar-icon { background: #3d5a70; color: #fffcf4; }
-/* 人・年度を締める・棋士の歩み・棋士の世界に残す(docs/pro-year-design.mdの15章) */
+/* 人・年度を締める・棋士の歩み・棋士の世界に残す(docs/design/pro-year-design.mdの15章) */
 .shogi-game .pro-year__people-faces { display: flex; flex: 1; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
 .shogi-game .pro-year__person-mini { display: grid; justify-items: center; gap: 0.1rem; }
 .shogi-game .pro-year__face { display: grid; flex: none; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; color: #fff; background: #55607a; font-size: 0.8rem; font-weight: 900; }
@@ -2436,7 +2436,7 @@ defineExpose({ goBack });
 @media (prefers-reduced-motion: reduce) {
   .shogi-game .pro-year__day { transition: none; }
 }
-/* ---- 操作の見直し(docs/pro-year-design.mdの16章) ---- */
+/* ---- 操作の見直し(docs/design/pro-year-design.mdの16章) ---- */
 /* 広い画面: 左の列に「今週の札」(上の今週と下の決める枠をつないで1枚)、右の列に見るもの(16-3の3)。 */
 .shogi-game .shogi-tournament__stage.pro-year__stage--wide {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;

@@ -1,6 +1,6 @@
 <template>
   <!--
-    棋士の道の4つの駅(docs/pro-road-design.md)。あそぶのタブと大会の選択では1段の帯(strip)、地図の画面では上っていく道(map)。
+    棋士の道の4つの駅(docs/design/pro-road-design.md)。あそぶのタブと大会の選択では1段の帯(strip)、地図の画面では上っていく道(map)。
     押すとその駅を開く。鍵はかけない。目印の駒は、対局で使う駒の絵。
   -->
   <ol class="pro-road" :class="map ? 'pro-road--map' : 'pro-road--strip'" data-pro-road>

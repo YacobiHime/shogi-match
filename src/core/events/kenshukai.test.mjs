@@ -219,7 +219,7 @@ describe('A2とS', () => {
   });
 });
 
-describe('局数の見積もり(docs/kenshukai-design.mdの2章)', () => {
+describe('局数の見積もり(docs/design/kenshukai-design.mdの2章)', () => {
   it('みじかいは、勝率7割ならD2からA2まで20〜90局ほど', () => {
     const counts = [];
     for (let trial = 0; trial < 6; trial += 1) {

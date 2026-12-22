@@ -1,4 +1,4 @@
-// 竜王戦の節目(docs/ryuo-ux-redesign.mdの4-5〜4-7)。
+// 竜王戦の節目(docs/design/ryuo-ux-redesign.mdの4-5〜4-7)。
 // 直前の対局がどんな節目だったか(突破・組優勝・挑戦権・竜王)、ほかの棋士の大番狂わせ、期のできたことの1行を決める。
 // 重さはGame_Nintendo_Implementation.mdの3-1に合わせる: mid(中)・big(大)・max(最大)。ふつうの回戦の勝ち(小)は道の動きだけ。
 // 期の保存形式(core/events/ryuo/ryuo.mjs)を読むだけで、書き換えない。

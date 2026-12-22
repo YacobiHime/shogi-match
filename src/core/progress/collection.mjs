@@ -43,7 +43,7 @@ export function collectionCatalog({ strategies, castles }) {
   ];
 }
 
-// ---- アルバム(やこびノートのコレクション。docs/player-world-note-design.mdの4章)
+// ---- アルバム(やこびノートのコレクション。docs/design/player-world-note-design.mdの4章)
 
 /** 振り飛車の戦法の系統(定跡図鑑のfamily)。奇襲はspecial。ほかの戦法は居飛車のページ。 */
 const RANGING_FAMILIES = new Set(['shiken', 'sangen', 'nakabisha', 'mukai', 'aifuri', 'furibisha']);
@@ -51,7 +51,7 @@ const RANGING_FAMILIES = new Set(['shiken', 'sangen', 'nakabisha', 'mukai', 'aif
 /**
  * アルバムのページ。groupはページの切り替えの小さな見出し(戦法・囲い・そのほか)。
  * labelは見出しの下に出す短い名前、nameは読み上げとページの見出しに使う全部の名前(「居飛車の囲い」)。
- * 囲いは居飛車の囲いと振り飛車の囲いに分ける(docs/player-world-note-design.mdの8-3)。
+ * 囲いは居飛車の囲いと振り飛車の囲いに分ける(docs/design/player-world-note-design.mdの8-3)。
  */
 export const ALBUM_PAGES = Object.freeze([
   { id: 'static', group: '戦法', label: '居飛車', name: '居飛車の戦法' },
@@ -61,7 +61,7 @@ export const ALBUM_PAGES = Object.freeze([
   { id: 'castle-ranging', group: '囲い', label: '振り飛車', name: '振り飛車の囲い' },
   { id: 'tesuji', group: 'そのほか', label: '手筋', name: '手筋' },
   { id: 'tips', group: 'そのほか', label: 'コツ', name: '教室のコツ' },
-  // 珍しい出来事(docs/jantama-reference-design.mdの9章。札はcore/effects/rare-feats.mjs)。
+  // 珍しい出来事(docs/design/jantama-reference-design.mdの9章。札はcore/effects/rare-feats.mjs)。
   { id: 'feats', group: 'そのほか', label: '珍しい', name: '珍しい出来事' },
   { id: 'levels', group: 'そのほか', label: 'Lvの壁', name: 'Lvの壁' },
   { id: 'memorial', group: 'そのほか', label: '記念', name: '記念' },

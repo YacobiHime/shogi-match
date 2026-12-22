@@ -1,4 +1,4 @@
-// 竜王への道の山の地図(docs/ryuo-ui-renewal-design.mdの5-2)の配置。段の数から、段の座標と山の輪郭を決める。
+// 竜王への道の山の地図(docs/design/ryuo-ui-renewal-design.mdの5-2)の配置。段の数から、段の座標と山の輪郭を決める。
 // 座標は、幅MOUNTAIN_WIDTHの図の中の値。画面ではこの図をそのまま拡大・縮小して描く(RyuoMountain.vue)。
 
 /** 図の幅。スマホの縦の幅に合わせ、ほかの画面では拡大する。 */
@@ -70,7 +70,7 @@ export function mountainLayers(height) {
   ];
 }
 
-// ---- 横長の地図(PCの期の画面で、真ん中の列の表の上に置く。docs/ryuo-stages-design.mdの10章)
+// ---- 横長の地図(PCの期の画面で、真ん中の列の表の上に置く。docs/design/ryuo-stages-design.mdの10章)
 // 麓(左)の将棋会館から、右へ登って頂上の竜王の座へ。段は左から右へ並べ、少しずつ高くする。
 
 /** 横長の図の高さ。 */

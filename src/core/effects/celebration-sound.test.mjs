@@ -4,7 +4,7 @@ import { SFX } from '../story/novel-sound.mjs';
 
 const endOf = (plan) => Math.max(...plan.tones.map((tone) => tone.at + tone.ms));
 
-describe('お祝いの音(docs/pro-year-design.mdの40章)', () => {
+describe('お祝いの音(docs/design/pro-year-design.mdの40章)', () => {
   it('1局の勝ちの音は、師匠の1年の昇級の「きらり」そのもの', () => {
     expect(CELEBRATION_SOUNDS.win.tones).toEqual(SFX.chime.tones);
   });

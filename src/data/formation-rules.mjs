@@ -1,4 +1,4 @@
-// 自作の形の規則(docs/formation-detect-design.mdの7章の語彙、F2)。ひらがなすいしょうの規則に無い形と、数マスしか見ずに
+// 自作の形の規則(docs/design/formation-detect-design.mdの7章の語彙、F2)。ひらがなすいしょうの規則に無い形と、数マスしか見ずに
 // 不正確だった形を、ここで書く。同じ名前のひらがなすいしょうの規則があれば、こちらに置き換える(replaces)。
 //
 // 形は先手から見て書く(後手は盤を回して同じ式で見る)。マスは「99K」のように、筋・段・駒の記号(成り駒は「+P」)。
@@ -91,7 +91,7 @@ export const FORMATION_STRATEGY_RULES = Object.freeze([
   // 位は銀で支える(歩の交換の直後の5五歩だけでは付けない。監査で見つけた)。
   { name: '5筋位取り', maxPly: 40, variants: [{ own: ['55P'], ownAny: [['46S', '56S', '66S']], ownNot: ['58R', '55R'], oppRook: 'static' }] },
   // 角を7九に引き、銀を7七に上げた形(角が引いただけでは付けない。監査で見つけた)。
-  // 矢倉(6七金)を組む途中で角が7九を通る形には付けない(矢倉は7九角→6八角で玉の道を空ける。docs/formation-detect-design.mdの19章)。
+  // 矢倉(6七金)を組む途中で角が7九を通る形には付けない(矢倉は7九角→6八角で玉の道を空ける。docs/design/formation-detect-design.mdの19章)。
   { name: '飯島流引き角戦法', maxPly: 40, variants: [{ own: ['79B', '77S'], ownNot: ['67G'], oppRook: 'static' }] },
   { name: 'ツノ銀雁木', variants: [{ own: ['67S', '47S'], ownAny: [['78G', '58G']], ownNot: ['58R'] }] },
   // 対振り飛車(相手の飛車が振られてから)
@@ -109,7 +109,7 @@ export const FORMATION_STRATEGY_RULES = Object.freeze([
   { name: '中飛車左穴熊', variants: [{ own: ['58R', '99K', '98L'] }] },
   { name: '4→3戦法', variants: [{ own: ['78R'], visited: ['68R'] }] },
   // 7八から7六へ浮いた飛車(7筋の歩を突き越した形と、7筋の歩を交換した升田式の形)。ひらがなすいしょうの規則は7五歩と居玉か右の囲いを
-  // 求めるので、7筋の歩を交換すると早石田のままだった(docs/formation-detect-design.mdの18章)。
+  // 求めるので、7筋の歩を交換すると早石田のままだった(docs/design/formation-detect-design.mdの18章)。
   { name: '石田流', maxPly: 40, variants: [{ own: ['76R'], ownNot: ['77P'], visited: ['78R'] }] },
   { name: '鬼殺し向かい飛車', maxPly: 20, variants: [{ own: ['88R', '77N'] }] },
 ]);

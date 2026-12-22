@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stable Audio Open 1.0で効果音のテイクを手元のGPUで作る。
 
-音の一覧（id・プロンプト・長さ・優先）は docs/stable-audio-brief.md の4章の表から読む。
+音の一覧（id・プロンプト・長さ・優先）は docs/guide/stable-audio-brief.md の4章の表から読む。
 表をこの道具に写さないので、指示書の表を直せばそのまま反映される。
 
 使い方（くわしくは指示書の5章）:

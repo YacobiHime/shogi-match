@@ -1,5 +1,5 @@
 rules_version = '2';
-// 棋力テストの答えと対局の結果を、同意を得て匿名で集める(docs/skill-assessment-design.mdの7章)。
+// 棋力テストの答えと対局の結果を、同意を得て匿名で集める(docs/design/skill-assessment-design.mdの7章)。
 // 誰でも「作る」だけでき、読む・直す・消すはできない。項目の名前・型・大きさを決め、それ以外は断る。
 // 送る側は src/core/skill/skill-data.mjs。
 service cloud.firestore {
@@ -25,7 +25,7 @@ service cloud.firestore {
               && !('test' in request.resource.data)));
       allow read, update, delete: if false;
     }
-    // 自作の定跡を作者へ送る(docs/custom-opening-design.mdの6章)。送る側は src/core/opening/opening-submit.mjs。
+    // 自作の定跡を作者へ送る(docs/design/custom-opening-design.mdの6章)。送る側は src/core/opening/opening-submit.mjs。
     // 作るだけを許し、読む・直す・消すは断る(読むのは管理の鍵を持つ scripts/ops/opening-submissions.mjs と毎日のActionsだけ)。
     match /openingSubmissions/{entry} {
       allow create: if request.resource.data.keys().hasOnly(['v', 'anon', 'at', 'app', 'author', 'opening', 'check'])
@@ -53,7 +53,7 @@ service cloud.firestore {
         && request.resource.data.check.summary is string && request.resource.data.check.summary.size() <= 80;
       allow read, update, delete: if false;
     }
-    // 引き継ぎコード(docs/save-transfer-design.mdの3章)。中身はコードから作った鍵で暗号にしてあり、ここでは読めない。
+    // 引き継ぎコード(docs/design/save-transfer-design.mdの3章)。中身はコードから作った鍵で暗号にしてあり、ここでは読めない。
     // 作るのは誰でもできるが、項目・大きさ・期限(7日まで)を決める。一覧は出さない(文書の名前はコードを知る人しか分からない)。
     // 読むのは期限までの1件ずつ。消すのは受け取った人(名前を知る人)。書き換えはできない(同じ名前に上書きされない)。
     // 送る側は src/core/save/save-cloud.mjs。
@@ -72,7 +72,7 @@ service cloud.firestore {
       allow delete: if true;
       allow list, update: if false;
     }
-    // Googleアカウントでの同期(docs/cloud-sync-design.mdの4章)。ログインした本人だけが、自分の記録を読み書きできる。
+    // Googleアカウントでの同期(docs/design/cloud-sync-design.mdの4章)。ログインした本人だけが、自分の記録を読み書きできる。
     // 見出し(cloudSaves/{uid})と、縮めて分けた記録(parts/0〜5)。項目・型・大きさを決め、一覧は出さない。
     // 送る側は src/core/save/cloud-sync.mjs(見出しと分けた文書を1回のまとめ書きで書く)。
     match /cloudSaves/{uid} {
@@ -99,7 +99,7 @@ service cloud.firestore {
         allow list: if false;
       }
     }
-    // 遊んでいる人の数(docs/play-stats-design.md)。名前のない1日1件ずつ。作るだけを許し、読む・直す・消すは断る。
+    // 遊んでいる人の数(docs/design/play-stats-design.md)。名前のない1日1件ずつ。作るだけを許し、読む・直す・消すは断る。
     // 文書の名前は端末の番号・日・種類のSHA-256。送る側は src/core/save/play-stats.mjs、数えるのは scripts/ops/play-stats-report.mjs。
     match /playStats/{entry} {
       allow create: if entry.matches('^[0-9a-f]{32}$')
@@ -112,7 +112,7 @@ service cloud.firestore {
         && request.resource.data.device in ['phone', 'tablet', 'pc'];
       allow read, update, delete: if false;
     }
-    // 開発者への意見(docs/feedback-design.md)。作るだけ。読むのは開発者がscripts/ops/feedback.mjsで(管理の権限)。
+    // 開発者への意見(docs/design/feedback-design.md)。作るだけ。読むのは開発者がscripts/ops/feedback.mjsで(管理の権限)。
     match /feedback/{entry} {
       allow create: if request.resource.data.keys().hasOnly(['v', 'kind', 'text', 'place', 'device', 'at', 'sfen', 'ply'])
         && request.resource.data.v == 1

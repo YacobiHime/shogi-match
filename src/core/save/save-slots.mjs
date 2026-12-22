@@ -1,4 +1,4 @@
-// 記録の枠(セーブデータを何枠か持つ)の共通の仕組み。棋士の1年(docs/pro-year-design.mdの37章)と師匠の1年(docs/disciple-mode-design.mdの27章)で使う。
+// 記録の枠(セーブデータを何枠か持つ)の共通の仕組み。棋士の1年(docs/design/pro-year-design.mdの37章)と師匠の1年(docs/design/disciple-mode-design.mdの27章)で使う。
 // 遊んでいる枠の中身はそのモードの保存の鍵(activeKey)に置いたまま、ほかの枠は目次の鍵(slotsKey)にしまう。
 // 枠を替えるときは、2つの鍵の中身を入れ替えるだけ(保存の文字列をそのまま運び、組み立て直さない)。画面に依存しない。
 

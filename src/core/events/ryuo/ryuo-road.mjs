@@ -1,4 +1,4 @@
-// 竜王への道(docs/ryuo-ux-redesign.mdの4-2)。期の状態から、いまの組の回戦 → (敗者復活戦) → 決勝トーナメント →
+// 竜王への道(docs/design/ryuo-ux-redesign.mdの4-2)。期の状態から、いまの組の回戦 → (敗者復活戦) → 決勝トーナメント →
 // 挑戦者決定戦 → 七番勝負 → 竜王、の段を作る。どの段を通ったか・いまどこか・どこで止まったか、山場の段と、そこで待つ顔。
 // 画面には依存しない。期の保存形式(core/events/ryuo/ryuo.mjs)を読むだけで、書き換えない。
 
@@ -172,7 +172,7 @@ function lastGameIndex(season, steps) {
 }
 
 /**
- * 期が始まる前の竜王への道(入口の山の全景。docs/ryuo-ui-renewal-design.mdの5-1)。どの段もまだで、いちばん下の段がいまの段。
+ * 期が始まる前の竜王への道(入口の山の全景。docs/design/ryuo-ui-renewal-design.mdの5-1)。どの段もまだで、いちばん下の段がいまの段。
  * 七番勝負には、いまの竜王の顔(わかれば)。
  * @param {{ mode: 'challenge' | 'defense', group: number, rounds: number, promote?: number,
  *   holder?: { id: string, name: string, attack?: number, story?: string | null } | null }} entry

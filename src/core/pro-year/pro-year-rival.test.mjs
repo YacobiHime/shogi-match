@@ -1,4 +1,4 @@
-// 番勝負の相手が羽音・善彦のときのちぐはぐを直したところ(docs/pro-year-design.mdの23章)。
+// 番勝負の相手が羽音・善彦のときのちぐはぐを直したところ(docs/design/pro-year-design.mdの23章)。
 import { describe, expect, it } from 'vitest';
 import { advanceToNextGame, clearProYearResults, createProYear, recordProGame, seriesRivalIds, weekView } from './pro-year.mjs';
 import { createRoster } from '../events/ryuo/ryuo-roster.mjs';

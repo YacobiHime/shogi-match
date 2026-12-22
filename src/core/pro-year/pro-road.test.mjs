@@ -6,7 +6,7 @@ import { ROAD_DISCIPLE_KEY, ROAD_STATIONS, peekDisciple, proRoad } from './pro-r
 
 const states = (road) => Object.fromEntries(road.stations.map(({ id, state }) => [id, state]));
 
-describe('棋士の道の地図(docs/pro-road-design.md)', () => {
+describe('棋士の道の地図(docs/design/pro-road-design.md)', () => {
   it('はじめての人には4つの駅を順に見せ、研修会だけを勧める', () => {
     const road = proRoad({ kenshukai: { career: createKenshukaiCareer() }, shoreikai: { career: createShoreikaiCareer() } });
     expect(road.stations.map(({ id }) => id)).toEqual(['kenshukai', 'shoreikai', 'pro-year', 'disciple']);

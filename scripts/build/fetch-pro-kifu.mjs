@@ -1,11 +1,11 @@
-// プロの棋譜を手元に集める(docs/disciple-mode-design.mdの40章)。将棋DB2(https://shogidb2.com/)の棋戦の一覧と、1局のページの「CSA形式」から読む。
+// プロの棋譜を手元に集める(docs/design/disciple-mode-design.mdの40章)。将棋DB2(https://shogidb2.com/)の棋戦の一覧と、1局のページの「CSA形式」から読む。
 // 集めた棋譜は手元(.kifu-cache/。.gitignoreに入れてある)にだけ置き、リポジトリにもアプリにも入れない。アプリに入れるのは、棋譜から数えた小さな数字だけ。
 // 私的利用(自分と友人が遊ぶゲームの調整)の範囲で使う(2026-11-25のユーザーの判断)。無料で運営されているサイトなので、1回ずつ間を空けて少しずつ読む。
 //
 // 使い方:
 //   node scripts/build/fetch-pro-kifu.mjs list  [--tournaments 名人戦,順位戦,...] [--max-pages 80]   棋戦の一覧のページを読み、.kifu-cache/index.jsonに1局ずつの見出しを足す
 //   node scripts/build/fetch-pro-kifu.mjs fetch [--per-era 300] [--shoreikai 400] [--gap 3000]       時代ごとに決めた数だけ選び、1局ずつCSAを.kifu-cache/games/<id>.csaに保存する(途中から続けられる)
-//   node scripts/build/fetch-pro-kifu.mjs ids --ids <id>,<id> [--gap 3000]                         見出しのある局を、idを指して読む(棋譜図鑑で選んだ局。docs/kifu-dex-design.md)
+//   node scripts/build/fetch-pro-kifu.mjs ids --ids <id>,<id> [--gap 3000]                         見出しのある局を、idを指して読む(棋譜図鑑で選んだ局。docs/design/kifu-dex-design.md)
 //   node scripts/build/fetch-pro-kifu.mjs stats                                                  集めた数を時代ごとに出す
 // Playwrightはリポジトリの依存に入れない(browser-check.mjsと同じ探し方)。
 

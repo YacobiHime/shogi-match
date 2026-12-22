@@ -126,7 +126,7 @@
           :style="risk.style"
           aria-hidden="true"
         ></div>
-        <!-- 技の演出(docs/move-waza-design.mdの4-2)。指した駒のマスに広がる光の輪と、ねらった駒のマスの赤い輪。 -->
+        <!-- 技の演出(docs/design/move-waza-design.mdの4-2)。指した駒のマスに広がる光の輪と、ねらった駒のマスの赤い輪。 -->
         <template v-if="wazaGlowView">
           <div
             v-if="wazaGlowView.burst"
@@ -137,7 +137,7 @@
             aria-hidden="true"
             data-waza-burst
           ></div>
-          <!-- 囲い・戦法の形を作る駒(★3から。玉に近い順に0.06秒ずつ。docs/formation-detect-design.mdの6-2)と、★5の盤の縁の光。 -->
+          <!-- 囲い・戦法の形を作る駒(★3から。玉に近い順に0.06秒ずつ。docs/design/formation-detect-design.mdの6-2)と、★5の盤の縁の光。 -->
           <div
             v-for="piece in wazaGlowView.pieces"
             :key="'waza-piece-' + wazaGlowView.id + '-' + piece.id"
@@ -165,7 +165,7 @@
           ></div>
         </template>
         <!--
-          決め手の演出(docs/jantama-reference-design.mdの10章)。詰ませた一手に、選んだ演出を9×9の升の上だけで流す。
+          決め手の演出(docs/design/jantama-reference-design.mdの10章)。詰ませた一手に、選んだ演出を9×9の升の上だけで流す。
           押せない(盤の操作を止めない)。黄色の面は使わず、金の光にも暗い縁を重ねる。
         -->
         <div
@@ -606,13 +606,13 @@ const props = defineProps({
     required: false,
     default: () => [],
   },
-  // 技の演出(docs/move-waza-design.mdの4-2)。指した駒のマス(USIの升)と、ねらった駒のマス。idが変わるたびに光り直す。
+  // 技の演出(docs/design/move-waza-design.mdの4-2)。指した駒のマス(USIの升)と、ねらった駒のマス。idが変わるたびに光り直す。
   wazaGlow: {
     type: Object as PropType<{ id: number; square: string; tier: string; mine: boolean; targets: string[]; pieces?: string[]; edge?: boolean; look?: string } | null>,
     required: false,
     default: null,
   },
-  // 決め手の演出(docs/jantama-reference-design.mdの10章)。kindは演出のid、squareは詰ませた升(USI)、msは長さ。idが変わるたびに流し直す。
+  // 決め手の演出(docs/design/jantama-reference-design.mdの10章)。kindは演出のid、squareは詰ませた升(USI)、msは長さ。idが変わるたびに流し直す。
   finishEffect: {
     type: Object as PropType<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>,
     required: false,
@@ -672,8 +672,8 @@ const props = defineProps({
     required: false,
     default: null,
   },
-  // 早送りで減っている時計(大会の対局で、相手が考えているあいだ。docs/tournament-match-presence-design.mdの15章)。
-  // 相手の心の声(自由対局の将棋AI(論理)。docs/disciple-mode-design.mdの43章)。上側の名札の右(compact)か下(standard)の空いた所に出す。
+  // 早送りで減っている時計(大会の対局で、相手が考えているあいだ。docs/design/tournament-match-presence-design.mdの15章)。
+  // 相手の心の声(自由対局の将棋AI(論理)。docs/design/disciple-mode-design.mdの43章)。上側の名札の右(compact)か下(standard)の空いた所に出す。
   // 縦の駒台の配置(portrait。スマホ)では出さない。
   opponentThought: {
     type: Object as PropType<{ id: number; lines: string[]; text: string } | null>,
@@ -726,7 +726,7 @@ const emit = defineEmits<{
   resize: [size: RectSize];
   move: [move: Move];
   edit: [change: PositionChange];
-  // 研究モードの局面編集(docs/research-mode-design.mdの3-5)。押したマスと持ち駒を知らせ、駒箱から置く・選んだ駒の操作に使う。
+  // 研究モードの局面編集(docs/design/research-mode-design.mdの3-5)。押したマスと持ち駒を知らせ、駒箱から置く・選んだ駒の操作に使う。
   squareClick: [square: string];
   handClick: [color: "black" | "white", type: string];
 }>();
@@ -2012,7 +2012,7 @@ const whitePlayerTimeSeverity = computed(() => {
   border-radius: 50%;
 }
 /*
- * 技の演出(docs/move-waza-design.mdの4-2)。指した駒のマスから光の輪が広がって消える(段階で色を変える。黄色は使わず、
+ * 技の演出(docs/design/move-waza-design.mdの4-2)。指した駒のマスから光の輪が広がって消える(段階で色を変える。黄色は使わず、
  * 銀は白、金は橙、虹は紫に暗い縁を重ねる)。ねらった駒は「ねらう駒＝赤」の決まりどおり赤い輪を2回脈打たせる。
  */
 .waza-burst {
@@ -2049,7 +2049,7 @@ const whitePlayerTimeSeverity = computed(() => {
   50% { opacity: 1; }
 }
 /*
- * 囲い・戦法の形を作る駒(docs/formation-detect-design.mdの6-2)。黄色の面は使わず、駒の縁を白い輪と系統の色(★の色)で光らせる。
+ * 囲い・戦法の形を作る駒(docs/design/formation-detect-design.mdの6-2)。黄色の面は使わず、駒の縁を白い輪と系統の色(★の色)で光らせる。
  * 光は1回だけで残さない。★5は盤の縁を虹色で一周光らせる。
  */
 .waza-piece {
@@ -2532,7 +2532,7 @@ const whitePlayerTimeSeverity = computed(() => {
   z-index: 30;
 }
 /*
- * 決め手の演出(docs/jantama-reference-design.mdの10章)。和風の5つ(墨・桜・雷・紅葉・金)。9×9の升の枠の中だけで流し、
+ * 決め手の演出(docs/design/jantama-reference-design.mdの10章)。和風の5つ(墨・桜・雷・紅葉・金)。9×9の升の枠の中だけで流し、
  * 長さは--fx-ms(0.9〜1.4秒)。升の強調ではないが、木目の上で消えないよう暗い縁を重ねる(黄色の面は使わない)。
  */
 .finish-fx {

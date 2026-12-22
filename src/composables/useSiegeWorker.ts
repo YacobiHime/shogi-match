@@ -1,4 +1,4 @@
-// 囲いで凌ぐ(docs/nyumon-mode-design.mdの23章)の攻め手をWorkerで考える。1手に1秒弱かかるので、画面の糸で動かすと盤が止まる。
+// 囲いで凌ぐ(docs/design/nyumon-mode-design.mdの23章)の攻め手をWorkerで考える。1手に1秒弱かかるので、画面の糸で動かすと盤が止まる。
 // Workerが使えない環境では、その場で考える。
 import SiegeWorker from "../core/school/castle-siege-worker.mjs?worker&inline";
 import { chooseSiegeMove } from "../core/school/castle-siege-ai.mjs";

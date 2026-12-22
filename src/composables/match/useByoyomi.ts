@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { byoyomiRing, byoyomiSound } from "../../core/match/byoyomi.mjs";
 
 /*
- * 大会の秒読みの演出(docs/tournament-match-presence-design.mdの7章)。
+ * 大会の秒読みの演出(docs/design/tournament-match-presence-design.mdの7章)。
  * プレイヤーの手番ごとに残り秒を数え、10秒から1秒ごとに音を鳴らす。0秒で「時間いっぱい」と出して止まり、負けにはしない。
  * 閃き・図鑑・開幕の札などのあいだ(paused)と、画面を隠しているあいだは数えない。
  */

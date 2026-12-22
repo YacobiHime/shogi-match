@@ -1,4 +1,4 @@
-// ホームの「つぎはこれ」の、竜王戦の部分(docs/home-next-adaptive-design.mdの13章)。
+// ホームの「つぎはこれ」の、竜王戦の部分(docs/design/home-next-adaptive-design.mdの13章)。
 // 期の途中なら「次の相手の対策」か「続きを指す」、期が終わったら「次の期へ」。文は、期の中の対局の数で言い換える。
 // 期の画面の形(describeSeasonのpending)と、小さな数だけを受け取る。画面と保存に依存しない。
 

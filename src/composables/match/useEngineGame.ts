@@ -28,7 +28,7 @@ const MAX_TIME_MS = 60000;
 class Cancelled extends Error {}
 
 /*
- * 本局(docs/tournament-relay-design.mdの20章)を、対局用とは別の軽いエンジンで本当に指す。
+ * 本局(docs/design/tournament-relay-design.mdの20章)を、対局用とは別の軽いエンジンで本当に指す。
  * 回戦の全局を同時に指す(20-9)。エンジンはengines台(既定1台)を並べ、各局の1回ずつの読みを順に割り当てる。
  * どの局の読みを先にするかはsetPriorityの関数で決める(小さいほど先。画面は、見ている局と、表示が追いついた局を先にする)。
  * 終わった本局は中継の保存(relay-store.mjs)に残し、次からはすぐ渡す。指している途中の手は1手ごとに残し、
@@ -98,7 +98,7 @@ export function useEngineGame({ engineFactory, storage }: EngineGameDeps) {
           const { moves, nodes, multiPv, searchMoves, threads, base } = item.request;
           worker.applyStrengthOptions({ multiPv: Math.max(1, multiPv) });
           await worker.setSearchThreads(threads ?? 1);
-          // 駒落ちの局は、はじめの局面から(docs/disciple-mode-design.mdの37章)。
+          // 駒落ちの局は、はじめの局面から(docs/design/disciple-mode-design.mdの37章)。
           worker.setPosition(`${base || "startpos"}${moves.length ? ` moves ${moves.join(" ")}` : ""}`);
           item.resolve(await worker.go({ nodes, maxTimeMs: MAX_TIME_MS, searchMoves }));
         } catch (error) {

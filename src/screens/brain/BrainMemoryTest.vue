@@ -1,6 +1,6 @@
 <template>
   <!--
-    記憶テスト(docs/brain-training-design.mdの11-6)。15個の言葉を60秒見て、順番どおりに思い出す。
+    記憶テスト(docs/design/brain-training-design.mdの11-6)。15個の言葉を60秒見て、順番どおりに思い出す。
     方法を教える前に1回(前の記録)、6週間のコースのあとにもう1回(後の記録)。
   -->
   <section class="brain-game brain-memory-test" aria-label="記憶テスト" data-brain-memory-test>

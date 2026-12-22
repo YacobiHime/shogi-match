@@ -1,4 +1,4 @@
-// 自分の記憶の宮殿を作る(docs/brain-training-design.mdの11-6のステップ1)。
+// 自分の記憶の宮殿を作る(docs/design/brain-training-design.mdの11-6のステップ1)。
 // 場所の種類を選び、カードの束から自分の場所にあるものを歩く順番に並べる。名前の変更・入れ替え・消す(取り消せる)。
 // 宮殿は10か所でできあがり、1つ30か所まで、3つまで(使い分けで混ざりを防ぐ。B14)。画面と保存の仕組みに依存しない。
 
@@ -23,7 +23,7 @@ function cleanName(value, max) {
 
 /**
  * 1か所(名前・絵・似た場所の組・動きの種類)。名前が空なら捨てる。
- * kindは「その場所でできる動き」の種類(docs/brain-training-design.mdの14-9)。束のカードは名前から決めて残すので、名前を自分の呼び方に変えても変わらない。
+ * kindは「その場所でできる動き」の種類(docs/design/brain-training-design.mdの14-9)。束のカードは名前から決めて残すので、名前を自分の呼び方に変えても変わらない。
  */
 export function cleanLocus(value) {
   if (!isPlainObject(value)) return null;

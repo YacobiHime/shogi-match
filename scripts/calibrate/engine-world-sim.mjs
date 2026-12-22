@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 観戦する対局をエンジンが本当に指す形(docs/tournament-relay-design.mdの20章)の段階0の見積もり。
+// 観戦する対局をエンジンが本当に指す形(docs/design/tournament-relay-design.mdの20章)の段階0の見積もり。
 // CPU同士の自己対局で測ったLvごとの強さ(scripts/calibrate/cpu-level-selfplay.mjs の --out のJSON)から、
 // 名簿の棋士どうしをエンジンで指させたときの勝率を出し、いまの自動対局(Elo式)と比べる。エンジンは使わない。
 //

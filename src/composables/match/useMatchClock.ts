@@ -10,7 +10,7 @@ import {
 } from "../../core/match/time-control.mjs";
 
 /*
- * 大会の対局の持ち時間(docs/tournament-match-presence-design.mdの15章)。
+ * 大会の対局の持ち時間(docs/design/tournament-match-presence-design.mdの15章)。
  * プレイヤーの時計は実際の時間で減り、使い切ったら秒読み(0秒でも負けにはしない)。
  * 相手(CPU)の時計は、1手ごとに決めた「考えた時間」を、考えているあいだに早送りで減らす。
  */

@@ -26,7 +26,7 @@ function playUntilCeremony(run, outcome) {
   throw new Error('表彰式が出ない');
 }
 
-describe('相手の選手のステータス(docs/team-battle-design.mdの20章の3の1)', () => {
+describe('相手の選手のステータス(docs/design/team-battle-design.mdの20章の3の1)', () => {
   it('次の相手は、学校・席・学年・強さ・得意戦法・能力・羽音の一言(「君の次の相手」)が見える', () => {
     const run = school(3);
     const status = teamPlayerStatus(run, run.pending.opponentId);

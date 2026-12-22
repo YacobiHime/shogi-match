@@ -1,7 +1,7 @@
-// 団体戦の段階ごとの表彰式(docs/team-battle-design.mdの20章)。画面に依存しない。
+// 団体戦の段階ごとの表彰式(docs/design/team-battle-design.mdの20章)。画面に依存しない。
 // 表彰式の記録(run.ceremony)は、段階が終わったときに team-battle.mjs が作る(closeSchoolStage・finishRun)。
 // ここでは、その段階の表と試合から、団体の部(3位・準優勝・優勝)・個人の部・自分の学校の成績・記念撮影・一言・賞状を決める。
-// 羽音は敬語と「！」なし(docs/hanane-character.md)。百花は明るく「！」を使う(0章)。
+// 羽音は敬語と「！」なし(docs/guide/hanane-character.md)。百花は明るく「！」を使う(0章)。
 
 import { SCHOOL_SEATS, SCHOOL_STAGES, TEAM_FORMATS, TEAM_USER_ID, USER_TEAM } from './team-battle.mjs';
 

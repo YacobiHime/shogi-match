@@ -1,5 +1,5 @@
 /**
- * やこびノートの「戦型」の項目の表(docs/player-world-note-design.mdの8-3)。
+ * やこびノートの「戦型」の項目の表(docs/design/player-world-note-design.mdの8-3)。
  * レーティングの記録の使用状況(player-rating.mjsのusage。対局ごとに戦型・戦法・囲いの名前の勝ち負けを数えたもの)から、
  * 使用率と勝率の表を作る。新しい記録は足さない(数え方は今までの記録のまま)。
  *

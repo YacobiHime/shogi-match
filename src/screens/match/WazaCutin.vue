@@ -1,6 +1,6 @@
 <template>
   <!--
-    技の演出の帯(docs/move-waza-design.mdの4-2)。盤の上に重ねる(押せない。盤の操作を止めない)。
+    技の演出の帯(docs/design/move-waza-design.mdの4-2)。盤の上に重ねる(押せない。盤の操作を止めない)。
     自分の技は盤の真ん中に大きく、相手の技と1局で2回目からの技は盤の上の端に小さく。段階は★と色(銀・金・虹)。
   -->
   <div
@@ -15,7 +15,7 @@
     :data-waza-tier="cutin.tier"
   >
     <div class="waza-cutin__band">
-      <!-- ★4からの大きな紋(帯の後ろに薄く)と、進化のもとの名前(消し線。docs/formation-detect-design.mdの6-1・6-3)。 -->
+      <!-- ★4からの大きな紋(帯の後ろに薄く)と、進化のもとの名前(消し線。docs/design/formation-detect-design.mdの6-1・6-3)。 -->
       <WazaMon v-if="cutin.mon && cutin.monBig" class="waza-cutin__bigmon" :mon="cutin.mon" data-waza-bigmon />
       <span v-if="cutin.prev" class="waza-cutin__prev" data-waza-prev><s>{{ cutin.prev }}</s> →</span>
       <span class="waza-cutin__kind">{{ cutin.kindLabel }}</span>

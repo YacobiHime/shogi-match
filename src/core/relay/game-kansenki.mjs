@@ -1,4 +1,4 @@
-// ふつうの大会の対局の観戦記(docs/mate-finish-design.md)。記事の形は kansenki-writer.mjs の writeArticle
+// ふつうの大会の対局の観戦記(docs/design/mate-finish-design.md)。記事の形は kansenki-writer.mjs の writeArticle
 // (見出し・副見出し・リード・小見出しつきの段落・局後・形勢の線)。ここは対局画面から渡す材料をそのまま渡す入口。
 
 import { writeArticle } from './kansenki-writer.mjs';

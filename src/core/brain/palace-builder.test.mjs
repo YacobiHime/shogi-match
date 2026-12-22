@@ -111,7 +111,7 @@ describe('宮殿づくり', () => {
   });
 });
 
-describe('自分で書いた場所(docs/brain-training-design.mdの15-4)', () => {
+describe('自分で書いた場所(docs/design/brain-training-design.mdの15-4)', () => {
   const start = () => createPalace([], { place: 'home' }).palace;
 
   test('文字で書いた名前の場所を、歩く順に足せる。前後の空白は取り、16字までに切る', () => {

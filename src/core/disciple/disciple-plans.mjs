@@ -1,4 +1,4 @@
-// 師匠の1年の棋士が序盤に使う作戦(戦法＋囲い)の目録(docs/disciple-mode-design.mdの35章)。
+// 師匠の1年の棋士が序盤に使う作戦(戦法＋囲い)の目録(docs/design/disciple-mode-design.mdの35章)。
 // 作戦の手順は書き写さず、定跡補助の定義(opening-guide.mjs。定跡エディターの上書きデータを含む)をそのまま使う。
 // ここでは、どの組を1枚のカードにするか・段・相手の飛車の向き・囲いの続きだけを持つ。
 // 全部のカードと続きは、先後とも案内の手だけで完成まで指せることをテストで確かめる(disciple-plans.test.mjs)。
@@ -92,7 +92,7 @@ export const PLAN_CARDS = Object.freeze(CARD_ROWS.map(([strategyId, castleId, ti
 })));
 const CARD_BY_ID = new Map(PLAN_CARDS.map((card) => [card.id, card]));
 
-/** 師匠が作った定跡(自作・みんなの定跡。docs/custom-opening-design.mdの12章)のカードのidの頭。 */
+/** 師匠が作った定跡(自作・みんなの定跡。docs/design/custom-opening-design.mdの12章)のカードのidの頭。 */
 export const MASTER_CARD_PREFIX = 'my:';
 const masterCards = new Map();
 
@@ -133,7 +133,7 @@ export const planCard = (id) => CARD_BY_ID.get(id) ?? (typeof id === 'string' &&
 export const masterCardId = (openingId) => `${MASTER_CARD_PREFIX}${openingId}`;
 
 /**
- * 弟子が定跡をたどれる自分の手の数(docs/custom-opening-design.mdの12章)。
+ * 弟子が定跡をたどれる自分の手の数(docs/design/custom-opening-design.mdの12章)。
  * 作戦の能力値が高いほど長い手順を覚え、その作戦を指しこむ(熟練度)ほど先まで指せる。
  * 作戦Lv12・熟練10で7手、Lv30・熟練50で13手、Lv49・熟練100で21手。ふつうのCPUは16手まで。
  * @param {number} planLevel 作戦の能力値のLv

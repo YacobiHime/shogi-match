@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 世界の物差し(docs/tournament-strength-spread-design.md)の確かめ。プレイヤーに竜王戦を何期も指させ、
+// 世界の物差し(docs/design/tournament-strength-spread-design.md)の確かめ。プレイヤーに竜王戦を何期も指させ、
 // 居場所(どの組に落ち着くか)・竜王を取る見込み・1局ごとの勝率を測る。勝ち負けは、指すLvの差からEloの式(1Lv=R60)で決める。
 //
 // 使い方: node scripts/calibrate/tournament-career-sim.mjs [--careers 40] [--seasons 20] [--level 20] [--scale 3] [--spread 0.6] [--growth 0,0.3,0.5]

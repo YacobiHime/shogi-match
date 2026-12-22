@@ -2,7 +2,7 @@ import { ref, shallowRef } from "vue";
 import type { ShogiEngine } from "../core/ai/engine.js";
 
 /**
- * 研究モードの検討(docs/research-mode-design.mdの3-3)。1つのエンジンで今の局面を読み続け、途中の候補と読みの情報を出す。
+ * 研究モードの検討(docs/design/research-mode-design.mdの3-3)。1つのエンジンで今の局面を読み続け、途中の候補と読みの情報を出す。
  * 同じエンジンは一度に1つの探索しか処理できないので、新しい局面を読む前に、前の探索を止めて bestmove を待つ。
  * 古い局面の読みが新しい局面に出ないよう、読みごとに世代の印を付け、古い世代の知らせは捨てる。
  */

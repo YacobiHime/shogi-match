@@ -1,4 +1,4 @@
-// 大会を途中でやめる(docs/tournament-withdraw-design.md)。竜王戦・名人戦は「棄権」: 残りの対局を不戦敗にして、
+// 大会を途中でやめる(docs/design/tournament-withdraw-design.md)。竜王戦・名人戦は「棄権」: 残りの対局を不戦敗にして、
 // 期はほかの棋士どうしで最後まで決める(期の結果・昇級降級・名簿は、ふつうに期が終わったときと同じ)。
 // 不戦敗は盤で指していないので、印(forfeit)を付け、レーティングや統計の解析には入れない。画面と保存に依存しない。
 
@@ -74,14 +74,14 @@ export function withdrawOptions({ ryuoSeason = null, meijinSeason = null, shorei
       note: 'いまのクラスからは続けられません。経歴には、ここまでの成績が残ります。',
     });
   }
-  // 団体戦(docs/team-battle-design.md)。終わっていない大会だけ。経歴には「棄権」と残る。
+  // 団体戦(docs/design/team-battle-design.md)。終わっていない大会だけ。経歴には「棄権」と残る。
   if (teamRun && teamRun.phase !== 'done') {
     options.push({
       id: 'team', label: '団体戦', action: '棄権する',
       note: 'この大会は、ここで終わります。経歴には「棄権」と残ります。',
     });
   }
-  // 棋士の1年(docs/pro-year-design.md)。やめると、今年度と前の年度の記録は消える(賞状帳の賞状は残る)。
+  // 棋士の1年(docs/design/pro-year-design.md)。やめると、今年度と前の年度の記録は消える(賞状帳の賞状は残る)。
   if (proYear) {
     options.push({
       id: 'pro-year', label: '棋士の1年', action: 'やめる',

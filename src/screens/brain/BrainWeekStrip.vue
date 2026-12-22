@@ -1,6 +1,6 @@
 <template>
   <!--
-    今週の判子の帯(docs/brain-training-design.mdの14-4の柱2)。月曜はじまりの7日に、練習した日の判子(計算力は朱の丸「計」、記憶力は藍の角「記」。
+    今週の判子の帯(docs/design/brain-training-design.mdの14-4の柱2)。月曜はじまりの7日に、練習した日の判子(計算力は朱の丸「計」、記憶力は藍の角「記」。
     色と形の両方で分ける。U:7-3)。下に週の目安(計算力3回・記憶力5回)。届かなくても何も言わない(D:9-2、14-3のB30)。
   -->
   <section class="brain-week" aria-label="今週の判子" data-brain-week>

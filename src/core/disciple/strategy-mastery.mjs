@@ -1,4 +1,4 @@
-// 戦法熟練度(docs/disciple-mode-design.mdの34-10)。
+// 戦法熟練度(docs/design/disciple-mode-design.mdの34-10)。
 // 「理由で指す」棋士は、定跡の手順が終わったあと(棒銀なら銀が出て相手の駒とぶつかる手前まで)の続きだけ、
 // 評価関数(対局用のエンジン)で何手か指す。ふつうの対局で定跡補助が終わったあとに最善手の案内が出るのと同じ考え。
 // 熟練度が大きいほど、エンジンで指す手の数と、その手の探索量が増える。画面と保存に依存しない。
@@ -77,7 +77,7 @@ export function masteryForLevel(level) {
   return clamp(Math.round(((Number(level) || 12) - 12) / 37 * 80), 0, 80);
 }
 
-/** 得意戦法の順で熟練度に掛ける割合のいちばん低いところ(いちばんよく指す戦法は1倍。docs/disciple-mode-design.mdの45章)。 */
+/** 得意戦法の順で熟練度に掛ける割合のいちばん低いところ(いちばんよく指す戦法は1倍。docs/design/disciple-mode-design.mdの45章)。 */
 export const STYLE_MASTERY_FLOOR = 0.55;
 
 /**

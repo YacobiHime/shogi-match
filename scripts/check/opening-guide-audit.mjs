@@ -1,4 +1,4 @@
-// 定跡補助の監査の一覧を出す(開発用。docs/opening-guide-integrity-design.mdの6章)。
+// 定跡補助の監査の一覧を出す(開発用。docs/design/opening-guide-integrity-design.mdの6章)。
 // 本番と同じデータ(エディターの保存を読んだ定義)で、完成形と手順の食い違い・合わない組・手順にない駒を動かす案内を並べる。
 // 使い方: node scripts/check/opening-guide-audit.mjs
 import { createRequire } from "node:module";

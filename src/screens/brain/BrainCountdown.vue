@@ -1,6 +1,6 @@
 <template>
   <!--
-    「よーい…はじめ！」(docs/brain-training-design.mdの14-4の柱4)。時間を測る種目の始めに0.9秒だけ出して、溜めを作る(D:2-2)。
+    「よーい…はじめ！」(docs/design/brain-training-design.mdの14-4の柱4)。時間を測る種目の始めに0.9秒だけ出して、溜めを作る(D:2-2)。
     押せばすぐ始まる(待たせない。D:3-3)。字が跳ねるのは見た目だけで、prefers-reduced-motionでは跳ねない。
   -->
   <button type="button" class="brain-countdown" data-brain-countdown :aria-label="`${word}（押すとすぐ始まる）`" @click="finish">

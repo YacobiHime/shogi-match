@@ -1,4 +1,4 @@
-// 効果音を、音のファイルを使わずにその場で作って鳴らす部品(docs/sound-design.md)。
+// 効果音を、音のファイルを使わずにその場で作って鳴らす部品(docs/design/sound-design.md)。
 // 音の形(どの高さを、いつ、どれだけ)は core/ の数字の表(celebration-sound.mjs・ui-sound.mjsなど)で決め、ここは鳴らすだけ。
 // 鳴らし方はノベルの場面の効果音(novel-audio.tsのsfx)と同じ。効果音のオン/オフ(core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 

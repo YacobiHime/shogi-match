@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_REASON_LEVEL, REASON_LEVELS, normalizeReasonLevel, reasonEquivalentLevel, reasonLevels, reasonStrengthOptions } from './reason-opponent.mjs';
 import { readFileSync } from 'node:fs';
 
-describe('自由対局の将棋AI(論理)(docs/disciple-mode-design.mdの41章)', () => {
+describe('自由対局の将棋AI(論理)(docs/design/disciple-mode-design.mdの41章)', () => {
   it('強さは能力値のLvで選び、4つをそろえる。範囲の外や壊れた値は近いLvへ', () => {
     expect(REASON_LEVELS).toContain(DEFAULT_REASON_LEVEL);
     expect(normalizeReasonLevel(31)).toBe(30);

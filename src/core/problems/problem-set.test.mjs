@@ -382,7 +382,7 @@ describe("将棋問題集の進み具合", () => {
   });
 });
 
-describe("「つぎはこれ」の5問の練習(docs/first-play-design.mdの6-1)", () => {
+describe("「つぎはこれ」の5問の練習(docs/design/first-play-design.mdの6-1)", () => {
   const ids = (problems) => problems.map(({ id }) => id);
   it("練習問題は、まだ解いていない問題から", () => {
     const first = PROBLEMS[0].id;

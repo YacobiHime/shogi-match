@@ -2,7 +2,7 @@ import { humanSettingsForLevel } from './human-model.mjs';
 
 // CPUの強さは「技量」(0〜1)という1つの値から、探索量や候補選択の設定を連続的に決める。
 // 各レベルは、CPU同士の自動対局で従来の強さを目安に校正する（多少の弱化は許容）。
-// (scripts/calibrate/cpu-level-selfplay.mjs、docs/difficulty-calibration.md)。
+// (scripts/calibrate/cpu-level-selfplay.mjs、docs/results/difficulty-calibration.md)。
 
 const MIN_NODES = 50;
 export const TOP_NODES = 480000;
@@ -117,7 +117,7 @@ export function strengthParametersForSkill(skill) {
 
 /**
  * もとの校正(2026-09-27〜10-19のLv0〜40)。強さの設定(探索量・候補の選び方)は、このLv(小数も可)で引く。
- * 表示のLv(CPU_STRENGTH_PRESETS)は、2026-10-22の段級位の作り直し(docs/level-ladder-design.md)で、
+ * 表示のLv(CPU_STRENGTH_PRESETS)は、2026-10-22の段級位の作り直し(docs/design/level-ladder-design.md)で、
  * このLvのどこの強さを使うか(source)を持つ形にした。表示名・識別値はこの表では使わない。
  * Lv1〜10はロジックAIで指していた(新しい表では使わない)。
  */
@@ -175,11 +175,11 @@ export function calibrationSkill(source) {
 }
 
 /**
- * 表示のLvと段級位(2026-10-22の作り直し、2026-10-23に下へ9つ足して50段階。docs/level-ladder-design.md)。
+ * 表示のLvと段級位(2026-10-22の作り直し、2026-10-23に下へ9つ足して50段階。docs/design/level-ladder-design.md)。
  * - Lv0はそのまま、Lv1〜9は24級〜16級(ロジックAIで指す)、Lv10〜24は15級〜1級(1級位に1Lv)、
  *   Lv25〜44はアマ初段〜七段(六段までは1つの段に3Lv、七段は2Lv)、Lv45〜48はプロの道、Lv49「藤井聡太並み」は設定を変えない。
  * - sourceは、もとの校正(CALIBRATION_PRESETS)のどのLv(小数)の強さを使うか。自己対局で隣の差が等しくなるように測って決める
- *   (docs/difficulty-calibration.md の2026-10-22・2026-10-23の節。人間らしいCPUを入れたあとにLv19〜22が崖になっていたので、
+ *   (docs/results/difficulty-calibration.md の2026-10-22・2026-10-23の節。人間らしいCPUを入れたあとにLv19〜22が崖になっていたので、
  *   2026-11-13に強さの曲線を測り直し、Lv19〜48を1Lvあたり約90(自己対局)の等しい間隔にした。Lv19以下はそのまま。同じ文書の「大会の棋士の強さの差の確かめ」。
  *   2026-11-14にLv28〜48を2つおきの近い組で測り直し、強さがsourceにほぼ比例していたので、Lv28〜48を1Lvあたり約109の等しい間隔にした。同じ文書の「Lv28〜48を近い組で測り直した」)。10以下はロジックAIのLv(小数)で指す(logicLevelOf)。
  *   skillはsourceでの技量(棋風の詰みの見え方などに使う)。
@@ -403,7 +403,7 @@ export function calibratedHybridSearchSettings(level, settings) {
     shallowReadRate: level >= 20 ? 0 : a + (b - a) * (level - lo) / (hi - lo),
     shallowTemperature: level === 11 ? 360 : level === 12 ? 320 : level === 13 ? 175 : level >= 15 ? 70 : 420 - (level - 11) * 87.5,
     shallowDepth: level <= 12 ? 1 : level < 15 ? 2 : 4,
-    // 人間らしいCPU(docs/cpu-human-model-design.md): 見えにくさつきの気づき・判断のぶれ・指す前の確認。
+    // 人間らしいCPU(docs/design/cpu-human-model-design.md): 見えにくさつきの気づき・判断のぶれ・指す前の確認。
     ...(HUMAN_MODEL_DEFAULT ? { human: humanSettingsForLevel(level) } : {}),
   };
 }

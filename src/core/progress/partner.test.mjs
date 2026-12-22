@@ -27,7 +27,7 @@ function memoryStorage() {
   };
 }
 
-describe('相棒(docs/jantama-reference-design.mdの11章)', () => {
+describe('相棒(docs/design/jantama-reference-design.mdの11章)', () => {
   it('はじめはやこび姫で、対局中に話す相棒はいない(今の助言のまま)', () => {
     const state = emptyPartnerState();
     expect(state.selected).toBe('yakobihime');
@@ -125,7 +125,7 @@ describe('相棒の掛け声', () => {
     expect(Object.values(PARTNER_PRAISE_EVENTS)).toEqual(['god', 'reversal', 'defense']);
   });
 
-  it('羽音は「！」と敬語を使わない(docs/hanane-character.md)', () => {
+  it('羽音は「！」と敬語を使わない(docs/guide/hanane-character.md)', () => {
     const texts = Object.values(PARTNER_LINES.hanane).flat().map((line) => line.text);
     for (const text of texts) {
       expect(text).not.toMatch(/[！!]/);
@@ -133,7 +133,7 @@ describe('相棒の掛け声', () => {
     }
   });
 
-  it('百花は敬語を使わない(同級生。docs/team-battle-design.mdの0章)', () => {
+  it('百花は敬語を使わない(同級生。docs/design/team-battle-design.mdの0章)', () => {
     const texts = Object.values(PARTNER_LINES.momoka).flat().map((line) => line.text);
     for (const text of texts) expect(text).not.toMatch(/です|ます|ございま|ください/);
   });

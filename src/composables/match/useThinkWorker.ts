@@ -1,4 +1,4 @@
-// 理由で指す棋士の考え方(reason-think.mjs)を、Workerで動かす(docs/disciple-mode-design.mdの34-17)。
+// 理由で指す棋士の考え方(reason-think.mjs)を、Workerで動かす(docs/design/disciple-mode-design.mdの34-17)。
 // 1手に1〜2秒かかるので、画面の糸で動かすと観戦の盤が止まる。Workerが使えない環境では、その場で考える。
 import ThinkWorker from "../../core/ai/reason-think-worker.mjs?worker&inline";
 import { thinkHere } from "../../core/ai/reason-think.mjs";
@@ -9,11 +9,11 @@ type ThinkRequest = {
   era?: string | null;
   /** 心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。 */
   rules?: { id: string; good: boolean; keys: string[]; w: number }[] | null;
-  /** 初めからの手(USI)。自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)。 */
+  /** 初めからの手(USI)。自分の駒の往復を選ばない(docs/design/magic-move-design.mdの6章の1)。 */
   history?: readonly string[] | null;
-  /** 妙手のスキルが働く確率(docs/magic-move-design.mdの5章)。 */
+  /** 妙手のスキルが働く確率(docs/design/magic-move-design.mdの5章)。 */
   magic?: number;
-  /** 次に指すのが何手目か(序盤の角打ちを控える。docs/cpu-human-model-design.mdの15章)。 */
+  /** 次に指すのが何手目か(序盤の角打ちを控える。docs/design/cpu-human-model-design.mdの15章)。 */
   ply?: number | null;
 };
 

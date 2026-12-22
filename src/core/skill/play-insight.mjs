@@ -1,5 +1,5 @@
 /**
- * 自由対局の中身の記録(docs/home-next-adaptive-design.mdの5章。段階2)。
+ * 自由対局の中身の記録(docs/design/home-next-adaptive-design.mdの5章。段階2)。
  * レーティングの対象の自由対局を、終局後に裏で浅く解析し(composables/match/usePlayInsightAnalysis.ts)、
  * 1局ずつの小さな要約にして、直近20局分を残す。見立て(core/home/play-coach.mjs)が、内容の強さと弱点の練習に使う。
  * 画面に依存しない。
@@ -17,7 +17,7 @@ export const PLAY_INSIGHT_KEY = 'yacobihime:shogi-match:play-insight:v1';
 /** 覚えておく対局の数。 */
 export const MAX_INSIGHT_GAMES = 20;
 /** 解析を待つ対局の数の上限(解析できない環境で溜まり続けないように)。 */
-/** 解析を待つ対局の数(大会の対局も数えるので多めに。docs/home-next-adaptive-design.mdの14章)。 */
+/** 解析を待つ対局の数(大会の対局も数えるので多めに。docs/design/home-next-adaptive-design.mdの14章)。 */
 const MAX_QUEUE = 30;
 /** 1手の損失の上限と、損を測らない形勢(ryuo-stats.mjs・skill-estimate.mjsと同じ)。 */
 const LOSS_CAP = 1000;
@@ -59,7 +59,7 @@ function validPhase(phase) {
 export const LOSS_AXES = Object.freeze(['opening', 'middle', 'ending', 'attack', 'defense']);
 export const RATE_AXES = Object.freeze(['reading', 'stability', 'mate', 'vision', 'idea']);
 /**
- * 2026-10-30に足した割合の軸(docs/player-abilities-design.mdの13-7)。前の要約にはないので、なくても正しい要約とする。
+ * 2026-10-30に足した割合の軸(docs/design/player-abilities-design.mdの13-7)。前の要約にはないので、なくても正しい要約とする。
  * - vision: 視野。測れた手のうち、駒をタダで取られる形にした・タダの駒を取り逃した(どちらも損300以上)手の割合
  * - idea: 発想。最善手が名前の付いた手筋の形か捨て駒の局面で、その手を指した割合
  */
@@ -200,7 +200,7 @@ function validVia(via) {
 
 /**
  * 弱点の練習を始めたことを残す(練習は対局2局に1回まで、同じ弱点を続けない)。gamesは、そのときのレーティングの対局数。
- * viaは練習の行き先(docs/first-play-design.mdの6-1)。弱点ごとに前の行き先を残し、教室の章を終えたあとの問題集と今までの練習を交互にする。
+ * viaは練習の行き先(docs/design/first-play-design.mdの6-1)。弱点ごとに前の行き先を残し、教室の章を終えたあとの問題集と今までの練習を交互にする。
  * @param {ReturnType<typeof createPlayInsight>} insight
  * @param {{ kind: string, games: number, via?: string }} practice
  */

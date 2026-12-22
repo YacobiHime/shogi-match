@@ -9,7 +9,7 @@ import { STORY_EPISODES, episodeState, mainEpisodeOpen } from './story-mode.mjs'
 
 const errors = (problems) => problems.filter((problem) => problem.level === 'error');
 
-describe('台本のファイル(src/story/scenes。docs/novel-scene-design.mdの12-4)', () => {
+describe('台本のファイル(src/story/scenes。docs/design/novel-scene-design.mdの12-4)', () => {
   it('どの台本もまちがいがなく、ファイルの名前とidが同じ', () => {
     expect(librarySceneIds()).toContain(SAMPLE_SCENE_ID);
     for (const id of librarySceneIds()) {
@@ -63,8 +63,8 @@ describe('物語のメインの話(12-6)', () => {
   });
 });
 
-describe('作り方ガイドが語彙とそろっている(docs/novel-authoring-guide.md)', () => {
-  const guide = readFileSync(new URL('../../../docs/novel-authoring-guide.md', import.meta.url), 'utf8');
+describe('作り方ガイドが語彙とそろっている(docs/guide/novel-authoring-guide.md)', () => {
+  const guide = readFileSync(new URL('../../../docs/guide/novel-authoring-guide.md', import.meta.url), 'utf8');
   it('人物・表情・動き・漫符・画面・色・背景・効果音・文・登場の向きのidを、ガイドの表に全部書いてある', () => {
     const ids = [
       ...Object.keys(NOVEL_CHARACTERS), ...Object.values(NOVEL_CHARACTERS).flatMap((c) => c.faces), ...Object.keys(NOVEL_ACTS),

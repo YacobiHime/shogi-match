@@ -5,7 +5,7 @@ const head = '# 題\nid: t-1\nbg: classroom\ncast: hanane momoka\nsummary: あ�
 const read = (body, header = head) => parseNovelScript(header + body);
 const errorsOf = (result) => result.problems.filter((problem) => problem.level === 'error');
 
-describe('台本のテキストを読む(docs/novel-scene-design.mdの12-3)', () => {
+describe('台本のテキストを読む(docs/design/novel-scene-design.mdの12-3)', () => {
   it('頭の項目・地の文・台詞・表情の呼び名', () => {
     const { scene, problems } = read(': 地の文。\n羽音: やあ。\n百花(苦笑い): えへへ！\nmomoka(worried): どうしよう！');
     expect(errorsOf({ problems })).toEqual([]);

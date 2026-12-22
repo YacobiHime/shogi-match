@@ -5,7 +5,7 @@
 // - 昇段(勝数規定・順位戦・タイトル・竜王戦の昇段規定)
 // - 将棋大賞
 // - 最初の名簿の、過去のタイトル獲得の履歴と通算勝数
-// 数値は、実物の制度を簡略にした仮の値。設計は docs/tournament-design.md の「棋界の1年」。
+// 数値は、実物の制度を簡略にした仮の値。設計は docs/design/tournament-design.md の「棋界の1年」。
 
 import { gauss } from './ryuo-random.mjs';
 import { PRO_MEAN_RATING, winProbability } from './ryuo-strength.mjs';
@@ -217,7 +217,7 @@ export function assignJunni(roster, rng) {
     for (let count = 0; count < JUNNI_SIZES[cls] && index < order.length; count += 1, index += 1) order[index].member.junni = cls;
   }
   // 残りは、強い順(ゆらぎ込み)にC級2組の定員まで。45歳を過ぎたベテランは後ろに回し、あふれた棋士はフリークラス
-  // (実物のC級2組の平均はC級1組とほぼ同じ1544。docs/rating-realism-design.md)。
+  // (実物のC級2組の平均はC級1組とほぼ同じ1544。docs/design/rating-realism-design.md)。
   const rest = order.slice(index)
     .map(({ member, score }) => ({ member, score: score - (member.age > 45 ? 120 : 0) }))
     .sort((a, b) => b.score - a.score)
@@ -277,7 +277,7 @@ function rebalanceJunni(roster) {
   }
 }
 
-// ---- 順位戦の世界(docs/player-world-note-design.mdの2章)
+// ---- 順位戦の世界(docs/design/player-world-note-design.mdの2章)
 //
 // 順位戦のクラスごとの順位の並び・降級点・名人は、名簿のroster.junniに1つだけ持つ。
 // 棋士のmember.junniと名簿の名人(roster.titles.meijin)は、ここから写す控え(writeJunniToMembers)。ほかでは書き換えない。
@@ -568,9 +568,9 @@ export function playLeagueYear(roster, season, rng) {
       if (isMember(entry.loser)) addResult(roster.players[entry.loser], false, detail(entry.loser));
     }
   }
-  // 順位戦の世界(roster.junni)がある名簿では、順位戦と名人は名人戦の期でだけ進める(junni-world.mjs。docs/player-world-note-design.md)。
+  // 順位戦の世界(roster.junni)がある名簿では、順位戦と名人は名人戦の期でだけ進める(junni-world.mjs。docs/design/player-world-note-design.md)。
   const meijinChallenger = roster.junni ? null : playJunni(roster, rng);
-  // タイトル戦も、ほかの対局と同じくレーティングの差どおりの勝率で決める(docs/rating-realism-design.md)。
+  // タイトル戦も、ほかの対局と同じくレーティングの差どおりの勝率で決める(docs/design/rating-realism-design.md)。
   const ratingOf = (member) => member.rating;
   const titleResults = playOtherTitles(roster, rng, { no: season.no, meijinChallenger, ratingOf, skipMeijin: Boolean(roster.junni) });
   for (const member of pros(roster)) {

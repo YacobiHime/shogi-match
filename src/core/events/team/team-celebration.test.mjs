@@ -42,7 +42,7 @@ function playToNational() {
   return { run, last };
 }
 
-describe('優勝の記録(docs/team-battle-design.mdの21章)', () => {
+describe('優勝の記録(docs/design/team-battle-design.mdの21章)', () => {
   it('地区大会で優勝すると、まだ見ていないインタビューが残り、決めた試合は優勝の段階を持つ', () => {
     const { run, last } = playUntilCeremony(school(5), 'win');
     expect(run.celebrations).toEqual({ district: { seen: false } });

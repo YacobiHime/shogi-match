@@ -2,7 +2,7 @@
 // 1局に何回出るかを数える開発用スクリプト。
 // 図鑑の代表局と低いレベルの自動対局(棋譜解析ベンチマークと同じ棋譜)の平手の局面を、両方の側から見る。
 // 各局面を対局画面の助言と同じ読み(上位5手・6万局面)で読み、指された手を「プレイヤーの手」(N4)・「CPUの手」(N5)として扱う。
-// 悪手判定の読み(20万局面)は、この読みで代える(数の目安を見るため)。設計は docs/coach-advice-expansion-design.md。
+// 悪手判定の読み(20万局面)は、この読みで代える(数の目安を見るため)。設計は docs/design/coach-advice-expansion-design.md。
 // 使い方: npx vite-node scripts/calibrate/coach-insight-report.mjs -- [--nodes 60000] [--games 0]
 import { benchmarkGames } from "../lib/kifu-benchmark-games.mjs";
 import { STANDARD_SFEN, createNodeEngine, search } from "../lib/node-engine.mjs";

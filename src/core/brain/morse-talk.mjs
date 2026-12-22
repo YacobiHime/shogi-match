@@ -1,4 +1,4 @@
-// モールス信号で話す「無線で話す」(docs/brain-training-design.mdの18章)。画面に依存しない。
+// モールス信号で話す「無線で話す」(docs/design/brain-training-design.mdの18章)。画面に依存しない。
 // 交信の進め方(届く文・通じる返事・相手の一言)、返事の照らし合わせ、自由に話すの返事、進み具合。
 
 import { MORSE_TALKS, TALK_PARTNERS } from '../../data/morse-talks.mjs';

@@ -418,7 +418,7 @@ describe("詰将棋の名作", () => {
   });
 });
 
-describe("棋譜図鑑(docs/kifu-dex-design.md)", () => {
+describe("棋譜図鑑(docs/design/kifu-dex-design.md)", () => {
   const entries = referenceDexEntries("kifu");
 
   it("並べる対局は、名前・見出し・終わり方・勝った側を持つ", () => {

@@ -1,4 +1,4 @@
-// 展示用パッケージ(Windows・Chrome・インターネット不要)を作る。docs/exhibit-design.md
+// 展示用パッケージ(Windows・Chrome・インターネット不要)を作る。docs/design/exhibit-design.md
 // npm run build:exhibit で、build:hosting のあとに呼ぶ。
 // 出力: exhibit/shogi-match-exhibit/(app/ に公開版と同じ中身、起動のbatとPowerShellのサーバー、説明書)と、そのzip。
 import { execFileSync } from "node:child_process";

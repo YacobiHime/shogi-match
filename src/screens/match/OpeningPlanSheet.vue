@@ -49,7 +49,7 @@
         <div v-if="detail.castles.length && detail.plan.strategyId && !detail.plan.name" class="plan-sheet__castles" role="radiogroup" aria-label="いっしょに組む囲い">
           <p>いっしょに組む囲い</p>
           <div>
-            <!-- おすすめ(相手の飛車で決める。docs/opening-guide-ux-design.mdの14-3)。いまの答えを添える。 -->
+            <!-- おすすめ(相手の飛車で決める。docs/design/opening-guide-ux-design.mdの14-3)。いまの答えを添える。 -->
             <button
               v-if="autoCastleShown"
               type="button"

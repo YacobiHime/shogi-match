@@ -1,4 +1,4 @@
-// 戦型の目録と判定(docs/formation-detect-design.mdのF1)。
+// 戦型の目録と判定(docs/design/formation-detect-design.mdのF1)。
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { FORMATION_META } from '../../data/formation-catalog.mjs';

@@ -3,7 +3,7 @@ import { eventStamp } from '../kenshukai-speech.mjs';
 import { kenshukaiAward } from '../season-award.mjs';
 import { flipColor, goodStamp, winCount } from './shared.mjs';
 
-/** 研修会(docs/kenshukai-design.md)。保存は経歴(runが挑戦)。 @type {import('./shared.mjs').TournamentPart} */
+/** 研修会(docs/design/kenshukai-design.md)。保存は経歴(runが挑戦)。 @type {import('./shared.mjs').TournamentPart} */
 export const kenshukaiPart = Object.freeze({
   id: 'kenshukai',
   back: '研修会へ戻る',

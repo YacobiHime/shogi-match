@@ -1,7 +1,7 @@
 import type { Directive } from "vue";
 
 /*
- * 枠の中だけを動かす一覧に付ける印(docs/player-world-note-design.mdの8-3の「共通」)。
+ * 枠の中だけを動かす一覧に付ける印(docs/design/player-world-note-design.mdの8-3の「共通」)。
  * 下にまだ続きがあるあいだ、要素にdata-more="true"を付ける。見た目(下の端の影)はCSSで付ける。
  * 説明の文で「スクロールできます」と言わず、続きがあることを形で見せる(UD:6-1)。
  */

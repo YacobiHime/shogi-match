@@ -3,7 +3,7 @@ import { blunderDestinations } from './board-insight.mjs';
 import { collectionFormationNames } from '../opening/formation-tracker.mjs';
 import { applyRatedGame, createRatingState } from '../skill/player-rating.mjs';
 
-describe('悪手のマス(docs/coach-advice-expansion-design.mdの14章)', () => {
+describe('悪手のマス(docs/design/coach-advice-expansion-design.mdの14章)', () => {
   it('タダで取られる行き先と、守りが外れて別の駒が取られる行き先に印。安全な行き先には付けない', () => {
     // 先手の金5六は、相手の銀4四が利いている5五へ出るとタダで取られる。
     const sfen = '4k4/9/9/5s3/9/4G4/9/9/4K4 b - 1';
@@ -17,7 +17,7 @@ describe('悪手のマス(docs/coach-advice-expansion-design.mdの14章)', () =>
   });
 });
 
-describe('戦型の名前を目録へ寄せる(docs/player-world-note-design.mdの9章)', () => {
+describe('戦型の名前を目録へ寄せる(docs/design/player-world-note-design.mdの9章)', () => {
   it('棒銀は原始棒銀、一手損角換わりは角換わりも数える', () => {
     expect(collectionFormationNames(['棒銀'])).toEqual(expect.arrayContaining(['棒銀', '原始棒銀']));
     expect(collectionFormationNames(['一手損角換わり'])).toEqual(expect.arrayContaining(['一手損角換わり', '角換わり']));

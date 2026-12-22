@@ -1,6 +1,6 @@
 <template>
   <!--
-    タイトル戦の二日制(docs/title-match-day-design.md)。封じ手のあとの「1日目のまとめ」と、終局後の「観戦記」。
+    タイトル戦の二日制(docs/design/title-match-day-design.md)。封じ手のあとの「1日目のまとめ」と、終局後の「観戦記」。
     重ねて開くシートで、対局は止めない。背景を押すか「閉じる」で閉じる(戻る操作も同じ)。
   -->
   <!-- embeddedは、封じ手のあとの休憩の画面(SealBreak.vue)の中に、まとめの本文だけを出すとき(背景・閉じるボタンなし)。 -->
@@ -19,7 +19,7 @@
         <h2>{{ summary.title }}</h2>
         <span v-if="summary.venue">{{ summary.venue }}</span>
       </header>
-      <!-- 休憩の画面のやこび姫の助言(docs/seal-break-design.mdの2-4)。総評・2日目の方針・励まし。 -->
+      <!-- 休憩の画面のやこび姫の助言(docs/design/seal-break-design.mdの2-4)。総評・2日目の方針・励まし。 -->
       <div v-if="advice.length" class="title-day__advice" data-day-advice>
         <b>やこび姫</b>
         <p v-for="(line, index) in advice" :key="index">{{ line }}</p>
@@ -35,7 +35,7 @@
         <small>上ほどあなたが良い。中継の勝率と同じ読み。縦の線は、下の盤の局面</small>
       </div>
       <!--
-        盤でふりかえる(docs/title-match-day-design.mdの9章)。ここまでの局面を1手ずつ戻して見る。指せない盤で、対局の盤は動かさない。
+        盤でふりかえる(docs/design/title-match-day-design.mdの9章)。ここまでの局面を1手ずつ戻して見る。指せない盤で、対局の盤は動かさない。
         形勢が動いたところ(勝率の記録のとなりどうしの差が大きいところ)を押すと、その局面へ飛ぶ。どちらの手が悪いかは言わない。
       -->
       <div v-if="review" class="title-day__review" data-day-review>
@@ -99,7 +99,7 @@
     <article v-else-if="mode === 'kansenki' && article" class="title-day__panel title-day__paper" data-kansenki>
       <small class="title-day__paper-event">{{ article.eventText }} {{ article.label }}</small>
       <h2 class="title-day__paper-headline">{{ article.headline }}</h2>
-      <!-- 新聞の記事の形(docs/mate-finish-design.mdの6章)。前の版の観戦記(段落だけ)は、そのまま段落を並べる。 -->
+      <!-- 新聞の記事の形(docs/design/mate-finish-design.mdの6章)。前の版の観戦記(段落だけ)は、そのまま段落を並べる。 -->
       <template v-if="article.sections?.length">
         <p v-if="article.subhead" class="title-day__paper-subhead" data-kansenki-subhead>{{ article.subhead }}</p>
         <p class="title-day__paper-lead" data-kansenki-lead>{{ article.lead }}</p>
@@ -154,7 +154,7 @@ export type DaySummaryView = {
 };
 export type KansenkiView = {
   headline: string; paragraphs: string[]; eventText: string; label: string;
-  // 新聞の記事の形(docs/mate-finish-design.mdの6章)。前の版の観戦記にはない。
+  // 新聞の記事の形(docs/design/mate-finish-design.mdの6章)。前の版の観戦記にはない。
   subhead?: string; lead?: string; sections?: { title: string; paragraphs: string[] }[];
   curve?: [number, number][]; curveKind?: "rate" | "material"; facts?: { label: string; value: string }[];
 };

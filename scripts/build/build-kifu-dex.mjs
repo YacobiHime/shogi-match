@@ -1,4 +1,4 @@
-// 棋譜図鑑のデータを書く(docs/kifu-dex-design.md)。scripts/build/kifu-dex-picks.mjsの目録と、手元に集めた将棋DB2の棋譜(.kifu-cache/games/<id>.csa)から、
+// 棋譜図鑑のデータを書く(docs/design/kifu-dex-design.md)。scripts/build/kifu-dex-picks.mjsの目録と、手元に集めた将棋DB2の棋譜(.kifu-cache/games/<id>.csa)から、
 // src/data/kifu-dex-games.mjsを書き出す。棋譜は初めの局面(SFEN)とUSIの手の並びにして小さくする。
 //
 // 使い方:
@@ -70,7 +70,7 @@ function main() {
     });
   }
   const body = [
-    '// このファイルはscripts/build/build-kifu-dex.mjsが書く。手で書き換えない(docs/kifu-dex-design.md)。',
+    '// このファイルはscripts/build/build-kifu-dex.mjsが書く。手で書き換えない(docs/design/kifu-dex-design.md)。',
     '// 棋譜は将棋DB2(https://shogidb2.com/)の棋譜をもとにした。usiは初めの局面からの手の並び。',
     '',
     '/** 棋譜図鑑の対局。 */',

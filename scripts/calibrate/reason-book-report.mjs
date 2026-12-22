@@ -1,4 +1,4 @@
-// 理由で指す棋士(docs/disciple-mode-design.mdの34-16)が、序盤に定跡の手をどれだけ指すかを測る。
+// 理由で指す棋士(docs/design/disciple-mode-design.mdの34-16)が、序盤に定跡の手をどれだけ指すかを測る。
 // 両側に戦法と囲いを持たせ、40手まで指して、定跡の手が出た数・指した数・外れた理由を数える。
 // 上書きデータを入れて測る(35-10)。
 // 使い方: npx vite-node scripts/calibrate/reason-book-report.mjs -- [--levels 12,20,30,40,49] [--games 4]

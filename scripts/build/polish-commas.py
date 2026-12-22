@@ -1,5 +1,5 @@
 # 短い主題（〜は、〜では、〜には、〜も、など）のすぐあとの読点の候補を、行ごとに全部出す。
-# yomiyasu の lint は1行に3か所までしか候補を出さないので、推敲で全部を見るときに使う（docs/text-polish-design.md の5章）。
+# yomiyasu の lint は1行に3か所までしか候補を出さないので、推敲で全部を見るときに使う（docs/design/text-polish-design.md の5章）。
 # 外すかどうかは1か所ずつ人が決める。この道具は直さない。
 # 使い方: python3 scripts/build/polish-commas.py FILE [開始行] [終わり行]
 import re, sys

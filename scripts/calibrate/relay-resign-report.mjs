@@ -1,4 +1,4 @@
-// 中継の棋譜の終わり方を測る(docs/tournament-relay-design.mdの15章)。Nodeのエンジンで何局か作り、投了・詰みの手数と、
+// 中継の棋譜の終わり方を測る(docs/design/tournament-relay-design.mdの15章)。Nodeのエンジンで何局か作り、投了・詰みの手数と、
 // 投了した局面の形勢(投了した側から見た評価値)、最後に表示される形勢、敗者の投了の早さ(29章)と、投げたときに残っていた詰みの手数を出す。
 // 使い方: node scripts/calibrate/relay-resign-report.mjs [局数=12] [読む局面数=6000] [quality(pro|空)]
 import '../lib/ts-register.mjs';

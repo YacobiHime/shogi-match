@@ -1,7 +1,7 @@
 <template>
   <!--
-    奨励会の名札掛け(docs/shoreikai-design.mdの7章)。道場の板に、段級ごとの列(左の6級から右の三段へ)と名札を掛ける。
-    研修会(docs/kenshukai-design.md)も同じ板で、13クラス(左のF2から右のSへ)の列を並べる。
+    奨励会の名札掛け(docs/design/shoreikai-design.mdの7章)。道場の板に、段級ごとの列(左の6級から右の三段へ)と名札を掛ける。
+    研修会(docs/design/kenshukai-design.md)も同じ板で、13クラス(左のF2から右のSへ)の列を並べる。
     自分の名札は朱、同期は青、羽音は金の縁。名札は名前の1文字だけ(全員の名前は、押すと出る一覧で見る)。
     昇級したときは、自分の名札が上から掛かる動き(0.6秒)と、列の光り。動きを減らす設定では光るだけ。
   -->
@@ -53,7 +53,7 @@ const props = defineProps({
   topRank: { type: Number, default: 8 },
   /** 凡例の右の言葉。 */
   direction: { type: String, default: "右ほど上の段級" },
-  /** 凡例の自分と羽音の名前(師匠の1年では弟子の名前と羽音の弟子。docs/disciple-mode-design.mdの36-5)。 */
+  /** 凡例の自分と羽音の名前(師匠の1年では弟子の名前と羽音の弟子。docs/design/disciple-mode-design.mdの36-5)。 */
   youLabel: { type: String, default: "あなた" },
   rivalLabel: { type: String, default: "羽音" },
 });

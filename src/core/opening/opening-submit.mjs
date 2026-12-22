@@ -1,4 +1,4 @@
-// 自作の定跡を作者(このゲームを作った人)へ送る(docs/custom-opening-design.mdの6章・10章)。
+// 自作の定跡を作者(このゲームを作った人)へ送る(docs/design/custom-opening-design.mdの6章・10章)。
 // 送り先はこのゲームの公開先のFirebaseプロジェクトのFirestoreの`openingSubmissions`(REST。棋力テストの答えと同じしくみ)。
 // 作るだけを許し、読む・直す・消すはルールで断る。届いたものは scripts/ops/opening-submissions.mjs と、毎日のGitHub Actions
 // (.github/workflows/opening-submissions.yml)がGitHubのIssueにする。名前・メール・対局の記録は送らない。

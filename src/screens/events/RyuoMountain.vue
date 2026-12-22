@@ -1,7 +1,7 @@
 <template>
   <div ref="scrollEl" :class="['ryuo-mountain', { 'ryuo-mountain--wide': wide }]" data-mountain @click="skip">
     <!--
-      竜王への道の山の地図(docs/ryuo-ui-renewal-design.mdの5-2)。麓の将棋会館から、頂上の竜王の座(金屏風と将棋盤)まで、
+      竜王への道の山の地図(docs/design/ryuo-ui-renewal-design.mdの5-2)。麓の将棋会館から、頂上の竜王の座(金屏風と将棋盤)まで、
       段を点線の道でつなぐ。いまの段に自分の駒とやこび姫、次の相手の顔、山場の段に扇子、頂上の横にいまの竜王。
       図は幅390の座標で描き、画面ではそのまま拡大・縮小する。山は図の外まで伸ばし、広い画面でも端が切れないようにする。
       wideのときは横長の図(PCの期の画面で、真ん中の列の表の上に置く): 左の麓から右の頂上へ登り、枠の大きさに合わせて縮める。
@@ -23,7 +23,7 @@
         <rect v-for="star in stars" :key="star.id" :x="star.x" :y="star.y" :width="star.size" :height="star.size" :fill="star.color" class="ryuo-mountain__star" :style="{ animationDelay: `${star.delay}s` }" />
         <polygon v-for="layer in layers" :key="layer.fill" :points="layer.points" :fill="layer.fill" />
 
-        <!-- 3つの段階の帯(麓は組のトーナメント・中腹は決勝トーナメント・頂上は番勝負。docs/ryuo-stages-design.mdの5章)。 -->
+        <!-- 3つの段階の帯(麓は組のトーナメント・中腹は決勝トーナメント・頂上は番勝負。docs/design/ryuo-stages-design.mdの5章)。 -->
         <g v-for="band in stageBands" :key="`band-${band.stage}`" class="ryuo-mountain__band" :data-stage-band="band.stage">
           <rect :x="band.x" :y="band.y" :width="band.w" :height="band.h" :fill="band.fill" />
           <rect :x="band.labelX" :y="band.labelY" :width="band.labelWidth" height="17" rx="3" :fill="band.current ? '#f1a54c' : 'rgba(15, 24, 40, 0.85)'" />
@@ -172,7 +172,7 @@ const props = defineProps({
   glowCrown: { type: Boolean, default: false },
   /** 次の相手の顔(期の画面の`opponentFace`)。いまの段の横に置く。 */
   opponent: { type: Object as PropType<{ name: string; char: string; tone: string; story: string | null } | null>, default: null },
-  /** 入口: 開いたとき、カメラを頂上(いまの竜王)から、いまの段まで降ろす(docs/ryuo-ui-renewal-design.mdの5-1)。 */
+  /** 入口: 開いたとき、カメラを頂上(いまの竜王)から、いまの段まで降ろす(docs/design/ryuo-ui-renewal-design.mdの5-1)。 */
   intro: { type: Boolean, default: false },
   /** 頂上の上にあける空(図の座標)。題字や結果の見出しを重ねる画面で、頂上が隠れないようにする。 */
   headroom: { type: Number, default: 0 },
@@ -181,7 +181,7 @@ const props = defineProps({
   stageCurrent: { type: Number, default: -1 },
   /** 段階の短い名前(横長の図で、帯が名前より狭いときに使う)。 */
   stageShorts: { type: Array as PropType<string[]>, default: () => [] },
-  /** 横長の図にする(PCの期の画面。docs/ryuo-stages-design.mdの10章)。枠の大きさに合わせて縮め、送らない。 */
+  /** 横長の図にする(PCの期の画面。docs/design/ryuo-stages-design.mdの10章)。枠の大きさに合わせて縮め、送らない。 */
   wide: { type: Boolean, default: false },
 });
 const emit = defineEmits<{ played: []; "open-opponent": [] }>();

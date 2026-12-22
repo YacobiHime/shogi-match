@@ -1,8 +1,8 @@
 import { playerAddress } from '../progress/player-name.mjs';
-// ノベルの場面の演出(docs/novel-scene-design.mdの12章)。画面に依存しない。
+// ノベルの場面の演出(docs/design/novel-scene-design.mdの12章)。画面に依存しない。
 // 台本の行に足す演出の語彙(キャラの動き・漫符・画面の効果・背景・色・登場と退場・効果音・文の大きさと速さ・間)、
 // 人物と表情の一覧、行ごとの舞台の状態(誰が出ているか・表情・背景・色)、台本の検査(書きまちがいを教える)。
-// 書き方の説明はdocs/novel-authoring-guide.md。語彙を足したら、ガイドの表も直す(novel-library.test.mjsが見張る)。
+// 書き方の説明はdocs/guide/novel-authoring-guide.md。語彙を足したら、ガイドの表も直す(novel-library.test.mjsが見張る)。
 
 import { NOVEL_PEOPLE, sceneText } from '../events/team/team-story.mjs';
 import { NOVEL_BACKGROUND_CSS } from './novel-ui.mjs';
@@ -26,7 +26,7 @@ export const NOVEL_CHARACTERS = Object.freeze({
   hanane: Object.freeze({
     id: 'hanane', name: NOVEL_PEOPLE.hanane.name, label: '羽音', aliases: Object.freeze(['羽音', '天鷺羽音', 'はのん']),
     faces: NOVEL_PEOPLE.hanane.faces, portrait: true, rules: Object.freeze({ noKeigo: true, noExclaim: true }),
-    note: '敬語と「！」を使わない。淡々としていて、問いかけの形が多い(docs/hanane-character.md)',
+    note: '敬語と「！」を使わない。淡々としていて、問いかけの形が多い(docs/guide/hanane-character.md)',
   }),
   momoka: Object.freeze({
     id: 'momoka', name: NOVEL_PEOPLE.momoka.name, label: '百花', aliases: Object.freeze(['百花', '桜乃百花', 'ももか']),
@@ -304,7 +304,7 @@ export function fillScene(scene, { playerName = '', momokaCall = '', playerProfi
 
 // ===== 検査 =====
 
-/** 許した「！」も、1つの場面でこの数から知らせる(docs/text-polish-design.mdの2章)。 */
+/** 許した「！」も、1つの場面でこの数から知らせる(docs/design/text-polish-design.mdの2章)。 */
 export const EXCLAIM_SCENE_MAX = 2;
 
 /** 羽音の敬語(使わない言葉)。 */
@@ -384,7 +384,7 @@ function checkLine(line, where, now, add, allowed, exclaims = { allow: new Set()
   }
   if (person?.rules?.noKeigo) {
     const keigo = text.match(KEIGO);
-    if (keigo) add('error', where, `${person.label}は敬語を使いません:「${keigo[1].trim()}」。「〜だよ」「〜でしょ」「よろしく」のように書きます(docs/hanane-character.md)。`);
+    if (keigo) add('error', where, `${person.label}は敬語を使いません:「${keigo[1].trim()}」。「〜だよ」「〜でしょ」「よろしく」のように書きます(docs/guide/hanane-character.md)。`);
   }
   if (person?.rules?.noExclaim && /[！!]/.test(text)) {
     // 物語でごく稀に使う「！」は、台本の頭の`exclaim:`で許す。許しても、知らせは残す(気をつけたいこと)。

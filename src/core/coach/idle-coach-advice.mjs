@@ -7,7 +7,7 @@ export const IDLE_COACH_DELAY_MS = 10000;
  *   color?: string, lastMove?: string, givesCheck?: boolean, insight?: { key: string, text: string, reason?: string } | null,
  * }} [options]
  *   insight: 最善手の種類の一言(coach-insight.mjsのmeaningAdvice)。分かるときは、一般論の代わりにこの局面の中身を言う
- *   (docs/coach-advice-expansion-design.mdのN1)。同歩の取り返しは、今までどおり先に言う。
+ *   (docs/design/coach-advice-expansion-design.mdのN1)。同歩の取り返しは、今までどおり先に言う。
  */
 export function getIdleCoachAdvice({
   usi = '',

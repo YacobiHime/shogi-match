@@ -47,7 +47,7 @@ import { WATCH_GAME_FUNAGAKOI, WATCH_GAME_KURIDASHI, WATCH_GAME_KURIDASHI_EVALUA
  * 課題のステップには、正解したときのほめ言葉（praise）を書ける。何が良かったかを1文で言う（Game_Nintendo_Implementation.mdの5章）。
  * 章の最後のレッスンは、腕だめし（boss: true）にできる。その章の課題に、前の章の課題を混ぜて復習させる。
  *
- * 盤の上のひとことと、その場の図鑑（docs/nyumon-mode-design.mdの16章）:
+ * 盤の上のひとことと、その場の図鑑（docs/design/nyumon-mode-design.mdの16章）:
  * - 盤の上のひとことは、ステップのデータから自動で作る（tutorial-callout.mjs）。言い回しを変えたいときだけ note: { at, text } で上書きする
  * - dex        図鑑の項目（{ kind, id }）を、図鑑の画面へ移らずに見せる説明。dexStep・openingDexStepで図鑑のデータから作る。
  *              pages（押すたびにめくる図鑑の行）、headline（盤の上のひとこと）、values（駒の価値の札）、formations（定跡の小さな盤）
@@ -60,7 +60,7 @@ const PIECES = Object.fromEntries(referenceDexEntries("piece").map((entry) => [e
 const TESUJI = Object.fromEntries(referenceDexEntries("tesuji").map((entry) => [entry.id, entry]));
 
 /**
- * その場の図鑑(docs/nyumon-mode-design.mdの16-4)。図鑑の項目を、教室の画面を離れずに盤と吹き出しで見せる説明のステップ。
+ * その場の図鑑(docs/design/nyumon-mode-design.mdの16-4)。図鑑の項目を、教室の画面を離れずに盤と吹き出しで見せる説明のステップ。
  * 局面・印・矢印・一言・行は図鑑のデータをIDで引いて使う(同じ説明を二重に持たない)。
  * 吹き出しは図鑑の一言(overview)から始め、押すたびに図鑑の行(pages)を1行ずつめくる。見出し(headline)は盤の上のひとことに出す。
  * 盤のない表の項目(駒の価値)は、駒の値段を札(values)で並べる。rowsで、めくる行を初めのいくつかに絞れる(残りは「図鑑でくわしく」で読む)。
@@ -1984,7 +1984,7 @@ export const TUTORIAL_COURSES = Object.freeze([
 ]);
 
 /**
- * はじめる場所を決める1問(docs/first-play-design.mdの4章)。はじめての案内で「ルールは分かる」と答えた人に、
+ * はじめる場所を決める1問(docs/design/first-play-design.mdの4章)。はじめての案内で「ルールは分かる」と答えた人に、
  * 教室を初めて開いたとき、札を選ぶ代わりに出す。巻と章には入れない(地図に出さず、記録も残さない)。
  * 頭金と同じ易しさの1手詰め(正解は金打ちの1つだけ)。
  */

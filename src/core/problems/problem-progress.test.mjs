@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadProblemProgress, recordProblemSolved, saveProblemProgress, solveTimeResult, solveTimeText } from "./problem-progress.mjs";
 
-describe("問題集の解いた記録と時間(docs/problem-set-timing-design.md)", () => {
+describe("問題集の解いた記録と時間(docs/design/problem-set-timing-design.md)", () => {
   it("一発正解は一度でも取れたら残り、時間はいちばん速い時間と前回の時間を残す", () => {
     let progress = { solved: {} };
     progress = recordProblemSolved(progress, "a", { firstTry: false, ms: 15000 });

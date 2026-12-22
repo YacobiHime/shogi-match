@@ -1,4 +1,4 @@
-// 師匠の1年の「会の画面」(docs/disciple-mode-design.mdの36-5)。弟子が通う研修会・奨励会の中を見せる。
+// 師匠の1年の「会の画面」(docs/design/disciple-mode-design.mdの36-5)。弟子が通う研修会・奨励会の中を見せる。
 // 名札掛け・対戦表(次の例会と前回の例会)・会員(弟子と同じ4つの能力)・規定(昇級の規定と進み・降級点・手合い・年齢制限・三段リーグ)。
 // 画面と保存の仕組みに依存しない。会員の能力は保存せず、会員のidとLvから毎回同じものを作る。
 
@@ -64,7 +64,7 @@ export const STAT_HINTS = Object.freeze({
 const TYPE_GAP = 150;
 
 /**
- * 会員の札の能力の形(やこびノートの棋士名鑑と同じ部品PlayerAbilityPanelに渡す。docs/disciple-mode-design.mdの44章)。
+ * 会員の札の能力の形(やこびノートの棋士名鑑と同じ部品PlayerAbilityPanelに渡す。docs/design/disciple-mode-design.mdの44章)。
  * 師匠の1年の対局に効く4つの能力と、得意戦法の使用率だけを出す(特殊能力・棋風は師匠の1年の対局に効かないので出さない)。
  * @param {{ repertoire?: any } | null | undefined} member
  * @param {ReturnType<typeof memberAbilities>} abilities

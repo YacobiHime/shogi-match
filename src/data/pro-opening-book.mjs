@@ -1,4 +1,4 @@
-// 序盤の局面ごとの、プロが指した手の局の数(docs/disciple-mode-design.mdの40-9)。scripts/build/pro-opening-book.mjs --writeで作る。手で書き換えない。
+// 序盤の局面ごとの、プロが指した手の局の数(docs/design/disciple-mode-design.mdの40-9)。scripts/build/pro-opening-book.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)の1432局を、30手まで数えた。3局以上に出た局面の、2局以上で指された手だけを残し、棋譜そのものは入れていない。
 // 鍵は局面(SFENの盤・手番・持ち駒)。値は「手:江戸,明治〜昭和前期,昭和後期,平成,令和,奨励会の局の数」を空白で区切ったもの(src/core/pro-year/pro-book.mjsが読む)。
 

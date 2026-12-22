@@ -1,4 +1,4 @@
-// 棋力テストの問題の束を、盤の形と審判のエンジンで調べ直す開発用スクリプト(docs/skill-assessment-design.mdの10-1と10-9)。
+// 棋力テストの問題の束を、盤の形と審判のエンジンで調べ直す開発用スクリプト(docs/design/skill-assessment-design.mdの10-1と10-9)。
 // 問いの約束と正解の一覧の食い違い(約束を守るのに不正解になる手・約束にない正解)と、読みを深くしたときの答えの揺れを数える。
 // 使い方: node scripts/check/skill-test-audit.mjs [--engine]   (--engineを付けると、受けの全部の手の読みと判断の読み直しもする。数分かかる)
 import "../lib/ts-register.mjs";

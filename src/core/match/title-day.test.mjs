@@ -211,7 +211,7 @@ describe('観戦記', () => {
     expect(text.paragraphs.join('')).toContain('決着は、1日目のうちについた');
     expect(text.paragraphs.join('')).not.toMatch(/悪手|ミス|ひどい/);
   });
-  it('詰ませて勝った局は、寄せの手数を副見出しと終盤に書く(docs/mate-finish-design.md)', () => {
+  it('詰ませて勝った局は、寄せの手数を副見出しと終盤に書く(docs/design/mate-finish-design.md)', () => {
     const text = writeKansenki({ ...base, day: emptyDay(), win: true, plies: 101, mate: { plies: 7, from: 95 } });
     expect(text.subhead).toContain('7手詰めの寄せ');
     expect(text.sections.find((section) => section.title === '終盤').paragraphs.join('')).toContain('7手詰め');
@@ -236,7 +236,7 @@ describe('観戦記', () => {
   });
 });
 
-describe('封じ手のあとの休憩の助言(docs/seal-break-design.mdの2-4)', () => {
+describe('封じ手のあとの休憩の助言(docs/design/seal-break-design.mdの2-4)', () => {
   it('形勢の段ごとに3行(総評・方針・励まし)を返す', async () => {
     const { sealAdvice, sealGrade } = await import('./title-day.mjs');
     expect(sealGrade(70)).toBe('good');

@@ -1,6 +1,6 @@
 <template>
   <!--
-    天鷺羽音の立ち絵(イラスト。docs/hanane-rival-design.mdの12章)。表情は4つ(core/events/ryuo/ryuo-story.mjsのHANANE_PORTRAIT)。
+    天鷺羽音の立ち絵(イラスト。docs/design/hanane-rival-design.mdの12章)。表情は4つ(core/events/ryuo/ryuo-story.mjsのHANANE_PORTRAIT)。
     使うのは、対局画面の開幕の札だけ。ほかの場面(VS画面も)はドット絵(HANANE_SPRITE)。
     crop: face(顔だけ。正方形の札の中)、bust(胸から上)、full(全身)。大きさは置く側で決め、ここは切り抜き方だけを持つ。
     表情が変わったときは、絵を短く入れ替える(動きを減らす設定では、すぐ替える)。

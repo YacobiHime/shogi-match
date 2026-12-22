@@ -1,4 +1,4 @@
-// 大会の部品の一覧(docs/tournament-parts-design.md)。新しい大会は、部品を1つ書いてここへ足し、shared.mjsのTOURNAMENT_EVENTSに名前を足す。
+// 大会の部品の一覧(docs/design/tournament-parts-design.md)。新しい大会は、部品を1つ書いてここへ足し、shared.mjsのTOURNAMENT_EVENTSに名前を足す。
 import { currentDifficulty } from '../../world/world-change.mjs';
 import { kenshukaiPart } from './kenshukai.mjs';
 import { meijinPart } from './meijin.mjs';

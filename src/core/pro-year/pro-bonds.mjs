@@ -1,4 +1,4 @@
-// 棋士の1年の「人との関係」(docs/pro-year-design.mdの15-3の1〜4)。画面に依存しない。
+// 棋士の1年の「人との関係」(docs/design/pro-year-design.mdの15-3の1〜4)。画面に依存しない。
 // 師匠・兄弟子・同期3人(羽音と研究会の2人)の5人と、会う・指すで深まる絆(段0〜5。下がらない・年度をまたいで続く)。
 
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
@@ -110,7 +110,7 @@ export function bondSceneDue(state, { hold = [] } = {}) {
   for (const role of BOND_ROLES) {
     const id = state?.people?.[role];
     const bond = id ? state?.bonds?.[id] : null;
-    // holdは番勝負を戦っている相手(docs/pro-year-design.mdの23章)。その人の場面は番勝負が終わるまで後回し。
+    // holdは番勝負を戦っている相手(docs/design/pro-year-design.mdの23章)。その人の場面は番勝負が終わるまで後回し。
     if (!bond || hold.includes(id)) continue;
     const level = bondLevel(bond.points);
     for (const at of BOND_DEFS[role].scenes) {

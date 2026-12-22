@@ -1,4 +1,4 @@
-// 画面の大きさによる配置の決め方(docs/stable-board-layout-design.mdの11章)。
+// 画面の大きさによる配置の決め方(docs/design/stable-board-layout-design.mdの11章)。
 import { describe, expect, it } from 'vitest';
 import { layoutPlan, PORTRAIT_STACK_RATIO } from '../../composables/useResponsiveLayout.ts';
 

@@ -1,4 +1,4 @@
-// 大会の対局の持ち時間(docs/tournament-match-presence-design.mdの15章)。画面と保存の仕組みに依存しない。
+// 大会の対局の持ち時間(docs/design/tournament-match-presence-design.mdの15章)。画面と保存の仕組みに依存しない。
 // 持ち時間の長さは、実際の大会の決まり(公開されている持ち時間)に合わせる。考慮時間(NHK杯・JT杯)は入れない。
 // プレイヤーは時間を使い切っても負けにしない(秒読みの0秒で「時間いっぱい」。Game 4-1)。
 // 相手(CPU)は、1手ごとに「考えた時間」を決めて持ち時間から引き、残りが少ないと読みが浅く、秒読みでは手が荒くなる。
@@ -253,7 +253,7 @@ export function clockText(seconds) {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
 
-// ---- 師匠の1年の弟子の対局の持ち時間(docs/disciple-mode-design.mdの38章)
+// ---- 師匠の1年の弟子の対局の持ち時間(docs/design/disciple-mode-design.mdの38章)
 
 /** 奨励会の初段(段位者の持ち時間になる段。shoreikai.mjsのSHODANと同じ)。 */
 const DISCIPLE_SHODAN = 6;

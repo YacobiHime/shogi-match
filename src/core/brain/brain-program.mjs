@@ -1,4 +1,4 @@
-// 脳トレの毎日のプログラム(docs/brain-training-design.mdの11-5・11-6)。
+// 脳トレの毎日のプログラム(docs/design/brain-training-design.mdの11-5・11-6)。
 // 部屋ごとに、コースの回・測定の前と後・おさらい(ブースター)の時期・今日の分を決める。
 // 画面と保存の仕組みに依存しない。日付は'YYYY-MM-DD'(brain-training.mjsのdayKey)。
 

@@ -1,6 +1,6 @@
 <template>
   <!--
-    将棋まつりの画面(docs/pro-year-design.mdの10-2の6)。4つの催しの札(どれをやっても、飛ばしてもよい)と、いまの謝礼の見込み。
+    将棋まつりの画面(docs/design/pro-year-design.mdの10-2の6)。4つの催しの札(どれをやっても、飛ばしてもよい)と、いまの謝礼の見込み。
     「まつりを終える」で謝礼を受け取り、1年の画面へ戻る。駒落ち指導対局は対局画面で指す(終わるとここへ戻る)。
     ぐるぐる指導・トークショー・揮毫は、この画面の上で遊ぶ。
   -->
@@ -165,7 +165,7 @@ function finish() {
 
 /** 戻る操作(重ねて開いたものを閉じたら真)。 */
 function goBack() {
-  // トークショーのログ・設定・隠した窓を先に閉じる(docs/novel-scene-design.mdの4-2)。
+  // トークショーのログ・設定・隠した窓を先に閉じる(docs/design/novel-scene-design.mdの4-2)。
   if (screen.value === "talk" && talkEl.value?.goBack()) return true;
   if (confirmOpen.value) confirmOpen.value = false;
   else if (screen.value !== "list" && screen.value !== "talk") screen.value = "list";

@@ -1,4 +1,4 @@
-// 中継の楽しみ(docs/tournament-relay-design.mdの24章)。勝敗の予想・次の一手クイズ・見どころ再生・大盤解説・研究ノートの、
+// 中継の楽しみ(docs/design/tournament-relay-design.mdの24章)。勝敗の予想・次の一手クイズ・見どころ再生・大盤解説・研究ノートの、
 // 画面に依存しない部分(選び方・記録・保存)。中継の棋譜はrelay-game.mjsのRelayMoveEntryの形(move・eval・pv・time・mark)。
 
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';

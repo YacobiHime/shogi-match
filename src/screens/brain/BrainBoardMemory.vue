@@ -1,6 +1,6 @@
 <template>
   <!--
-    盤面の記憶(docs/brain-training-design.mdの3-2)。局面を覚える → 隠れる → 駒箱から駒を選んで並べ直す → 答え合わせ。
+    盤面の記憶(docs/design/brain-training-design.mdの3-2)。局面を覚える → 隠れる → 駒箱から駒を選んで並べ直す → 答え合わせ。
     駒箱の駒を押してからマスを押すと置ける。置いた駒をもう一度押すと取り消す(UD:5-1の駒の操作と同じ流れ)。
   -->
   <section class="brain-game brain-memory" aria-label="盤面の記憶" data-brain-board-memory>

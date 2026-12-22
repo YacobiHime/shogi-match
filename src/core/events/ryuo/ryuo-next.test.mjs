@@ -12,7 +12,7 @@ const pending = (extra = {}) => ({
   opponent: opponent(), stakes: { win: '準決勝へ', lose: '竜王戦はここまで', boss: false }, ...extra,
 });
 
-describe('竜王戦のつぎはこれ(docs/home-next-adaptive-design.mdの13章)', () => {
+describe('竜王戦のつぎはこれ(docs/design/home-next-adaptive-design.mdの13章)', () => {
   it('期の途中でなければ出さない', () => {
     expect(ryuoNextPlan({ pending: null, seasonId: 's1', gamesPlayed: 0 })).toBeNull();
   });

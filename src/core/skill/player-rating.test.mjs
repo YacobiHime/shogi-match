@@ -268,7 +268,7 @@ describe('player rating', () => {
     expect(loadRatingState(storage)).toMatchObject({ rating: 30, ladderNotice: null });
   });
 
-  it('moves fast after a measurement or a declaration, then settles back (docs/skill-measure-design.md 11章)', () => {
+  it('moves fast after a measurement or a declaration, then settles back (docs/design/skill-measure-design.md 11章)', () => {
     // 30局指した人(いつもはK20)が、測定でLv24(R1410)と出た。本当はLv20くらいで、Lv24に3連敗した。
     let state = { ...createRatingState(), games: 30, rating: 1170 };
     state = applyMeasuredRating(state, { rating: levelRating(24), spread: 4 });

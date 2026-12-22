@@ -1,4 +1,4 @@
-// プロの序盤の手の数(docs/disciple-mode-design.mdの40-9)。
+// プロの序盤の手の数(docs/design/disciple-mode-design.mdの40-9)。
 // 局面ごとに、プロが何局でその手を指したか(src/data/pro-opening-book.mjs。scripts/build/pro-opening-book.mjsで作る)を読み、
 // 棋士の育った時代の手を多めに数えて1手を選ぶ。読み・駒の損得の確かめは呼ぶ側(reason-think.mjs)。画面・保存の仕組みに依存しない。
 

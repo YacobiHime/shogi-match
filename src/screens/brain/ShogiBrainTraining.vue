@@ -1,6 +1,6 @@
 <template>
   <!--
-    脳トレ道場(docs/brain-training-design.mdの11章)。計算力と記憶力の2つの部屋。
+    脳トレ道場(docs/design/brain-training-design.mdの11章)。計算力と記憶力の2つの部屋。
     見た目は将棋教室と同じ枠(shogi-dex・shogi-tutorial)を使い、種目の問題は白い紙のような面に大きく出す。
   -->
   <div ref="rootEl" class="shogi-dex shogi-tutorial shogi-brain" role="dialog" aria-modal="true" aria-labelledby="shogi-brain-title" data-brain-training>
@@ -12,7 +12,7 @@
       <button v-if="view === 'home' || view === 'room'" type="button" class="shogi-brain__evidence-open" aria-label="脳トレの根拠" data-brain-evidence @click="openEvidence">?</button>
     </header>
 
-    <!-- 入口(docs/brain-training-design.mdの14-4・14-6)。主役は今日の稽古の札1枚。今週の判子、2つの部屋の扉、いつ稽古するか。 -->
+    <!-- 入口(docs/design/brain-training-design.mdの14-4・14-6)。主役は今日の稽古の札1枚。今週の判子、2つの部屋の扉、いつ稽古するか。 -->
     <section v-if="view === 'home'" class="shogi-tutorial__shelf shogi-brain__home" aria-label="脳トレの部屋" data-brain-home>
       <div class="shogi-brain__home-main">
         <div class="shogi-dex__speech shogi-tutorial__intro">
@@ -287,7 +287,7 @@
       />
     </section>
 
-    <!-- 場所法の実用コース(docs/brain-training-design.mdの17章) -->
+    <!-- 場所法の実用コース(docs/design/brain-training-design.mdの17章) -->
     <section v-else-if="view === 'course'" class="shogi-brain__stage" aria-label="実用コース" data-brain-course-view>
       <BrainMorse
         ref="courseView"
@@ -521,7 +521,7 @@ const CALC_GAMES = BRAIN_GAMES.filter((game) => game.room === "calc" && !game.sh
 /** 1つの種目のだいたいの時間(分)。今日のトレーニングの「約○分」に使う。 */
 const GAME_MINUTES: Record<string, number> = { speed: 1.5, nback: 3, "glance-sym": 2.5, switch: 1.5 };
 const MEASURE_MINUTES: Record<string, number> = { speed: 1, nback: 2, "glance-sym": 1.5 };
-/** 根拠のシートの文。docs/brain-training-design.mdの11-2の「言ってよいこと」の範囲だけ。 */
+/** 根拠のシートの文。docs/design/brain-training-design.mdの11-2の「言ってよいこと」の範囲だけ。 */
 const EVIDENCE = [
   { title: "見る速さ（ちらっと見る）", text: "ちらっと見て答える練習を10回して、そのあと追加の練習（おさらい）もした人では、20年という長い期間で良い結果が報告されています。おさらいをしなかった人では差がありませんでした。この道場のおさらい（1か月後・3か月後）は、研究の間隔（約1年後・約3年後）を短くしたものです。", source: "ACTIVE研究（2026年）" },
   { title: "簡単な計算（スピード計算・色で切り替え）", text: "簡単な計算や音読などを毎日少しずつ練習して、処理速度や切り替える・抑える力が伸びたという小さな研究があります（計算だけの効果を分けて調べたものではありません）。", source: "Nouchiほか（2012年・2013年・2016年）" },
@@ -922,7 +922,7 @@ function bestText(id: string) {
 /** スピード計算の段ごとの自己ベスト(前の自分の影に使う)。 */
 const speedBests = computed(() => Array.from({ length: 5 }, (_, index) => record.value.best[`speed-${index + 1}`] ?? 0));
 
-// 音(docs/brain-training-design.mdの14-8)。道場の音はその場で作る(brain-audio.ts)。将棋の棚で駒を置く音だけは駒音。
+// 音(docs/design/brain-training-design.mdの14-8)。道場の音はその場で作る(brain-audio.ts)。将棋の棚で駒を置く音だけは駒音。
 const moveSounds = createMoveSoundPlayer(() => props.assetBaseUrl);
 const SHOGI_SHELF = new Set(["glance", "mental", "intuition", "einstellung", "blind", "board-memory"]);
 /** 種目の中で続けて正解した数(正解の音の高さに使う。種目が変わると0から)。 */
@@ -1337,7 +1337,7 @@ defineExpose({ goBack });
 </script>
 
 <style>
-/* 道場の色(docs/brain-training-design.mdの14-7)。部品の中に色を直接書かず、ここの変数を使う(U:7-1)。 */
+/* 道場の色(docs/design/brain-training-design.mdの14-7)。部品の中に色を直接書かず、ここの変数を使う(U:7-1)。 */
 .shogi-game .shogi-brain {
   --dojo-desk: #1c2a36;
   --dojo-desk-2: #243746;
@@ -1363,7 +1363,7 @@ defineExpose({ goBack });
   --dojo-now: #f1a54c;
   --dojo-radius: 14px;
   --dojo-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 10px 24px rgba(0, 0, 0, 0.18);
-  /* 大きな画面では道場ぜんたいを拡大して余白を使う(docs/brain-training-design.mdの15章)。倍率はscreenZoomで決める。
+  /* 大きな画面では道場ぜんたいを拡大して余白を使う(docs/design/brain-training-design.mdの15章)。倍率はscreenZoomで決める。
      拡大するとvh・vwも同じ倍率で大きくなるので、画面に対する長さはこの変数で打ち消す。 */
   --dojo-zoom: 1;
   --dojo-vw: calc(1vw / var(--dojo-zoom));

@@ -16,7 +16,7 @@ const memory = () => {
 /** 棋力levelの人が、レーティングratingの棋士に勝つ見込み(このゲームの1Lv=R60のElo式)。 */
 const userWins = (level, rating, world) => winProbability(level * 60, worldExactLevel(rating, world) * 60);
 
-describe('世界の物差し(docs/tournament-strength-spread-design.md)', () => {
+describe('世界の物差し(docs/design/tournament-strength-spread-design.md)', () => {
   it('おすすめの世界では、6組の平均に7割。上の組ほど強く、竜王がいちばん強い(頭打ちなし)', () => {
     const level = 20;
     const world = recommendedWorldLevel(level);
@@ -81,7 +81,7 @@ describe('世界の物差し(docs/tournament-strength-spread-design.md)', () => 
   });
 });
 
-describe('難易度の目安と本物の世界(docs/tournament-strength-spread-design.mdの8・9章)', () => {
+describe('難易度の目安と本物の世界(docs/design/tournament-strength-spread-design.mdの8・9章)', () => {
   it('本物の世界は棋力に合わせず、レーティングを段級位の強さに置く(竜王戦の棋士は奨励会三段〜藤井聡太並み)', () => {
     expect(isRealWorld(REAL_WORLD)).toBe(true);
     expect(isRealWorld(30)).toBe(false);

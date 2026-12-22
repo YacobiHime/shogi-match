@@ -24,7 +24,7 @@ export function saveProblemProgress(storage, progress) {
 
 /**
  * 解いた記録。一度でも一発で解けたら、その記録を残す。
- * msは解くのにかかった時間(問題を開いてから正解まで。画面を離れていたあいだは数えない。docs/problem-set-timing-design.md)。
+ * msは解くのにかかった時間(問題を開いてから正解まで。画面を離れていたあいだは数えない。docs/design/problem-set-timing-design.md)。
  * 答えを見たあとに解いたときは時間を渡さない(nullか省く)。時間はいちばん速い時間(bestMs)と前回の時間(lastMs)を残す。
  * @param {{ solved: Record<string, { firstTry: boolean, bestMs?: number, lastMs?: number }> }} progress
  * @param {string} id
@@ -52,7 +52,7 @@ function validMs(value) {
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/** 時計の数字(「0:03」「12:05」「1:02:03」)。解いている間に見出しに出す(docs/problem-set-timing-design.mdの3章)。 */
+/** 時計の数字(「0:03」「12:05」「1:02:03」)。解いている間に見出しに出す(docs/design/problem-set-timing-design.mdの3章)。 */
 export function clockDigits(ms) {
   const total = Math.floor(Math.max(0, Number.isFinite(ms) ? ms : 0) / 1000);
   const hours = Math.floor(total / 3600);

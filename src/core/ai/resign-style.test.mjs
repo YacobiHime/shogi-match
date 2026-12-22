@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RESIGN_STYLES, RESIGN_STYLE_SHARES, matedIn, resignStyleById, resignStyleOf, resignsBy } from './resign-style.mjs';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 
-describe('投了の早さ(docs/tournament-relay-design.mdの29章)', () => {
+describe('投了の早さ(docs/design/tournament-relay-design.mdの29章)', () => {
   it('詰みの読みから、自分の手のあとに残る相手の何手詰めか', () => {
     expect(matedIn({ type: 'mate', value: -6 })).toBe(5);
     expect(matedIn({ type: 'mate', value: -1 })).toBe(1);

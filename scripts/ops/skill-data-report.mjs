@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 集めた棋力テストの答えと対局の結果を集計する(docs/skill-assessment-design.mdの7-4と8章)。
+// 集めた棋力テストの答えと対局の結果を集計する(docs/design/skill-assessment-design.mdの7-4と8章)。
 // 問題ごとの人の正答率と、人に合わせ直した難しさ(b)、テストと勝ち負けのずれ(偏り・個人のずれτ・±2Lv以内の割合)を出す。
 //
 // 使い方:
@@ -94,7 +94,7 @@ export function skillDataReport(records) {
   }
 
   // 問題ごと: 解いた人のテストのθで、正答率と難しさを見直す。
-  // 問題を作り直した前の版(idが st- で始まる。docs/skill-assessment-design.mdの10-6)の答えは、今の束の問題ではないので数えない。
+  // 問題を作り直した前の版(idが st- で始まる。docs/design/skill-assessment-design.mdの10-6)の答えは、今の束の問題ではないので数えない。
   const responses = new Map();
   let oldAnswers = 0;
   for (const person of byAnon.values()) {

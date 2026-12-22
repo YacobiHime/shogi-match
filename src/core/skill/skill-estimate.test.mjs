@@ -12,7 +12,7 @@ const movesWithLoss = (loss, count, mover = 'black', standing = 0) => (
 
 describe('skill estimate', () => {
   it('maps the recent average loss (R内容) to levels monotonically along the measured table', () => {
-    // 強さの分かっているCPUの対局から作った表(docs/skill-measure-design.mdの7章)。損が大きいほど弱い。
+    // 強さの分かっているCPUの対局から作った表(docs/design/skill-measure-design.mdの7章)。損が大きいほど弱い。
     expect(levelForAverageLoss(5000)).toBe(0);
     // 表のLvは、2026-11-13の割り当ての同じ強さのLvへ引き直してある(測ったときのLv46・20・26)。
     expect(levelForAverageLoss(1)).toBeCloseTo(currentLevelFromV3(46), 1);

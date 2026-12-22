@@ -28,7 +28,7 @@ export async function createScanEngine(engineFactory: () => Promise<EngineFactor
  */
 export async function scanGameMoves({ worker, moves, compact, isCancelled = () => false, resume = [] }: {
   worker: ShogiEngine; moves: string[]; compact: boolean; isCancelled?: () => boolean;
-  /** 前に途中まで読んだ結果(読み終えた局面は読み直さない。docs/home-next-adaptive-design.mdの14章)。 */
+  /** 前に途中まで読んだ結果(読み終えた局面は読み直さない。docs/design/home-next-adaptive-design.mdの14章)。 */
   resume?: unknown[];
 }) {
   const replay = createGameRecord(STANDARD_SFEN);

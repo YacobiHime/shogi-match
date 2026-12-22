@@ -6,7 +6,7 @@ import { SKILL_TEST_BANK } from './skill-test-bank.mjs';
 import { isCaptureMove, profitableCaptures, savingMoves } from './skill-test-promise.mjs';
 import { detectTesujiShape, tesujiShape } from '../coach/tesuji-shape.mjs';
 
-// 束の全部の問題で、問いの約束と正解の一覧が一致するかを、盤だけで確かめる(docs/skill-assessment-design.mdの10-9)。
+// 束の全部の問題で、問いの約束と正解の一覧が一致するかを、盤だけで確かめる(docs/design/skill-assessment-design.mdの10-9)。
 // 「詰まない手」(受けの約束)はエンジンが要るので、問題を作るときに確かめている(scripts/build/build-skill-test-items.mjs)。
 const positionOf = (sfen) => /** @type {Position} */ (Position.newBySFEN(sfen));
 const legalOf = (sfen) => enumerateLegalMoves(positionOf(sfen)).map(({ usi }) => usi);

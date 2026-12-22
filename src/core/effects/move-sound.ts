@@ -146,7 +146,7 @@ export type MoveSoundPlayer = {
 const UNLOCK_EVENTS = ["pointerdown", "touchend", "keydown"] as const;
 
 /**
- * Web Audioで駒音を鳴らす部分(docs/disciple-mode-design.mdの47章)。
+ * Web Audioで駒音を鳴らす部分(docs/design/disciple-mode-design.mdの47章)。
  * HTMLの音声は、人が画面を押してからしばらく(数秒)しか鳴らせないブラウザがあり、観戦のように手を触らずに進む画面では
  * 途中から鳴らなくなる。Web Audioの出口(AudioContext)は、一度押したときに開けば、そのあとは押さなくても鳴らせる。
  * 音のファイルは最初に読み込んで音の形(AudioBuffer)にしておく。読み終わる前の音はHTMLの音声で鳴らす。

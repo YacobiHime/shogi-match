@@ -1,5 +1,5 @@
 <template>
-  <!-- 棋士の道の地図の画面(docs/pro-road-design.md)。広い画面のホームと、スマホの横のホームの「棋士の道」から開く。駅を閉じるとここへ戻る。 -->
+  <!-- 棋士の道の地図の画面(docs/design/pro-road-design.md)。広い画面のホームと、スマホの横のホームの「棋士の道」から開く。駅を閉じるとここへ戻る。 -->
   <section class="pro-road-map" role="dialog" aria-modal="true" aria-label="棋士の道" data-pro-road-map>
     <HomeBackdrop :bg="bg" :asset-base-url="assetBaseUrl" wide dim />
     <header class="pro-road-map__head">

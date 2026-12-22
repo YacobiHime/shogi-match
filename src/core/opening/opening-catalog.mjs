@@ -1,5 +1,5 @@
 /**
- * やこび姫補助の「作戦カード」の目録(docs/opening-guide-ux-design.md)。
+ * やこび姫補助の「作戦カード」の目録(docs/design/opening-guide-ux-design.md)。
  * 1枚のカードは「戦法」と「その戦法に合う囲い」の組。手順と完成の判定はopening-guide.mjsのまま使い、
  * ここには、選ぶための情報(群・解放の段・札・難しさ・合う囲い)だけを書く。対局画面から読むので軽く保つ。
  *
@@ -21,7 +21,7 @@ export const OPENING_PLAN_GROUPS = Object.freeze([
   Object.freeze({ id: "ranging", label: "振り飛車で受ける" }),
   Object.freeze({ id: "surprise", label: "びっくり作戦" }),
   Object.freeze({ id: "castle", label: "囲いだけを組む" }),
-  // 自作の定跡とみんなの定跡(docs/custom-opening-design.md)。カードはmy-openings.mjsのregisterMyOpeningsが入れる。
+  // 自作の定跡とみんなの定跡(docs/design/custom-opening-design.md)。カードはmy-openings.mjsのregisterMyOpeningsが入れる。
   Object.freeze({ id: "custom", label: "自作の定跡" }),
   Object.freeze({ id: "community", label: "みんなの定跡" }),
 ]);
@@ -38,7 +38,7 @@ export const OPENING_STYLE_LABELS = Object.freeze({ attack: "攻め", defense: "
 /** @typedef {{ id: string, strategyId: string, castles: readonly string[], group: string, tier: string, style: string, difficulty: number, name?: string, catch?: string, explanation?: string, custom?: boolean }} OpeningPlan */
 
 /**
- * 戦法と組み合わせても組めない囲いは、合う囲いから外す(docs/opening-guide-integrity-design.mdの5章)。
+ * 戦法と組み合わせても組めない囲いは、合う囲いから外す(docs/design/opening-guide-integrity-design.mdの5章)。
  * 戦法と囲いが同じ駒を使う(原始棒銀の3九の銀と中住まい)、戦法の駒が囲いの行き先をふさぐ(中飛車の5八の飛車と本美濃の5八の金)など。
  * 囲いの名前のカード(矢倉など)は、囲いがカードそのものなので外さない(テストで、合う組であることを確かめる)。
  */
@@ -53,7 +53,7 @@ const plan = (id, strategyId, castles, group, tier, style, difficulty, extra = {
 /** @type {readonly OpeningPlan[]} */
 export const OPENING_PLANS = Object.freeze([
   // ===== 居飛車で攻める =====
-  // 居飛車の作戦の囲いは、相手の飛車で決める「おすすめ」の候補(docs/opening-guide-ux-design.mdの14-3)。
+  // 居飛車の作戦の囲いは、相手の飛車で決める「おすすめ」の候補(docs/design/opening-guide-ux-design.mdの14-3)。
   // 相手が居飛車・分からない・角換わりなら矢倉、振り飛車なら左美濃を勧める(castle-advice.mjs)。舟囲いは先頭に置かない。
   plan("bougin", "bougin", ["yagura", "left-mino", "nakazumai", "kanigakoi"], "static", "entry", "attack", 1),
   plan("ibisha", "ibisha", ["yagura", "left-mino", "gangi", "ibisha-anaguma", "elmo", "funagakoi"], "static", "basic", "attack", 1),
@@ -110,7 +110,7 @@ export const OPENING_CASTLE_PLAN_IDS = Object.freeze([
   "ibisha-anaguma", "left-mino", "elmo", "gangi", "nakazumai", "kinmusou", "kanigakoi",
   "early-castle", "doi-yagura", "tenshukaku-mino", "matsuo-anaguma",
   "hakoiri-musume", "osumi", "nakahara", "bonanza", "millennium", "furibisha-elmo", "half-kinmusou",
-  // 上の囲い(docs/opening-guide-ux-design.mdの14-5)。進化のもとがある囲いは、もとの囲いを1回完成させると使える(opening-unlocks.mjs)。
+  // 上の囲い(docs/design/opening-guide-ux-design.mdの14-5)。進化のもとがある囲いは、もとの囲いを1回完成させると使える(opening-unlocks.mjs)。
   "silver-crown-anaguma", "big4", "yagura-anaguma", "ibisha-silver-crown", "half-silver-crown", "four-mino",
   "hishi-yagura", "gintachi-yagura", "hayamino", "kimura-mino", "amano-yagura",
 ]);

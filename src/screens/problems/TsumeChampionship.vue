@@ -1,6 +1,6 @@
 <template>
   <!--
-    詰将棋解答選手権(docs/jantama-reference-design.mdの21章)。大会の画面(ShogiTournament.vue)の上に重ねて出す。
+    詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。大会の画面(ShogiTournament.vue)の上に重ねて出す。
     部門を選ぶ → 3つの区間(早解き・連続・読み切り)を5人で同時に解く → 区間の結果 → 最後の結果と記録の帯。
   -->
   <div class="tsume-champ" role="dialog" aria-modal="true" aria-labelledby="tsume-champ-title" data-tsume-champ>

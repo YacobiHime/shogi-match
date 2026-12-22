@@ -8,7 +8,7 @@
 // 使い方:
 //   node --experimental-strip-types --no-warnings --import ./scripts/lib/ts-register.mjs \
 //     scripts/calibrate/my-ability-axis-calibration.mjs --games games.json [--lanes 4] [--out samples.json] [--limit 0]
-// 選手の指定はL<レベル>(表示のLv)だけを数える(classicなどの付いた選手は数えない)。設計は docs/player-abilities-design.md の13-7。
+// 選手の指定はL<レベル>(表示のLv)だけを数える(classicなどの付いた選手は数えない)。設計は docs/design/player-abilities-design.md の13-7。
 import fs from "node:fs";
 import { Position } from "tsshogi";
 import "../lib/ts-register.mjs";

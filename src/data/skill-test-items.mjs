@@ -1,4 +1,4 @@
-// 棋力テストの問題。scripts/build/build-skill-test-items.mjs で生成したもので、手で書き換えない(docs/skill-assessment-design.mdの4章と10章)。
+// 棋力テストの問題。scripts/build/build-skill-test-items.mjs で生成したもので、手で書き換えない(docs/design/skill-assessment-design.mdの4章と10章)。
 // いろいろなLvのCPUどうしの対局の局面から、問いの約束と審判のエンジンが一致する局面を選んだ(v2)。
 // acceptedは正解の手(USI。約束を守る手のすべて)、choicesは3択の選択肢、bestは最善手、pvは答えからの読み筋、lineは答えのあとに盤で見せる3手。
 // threatは何もしないときの相手の手(守る: 駒を取る手、受け: 詰み筋の1手目)、targetは取られそうな駒のマス、tesujiは手筋の形のid、targetsはその形でねらう駒のマス。

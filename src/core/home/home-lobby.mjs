@@ -1,5 +1,5 @@
 /**
- * 相棒が立つホーム(HomeLobby.vue。docs/home-roadmap-design.mdの9-19)の言葉の組み立て。元の記録がないものは出さない。画面に依存しない。
+ * 相棒が立つホーム(HomeLobby.vue。docs/design/home-roadmap-design.mdの9-19)の言葉の組み立て。元の記録がないものは出さない。画面に依存しない。
  */
 import { gradeName } from '../skill/player-rating.mjs';
 

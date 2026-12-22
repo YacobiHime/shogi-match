@@ -1,5 +1,5 @@
 /**
- * 引き継ぎコード(docs/save-transfer-design.mdの3章)。まとめた記録(save-transfer.mjs)を暗号にして、
+ * 引き継ぎコード(docs/design/save-transfer-design.mdの3章)。まとめた記録(save-transfer.mjs)を暗号にして、
  * 公開先のFirebaseプロジェクトのFirestoreに7日間だけ預け、12文字のコードで別の端末から受け取る。
  * - 暗号の鍵とFirestoreの文書の名前は、どちらもコードから作る。コードはこの端末と受け取る端末にしかなく、
  *   預けた中身(名前を含む)は、コードを知らない人には読めない(Firestoreの持ち主にも)。
@@ -267,7 +267,7 @@ export async function deleteSave(code, { fetchImpl = globalThis.fetch, parts = M
   );
 }
 
-/** 作ったコードの覚え(期限のあとに預けた文書を消すため。docs/save-transfer-design.mdの6章)。引き継ぎでは運ばない。 */
+/** 作ったコードの覚え(期限のあとに預けた文書を消すため。docs/design/save-transfer-design.mdの6章)。引き継ぎでは運ばない。 */
 export const TRANSFER_CODES_KEY = "yacobihime:shogi-match:transfer-codes:v1";
 /** 覚えておくコードの数(新しい順)。 */
 export const MAX_REMEMBERED_CODES = 10;

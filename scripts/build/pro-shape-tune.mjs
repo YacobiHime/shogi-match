@@ -1,4 +1,4 @@
-// 形の点の重みを、プロの棋譜に合わせる(docs/disciple-mode-design.mdの40章のL2)。
+// 形の点の重みを、プロの棋譜に合わせる(docs/design/disciple-mode-design.mdの40章のL2)。
 // コンピューター将棋のBonanzaと同じ考え方を小さくしたもの: 局面ごとに、すべての合法手を指して取り合いを読み切った先(静止探索の末端)の形を数え、
 // 「駒の損得＋形の点の重み×形の数」が、プロの指した手でいちばん大きくなるように重みを動かす(手ごとの点のソフトマックスで、プロの手の確率を上げる)。
 // 駒の価値(logic-values.mjs)は動かさない。学ぶのは形の点の重み(十数個)と、点の物差しの温度だけ。
@@ -200,7 +200,7 @@ if (option('mode', 'texel') === 'texel') {
   const roundedT = Object.fromEntries(SHAPE_TERMS.map((name, k) => [name, name === 'hand' ? Math.round(learnedT[k] * 1000) / 1000 : Math.round(learnedT[k])]));
   console.log('重み:', SHAPE_TERMS.map((name) => `${name} ${HAND_SHAPE_WEIGHTS[name]}→${roundedT[name]}`).join('、'));
   if (args.includes('--write')) {
-    writeFileSync(OUT, `// 形の点の重み(docs/disciple-mode-design.mdの40章のL2)。scripts/build/pro-shape-tune.mjs --writeで作る。手で書き換えない。
+    writeFileSync(OUT, `// 形の点の重み(docs/design/disciple-mode-design.mdの40章のL2)。scripts/build/pro-shape-tune.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)の${trainT.length}局面で、取り合いを読み切った先の「駒の損得＋形の点」が、その対局の勝ち負けをいちばんよく当てるように合わせた重み(Texel法)。
 // 駒の価値は動かしていない。棋譜そのものは入れていない。名前の意味はlogic-search.mjsのHAND_SHAPE_WEIGHTS。
 
@@ -351,7 +351,7 @@ const rounded = Object.fromEntries(SHAPE_TERMS.map((name, k) => [name, name === 
 console.log('重み:', SHAPE_TERMS.map((name, k) => `${name} ${HAND_SHAPE_WEIGHTS[name]}→${rounded[name]}`).join('、'));
 
 if (args.includes('--write')) {
-  writeFileSync(OUT, `// 形の点の重み(docs/disciple-mode-design.mdの40章のL2)。scripts/build/pro-shape-tune.mjs --writeで作る。手で書き換えない。
+  writeFileSync(OUT, `// 形の点の重み(docs/design/disciple-mode-design.mdの40章のL2)。scripts/build/pro-shape-tune.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)の${train.length}局面で、すべての合法手を指して取り合いを読み切った先の形を数え、
 // プロの指した手の点がいちばん大きくなるように合わせた重み。駒の価値は動かしていない。棋譜そのものは入れていない。
 // 名前の意味はlogic-search.mjsのHAND_SHAPE_WEIGHTS。

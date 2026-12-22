@@ -2,7 +2,7 @@ import { OPENING_CASTLES, OPENING_STRATEGIES } from "./opening-guide.mjs";
 import { ALL_OPENING_PLANS, OPENING_PLAN_LESSONS } from "./opening-catalog.mjs";
 
 /**
- * 作戦カードの段階的な解放(docs/opening-guide-ux-design.mdの4章)。
+ * 作戦カードの段階的な解放(docs/design/opening-guide-ux-design.mdの4章)。
  * 新しい保存は増やさず、コレクション(対局で完成させた形)・教室の進み具合・竜王戦の成績・はじめての案内の答え・
  * レーティングから毎回計算する。慣れた人は最初から全部使える(安全網)。画面から独立した純粋な処理にする。
  */
@@ -58,7 +58,7 @@ export function openingUnlocks(records = {}) {
     advanced: basicDone >= ADVANCED_UNLOCK_BASIC_PLANS,
     surprise: ryuoPlayed,
   };
-  // 上の囲いは、応用の段に加えて、進化のもとの囲いを1回完成させると使える(docs/opening-guide-ux-design.mdの14-5)。
+  // 上の囲いは、応用の段に加えて、進化のもとの囲いを1回完成させると使える(docs/design/opening-guide-ux-design.mdの14-5)。
   const parentOf = (plan) => (!plan.strategyId ? OPENING_CASTLES.find(({ id }) => id === plan.castles[0])?.evolvesFrom ?? "" : "");
   const parentDone = (plan) => {
     const parent = parentOf(plan);
@@ -92,7 +92,7 @@ export function newlyUnlockedPlans(before, after) {
 
 /**
  * やこび姫のおすすめ。使える作戦から1枚を決める。押すたびに変わらないよう、乱数は使わない
- * (docs/opening-guide-ux-design.mdの13章。前は「おまかせ」で、押すたびに別の作戦へ変わって分かりにくかった)。
+ * (docs/design/opening-guide-ux-design.mdの13章。前は「おまかせ」で、押すたびに別の作戦へ変わって分かりにくかった)。
  * 選ぶ順: 囲いだけとびっくり作戦は外す → 相手が振り飛車と分かっていれば居飛車の作戦 → まだ完成させたことのない作戦
  * → やさしい(★の少ない)作戦 → 目録の順。今の局面からの近さでは選ばない(対局準備と対局中で、おすすめが変わらないように)。
  * 対局中は、今の局面から組めない作戦を渡す前に外しておく。

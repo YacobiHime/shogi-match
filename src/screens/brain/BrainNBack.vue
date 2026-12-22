@@ -1,6 +1,6 @@
 <template>
   <!--
-    N問前の答え(docs/brain-training-design.mdの11-5)。式が1枚ずつ出る。答えるのは「N枚前の式」の答え。
+    N問前の答え(docs/design/brain-training-design.mdの11-5)。式が1枚ずつ出る。答えるのは「N枚前の式」の答え。
     初めのN枚は覚えるだけ。1回(10問)ごとに、9問以上でNを上げ、6問以下で下げる(回の途中では変えない)。
   -->
   <section class="brain-game brain-calc" aria-label="N問前の答え" data-brain-nback>

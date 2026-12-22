@@ -1,7 +1,7 @@
 // ブラウザでの確認用の静的サーバー。WASMエンジンのためのCOOP/COEPを返し、キャッシュさせない。
 // 使い方: node scripts/check/serve-static.mjs [ポート(既定8766)] [置き場所(既定はリポジトリ)]
 // game.htmlはdist/を読むので、先にnpm run buildする。Viteの開発サーバーと違い、ビルドし直してもすぐ新しいJSが届く。
-// ログインのページ(auth.html)だけは、公開先(firebase.json)と同じく、Googleの窓を開けるゆるい見出しを返す(docs/cloud-sync-design.mdの1章)。
+// ログインのページ(auth.html)だけは、公開先(firebase.json)と同じく、Googleの窓を開けるゆるい見出しを返す(docs/design/cloud-sync-design.mdの1章)。
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';

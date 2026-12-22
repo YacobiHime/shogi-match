@@ -57,7 +57,7 @@ describe('棋士名鑑(やこびノートの棋士名鑑)', () => {
   });
 });
 
-describe('名鑑の投了の早さ(docs/tournament-relay-design.mdの29章)', () => {
+describe('名鑑の投了の早さ(docs/design/tournament-relay-design.mdの29章)', () => {
   it('どの棋士にも投了の早さの一言があり、羽音は粘る', () => {
     const roster = createRoster({ seed: 51 });
     const profiles = Object.values(roster.players).slice(0, 60).map((member) => memberProfile(roster, member));

@@ -3,7 +3,7 @@ import { parseSfenState } from "../rules/piece-movement.mjs";
 import { tutorialStepMarks, tutorialStepSfen, buildMissingTargets } from "./tutorial-runner.mjs";
 
 /**
- * 将棋教室の「盤の上のひとこと」(docs/nyumon-mode-design.mdの16-3)。
+ * 将棋教室の「盤の上のひとこと」(docs/design/nyumon-mode-design.mdの16-3)。
  * 見るマスのそばに、しっぽ付きの小さな札を1つだけ出す。文とマスはステップのデータから自動で作り、
  * 札の位置は印のマスと駒を避けて選ぶ。画面から切り離した純粋な処理にして、全ステップをテストで確かめる。
  */

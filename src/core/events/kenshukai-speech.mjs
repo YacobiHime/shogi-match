@@ -1,4 +1,4 @@
-// 研修会のやこび姫の台詞と、対局から戻ったときの判子(docs/kenshukai-design.md)。画面に依存しない。
+// 研修会のやこび姫の台詞と、対局から戻ったときの判子(docs/design/kenshukai-design.md)。画面に依存しない。
 // やこび姫は、次にすることを短く言う。負けを責めない(D:7)。吹き出しは2行まで(U:3-5)。
 
 import { A2, TOP, classLabel } from './kenshukai.mjs';

@@ -1,4 +1,4 @@
-// ホームの「つぎはこれ」の段階3(docs/home-next-adaptive-design.mdの15章)。
+// ホームの「つぎはこれ」の段階3(docs/design/home-next-adaptive-design.mdの15章)。
 // その日初めての「今日の1局」と、まだ開いたことのない遊びの紹介。画面に依存しない。
 
 /** 開いたことのある遊びを覚える鍵。 */

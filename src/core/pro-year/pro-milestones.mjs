@@ -1,4 +1,4 @@
-// 棋士の1年の「棋士人生の目標」(docs/pro-year-design.mdの27章)。
+// 棋士の1年の「棋士人生の目標」(docs/design/pro-year-design.mdの27章)。
 // 年度の目標(pro-week.mjsのGOAL_DEFS)とは別に、何年度も遊ぶあいだ置いておく長い目当て。
 // 画面・保存の仕組みに依存しない。数はpro-year.mjsのcareerGoalsが集めて渡す。
 

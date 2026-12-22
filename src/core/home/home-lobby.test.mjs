@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { gradeLines, practiceBanners, tournamentBanners } from './home-lobby.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 
-describe('相棒が立つホームの言葉(docs/home-roadmap-design.mdの9-19)', () => {
+describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.mdの9-19)', () => {
   it('段級は小さな札に入るよう、1行4字までの1〜2行にする', () => {
     expect(gradeLines('3級程度')).toEqual(['3級']);
     expect(gradeLines('アマ三段程度')).toEqual(['アマ', '三段']);

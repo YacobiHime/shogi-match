@@ -1,4 +1,4 @@
-// 脳トレ「ちらっと盤」(docs/brain-training-design.mdの3-1)。見る速さの練習(UFOV型)の問題の作り方と採点。
+// 脳トレ「ちらっと盤」(docs/design/brain-training-design.mdの3-1)。見る速さの練習(UFOV型)の問題の作り方と採点。
 // 盤が一瞬だけ出て隠れる。真ん中の駒(金か銀か)と、まわりに出た玉の方向(8方向)を答える。画面に依存しない。
 
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';

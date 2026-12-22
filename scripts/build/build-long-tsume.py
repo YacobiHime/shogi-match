@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """詰将棋解答選手権の一般戦の9〜15手詰め(src/data/long-tsume-problems.mjs)を作る。
 
-docs/jantama-reference-design.mdの21-7。元データは問題集の詰将棋と同じ Generated Tsume-Shogi(CC BY 4.0)。
+docs/design/jantama-reference-design.mdの21-7。元データは問題集の詰将棋と同じ Generated Tsume-Shogi(CC BY 4.0)。
 使い方(pyarrowが要る。リポジトリの依存には入れない):
   python3 -m venv <一時の置き場所>/venv && <一時の置き場所>/venv/bin/pip install pyarrow
   curl -L -o <一時の置き場所>/test.parquet \

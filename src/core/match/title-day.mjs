@@ -1,11 +1,11 @@
-// タイトル戦の二日制(docs/title-match-day-design.md)。1日目のまとめ・控室の声・封じ手の開封・勝負メシ・観戦記。
+// タイトル戦の二日制(docs/design/title-match-day-design.md)。1日目のまとめ・控室の声・封じ手の開封・勝負メシ・観戦記。
 // 画面に依存しない。手の言葉(▲4五歩など)は画面が作って渡す。
 
 import { writeArticle } from '../relay/kansenki-writer.mjs';
 
 /** 勝負メシの札を出す手数。この手数を越えた最初の自分の手番で出す。 */
 export const LUNCH_PLY = 20;
-/** 札が出てから、選ばずにこの手数を指したら「おまかせ」(1品目)を運ぶ(docs/title-match-day-design.mdの8章)。 */
+/** 札が出てから、選ばずにこの手数を指したら「おまかせ」(1品目)を運ぶ(docs/design/title-match-day-design.mdの8章)。 */
 export const LUNCH_WAIT_PLIES = 6;
 /** 選んでからこの手数で、控室に「注文が相次いでいます」の声が出る。 */
 export const LUNCH_RUSH_PLIES = 4;
@@ -14,7 +14,7 @@ export const MEAL_BOOK_KEY = 'yacobihime:shogi-match:meal-book:v1';
 /** 1手の考えた時間の上限(置きっぱなしで記録がゆがまないように)。 */
 export const THINK_CAP_MS = 10 * 60 * 1000;
 /** 観戦記を残す局数(新しい順)。 */
-// ふつうの大会の対局にも観戦記を書くので(docs/mate-finish-design.md)、タイトル戦だけのころの30局から60局にした。
+// ふつうの大会の対局にも観戦記を書くので(docs/design/mate-finish-design.md)、タイトル戦だけのころの30局から60局にした。
 export const KANSENKI_LIMIT = 60;
 export const KANSENKI_KEY = 'yacobihime:shogi-match:kansenki:v1';
 
@@ -64,7 +64,7 @@ export function opponentMeal(venue, opponentId) {
   return menu[hashText(`${venue}:${opponentId}`) % menu.length];
 }
 
-// ---- 勝負メシのその後(docs/title-match-day-design.mdの8章)。強さ・助言・時間には効かせない。
+// ---- 勝負メシのその後(docs/design/title-match-day-design.mdの8章)。強さ・助言・時間には効かせない。
 
 /** 料理ごとの一言(やこび姫の「○○、△△だね！」と、札の一言)。 */
 export const MEAL_NOTES = Object.freeze({
@@ -286,7 +286,7 @@ export function normalizeDay(raw) {
       material: Number.isFinite(raw.seal.material) ? raw.seal.material : 0,
       black: typeof raw.seal.black === 'string' ? raw.seal.black : '',
       white: typeof raw.seal.white === 'string' ? raw.seal.white : '',
-      // 記入して、まだ盤に出していない封じ手(docs/seal-break-design.mdの3章)。古い保存にはないので、盤に出たものとして読む。
+      // 記入して、まだ盤に出していない封じ手(docs/design/seal-break-design.mdの3章)。古い保存にはないので、盤に出たものとして読む。
       pending: raw.seal.pending === true,
     }
     : null;
@@ -303,7 +303,7 @@ export function normalizeDay(raw) {
   };
 }
 
-/** 休憩の画面の段(docs/seal-break-design.mdの2-3)。 */
+/** 休憩の画面の段(docs/design/seal-break-design.mdの2-3)。 */
 export const SEAL_BREAK_STEPS = Object.freeze(['card', 'summary', 'novel', 'ready']);
 /** リロード・中断から戻ったときに出す段(ready以外はまとめから)。 */
 export const resumeSealBreakStep = (step) => (step === 'ready' ? 'ready' : 'summary');
@@ -510,7 +510,7 @@ export function turningPoint(rates, sealPly) {
  *   moveText: (ply: number) => string, mate?: { plies: number, from: number } | null,
  * }} input
  *   decidedは、この勝ちで決まったもの(「竜王獲得」「名人防衛」など)。scoreは、この局のあとの星(「2勝1敗」)。
- *   mateは、詰ませて勝ったときの最後の寄せ(mate-finish.mjsのfinishingMate。docs/mate-finish-design.md)。
+ *   mateは、詰ませて勝ったときの最後の寄せ(mate-finish.mjsのfinishingMate。docs/design/mate-finish-design.md)。
  */
 export function writeKansenki({
   eventText, label, venue, userName, opponentName, userColor, formations, day, opponentMeal: theirMeal,
@@ -566,7 +566,7 @@ export function saveKansenki(storage, entry) {
   return list;
 }
 
-// ---- 封じ手のあとの休憩(docs/seal-break-design.mdの2-4)
+// ---- 封じ手のあとの休憩(docs/design/seal-break-design.mdの2-4)
 
 /** 形勢の段(プレイヤーから見た勝率%)。 */
 export function sealGrade(rate) {

@@ -1,4 +1,4 @@
-// 矢倉の手順と、角換わりで角がいないときの囲い(docs/opening-guide-ux-design.mdの14-2・14-8)。
+// 矢倉の手順と、角換わりで角がいないときの囲い(docs/design/opening-guide-ux-design.mdの14-2・14-8)。
 import { describe, expect, it } from 'vitest';
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { isOpeningPlanComplete, nextOpeningPlanMove, openingPlanCompatibility, OPENING_CASTLES } from './opening-guide.mjs';
@@ -115,7 +115,7 @@ describe('上の囲い(14-5)', async () => {
   });
 });
 
-describe('矢倉を組んでも飯島流引き角戦法と付けない(docs/formation-detect-design.mdの19章)', async () => {
+describe('矢倉を組んでも飯島流引き角戦法と付けない(docs/design/formation-detect-design.mdの19章)', async () => {
   const { readFile } = await import('node:fs/promises');
   const { createFormationState, detectFormationSnapshot, formationMove, formedNamesFromState, updateFormationState } = await import('./formation-tracker.mjs');
   const master = JSON.parse(await readFile(new URL('../../data/hiragana_suisho_formations.json', import.meta.url), 'utf8'));

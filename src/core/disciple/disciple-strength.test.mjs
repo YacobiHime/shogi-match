@@ -264,7 +264,7 @@ describe('熟練度の強さ(49-15)', () => {
   });
 });
 
-describe('妙手のスキルの確率(docs/magic-move-design.mdの5章)', () => {
+describe('妙手のスキルの確率(docs/design/magic-move-design.mdの5章)', () => {
   it('スキルがあれば0.5、主導型なら1.1倍、なければ0', () => {
     expect(magicChance(['myoshu'])).toBe(0.5);
     expect(magicChance(['myoshu'], 'lead')).toBe(0.55);

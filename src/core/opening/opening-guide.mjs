@@ -902,7 +902,7 @@ const OPENING_CASTLE_DEFINITIONS = [
     label: "金矢倉",
     detectionNames: ["矢倉", "金矢倉", "銀矢倉", "総矢倉"],
     strictOrder: true,
-    // 矢倉は7七銀・7八金・6七金の3枚と入城した8八の玉で完成(角・桂は入れない。docs/opening-guide-ux-design.mdの14-2)。
+    // 矢倉は7七銀・7八金・6七金の3枚と入城した8八の玉で完成(角・桂は入れない。docs/design/opening-guide-ux-design.mdの14-2)。
     completionSquares: [["8h", "K"], ["7g", "S"], ["7h", "G"], ["6g", "G"]],
     // よくある手順(14-8)。角道を開け、7八銀→7七銀、7八金・5八金→6七金(6六歩を先に)、5六歩、6九玉、
     // 角を7九から6八へ引いて玉の通り道を空け、7九玉→8八玉で入城。角換わりで角がいなければ角の手は飛ばす。
@@ -1094,7 +1094,7 @@ const OPENING_CASTLE_DEFINITIONS = [
     completionSquares: [["6i", "K"], ["7h", "G"], ["6h", "S"], ["5h", "G"]],
     blackMoves: ["6i7h", "7i6h", "5i6i", "4i5h"],
   },
-  // ---- 上の囲い(docs/opening-guide-ux-design.mdの14-5)。完成の条件は形の判定の規則(formation-rules.mjs・ひらがなすいしょう)と同じ駒の位置。
+  // ---- 上の囲い(docs/design/opening-guide-ux-design.mdの14-5)。完成の条件は形の判定の規則(formation-rules.mjs・ひらがなすいしょう)と同じ駒の位置。
   // evolvesFromは進化のもと(もとの囲いを1回完成させると使え、もとの囲いの完成のあとに「この先」で続けられる)。
   {
     id: "silver-crown-anaguma",
@@ -1329,7 +1329,7 @@ export const OPENING_CASTLES = definitionsWithEditorOverrides(OPENING_CASTLE_DEF
   ...(CASTLE_NEAR_COMPLETIONS[castle.id] ? { nearCompletions: CASTLE_NEAR_COMPLETIONS[castle.id] } : {}),
 })), "castle").map((castle) => ({ ...castle, integrated: INTEGRATED_CASTLE_IDS.has(castle.id) }));
 
-/** 自作の定跡(docs/custom-opening-design.md)のidの頭。公式の定義・上書きデータとは混ぜない。 */
+/** 自作の定跡(docs/design/custom-opening-design.md)のidの頭。公式の定義・上書きデータとは混ぜない。 */
 export const CUSTOM_OPENING_PREFIX = "my-";
 /** 採用した「みんなの定跡」のidの頭。 */
 export const COMMUNITY_OPENING_PREFIX = "cm-";
@@ -1455,7 +1455,7 @@ export function rangingRookStrategyChoices(castleId, availableStrategyIds) {
       : ["mino", "high-mino", "silver-crown", "furibisha-anaguma", "kinmusou"].includes(castleId)
         ? ["nakabisha"] : [],
   );
-  // 四枚美濃は4六銀の道(6八・5七)を四間飛車・中飛車の飛車がふさぐ(docs/opening-guide-ux-design.mdの14-5)。
+  // 四枚美濃は4六銀の道(6八・5七)を四間飛車・中飛車の飛車がふさぐ(docs/design/opening-guide-ux-design.mdの14-5)。
   const compatibleIds = castleId === "right-yagura"
     ? new Set(["mukai"])
     : castleId === "four-mino" ? new Set(["sangen", "mukai"]) : null;
@@ -1632,7 +1632,7 @@ export function trackPlanPieces(moves) {
 }
 
 /**
- * 戦法と囲いの手順を、駒ごとに合わせる(docs/opening-guide-integrity-design.mdの5章)。先手基準。
+ * 戦法と囲いの手順を、駒ごとに合わせる(docs/design/opening-guide-integrity-design.mdの5章)。先手基準。
  * - 戦法の手を先に、囲いの手を後ろに並べる。同じ手は一度だけ。
  * - 囲いの手は、囲いだけで指したときに動かす駒が、戦法の手のあとでも同じマスにいるときだけ残す。
  *   戦法が先に動かした駒(戦法の銀、振った飛車)を、囲いが初めの配置のつもりで動かす手は外す。
@@ -2961,7 +2961,7 @@ export function openingPlanCandidates({
     const complete = phase === "strategy" ? strategyComplete : castleComplete;
     if (!definition || complete) continue;
     // 囲いは、手順の手が指せるうちは手順どおりに案内し、指せないときだけ完成形までの距離を縮める手(完成形の駒の手だけ)を出す
-    // (docs/opening-guide-integrity-design.mdの4章。前は距離を先にしていて、手順にない道を選んで詰まることがあった)。
+    // (docs/design/opening-guide-integrity-design.mdの4章。前は距離を先にしていて、手順にない道を選んで詰まることがあった)。
     const castleProgress = () => (
       phase === "castle" && currentSfen && completionVariantsOf(definition).length
         ? castleProgressCandidates(definition, steps, playedMoves, currentSfen, color, legalMoves)
@@ -3035,7 +3035,7 @@ export function openingPlanCandidates({
         .map(({ usi, distance }) => ({ usi, phase: "strategy", distance }));
     };
     if (definition.strictOrder && !definition.adaptiveOrder) {
-      // 局面の条件がそろったら先に指す手(矢倉の、相手が角道を開けたときの6六歩。docs/opening-guide-ux-design.mdの14-8)。
+      // 局面の条件がそろったら先に指す手(矢倉の、相手が角道を開けたときの6六歩。docs/design/opening-guide-ux-design.mdの14-8)。
       for (const [move, condition] of Object.entries(definition.earlyMoves ?? {})) {
         const entry = pending.find((item) => item.usi === convert(move));
         if (!entry || entry === pending[0]) continue;
@@ -3064,7 +3064,7 @@ export function openingPlanCandidates({
         const progress = castleProgress();
         if (progress.length) return progress;
         // 進化の続きの囲い(銀冠穴熊など)は、もとの囲いを組んだ形から始まる。手順の前の方の手(もとの囲いの手)が
-        // 別の形で済んでいて指せないときは、後ろの手で指せるものへ進む(道をあける8八の歩など。docs/disciple-mode-design.mdの35-10)。
+        // 別の形で済んでいて指せないときは、後ろの手で指せるものへ進む(道をあける8八の歩など。docs/design/disciple-mode-design.mdの35-10)。
         if (phase === "castle" && definition.evolvesFrom) {
           const later = pending.slice(1).map(availableMove).find(Boolean);
           if (later) return [later];

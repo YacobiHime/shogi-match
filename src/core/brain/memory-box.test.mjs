@@ -39,7 +39,7 @@ describe('日付', () => {
   });
 });
 
-describe('箱に入れる(docs/brain-training-design.mdの14-9)', () => {
+describe('箱に入れる(docs/design/brain-training-design.mdの14-9)', () => {
   test('入れた日はテストしない。最初の思い出しは次の日', () => {
     const { boxes, box, blocker } = addBox([], input(10), 30, '2026-11-02');
     expect(blocker).toBe('');
@@ -158,7 +158,7 @@ describe('保存を整える', () => {
   });
 });
 
-describe('棚の組をもう一度めくる・言葉を直す・詰め直す(docs/brain-training-design.mdの14-16)', () => {
+describe('棚の組をもう一度めくる・言葉を直す・詰め直す(docs/design/brain-training-design.mdの14-16)', () => {
   const { boxes } = addBox([], input(10), 30, '2026-11-02');
   const shelved = applyReview([{ ...boxes[0], stage: SHELF_STAGE - 1, pics: [2, 0, 0, 0, 0, 0, 0, 0, 0, 0] }], [], boxes[0].id, Array(10).fill(true), '2026-12-20');
 

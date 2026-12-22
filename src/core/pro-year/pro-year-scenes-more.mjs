@@ -1,4 +1,4 @@
-// 棋士の1年の物語の場面の、場合分けを増やした台本(docs/pro-year-design.mdの31章)。
+// 棋士の1年の物語の場面の、場合分けを増やした台本(docs/design/pro-year-design.mdの31章)。
 // 同じ場面が何度も流れて飽きないよう、封じ手の夜・前夜・番勝負のあとの夜を、星・何度目か・冠の数で分け、同じ場合の中では回す。
 // 形と決まりはpro-year-scenes.mjsと同じ(12行まで。羽音は敬語と「！」を使わない。百花は明るく「！」を使う)。
 // {scenery}は季節の夜の1行、{crowns}はいま持っているほかのタイトルの数、{total}はそのタイトルの通算期数。
@@ -313,7 +313,7 @@ export const PRO_YEAR_MORE_SCENES = Object.freeze({
   ]),
 });
 
-// ---- 勝ち方・負け方と調子で分かれる夜(docs/pro-year-design.mdの32章)。
+// ---- 勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-design.mdの32章)。
 // {score}は番勝負の星(「4勝0敗」)、{won}は獲得・防衛・奪還、{run}は連敗・連勝の数、{result}は失冠か届かずかの1行。
 export const PRO_YEAR_MOOD_SCENES = Object.freeze({
   // 番勝負のあとの夜(取った・守った)。ストレート・カド番からの逆転・フルセット・そのほか。
@@ -501,7 +501,7 @@ export const PRO_YEAR_MOOD_SCENES = Object.freeze({
   ]),
 });
 
-// ---- 何年目か・絆・相手の格で分かれる夜(docs/pro-year-design.mdの33章)。
+// ---- 何年目か・絆・相手の格で分かれる夜(docs/design/pro-year-design.mdの33章)。
 // {bondName}は絆の深い人の名前(声だけの人の名前の札にも入る)、{years}は棋士になって何年目か。
 export const PRO_YEAR_LIFE_SCENES = Object.freeze({
   'pro-eve-bond-mentor': scene('pro-eve-bond-mentor', '前夜の電話（師匠）', '{title}戦の番勝負、第1局の前の夜。師匠の{bondName}から、いつもより長い電話。', 'night', [], [

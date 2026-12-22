@@ -46,7 +46,7 @@ export function unsafeDestinations(sfen, source) {
 }
 
 /**
- * 駒を選んだとき、動かすと駒損になる行き先(悪手のマス。docs/coach-advice-expansion-design.mdの14章)。
+ * 駒を選んだとき、動かすと駒損になる行き先(悪手のマス。docs/design/coach-advice-expansion-design.mdの14章)。
  * 動かした駒がタダで(または損な取り合いで)取られるマスに加えて、その手で守りが外れたり、
  * 飛び駒の通り道が開いたりして、ほかの自分の駒が新しく取られて損になるマスも数える。
  * 取った駒の値打ちより、新しく生まれる損(相手の取り合いの得のうち、いちばん大きいもの)が marginを超えたら悪手。

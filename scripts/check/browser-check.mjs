@@ -57,7 +57,7 @@ for (const [width, height] of options.sizes.split(',').map((size) => size.split(
   // 段級位の作り直しのお知らせ(対局したことのある保存で1回出る)を閉じる。
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
   if (options.tile) {
-    // ホームはタブで切り替える(docs/home-roadmap-design.mdの6章)。タイルが見えなければ、そのタイルのあるタブへ。
+    // ホームはタブで切り替える(docs/design/home-roadmap-design.mdの6章)。タイルが見えなければ、そのタイルのあるタブへ。
     const tile = page.locator('.shogi-title__panel:not(.shogi-title__panel--off) :is(.shogi-title__tile, .shogi-play__card)', { hasText: options.tile });
     // 横向きの大きなホームは、下の帯の入口(data-lobby-mode)から入る(9-19)。
     const dock = page.locator('.l-dock [data-lobby-mode]', { hasText: options.tile });

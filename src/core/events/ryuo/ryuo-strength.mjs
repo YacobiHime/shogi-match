@@ -1,7 +1,7 @@
 // 大会(竜王戦)の棋士の強さ。強さの値はレーティング(rating)だけで持ち、次の2つに使う。
 // - 自動対局の勝率: レーティングの差からElo式で決める。難易度には関係しない。
 // - 実際に指すときのCPUのLv: 難易度に合わせて、レーティングからLvへ換算する。
-// 換算の根拠と測定の方法は docs/tournament-design.md の「棋士の強さ」にある。
+// 換算の根拠と測定の方法は docs/design/tournament-design.md の「棋士の強さ」にある。
 // 換算の表(自己対局のレーティング・基準点)は、段級位の作り直し(2026-10-22)より前のLvで校正したもの。
 // 従来の換算は、同じ強さの新しい表のLvへ移す(level-ladder.mjs)。
 // 2026-10-23以降に始める期は、測定結果と同じEloでおすすめを補正する(tournamentLevel)。
@@ -11,7 +11,7 @@ import { levelRating, ratingLevel } from '../../skill/player-rating.mjs';
 
 /**
  * 棋士の尺度。実物の非公式の棋士レーティング(Elo式、差400で勝率約91%)の、現役の棋士の分布に合わせる:
- * 平均約1555・標準偏差約145(2018〜2019年の集計で平均1550〜1561、標準偏差143〜155)。docs/rating-realism-design.md。
+ * 平均約1555・標準偏差約145(2018〜2019年の集計で平均1550〜1561、標準偏差143〜155)。docs/design/rating-realism-design.md。
  */
 export const PRO_MEAN_RATING = 1555;
 export const PRO_RATING_SD = 145;
@@ -26,7 +26,7 @@ export const MAX_CPU_LEVEL = 49;
 
 /**
  * CPUのLv(作り直しの前の表)ごとの、自己対局のレーティング(Lv0を0とする)。表の間は直線で補い、範囲の外は端の傾きで延ばす。
- * 仮の値: 2026-09-27の割り付け(docs/difficulty-calibration.md の「校正方法」)の、Lv0〜20は1Lvあたり約85、
+ * 仮の値: 2026-09-27の割り付け(docs/results/difficulty-calibration.md の「校正方法」)の、Lv0〜20は1Lvあたり約85、
  * Lv20〜40は約156という間隔をそのまま使う。CPUのLvごとの強さを調整したら、測り直してこの表を差し替える。
  */
 export const SELFPLAY_LEVEL_RATINGS = Object.freeze([
@@ -37,7 +37,7 @@ export const SELFPLAY_LEVEL_RATINGS = Object.freeze([
 
 export const DIFFICULTY_LEVELS = 14;
 /**
- * いちばん上の難易度「本物」(docs/tournament-strength-spread-design.mdの9章)。番号の世界(1〜DIFFICULTY_LEVELS)の上に1つ置く。
+ * いちばん上の難易度「本物」(docs/design/tournament-strength-spread-design.mdの9章)。番号の世界(1〜DIFFICULTY_LEVELS)の上に1つ置く。
  * 棋力に合わせず、実際の竜王戦の強さ(本物の世界。REAL_WORLD)で指す。
  */
 export const REAL_DIFFICULTY = DIFFICULTY_LEVELS + 1;
@@ -51,7 +51,7 @@ export const LEVELS_PER_DIFFICULTY = 4;
 
 /**
  * 組ごとのレーティングの平均。上の組ほど強い。1〜5組は実物の竜王戦の組の平均(2019年4月の棋士レーティング)、
- * 6組は棋士全体の平均が約1555になるように決めた値。根拠は docs/rating-realism-design.md。
+ * 6組は棋士全体の平均が約1555になるように決めた値。根拠は docs/design/rating-realism-design.md。
  */
 export const GROUP_MEAN_RATING = Object.freeze({ 1: 1786, 2: 1659, 3: 1635, 4: 1584, 5: 1524, 6: 1450 });
 
@@ -153,7 +153,7 @@ export function recommendedDifficulty(playerLevel) {
   return best;
 }
 
-// ---- 世界の物差し(docs/tournament-strength-spread-design.md)
+// ---- 世界の物差し(docs/design/tournament-strength-spread-design.md)
 // 2026-10-27から始める期は、棋士の差を残す。名簿のレーティングの差を WORLD_SPREAD 倍に縮めてLvの差にし、
 // 基準(6組の平均)を何Lvで指させるか(世界の基準Lv、W)は、期をまたいで同じものを使い続ける(tournament-world.mjs)。
 
@@ -198,7 +198,7 @@ export function worldRating(level, world, base = WORLD_BASE_RATING) {
   return Math.round(base + ((level - world) * RATING_PER_LEVEL) / WORLD_SPREAD);
 }
 
-// ---- 本物の世界(docs/tournament-strength-spread-design.mdの9章)
+// ---- 本物の世界(docs/design/tournament-strength-spread-design.mdの9章)
 // いちばん上の難易度「本物」は、プレイヤーの棋力に合わせない。名簿のレーティングを、段級位の表の名前(アマ初段・奨励会三段・
 // 若手プロ・トッププロ・タイトル保持者・藤井聡太並み)に合う強さのLvへ、そのまま置く。竜王戦の棋士は奨励会三段〜藤井聡太並み、
 // 奨励会・研修会の会員はアマ初段〜奨励会三段になる(大会ごとの基準の棋士は使わない)。

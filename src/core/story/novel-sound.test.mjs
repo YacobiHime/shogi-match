@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BLIP_MIN_GAP_MS, NOVEL_SOUND_GAIN, VOICE_GAIN_MAX, VOICE_PITCH, VOICE_STYLES, VOICE_VOLUMES, blipPlan, clickPlan, normalizeVoiceStyle, normalizeVoiceVolume, voiceKind } from './novel-sound.mjs';
 
-describe('ノベルの場面の文字の音(docs/novel-scene-design.mdの11章)', () => {
+describe('ノベルの場面の文字の音(docs/design/novel-scene-design.mdの11章)', () => {
   it('おまかせは地の文がタイプ・台詞が信号。タイプ・信号はみんな同じ形、なしは鳴らさない', () => {
     expect(Object.keys(VOICE_STYLES)).toEqual(['auto', 'type', 'signal', 'off']);
     expect(voiceKind('narration', 'auto')).toBe('type');
@@ -50,7 +50,7 @@ describe('ノベルの場面の文字の音(docs/novel-scene-design.mdの11章)'
   });
 });
 
-describe('文字の音の大きさ(docs/novel-scene-design.mdの13章)', () => {
+describe('文字の音の大きさ(docs/design/novel-scene-design.mdの13章)', () => {
   const plan = (volume, who = 'hanane') => blipPlan({ char: '将', who, style: 'auto', sinceLastMs: Infinity, volume });
   it('台詞の信号の音は、地の文のタイプの音より小さくならない(前は半分ほどで「小さい」と言われた)', () => {
     expect(NOVEL_SOUND_GAIN.signal).toBeGreaterThanOrEqual(NOVEL_SOUND_GAIN.type);

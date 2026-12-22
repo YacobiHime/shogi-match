@@ -1,4 +1,4 @@
-// 棋士の1年の物語の場面の選び方(docs/pro-year-design.mdの12章)。どの場面をいつ見せるか・見た印・場面に差し込む言葉。
+// 棋士の1年の物語の場面の選び方(docs/design/pro-year-design.mdの12章)。どの場面をいつ見せるか・見た印・場面に差し込む言葉。
 // 台本の本文はpro-year-scenes.mjs(開いたときに読む。docs/structure-review.mdの7-1)。最初に読むJSに入るここからは、台本をimportしない。
 
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
@@ -45,7 +45,7 @@ export const SCENERY_LINES = Object.freeze({
 });
 
 /**
- * 対局の相手が羽音・善彦か(docs/pro-year-design.mdの22-3の1)。相手ごとに場面を変える。
+ * 対局の相手が羽音・善彦か(docs/design/pro-year-design.mdの22-3の1)。相手ごとに場面を変える。
  * @param {{ story?: string | null } | null | undefined} opponent
  * @returns {'hanane' | 'yoshihiko' | ''}
  */
@@ -56,10 +56,10 @@ export function proYearRival(opponent) {
 }
 
 /**
- * 封じ手の夜の場面(docs/seal-break-design.mdの2-5)。番勝負の星から、リード・タイ・カド番のどれかの場面のid。
- * defenseは保持者として指す防衛戦(防衛戦の3本。docs/pro-year-design.mdの20-3の3)。
+ * 封じ手の夜の場面(docs/design/seal-break-design.mdの2-5)。番勝負の星から、リード・タイ・カド番のどれかの場面のid。
+ * defenseは保持者として指す防衛戦(防衛戦の3本。docs/design/pro-year-design.mdの20-3の3)。
  * rivalは相手が羽音・善彦のとき(22-3の3)。羽音は挑戦でも防衛でも星で3本、善彦は1本(星は`sealSeriesText`の1行で言う)。
- * 同じ場合の中では、番勝負の何局目か(星の数)と種(棋戦と年度)で台本を回す(docs/pro-year-design.mdの31-3)。王手(あと1勝)と最終局も分ける。
+ * 同じ場合の中では、番勝負の何局目か(星の数)と種(棋戦と年度)で台本を回す(docs/design/pro-year-design.mdの31-3)。王手(あと1勝)と最終局も分ける。
  * recentは番勝負のこれまでの局の勝ち負け(あなたが勝ったらtrue。局の順)。
  * @param {{ winsUser?: number, winsOpponent?: number, need?: number, defense?: boolean, rival?: string, seed?: string, recent?: boolean[] }} series
  */
@@ -171,7 +171,7 @@ function metInOfficialGame(state, opponentId) {
 /**
  * いま見せる場面(なければnull)。デビューの日は、まだ1局も指していない1年目に1回。羽音との場面は、公式戦ではじめて当たる対局の前に1回
  * (公式戦がもう終わっていたら出さない)。タイトル戦の前夜は、そのタイトルの番勝負の第1局の前に、タイトルごとに1回。
- * 相手が羽音・善彦のときは、相手ごとの場面(docs/pro-year-design.mdの22章)。羽音・善彦の番勝負の前夜は、今までの前夜の代わりに出す。
+ * 相手が羽音・善彦のときは、相手ごとの場面(docs/design/pro-year-design.mdの22章)。羽音・善彦の番勝負の前夜は、今までの前夜の代わりに出す。
  * 研究会・指導対局の前には出さない(公式戦の場面のため)。
  * @param {any} state
  * @returns {{ key: string, id: string, vars: Record<string, string> } | null}

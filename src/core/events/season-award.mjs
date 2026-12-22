@@ -1,5 +1,5 @@
 // 大会(竜王戦・名人戦)の期の終わりの表彰式で渡す賞状と、賞状帳(これまでの賞状)の保存。
-// 設計は docs/season-award-design.md。賞状は縦書きで見せるので、数字は漢数字にして返す。
+// 設計は docs/design/season-award-design.md。賞状は縦書きで見せるので、数字は漢数字にして返す。
 
 export const AWARDS_KEY = 'yacobihime:shogi-match:awards';
 const MAX_AWARDS = 200;
@@ -98,7 +98,7 @@ export function meijinAward(season, { playerName = 'あなた', at = Date.now(),
 }
 
 /**
- * 奨励会で四段になったときの免状(docs/shoreikai-design.mdの13章)。noは棋士番号。
+ * 奨励会で四段になったときの免状(docs/design/shoreikai-design.mdの13章)。noは棋士番号。
  * @param {{ id: number, kishiNumber: number, entryRank: string, wins: number, losses: number, mentor?: string }} run 四段になった挑戦の要約
  * @param {{ playerName?: string, at?: number }} [options]
  */
@@ -111,7 +111,7 @@ export function shoreikaiAward(run, { playerName = 'あなた', at = Date.now() 
 }
 
 /**
- * 研修会の賞状(docs/kenshukai-design.mdの4章)。A2に上がったとき(奨励会6級への編入の資格)と、Sに上がったとき(修了証)。
+ * 研修会の賞状(docs/design/kenshukai-design.mdの4章)。A2に上がったとき(奨励会6級への編入の資格)と、Sに上がったとき(修了証)。
  * noは、上がったクラスの番号(A2は10、Sは12)。
  * @param {{ id: number, cls: number, label: string, entry: string, wins: number, losses: number }} run 上がった挑戦の要約
  * @param {{ playerName?: string, at?: number }} [options]
@@ -127,7 +127,7 @@ export function kenshukaiAward(run, { playerName = 'あなた', at = Date.now() 
 }
 
 /**
- * 団体戦の優勝の賞状(docs/team-battle-design.mdの4章の12)。チームの名前と仲間の名前を添える。
+ * 団体戦の優勝の賞状(docs/design/team-battle-design.mdの4章の12)。チームの名前と仲間の名前を添える。
  * @param {{ id: string, name: string, team: string, members: string[], wins: number, losses: number }} run 優勝した大会の要約
  * @param {{ playerName?: string, at?: number }} [options]
  */
@@ -141,7 +141,7 @@ export function teamAward(run, { playerName = 'あなた', at = Date.now() } = {
 }
 
 /**
- * 団体戦の段階ごとの表彰式(docs/team-battle-design.mdの20章)で渡す賞状。団体の入賞(3位まで)と個人賞。
+ * 団体戦の段階ごとの表彰式(docs/design/team-battle-design.mdの20章)で渡す賞状。団体の入賞(3位まで)と個人賞。
  * 全国優勝(プロは優勝)は、今までの団体優勝の賞状(teamAward)。
  * @param {{ id: string, kind: 'team' | 'player', name: string, stageName: string, prize: string, grade: string, team: string, seat?: string, wins: number, losses: number }} entry
  * @param {{ playerName?: string, at?: number }} [options]
@@ -156,7 +156,7 @@ export function teamStageAward(entry, { playerName = 'あなた', at = Date.now(
 }
 
 /**
- * 棋士の1年(docs/pro-year-design.md)のタイトル獲得・防衛・奪還と棋戦優勝の賞状。期ごとに1枚。
+ * 棋士の1年(docs/design/pro-year-design.md)のタイトル獲得・防衛・奪還と棋戦優勝の賞状。期ごとに1枚。
  * kindは番勝負の結果(19章。防衛は「○○防衛（3連覇）」、永世称号に届いたら注記に足す)。
  * @param {{ cycle: string, name: string, short: string, title: boolean, fy: number, wins: number, losses: number, kind?: string, streak?: number, total?: number, eternal?: string }} win
  * @param {{ playerName?: string, at?: number }} [options]
@@ -175,7 +175,7 @@ export function proYearAward(win, { playerName = 'あなた', at = Date.now() } 
 }
 
 /**
- * 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)の賞状。3位まで。大会ごとに1枚(runNoで分ける)。
+ * 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)の賞状。3位まで。大会ごとに1枚(runNoで分ける)。
  * @param {{ runNo: number, division: string, divisionLabel: string, seal: string, prize: string, grade: string, total: number, solved: number, count: number }} input tsume-champ.mjsのchampAwardInput
  * @param {{ playerName?: string, at?: number }} [options]
  */

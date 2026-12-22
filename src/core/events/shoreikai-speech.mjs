@@ -1,4 +1,4 @@
-// 奨励会のやこび姫・師匠・羽音の台詞(docs/shoreikai-design.mdの13章)。画面に依存しない。
+// 奨励会のやこび姫・師匠・羽音の台詞(docs/design/shoreikai-design.mdの13章)。画面に依存しない。
 // やこび姫は、次にすることを短く言う。負けを責めない(D:7)。羽音は感嘆符を使わない冷静な口調(ryuo-story.mjsと同じ)。
 
 import { SANDAN, rankLabel } from './shoreikai.mjs';
@@ -65,12 +65,12 @@ export function mentorLine(mentor, moment) {
   return lines[moment] ?? '';
 }
 
-/** 羽音の一言(淡々として親しみのある口調。感嘆符と敬語を使わない。docs/hanane-character.md)。 */
+/** 羽音の一言(淡々として親しみのある口調。感嘆符と敬語を使わない。docs/guide/hanane-character.md)。 */
 export const HANANE_SHOREIKAI_LINES = Object.freeze({
   first: '三段リーグの天鷺羽音。はじめまして。入ったばかりの人と話すの、珍しいんだけどね',
   promoted: '先に、四段で待ってるよ',
   league: '三段リーグは、一局ずつだよ。私も、そうやって抜けた',
-  // 羽音がまだ三段で、同じ三段リーグを戦うとき(先に抜けた人の言葉を言わない。docs/pro-year-design.mdの23章)。
+  // 羽音がまだ三段で、同じ三段リーグを戦うとき(先に抜けた人の言葉を言わない。docs/design/pro-year-design.mdの23章)。
   leagueRival: '同じリーグだね。上がれるのは2人だけ。……手加減はしないよ',
   pro: 'やっと来たね。……次は、盤の上で会おう',
 });

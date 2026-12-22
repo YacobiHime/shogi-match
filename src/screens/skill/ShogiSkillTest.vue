@@ -1,5 +1,5 @@
 <template>
-  <!-- 棋力テスト(docs/skill-assessment-design.mdの4章)。16問の問題で、棋力と力ごとの見立てを出す。 -->
+  <!-- 棋力テスト(docs/design/skill-assessment-design.mdの4章)。16問の問題で、棋力と力ごとの見立てを出す。 -->
   <div class="shogi-skill-test" role="dialog" aria-modal="true" aria-labelledby="shogi-skill-test-title" data-skill-test>
     <header class="shogi-skill-test__header">
       <button type="button" class="shogi-skill-test__back" @click="emit('close')">
@@ -12,7 +12,7 @@
       <span :style="{ width: `${(answered / TEST_LENGTH) * 100}%` }"></span>
     </div>
 
-    <!-- 答えを送るかの同意(公式の公開先で、まだ聞いていないときだけ。docs/skill-assessment-design.mdの7-2)。 -->
+    <!-- 答えを送るかの同意(公式の公開先で、まだ聞いていないときだけ。docs/design/skill-assessment-design.mdの7-2)。 -->
     <section v-if="phase === 'consent'" class="shogi-skill-test__consent" data-skill-consent>
       <img class="shogi-skill-test__chara" :src="charaUrl" alt="" aria-hidden="true">
       <h2>答えを、名前なしで送ってもいい？</h2>
@@ -108,7 +108,7 @@ const emit = defineEmits<{
 }>();
 
 /**
- * 正解のあと、次の問題へ進むまで(ms)。手筋は名前を読めるだけ長く見せる(docs/skill-assessment-design.mdの10-7)。
+ * 正解のあと、次の問題へ進むまで(ms)。手筋は名前を読めるだけ長く見せる(docs/design/skill-assessment-design.mdの10-7)。
  * 不正解は理由を読む前に消えないように、自動では進めず「次の問題」を押して進む。
  */
 const FEEDBACK_MS = { correct: 900, tesuji: 1600 } as const;
@@ -380,7 +380,7 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   --skill-sub: #cfd8de;
   position: absolute;
   inset: 0;
-  /* 対局準備(z-index 100)の強さのシートからも開くので、その上に出す(docs/first-play-design.mdの13章)。 */
+  /* 対局準備(z-index 100)の強さのシートからも開くので、その上に出す(docs/design/first-play-design.mdの13章)。 */
   z-index: 105;
   display: flex;
   flex-direction: column;

@@ -4,7 +4,7 @@ import { withdrawMeijinSeason } from '../tournament-withdraw.mjs';
 import { retuneSeasonWorld } from '../../world/world-change.mjs';
 import { cloneState, flipColor } from './shared.mjs';
 
-/** 名人戦(docs/meijin-design.md)。保存は期。キャリア・名簿への反映は、期が終わってから画面が行う。 @type {import('./shared.mjs').TournamentPart} */
+/** 名人戦(docs/design/meijin-design.md)。保存は期。キャリア・名簿への反映は、期が終わってから画面が行う。 @type {import('./shared.mjs').TournamentPart} */
 export const meijinPart = Object.freeze({
   id: 'meijin',
   back: '名人戦へ戻る',

@@ -28,7 +28,7 @@ describe('相手の表情と一言', () => {
     expect(opponentVoice({ character: { attack: 0.7 } })).toBe('attack');
     expect(opponentVoice({ character: { attack: -0.4 } })).toBe('defense');
     expect(opponentVoice({ character: { attack: 0 } })).toBe('balance');
-    // 師匠の1年で育てた弟子は、師匠を「先生」と呼ぶ(docs/disciple-mode-design.mdの32章)。
+    // 師匠の1年で育てた弟子は、師匠を「先生」と呼ぶ(docs/design/disciple-mode-design.mdの32章)。
     expect(opponentVoice({ character: { attack: 0.7 }, disciple: { ichimonId: '1' } })).toBe('disciple');
     expect(opponentLine('start', { disciple: { ichimonId: '1' } })).toMatch(/^先生/);
     expect(opponentVoice({ story: HANANE, character: { attack: 0.7 } })).toBe('hanane');
@@ -137,7 +137,7 @@ describe('終局の判子', () => {
     // 格上に勝ったときは、それを一言で伝える(節目の判子が先)。
     expect(finishStamp({ win: true, upset: true })).toEqual({ seal: '勝ち', title: '格上に勝った！', size: 'mid', confetti: false });
     expect(finishStamp({ win: true, upset: true, milestone: { seal: '優勝', title: '6組優勝！', weight: 'big' } })?.title).toBe('6組優勝！');
-    // 長い寄せで勝ったら判子を1段大きく、15手以上は紙吹雪も(docs/mate-finish-design.md)。短い寄せは変えない。
+    // 長い寄せで勝ったら判子を1段大きく、15手以上は紙吹雪も(docs/design/mate-finish-design.md)。短い寄せは変えない。
     expect(finishStamp({ win: true, mateTier: 'mid' })).toEqual({ seal: '勝ち', title: '', size: 'small', confetti: false });
     expect(finishStamp({ win: true, mateTier: 'long' })).toMatchObject({ size: 'mid', confetti: false });
     expect(finishStamp({ win: true, mateTier: 'legend', weight: 'big' })).toMatchObject({ size: 'big', confetti: true });

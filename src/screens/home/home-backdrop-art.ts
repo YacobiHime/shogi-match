@@ -1,5 +1,5 @@
 /**
- * ホームの背景の絵(docs/home-roadmap-design.mdの9-19)。部室は写真のような絵(public/home/room-*.webp)、ほかの3つはここで描く。
+ * ホームの背景の絵(docs/design/home-roadmap-design.mdの9-19)。部室は写真のような絵(public/home/room-*.webp)、ほかの3つはここで描く。
  * 選んだ1枚だけを組み立てる。文字列はすべてここで決めたもので、記録や入力は入らない。
  */
 

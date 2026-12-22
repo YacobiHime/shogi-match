@@ -1,4 +1,4 @@
-// 脳トレの将棋の棚の3種目(docs/brain-training-design.mdの12章)。将棋の力を、将棋の盤と駒の上で練習する。
+// 脳トレの将棋の棚の3種目(docs/design/brain-training-design.mdの12章)。将棋の力を、将棋の盤と駒の上で練習する。
 // - 直観の一手: 局面と3本の矢印から、時間内にいちばん良い手を選ぶ。
 // - 思い込み外し: 最初に目に付く手(得する駒取りか王手)より良い手を、盤で指して答える。
 // - 目隠しの詰将棋: 盤は初めの局面のまま、手順を文字で進め、最後の詰ませる手を3つから選ぶ。
@@ -67,7 +67,7 @@ export function givesMate(sfen, usi) {
 
 /**
  * 最初に目に付く手。正解でない手のうち、得する駒取り(取る駒の得の大きい順)、なければ王手。なければnull。
- * 手筋の問題では、正解でない手はどれも最善より200以上悪い(docs/skill-assessment-design.mdの10-4)。
+ * 手筋の問題では、正解でない手はどれも最善より200以上悪い(docs/design/skill-assessment-design.mdの10-4)。
  * @param {string} sfen @param {readonly string[]} accepted
  */
 export function temptingMove(sfen, accepted) {

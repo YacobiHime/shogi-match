@@ -7,7 +7,7 @@
       </button>
       <h1 id="shogi-problems-title">{{ view === "problem" && currentProblem ? problemHeading(currentProblem) : PROBLEM_SET_TITLE }}</h1>
       <!--
-        解いている時間の時計(docs/problem-set-timing-design.mdの3章)。見出しの右にいつも同じ場所で大きく出す。
+        解いている時間の時計(docs/design/problem-set-timing-design.mdの3章)。見出しの右にいつも同じ場所で大きく出す。
         正解したら止めて、その時間のまま光らせる。答えを見たら測らないので消す。自己ベストがあれば下に小さく。
       -->
       <p
@@ -256,7 +256,7 @@ const props = defineProps({
   /** startProblemIdを「やこび姫からの1問」として出すか。 */
   startReview: { type: Boolean, default: false },
   /**
-   * 「つぎはこれ」の弱点の練習(docs/first-play-design.mdの6-1)。5問で一区切りにし、解き終えたら「つぎはこれ」へ戻す。
+   * 「つぎはこれ」の弱点の練習(docs/design/first-play-design.mdの6-1)。5問で一区切りにし、解き終えたら「つぎはこれ」へ戻す。
    * firstProblemIdがあれば、その問題(あなたの対局で逃した詰み)から始める。
    */
   drill: {
@@ -264,7 +264,7 @@ const props = defineProps({
     default: null,
   },
 });
-// 練習を閉じるときは、解けた数も知らせる(棋士の1年の詰将棋の仕事。docs/pro-year-design.mdの14-3の1)。
+// 練習を閉じるときは、解けた数も知らせる(棋士の1年の詰将棋の仕事。docs/design/pro-year-design.mdの14-3の1)。
 const emit = defineEmits<{ close: []; "drill-result": [solved: number] }>();
 
 const charaUrl = computed(() => `${props.assetBaseUrl}/characters/yakobihime-mini.webp?v=4`);
@@ -274,7 +274,7 @@ const progress = ref(loadProblemProgress(storage));
 const reviewQueue = ref(loadReviewQueue(storage));
 /**
  * 対局で見逃した詰みの「あなたの対局から」の問題(core/problems/review-problems.mjs)。問題集の問題と同じように開け、
- * 「あなたの対局」の棚に新しい順に並べる(docs/missed-mate-problems-design.md)。
+ * 「あなたの対局」の棚に新しい順に並べる(docs/design/missed-mate-problems-design.md)。
  */
 const reviewProblems = loadReviewProblems(storage);
 const gameProblems = [...reviewProblems].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)) as Problem[];
@@ -445,7 +445,7 @@ const hintStep = ref<number | null>(null);
 // 問題に正解したか。逃げる問題では、正解のあとも続きの1手を指す。
 const answered = ref(false);
 
-// ===== 解く時間(docs/problem-set-timing-design.md) =====
+// ===== 解く時間(docs/design/problem-set-timing-design.md) =====
 // 問題を開いた(解き直した)ときから正解までを測る。画面を離れていたあいだ(タブを切り替えたなど)は数えない。
 // 答えを見た問題は、開き直すまで測らない(答えを見てから解いた時間は記録にしない)。
 const answerSeen = ref(false);
@@ -852,7 +852,7 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   font-size: 1.05rem;
 }
 /*
- * 解いている時間の時計(docs/problem-set-timing-design.mdの3章)。見出しの右に、数字の幅を固定して大きく出す。
+ * 解いている時間の時計(docs/design/problem-set-timing-design.mdの3章)。見出しの右に、数字の幅を固定して大きく出す。
  * 正解したら止めて緑の縁で光らせる(自己ベストの緑と同じ。盤の色とは別の表示)。
  */
 .shogi-game .shogi-problems__timer {

@@ -1,4 +1,4 @@
-// 棋力テストの出題と採点(docs/skill-assessment-design.mdの4章)。問題の束(skill-test-bank.mjs)から、
+// 棋力テストの出題と採点(docs/design/skill-assessment-design.mdの4章)。問題の束(skill-test-bank.mjs)から、
 // 今の推定で正解の見込みが6〜7割になる問題を選び、答えからテストで見た強さ(Lv)と幅、力ごとの強さを出す。
 // 画面・保存・問題のデータに依存しない(問題の束は呼び出し側が渡す)。
 
@@ -38,7 +38,7 @@ const ABILITY_SHRINK = 4;
 
 /**
  * 正解の起こりやすさ。g: 当て推量(3択は1/3)、b: 問題の難しさ(Lv)、a: 傾き(1Lvでどのくらい変わるか。省くとITEM_SLOPE)。
- * 対局の場面採点は、場面の種類ごとの傾きを持つ(play-content.mjsのCONTENT_DIFFICULTY。docs/skill-measure-design.mdの14章)。
+ * 対局の場面採点は、場面の種類ごとの傾きを持つ(play-content.mjsのCONTENT_DIFFICULTY。docs/design/skill-measure-design.mdの14章)。
  * @param {number} level
  * @param {{ b: number, guess?: number, a?: number }} item
  */

@@ -21,7 +21,7 @@ function playMatch(run, outcome) {
   return current;
 }
 
-describe('団体戦のトーナメント表(docs/team-battle-design.mdの22章)', () => {
+describe('団体戦のトーナメント表(docs/design/team-battle-design.mdの22章)', () => {
   it('地区大会のはじめ: 1回戦から決勝までの7枚の札。まだの回戦は「○○の勝者」、自分の1回戦は次の対局', () => {
     const run = school(5);
     const view = tab(run, 'district').knockout.bracket;

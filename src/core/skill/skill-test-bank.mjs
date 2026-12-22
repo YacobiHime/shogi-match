@@ -1,4 +1,4 @@
-// 棋力テストの問題の束(docs/skill-assessment-design.mdの4-3)。自己対局から作った問題(src/data/skill-test-items.mjs)と、
+// 棋力テストの問題の束(docs/design/skill-assessment-design.mdの4-3)。自己対局から作った問題(src/data/skill-test-items.mjs)と、
 // 問題集の詰将棋に、人に合わせた難しさ(b、Lv)を付ける。問題集のデータを読むので、棋力テストの画面からだけ読む
 // (対局画面から静的にimportしない。AGENTS.md)。
 
@@ -35,7 +35,7 @@ const MATE_PROBLEMS = [...TSUME_SET, ...JISSEN_SET];
  */
 const MAX_CPU_B = 40;
 const measured = (cpuB) => Number.isFinite(cpuB) && cpuB < MAX_CPU_B;
-/** 問題の難しさは、2026-10-23〜11-12の割り当てのCPUで測った。同じ強さの今のLvへ引き直す(docs/difficulty-calibration.mdの2026-11-13の節)。 */
+/** 問題の難しさは、2026-10-23〜11-12の割り当てのCPUで測った。同じ強さの今のLvへ引き直す(docs/results/difficulty-calibration.mdの2026-11-13の節)。 */
 const currentB = (cpuB) => currentLevelFromV3(cpuB);
 
 /**

@@ -101,7 +101,7 @@ describe('保存', () => {
   });
 });
 
-describe('詰将棋選手権の優勝で雷(docs/jantama-reference-design.mdの21-7)', () => {
+describe('詰将棋選手権の優勝で雷(docs/design/jantama-reference-design.mdの21-7)', () => {
   it('一般戦以上の優勝が1回あれば、寄せの手数が足りなくても雷が使える', () => {
     const state = emptyFinishEffects();
     expect(unlockedEffects(state, {}).has('kaminari')).toBe(false);

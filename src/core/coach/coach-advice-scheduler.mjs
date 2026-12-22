@@ -3,7 +3,7 @@ export const COACH_ADVICE_MIN_DISPLAY_MS = 6000;
 export function coachAdvicePriority(advice) {
   const key = advice?.key ?? '';
   if (/forced-mate|king-in-check|mate-danger|mate-risk|mate-win/.test(key)) return 100;
-  // 悪手と、指した手で逃した詰み・タダの駒(N4。docs/coach-advice-expansion-design.md)。
+  // 悪手と、指した手で逃した詰み・タダの駒(N4。docs/design/coach-advice-expansion-design.md)。
   if (/move-blunder|move-mistake|move-missed/.test(key)) return 90;
   // 終盤の「攻めるか、受けるか」(N3)。相手の狙いより上、悪手の指摘より下。
   if (/^endgame-/.test(key)) return 80;
@@ -26,7 +26,7 @@ export const COACH_ADVICE_REPEAT_PLIES = 8;
 const MOVE_ADVICE_KEY = /^(move-|praise-|enter-enemy-camp$)/;
 /**
  * 直前の着手についての助言を出してよい、その手からの手数。プレイヤーの手への一言は、CPUの応手(1手)のあとまで。
- * それより後(プレイヤーが次の手を指したあと)に出すと、1つ前の手の話になる(docs/coach-advice-expansion-design.mdの11-5)。
+ * それより後(プレイヤーが次の手を指したあと)に出すと、1つ前の手の話になる(docs/design/coach-advice-expansion-design.mdの11-5)。
  */
 export const MOVE_ADVICE_LIFETIME_PLIES = 1;
 /** 表示中の助言を待たずに出す、危険の知らせの優先度(評価の崖・相手の狙い・終盤の方針・悪手)。 */
@@ -83,7 +83,7 @@ export function shouldDisplayCoachAdvice({ advice, review = false, currentSfen, 
  * 連続して届く助言を待機させ、先の台詞を読める時間だけ保持する。
  * 保持するのは、表示中の助言がまだ今の局面の話のときだけ。盤が進んで表示中の助言が過ぎた局面の話になったら、
  * 新しい局面の助言を待たずに出す(前は、プレイヤーやCPUが指したあとも6秒間、1つ前の局面の台詞が残り、
- * 新しい局面の助言がそのぶん遅れて出た。docs/coach-advice-expansion-design.mdの11-5)。
+ * 新しい局面の助言がそのぶん遅れて出た。docs/design/coach-advice-expansion-design.mdの11-5)。
  * 危険の知らせ(URGENT_ADVICE_PRIORITY以上)は、表示中の助言より優先度が高ければ待たずに出す(G:5 危険の知らせはほめ言葉より先)。
  * @param {{
  *   display?: (advice: any) => void, minimumDisplayMs?: number, now?: () => number,

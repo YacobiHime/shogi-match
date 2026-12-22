@@ -1,4 +1,4 @@
-// 観戦記を新聞の記事のように書く(docs/mate-finish-design.mdの6章)。
+// 観戦記を新聞の記事のように書く(docs/design/mate-finish-design.mdの6章)。
 import { describe, expect, it } from 'vitest';
 import { gameFacts, storyOf, writeArticle } from './kansenki-writer.mjs';
 

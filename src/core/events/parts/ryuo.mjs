@@ -4,7 +4,7 @@ import { withdrawRyuoSeason } from '../tournament-withdraw.mjs';
 import { retuneSeasonWorld } from '../../world/world-change.mjs';
 import { cloneState, flipColor } from './shared.mjs';
 
-/** 竜王戦(docs/tournament-design.md)。保存は期。統計の解析と名簿への反映は画面が行う。 @type {import('./shared.mjs').TournamentPart} */
+/** 竜王戦(docs/design/tournament-design.md)。保存は期。統計の解析と名簿への反映は画面が行う。 @type {import('./shared.mjs').TournamentPart} */
 export const ryuoPart = Object.freeze({
   id: 'ryuo',
   back: '竜王戦へ戻る',

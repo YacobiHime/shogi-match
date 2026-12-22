@@ -1,6 +1,6 @@
 <template>
   <!--
-    数字キー(docs/brain-training-design.mdの11-4)。0〜9・消す・決定を3×4に並べる。どのボタンも52px以上。
+    数字キー(docs/design/brain-training-design.mdの11-4)。0〜9・消す・決定を3×4に並べる。どのボタンも52px以上。
     キーボードの数字・Backspace・Enterでも押せる(パソコン)。
   -->
   <div class="brain-pad" role="group" aria-label="数字のキー" data-brain-pad>

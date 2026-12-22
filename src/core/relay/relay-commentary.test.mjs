@@ -434,7 +434,7 @@ describe('解説の掛け合いと、コメントの例の取り込み(25章)', 
     // 同じ場面の2つの言い方が、局によってどちらも出る。
     expect(said).toContain('ここから中盤だね。作戦が、はっきりしてきたよ。');
     expect(said).toContain('ここから、読み合いでしょ。');
-    // ノベルのキャラクター性を参考にした口調(docs/hanane-character.md): 「よ」「でしょ」「ね」で終える行が多く、「……」で始めてばかりにしない。
+    // ノベルのキャラクター性を参考にした口調(docs/guide/hanane-character.md): 「よ」「でしょ」「ね」で終える行が多く、「……」で始めてばかりにしない。
     const friendly = said.filter((text) => /(よ|でしょ|ね)[。？]?$/.test(text)).length;
     expect(friendly / said.length).toBeGreaterThan(0.5);
     expect(said.filter((text) => text.startsWith('……')).length / said.length).toBeLessThan(0.1);
@@ -777,7 +777,7 @@ describe('二日制のタイトル戦の配信のコメント(30章)', () => {
   });
 });
 
-describe('自分の対局と寄せの手数(docs/mate-finish-design.md)', () => {
+describe('自分の対局と寄せの手数(docs/design/mate-finish-design.md)', () => {
   it('詰みで終わった局は、最後の寄せが何手詰めかを聞き手が言い、終局の札にも書く', () => {
     // 玉が5一、先手の歩が5三、先手が飛と金を持つ局面から、▲5二飛 △6一玉 ▲7二金で3手詰め。
     const start = '4k4/9/4P4/9/9/9/9/9/4K4 b RG 1';
@@ -895,7 +895,7 @@ describe('ニックネームの応援', () => {
   });
 });
 
-describe('戦型の★(docs/formation-detect-design.mdの17章)', () => {
+describe('戦型の★(docs/design/formation-detect-design.mdの17章)', () => {
   const spec = {
     key: 'ryuo:1:ranking:rk-star', event: 'ryuo', kind: 'game', label: '6組ランキング戦 1回戦', weight: 'plain',
     black: player('a', '中村大輔'), white: player('b', '鈴木蓮'), winner: 'black', how: 'middle', story: [100, 250, 300], seed: relaySeed('ryuo:1:ranking:rk-star'),

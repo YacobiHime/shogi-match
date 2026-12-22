@@ -1,6 +1,6 @@
 <template>
   <!--
-    物語モードのストーリー選択(docs/story-mode-design.md)。ホームの「物語」から開く。
+    物語モードのストーリー選択(docs/design/story-mode-design.md)。ホームの「物語」から開く。
     メイン(本編。まだ準備中)とサブ(大会で見た場面をもう一度読む)の2つのタブ。カードを1回押すと話が始まる(3章の3)。
     話はノベルの場面の部品(NovelScene.vue)で読む。
   -->
@@ -126,7 +126,7 @@ function remember() {
   progress.value = rememberStoryPlace(progress.value, tab.value, selectedId.value);
   saveStoryProgress(storage, progress.value);
 }
-/** 押した音(ノベルの場面と同じ「ポッ」。docs/novel-scene-design.mdの11章)。 */
+/** 押した音(ノベルの場面と同じ「ポッ」。docs/design/novel-scene-design.mdの11章)。 */
 const audio = createNovelAudio();
 const clickSound = (kind: "click" | "choice" | "tool") => audio.click(clickPlan(kind));
 

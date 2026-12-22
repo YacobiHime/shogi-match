@@ -1,4 +1,4 @@
-// 師匠の1年の記録の枠(弟子の記録を3つまで。docs/disciple-mode-design.mdの27章)。
+// 師匠の1年の記録の枠(弟子の記録を3つまで。docs/design/disciple-mode-design.mdの27章)。
 // 遊んでいる枠の中身は今までどおり`disciple:v1`に置き、ほかの枠は`disciple-slots:v1`にしまう(仕組みはsave-slots.mjs。棋士の1年と同じ)。
 // 画面に依存しない。
 

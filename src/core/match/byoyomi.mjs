@@ -1,4 +1,4 @@
-// 大会の対局の秒読みの演出(docs/tournament-match-presence-design.mdの7章)。
+// 大会の対局の秒読みの演出(docs/design/tournament-match-presence-design.mdの7章)。
 // 時間の緊張だけを足し、0秒になっても負けにはしない(Game 4-1 初心者が楽しめなくなる罰を作らない)。
 
 /** エントリー設定の選択肢。既定は「なし」。 */

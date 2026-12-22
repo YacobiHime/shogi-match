@@ -1,4 +1,4 @@
-// 技の演出の音(docs/move-waza-design.mdの4-4)。段階ごとの上がる音を、その場で作って鳴らす。
+// 技の演出の音(docs/design/move-waza-design.mdの4-4)。段階ごとの上がる音を、その場で作って鳴らす。
 // どの高さを鳴らすかは core/effects/move-waza.mjs の wazaChime。音のファイルを使わない(読み込みを待たない)。
 // 効果音のオン/オフ(対局画面のメニューの「効果音」。core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 

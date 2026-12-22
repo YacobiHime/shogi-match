@@ -1,5 +1,5 @@
 /**
- * 引き継ぎ(docs/save-transfer-design.md)。この端末の記録を1つにまとめ、別の端末で置き換える。
+ * 引き継ぎ(docs/design/save-transfer-design.md)。この端末の記録を1つにまとめ、別の端末で置き換える。
  * ファイルでも引き継ぎコード(save-cloud.mjs)でも、運ぶ中身はこのまとめ(bundle)。画面と通信に依存しない。
  */
 
@@ -25,10 +25,10 @@ export const TRANSFER_SKIP_KEYS = Object.freeze([
   `${Y}note-album-page`,
   `${Y}cloud-sync:v1`,
   `${Y}transfer-codes:v1`,
-  // 遊んでいる人の数の端末の番号と、送らない設定(端末ごと。運ぶと2台が1台に数えられる。docs/play-stats-design.md)。
+  // 遊んでいる人の数の端末の番号と、送らない設定(端末ごと。運ぶと2台が1台に数えられる。docs/design/play-stats-design.md)。
   `${Y}play-stats:v1`,
   `${Y}play-stats-optout:v1`,
-  // 開発者への意見を今日送った数(端末ごとの上限。docs/feedback-design.md)。
+  // 開発者への意見を今日送った数(端末ごとの上限。docs/design/feedback-design.md)。
   `${Y}feedback:v1`,
 ]);
 

@@ -18,7 +18,7 @@ import {
   scoreChoice,
 } from './brain-shogi-sense.mjs';
 
-// docs/brain-training-design.mdの12章。将棋の棚の3種目の問題の作り方。
+// docs/design/brain-training-design.mdの12章。将棋の棚の3種目の問題の作り方。
 describe('直観の一手', () => {
   const pool = intuitionPool(SKILL_TEST_BANK);
 

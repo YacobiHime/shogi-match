@@ -7,7 +7,7 @@ const shortName = (name) => String(name ?? '').replace(/^天鷺|^桜乃/, '');
 
 /**
  * 終局の窓に出す、チームの試合の結果(「チームは2勝1敗で勝ち」)。
- * 高校で、まだ知らせていない仲間の局があれば、チームの結果は言わず、結果発表で明かす(docs/team-battle-design.mdの19章の5)。
+ * 高校で、まだ知らせていない仲間の局があれば、チームの結果は言わず、結果発表で明かす(docs/design/team-battle-design.mdの19章の5)。
  * @param {ReturnType<typeof recordTeamGame>} result
  */
 export function teamResultLine({ run, match, decided, teamWon }) {
@@ -39,7 +39,7 @@ function championAward(run, playerName) {
   }, { playerName });
 }
 
-/** 団体戦(docs/team-battle-design.md)。保存は経歴(currentが大会)。 @type {import('./shared.mjs').TournamentPart} */
+/** 団体戦(docs/design/team-battle-design.md)。保存は経歴(currentが大会)。 @type {import('./shared.mjs').TournamentPart} */
 export const teamPart = Object.freeze({
   id: 'team',
   back: '団体戦へ戻る',

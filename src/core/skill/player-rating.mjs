@@ -1,5 +1,5 @@
 // 通常対局(平手・対CPU)の結果から、プレイヤーのレーティングをElo式で計算する。
-// CPUの各レベルには、段級位の目安のレーティングを割り当てる(2026-10-22の作り直し、2026-10-23に50段階。docs/level-ladder-design.md)。
+// CPUの各レベルには、段級位の目安のレーティングを割り当てる(2026-10-22の作り直し、2026-10-23に50段階。docs/design/level-ladder-design.md)。
 // 24級(Lv1)がR30、15級(Lv10)がR570、5級(Lv20)がR1170、1Lvあたり R60。Lv0は練習相手で、レーティングに数えない。
 
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
@@ -19,7 +19,7 @@ const MAX_HISTORY = 30;
 /**
  * レーティングの幅(R。Glicko式のRD)。棋力測定と自己申告のあとは、本当の強さがまだはっきりしないので幅を持たせ、
  * 勝ち負けで大きく動かす。幅は1局ごとに狭まり、SETTLED_DEVIATIONより狭くなったら持たず、いつもの動き方(K)に戻る。
- * 測定が外れても、そのあとの数局で戻るように(docs/skill-measure-design.mdの11章、案E)。
+ * 測定が外れても、そのあとの数局で戻るように(docs/design/skill-measure-design.mdの11章、案E)。
  */
 const DECLARED_DEVIATION = 300;
 const MIN_MEASURED_DEVIATION = 120;
@@ -109,7 +109,7 @@ export function retrySuggestion(state, level) {
   if (!Number.isFinite(level)) return null;
   const losses = losingStreakAt(state, level);
   if (losses < RETRY_SUGGESTION_LOSSES) return null;
-  // 腕ならしは2つ下(つぎはこれの立て直しと同じ。docs/home-next-adaptive-design.mdの3-3)。
+  // 腕ならしは2つ下(つぎはこれの立て直しと同じ。docs/design/home-next-adaptive-design.mdの3-3)。
   const lowerLevel = level <= 0 ? null : level === 1 ? 0 : Math.max(1, level - 2);
   const rook = level <= 1;
   return { level, losses, lowerLevel, handicapId: rook ? 'rook' : 'lance', handicapLabel: rook ? '飛車落ち' : '香落ち' };
@@ -134,9 +134,9 @@ export const RATED_EVENTS = Object.freeze([
   Object.freeze({ id: 'shoreikai', label: '奨励会' }),
   // 研修会の指導対局は駒落ちなので数えない(平手だけを数える。recordRatedGame)。
   Object.freeze({ id: 'kenshukai', label: '研修会' }),
-  // 団体戦(docs/team-battle-design.md)の自分の局。
+  // 団体戦(docs/design/team-battle-design.md)の自分の局。
   Object.freeze({ id: 'team', label: '団体戦' }),
-  // 棋士の1年(docs/pro-year-design.md)の自分の対局(分身に任せた対局は指していないので数えない)。
+  // 棋士の1年(docs/design/pro-year-design.md)の自分の対局(分身に任せた対局は指していないので数えない)。
   Object.freeze({ id: 'pro-year', label: '棋士の1年' }),
 ]);
 const RATED_EVENT_IDS = new Set(RATED_EVENTS.map(({ id }) => id));
@@ -151,7 +151,7 @@ function addToTally(tally = {}, key, outcome) {
 
 /**
  * 成績の分類。battle: 戦型、rook: 飛車の位置の戦法(振り飛車だけ)、castle: 囲い。
- * strategy: 組んだ戦法(作戦カードの名前。居飛車の棒銀・早繰り銀なども。1局に複数あれば全部。docs/player-world-note-design.mdの9章)。
+ * strategy: 組んだ戦法(作戦カードの名前。居飛車の棒銀・早繰り銀なども。1局に複数あれば全部。docs/design/player-world-note-design.mdの9章)。
  * opponent*は相手側。
  */
 export const USAGE_CATEGORIES = ['battle', 'rook', 'castle', 'opponentRook', 'opponentCastle', 'strategy', 'opponentStrategy'];
@@ -205,7 +205,7 @@ export function levelRatingText(state, level) {
  * }} game
  * colorはプレイヤーの手番、profileは分類(USAGE_CATEGORIES)ごとの戦型・戦法・囲いの名前。
  * eventは棋戦(RATED_EVENTSのid。省略すると自由対局)、opponentは相手の名前、stageは棋戦の中の段階(「決勝トーナメント 準決勝」など)、
- * difficultyは大会の世界の難易度(1〜。本物はREAL_DIFFICULTY。docs/tournament-strength-spread-design.mdの10章)。
+ * difficultyは大会の世界の難易度(1〜。本物はREAL_DIFFICULTY。docs/design/tournament-strength-spread-design.mdの10章)。
  */
 export function applyRatedGame(state, { opponentLevel, outcome, color, profile, event = 'free', opponent: opponentName, stage, difficulty, at = Date.now() }) {
   const eventId = RATED_EVENT_IDS.has(event) ? event : 'free';

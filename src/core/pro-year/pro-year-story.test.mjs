@@ -8,7 +8,7 @@ import { PRO_YEAR_SCENES, proYearScene } from './pro-year-scenes.mjs';
 const roster = createRoster({ seed: 3 });
 const start = () => createProYear({ seed: 7, fiscalYear: 2026, roster, settings: { world: 30 }, userLevel: 30, userName: 'やこび' });
 
-describe('棋士の1年の場面(docs/pro-year-design.mdの12章)', () => {
+describe('棋士の1年の場面(docs/design/pro-year-design.mdの12章)', () => {
   it('台本: 12行まで、羽音は敬語と「！」を使わない', () => {
     for (const scene of Object.values(PRO_YEAR_SCENES)) {
       expect(scene.lines.length).toBeLessThanOrEqual(12);
@@ -63,7 +63,7 @@ describe('棋士の1年の場面(docs/pro-year-design.mdの12章)', () => {
   });
 });
 
-describe('封じ手の夜の場面(docs/seal-break-design.mdの2-5)', () => {
+describe('封じ手の夜の場面(docs/design/seal-break-design.mdの2-5)', () => {
   it('番勝負の星で、リード・タイ・カド番の場面を選ぶ', async () => {
     const { proYearSealSceneId } = await import('./pro-year-story.mjs');
     const { proYearScene } = await import('./pro-year-scenes.mjs');
@@ -81,7 +81,7 @@ describe('封じ手の夜の場面(docs/seal-break-design.mdの2-5)', () => {
   });
 });
 
-describe('羽音・善彦との公式戦の場面(docs/pro-year-design.mdの22-3の5)', () => {
+describe('羽音・善彦との公式戦の場面(docs/design/pro-year-design.mdの22-3の5)', () => {
   /** 羽音・善彦と当たる公式戦(番勝負でない対局)で止まった状態。 */
   function nextGameVs(state, story) {
     let current = markProYearScene(state, 'pro-debut');
@@ -127,7 +127,7 @@ describe('羽音・善彦との公式戦の場面(docs/pro-year-design.mdの22-3
   });
 });
 
-describe('場合分けを増やした夜(docs/pro-year-design.mdの31章)', async () => {
+describe('場合分けを増やした夜(docs/design/pro-year-design.mdの31章)', async () => {
   const { proYearSealSceneId, sealKind, rotateScene, sceneryText, titleEveId, defenseEveId } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
   const { PRO_YEAR_MORE_SCENES } = await import('./pro-year-scenes-more.mjs');
@@ -203,7 +203,7 @@ describe('場合分けを増やした夜(docs/pro-year-design.mdの31章)', asyn
   });
 });
 
-describe('勝ち方・負け方と調子で分かれる夜(docs/pro-year-design.mdの32章)', async () => {
+describe('勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-design.mdの32章)', async () => {
   const { seriesShape, seriesNightId, proYearSealSceneId, titleEveId, defenseEveId } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
   const { PRO_YEAR_MOOD_SCENES } = await import('./pro-year-scenes-more.mjs');
@@ -289,7 +289,7 @@ describe('調子と番勝負の記録の保存(32-3)', async () => {
   });
 });
 
-describe('何年目か・絆・相手の格(docs/pro-year-design.mdの33章)', async () => {
+describe('何年目か・絆・相手の格(docs/design/pro-year-design.mdの33章)', async () => {
   const { eveFlavor, deepBond, careerYears, seriesNightId, titleEveId, defenseEveId, UPSET_GAP } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
   const { PRO_YEAR_LIFE_SCENES } = await import('./pro-year-scenes-more.mjs');
@@ -349,7 +349,7 @@ describe('何年目か・絆・相手の格(docs/pro-year-design.mdの33章)', a
   });
 });
 
-describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/pro-year-design.mdの34章)', async () => {
+describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/design/pro-year-design.mdの34章)', async () => {
   const { hananeBeatId, HANANE_TAKE_ROTATION, HANANE_DEFEND_ROTATION } = await import('./pro-year-story.mjs');
   const { PRO_YEAR_HANANE_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
@@ -391,7 +391,7 @@ describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/pro-yea
   });
 });
 
-describe('羽音に取られた夜・羽音に挑んで届かなかった夜(docs/pro-year-design.mdの35章)', async () => {
+describe('羽音に取られた夜・羽音に挑んで届かなかった夜(docs/design/pro-year-design.mdの35章)', async () => {
   const { hananeLostId, HANANE_LOST_ROTATION, HANANE_MISS_ROTATION } = await import('./pro-year-story.mjs');
   const { PRO_YEAR_HANANE_LOST_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
@@ -426,7 +426,7 @@ describe('羽音に取られた夜・羽音に挑んで届かなかった夜(doc
   });
 });
 
-describe('善彦との番勝負のあとの夜(docs/pro-year-design.mdの36章)', async () => {
+describe('善彦との番勝負のあとの夜(docs/design/pro-year-design.mdの36章)', async () => {
   const { yoshihikoBeatId, yoshihikoLostId, YOSHIHIKO_BEAT_ROTATION, YOSHIHIKO_LOST_ROTATION } = await import('./pro-year-story.mjs');
   const { PRO_YEAR_YOSHIHIKO_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');

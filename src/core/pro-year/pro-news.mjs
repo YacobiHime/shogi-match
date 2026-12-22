@@ -1,4 +1,4 @@
-// 棋士の1年の「世界が反応する」(docs/pro-year-design.mdの14-3の3〜6)。画面に依存しない。
+// 棋士の1年の「世界が反応する」(docs/design/pro-year-design.mdの14-3の3〜6)。画面に依存しない。
 // 週の出来事から将棋ニュースの見出しと記事を作り、記録のランキング・取材・ファンレターを決める。
 // 見出しは自分の名前を段つきで書き、負けた週も責めない言い方にする(D:5-4・5-8・7-2)。
 
@@ -31,7 +31,7 @@ export function headlineOf(event, you) {
   const e = event;
   switch (e.kind) {
     case 'crown': return `${you}、${e.short}を${e.retake ? '奪還' : '獲得'}`;
-    // 防衛・失冠・永世称号・○冠(docs/pro-year-design.mdの19章)。
+    // 防衛・失冠・永世称号・○冠(docs/design/pro-year-design.mdの19章)。
     case 'defend': return `${you}、${e.short}を防衛${e.streak >= 2 ? ` ${e.streak}連覇` : ''}`;
     case 'lostTitle': return `${e.winner}、${e.short}を奪取 ${you}は失冠`;
     case 'eternal': return `${you}、${e.name}の資格を得る`;

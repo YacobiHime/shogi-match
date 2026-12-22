@@ -1,6 +1,6 @@
 <template>
   <!--
-    ストーリー選択の話のカード(docs/story-mode-design.mdの1章)。団体戦の形式選びでも使う(docs/team-battle-design.mdの17章)。
+    ストーリー選択の話のカード(docs/design/story-mode-design.mdの1章)。団体戦の形式選びでも使う(docs/design/team-battle-design.mdの17章)。
     上の帯(「第一話」と印)、大きな題名、右に場面の小さな絵。選んでいるカードは少し大きく、左右に▶◀。
     読めないカードは、灰色の模様と札(準備中・未開放)だけ。押すと親が理由を知らせる(無反応にしない。D:3-1)。
   -->

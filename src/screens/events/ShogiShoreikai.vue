@@ -1,6 +1,6 @@
 <template>
   <!--
-    奨励会(docs/shoreikai-design.md)。大会の画面(ShogiTournament.vue)の中に出し、竜王戦・名人戦と同じ部品の見た目を使う。
+    奨励会(docs/design/shoreikai-design.md)。大会の画面(ShogiTournament.vue)の中に出し、竜王戦・名人戦と同じ部品の見た目を使う。
     入口: 名札掛けと、師匠・受験級・設定・「受験する」。挑戦中: 上の帯、真ん中(試験の星取り・名札掛けと昇級までの残り・三段リーグの表)、
     下(横長は右)の次の一局の枠。終わり: 不合格(受け直す)・退会・四段の式。
   -->
@@ -91,7 +91,7 @@
           <h1 id="shogi-tournament-title">{{ runTitle }}</h1>
           <p class="shogi-tournament__topbar-sub" data-shoreikai-sub>{{ runSub }}</p>
         </div>
-        <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章) -->
+        <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章) -->
         <WorldDifficultyChip v-if="worldDifficulty !== null" ref="worldChip" :difficulty="worldDifficulty" :choices="difficultyChoices" @change="emit('world-change', $event)" />
       </header>
 
@@ -292,7 +292,7 @@
           </div>
         </template>
         <template v-else-if="view.phase === 'pro'">
-          <!-- 免状のあとは棋士の1年へ(docs/pro-year-design.mdの18章)。デビューの日は、四段になった三段リーグの期で決まる。 -->
+          <!-- 免状のあとは棋士の1年へ(docs/design/pro-year-design.mdの18章)。デビューの日は、四段になった三段リーグの期で決まる。 -->
           <p class="shogi-tournament__tip-line shoreikai__tip" data-shoreikai-debut>
             <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
             <span class="shogi-tournament__tip-text">{{ debutTip }}</span>
@@ -386,12 +386,12 @@ type Mentor = { id: string; name: string; dan: string; age: number; party: strin
 type Settings = { difficulty: number; scale: string; ageLimit: boolean; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number };
 type Career = {
   history: { result: string; kishiNumber: number | null }[]; pro: { kishiNumber: number } | null; settings?: Partial<Settings>;
-  /** 研修会でA2以上に上がって得た、6級への編入の資格(docs/kenshukai-design.md)。 */
+  /** 研修会でA2以上に上がって得た、6級への編入の資格(docs/design/kenshukai-design.md)。 */
   transfer?: { from: string; label: string } | null;
 };
 
 const props = defineProps({
-  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<ShoreikaiView | null>, default: null },
   career: { type: Object as PropType<Career>, required: true },
@@ -412,17 +412,17 @@ const props = defineProps({
   suspendedMoves: { type: Number as PropType<number | null>, default: null },
   /** 対局から戻ってきた(判子と最終日の結果発表を出す)。 */
   fromGame: { type: Boolean, default: false },
-  /** 棋士の1年が進行中(四段の免状のあと、新しい1年を始めず大会の選択へ戻る。docs/pro-year-design.mdの18章)。 */
+  /** 棋士の1年が進行中(四段の免状のあと、新しい1年を始めず大会の選択へ戻る。docs/design/pro-year-design.mdの18章)。 */
   proYearBusy: { type: Boolean, default: false },
   backLabel: { type: String, default: "戻る" },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 const emit = defineEmits<{
   /** 途中で難易度を変えた(番号)。 */
   "world-change": [difficulty: number];
-  /** 難易度のシートの「棋力を測る」(docs/first-play-design.mdの13章)。 */
+  /** 難易度のシートの「棋力を測る」(docs/design/first-play-design.mdの13章)。 */
   measure: [];
   enter: [payload: { settings: Settings; examRank: number; mentorId: string; transfer?: boolean }];
   play: [];
@@ -507,7 +507,7 @@ const settingRows = computed(() => [
   { id: "assist", label: "閃き・待った", value: `閃き${assistText(hintLimit.value)}・待った${assistText(undoLimit.value)}`, note: "" },
   { id: "byoyomi", label: "秒読みの演出", value: byoyomiLabel(byoyomi.value), note: byoyomi.value ? "0秒になっても負けにはならない" : "" },
 ]);
-/** 難易度の選択肢(竜王戦と同じ世界。番号ごとに6級と三段の段級位。docs/tournament-strength-spread-design.mdの8・9章)。 */
+/** 難易度の選択肢(竜王戦と同じ世界。番号ごとに6級と三段の段級位。docs/design/tournament-strength-spread-design.mdの8・9章)。 */
 const difficultyChoices = computed(() => difficultyOptions({
   stored: props.world, playerLevel: props.userLevel, base: RANK_RATINGS[0],
   bottom: { label: "6級", rating: RANK_RATINGS[0] }, top: { label: "三段", rating: RANK_RATINGS[RANKS.indexOf("三段")] },

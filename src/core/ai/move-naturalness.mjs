@@ -26,7 +26,7 @@ export const OBVIOUS_MOVE_TAGS = new Set([
 export const LOW_NATURALNESS_THRESHOLD = 0.3;
 
 const OPENING_KING_PLY = 30;
-/** この手数までの角打ち・飛車打ちは、駒組みの手より目に付きにくくする(docs/cpu-human-model-design.mdの15章)。 */
+/** この手数までの角打ち・飛車打ちは、駒組みの手より目に付きにくくする(docs/design/cpu-human-model-design.mdの15章)。 */
 const OPENING_BIG_DROP_PLY = 30;
 const EARLY_BIG_DROP_FACTOR = 0.5;
 const CASTLE_BUILD_PLY = 40;

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考の3枚に寄せたホーム（モックアップ）</title>
+<!--
+  docs/design/home-roadmap-design.mdの9-15のモックアップ。ユーザーが見せた参考の3枚（ブルーアーカイブ・学園アイドルマスター・ウマ娘のホーム）に、配置と見た目をできるだけ寄せた。
+  スマホは案A（学園アイドルマスター型）と案B（ウマ娘型）、PCは案C（ブルーアーカイブ型）と案D（ブルーアーカイブの画面に、学マス・ウマ娘の5つのタブと大きなボタンを入れた型）。
+  埋めるものは、このゲームにある機能と記録だけ（通貨・スタミナ・ガチャ・ショップは足さない。9-1の「取らないもの」）。
+  立ち絵は今の素材(public/characters/)。アイコンは今のアプリのドット絵(src/screens/home/HomeIcon.vue)と同じ形。背景は絵がまだないので、CSSで描いた仮の部屋。文字・数字は見本。
+-->
+<style>
+:root {
+  --navy: #1d303f; --deep: #172632; --ink: #0f1b25; --amber: #f1a54c; --ivory: #fffcf4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #0e1820; color: var(--ivory); font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+h1 { margin: 0 0 6px; font-size: 22px; } h2 { margin: 24px 0 4px; font-size: 18px; }
+.lead { margin: 0 0 14px; color: #cfd8de; font-size: 13px; line-height: 1.6; max-width: 72em; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+figure { margin: 0; } figcaption { margin-top: 6px; color: #cfd8de; font-size: 12px; max-width: 560px; line-height: 1.55; }
+body:not(.shot) .frame.l { zoom: .62; }
+body.shot { padding: 0; } body.shot .frame { border: 0; border-radius: 0; }
+
+.frame { position: relative; overflow: hidden; border: 2px solid #4b6577; border-radius: 12px; font-size: 13px; color: #24323f; }
+.ico { display: block; width: 100%; height: 100%; }
+.pix { image-rendering: pixelated; }
+
+/* ---- 背景(仮)。学校の教室・吹き抜けの廊下をCSSで ---- */
+.room { position: absolute; inset: 0; background: linear-gradient(#f6efe4 0 58%, #d9c2a2 58% 100%); }
+.room::before { /* 窓の列 */
+  content: ""; position: absolute; left: -2%; right: -2%; top: 6%; height: 46%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 10px), #fbf6ee calc(25% - 10px) 25%),
+    linear-gradient(#bfe3f7, #eef8fb 70%, #fff6e2);
+  border-top: 12px solid #fbf6ee; border-bottom: 16px solid #e9dcc8;
+}
+.room::after { /* 光の帯と床の板 */
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(115deg, transparent 0 30%, rgba(255,255,255,.35) 38%, transparent 48%, transparent 60%, rgba(255,255,255,.28) 66%, transparent 74%),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(120,84,50,.13) 46px 48px) 0 58% / 100% 42% no-repeat;
+}
+.room--hall { background: linear-gradient(#f2f6f8 0 60%, #c9d5da 60% 100%); }
+.room--hall::before { background: repeating-linear-gradient(90deg, transparent 0 calc(16.66% - 6px), #e8eef1 calc(16.66% - 6px) 16.66%), linear-gradient(#a9d8f2, #e9f6fb); top: 0; height: 52%; border-top: 0; border-bottom: 20px solid #dfe7eb; }
+.room--hall::after { background: linear-gradient(105deg, transparent 0 20%, rgba(255,255,255,.45) 30%, transparent 40%), repeating-linear-gradient(90deg, transparent 0 70px, rgba(80,100,110,.12) 70px 72px) 0 60% / 100% 40% no-repeat; }
+.room--blur { filter: blur(3px) saturate(1.05); inset: -8px; }
+.desk { position: absolute; z-index: 1; background: linear-gradient(#b98b5c, #8c6442); border-radius: 6px; box-shadow: 0 6px 0 #6c4b31; }
+
+/* ---- 相棒 ---- */
+.partner { position: absolute; z-index: 2; pointer-events: none; }
+.partner img { display: block; height: 100%; width: auto; }
+
+/* ---- 共通の小さな部品 ---- */
+.badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #ff4f6d; color: #fff; font-size: 11px; font-weight: 900; line-height: 20px; text-align: center; border: 2px solid #fff; }
+.dot { position: absolute; top: -2px; right: -2px; width: 13px; height: 13px; border-radius: 50%; background: #ff4f6d; border: 2px solid #fff; }
+.label { font-size: 10px; font-weight: 800; white-space: nowrap; }
+.note { position: absolute; z-index: 9; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(15,27,37,.72); color: #fff; font-size: 10px; display: none; }
+
+/* =====================================================================
+   スマホ 案A 学園アイドルマスター型
+   ===================================================================== */
+.ga { width: 390px; height: 844px; }
+.ga .partner { left: 50%; top: 92px; height: 1210px; transform: translateX(-50%); }
+.ga__lv { position: absolute; z-index: 5; left: 10px; top: 10px; width: 66px; height: 66px; border-radius: 50%; background: conic-gradient(#ff8a3d 0 62%, #fff3e6 62% 100%); display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.ga__lv > div { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; align-content: center; color: #ff7a2f; line-height: 1; }
+.ga__lv small { font-size: 9px; font-weight: 900; letter-spacing: .05em; color: #c97a49; }
+.ga__lv b { font-size: 20px; font-weight: 900; }
+.ga__bars { position: absolute; z-index: 5; left: 84px; right: 10px; top: 14px; display: flex; gap: 6px; justify-content: flex-end; }
+.ga__pill { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 4px 0 6px; border-radius: 999px; background: rgba(60,48,40,.55); color: #fff; font-size: 12px; font-weight: 900; }
+.ga__pill i { width: 18px; height: 18px; display: block; }
+.ga__pill em { font-style: normal; font-size: 9px; opacity: .8; }
+.ga__pill .plus { width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #5a4a3c; display: grid; place-items: center; font-size: 13px; }
+.ga__time { position: absolute; z-index: 5; left: 50%; top: 2px; transform: translateX(-50%); color: #fff; font-size: 9px; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.ga__banner { position: absolute; z-index: 5; right: 0; top: 50px; width: 232px; height: 56px; border-radius: 10px 0 0 10px; overflow: hidden; display: flex; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.ga__banner .art { width: 92px; background: linear-gradient(135deg, #6c5ce7, #ff8fb1 50%, #ffd36e); display: grid; place-items: center; }
+.ga__banner .art i { width: 40px; height: 40px; display: block; }
+.ga__banner .txt { flex: 1; background: linear-gradient(#fff, #fff4d6); padding: 6px 8px; display: grid; align-content: center; }
+.ga__banner .txt b { font-size: 15px; font-weight: 900; color: #e0533d; letter-spacing: .02em; }
+.ga__banner .txt small { font-size: 10px; color: #6b5444; font-weight: 700; }
+.ga__dots { position: absolute; z-index: 5; right: 70px; top: 112px; display: flex; gap: 5px; }
+.ga__dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+.ga__dots span:first-child { background: #ff8a3d; }
+.ga__swap { position: absolute; z-index: 5; left: 10px; top: 112px; display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,.8); color: #6b5444; font-size: 11px; font-weight: 900; }
+.ga__swap i { width: 16px; height: 16px; display: block; }
+.ga__left { position: absolute; z-index: 5; left: 8px; top: 400px; display: grid; gap: 12px; }
+.ga__mini { position: relative; display: grid; justify-items: center; gap: 1px; width: 50px; }
+.ga__mini .box { width: 40px; height: 40px; padding: 7px; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 2px 4px rgba(0,0,0,.15); }
+.ga__mini .sub { padding: 0 5px; border-radius: 4px; background: #5b4a3d; color: #fff; font-size: 9px; font-weight: 900; }
+.ga__mini .label { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ga__right { position: absolute; z-index: 5; right: 8px; top: 380px; display: grid; gap: 10px; }
+.ga__rb { position: relative; display: grid; justify-items: center; gap: 1px; width: 52px; }
+.ga__rb .circle { width: 42px; height: 42px; padding: 9px; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 2px 4px rgba(0,0,0,.18); }
+.ga__rb .label { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ga__mission { position: absolute; z-index: 6; left: 58px; right: 58px; top: 618px; height: 52px; border-radius: 10px; background: rgba(255,255,255,.95); box-shadow: 0 2px 8px rgba(0,0,0,.18); display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+.ga__mission .tap { position: absolute; left: -6px; top: -11px; padding: 1px 7px; border-radius: 6px; background: #34c48b; color: #fff; font-size: 10px; font-weight: 900; }
+.ga__mission .tag { position: absolute; left: 34px; top: -11px; padding: 1px 7px; border-radius: 6px; background: #ff8a3d; color: #fff; font-size: 10px; font-weight: 900; }
+.ga__mission i { width: 30px; height: 30px; display: block; flex: none; padding: 4px; border-radius: 8px; background: #fff1de; }
+.ga__mission b { display: block; font-size: 12px; font-weight: 900; color: #2e3e4b; }
+.ga__mission small { display: block; font-size: 10px; color: #6b7a86; font-weight: 700; }
+.ga__mission .reward { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(#b98cff, #7a5ce0); display: grid; place-items: center; padding: 7px; }
+.ga__play { position: absolute; z-index: 6; left: 50%; top: 684px; transform: translateX(-50%); width: 196px; height: 62px; border-radius: 999px; background: linear-gradient(#fff, #f3ecff); border: 3px solid #fff; box-shadow: 0 0 0 2px #e7d8ff, 0 4px 14px rgba(160,120,255,.45); display: grid; place-items: center; color: #5c4a8e; font-size: 20px; font-weight: 900; letter-spacing: .1em; }
+.ga__play::before, .ga__play::after { content: "✦"; position: absolute; top: 18px; color: #c6a8ff; font-size: 14px; }
+.ga__play::before { left: 18px; } .ga__play::after { right: 18px; }
+.ga__play small { position: absolute; top: -2px; left: 50%; transform: translate(-50%, -100%); white-space: nowrap; font-size: 10px; letter-spacing: 0; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.ga__side { position: absolute; z-index: 6; top: 676px; width: 56px; display: grid; justify-items: center; gap: 2px; }
+.ga__side .circle { width: 54px; height: 54px; padding: 12px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.ga__side .label { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); font-size: 11px; }
+.ga__side--l { left: 22px; } .ga__side--l .circle { background: linear-gradient(#3b6fb0, #23406a); }
+.ga__side--r { right: 22px; } .ga__side--r .circle { background: linear-gradient(#ffb067, #ff7a2f); }
+.ga__tabs { position: absolute; z-index: 7; left: 6px; right: 6px; bottom: 34px; height: 56px; border-radius: 28px; background: linear-gradient(#ffd9a8, #f6b46c); box-shadow: 0 2px 8px rgba(0,0,0,.2); display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 0 6px 6px; }
+.ga__tab { display: grid; justify-items: center; gap: 1px; color: #6a3f1d; }
+.ga__tab i { width: 24px; height: 24px; display: block; }
+.ga__tab .label { font-size: 11px; }
+.ga__tab--home { position: relative; top: -2px; }
+.ga__tab--home::before { content: ""; position: absolute; left: 50%; top: -16px; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; background: #fff6ea; box-shadow: 0 -2px 6px rgba(0,0,0,.12); z-index: -1; }
+.ga__tab--home i { width: 30px; height: 30px; }
+.ga__tab--home .label { color: #e2661f; }
+.ga__foot { position: absolute; z-index: 7; bottom: 2px; width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: #6a4a32; }
+.ga__foot--l { left: 12px; } .ga__foot--r { right: 12px; }
+
+/* =====================================================================
+   スマホ 案B ウマ娘型
+   ===================================================================== */
+.um { width: 390px; height: 844px; }
+.um .partner { left: 50%; top: 214px; height: 1000px; transform: translateX(-50%); }
+.um__rank { position: absolute; z-index: 5; left: 6px; top: 8px; width: 74px; height: 86px; display: grid; justify-items: center; }
+.um__rank .wreath { position: absolute; inset: 0 0 18px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 50% 55%, transparent 0 22px, #6ca85a 23px 30px, transparent 31px), conic-gradient(from 200deg, #8fc070, #4f8a3f, #8fc070); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); opacity: .95; }
+.um__rank .shield { position: relative; margin-top: 10px; width: 44px; height: 48px; border-radius: 6px 6px 22px 22px; background: linear-gradient(#ff6b5c, #c8362a); border: 3px solid #fff; display: grid; place-items: center; color: #fff; font-size: 17px; font-weight: 900; text-shadow: 0 1px 0 #7a1d14; line-height: 1; }
+.um__rank .num { position: absolute; bottom: 0; padding: 0 8px; border-radius: 6px; background: #3a2a22; color: #fff; font-size: 12px; font-weight: 900; }
+.um__rank .team { position: absolute; top: -2px; font-size: 8px; font-weight: 900; color: #fff; letter-spacing: .08em; text-shadow: 0 1px 1px rgba(0,0,0,.5); }
+.um__gauges { position: absolute; z-index: 5; left: 84px; top: 8px; width: 214px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.um__gauge { position: relative; height: 30px; border-radius: 8px; background: rgba(255,255,255,.9); padding: 2px 6px; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.um__gauge .k { font-size: 10px; font-weight: 900; color: #fff; padding: 0 4px; border-radius: 3px; }
+.um__gauge .v { float: right; font-size: 10px; font-weight: 900; color: #3a2a22; }
+.um__gauge .bar { height: 8px; margin-top: 2px; border-radius: 4px; background: #e8e2d9; overflow: hidden; }
+.um__gauge .bar span { display: block; height: 100%; }
+.um__gauge--a .k { background: #ff8c2a; } .um__gauge--a .bar span { width: 70%; background: linear-gradient(90deg, #ffb34d, #ff8c2a); }
+.um__gauge--b .k { background: #3a8ee8; } .um__gauge--b .bar span { width: 60%; background: linear-gradient(90deg, #5fb8ff, #3a8ee8); }
+.um__gauge .plus { position: absolute; right: -6px; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: #5cc23a; color: #fff; font-size: 13px; line-height: 16px; text-align: center; font-weight: 900; border: 1.5px solid #fff; }
+.um__chips { position: absolute; z-index: 5; left: 84px; top: 44px; display: flex; gap: 6px; }
+.um__chip { display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 4px; border-radius: 999px; background: rgba(58,42,34,.75); color: #fff; font-size: 11px; font-weight: 900; }
+.um__chip i { width: 16px; height: 16px; display: block; }
+.um__menu { position: absolute; z-index: 5; right: 6px; top: 8px; width: 74px; height: 38px; border-radius: 10px; background: linear-gradient(#7dd85a, #3fa52c); border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center; text-shadow: 0 1px 0 #2a7a1d; }
+.um__menu .dot { top: -5px; right: -5px; }
+.um__event { position: absolute; z-index: 5; right: 6px; top: 60px; width: 210px; height: 92px; }
+.um__event .ttl { position: absolute; right: 0; top: 0; width: 210px; text-align: right; font-size: 21px; font-weight: 900; line-height: 1.05; color: #ff4f8b; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; font-style: italic; letter-spacing: -.02em; }
+.um__event .ttl em { display: block; font-size: 28px; color: #e83f78; font-style: italic; }
+.um__event .sub { position: absolute; right: 0; bottom: 0; padding: 2px 10px; border-radius: 4px; background: #ff4f8b; color: #fff; font-size: 11px; font-weight: 900; }
+.um__event .ex { position: absolute; right: -2px; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: #ff4f6d; color: #fff; font-size: 11px; font-weight: 900; text-align: center; line-height: 18px; border: 1.5px solid #fff; }
+.um__chara { position: absolute; z-index: 5; left: 8px; top: 108px; display: grid; justify-items: center; gap: 2px; }
+.um__chara .face { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 2px solid #e6d7c4; overflow: hidden; display: grid; place-items: center; }
+.um__chara .face img { height: 64px; margin-top: 18px; image-rendering: pixelated; }
+.um__chara .label { padding: 1px 6px; border-radius: 4px; background: #ffb21a; color: #fff; font-size: 9px; }
+.um__chara .tag { position: absolute; left: 30px; top: -4px; padding: 0 4px; border-radius: 3px; background: #ff4f6d; color: #fff; font-size: 9px; font-weight: 900; }
+.um__arrow { position: absolute; z-index: 5; top: 292px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.9); color: #5cc23a; display: grid; place-items: center; font-size: 12px; font-weight: 900; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.um__arrow--l { left: 4px; } .um__arrow--r { right: 4px; }
+.um__bubble { position: absolute; z-index: 5; width: 26px; height: 18px; border-radius: 9px; background: #fff; color: #9aa; font-size: 10px; font-weight: 900; text-align: center; line-height: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.um__icons { position: absolute; z-index: 5; right: 8px; top: 332px; display: grid; gap: 14px; justify-items: center; }
+.um__ic { position: relative; width: 42px; height: 42px; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.95); box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+.um__ic .cap { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: #5cc23a; color: #fff; font-size: 8px; font-weight: 900; white-space: nowrap; }
+.um__say { position: absolute; z-index: 6; left: 22px; right: 22px; top: 512px; min-height: 84px; padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,.95); box-shadow: 0 2px 8px rgba(0,0,0,.2); color: #3a2a22; font-size: 14px; font-weight: 800; line-height: 1.6; }
+.um__say::after { content: ""; position: absolute; left: 50%; top: -9px; border: 10px solid transparent; border-top: 0; border-bottom-color: rgba(255,255,255,.95); }
+.um__story { position: absolute; z-index: 6; left: 0; top: 602px; width: 152px; height: 52px; border-radius: 0 10px 10px 0; overflow: hidden; background: linear-gradient(110deg, #6b58b8, #c8b8ff); box-shadow: 0 2px 6px rgba(0,0,0,.25); display: flex; align-items: center; gap: 6px; padding-left: 6px; }
+.um__story i { width: 32px; height: 32px; display: block; }
+.um__story b { color: #fff; font-size: 13px; font-weight: 900; line-height: 1.1; -webkit-text-stroke: 2.5px #4a3a90; paint-order: stroke fill; }
+.um__story small { display: block; color: #fff6c9; font-size: 9px; font-weight: 900; -webkit-text-stroke: 2px #4a3a90; paint-order: stroke fill; }
+.um__small { position: absolute; z-index: 6; left: 6px; top: 676px; display: flex; gap: 6px; }
+.um__sq { position: relative; display: grid; justify-items: center; width: 50px; }
+.um__sq .box { width: 46px; height: 46px; padding: 9px; border-radius: 12px; background: rgba(255,255,255,.95); box-shadow: 0 2px 4px rgba(0,0,0,.2); border: 2px solid #e6d7c4; }
+.um__sq .label { margin-top: -6px; padding: 0 5px; border-radius: 4px; background: #3a2a22; color: #fff; font-size: 9px; }
+.um__go { position: absolute; z-index: 6; right: 8px; top: 640px; width: 176px; height: 104px; }
+.um__go .rib { position: absolute; left: 10px; top: 0; padding: 2px 10px; border-radius: 4px; background: linear-gradient(#ff8a4a, #ff5e2a); color: #fff; font-size: 11px; font-weight: 900; z-index: 2; }
+.um__go .btn { position: absolute; left: 0; right: 0; top: 18px; bottom: 16px; border-radius: 14px; background: linear-gradient(#9be36d, #47b22f); border: 3px solid #fff; box-shadow: 0 3px 0 #2f8a1e, 0 4px 10px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; color: #fff; font-size: 20px; font-weight: 900; letter-spacing: .04em; text-shadow: 0 2px 0 #2a7a1d; overflow: visible; }
+.um__go .btn img { position: absolute; left: 4px; bottom: -2px; height: 86px; image-rendering: pixelated; }
+.um__go .btn i { position: absolute; left: 10px; bottom: 14px; width: 38px; height: 38px; display: block; }
+.um__go .cap { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; padding: 1px 0; border-radius: 4px; background: #ff4f8b; color: #fff; font-size: 10px; font-weight: 900; }
+.um__tabs { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; height: 78px; background: linear-gradient(#5fbf3f, #3d9a26); display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; align-items: end; padding: 0 2px 10px; border-top: 3px solid #fff; }
+.um__tab { position: relative; display: grid; justify-items: center; gap: 3px; color: #fff; }
+.um__tab .box { width: 44px; height: 40px; padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,.2); }
+.um__tab .label { font-size: 11px; text-shadow: 0 1px 0 #2a7a1d; }
+.um__tab--home .box { position: relative; top: -14px; width: 74px; height: 58px; padding: 9px 18px; margin-bottom: -14px; border-radius: 12px; background: linear-gradient(#74c7ff, #2d86d8); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.um__tab .flag { position: absolute; top: -18px; padding: 0 5px; border-radius: 3px; background: #ff4f6d; color: #fff; font-size: 9px; font-weight: 900; white-space: nowrap; }
+
+/* =====================================================================
+   PC 案C ブルーアーカイブ型
+   ===================================================================== */
+.ba { width: 1366px; height: 768px; }
+.ba .partner { left: 50%; top: 28px; height: 1880px; transform: translateX(-46%); }
+.ba__lv { position: absolute; z-index: 5; left: 0; top: 14px; width: 330px; height: 74px; display: flex; align-items: stretch; }
+.ba__lv .lv { width: 92px; background: linear-gradient(135deg, #1b3a66, #2b5ea3); clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%); color: #fff; display: grid; align-content: center; padding-left: 16px; line-height: 1; }
+.ba__lv .lv small { font-size: 13px; font-weight: 900; font-style: italic; color: #bfe2ff; }
+.ba__lv .lv b { font-size: 32px; font-weight: 900; font-style: italic; }
+.ba__lv .info { flex: 1; margin-left: -12px; padding: 8px 14px 8px 22px; background: linear-gradient(90deg, rgba(27,58,102,.92), rgba(43,94,163,.75)); clip-path: polygon(10% 0, 100% 0, 92% 100%, 0 100%); color: #fff; display: grid; align-content: center; gap: 4px; }
+.ba__lv .info b { font-size: 16px; font-weight: 900; }
+.ba__lv .bar { height: 10px; background: rgba(255,255,255,.25); border-radius: 2px; overflow: hidden; }
+.ba__lv .bar span { display: block; width: 72%; height: 100%; background: linear-gradient(90deg, #6fd3ff, #4b7bff); }
+.ba__lv .info small { font-size: 11px; color: #d6ecff; font-weight: 700; }
+.ba__res { position: absolute; z-index: 5; right: 152px; top: 16px; display: flex; gap: 8px; }
+.ba__chip { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 6px; border-radius: 6px; background: rgba(255,255,255,.88); box-shadow: 0 1px 4px rgba(0,0,0,.15); color: #2c3e57; font-size: 16px; font-weight: 900; transform: skewX(-8deg); }
+.ba__chip > * { transform: skewX(8deg); }
+.ba__chip i { width: 26px; height: 26px; display: block; padding: 3px; border-radius: 4px; background: #2c3e57; }
+.ba__chip em { font-style: normal; font-size: 11px; color: #6c7e93; }
+.ba__chip .plus { color: #9aabbd; font-size: 18px; }
+.ba__top { position: absolute; z-index: 5; right: 14px; top: 16px; display: flex; gap: 8px; }
+.ba__sq { position: relative; width: 40px; height: 40px; padding: 8px; border-radius: 6px; background: rgba(255,255,255,.88); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.ba__sq i { display: block; width: 100%; height: 100%; padding: 2px; border-radius: 3px; background: #2c3e57; }
+.ba__sq2 { position: absolute; z-index: 5; right: 14px; top: 66px; display: flex; gap: 8px; }
+.ba__left { position: absolute; z-index: 5; left: 26px; top: 116px; display: grid; gap: 16px; }
+.ba__li { position: relative; display: grid; justify-items: center; gap: 3px; width: 62px; }
+.ba__li .box { width: 50px; height: 50px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 2px 5px rgba(0,0,0,.18); }
+.ba__li .box i { display: block; width: 100%; height: 100%; padding: 2px; border-radius: 4px; background: #2c3e57; }
+.ba__li .label { color: #2c3e57; font-size: 12px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.ba__guide { position: absolute; z-index: 5; right: 22px; top: 118px; width: 96px; display: grid; justify-items: center; }
+.ba__guide .circle { width: 82px; height: 82px; border-radius: 50%; background: radial-gradient(#fff, #d9f0ff); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); overflow: hidden; display: grid; place-items: end center; }
+.ba__guide .circle img { height: 118px; margin-bottom: -40px; image-rendering: pixelated; }
+.ba__guide .label { margin-top: -14px; padding: 2px 8px; border-radius: 999px; background: #2b7de9; color: #fff; font-size: 11px; line-height: 1.25; text-align: center; border: 2px solid #fff; }
+.ba__arrow { position: absolute; z-index: 5; top: 330px; color: rgba(255,255,255,.95); font-size: 46px; font-weight: 300; text-shadow: 0 1px 4px rgba(0,0,0,.35); line-height: 1; }
+.ba__arrow--l { left: 98px; } .ba__arrow--r { right: 20px; }
+.ba__talk { position: absolute; z-index: 5; left: 830px; top: 236px; width: 250px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.92); color: #2c3e57; font-size: 14px; font-weight: 800; line-height: 1.6; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.ba__talk::before { content: ""; position: absolute; left: -12px; top: 22px; border: 8px solid transparent; border-left: 0; border-right: 12px solid rgba(255,255,255,.92); }
+.ba__talk b { display: block; font-size: 11px; color: #2b7de9; }
+.ba__dock { position: absolute; z-index: 6; left: 32px; bottom: 18px; height: 86px; width: 1030px; border-radius: 12px; background: linear-gradient(rgba(255,255,255,.93), rgba(238,244,250,.93)); box-shadow: 0 3px 10px rgba(0,0,0,.2); display: grid; grid-template-columns: repeat(8, 1fr); align-items: center; padding: 0 10px; }
+.ba__dock::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 12px 12px 0 0; background: linear-gradient(90deg, #6fd3ff, #4b7bff); }
+.ba__di { position: relative; display: grid; justify-items: center; gap: 4px; }
+.ba__di .box { width: 44px; height: 44px; padding: 6px; border-radius: 8px; background: #2c3e57; }
+.ba__di .label { color: #2c3e57; font-size: 13px; }
+.ba__di + .ba__di::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: #cfdbe6; }
+.ba__di .lock { position: absolute; top: 12px; width: 44px; height: 44px; border-radius: 8px; background: rgba(44,62,87,.6); color: #fff; display: grid; place-items: center; font-size: 18px; }
+.ba__go { position: absolute; z-index: 6; right: 26px; bottom: 18px; width: 252px; height: 120px; }
+.ba__go .card { position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(135deg, #3aa8ff, #1c6fe0); border: 3px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28); transform: skewX(-6deg); }
+.ba__go .icon { position: absolute; right: 18px; top: 10px; width: 58px; height: 58px; padding: 9px; border-radius: 10px; background: rgba(255,255,255,.95); }
+.ba__go b { position: absolute; left: 24px; bottom: 14px; color: #fff; font-size: 28px; font-weight: 900; letter-spacing: .04em; font-style: italic; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.ba__go small { position: absolute; left: 26px; top: 14px; color: #e6f3ff; font-size: 12px; font-weight: 800; line-height: 1.45; width: 150px; }
+.ba__go .time { position: absolute; right: 10px; bottom: -16px; color: #2c3e57; font-size: 11px; font-weight: 800; text-shadow: 0 0 3px #fff; }
+
+/* =====================================================================
+   PC 案D ブルーアーカイブの画面に、5つのタブと大きなボタン
+   ===================================================================== */
+.bd { width: 1366px; height: 768px; }
+.bd .partner { left: 39%; top: 62px; height: 1250px; transform: translateX(-50%); }
+.bd__tabs { position: absolute; z-index: 7; left: 320px; bottom: 14px; width: 620px; height: 70px; border-radius: 16px; background: rgba(255,255,255,.93); box-shadow: 0 3px 12px rgba(0,0,0,.2); display: grid; grid-template-columns: 1fr 1fr 1.3fr 1fr 1fr; align-items: center; padding: 0 8px; }
+.bd__tab { display: grid; justify-items: center; gap: 3px; color: #2c3e57; }
+.bd__tab .box { width: 38px; height: 38px; padding: 6px; border-radius: 8px; background: #2c3e57; }
+.bd__tab .label { font-size: 13px; }
+.bd__tab--home .box { position: relative; top: -12px; width: 62px; height: 62px; padding: 12px; margin-bottom: -12px; border-radius: 50%; background: linear-gradient(135deg, #3aa8ff, #1c6fe0); border: 4px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.bd__tab--home .label { color: #1c6fe0; }
+.bd__right { position: absolute; z-index: 5; right: 24px; top: 120px; width: 360px; display: grid; gap: 12px; }
+.bd__say { position: relative; padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,.93); color: #2c3e57; font-size: 15px; font-weight: 800; line-height: 1.65; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.bd__say b { position: absolute; left: 14px; top: -12px; padding: 1px 10px; border-radius: 999px; background: #ff8a3d; color: #fff; font-size: 12px; }
+.bd__say::before { content: ""; position: absolute; left: -12px; top: 30px; border: 9px solid transparent; border-left: 0; border-right: 12px solid rgba(255,255,255,.93); }
+.bd__banner { position: relative; height: 84px; border-radius: 10px; overflow: hidden; display: flex; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.bd__banner .art { width: 110px; background: linear-gradient(135deg, #6c5ce7, #ff8fb1 50%, #ffd36e); display: grid; place-items: center; }
+.bd__banner .art i { width: 52px; height: 52px; display: block; }
+.bd__banner .txt { flex: 1; padding: 10px 14px; background: linear-gradient(#fff, #fff4d6); display: grid; align-content: center; }
+.bd__banner .txt b { font-size: 19px; font-weight: 900; color: #e0533d; }
+.bd__banner .txt small { font-size: 12px; color: #6b5444; font-weight: 700; }
+.bd__dots { display: flex; gap: 6px; justify-content: center; margin-top: -4px; }
+.bd__dots span { width: 7px; height: 7px; border-radius: 50%; background: rgba(44,62,87,.3); }
+.bd__dots span:first-child { background: #ff8a3d; }
+.bd__rounds { display: flex; gap: 10px; justify-content: space-between; }
+.bd__rb { position: relative; display: grid; justify-items: center; gap: 3px; width: 64px; }
+.bd__rb .circle { width: 52px; height: 52px; padding: 11px; border-radius: 50%; background: rgba(255,255,255,.93); box-shadow: 0 2px 5px rgba(0,0,0,.18); }
+.bd__rb .circle i { display: block; width: 100%; height: 100%; padding: 2px; border-radius: 4px; background: #2c3e57; }
+.bd__rb .label { color: #2c3e57; font-size: 12px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.bd__go { position: absolute; z-index: 6; right: 24px; bottom: 14px; width: 360px; height: 138px; }
+.bd__go .tip { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 10px; background: rgba(255,255,255,.95); box-shadow: 0 2px 6px rgba(0,0,0,.18); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #2c3e57; font-size: 13px; font-weight: 800; }
+.bd__go .tip .tap { padding: 1px 8px; border-radius: 6px; background: #34c48b; color: #fff; font-size: 11px; font-weight: 900; }
+.bd__go .tip .sub { margin-left: auto; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #2c3e57; font-size: 12px; }
+.bd__go .row2 { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; display: flex; gap: 10px; align-items: center; }
+.bd__go .side { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); display: grid; justify-items: center; align-content: center; color: #fff; font-size: 12px; font-weight: 900; padding-top: 4px; }
+.bd__go .side i { width: 30px; height: 30px; display: block; }
+.bd__go .side--t { background: linear-gradient(#3b6fb0, #23406a); }
+.bd__go .side--s { background: linear-gradient(#a991ff, #6b58b8); }
+.bd__go .main { flex: 1; height: 78px; border-radius: 16px; background: linear-gradient(135deg, #3aa8ff, #1c6fe0); border: 3px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.28); display: grid; align-content: center; padding-left: 18px; color: #fff; transform: skewX(-6deg); }
+.bd__go .main > * { transform: skewX(6deg); }
+.bd__go .main small { font-size: 11px; font-weight: 800; color: #e6f3ff; }
+.bd__go .main b { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: .04em; }
+</style></head>
+<body>
+<h1>参考の3枚に寄せたホーム（モックアップ）</h1>
+<p class="lead">docs/design/home-roadmap-design.mdの9-15。ブルーアーカイブ・学園アイドルマスター・ウマ娘のホームの配置と見た目に、できるだけ寄せた。どの枠にも、このゲームにある機能と記録だけを入れる（通貨・スタミナ・ガチャ・ショップは足さない）。立ち絵は今の素材、アイコンは今のアプリのドット絵。背景は仮のCSS、文字・数字は見本。</p>
+
+<h2>スマホ</h2>
+<div class="row">
+  <figure><div class="frame ga" id="ga" data-shot="mock4-a-phone-390x844"></div><figcaption><b>案A 学園アイドルマスター型</b>。左上の丸は段級（輪は次の段までの進み）、右上はレーティングと続けた日、その下におしらせのバナー。左の小さな札は今日の稽古と復習、右の丸は目標・賞状帳・ニュース・眺める。中央の大きな白いボタンが「つぎはこれ」、その上の吹き出しが説明。左右の丸は大会と物語。下のタブはホームが中央で盛り上がる。左下は相棒を替える、右下はメニュー。</figcaption></figure>
+  <figure><div class="frame um" id="um" data-shot="mock4-b-phone-390x844"></div><figcaption><b>案B ウマ娘型</b>。左上の紋章は段級とレーティング、その右にレーティングの次の段までと今週の稽古のゲージ、右上は緑のメニュー。右上の大きな文字は大会のおしらせ（竜王戦の期の途中）。左上の小さな顔は相棒を替える。相棒の前に数行の文の窓。左下に物語のバナーと、自由対局・終盤戦・師匠の1年の四角いボタン。右下の緑の大きなボタンが「つぎはこれ」。下の緑のタブはホームが中央で大きい。</figcaption></figure>
+</div>
+
+<h2>パソコン</h2>
+<div class="row">
+  <figure><div class="frame l ba" id="ba" data-shot="mock4-c-pc-1366x768"></div><figcaption><b>案C ブルーアーカイブ型</b>。相棒を画面いっぱいに大きく（腰から上）。左上の青い札は段級・名前・次の段まで。右上はレーティング・賞状・続けた日と、ニュース・メニュー、その下に相棒を替える・眺める。左の列は目標・賞状帳・相棒の話、右はやこび姫の「今日の稽古」。左右の＜＞で相棒を替える。下の白い帯にモードを8つ並べ、右下の青い大きな札が「つぎはこれ」。</figcaption></figure>
+  <figure><div class="frame l bd" id="bd" data-shot="mock4-d-pc-1366x768"></div><figcaption><b>案D ブルーアーカイブの画面に、学マス・ウマ娘の5つのタブ</b>。上の帯と左の列は案Cと同じ。下の帯は、スマホと同じ5つのタブ（ホームが中央）にする。右の1列に文の窓・おしらせのバナー・丸いボタン・説明・[大会][つぎはこれ][物語]を縦にまとめ、押すものを右下に寄せる（9-13の、ボタンが散らばらないようにする考え）。</figcaption></figure>
+</div>
+
+<script>
+// ---- アイコン(src/screens/home/HomeIcon.vueと同じ形。16×16のドット絵) ----
+const AMBER = "#f1a54c", IVORY = "#fffcf4", NAVY = "#1d303f", DEEP = "#172632";
+const ICONS = {
+  tournament: [[AMBER, [[4, 2, 8, 1], [4, 3, 8, 4], [2, 3, 2, 1], [12, 3, 2, 1], [5, 7, 6, 1], [7, 8, 2, 3], [5, 11, 6, 2]]]],
+  meijin: [[AMBER, [[7, 1, 2, 2], [4, 3, 8, 1], [6, 4, 4, 2], [3, 6, 10, 1], [5, 7, 6, 2], [2, 9, 12, 1], [4, 10, 8, 3], [1, 13, 14, 1]]]],
+  road: [[AMBER, [[2, 11, 4, 3], [6, 8, 4, 6], [10, 4, 4, 10]]]],
+  tsume: [[AMBER, [[3, 1, 10, 2], [2, 3, 12, 9], [6, 12, 4, 3]]], ["#1e2d3d", [[7, 4, 2, 5], [5, 6, 6, 1]]]],
+  story: [[IVORY, [[1, 3, 6, 10], [9, 3, 6, 10]]], [AMBER, [[7, 3, 2, 11], [1, 13, 14, 1]]], [NAVY, [[2, 5, 4, 1], [2, 7, 4, 1], [2, 9, 3, 1], [10, 5, 4, 1], [10, 7, 4, 1], [10, 9, 3, 1]]]],
+  match: [[IVORY, [[2, 2, 12, 1], [2, 13, 12, 1], [2, 2, 1, 12], [13, 2, 1, 12], [5, 2, 1, 12], [8, 2, 1, 12], [11, 2, 1, 12], [2, 5, 12, 1], [2, 8, 12, 1], [2, 11, 12, 1]]], [AMBER, [[3, 3, 2, 2], [12, 9, 2, 2]]]],
+  endgame: [[AMBER, [[7, 1, 2, 2], [6, 3, 4, 2], [5, 5, 6, 6], [4, 11, 8, 2]]], [IVORY, [[2, 13, 12, 2], [7, 7, 2, 2]]]],
+  disciple: [[AMBER, [[3, 2, 4, 4], [2, 7, 6, 7]]], [IVORY, [[10, 5, 3, 3], [9, 9, 5, 5]]]],
+  "pro-year": [[AMBER, [[2, 3, 12, 11], [4, 1, 2, 3], [10, 1, 2, 3]]], [DEEP, [[3, 6, 10, 7]]], [IVORY, [[4, 7, 2, 2], [7, 7, 2, 2], [10, 7, 2, 2], [4, 10, 2, 2], [7, 10, 2, 2]]], ["#f1948a", [[10, 10, 2, 2]]]],
+  award: [[AMBER, [[2, 3, 12, 10]]], [DEEP, [[9, 5, 1, 6], [6, 5, 1, 4]]], ["#c4604c", [[4, 9, 2, 2]]]],
+  news: [["#f4efe2", [[2, 3, 12, 10]]], [DEEP, [[3, 4, 10, 2], [3, 7, 5, 1], [3, 9, 5, 1], [3, 11, 5, 1]]], ["#c4604c", [[9, 7, 4, 5]]]],
+  goals: [[IVORY, [[3, 1, 1, 14]]], [AMBER, [[4, 2, 9, 2], [4, 4, 7, 2], [4, 6, 9, 2]]], ["#a8652a", [[2, 14, 5, 1]]]],
+  partner: [[AMBER, [[2, 3, 9, 2], [9, 1, 2, 6], [11, 2, 1, 4], [12, 3, 1, 2]]], [IVORY, [[5, 11, 9, 2], [5, 9, 2, 6], [4, 10, 1, 4], [3, 11, 1, 2]]]],
+  view: [[IVORY, [[4, 4, 8, 1], [2, 5, 2, 1], [12, 5, 2, 1], [1, 6, 1, 4], [14, 6, 1, 4], [2, 10, 2, 1], [12, 10, 2, 1], [4, 11, 8, 1]]], [AMBER, [[6, 6, 4, 4]]], [NAVY, [[7, 7, 2, 2]]]],
+  menu: [[IVORY, [[2, 3, 12, 2], [2, 7, 12, 2], [2, 11, 12, 2]]]],
+  brain: [[IVORY, [[5, 4, 6, 1], [3, 5, 10, 1], [1, 6, 14, 4], [3, 10, 10, 1], [5, 11, 6, 1]]], [AMBER, [[6, 5, 4, 6], [5, 6, 6, 4], [13, 1, 1, 3], [12, 2, 3, 1]]], [NAVY, [[7, 7, 2, 2]]]],
+  problems: [[IVORY, [[5, 2, 6, 1], [4, 3, 2, 2], [10, 3, 2, 3], [8, 6, 3, 1], [7, 7, 2, 3]]], [AMBER, [[7, 12, 2, 2]]]],
+  tutorial: [[AMBER, [[1, 5, 14, 1], [3, 4, 10, 1], [6, 3, 4, 1], [12, 6, 1, 4], [6, 9, 4, 1]]], [IVORY, [[4, 7, 8, 5], [3, 12, 10, 1]]]],
+  resume: [[AMBER, [[4, 2, 2, 12], [7, 3, 2, 10], [9, 4, 2, 8], [11, 5, 2, 6]]]],
+  sync: [[IVORY, [[5, 4, 4, 1], [4, 5, 6, 2], [9, 6, 3, 1], [2, 7, 12, 4], [3, 11, 10, 1]]]],
+  mail: [[IVORY, [[1, 3, 14, 10]]], [NAVY, [[2, 4, 1, 1], [3, 5, 2, 1], [5, 6, 2, 1], [7, 7, 2, 1], [9, 6, 2, 1], [11, 5, 2, 1], [13, 4, 1, 1]]]],
+  // 見本で足した形（家・本・虫めがね・ノート・話・日・入れ替え・広げる）
+  home: [[AMBER, [[7, 1, 2, 1], [5, 2, 6, 2], [3, 4, 10, 2], [1, 6, 14, 1]]], [IVORY, [[3, 7, 10, 7]]], [NAVY, [[7, 9, 2, 5]]]],
+  learn: [[IVORY, [[1, 3, 6, 10], [9, 3, 6, 10]]], [AMBER, [[7, 2, 2, 12]]]],
+  dex: [[IVORY, [[3, 2, 7, 1], [2, 3, 1, 7], [10, 3, 1, 7], [3, 10, 7, 1]]], [AMBER, [[10, 10, 2, 2], [12, 12, 2, 2]]]],
+  note: [[AMBER, [[3, 1, 10, 14]]], [IVORY, [[5, 3, 6, 1], [5, 5, 6, 1], [5, 7, 4, 1]]], [NAVY, [[3, 1, 2, 14]]]],
+  talk: [[IVORY, [[2, 2, 12, 8], [4, 10, 3, 2], [4, 12, 1, 1]]], [NAVY, [[4, 5, 2, 2], [7, 5, 2, 2], [10, 5, 2, 2]]]],
+  day: [[AMBER, [[6, 1, 4, 2], [3, 3, 10, 10], [6, 13, 4, 2]]], [IVORY, [[5, 5, 6, 6]]]],
+  swap: [[IVORY, [[2, 4, 10, 2], [10, 2, 2, 6], [12, 4, 2, 2], [4, 10, 10, 2], [4, 8, 2, 6], [2, 10, 2, 2]]]],
+  expand: [[IVORY, [[2, 2, 5, 2], [2, 2, 2, 5], [9, 12, 5, 2], [12, 9, 2, 5], [6, 6, 4, 4]]]],
+};
+function icon(name, extra = "") {
+  const layers = ICONS[name] || ICONS.match;
+  const g = layers.map(([fill, rects]) => `<g fill="${fill}">${rects.map(r => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`).join("")}</g>`).join("");
+  return `<svg class="ico ${extra}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${g}</svg>`;
+}
+const IMG = {
+  momoka: "../../../public/characters/sakurano-momoka.webp",
+  hanane: "../../../public/characters/hanane-smile.webp",
+  yakobi: "../../../public/characters/yakobihime-mini.webp",
+};
+// 暗い面の上に出すアイコン(白い地のボタンでは紺の地を敷く)
+const dark = (name) => `<div style="width:100%;height:100%;padding:3px;border-radius:6px;background:#2c3e57">${icon(name)}</div>`;
+
+// ---- スマホ 案A 学園アイドルマスター型 ----
+document.getElementById("ga").innerHTML = `
+  <div class="room"></div>
+  <div class="desk" style="left:-20px;top:470px;width:120px;height:70px"></div>
+  <div class="desk" style="right:-30px;top:440px;width:110px;height:64px"></div>
+  <div class="partner"><img src="${IMG.momoka}" alt=""></div>
+  <div class="ga__time">19:45</div>
+  <div class="ga__lv"><div><small>段級</small><b>3級</b></div></div>
+  <div class="ga__bars">
+    <div class="ga__pill"><i>${icon("road")}</i>1520<em>R</em><span class="plus">›</span></div>
+    <div class="ga__pill"><i>${icon("day")}</i>34日<span class="plus">›</span></div>
+  </div>
+  <div class="ga__banner"><div class="art"><i>${icon("tournament")}</i></div><div class="txt"><b>竜王戦 第3期</b><small>7組ランキング戦　あと2局</small></div></div>
+  <div class="ga__dots"><span></span><span></span><span></span></div>
+  <div class="ga__swap"><i>${dark("swap")}</i>百花</div>
+  <div class="ga__left">
+    <div class="ga__mini"><div class="box">${dark("brain")}</div><span class="sub">今日</span><span class="label">稽古</span></div>
+    <div class="ga__mini"><div class="box">${dark("problems")}</div><span class="sub">3問</span><span class="label">復習</span></div>
+  </div>
+  <div class="ga__right">
+    <div class="ga__rb"><div class="circle">${dark("goals")}</div><span class="label">目標</span></div>
+    <div class="ga__rb"><div class="circle">${dark("award")}</div><span class="label">賞状帳</span></div>
+    <div class="ga__rb"><div class="circle">${dark("news")}</div><span class="label">ニュース</span><span class="dot"></span></div>
+    <div class="ga__rb"><div class="circle">${dark("view")}</div><span class="label">眺める</span></div>
+  </div>
+  <div class="ga__mission"><span class="tap">TAP</span><span class="tag">つぎはこれ</span><i>${icon("tournament")}</i><div><b>竜王戦 7組 2回戦</b><small>相手：高峰 聡 四段　序盤が鋭い</small></div><div class="reward">${icon("award")}</div></div>
+  <div class="ga__side ga__side--l"><div class="circle">${icon("tournament")}</div><span class="label">大会</span></div>
+  <div class="ga__play">つぎはこれ</div>
+  <div class="ga__side ga__side--r"><div class="circle">${icon("story")}</div><span class="label">物語</span></div>
+  <div class="ga__tabs">
+    <div class="ga__tab">${"<i>"+icon("match")+"</i>"}<span class="label">あそぶ</span></div>
+    <div class="ga__tab"><i>${icon("learn")}</i><span class="label">まなぶ</span></div>
+    <div class="ga__tab ga__tab--home"><i>${icon("home")}</i><span class="label">ホーム</span></div>
+    <div class="ga__tab"><i>${icon("dex")}</i><span class="label">しらべる</span></div>
+    <div class="ga__tab"><i>${icon("note")}</i><span class="label">ノート</span></div>
+  </div>
+  <div class="ga__foot ga__foot--l">${icon("sync")}</div>
+  <div class="ga__foot ga__foot--r">${icon("menu")}</div>`;
+
+// ---- スマホ 案B ウマ娘型 ----
+document.getElementById("um").innerHTML = `
+  <div class="room room--hall"></div>
+  <div class="partner"><img src="${IMG.hanane}" alt=""></div>
+  <div class="um__rank"><div class="wreath"></div><span class="team">DAN</span><div class="shield">3級</div><span class="num">1520</span></div>
+  <div class="um__gauges">
+    <div class="um__gauge um__gauge--a"><span class="k">R</span><span class="v">あと30で2級</span><div class="bar"><span></span></div></div>
+    <div class="um__gauge um__gauge--b"><span class="k">稽古</span><span class="v">今週 3/5</span><div class="bar"><span></span></div><span class="plus">+</span></div>
+  </div>
+  <div class="um__chips">
+    <div class="um__chip"><i>${icon("award")}</i>12</div>
+    <div class="um__chip"><i>${icon("day")}</i>34日</div>
+  </div>
+  <div class="um__menu">メニュー<span class="dot"></span></div>
+  <div class="um__event"><div class="ttl">竜王への道を<em>駆け上がれ！</em></div><div class="sub">竜王戦 第3期　7組 あと2局</div><span class="ex">!</span></div>
+  <div class="um__chara"><div class="face"><img src="${IMG.yakobi}" alt=""></div><span class="label">相棒</span><span class="tag">交代</span></div>
+  <div class="um__arrow um__arrow--l">◀</div><div class="um__arrow um__arrow--r">▶</div>
+  <div class="um__bubble" style="left:30px;top:350px">…</div><div class="um__bubble" style="right:40px;top:250px">…</div>
+  <div class="um__icons">
+    <div class="um__ic">${dark("news")}<span class="dot"></span><span class="cap">ニュース</span></div>
+    <div class="um__ic">${dark("goals")}<span class="cap">目標</span></div>
+    <div class="um__ic">${dark("award")}<span class="badge">3</span><span class="cap">賞状帳</span></div>
+  </div>
+  <div class="um__say">2回戦の相手は序盤が鋭いらしい。君なら、落ち着いて指せば勝てる。</div>
+  <div class="um__story"><i>${icon("story")}</i><div><b>物語</b><small>サブ「団体戦」</small></div></div>
+  <div class="um__small">
+    <div class="um__sq"><div class="box">${dark("match")}</div><span class="label">自由対局</span></div>
+    <div class="um__sq"><div class="box">${dark("endgame")}</div><span class="label">終盤戦</span></div>
+    <div class="um__sq"><div class="box">${dark("disciple")}</div><span class="label">師匠の1年</span><span class="badge">!</span></div>
+  </div>
+  <div class="um__go"><span class="rib">7組 2回戦</span><div class="btn"><i>${icon("tournament")}</i>つぎはこれ</div><div class="cap">竜王戦をつづける</div></div>
+  <div class="um__tabs">
+    <div class="um__tab"><div class="box">${icon("match")}</div><span class="label">あそぶ</span><span class="flag">NEW</span></div>
+    <div class="um__tab"><div class="box">${icon("learn")}</div><span class="label">まなぶ</span></div>
+    <div class="um__tab um__tab--home"><div class="box">${icon("home")}</div><span class="label">ホーム</span></div>
+    <div class="um__tab"><div class="box">${icon("dex")}</div><span class="label">しらべる</span></div>
+    <div class="um__tab"><div class="box">${icon("note")}</div><span class="label">ノート</span><span class="flag">1つ</span></div>
+  </div>`;
+
+// ---- PC 案C ブルーアーカイブ型 ----
+const baTop = `
+  <div class="room room--blur"></div>
+  <div class="ba__lv"><div class="lv"><small>段級</small><b>3級</b></div><div class="info"><b>青葉 葵</b><div class="bar"><span></span></div><small>レーティング 1520　2級まであと30</small></div></div>
+  <div class="ba__res">
+    <div class="ba__chip"><i>${icon("road")}</i><span>1520</span><em>R</em></div>
+    <div class="ba__chip"><i>${icon("award")}</i><span>12</span><em>賞状</em><span class="plus">›</span></div>
+    <div class="ba__chip"><i>${icon("day")}</i><span>34</span><em>日つづけた</em></div>
+  </div>
+  <div class="ba__top">
+    <div class="ba__sq"><i>${icon("mail")}</i><span class="dot"></span></div>
+    <div class="ba__sq"><i>${icon("menu")}</i></div>
+  </div>
+  <div class="ba__left">
+    <div class="ba__li"><div class="box"><i>${icon("news")}</i></div><span class="label">ニュース</span><span class="dot"></span></div>
+    <div class="ba__li"><div class="box"><i>${icon("talk")}</i></div><span class="label">相棒の話</span><span class="badge">2</span></div>
+    <div class="ba__li"><div class="box"><i>${icon("goals")}</i></div><span class="label">目標</span></div>
+  </div>`;
+document.getElementById("ba").innerHTML = baTop + `
+  <div class="partner"><img src="${IMG.momoka}" alt=""></div>
+  <div class="ba__sq2"><div class="ba__sq"><i>${icon("swap")}</i></div><div class="ba__sq"><i>${icon("expand")}</i></div></div>
+  <div class="ba__guide"><div class="circle"><img src="${IMG.yakobi}" alt=""></div><span class="label">今日の<br>稽古</span></div>
+  <div class="ba__arrow ba__arrow--l">‹</div><div class="ba__arrow ba__arrow--r">›</div>
+  <div class="ba__talk"><b>百花</b>竜王戦、あと2局だね！ 今日はどっちから指す？</div>
+  <div class="ba__dock">
+    <div class="ba__di"><div class="box">${icon("match")}</div><span class="label">自由対局</span></div>
+    <div class="ba__di"><div class="box">${icon("tournament")}</div><span class="label">大会</span></div>
+    <div class="ba__di"><div class="box">${icon("story")}</div><span class="label">物語</span></div>
+    <div class="ba__di"><div class="box">${icon("disciple")}</div><span class="label">師匠の1年</span></div>
+    <div class="ba__di"><div class="box">${icon("tutorial")}</div><span class="label">教室</span></div>
+    <div class="ba__di"><div class="box">${icon("problems")}</div><span class="label">問題集</span></div>
+    <div class="ba__di"><div class="box">${icon("dex")}</div><span class="label">図鑑</span></div>
+    <div class="ba__di"><div class="box">${icon("note")}</div><span class="label">ノート</span></div>
+  </div>
+  <div class="ba__go"><div class="card"></div><small>竜王戦 7組 2回戦<br>相手：高峰 聡 四段</small><div class="icon">${dark("tournament")}</div><b>つぎはこれ</b><span class="time">夕方 18:27</span></div>`;
+
+// ---- PC 案D ブルーアーカイブの画面に、5つのタブ ----
+document.getElementById("bd").innerHTML = baTop + `
+  <div class="partner"><img src="${IMG.momoka}" alt=""></div>
+  <div class="bd__right">
+    <div class="bd__say"><b>百花</b>竜王戦、あと2局だね！ 2回戦の相手は序盤が鋭いみたい。落ち着いていこう！</div>
+    <div class="bd__banner"><div class="art"><i>${icon("brain")}</i></div><div class="txt"><b>今日の稽古</b><small>脳トレ道場　計算力の部屋　3分</small></div></div>
+    <div class="bd__dots"><span></span><span></span></div>
+    <div class="bd__rounds">
+      <div class="bd__rb"><div class="circle"><i>${icon("award")}</i></div><span class="label">賞状帳</span></div>
+      <div class="bd__rb"><div class="circle"><i>${icon("problems")}</i></div><span class="label">復習</span><span class="badge">3</span></div>
+      <div class="bd__rb"><div class="circle"><i>${icon("swap")}</i></div><span class="label">相棒</span></div>
+      <div class="bd__rb"><div class="circle"><i>${icon("view")}</i></div><span class="label">眺める</span></div>
+    </div>
+  </div>
+  <div class="bd__go">
+    <div class="tip"><span class="tap">TAP</span>竜王戦 7組 2回戦　高峰 聡 四段<span class="sub">対策</span></div>
+    <div class="row2">
+      <div class="side side--t"><i>${icon("tournament")}</i>大会</div>
+      <div class="main"><small>竜王戦をつづける</small><b>つぎはこれ</b></div>
+      <div class="side side--s"><i>${icon("story")}</i>物語</div>
+    </div>
+  </div>
+  <div class="bd__tabs">
+    <div class="bd__tab"><div class="box">${icon("match")}</div><span class="label">あそぶ</span></div>
+    <div class="bd__tab"><div class="box">${icon("learn")}</div><span class="label">まなぶ</span></div>
+    <div class="bd__tab bd__tab--home"><div class="box">${icon("home")}</div><span class="label">ホーム</span></div>
+    <div class="bd__tab"><div class="box">${icon("dex")}</div><span class="label">しらべる</span></div>
+    <div class="bd__tab"><div class="box">${icon("note")}</div><span class="label">ノート</span></div>
+  </div>`;
+</script>
+</body></html>

@@ -1,6 +1,6 @@
 <template>
   <!--
-    場所法の実用コース「モールス信号」(docs/brain-training-design.mdの17章)。
+    場所法の実用コース「モールス信号」(docs/design/brain-training-design.mdの17章)。
     語呂(頭文字がその文字で、拍ごとに言うと符号のリズムになる言葉)を宮殿のA=1か所目…に置き、場所から符号を打つ・音で当てる・言葉を読む。
   -->
   <section class="brain-game brain-morse" :class="{ 'brain-morse--talk': phase === 'talk' }" aria-label="モールス信号" data-brain-morse>

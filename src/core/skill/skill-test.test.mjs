@@ -74,7 +74,7 @@ describe('棋力テスト', () => {
       }
     }
     const mean = errors.reduce((sum, error) => sum + error, 0) / errors.length;
-    // 出し方と採点の手順の確かめ(人での精度ではない。docs/skill-assessment-design.mdの8章)。
+    // 出し方と採点の手順の確かめ(人での精度ではない。docs/design/skill-assessment-design.mdの8章)。
     expect(mean).toBeLessThan(3);
     expect(covered / errors.length).toBeGreaterThan(0.55);
   });

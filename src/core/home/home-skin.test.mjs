@@ -18,7 +18,7 @@ const memory = (entries = {}) => {
 };
 const opened = (facts) => announceHomeUnlocks(emptyHomeSkin(), facts).fresh.sort();
 
-describe('ホームのきせかえ(docs/home-roadmap-design.mdの9-19)', () => {
+describe('ホームのきせかえ(docs/design/home-roadmap-design.mdの9-19)', () => {
   it('はじめは紺と橙・星空の山だけが使える', () => {
     const state = emptyHomeSkin();
     expect([state.skin, state.bg]).toEqual(['navy', 'star']);

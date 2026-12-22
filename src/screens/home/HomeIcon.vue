@@ -1,5 +1,5 @@
 <template>
-  <!-- ホームのドット絵のアイコン(16×16)。スマホのホームとあそぶのタブで使う(docs/home-roadmap-design.mdの9章)。形は今までのホーム・大会の選択の絵と同じ。 -->
+  <!-- ホームのドット絵のアイコン(16×16)。スマホのホームとあそぶのタブで使う(docs/design/home-roadmap-design.mdの9章)。形は今までのホーム・大会の選択の絵と同じ。 -->
   <svg class="home-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
     <g v-for="(layer, index) in layers" :key="index" :fill="layer[0]">
       <rect v-for="(r, i) in layer[1]" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" :height="r[3]" />

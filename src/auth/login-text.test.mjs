@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loginErrorText, loginPageUrl, safeReturnPath } from "./login-text.mjs";
 
-describe("ログインのページの小さな決まり(docs/cloud-sync-design.mdの5章)", () => {
+describe("ログインのページの小さな決まり(docs/design/cloud-sync-design.mdの5章)", () => {
   it("戻り先は同じサイトの道だけ受け付ける", () => {
     expect(safeReturnPath("/game.html?mode=cpu")).toBe("/game.html?mode=cpu");
     expect(safeReturnPath("/")).toBe("/");

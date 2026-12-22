@@ -1,4 +1,4 @@
-// 囲いのおすすめと組み替え(docs/opening-guide-ux-design.mdの14-3・14-4)。
+// 囲いのおすすめと組み替え(docs/design/opening-guide-ux-design.mdの14-3・14-4)。
 import { describe, expect, it } from 'vitest';
 import { AUTO_CASTLE, castleAdviceApplies, castleAdviceLine, castleSwitch, recommendCastle } from './castle-advice.mjs';
 import { OPENING_PLANS, openingPlanById } from './opening-catalog.mjs';

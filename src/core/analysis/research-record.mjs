@@ -1,5 +1,5 @@
 /**
- * 研究モード(docs/research-mode-design.md)の棋譜と研究帳。画面に依存しない。
+ * 研究モード(docs/design/research-mode-design.md)の棋譜と研究帳。画面に依存しない。
  *
  * 研究の棋譜は分岐を何本でも持てる木にする。JSONにそのまま保存できるよう、手の節を入れ子の配列で持つ。
  *   節: { usi, children: 節[], sel: 次に進むときに選ぶ子の番号, score?: 先手から見た評価値, depth?: その評価値の深さ }
@@ -411,7 +411,7 @@ export const THINK_LIMITS = Object.freeze([
   Object.freeze({ id: "nodes-10m", group: "局面数", label: "1000万局面", go: { nodes: 10000000 } }),
 ]);
 
-/** 相手の手を自動で指すとき、考える長さの選択肢(ms。docs/research-mode-design.mdの10章)。 */
+/** 相手の手を自動で指すとき、考える長さの選択肢(ms。docs/design/research-mode-design.mdの10章)。 */
 export const REPLY_TIMES = Object.freeze([
   Object.freeze({ ms: 1000, label: "1秒" }),
   Object.freeze({ ms: 3000, label: "3秒" }),

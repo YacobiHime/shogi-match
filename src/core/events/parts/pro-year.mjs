@@ -3,7 +3,7 @@ import { moneyText } from '../../pro-year/pro-life.mjs';
 import { proYearAward } from '../season-award.mjs';
 
 /**
- * 判子: タイトル(防衛・獲得・奪還) > 棋戦優勝 > 段階の突破(G:3 出来事の重さ)。防衛を「獲得」と言わない(docs/pro-year-design.mdの19-3の3)。
+ * 判子: タイトル(防衛・獲得・奪還) > 棋戦優勝 > 段階の突破(G:3 出来事の重さ)。防衛を「獲得」と言わない(docs/design/pro-year-design.mdの19-3の3)。
  * @param {any[]} champions @param {any[]} milestones
  * @returns {import('./shared.mjs').EventMilestone | null}
  */
@@ -20,7 +20,7 @@ function proYearMilestone(champions, milestones) {
   return advanced ? { kind: 'pro-year', weight: 'mid', seal: '突', title: '突破！', sub: advanced.text, line: '' } : null;
 }
 
-/** 棋士の1年(docs/pro-year-design.md)。保存は1年の記録。相手の表は記録から組み立てる(season)。 @type {import('./shared.mjs').TournamentPart} */
+/** 棋士の1年(docs/design/pro-year-design.md)。保存は1年の記録。相手の表は記録から組み立てる(season)。 @type {import('./shared.mjs').TournamentPart} */
 export const proYearPart = Object.freeze({
   id: 'pro-year',
   back: '棋士の1年へ戻る',

@@ -1,4 +1,4 @@
-// 序盤のあとの補助(docs/phase-guide-design.md)。定跡の案内が終わった欄を、中盤は「作戦ボード」、終盤は「寄せの速度計」にする。
+// 序盤のあとの補助(docs/design/phase-guide-design.md)。定跡の案内が終わった欄を、中盤は「作戦ボード」、終盤は「寄せの速度計」にする。
 // 答えの手は言わず、考える場所(方針・玉の堅さ・攻める筋・詰めろの有無)だけを出す。
 // エンジンの読みは、やこび姫の助言がすでに読んだもの(reading)だけを使い、ここでは探索しない。
 import { attackersOf, findKing, opponentOf, parseSfenState, squareXY, xySquare } from '../rules/piece-movement.mjs';

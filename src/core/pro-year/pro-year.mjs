@@ -1,7 +1,7 @@
-// 棋士の1年(docs/pro-year-design.md)。新四段として4月1日から1年度を過ごし、カレンダーの対局日に、
+// 棋士の1年(docs/design/pro-year-design.md)。新四段として4月1日から1年度を過ごし、カレンダーの対局日に、
 // 八大タイトルと一般棋戦の対局を指す。棋戦の1回り(期)は年度をまたぐので、期ごとに段階(予選・本戦・リーグ・番勝負)と
 // 時期を持ち、日付の順に進める。プレイヤーの対局の日が来たら止まり、記録を待つ。画面・保存の仕組みに依存しない。
-// 名簿(棋士の世界)は読むだけで書き戻さない(竜王戦・名人戦の期とは別の暦。docs/meijin-design.mdの13章の案B)。
+// 名簿(棋士の世界)は読むだけで書き戻さない(竜王戦・名人戦の期とは別の暦。docs/design/meijin-design.mdの13章の案B)。
 
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';
 import { simulateMemberGame } from '../events/ryuo/ryuo-simulation.mjs';
@@ -876,7 +876,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
     first: kind === 'take' && firstEver, eternal: eternalProgress(event.id, after),
     line: titleCoachLine({ kind, short: event.short, streak: after.streak, total: before.total ?? 0, first: kind === 'take' && firstEver }),
   });
-  // 相手が羽音・善彦なら、番勝負のあとの夜は相手ごとの場面1つ(docs/pro-year-design.mdの22-3の4)。永世称号・連覇はその場面の1行で言う。
+  // 相手が羽音・善彦なら、番勝負のあとの夜は相手ごとの場面1つ(docs/design/pro-year-design.mdの22-3の4)。永世称号・連覇はその場面の1行で言う。
   const rival = proYearRival(opponentId ? state.players[opponentId] : null);
   const eternalName = eternalNow ? ETERNAL_RULES[event.id]?.name ?? '' : '';
   // 番勝負の流れ(32-3。ストレート・カド番からの逆転・王手から逆転された・フルセット)。羽音の夜(34章)も使う。
@@ -1492,7 +1492,7 @@ function levelOf(state, opponent) {
 }
 
 /**
- * 棋士の1年の途中で難易度(世界)を変える(docs/tournament-strength-spread-design.mdの11章)。次の公式戦の相手のLvも付け直す。
+ * 棋士の1年の途中で難易度(世界)を変える(docs/design/tournament-strength-spread-design.mdの11章)。次の公式戦の相手のLvも付け直す。
  * 対局料や名簿のレーティングは変えない(強さの物差しだけ)。
  * @param {any} source
  * @param {{ difficulty: number, world: number }} next
@@ -1512,7 +1512,7 @@ export const SLUMP_NIGHT_RUN = 4;
 export const HOT_NIGHT_RUN = 10;
 
 /**
- * 公式戦の調子を記録し、調子の夜を積む(docs/pro-year-design.mdの32-3)。runは連勝(正)・連敗(負)の数、recentは最近10局。
+ * 公式戦の調子を記録し、調子の夜を積む(docs/design/pro-year-design.mdの32-3)。runは連勝(正)・連敗(負)の数、recentは最近10局。
  * 連敗の夜は連敗が4になったとき1回(師匠と羽音の2本を回す)、連敗を勝ちで抜けた夜、10連勝・20連勝…の夜。
  * @param {any} state
  * @param {boolean} won
@@ -1820,7 +1820,7 @@ function userBusy(state) {
 }
 
 /**
- * いまプレイヤーと番勝負(タイトル戦・三番勝負など)を戦っている相手のid(docs/pro-year-design.mdの23章)。
+ * いまプレイヤーと番勝負(タイトル戦・三番勝負など)を戦っている相手のid(docs/design/pro-year-design.mdの23章)。
  * 番勝負のあいだは、その相手と研究会で指さず、会わず、絆の場面も後回しにする(相手に応援・協力されるちぐはぐをなくす)。
  * @param {any} state
  * @returns {Set<string>}
@@ -2266,7 +2266,7 @@ export function startNextYear(source) {
   state.week = newWeek(state, state.date);
   state.user.danAtStart = state.players[PRO_USER_ID]?.dan ?? '四段';
   checkDan(state);
-  // 5年目・10年目・15年目……の年度の始まりの夜(docs/pro-year-design.mdの33-2)。
+  // 5年目・10年目・15年目……の年度の始まりの夜(docs/design/pro-year-design.mdの33-2)。
   const years = careerYears(state);
   if (years >= 5 && years % 5 === 0) queueProYearScene(state, { key: `pro-anniversary:${years}`, id: 'pro-anniversary', vars: { years: String(years) } });
   state.rng = rng.state;
@@ -4219,7 +4219,7 @@ export function proYearRelayGame(state, gameId) {
   return {
     key, event: 'pro-year', kind, label: gameLabel(state, game), section: 'pro-year', order: 0, round: game.round + 1,
     weight: def.title ? 'title' : def.type === 'series' || /決勝$/.test(gameLabel(state, game)) ? 'big' : 'plain',
-    // 大会の規模(docs/tournament-relay-design.mdの48章)。一次予選は小さく、本戦・リーグは大きい。
+    // 大会の規模(docs/design/tournament-relay-design.mdの48章)。一次予選は小さく、本戦・リーグは大きい。
     scale: def.title ? 'title' : def.type === 'series' || /決勝$/.test(gameLabel(state, game)) ? 'big'
       : def.type === 'blocks' ? (def.id === 'q1' ? 'local' : 'small') : def.type === 'junni' ? 'mid' : 'upper',
     venue: def.title ? stageVenue('ryuo', state.fy, game.round + 1) : '', gameNo: def.type === 'series' ? game.round + 1 : 0,

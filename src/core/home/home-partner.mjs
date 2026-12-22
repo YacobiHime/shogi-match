@@ -1,5 +1,5 @@
 /**
- * ホームの相棒（docs/jantama-reference-design.mdの22章）。
+ * ホームの相棒（docs/design/jantama-reference-design.mdの22章）。
  *
  * ホームに選んだ相棒が立っていて、押すと一言話す。押すたびに話題を進め、同じ一言を続けない。
  * 押しても強さと絆は変わらない(押して稼がない)。久しぶりに来た人を責めない。

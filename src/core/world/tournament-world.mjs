@@ -1,4 +1,4 @@
-// 世界の物差し(docs/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準(W)を、
+// 世界の物差し(docs/design/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準(W)を、
 // 竜王戦・名人戦・奨励会・研修会で1つ共有し、期をまたいで同じものを使い続ける。プレイヤーが強くなると、
 // 同じ世界で上の組に勝てるようになる。期ごとに棋力へ合わせ直さない(強くなった実感を残す。G:6-1)。
 

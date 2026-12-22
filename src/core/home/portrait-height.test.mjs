@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { homePortraitPlacement } from './portrait-height.mjs';
 import { PORTRAIT_HEIGHT_CM } from '../events/team/team-story.mjs';
 
-describe('ホームの立ち絵の身長差(docs/home-roadmap-design.mdの9-19)', () => {
+describe('ホームの立ち絵の身長差(docs/design/home-roadmap-design.mdの9-19)', () => {
   it('羽音は百花と同じ床に立ち、体の高さが身長の比(147:158)になる', () => {
     const momoka = homePortraitPlacement('momoka');
     const hanane = homePortraitPlacement('hanane');

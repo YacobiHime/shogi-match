@@ -1,4 +1,4 @@
-// 決め手の演出(docs/jantama-reference-design.mdの6・10章)。プレイヤーがCPUに詰ませて勝った一手に、選んだ演出を盤の上で流す。
+// 決め手の演出(docs/design/jantama-reference-design.mdの6・10章)。プレイヤーがCPUに詰ませて勝った一手に、選んだ演出を盤の上で流す。
 // 目録・解放の条件・重さ・長さ・音の形をここで決める。画面と保存の仕組みに依存しない(盤の上の見た目はBoardView.vue)。
 // 解放の条件はすべて将棋の行為にする(G:6-1の2)。まだ使えない演出も名前と条件を見せる(D:5-1)。
 
@@ -115,7 +115,7 @@ export function finishEffectTier({ plies = 1, godMove = false, upset = false, bi
 }
 
 /**
- * 演出の音(ファイルを使わずに作る。sfx-audio.tsのSfxPlanの形)。0.6秒以内、駒音より出しゃばらない大きさ(docs/sound-design.md)。
+ * 演出の音(ファイルを使わずに作る。sfx-audio.tsのSfxPlanの形)。0.6秒以内、駒音より出しゃばらない大きさ(docs/design/sound-design.md)。
  * 重さが上がるほど、終わりに高い音を1つ足す。
  * @param {string} id
  * @param {'normal' | 'big' | 'grand'} [tier]

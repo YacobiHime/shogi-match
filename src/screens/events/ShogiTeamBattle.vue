@@ -1,12 +1,12 @@
 <template>
   <!--
-    団体戦(docs/team-battle-design.md)。大会の画面(ShogiTournament.vue)の中に出し、研修会・奨励会と同じ部品の見た目を使う。
+    団体戦(docs/design/team-battle-design.md)。大会の画面(ShogiTournament.vue)の中に出し、研修会・奨励会と同じ部品の見た目を使う。
     入口: 2つの形式の札、オーダー(高校)・ドラフト(プロ)、設定、「出場する」。はじめては羽音に誘われる場面から。
     大会中: チームの3人、次の試合の札、予選の表・トーナメント表。結果: 成績と、終わりの場面。
   -->
   <div class="shoreikai team-battle" data-team-battle>
     <!--
-      入口(docs/team-battle-design.mdの17章)。ストーリー選択と同じ枠(PickFrame)で、まず形式のカードを選び、
+      入口(docs/design/team-battle-design.mdの17章)。ストーリー選択と同じ枠(PickFrame)で、まず形式のカードを選び、
       次の出場の画面でチーム・オーダー(ドラフト)・設定を見て「出場する」。
     -->
     <div v-if="screen === 'entry'" class="team-battle__entry" data-team-battle-screen="entry" :data-team-entry-step="entryStep">
@@ -162,7 +162,7 @@
           <h1 id="shogi-tournament-title">{{ view.name }}</h1>
           <p class="shogi-tournament__topbar-sub" data-team-sub>{{ runSub }}</p>
         </div>
-        <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章) -->
+        <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章) -->
         <WorldDifficultyChip v-if="worldDifficulty !== null" ref="worldChip" :difficulty="worldDifficulty" :choices="difficultyChoices" @change="emit('world-change', $event)" />
       </header>
 
@@ -236,7 +236,7 @@
               >{{ game.them.name }}<small v-if="game.them.dan">{{ game.them.dan }}</small></button>
             </li>
           </ul>
-          <!-- 棋力スカウター(docs/power-scouter-design.md)。自分の次の相手の戦闘力を測る。 -->
+          <!-- 棋力スカウター(docs/design/power-scouter-design.md)。自分の次の相手の戦闘力を測る。 -->
           <p v-if="pendingOpponent" class="team-battle__scout">
             <PowerScouter ref="scouter" :opponent-name="pendingOpponent.name" :opponent-level="pendingOpponent.level" :user-level="userLevel" :user-name="playerName || 'あなた'" />
           </p>
@@ -469,7 +469,7 @@ type Settings = { difficulty: number; coachLevel: string; hintLimit: number; und
 type Career = { invited: { school: boolean; pro: boolean }; history: { format: string; label: string; place?: number }[]; trophies?: any[]; best: Record<string, { place: number; label: string }>; settings?: Partial<Settings>; current?: any };
 
 const props = defineProps({
-  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   view: { type: Object as PropType<any>, default: null },
@@ -505,7 +505,7 @@ const props = defineProps({
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 /** 自分の次の相手と、そのLv(相手を決めたときに、大会の世界の物差しで付く。team-battle.mjsのteamOpponentLevel)。 */
 const pendingOpponent = computed(() => {
@@ -642,7 +642,7 @@ const formatIntro = "出る団体戦を選んでください。羽音と同じ�
 const formatPeople = computed(() => (format.value === "school"
   ? [{ who: "hanane", face: "neutral" }, { who: "momoka", face: "neutral" }]
   : [{ who: "hanane", face: "smile" }]));
-// 形式はカードを押せば決まる(決めるボタンは置かない)。戻るは枠の左上(docs/story-mode-design.mdの7章)。
+// 形式はカードを押せば決まる(決めるボタンは置かない)。戻るは枠の左上(docs/design/story-mode-design.mdの7章)。
 const formatActions: { id: string; label: string; primary?: boolean }[] = [];
 function onFormatAction(id: string) {
   if (id === "decide") chooseFormat(format.value);
@@ -916,7 +916,7 @@ function goBack() {
   // 途中で難易度を変えるシートを先に閉じる(11章)。
   if (worldChip.value?.goBack()) return true;
   if (scouter.value?.goBack()) return true;
-  // 場面のログ・設定・隠した窓を先に閉じ、なければ場面を閉じる(docs/novel-scene-design.mdの4-2)。
+  // 場面のログ・設定・隠した窓を先に閉じ、なければ場面を閉じる(docs/design/novel-scene-design.mdの4-2)。
   if (sceneId.value) {
     if (!novelEl.value?.goBack()) novelEl.value?.finish();
   }
@@ -938,7 +938,7 @@ function goBack() {
 }
 defineExpose({ goBack });
 
-// 入口のキー(↑↓で形式を選ぶ・Enterで決定・Escで戻る。ストーリー選択と同じ。docs/story-mode-design.mdの3章の4)。
+// 入口のキー(↑↓で形式を選ぶ・Enterで決定・Escで戻る。ストーリー選択と同じ。docs/design/story-mode-design.mdの3章の4)。
 function onEntryKeydown(event: KeyboardEvent) {
   // 仲間のステータスは、大会中でもEscで閉じる。
   if (statusId.value && event.key === "Escape" && !event.defaultPrevented) {

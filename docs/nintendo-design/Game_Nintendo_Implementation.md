@@ -29,7 +29,7 @@
 |---|---|---|
 | 出来事の段階・止め | `src/core/effects/move-impact.mjs` | 3-1の段階と止めの長さ（`IMPACT_STOP_MS`）、終局の止めと音（`finishImpact`） |
 | 駒音・効果音 | `src/core/effects/move-sound.ts` | 着手は`normal`・`capture`・`drop`・`promote`・`strong`（王手・大駒を取る・詰み）。ほかに`god`・`win`・`lose`・`furigoma`、大会の秒読みの演出の`byoyomi`・`byoyomi-end`。届いている素材は`AVAILABLE_SOUNDS`に書き、ない音は代わりの音を鳴らすか鳴らさない。オン/オフは`yacobihime:shogi-match:sound` |
-| ノベルの場面の文字の音・押した音 | `src/core/story/novel-sound.mjs`、`src/audio/novel-audio.ts` | 音声ファイルを使わず、Web Audioでその場で作る（話す人ごとの高さ・短い音のため。`docs/novel-scene-design.md`の11章）。効果音のオン/オフに従う |
+| ノベルの場面の文字の音・押した音 | `src/core/story/novel-sound.mjs`、`src/audio/novel-audio.ts` | 音声ファイルを使わず、Web Audioでその場で作る（話す人ごとの高さ・短い音のため。`docs/design/novel-scene-design.md`の11章）。効果音のオン/オフに従う |
 | 駒の着地・盤上の動き | `src/renderer/view/primitive/BoardView.vue` | `piece-land`（220ms）、取る（260ms）・打つ（240ms）・成る（320ms、裏返す）の着地、駒台に入った駒の跳ね（300ms）。`prefers-reduced-motion`対応あり |
 | 止めと盤の縁の光り | `src/screens/match/ShogiMatchGame.vue`の`holdForImpact`・`waitForImpactHold`・`showBoardImpact`、`ShogiMatchGame.css`の`.shogi-game__board-impact` | 止めるのはCPUの応手と結果画面の開始だけ。盤を触ると打ち切る。光りは900ms |
 | 王手の知らせ | `src/screens/match/ShogiMatchGame.vue`の`checkCallout` | 説明は最初の3回だけ（`CHECK_EXPLAIN_LIMIT`、`shogi-match-check-explained`） |
@@ -47,7 +47,7 @@
 | 記録の画面 | `src/screens/note/YakobiNote.vue` | 「コレクション」の項目で、印と着せ替えを見せる |
 | コレクション | `src/core/progress/collection.mjs`、`ShogiMatchGame.vue`の`recordCollection` | 定跡図鑑の戦法・囲い、手筋（`src/core/coach/move-tesuji.mjs`で見分ける）、Lvの壁を印にする。組んだ形と棋士名鑑のつながりは`src/core/events/ryuo/ryuo-book.mjs`の`formationFans`。着せ替えの解放（`THEME_UNLOCKS`）もここ。保存は`yacobihime:shogi-match:collection:v1` |
 | 着せ替えの一覧 | `src/core/app/themes.mjs` | 盤の部品・終局画面・やこびノートで共通。選んだら`saveTheme`で開いている盤へ知らせる |
-| CPUの強さ | `src/core/ai/strength-settings.mjs`、`src/core/ai/logic-ai.mjs` | 上限はLv40。値を変えたら`docs/difficulty-calibration.md`も直す |
+| CPUの強さ | `src/core/ai/strength-settings.mjs`、`src/core/ai/logic-ai.mjs` | 上限はLv40。値を変えたら`docs/results/difficulty-calibration.md`も直す |
 | CPUの手の自然さ | `src/core/ai/move-naturalness.mjs` | |
 | 棋士の棋風・得意と苦手 | `src/core/world/player-character.mjs` | |
 | 棋士の台詞 | `src/core/events/ryuo/ryuo-speech.mjs` | |
@@ -173,7 +173,7 @@
 
 ## 8. 難易度とCPU（→D:4）
 
-- CPUの強さの上限はLv40です。それより強いレベルは足しません（`AGENTS.md`）。強さの値を変えたら、`docs/difficulty-calibration.md`を直します。
+- CPUの強さの上限はLv40です。それより強いレベルは足しません（`AGENTS.md`）。強さの値を変えたら、`docs/results/difficulty-calibration.md`を直します。
 - 難しさは、作り手の手応えではなく、測った値（平均損失、勝率）で決めます [D:4-10]。
 - 弱いレベルのCPUは、人間がよくする間違い（駒をタダで取られる、詰みを見逃す）で負けるようにし、意味のない手（不自然な端歩など）で弱さを出しません。手の自然さの判定（`move-naturalness.mjs`）を使います [D:4-9]。
 - CPUは「攻撃的だが倒せる」ように作ります。完璧に受け切るだけのCPUにしません [D:4-9]。
@@ -256,7 +256,7 @@
 - [ ] 負けてからすぐ次の挑戦を押せる
 - [ ] 負けの言葉が責めていない
 - [ ] 難易度を下げる提案が、選べる形で、恥ずかしくない言い方になっている
-- [ ] CPUの強さを変えた場合、`docs/difficulty-calibration.md`を直した
+- [ ] CPUの強さを変えた場合、`docs/results/difficulty-calibration.md`を直した
 
 **確認**
 - [ ] デスクトップ、スマホ縦、タブレット縦で触って確かめた（`AGENTS.md`）

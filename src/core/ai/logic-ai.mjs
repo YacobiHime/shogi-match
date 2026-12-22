@@ -3,7 +3,7 @@
 // - 序盤: 決めた戦法・囲いの定跡手を指す。タダの駒や、取られそうな自分の駒に気づいたら、そちらを優先する。
 // - 中盤: 駒得を狙う。取り合いは、駒を取る手だけを数手先まで読む(取る手の読み)。
 // - 終盤: 王手と玉の周りへの利きを高く見る。詰み(1手・3手)に気づけば詰ます。相手の1手詰めに気づけば防ぐ。
-// 設計は docs/logic-ai-design.md。強さの数値と自己対局の記録は docs/difficulty-calibration.md。
+// 設計は docs/design/logic-ai-design.md。強さの数値と自己対局の記録は docs/results/difficulty-calibration.md。
 
 import { Position } from "tsshogi";
 import { attackersOf, guardsSquare, isKingAttacked, opponentOf } from "../rules/piece-movement.mjs";
@@ -16,7 +16,7 @@ import { analyzePosition, perceptionForPosition } from "./position-awareness.mjs
 export const LOGIC_AI_MIN_LEVEL = 1;
 export const LOGIC_AI_MAX_LEVEL = 10;
 /**
- * 気づきの表のいちばん下(Lv0の点)。表示のLvの24級〜16級(2026-10-23。docs/level-ladder-design.mdの12章)は、
+ * 気づきの表のいちばん下(Lv0の点)。表示のLvの24級〜16級(2026-10-23。docs/design/level-ladder-design.mdの12章)は、
  * ロジックAIの小数のLv(0より大きく10まで)で指す。0の点は「動かし方を覚えたばかりの人」の気づき。
  */
 export const LOGIC_AI_FLOOR_LEVEL = 0;
@@ -303,7 +303,7 @@ export function chooseLogicMove({ sfen, legalMoves, level, moveHistory = [], pla
   }
 
   // 見て分かる捨て駒(近くの相手の駒がただで取れる升へ、歩以外の駒を動かす・打つ手)は、人の弱い人もまず考えない。
-  // 確率で候補から外す(docs/magic-move-design.mdの6章の4)。遠い駒で取られる手は外さず、見落としとして残す。
+  // 確率で候補から外す(docs/design/magic-move-design.mdの6章の4)。遠い駒で取られる手は外さず、見落としとして残す。
   const sacrifices = entries.filter(({ usi }) => visibleSacrificeUsi(sfen, usi));
   if (sacrifices.length && sacrifices.length < entries.length && random() < logicUglySkip()) {
     entries = entries.filter((entry) => !sacrifices.includes(entry));

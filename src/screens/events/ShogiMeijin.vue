@@ -1,6 +1,6 @@
 <template>
   <!--
-    名人戦(順位戦から名人へ。docs/meijin-design.mdの7章)。大会の画面(ShogiTournament.vue)の中に出し、竜王戦と同じ部品の見た目を使う。
+    名人戦(順位戦から名人へ。docs/design/meijin-design.mdの7章)。大会の画面(ShogiTournament.vue)の中に出し、竜王戦と同じ部品の見た目を使う。
     入口: 五重塔と、この期の目標・設定・「出場する」。期の画面: 上の帯、リーグ表(名人戦七番勝負の間は番勝負)、次の一局の枠。結果: 判子と次の期へ。
   -->
   <div class="meijin" data-meijin>
@@ -45,7 +45,7 @@
             <p><small>設定</small><span data-meijin-summary>{{ settingsSummary }}</span></p>
             <button type="button" class="shogi-tournament__sub" data-meijin-change @click="settingsOpen = true">変える</button>
           </div>
-          <!-- 自分の代わりに分身を出場させる(docs/tournament-relay-design.mdの21章)。期はふつうの期と同じで、「対局する」が「観戦する」になる。 -->
+          <!-- 自分の代わりに分身を出場させる(docs/design/tournament-relay-design.mdの21章)。期はふつうの期と同じで、「対局する」が「観戦する」になる。 -->
           <button type="button" class="shogi-tournament__sub shogi-tournament__avatar-enter" data-meijin-avatar-enter @click="enter(true)">
             分身を出場させる<small>あなたの能力の分身が指し、中継で観戦する</small>
           </button>
@@ -97,9 +97,9 @@
           <h1 id="shogi-tournament-title">{{ view.title }}</h1>
           <p class="shogi-tournament__topbar-sub">{{ seasonSub }}</p>
         </div>
-        <!-- ほかの棋士の対局の中継(docs/tournament-relay-design.mdの7章)。 -->
+        <!-- ほかの棋士の対局の中継(docs/design/tournament-relay-design.mdの7章)。 -->
         <button v-if="relayAvailable" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-meijin-relay @click="emit('relay', '')">中継</button>
-        <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章) -->
+        <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章) -->
         <WorldDifficultyChip v-if="worldDifficulty !== null" ref="worldChip" :difficulty="worldDifficulty" :choices="difficultyChoices" @change="emit('world-change', $event)" />
       </header>
 
@@ -140,7 +140,7 @@
         />
       </section>
 
-      <!-- 分身の回戦の中継ボード(docs/tournament-relay-design.mdの22章)。リーグ表の上で、同じ回戦の対局が同時に進む。 -->
+      <!-- 分身の回戦の中継ボード(docs/design/tournament-relay-design.mdの22章)。リーグ表の上で、同じ回戦の対局が同時に進む。 -->
       <RelayLivePanel
         v-if="livePanel"
         ref="livePanelEl"
@@ -253,7 +253,7 @@
       <div v-if="detailOpen && view.pending" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="相手のくわしい情報" @click.self="detailOpen = false">
         <div class="shogi-tournament__sheet-panel shogi-tournament__detail">
           <h2>{{ view.pending.opponent.name }} <small>{{ view.pending.opponent.dan }}</small></h2>
-          <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/player-world-note-design.mdの3-5)。 -->
+          <!-- 名簿にいる棋士は、名鑑のくわしい情報と同じ中身(docs/design/player-world-note-design.mdの3-5)。 -->
           <RosterMemberDetail v-if="opponentBookMember" :member="opponentBookMember" :ability="ability" data-meijin-opponent-book />
           <PlayerAbilityPanel v-else-if="ability" :view="ability" />
           <!-- 相手のこの期の対局を、中継で見て対策を考える。 -->
@@ -291,7 +291,7 @@
       <section class="shogi-tournament__hud" aria-label="この期の結果" data-meijin-result>
         <p class="meijin__stamp" :class="`meijin__stamp--${view.result.outcome}`" data-meijin-stamp>{{ resultHeadline }}</p>
         <p class="shogi-tournament__hud-name">{{ view.clsLabel }} <small>{{ view.result.wins }}勝{{ view.result.losses }}敗{{ view.result.place ? `・${view.result.place}位` : "" }}</small></p>
-        <!-- 途中で棄権した期(docs/tournament-withdraw-design.md)。 -->
+        <!-- 途中で棄権した期(docs/design/tournament-withdraw-design.md)。 -->
         <p v-if="view.result.withdrawn" class="shogi-tournament__hint" data-withdrawn>途中で棄権しました（不戦敗{{ view.result.forfeits }}局）。</p>
         <p class="meijin__record" aria-label="今期の成績">
           <i v-for="game in view.userGames" :key="`${game.kind}-${game.round}`" :class="game.win ? 'is-win' : 'is-loss'">{{ game.win ? "○" : "●" }}</i>
@@ -350,7 +350,7 @@ export type MeijinView = {
 type Settings = { recommended?: boolean; difficulty: number; scale: string; coachLevel: string; hintLimit: number; undoLimit: number; byoyomi: number; watch?: boolean };
 
 const props = defineProps({
-  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<MeijinView | null>, default: null },
   /** 棋士の名簿(名鑑と同じもの)。次の相手の「くわしく」に名鑑の中身を出す。 */
@@ -396,12 +396,12 @@ const props = defineProps({
   lifeGoal: { type: String, default: "" },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 const emit = defineEmits<{
   /** 途中で難易度を変えた(番号)。 */
   "world-change": [difficulty: number];
-  /** 難易度のシートの「棋力を測る」(docs/first-play-design.mdの13章)。 */
+  /** 難易度のシートの「棋力を測る」(docs/design/first-play-design.mdの13章)。 */
   measure: [];
   enter: [settings: Settings];
   play: [];
@@ -433,7 +433,7 @@ const charaUrl = computed(() => `${props.assetBaseUrl}/characters/yakobihime-min
 const inProgress = computed(() => Boolean(props.view && !props.view.result));
 /**
  * 画面は3つで、入口(五重塔)が名人戦の中の起点。期の画面と結果は入口の1つ先で、左上の戻るは入口へ、
- * 入口の戻るは大会の選択へ(どの画面も同じ場所に、行き先を書いた戻るを置く。docs/meijin-design.mdの15章)。
+ * 入口の戻るは大会の選択へ(どの画面も同じ場所に、行き先を書いた戻るを置く。docs/design/meijin-design.mdの15章)。
  */
 const screen = ref<"entry" | "season" | "result">(
   props.view?.result && !props.view.resultSeen ? "result" : props.openSeason && props.view && !props.view.result ? "season" : "entry",
@@ -511,7 +511,7 @@ const settingRows = computed(() => [
 ]);
 /** 強さの目安のいちばん上(名簿でいちばん強い棋士。竜王戦の強さの山と同じ)。 */
 const TOP_RATING = 2130;
-/** 難易度の選択肢(竜王戦と同じ世界。番号ごとにC級2組と名人の段級位。docs/tournament-strength-spread-design.mdの8・9章)。 */
+/** 難易度の選択肢(竜王戦と同じ世界。番号ごとにC級2組と名人の段級位。docs/design/tournament-strength-spread-design.mdの8・9章)。 */
 const difficultyChoices = computed(() => difficultyOptions({
   stored: props.world, playerLevel: props.userLevel, base: WORLD_BASE_RATING,
   bottom: { label: "C級2組", rating: GROUP_MEAN_RATING[6] }, top: { label: "名人", rating: TOP_RATING },
@@ -655,7 +655,7 @@ function startPlay() {
 }
 
 // ---- 結果
-// 途中で棄権した期は「途中で棄権」(docs/tournament-withdraw-design.md)。
+// 途中で棄権した期は「途中で棄権」(docs/design/tournament-withdraw-design.md)。
 const resultHeadline = computed(() => (props.view?.result?.withdrawn
   ? "途中で棄権"
   : MEIJIN_OUTCOME_TEXT[props.view?.result?.outcome as keyof typeof MEIJIN_OUTCOME_TEXT] ?? ""));

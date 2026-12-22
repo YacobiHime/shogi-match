@@ -1,4 +1,4 @@
-// ノベルの台本のテキスト形式を読む(docs/novel-scene-design.mdの12-3、書き方はdocs/novel-authoring-guide.md)。画面に依存しない。
+// ノベルの台本のテキスト形式を読む(docs/design/novel-scene-design.mdの12-3、書き方はdocs/guide/novel-authoring-guide.md)。画面に依存しない。
 // マークダウンのような文から、NovelScene.vueが読む場面の形を作り、書きまちがいを行の番号つきで返す。
 //
 //   # 題名
@@ -136,7 +136,7 @@ export function parseNovelScript(source) {
         else /** @type {any} */ (scene).start = ids;
       } else if (meta[1] === 'voices') for (const name of words(value)) voices.add(name);
       else if (meta[1] === 'vars') vars = words(value);
-      // 口調のきまりで「！」を使わない人に、この場面だけ「！」を許す(羽音は物語でごく稀に使う。docs/text-polish-design.mdの2章)。
+      // 口調のきまりで「！」を使わない人に、この場面だけ「！」を許す(羽音は物語でごく稀に使う。docs/design/text-polish-design.mdの2章)。
       else if (meta[1] === 'exclaim') {
         exclaim = words(value).map((name) => {
           const id = PERSON_ALIAS.get(name) ?? PERSON_ALIAS.get(name.toLowerCase());
@@ -258,7 +258,7 @@ export function parseNovelScript(source) {
     if (ACT_ALIAS.has(token)) line.acts = [...(line.acts ?? []), { who, act: ACT_ALIAS.get(token) }];
     else if (EMOTE_ALIAS.has(token)) line.emotes = [...(line.emotes ?? []), { who, emote: EMOTE_ALIAS.get(token) }];
     else if (FACE_ALIAS.has(token)) line.faces = { ...(line.faces ?? {}), [who]: FACE_ALIAS.get(token) };
-    else error(row, `演出「${original}」は知りません。動き・漫符・表情・画面の効果の名前は、docs/novel-authoring-guide.mdの表を見ます。`);
+    else error(row, `演出「${original}」は知りません。動き・漫符・表情・画面の効果の名前は、docs/guide/novel-authoring-guide.mdの表を見ます。`);
   }
 
   /** 決まった言葉(enter・bg・sfxなど)。 */

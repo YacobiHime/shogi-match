@@ -242,7 +242,7 @@ export const compactViewParams = {
 
 /**
  * スマホ縦の盤の枠(portrait)の持ち駒の台の高さ。盤の目(104)より低くして、そのぶん盤を大きく出す
- * (docs/stable-board-layout-design.mdの8-2)。台の駒は盤の駒のPORTRAIT_HAND_PIECE_SCALE倍。
+ * (docs/design/stable-board-layout-design.mdの8-2)。台の駒は盤の駒のPORTRAIT_HAND_PIECE_SCALE倍。
  */
 export const PORTRAIT_HAND_ROW = 84;
 export const PORTRAIT_HAND_PIECE_SCALE = 0.86;

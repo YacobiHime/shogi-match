@@ -1,4 +1,4 @@
-// 囲いで凌ぐ(docs/nyumon-mode-design.mdの23章)の攻め手を、画面を止めないよう別の糸(Worker)で考える。
+// 囲いで凌ぐ(docs/design/nyumon-mode-design.mdの23章)の攻め手を、画面を止めないよう別の糸(Worker)で考える。
 import { chooseSiegeMove } from "./castle-siege-ai.mjs";
 
 self.onmessage = (event) => {

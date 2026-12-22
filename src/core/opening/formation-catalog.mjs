@@ -1,4 +1,4 @@
-// 戦型の目録(docs/formation-detect-design.mdの4章、F1)。判定した名前を、演出・コレクションに数える1つの目録にまとめる。
+// 戦型の目録(docs/design/formation-detect-design.mdの4章、F1)。判定した名前を、演出・コレクションに数える1つの目録にまとめる。
 // 作戦カードの目録(collection.mjsのcollectionCatalog)に、作戦カードのない名前(銀冠穴熊・ビッグ4など)を足す。
 // 画面・保存に依存しない。
 import { FORMATION_META, FORMATION_SAME_NAMES, RANGING_STRATEGY_FAMILIES } from '../../data/formation-catalog.mjs';
@@ -264,7 +264,7 @@ export function strategyRuleMatches(rule, { own, opp, battle, visited, ply }) {
   ));
 }
 
-// ---- 演出(F4。docs/formation-detect-design.mdの5・6章)
+// ---- 演出(F4。docs/design/formation-detect-design.mdの5・6章)
 
 /** 囲いの系統の紋。 */
 const CASTLE_MONS = Object.freeze({
@@ -331,7 +331,7 @@ export function formationGlowSquares(shape, board, color, { kind, moved = '' }) 
     })
     .map(({ usi }) => usi);
   // 形は1つの向き(銀冠穴熊なら居飛車の9九玉)で描いてあるので、左右に写した形(振り飛車の1九玉)とも比べ、
-  // 合う駒の多いほうを光らせる(docs/formation-detect-design.mdの20章)。
+  // 合う駒の多いほうを光らせる(docs/design/formation-detect-design.mdの20章)。
   const direct = matched(shape);
   const flipped = matched(shape.map(([square, piece]) => [`${10 - Number(square[0])}${square[1]}`, piece]));
   const squares = flipped.length > direct.length ? flipped : direct;

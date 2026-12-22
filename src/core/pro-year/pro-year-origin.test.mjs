@@ -1,4 +1,4 @@
-// 奨励会から棋士の1年へ(docs/pro-year-design.mdの18章)。
+// 奨励会から棋士の1年へ(docs/design/pro-year-design.mdの18章)。
 import { describe, expect, it } from 'vitest';
 import { DEBUT_SEASONS, originDebut, originSceneVars, originText, seasonOfTerm, shoreikaiOrigin } from './pro-year-origin.mjs';
 import {

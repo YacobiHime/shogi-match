@@ -14,7 +14,7 @@ function memoryStorage(entries = {}) {
   };
 }
 
-describe('今日の1局(docs/home-next-adaptive-design.mdの15章)', () => {
+describe('今日の1局(docs/design/home-next-adaptive-design.mdの15章)', () => {
   it('今日まだ指していなければ出す。続けている日があれば日数、途切れていれば「おかえり！」', () => {
     expect(todayPlan({ playedToday: true, streak: 3, level: 15, everPlayed: true })).toBeNull();
     expect(todayPlan({ playedToday: false, streak: 2, level: 15, everPlayed: true })).toEqual({ title: '今日の1局', reason: '3日続けて指そう。今日もLv.15と1局' });

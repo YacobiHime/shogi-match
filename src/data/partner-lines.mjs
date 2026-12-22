@@ -1,10 +1,10 @@
 /**
- * 相棒の掛け声（docs/jantama-reference-design.mdの11章）。
+ * 相棒の掛け声（docs/design/jantama-reference-design.mdの11章）。
  *
  * from: その台詞が出る絆の段(Lv1〜5)。絆が深まると、選ばれる台詞が増える。
  * {call}: 百花がプレイヤーを呼ぶ名前(player-name.mjsのmomokaCallName)。{eval}: 神の一手の評価値。
- * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/hanane-character.md)。
- * 百花は明るく「！」を使い、同級生なので敬語を使わない(docs/team-battle-design.mdの0章)。
+ * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/guide/hanane-character.md)。
+ * 百花は明るく「！」を使い、同級生なので敬語を使わない(docs/design/team-battle-design.mdの0章)。
  */
 
 /** @typedef {{ from: number, text: string }} PartnerLine */
@@ -138,7 +138,7 @@ export function partnerResultEvent({ won, lost, checkmate }) {
 }
 
 /*
- * ホームの相棒の一言（docs/jantama-reference-design.mdの22章）。ホームの絵を押すと話す。
+ * ホームの相棒の一言（docs/design/jantama-reference-design.mdの22章）。ホームの絵を押すと話す。
  * 鍵は「話題-場面」。from: その一言が出る絆の段(やこび姫は段がないので1だけ)。押すたびに場面ごとの一言を替えるので、2つずつ置く。
  * {call}: 百花の呼び方、{opponent}: 竜王戦の次の相手、{feat}: 珍しい出来事の札の名前、{mate}: 詰みの手数。
  * 一言は16字まで(吹き出しを1行にし、狭い画面でもタイトルより広くしない。ホームが横に動かないように。home-partner.mjsのHOME_LINE_MAX)。

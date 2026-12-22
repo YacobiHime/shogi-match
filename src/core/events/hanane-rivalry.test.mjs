@@ -1,4 +1,4 @@
-// 羽音との因縁を期をまたいで積む(docs/tournament-design.mdの案C)。
+// 羽音との因縁を期をまたいで積む(docs/design/tournament-design.mdの案C)。
 import { describe, expect, it } from 'vitest';
 import {
   HANANE_RIVALRY_KEY, RIVALRY_MILESTONES, dueRivalryScene, emptyRivalry, loadRivalry, markRivalrySeen,

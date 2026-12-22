@@ -286,7 +286,7 @@ describe('持ち時間と時刻', () => {
   });
 });
 
-describe('指し終えた棋譜を読み直す(自分の対局の中継。docs/mate-finish-design.md)', () => {
+describe('指し終えた棋譜を読み直す(自分の対局の中継。docs/design/mate-finish-design.md)', () => {
   /** 最善手を指し続け、ply手目だけ候補の4番目(450点の損)、ply2手目だけ候補の外の手を指した棋譜。 */
   async function kifuOf(search, { worst = 5, outside = 7, length = 10 } = {}) {
     const moves = [];

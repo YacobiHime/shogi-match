@@ -1,6 +1,6 @@
 <template>
   <!--
-    研修会(docs/kenshukai-design.md)。大会の画面(ShogiTournament.vue)の中に出し、奨励会(ShogiShoreikai.vue)と同じ部品の見た目を使う。
+    研修会(docs/design/kenshukai-design.md)。大会の画面(ShogiTournament.vue)の中に出し、奨励会(ShogiShoreikai.vue)と同じ部品の見た目を使う。
     入口: 名札掛けと、受験クラス・設定・「受験する」。挑戦中: 上の帯、真ん中(試験の星取り・名札掛けと昇級までの残り)、
     下(横長は右)の次の一局の枠。A2に上がったら編入の札。Sに上がったら頂点の画面(修了証・編入・終える)。
   -->
@@ -91,7 +91,7 @@
           <h1 id="shogi-tournament-title">{{ runTitle }}</h1>
           <p class="shogi-tournament__topbar-sub" data-kenshukai-sub>{{ runSub }}</p>
         </div>
-        <!-- 途中で難易度を変える(docs/tournament-strength-spread-design.mdの11章) -->
+        <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章) -->
         <WorldDifficultyChip v-if="worldDifficulty !== null" ref="worldChip" :difficulty="worldDifficulty" :choices="difficultyChoices" @change="emit('world-change', $event)" />
       </header>
 
@@ -314,7 +314,7 @@ type Settings = { difficulty: number; scale: string; shido: boolean; coachLevel:
 type Career = { history: { result: string; best: string }[]; best: number | null; settings?: Partial<Settings> };
 
 const props = defineProps({
-  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/tournament-strength-spread-design.mdの11章)。 */
+  /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<KenshukaiView | null>, default: null },
   career: { type: Object as PropType<Career>, required: true },
@@ -341,12 +341,12 @@ const props = defineProps({
   backLabel: { type: String, default: "戻る" },
 });
 const worldChip = ref<{ goBack: () => boolean } | null>(null);
-/** 棋力スカウター(docs/power-scouter-design.md)。戻る操作で先に閉じる。 */
+/** 棋力スカウター(docs/design/power-scouter-design.md)。戻る操作で先に閉じる。 */
 const scouter = ref<{ goBack: () => boolean } | null>(null);
 const emit = defineEmits<{
   /** 途中で難易度を変えた(番号)。 */
   "world-change": [difficulty: number];
-  /** 難易度のシートの「棋力を測る」(docs/first-play-design.mdの13章)。 */
+  /** 難易度のシートの「棋力を測る」(docs/design/first-play-design.mdの13章)。 */
   measure: [];
   enter: [payload: { settings: Settings; entryClass: number }];
   play: [];
@@ -418,7 +418,7 @@ const settingRows = computed(() => [
   { id: "assist", label: "閃き・待った", value: `閃き${assistText(hintLimit.value)}・待った${assistText(undoLimit.value)}`, note: "" },
   { id: "byoyomi", label: "秒読みの演出", value: byoyomiLabel(byoyomi.value), note: byoyomi.value ? "0秒になっても負けにはならない" : "" },
 ]);
-/** 難易度の選択肢(竜王戦と同じ世界。番号ごとにF2とSクラスの段級位。docs/tournament-strength-spread-design.mdの8・9章)。 */
+/** 難易度の選択肢(竜王戦と同じ世界。番号ごとにF2とSクラスの段級位。docs/design/tournament-strength-spread-design.mdの8・9章)。 */
 const difficultyChoices = computed(() => difficultyOptions({
   stored: props.world, playerLevel: props.userLevel, base: CLASS_RATINGS[0],
   bottom: { label: "F2", rating: CLASS_RATINGS[0] }, top: { label: "S", rating: CLASS_RATINGS[CLASSES.length - 1] },

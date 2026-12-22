@@ -11,7 +11,7 @@ const weightedSum = (devs) => ABILITY_KEYS.reduce((sum, key) => sum + ABILITY_SI
 
 describe('能力値', () => {
   it('8つの能力。ランクはS〜Gで、レーティングから平均が決まる', () => {
-    // 何が強いかの8つ(考える順番。docs/player-abilities-design.mdの13-7)。
+    // 何が強いかの8つ(考える順番。docs/design/player-abilities-design.mdの13-7)。
     expect(ABILITIES.map(({ label }) => label)).toEqual(['研究', '大局観', '視野', '発想', '読み', '安定感', '寄せ', '受け']);
     expect(abilityRank(95)).toBe('S');
     expect(abilityRank(80)).toBe('A');

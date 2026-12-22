@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// 中継の画面(RelayViewer.vue)の当てもの(docs/tournament-relay-design.mdの52章)を、ソースの形で確かめる。
+// 中継の画面(RelayViewer.vue)の当てもの(docs/design/tournament-relay-design.mdの52章)を、ソースの形で確かめる。
 const source = readFileSync(new URL('../../screens/relay/RelayViewer.vue', import.meta.url), 'utf8');
 
 describe('大盤解説の当てもの(画面)', () => {

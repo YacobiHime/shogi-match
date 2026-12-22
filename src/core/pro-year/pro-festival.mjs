@@ -1,6 +1,6 @@
-// 将棋まつり(docs/pro-year-design.mdの10-2の6)。年3回、架空の町のまつりに招かれ、4つの催し(駒落ち指導対局・ぐるぐる指導対局・
+// 将棋まつり(docs/design/pro-year-design.mdの10-2の6)。年3回、架空の町のまつりに招かれ、4つの催し(駒落ち指導対局・ぐるぐる指導対局・
 // トークショー・揮毫)をして、謝礼とファンをもらう。日付・参加者・台本・謝礼の表だけを持つ純粋な処理(盤と指し手は festival-simul.mjs)。
-// 羽音の台詞は敬語と「！」なし(docs/hanane-character.md)。
+// 羽音の台詞は敬語と「！」なし(docs/guide/hanane-character.md)。
 
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
@@ -91,7 +91,7 @@ export function shidouGuest(festival, userLevel) {
 }
 
 /**
- * ぐるぐる指導対局の3人(まつりごとに決まる。docs/pro-year-design.mdの11章)。ロジックAIで指す(エンジンを使わない)。
+ * ぐるぐる指導対局の3人(まつりごとに決まる。docs/design/pro-year-design.mdの11章)。ロジックAIで指す(エンジンを使わない)。
  * 子ども2人は駒落ち、大人1人は平手(先手のアマチュアから指す。振り飛車党の棋士が振ると、ほかの棋士も振り飛車で指し継ぐ盤)。
  * logicは`chooseLogicMove`のLv(1〜10)。
  * @param {{ seed: number }} festival

@@ -1,6 +1,6 @@
 <template>
   <!--
-    団体戦の仲間のステータス(docs/team-battle-design.mdの16章)。チームの顔を押すと重ねて開く。
+    団体戦の仲間のステータス(docs/design/team-battle-design.mdの16章)。チームの顔を押すと重ねて開く。
     顔・席・名前、この大会の成績・強さの目安、棋風と得意戦法、能力(名鑑と同じレーダー)、その人への一言。
   -->
   <div class="shogi-tournament__sheet" role="dialog" aria-modal="true" :aria-label="`${status.you ? playerName : status.name}のステータス`" data-team-member-sheet @click.self="emit('close')">

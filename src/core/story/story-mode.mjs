@@ -1,6 +1,6 @@
-// 物語モードのストーリー選択(docs/story-mode-design.md)。話の目録・カードの状態・進み具合の保存。画面に依存しない。
+// 物語モードのストーリー選択(docs/design/story-mode-design.md)。話の目録・カードの状態・進み具合の保存。画面に依存しない。
 // メインは本編(まだ準備中)、サブは大会で見た場面をもう一度読む話(いまは団体戦の場面。team-story.mjs)。
-// 話を足すときは、STORY_EPISODESに1行足す(5章)。メインの話の台本はsrc/story/scenes/<id>.md(docs/novel-authoring-guide.md)。
+// 話を足すときは、STORY_EPISODESに1行足す(5章)。メインの話の台本はsrc/story/scenes/<id>.md(docs/guide/novel-authoring-guide.md)。
 
 import { TEAM_SCENES, teamScene } from '../events/team/team-story.mjs';
 import { PRO_YEAR_SCENES, proYearScene } from '../pro-year/pro-year-scenes.mjs';
@@ -75,7 +75,7 @@ const BOND_LABELS = Object.freeze({ mentor: '師匠', senior: '兄弟子', hanan
 const bondSubs = () => [['mentor', [2, 3, 4, 5]], ['senior', [2, 3, 4, 5]], ['hanane', [2, 3, 4, 5]], ['peer', [3, 5]]]
   .flatMap(([role, levels]) => levels.map((level) => fileSub(`pro-bond-${role}-${level}`, '棋士の1年', `棋士の1年で、${BOND_LABELS[role]}との絆が段${level}になると読めます。`, BOND_VARS)));
 
-/** 師匠の1年の場面(docs/disciple-mode-design.mdの26・27章)。入門は弟子ごと、ほかは「弟子」と読む。読んだ場面はノベルの読んだ印で開く。 */
+/** 師匠の1年の場面(docs/design/disciple-mode-design.mdの26・27章)。入門は弟子ごと、ほかは「弟子」と読む。読んだ場面はノベルの読んだ印で開く。 */
 const discipleSubs = () => [
   ...DISCIPLES.map((disciple) => fileSub(`disciple-intro-${disciple.id}`, '師匠の1年', `師匠の1年で、${disciple.name}を弟子にすると読めます。`, { disciple: disciple.name }, 'disciple')),
   ...[
@@ -113,7 +113,7 @@ const discipleSubs = () => [
 /**
  * 話の目録(並びは画面の並び)。
  * メインはno(第○話)と、まだ書いていない話のstatus: 'soon'。台本(src/story/scenes/<scene>.md)ができたら、scene: '<台本のid>'を書き、
- * status: 'soon'を消すと読める(第一話はいつでも、第二話からは前の話を読むと開く。docs/novel-scene-design.mdの12-6)。
+ * status: 'soon'を消すと読める(第一話はいつでも、第二話からは前の話を読むと開く。docs/design/novel-scene-design.mdの12-6)。
  * サブはscene(台本のid)と、開き方の一言unlock。
  * @type {readonly { id: string, tab: 'main' | 'sub', no?: number, label?: string, title: string, cast: readonly string[], background: string, scene?: string, status?: 'soon', unlock?: string, vars?: Record<string, string>, relationships?: any }[]}
  */
@@ -136,14 +136,14 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-debut-shoreikai', '棋士の1年', '奨励会で四段になって、棋士の1年でデビューすると読めます。'),
   sub('pro-hanane', '棋士の1年', '棋士の1年で、羽音と公式戦で当たると読めます。'),
   sub('pro-title-eve', '棋士の1年', '棋士の1年で、タイトル戦に出ると読めます。'),
-  // 防衛戦の夜(docs/pro-year-design.mdの20章)。
+  // 防衛戦の夜(docs/design/pro-year-design.mdの20章)。
   sub('pro-defense-eve', '棋士の1年', '棋士の1年で、タイトルの防衛戦に出ると読めます。'),
   sub('pro-defense-eternal', '棋士の1年', '棋士の1年で、永世称号がかかる防衛戦に出ると読めます。'),
   sub('pro-defense-streak', '棋士の1年', '棋士の1年で、タイトルを3連覇すると読めます。'),
   sub('pro-eternal', '棋士の1年', '棋士の1年で、永世称号の資格を得ると読めます。'),
   sub('pro-all-crowns', '棋士の1年', '棋士の1年で、八つのタイトルをすべて持つと読めます。'),
   sub('pro-title-lost', '棋士の1年', '棋士の1年で、タイトルを失うと読めます。'),
-  // 相手が羽音・善彦のときの場面(docs/pro-year-design.mdの22章)。
+  // 相手が羽音・善彦のときの場面(docs/design/pro-year-design.mdの22章)。
   sub('pro-yoshihiko', '棋士の1年', '棋士の1年で、天鷺善彦と公式戦ではじめて当たると読めます。'),
   sub('pro-hanane-big', '棋士の1年', '棋士の1年で、決勝などの大一番で羽音と当たると読めます。'),
   sub('pro-title-eve-hanane', '棋士の1年', '棋士の1年で、羽音の持つタイトルに挑むと読めます。'),
@@ -154,7 +154,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-lost-hanane', '棋士の1年', '棋士の1年で、羽音との番勝負に敗れると読めます。'),
   sub('pro-beat-yoshihiko', '棋士の1年', '棋士の1年で、天鷺善彦との番勝負に勝つと読めます。'),
   sub('pro-lost-yoshihiko', '棋士の1年', '棋士の1年で、天鷺善彦との番勝負に敗れると読めます。'),
-  // 場合分けを増やした夜(docs/pro-year-design.mdの31章)。同じ場合の中で回す台本も、見たら読み直せる。
+  // 場合分けを増やした夜(docs/design/pro-year-design.mdの31章)。同じ場合の中で回す台本も、見たら読み直せる。
   sub('pro-first-title', '棋士の1年', '棋士の1年で、はじめてタイトルを取ると読めます。'),
   sub('pro-title-eve-next', '棋士の1年', '棋士の1年で、2つ目のタイトル戦に挑むと読めます。'),
   sub('pro-title-eve-again', '棋士の1年', '棋士の1年で、同じタイトルに2度挑むと読めます。'),
@@ -167,7 +167,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-title-lost-still', '棋士の1年', '棋士の1年で、ほかのタイトルを持ったまま1つ失うと読めます。'),
   sub('pro-beat-hanane-2', '棋士の1年', '棋士の1年で、羽音との番勝負に2度勝つと読めます。'),
   sub('pro-lost-hanane-2', '棋士の1年', '棋士の1年で、羽音との番勝負に2度敗れると読めます。'),
-  // 勝ち方・負け方と調子で分かれる夜(docs/pro-year-design.mdの32章)。
+  // 勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-design.mdの32章)。
   sub('pro-series-sweep-win', '棋士の1年', '棋士の1年で、番勝負をストレートで勝つと読めます。'),
   sub('pro-series-comeback-win', '棋士の1年', '棋士の1年で、カド番から番勝負を逆転すると読めます。'),
   sub('pro-series-fullset-win', '棋士の1年', '棋士の1年で、フルセットの番勝負を勝つと読めます。'),
@@ -187,7 +187,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-slump-2', '棋士の1年', '棋士の1年で、公式戦の4連敗を2度経験すると読めます。'),
   sub('pro-slump-end', '棋士の1年', '棋士の1年で、4連敗以上を勝ちで止めると読めます。'),
   sub('pro-hot-streak', '棋士の1年', '棋士の1年で、公式戦で10連勝すると読めます。'),
-  // 何年目か・絆・相手の格で分かれる夜(docs/pro-year-design.mdの33章)。
+  // 何年目か・絆・相手の格で分かれる夜(docs/design/pro-year-design.mdの33章)。
   sub('pro-eve-bond-mentor', '棋士の1年', '棋士の1年で、師匠との絆が深まってから番勝負を迎えると読めます。'),
   sub('pro-eve-bond-senior', '棋士の1年', '棋士の1年で、兄弟子との絆が深まってから番勝負を迎えると読めます。'),
   sub('pro-eve-bond-peer', '棋士の1年', '棋士の1年で、同期との絆が深まってから番勝負を迎えると読めます。'),
@@ -195,7 +195,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-anniversary', '棋士の1年', '棋士の1年で、5年目の年度を迎えると読めます。'),
   sub('pro-series-upset-win', '棋士の1年', '棋士の1年で、格上からタイトルを取ると読めます。'),
   sub('pro-series-upset-loss', '棋士の1年', '棋士の1年で、格下に番勝負を落とすと読めます。'),
-  // 羽音から取った夜・羽音の挑戦を退けた夜(docs/pro-year-design.mdの34章)。
+  // 羽音から取った夜・羽音の挑戦を退けた夜(docs/design/pro-year-design.mdの34章)。
   sub('pro-beat-hanane-take-first', '棋士の1年', '棋士の1年で、はじめて羽音からタイトルを取ると読めます。'),
   sub('pro-beat-hanane-retake', '棋士の1年', '棋士の1年で、羽音に取られたタイトルを羽音から取り返すと読めます。'),
   sub('pro-beat-hanane-take-sweep', '棋士の1年', '棋士の1年で、羽音からストレートでタイトルを取ると読めます。'),
@@ -213,7 +213,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-beat-hanane-defend-4', '棋士の1年', '棋士の1年で、羽音の挑戦を何度も退けると読めます。'),
   sub('pro-beat-hanane-eternal', '棋士の1年', '棋士の1年で、羽音との番勝負で永世称号を得ると読めます。'),
   sub('pro-beat-hanane-long', '棋士の1年', '棋士の1年で、羽音とタイトル戦を5度戦うと読めます。'),
-  // 羽音に取られた夜・羽音に挑んで届かなかった夜(docs/pro-year-design.mdの35章)。
+  // 羽音に取られた夜・羽音に挑んで届かなかった夜(docs/design/pro-year-design.mdの35章)。
   sub('pro-lost-hanane-lost-first', '棋士の1年', '棋士の1年で、はじめて羽音にタイトルを取られると読めます。'),
   sub('pro-lost-hanane-retaken', '棋士の1年', '棋士の1年で、羽音から取ったタイトルを取り返されると読めます。'),
   sub('pro-lost-hanane-mukan', '棋士の1年', '棋士の1年で、最後のタイトルを羽音に取られると読めます。'),
@@ -231,7 +231,7 @@ export const STORY_EPISODES = Object.freeze([
   sub('pro-lost-hanane-miss-3', '棋士の1年', '棋士の1年で、羽音に何度か挑んで届かないと読めます。'),
   sub('pro-lost-hanane-miss-4', '棋士の1年', '棋士の1年で、羽音に何度も挑んで届かないと読めます。'),
   sub('pro-lost-hanane-long', '棋士の1年', '棋士の1年で、羽音とのタイトル戦の5度目以降に敗れると読めます。'),
-  // 善彦との番勝負のあとの夜(docs/pro-year-design.mdの36章)。
+  // 善彦との番勝負のあとの夜(docs/design/pro-year-design.mdの36章)。
   sub('pro-beat-yoshihiko-take-first', '棋士の1年', '棋士の1年で、はじめて善彦からタイトルを取ると読めます。'),
   sub('pro-beat-yoshihiko-retake', '棋士の1年', '棋士の1年で、善彦に取られたタイトルを善彦から取り返すと読めます。'),
   sub('pro-beat-yoshihiko-defend-first', '棋士の1年', '棋士の1年で、はじめて挑戦者の善彦を退けると読めます。'),

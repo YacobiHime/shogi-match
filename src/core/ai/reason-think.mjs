@@ -1,4 +1,4 @@
-// 「理由で指す」棋士の考え方の本体(docs/disciple-mode-design.mdの34-16)。
+// 「理由で指す」棋士の考え方の本体(docs/design/disciple-mode-design.mdの34-16)。
 // 全部の手を読む論理の探索(logic-search.mjs)で最善を見つけ、駒の損得・成り・詰み・名前のある形の点から理由を言う。
 // 学習した評価関数(エンジン)は使わない。考える順番は34-4のまま:
 //   1. 自分の詰み  2. (読みの中で)相手の詰み・駒損を避ける  3. 定跡(最善より大きく劣らなければ)
@@ -84,14 +84,14 @@ export function thinkProfile(levels = {}) {
     mateMs: Math.round(100 + 300 * m),
     /** 人が指しそうな手の好み(40章のL3)を使って、最善との差がこれ以内の手から選ぶ(点。作戦が高いほど小さい)。0なら使わない。 */
     humanMargin: Math.round(lerp(70, 25, p)),
-    /** 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒)の重みの下限(大局観が低くても効かせる。docs/magic-move-design.mdの6章の2)。 */
+    /** 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒)の重みの下限(大局観が低くても効かせる。docs/design/magic-move-design.mdの6章の2)。 */
     basicFloor: BASIC_FLOOR,
     /** 見て分かる捨て駒を考えない確率(作戦と安定が低いほど高い。6章の3)。 */
     uglySkip: Math.round(lerp(0.9, 0, (p + s) / 2) * 100) / 100,
   };
 }
 
-/** 妙手を読む時間(1手の時間に対する割合)と、最善より良いと見る差(点。docs/magic-move-design.mdの5章)。 */
+/** 妙手を読む時間(1手の時間に対する割合)と、最善より良いと見る差(点。docs/design/magic-move-design.mdの5章)。 */
 export const MAGIC_TIME_SHARE = 0.3;
 export const MAGIC_MARGIN = 150;
 
@@ -126,7 +126,7 @@ function priorsOf(context, usiList) {
 /** 定跡の手を外れる、最善との差。 */
 const BOOK_MARGIN = 120;
 /**
- * 序盤(PHASE_OPEN_PLYまで)の角打ち・飛車打ちは、打たない手よりこれ以上よいときだけ指す(docs/cpu-human-model-design.mdの15章)。
+ * 序盤(PHASE_OPEN_PLYまで)の角打ち・飛車打ちは、打たない手よりこれ以上よいときだけ指す(docs/design/cpu-human-model-design.mdの15章)。
  * 人は序盤の大駒を手に持っておく。前は角換わりのあと、浅い読みでは王手の▽9五角、深い読みでは▽6五角を毎回打っていた。
  */
 export const EARLY_BIG_DROP_MARGIN = 150;
@@ -162,8 +162,8 @@ function bestReason(sfen, usi, score) {
  * 考えて1手を選ぶ。
  * lastMoveは直前の相手の手(人の好みの「取り返し」を見る。なくてもよい)。
  * rulesは心得帳の心得(rule-play.mjsのrulesSpec。52-3のK4)。最善との差が小さい手のあいだだけで効かせる。
- * plyは次に指すのが何手目か(序盤の角打ち・飛車打ちを控える。docs/cpu-human-model-design.mdの15章)。なければSFENの手数。
- * historyは初めからの手(USI)。何もない局面で、自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)。
+ * plyは次に指すのが何手目か(序盤の角打ち・飛車打ちを控える。docs/design/cpu-human-model-design.mdの15章)。なければSFENの手数。
+ * historyは初めからの手(USI)。何もない局面で、自分の駒の往復を選ばない(docs/design/magic-move-design.mdの6章の1)。
  * @param {{ sfen: string, profile: ReturnType<typeof thinkProfile> & { classic?: boolean, handWeights?: boolean, noBook?: boolean, era?: string | null, magicChance?: number }, planMove?: string | null, random?: () => number, lastMove?: string | null, rules?: readonly { id: string, good: boolean, keys: string[], w: number }[] | null, history?: readonly string[] | null }} options
  * @returns {{ move: string, stage: string, reason: string, score: number, line: string[], skipped: string[], mate?: number, rule?: string, ruleGood?: boolean, base?: string } | null}
  */
@@ -209,7 +209,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
       if (pick) best = { ...best, move: pick[0], score: pick[1].score, pv: pick[1].pv };
     }
   }
-  // 妙手(育成のスキル。docs/magic-move-design.mdの5章): 中盤・終盤で、確率magicChanceで、駒をただで渡す手のうち
+  // 妙手(育成のスキル。docs/design/magic-move-design.mdの5章): 中盤・終盤で、確率magicChanceで、駒をただで渡す手のうち
   // 相手玉の近く・王手・大駒や金銀に当たる手を、いつもより2手深く読む。最善を同じ深さで読み直した点より150以上よければ指す。
   if (!careless && !opening && (profile.magicChance ?? 0) > 0 && Math.abs(best.score) < MATE - 100 && random() < profile.magicChance) {
     const candidates = magicCandidates(sfen).filter((usi) => usi !== best.move);
@@ -245,7 +245,7 @@ export function chooseThinkingMove({ sfen, profile, planMove = null, random = Ma
     }
   }
   if (planMove && planMove !== best.move) {
-    // 定跡の手は、駒の損得と詰みだけで比べる(形の点では外さない。docs/disciple-mode-design.mdの35-6)。
+    // 定跡の手は、駒の損得と詰みだけで比べる(形の点では外さない。docs/design/disciple-mode-design.mdの35-6)。
     // 前は形の点も入れて比べ、強い棋士ほど5手目あたりで定跡を外れていた。
     // 駒をただで取られる・取り合いで損をするかを見るだけなので、2手(自分の手と相手の返し)と末端の取り合いで足りる。
     // 深く読むと時間が足りず、点が出ないまま定跡を外れていた。
@@ -374,7 +374,7 @@ function weightedPick(list, priors, random) {
   return list.at(-1);
 }
 
-/** 観戦の1手の時間の上限(ミリ秒。docs/disciple-mode-design.mdの38章)。読みの時間をこれまでにし、締め切りは読みの1.3倍。 */
+/** 観戦の1手の時間の上限(ミリ秒。docs/design/disciple-mode-design.mdの38章)。読みの時間をこれまでにし、締め切りは読みの1.3倍。 */
 export const WATCH_THINK_BUDGET_MS = 700;
 
 /**

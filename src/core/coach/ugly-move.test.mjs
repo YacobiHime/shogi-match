@@ -4,7 +4,7 @@ import { judgeGodMove } from './god-move.mjs';
 
 const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
 
-describe('人の目に悪く見える手(docs/magic-move-design.mdの3章)', () => {
+describe('人の目に悪く見える手(docs/design/magic-move-design.mdの3章)', () => {
   it('ふつうの初手は悪く見えない', () => {
     expect(uglyMove(START, '7g7f').kinds).toEqual([]);
     expect(uglyMove(START, '2g2f').kinds).toEqual([]);

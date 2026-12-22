@@ -3,7 +3,7 @@ import { BRAIN_SCALE, BRAIN_SCALE_STEPS, BRAIN_SOUND_MAX_MS, brainSoundLength, b
 
 const KINDS = ['tick', 'place', 'ready', 'go', 'correct', 'miss', 'finish', 'stamp', 'best', 'lantern'];
 
-describe('道場の音(docs/brain-training-design.mdの14-8)', () => {
+describe('道場の音(docs/design/brain-training-design.mdの14-8)', () => {
   it('続けて正解した数から音の段を決め、8段で止まる', () => {
     expect(comboStep(1)).toBe(0);
     expect(comboStep(2)).toBe(1);

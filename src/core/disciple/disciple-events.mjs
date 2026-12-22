@@ -1,4 +1,4 @@
-// 師匠の1年(docs/disciple-mode-design.md)の、お守り(10章の3)と問題の場面(12-2の前半)。26章。
+// 師匠の1年(docs/design/disciple-mode-design.md)の、お守り(10章の3)と問題の場面(12-2の前半)。26章。
 // 画面と保存に依存しない。場面はノベルの台本(src/story/scenes/disciple-*.md)で見せ、選んだ答えの効き目をここで決める。
 // 場面は予定を止めない(画面が上に重ねて出し、答えたら`resolveScene`)。同じ場面ばかりにならないよう、起きる条件と回数を決める。
 
@@ -99,7 +99,7 @@ export function receiveCharms(state, { outing = false, rng } = {}) {
 // ---- 問題の場面(12-2の前半)
 
 /**
- * 場面の目録。scriptは台本のid(弟子ごとに違う場面は{disciple}を弟子のidにする)。variantsは、見た回数で替える台本(同じ場面を何度も流さない。docs/pro-year-design.mdの31章の考え方)。
+ * 場面の目録。scriptは台本のid(弟子ごとに違う場面は{disciple}を弟子のidにする)。variantsは、見た回数で替える台本(同じ場面を何度も流さない。docs/design/pro-year-design.mdの31章の考え方)。
  * effectsは答え(台本の{値})ごとの効き目。fitsは、その答えがよく効く弟子(やる気がもう1段上がる。2作の育成の「その子だけの出来事」)。
  * 効き目の欄: mood・stamina・stats・bonds・aim(いちばん低い能力の稽古の狙い目の倍率)・charm。
  */
@@ -227,7 +227,7 @@ export const DISCIPLE_SCENES = Object.freeze({
     }),
     fits: Object.freeze({ talk: ['minato'], resolve: ['ao'], rest: ['tsumugi'] }),
   }),
-  // 制度を教える場面(docs/disciple-mode-design.mdの36-6)。制度が初めて効く瞬間に1回だけ。見ると(飛ばしても)制度の札(cards)が入る。
+  // 制度を教える場面(docs/design/disciple-mode-design.mdの36-6)。制度が初めて効く瞬間に1回だけ。見ると(飛ばしても)制度の札(cards)が入る。
   'sys-kenshukai': Object.freeze({
     label: '研修会の面談', script: 'disciple-sys-kenshukai', max: 1, cards: Object.freeze(['kenshukai', 'exam']),
     effects: Object.freeze({

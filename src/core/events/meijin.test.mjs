@@ -34,7 +34,7 @@ function leagueWithUserIn(cls) {
   return league;
 }
 
-describe('順位戦の世界(docs/meijin-design.mdの13-1)', () => {
+describe('順位戦の世界(docs/design/meijin-design.mdの13-1)', () => {
   it('名簿の順位戦から作る。プレイヤーはC級2組の最後、羽音はその前。名人はクラスに入れない', () => {
     const league = createLeague(roster);
     expect(league.classes.C2.at(-1)).toBe(USER_ID);
@@ -223,7 +223,7 @@ describe('名人戦七番勝負と、次の期', () => {
   });
 });
 
-describe('速報のために同じ回戦を先に決める(docs/tournament-match-presence-design.mdの4章)', () => {
+describe('速報のために同じ回戦を先に決める(docs/design/tournament-match-presence-design.mdの4章)', () => {
   it('順位戦の局を待つときに、同じ回戦のほかの対局が決まっていて、指したあとの結果と同じ', () => {
     const season = createMeijinSeason({ no: 1, league: createLeague(roster), roster, settings, userLevel: 12, seed: 31 });
     const others = season.pending.others;
@@ -238,7 +238,7 @@ describe('速報のために同じ回戦を先に決める(docs/tournament-match
   });
 });
 
-describe('名人戦の分身の期(docs/tournament-relay-design.mdの21章)', () => {
+describe('名人戦の分身の期(docs/design/tournament-relay-design.mdの21章)', () => {
   const avatar = { rating: 1500, character: { abilities: {}, traits: [] } };
   const make = (seed = 7) => asAvatarMeijinSeason(createMeijinSeason({ no: 1, league: leagueWithUserIn('A'), roster, settings, userLevel: 20, seed }), avatar);
 

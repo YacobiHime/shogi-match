@@ -171,7 +171,7 @@ export function formationDistance(board, color, variants) {
 
 /**
  * 完成までの距離を縮める合法手を、縮めた後の距離つきで返す。
- * 動かすのは、完成形のマスに割り当てた駒だけ(docs/opening-guide-integrity-design.mdの4章)。
+ * 動かすのは、完成形のマスに割り当てた駒だけ(docs/design/opening-guide-integrity-design.mdの4章)。
  * 道をふさいでいるだけの駒(8九の桂など)をどかす手は、距離が縮んでも返さない。
  */
 export function formationProgressMoves(board, color, variants, legalMoves) {

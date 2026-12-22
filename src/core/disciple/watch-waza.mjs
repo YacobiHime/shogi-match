@@ -1,4 +1,4 @@
-// 弟子の対局の観戦の技の演出(docs/disciple-mode-design.mdの42章)。対局と同じ判定と見せ方(move-waza.mjs)を、観戦の1手ずつに当てる。
+// 弟子の対局の観戦の技の演出(docs/design/disciple-mode-design.mdの42章)。対局と同じ判定と見せ方(move-waza.mjs)を、観戦の1手ずつに当てる。
 // 弟子の手は「自分の手」と同じ大きな帯(帯の頭に弟子の名前)、相手の手は小さな帯。その日の作戦の形ができたら「作戦どおり！」を添える。
 // 画面に依存しない。囲い・戦法は形の追跡(formation-tracker.mjs)を1手ずつ進めて見つける。
 
@@ -117,7 +117,7 @@ export const WATCH_MAGIC_NAME = "妙手";
 export const WATCH_MAGIC_BADGE = "妙手！";
 
 /**
- * 弟子が妙手のスキルで、駒を捨てる見えにくい手を指したときの帯(docs/magic-move-design.mdの5章)。
+ * 弟子が妙手のスキルで、駒を捨てる見えにくい手を指したときの帯(docs/design/magic-move-design.mdの5章)。
  * 技の帯より先に出す。珍しい手なので、いつも大きな帯(★4の見せ方)。
  * @param {{ shown: Set<string> }} tracker
  * @param {{ usi: string, name?: string, simple?: boolean }} input

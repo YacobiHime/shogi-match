@@ -177,7 +177,7 @@ describe('戦型の役割別追跡', () => {
   });
 });
 
-describe('石田流(docs/formation-detect-design.mdの18章)', async () => {
+describe('石田流(docs/design/formation-detect-design.mdの18章)', async () => {
   const { Position } = await import('tsshogi');
   const { formationMove } = await import('./formation-tracker.mjs');
   const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';

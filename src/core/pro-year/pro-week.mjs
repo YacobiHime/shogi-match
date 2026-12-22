@@ -1,4 +1,4 @@
-// 棋士の1年を1週ずつ過ごす形の、画面にも1年の進め方にも依存しない小さな決まり(docs/pro-year-design.mdの13章)。
+// 棋士の1年を1週ずつ過ごす形の、画面にも1年の進め方にも依存しない小さな決まり(docs/design/pro-year-design.mdの13章)。
 // 調子(5段)・次の相手の対策★・1週の行動の枠・行動の言葉。1年の進め方(pro-year.mjs)がこれを使う。
 
 /** 調子の5段(13-3の3)。 */
@@ -42,7 +42,7 @@ export const prepGain = (gear = 0) => (gear >= 3 ? 2 : 1);
  * @param {{ id: string | null, stars: number } | null | undefined} prep
  * @param {string | null} target 次の公式戦の相手
  * @param {number} gear
- * @param {number} [extra] 上限の上乗せ(兄弟子の絆の段5。docs/pro-year-design.mdの15-3の3)
+ * @param {number} [extra] 上限の上乗せ(兄弟子の絆の段5。docs/design/pro-year-design.mdの15-3の3)
  */
 export function researched(prep, target, gear = 0, extra = 0) {
   const base = prep && prep.id === target ? prep.stars : 0;
@@ -147,12 +147,12 @@ export const GOAL_DEFS = Object.freeze({
   rate: Object.freeze({ label: '勝率6割', note: '年度の終わりに10局以上で', level: 2 }),
   hanane: Object.freeze({ label: '羽音に勝ち越す', note: '今年度の公式戦の直接対決', level: 2 }),
   money: Object.freeze({ label: '賞金ランキング30位以内', note: '対局料と賞金の合計', level: 2 }),
-  // 強くなってからの目標(docs/pro-year-design.mdの27章)。
+  // 強くなってからの目標(docs/design/pro-year-design.mdの27章)。
   defend: Object.freeze({ label: 'タイトル防衛', note: '持っているタイトルを1つ以上守る', level: 2 }),
   crownsUp: Object.freeze({ label: '冠を増やす', note: 'タイトルを同時に持つ数を増やす', level: 3 }),
   eternal: Object.freeze({ label: '永世称号に届く', note: 'あと少しの永世称号', level: 3 }),
   titleTake: Object.freeze({ label: 'タイトル獲得', note: 'どれか1つの番勝負に勝つ', level: 3 }),
-  // 地位と経験で変わる目標(docs/pro-year-design.mdの33-3)。
+  // 地位と経験で変わる目標(docs/design/pro-year-design.mdの33-3)。
   firstTitle: Object.freeze({ label: '初タイトル獲得', note: 'はじめてのタイトルを取る', level: 3 }),
   retake: Object.freeze({ label: 'タイトル奪還', note: '失ったタイトルを取り返す', level: 3 }),
   defendAll: Object.freeze({ label: '全冠防衛', note: '持っているタイトルを全部守る', level: 3 }),

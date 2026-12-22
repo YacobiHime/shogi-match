@@ -1,4 +1,4 @@
-// 名人戦(順位戦から名人へ。docs/meijin-design.md)。
+// 名人戦(順位戦から名人へ。docs/design/meijin-design.md)。
 // プレイヤーのクラスの順位戦の期(組み合わせ・回戦の進行・順位表・昇級と降級点・自力/他力・A級のプレーオフ・名人戦七番勝負)と、
 // 全クラスの「順位戦の世界」(棋士・順位・降級点・名人)の1期ぶんの進め方。
 // 竜王戦とは別々の暦で進む(13章)。保存と暦に依存しない(棋士として1年を過ごすモードのカレンダーからも呼べるように)。
@@ -218,7 +218,7 @@ function setPending(season, rng) {
   season.pending = {
     kind: 'league', round: season.round, opponentId: entry.opponent, color, style,
     label: `${CLASS_LABELS[season.cls]} ${last ? '最終局' : `${season.round + 1}回戦`}`,
-    // 同じ回戦のほかの対局は、プレイヤーの局の前に決めておく(対局中の速報。docs/tournament-match-presence-design.mdの4章)。
+    // 同じ回戦のほかの対局は、プレイヤーの局の前に決めておく(対局中の速報。docs/design/tournament-match-presence-design.mdの4章)。
     others: playOthers(season, rng),
   };
 }
@@ -281,7 +281,7 @@ export function recordMeijinGame(season, outcome, { game: recorded = null } = {}
   return done;
 }
 
-// ---- 自分の出ない番勝負(A級プレーオフと名人戦七番勝負)の観戦(docs/tournament-relay-design.mdの23章)
+// ---- 自分の出ない番勝負(A級プレーオフと名人戦七番勝負)の観戦(docs/design/tournament-relay-design.mdの23章)
 
 /** 期のプレーオフと七番勝負の対局のうち、プレイヤーが指さないものの鍵(po#i・finals#i)。 */
 export function meijinSeriesKeys(season) {
@@ -338,7 +338,7 @@ export function settleMeijinRest(season) {
   return { ...season, rest: { base: null, overrides: null, settled: true, revealed: season.rest.revealed ?? 0, before: season.rest.before ?? [] } };
 }
 
-// ---- 分身の期(docs/tournament-relay-design.mdの21章)。竜王戦の分身の期(17章)と同じく、期の進み方と記録はふつうの期と同じ。
+// ---- 分身の期(docs/design/tournament-relay-design.mdの21章)。竜王戦の分身の期(17章)と同じく、期の進み方と記録はふつうの期と同じ。
 
 /**
  * 期の自分の席を、分身(プレイヤーの能力を持った棋士)にする。「対局する」が「観戦する」になる。
@@ -349,7 +349,7 @@ export function asAvatarMeijinSeason(season, avatar) {
   season.spectator = true;
   season.players[USER_ID] = {
     ...season.players[USER_ID], kind: 'avatar', nickname: avatar.nickname ?? '', rating: avatar.rating, character: structuredClone(avatar.character ?? { abilities: {}, traits: [] }),
-    // 得意戦法(プレイヤーが組んだ戦法から。docs/tournament-relay-design.mdの28章)。なければ、序盤はエンジンに任せる。
+    // 得意戦法(プレイヤーが組んだ戦法から。docs/design/tournament-relay-design.mdの28章)。なければ、序盤はエンジンに任せる。
     repertoire: avatar.repertoire ? structuredClone(avatar.repertoire) : null,
   };
   return season;
@@ -748,7 +748,7 @@ function outlookText(season, outlook) {
 }
 
 /**
- * 期の画面の形(docs/meijin-design.mdの7章)。順位表・自力/他力・次の一局・番勝負・結果。
+ * 期の画面の形(docs/design/meijin-design.mdの7章)。順位表・自力/他力・次の一局・番勝負・結果。
  * @param {any} season
  */
 export function describeMeijinSeason(season) {
@@ -880,7 +880,7 @@ function nextWorld(league, tables, titleWinner) {
 }
 
 /**
- * プレイヤーのいない名人戦の1期(プレイヤーが名人戦に出る前の、棋界の1年。docs/player-world-note-design.mdの2章)。
+ * プレイヤーのいない名人戦の1期(プレイヤーが名人戦に出る前の、棋界の1年。docs/design/player-world-note-design.mdの2章)。
  * 全クラスを自動で進め、A級の1位(名人を除く)が名人と七番勝負を指す。名人がいなければ、A級の1位が名人になる。
  * @param {{ holder: string | null, classes: Record<string, string[]>, points?: Record<string, number>, even?: Record<string, boolean> }} league
  * @param {{ players: Record<string, any>, rng: { next(): number } }} options playersは名簿の棋士(idで引く)
@@ -1007,7 +1007,7 @@ export function loadMeijinSeason(storage) {
 }
 export const saveMeijinSeason = (storage, season) => writeJson(storage, MEIJIN_SEASON_KEY, season);
 
-// ---- ふつうの期の回戦の中継ボード(docs/tournament-relay-design.mdの35章)
+// ---- ふつうの期の回戦の中継ボード(docs/design/tournament-relay-design.mdの35章)
 
 /**
  * ふつうの期で、自分の対局のあとに同じ回戦のほかの対局を中継ボードで見たとき、その本局の結果で回戦を決め直す。

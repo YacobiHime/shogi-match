@@ -3,7 +3,7 @@
 // - 棋界の1年(ryuo-league.mjs): 年間の成績、順位戦、竜王以外のタイトル戦、昇段、将棋大賞
 // - プレイヤーとの対戦成績
 // - 年齢と強さの変化、引退、新四段の加入、6組の特別枠(アマ・女流・奨励会員)の入れ替え
-// 登場する棋士はすべて架空で、実在の棋士とは関係がない。設計は docs/tournament-design.md の「名簿」。
+// 登場する棋士はすべて架空で、実在の棋士とは関係がない。設計は docs/design/tournament-design.md の「名簿」。
 
 import { GROUP_DAN_WEIGHTS, SPECIAL_RATING_OFFSET } from './ryuo-data.mjs';
 import { GROUP_MEAN_RATING, GROUP_RATING_SPREAD, PRO_MEAN_RATING, PRO_RATING_SD } from './ryuo-strength.mjs';
@@ -115,7 +115,7 @@ function createMember(roster, rng, used, { group, kind = 'pro', rating, age, dan
     junni: null,
   };
   // 得意戦法(居飛車党・振り飛車党・両方)。styleは、いちばんの得意戦法。
-  // 育った時代(年齢から)のプロの棋譜の作戦の割合で選ぶ(docs/disciple-mode-design.mdの40章)。ベテランは昭和の振り飛車、若手は令和の角換わり・相掛かりが多い。
+  // 育った時代(年齢から)のプロの棋譜の作戦の割合で選ぶ(docs/design/disciple-mode-design.mdの40章)。ベテランは昭和の振り飛車、若手は令和の角換わり・相掛かりが多い。
   member.repertoire = createRepertoire(rng, group, { era: eraForAge(memberAge) });
   member.style = styleEntry(member.repertoire.styles[0]);
   // 棋風と特徴。強さ・年齢・得意戦法に合わせて決める。
@@ -206,7 +206,7 @@ export function withStoryMembers(roster, options) {
 }
 
 /**
- * 名前の決まった新四段を名簿に入れる(師匠の1年でプロになった弟子。docs/disciple-mode-design.mdの31章)。
+ * 名前の決まった新四段を名簿に入れる(師匠の1年でプロになった弟子。docs/design/disciple-mode-design.mdの31章)。
  * 6組・四段・順位戦はC級2組の最後(syncJunni)。得意戦法と棋風は種から作る。もとの名簿は変えない。
  * @param {any} roster
  * @param {{ seed: number, name: string, rating: number, age: number, tag?: Record<string, unknown> }} input tagは棋士に足す印(弟子の印など)
@@ -315,7 +315,7 @@ function recordVsUser(roster, season) {
 export function addVsUser(roster, games, { no, event }) {
   roster.vsUser ??= {};
   for (const game of games) {
-    // 棄権の不戦敗(docs/tournament-withdraw-design.md)は、盤で指していないので対戦成績に数えない。
+    // 棄権の不戦敗(docs/design/tournament-withdraw-design.md)は、盤で指していないので対戦成績に数えない。
     if (game.forfeit || !roster.players[game.opponentId]) continue;
     const entry = roster.vsUser[game.opponentId] ?? { wins: 0, losses: 0, streak: 0, lastNo: null, lastWin: null };
     if (game.win) entry.wins += 1;
@@ -518,7 +518,7 @@ function refreshStoryMember(member) {
 
 /**
  * レーティングの尺度の版。2は、実物の棋士レーティングの分布(平均約1555・標準偏差約145)に合わせた尺度
- * (2026-10-22。docs/rating-realism-design.md)。
+ * (2026-10-22。docs/design/rating-realism-design.md)。
  */
 export const RATING_MODEL = 2;
 
@@ -542,7 +542,7 @@ export function rescaleRosterRatings(roster) {
 }
 
 /**
- * 能力の項目の版。2は、研究・大局観・視野・発想・読み・安定感・寄せ・受け(2026-10-30。docs/player-abilities-design.mdの13-7)。
+ * 能力の項目の版。2は、研究・大局観・視野・発想・読み・安定感・寄せ・受け(2026-10-30。docs/design/player-abilities-design.mdの13-7)。
  * 前の項目(序盤・中盤・終盤・攻め・受け・読み・詰み・安定感)の名簿は、読むときに移しかえる(remapRosterAbilities)。
  */
 export const ABILITY_MODEL = 2;

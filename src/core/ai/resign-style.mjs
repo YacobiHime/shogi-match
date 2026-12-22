@@ -1,4 +1,4 @@
-// 棋士の投了の早さ(docs/tournament-relay-design.mdの29章)。観戦の対局(本局と筋書きの中継)で、負けた側がいつ投げるかを決める。
+// 棋士の投了の早さ(docs/design/tournament-relay-design.mdの29章)。観戦の対局(本局と筋書きの中継)で、負けた側がいつ投げるかを決める。
 // 人によって違う: 詰みが見えたら潔く投げる人、5手詰めあたりまで指す人、3手詰めまで粘る人、詰みまで指す人。
 // 棋士のidから毎回同じに決まる(保存しない)。特徴(劣勢でも崩れない・逆転の名手)があると、粘る側へ寄る。画面に依存しない。
 
@@ -82,7 +82,7 @@ export function resignsBy(style, { best, lastValue = null }) {
   return best.value <= style.cp && lastValue !== null && lastValue <= style.cp;
 }
 
-/** 師匠の1年の観戦の局で、投げてよい詰みの手数(docs/disciple-mode-design.mdの39章)。 */
+/** 師匠の1年の観戦の局で、投げてよい詰みの手数(docs/design/disciple-mode-design.mdの39章)。 */
 export const CONFIRMED_MATE_PLIES = 3;
 
 /**

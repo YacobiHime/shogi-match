@@ -6,7 +6,7 @@ import { useRelayGenerator } from "./useRelayGenerator";
 type PeekGame = { entries: RelayMoveEntry[]; end: RelayGame["end"] | null; failed: boolean };
 
 /*
- * 団体戦の仲間の局の棋譜を作る(docs/team-battle-design.mdの14章の3)。中継と同じ軽いエンジン(useRelayGenerator)で、
+ * 団体戦の仲間の局の棋譜を作る(docs/design/team-battle-design.mdの14章の3)。中継と同じ軽いエンジン(useRelayGenerator)で、
  * 決めてある勝ち負けに沿って1局ずつ作る。作り始めるのは「仲間の盤」をはじめて押したときだけ(押さなければエンジンを動かさない)。
  * 中継の決まり「自分の対局中は棋譜を作らない」の例外: プレイヤーが自分で見に行ったときだけ、読む量は少ない側(compact)に固定。
  * 自分の対局が終わったら止める(stop)。

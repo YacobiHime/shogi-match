@@ -1,4 +1,4 @@
-/** 現在表示中の局面までの経路だけをKIFに複製する（docs/kifu-export-design.md）。 */
+/** 現在表示中の局面までの経路だけをKIFに複製する（docs/design/kifu-export-design.md）。 */
 import { Record, RecordMetadataKey, exportKIF } from "tsshogi";
 
 export const KIFU_EXPORT_TEXT = Object.freeze({

@@ -3,7 +3,7 @@ import { advanceToNextGame, createProYear, packProYear, recordProGame } from './
 import { createRoster } from '../events/ryuo/ryuo-roster.mjs';
 import { crownName, featuredChoices, featuredTitle, loadProYearNote, noteTitleBadges, proYearNote, proYearProfileTitles } from './pro-year-note.mjs';
 
-describe('やこびノートの棋士の1年の札(docs/pro-year-design.mdの12章)', () => {
+describe('やこびノートの棋士の1年の札(docs/design/pro-year-design.mdの12章)', () => {
   it('始めていなければnull。今年度の自分の勝ち負け・順位戦のクラスを保存から数える', () => {
     expect(proYearNote(null)).toBeNull();
     expect(loadProYearNote({ getItem: () => '{' })).toBeNull();
@@ -17,7 +17,7 @@ describe('やこびノートの棋士の1年の札(docs/pro-year-design.mdの12�
   });
 });
 
-describe('棋士の1年の結果をノートと称号へ(docs/pro-year-design.mdの17章)', () => {
+describe('棋士の1年の結果をノートと称号へ(docs/design/pro-year-design.mdの17章)', () => {
   const base = () => createProYear({ seed: 7, fiscalYear: 2026, roster: createRoster({ seed: 3 }), settings: { world: 30 }, userLevel: 30, userName: 'やこび' });
 
   it('札に段位・通算・持っているタイトルと冠・通算期数・棋戦優勝・将棋大賞', () => {

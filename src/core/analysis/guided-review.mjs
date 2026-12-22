@@ -17,7 +17,7 @@
  * どれも、エンジンの最善手がその取る手のときだけ言う（取れそうに見えても取ると損な形は言わない）。
  *
  * CPUの手の記録（cpuNotes。人間らしいCPUが気づかなかったこと）を渡すと、相手の手の一言に、
- * 盤の事実と升・手数が合うときだけ、なぜ間違えたかを1文足す（docs/cpu-human-model-design.mdの13-4）。
+ * 盤の事実と升・手数が合うときだけ、なぜ間違えたかを1文足す（docs/design/cpu-human-model-design.mdの13-4）。
  */
 
 import { capturedValue, freeCapture, freeCaptureOrigins, pieceName, usiTo, boardsAlongLine } from './review-tactics.mjs';

@@ -1,4 +1,4 @@
-// 中継で見られる対局の一覧(docs/tournament-relay-design.mdの1章・7章)。竜王戦・名人戦の期から、決着した棋士どうしの対局を集める。
+// 中継で見られる対局の一覧(docs/design/tournament-relay-design.mdの1章・7章)。竜王戦・名人戦の期から、決着した棋士どうしの対局を集める。
 // 1つの項目は、そのまま中継の棋譜を作る局の設定(relay-game.mjsのplayRelayGameのspec)として使える。画面に依存しない。
 
 import { USER_ID, resultRoundLabel } from '../events/ryuo/ryuo.mjs';
@@ -20,7 +20,7 @@ const MEIJIN_CLASS_SCALE = Object.freeze({ A級: 'big', B級1組: 'upper', B級2
 
 /** 一覧の区分(並べる順)。 */
 export const RELAY_SECTIONS = Object.freeze({
-  // 自分の対局(my-games.mjs。docs/mate-finish-design.md)。残した手を読み直して見る。
+  // 自分の対局(my-games.mjs。docs/design/mate-finish-design.md)。残した手を読み直して見る。
   mine: 'あなたの対局',
   series: '番勝負',
   main: '決勝トーナメント',
@@ -68,7 +68,7 @@ function entryOf(season, { key, event, kind, label, section, order, round = 0, w
       holder: series.holderId === blackId ? 'black' : 'white', need: series.need,
       wins: { black: series.wins[blackId] ?? 0, white: series.wins[whiteId] ?? 0 },
     } : null,
-    // 観戦の期と本物の世界の期(docs/tournament-strength-spread-design.mdの9章)の中継は、プロ並みの読みで作る(13-3)。
+    // 観戦の期と本物の世界の期(docs/design/tournament-strength-spread-design.mdの9章)の中継は、プロ並みの読みで作る(13-3)。
     quality: context.pro ? 'pro' : '',
     black, white,
     winner: winnerId === blackId ? 'black' : 'white',

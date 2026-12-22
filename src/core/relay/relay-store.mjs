@@ -1,4 +1,4 @@
-// 中継の棋譜の保存(docs/tournament-relay-design.mdの8章)。作った棋譜を端末に残し、次からはすぐ見られるようにする。
+// 中継の棋譜の保存(docs/design/tournament-relay-design.mdの8章)。作った棋譜を端末に残し、次からはすぐ見られるようにする。
 // 新しく見たものから上限の数だけ残し、古いものから消す。読み込みに失敗しても遊べる(棋譜を作り直す)。画面に依存しない。
 
 import { RELAY_VERSION } from './relay-game.mjs';

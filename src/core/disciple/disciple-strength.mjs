@@ -1,4 +1,4 @@
-// 師匠の1年(docs/disciple-mode-design.md)の、弟子の能力値・適性・戦い方・スキルを、将棋AIの設定と勝ち負けに換える部分(20章)。
+// 師匠の1年(docs/design/disciple-mode-design.md)の、弟子の能力値・適性・戦い方・スキルを、将棋AIの設定と勝ち負けに換える部分(20章)。
 // 画面と保存に依存しない。CPUの表は今の`strength-settings.mjs`(Lvごとの設定)と`human-model.mjs`(人間らしい選び方)をそのまま引く。
 // - 能力値4つ(読み・作戦・安定・詰み。0〜1200)は、それぞれLv12〜49に換え、能力ごとに別のLvで設定の列を引く(19-2)。
 // - 全体の強さは0.6×平均＋0.4×最低(いちばん弱い能力に引っ張られる。20-3)。
@@ -118,7 +118,7 @@ export const SKILLS = Object.freeze([
 ].map((skill) => Object.freeze(skill)));
 export const skillById = (id) => SKILLS.find((skill) => skill.id === id) ?? null;
 
-/** 妙手のスキルが働く確率(中盤・終盤の手番ごと。docs/magic-move-design.mdの5章)。 */
+/** 妙手のスキルが働く確率(中盤・終盤の手番ごと。docs/design/magic-move-design.mdの5章)。 */
 export const MAGIC_CHANCE = 0.5;
 
 /**
@@ -340,7 +340,7 @@ export function discipleSelfplaySettings(spec) {
 
 // ---- 観戦しない局の勝ち負け(19-6)
 
-/** 1Lvの差を、勝つ割合のレーティングの差に換える目安(前は100。docs/disciple-mode-design.mdの34-17)。 */
+/** 1Lvの差を、勝つ割合のレーティングの差に換える目安(前は100。docs/design/disciple-mode-design.mdの34-17)。 */
 // 2026-11-21: 弟子と相手が理由で指すようになり(34-16・34-17)、能力値の1Lvは実際の強さで約0.6Lv(約60)に縮んだ。
 // 観戦しない局をそれに合わせて60にすると、休んでばかりの弟子でも運で上がれてしまう(育て方が効かない)ので、間の80にした。
 // 2026-11-27(41-3): 将棋AI(論理)で測り直すと、4つをそろえた能力値の1Lvは約34(Lv20〜40は約47)。観戦する局と同じにするため45にした。
@@ -364,7 +364,7 @@ export function effectiveLevel(strength) {
 }
 
 /**
- * 観戦しない局で、その日の作戦の熟練度が強さに足す分(Lv。docs/disciple-mode-design.mdの49-15)。
+ * 観戦しない局で、その日の作戦の熟練度が強さに足す分(Lv。docs/design/disciple-mode-design.mdの49-15)。
  * 観戦する本局では熟練度がエンジンの読みで指す手数として効くので(34-10)、観戦しない局にも同じくらい効かせる。
  * 自己対局で熟練度40どうしに比べ、70で勝率+13点・100で+14点(49-12)。1Lv=ELO_PER_LEVEL(45)なので、70で+2Lv、
  * 100はそこから+0.5Lvまで。40より下は足さない(能力値で測った強さの物差しは熟練度40前後の対局で合わせたため)。
@@ -446,7 +446,7 @@ function clues(move) {
 }
 
 /**
- * はじめの局面で先に指す側。駒落ちは上手(後手の側)が先に指すので、手番が「w」の局面は後手から(docs/disciple-mode-design.mdの37章)。
+ * はじめの局面で先に指す側。駒落ちは上手(後手の側)が先に指すので、手番が「w」の局面は後手から(docs/design/disciple-mode-design.mdの37章)。
  * @param {string} [sfen] はじめの局面(空なら平手)
  * @returns {'black' | 'white'}
  */

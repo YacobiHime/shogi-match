@@ -1,6 +1,6 @@
 <template>
   <!--
-    団体戦の優勝の号外(docs/team-battle-design.mdの21章の3の3)。インタビューのあとに出し、トロフィー棚からも読み返す。
+    団体戦の優勝の号外(docs/design/team-battle-design.mdの21章の3の3)。インタビューのあとに出し、トロフィー棚からも読み返す。
     中身は core/events/team/team-celebration.mjs の championNewspaper。「棚に飾る」(読み返しは「閉じる」)で閉じる。
   -->
   <div class="team-paper" role="dialog" aria-modal="true" aria-labelledby="team-paper-headline" data-team-paper :data-team-paper-mode="mode" @click.self="close">

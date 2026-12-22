@@ -325,7 +325,7 @@ describe('保存', () => {
   });
 });
 
-describe('思い出しの箱と宝物用の宮殿(docs/brain-training-design.mdの14-9)', () => {
+describe('思い出しの箱と宝物用の宮殿(docs/design/brain-training-design.mdの14-9)', () => {
   const day = '2026-11-02';
 
   test('宝物用の宮殿: 自分の宮殿が2つ以上なら練習に使っていない方、1つなら見本のお城', () => {

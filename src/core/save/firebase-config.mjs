@@ -1,5 +1,5 @@
 /**
- * 公開先のFirebaseプロジェクトのウェブアプリの設定(docs/cloud-sync-design.mdの1章)。
+ * 公開先のFirebaseプロジェクトのウェブアプリの設定(docs/design/cloud-sync-design.mdの1章)。
  * APIキーはブラウザに書く種類の値で、公開してよい(守るのはfirestore.rulesとAuthenticationの承認済みドメイン)。
  * ログインのページ(src/auth/login-page.ts)と同期(cloud-sync.mjs)が使う。画面に依存しない。
  */

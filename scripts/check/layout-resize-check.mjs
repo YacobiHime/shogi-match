@@ -1,4 +1,4 @@
-// 画面の大きさと向きの確かめ(docs/stable-board-layout-design.mdの8-1)。
+// 画面の大きさと向きの確かめ(docs/design/stable-board-layout-design.mdの8-1)。
 // 対局と棋譜解析の画面を、6つの大きさで「開き直したとき」と「大きさを順に変えたとき」の両方で測り、
 // 盤の段の大きさ・配置の名前・盤の目の幅・はみ出し・画面の外のボタン・欄どうしの重なりを並べる。開き直しと違えば知らせる。
 // 使い方(先に npm run build と node scripts/check/serve-static.mjs 8766 を起動しておく):
@@ -39,7 +39,7 @@ async function openMatch(width, height) {
   await page.goto(URL);
   await page.waitForSelector('[data-home-stage], .shogi-title__tile');
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
-  // 大きな相棒のホームは「自由対局」の入口が下の帯か「あそぶ」のタブにある(docs/home-roadmap-design.mdの9-19)。
+  // 大きな相棒のホームは「自由対局」の入口が下の帯か「あそぶ」のタブにある(docs/design/home-roadmap-design.mdの9-19)。
   if (await page.locator('.l-dock [data-lobby-mode="match"]').count()) await page.click('.l-dock [data-lobby-mode="match"]');
   else if (await page.locator('[data-home-tab-button="play"]').count()) {
     await page.click('[data-home-tab-button="play"]');

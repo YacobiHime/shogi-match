@@ -1,6 +1,6 @@
 <template>
   <!--
-    今日の稽古の札(docs/brain-training-design.mdの14-4の柱1)。入口と部屋の主役。和紙の札に、部屋・何回目・段取り(飛び石3つまで)・約○分・大きな「はじめる」。
+    今日の稽古の札(docs/design/brain-training-design.mdの14-4の柱1)。入口と部屋の主役。和紙の札に、部屋・何回目・段取り(飛び石3つまで)・約○分・大きな「はじめる」。
     押せばすぐ最初の種目が始まる(UD:3-2、D:3-3)。部屋の色(計算力は朱、記憶力は藍)を上の帯とボタンに使う。
   -->
   <section class="brain-today" :class="`brain-today--${room}`" :aria-label="`今日の稽古（${roomLabel}）`" data-brain-today-card>

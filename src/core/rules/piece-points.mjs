@@ -38,7 +38,7 @@ export function promotionBonus(kind, values = TEACHING_PIECE_POINTS) {
 
 /**
  * 1手で動く駒の損得を、取った駒(持ち駒になる元の駒の値段)と、成りの分に分けて、sideから見た符号つきで返す
- * (docs/material-guide-design.mdの「成りの分」)。
+ * (docs/design/material-guide-design.mdの「成りの分」)。
  * - capture: 取った駒の元の値段(取ったら＋、取られたら−)。
  * - lostBonus: 取られた成駒の成った分(成駒を取ったら＋、取られたら−)。
  * - promotion: この手で成った分(成ったら＋、相手が成ったら−)。
@@ -123,7 +123,7 @@ export function aiMaterialTotals(sfen) {
 }
 
 /**
- * 駒の損得の札の点数(docs/material-guide-design.mdの「成りの分」)。取った駒の差と、成りの分の差を、先手・後手ごとに返す。
+ * 駒の損得の札の点数(docs/design/material-guide-design.mdの「成りの分」)。取った駒の差と、成りの分の差を、先手・後手ごとに返す。
  * 差(自分−相手)は、浮かべる数字(moveMaterial)を足したものと同じになる: 歩を1枚取ると＋90(盤と持ち駒の合計の差なら＋180)、
  * 角が成ると＋90、角と馬の交換は馬の側が−90。
  * 盤と持ち駒の元の駒の値段の差は、取り合いのたびに2倍動くので半分にする。駒落ちの開始局面の差(startSfen)は、

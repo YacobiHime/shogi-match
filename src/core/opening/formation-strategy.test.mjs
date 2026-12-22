@@ -1,4 +1,4 @@
-// 自作の戦法の規則(docs/formation-detect-design.mdのF3)。相手の形・駒の通り道・戦型・手数の窓。
+// 自作の戦法の規則(docs/design/formation-detect-design.mdのF3)。相手の形・駒の通り道・戦型・手数の窓。
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
 import { CUSTOM_STRATEGY_RULES, formationMeta, mirrorSquare } from './formation-catalog.mjs';

@@ -1,5 +1,5 @@
 /**
- * Googleアカウントでの同期の進め方(docs/cloud-sync-design.mdの3章)。対局画面(ShogiMatchGame.vue)の準備の最初に呼ぶ。
+ * Googleアカウントでの同期の進め方(docs/design/cloud-sync-design.mdの3章)。対局画面(ShogiMatchGame.vue)の準備の最初に呼ぶ。
  * - 開いたとき・戻ってきたとき：クラウドの見出しを読んで、することを決める(cloud-sync.mjsのdecideSync)。
  * - 遊んでいるあいだ：60秒ごとに記録の指紋を見て、変わっていて3分たっていれば送る。画面が隠れたときは、変わっていればすぐ送る。
  * - 受け取ったら、置き換えてページを読み直す(引き継ぎと同じ)。
@@ -334,7 +334,7 @@ export function useCloudSync(options: { enabled: boolean; onChoose?: () => void;
   onMounted(() => {
     if (!hasWindow || !options.enabled) return;
     if (usable) window.addEventListener("storage", onStorage);
-    // 受け取られなかった引き継ぎコードの預け物を消す(docs/save-transfer-design.mdの6章)。開いた直後の通信と重ねない。
+    // 受け取られなかった引き継ぎコードの預け物を消す(docs/design/save-transfer-design.mdの6章)。開いた直後の通信と重ねない。
     if (canUseSaveCloud({ hostname, secure })) window.setTimeout(() => { void sweepTransferCodes(storage()).catch(() => 0); }, 5000);
     if (!state.value) return;
     const notice = state.value.notice;

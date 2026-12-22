@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const source = readFileSync(new URL('../../screens/disciple/ShogiDisciple.vue', import.meta.url), 'utf8');
 
-describe('観戦の結果発表の順番(docs/disciple-mode-design.mdの33-3)', () => {
+describe('観戦の結果発表の順番(docs/design/disciple-mode-design.mdの33-3)', () => {
   it('終局したら、終局の札→その日の結果発表→検討の順に段を進める', () => {
     expect(source).toMatch(/phase: "playing" \| "end" \| "result" \| "review";/);
     expect(source).toMatch(/current\.day = dayResultView\(state\.value\?\.lastEvent\);\s*current\.phase = "end";/);
@@ -35,7 +35,7 @@ describe('監視を始める順番', () => {
   });
 });
 
-describe('検討の盤(docs/disciple-mode-design.mdの33-4)', () => {
+describe('検討の盤(docs/design/disciple-mode-design.mdの33-4)', () => {
   it('検討の段は、1手ずつのボタン・手の一覧・グラフで好きな手へ動かせる', () => {
     expect(source).toMatch(/data-disciple-nav-first @click="goPly\(0\)"/);
     expect(source).toMatch(/data-disciple-nav-prev @click="goPly\(watch\.upto - 1\)"/);
@@ -58,7 +58,7 @@ describe('検討の盤(docs/disciple-mode-design.mdの33-4)', () => {
   });
 });
 
-describe('崩れ方の見立て(docs/disciple-mode-design.mdの33-5)', () => {
+describe('崩れ方の見立て(docs/design/disciple-mode-design.mdの33-5)', () => {
   it('印は盤面から決めた6つの崩れ方で、主・副・外れで答え、盤に取られた駒の赤い輪と相手の次の手の点線を出す', () => {
     expect(source).toMatch(/current\.marks = reviewMarks\(current\.entries, current\.side, \{ dan: eyeDan\(state\.value\?\.eye\), big: Boolean\(current\.plan\), start: current\.sfen \?\? "" \}\);/);
     expect(source).toMatch(/v-for="id in REVIEW_CAUSE_ORDER"/);
@@ -68,7 +68,7 @@ describe('崩れ方の見立て(docs/disciple-mode-design.mdの33-5)', () => {
   });
 });
 
-describe('見立てを面白くする(docs/disciple-mode-design.mdの33-6)', () => {
+describe('見立てを面白くする(docs/design/disciple-mode-design.mdの33-6)', () => {
   it('分かれ目さがしは外した(51章)。検討は印と棋譜から始める', () => {
     expect(source).not.toMatch(/seekHere|closeSeek|turningPoint|seeking/);
     expect(source).toMatch(/<polyline fill/);
@@ -95,7 +95,7 @@ describe('理由で指す棋士の考えの一言と読み筋(34-17・34-18)', (
   });
 });
 
-describe('観戦の盤の技の演出(docs/disciple-mode-design.mdの42章)', () => {
+describe('観戦の盤の技の演出(docs/design/disciple-mode-design.mdの42章)', () => {
   it('見せた手に駒音と帯を当て、弟子の大きな帯のあいだは次の手を待たせる', () => {
     expect(source).toMatch(/<WazaCutin v-if="watchCutin" :key="watchCutin\.id" :cutin="watchCutin" \/>/);
     expect(source).toMatch(/:waza-glow="watchGlow"/);
@@ -109,7 +109,7 @@ describe('観戦の盤の技の演出(docs/disciple-mode-design.mdの42章)', ()
   });
 });
 
-describe('重ねて開くシートは1つだけ(docs/disciple-mode-design.mdの50-1)', () => {
+describe('重ねて開くシートは1つだけ(docs/design/disciple-mode-design.mdの50-1)', () => {
   it('会・作戦帳・棋譜帳・詳細・スキル・一門のどれかを開いたら、ほかを閉じる', () => {
     expect(source).toMatch(/const sheetRefs = \{ detail: detailOpen, skills: skillsOpen, plans: plansOpen, book: bookOpen, society: societyOpen, ichimon: ichimonOpen \};/);
     expect(source).toMatch(/if \(other === "society"\) closeSociety\(\);\s*else ref\.value = false;/);

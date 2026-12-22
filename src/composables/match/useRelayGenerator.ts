@@ -20,7 +20,7 @@ const RELAY_MAX_TIME_MS = 2500;
 const PRO_MAX_TIME_MS = 4000;
 
 /*
- * 大会のほかの対局の中継の棋譜を作る(docs/tournament-relay-design.mdの1章・3章)。
+ * 大会のほかの対局の中継の棋譜を作る(docs/design/tournament-relay-design.mdの1章・3章)。
  * 残してある棋譜があればすぐ渡し、なければ、対局用とは別の軽いエンジンで、決まった勝ち負けと展開に沿って1手ずつ指す。
  * 作った手は、すぐにonMoveで渡す(再生は、作るのを待たずに始められる)。中継の画面を閉じたら止める。
  */
@@ -65,7 +65,7 @@ export function useRelayGenerator({ engineFactory, compact, storage }: RelayGene
         worker.setPosition(`startpos${moves.length ? ` moves ${moves.join(" ")}` : ""}`);
         return worker.go({ nodes, maxTimeMs, searchMoves });
       };
-      // 自分の対局(docs/mate-finish-design.md)は、棋譜を作らず、残した手を1手ずつ読み直す。
+      // 自分の対局(docs/design/mate-finish-design.md)は、棋譜を作らず、残した手を1手ずつ読み直す。
       const game = spec.kifu
         ? await replayKifuGame({ spec, search, onMove, isCancelled: () => id !== generation })
         : await playRelayGame({

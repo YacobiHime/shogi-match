@@ -1,6 +1,6 @@
 <template>
   <!--
-    数独(docs/brain-training-design.mdの16章)。段の札 → 問題を作る → 盤 → 解けた。
+    数独(docs/design/brain-training-design.mdの16章)。段の札 → 問題を作る → 盤 → 解けた。
     盤がいちばん大きく、道具(メモ・消す・戻す・ヒント)と数字のキーを下(横向きと広い画面では右)に置く。
     問題は毎回、種つきの乱数で作る(core/brain/brain-sudoku.mjs)。途中でやめても、次に開くと「つづきから」。
   -->

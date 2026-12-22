@@ -3,7 +3,7 @@ import { normalizeMyOpening, registerMyOpenings } from '../opening/my-openings.m
 import { LINE_MAX, LINE_MIN, bookRows, chooseBookCard, lineLimit, masterCardId, planCard, planSpec } from './disciple-plans.mjs';
 import { createDiscipleRun, discipleView, teachMasterOpening } from './disciple-run.mjs';
 
-// docs/custom-opening-design.mdの12章。師匠の定跡を弟子に教え、たどれる手数は作戦の能力値と熟練度で決まる。
+// docs/design/custom-opening-design.mdの12章。師匠の定跡を弟子に教え、たどれる手数は作戦の能力値と熟練度で決まる。
 const OPENING = /** @type {any} */ (normalizeMyOpening({
   id: 'my-test-0002', kind: 'strategy', label: '師匠の棒銀', blackMoves: ['2g2f', '2f2e', '3i3h', '3h2g', '2g2f'], rookStyle: 'static',
 }));

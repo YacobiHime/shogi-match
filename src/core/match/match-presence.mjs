@@ -1,6 +1,6 @@
 /**
  * 大会の対局画面で、相手の棋士を生きて見せ、ほかの対局の速報を流す(段階1)。画面に依存しない。
- * 設計は docs/tournament-match-presence-design.md の2章(相手の顔・一言・特殊能力の札)と4章(速報)。
+ * 設計は docs/design/tournament-match-presence-design.md の2章(相手の顔・一言・特殊能力の札)と4章(速報)。
  */
 import { attackStyleLabel, specialAbilityChips, traitMomentIds } from '../world/player-character.mjs';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
@@ -33,7 +33,7 @@ export function opponentMood(playerScore) {
 export function opponentVoice({ character = null, story = null, disciple = null } = {}) {
   if (story === HANANE) return 'hanane';
   if (story === YOSHIHIKO) return 'yoshihiko';
-  // 師匠の1年で育てた弟子(docs/disciple-mode-design.mdの32章)。師匠を「先生」と呼ぶ。
+  // 師匠の1年で育てた弟子(docs/design/disciple-mode-design.mdの32章)。師匠を「先生」と呼ぶ。
   if (disciple) return 'disciple';
   const style = attackStyleLabel(character?.attack);
   if (style.includes('攻め')) return 'attack';
@@ -64,7 +64,7 @@ const LINES = Object.freeze({
     win: 'ありがとうございました',
     loss: '負けました',
   },
-  // 羽音は敬語を使わない。口調は docs/hanane-character.md(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
+  // 羽音は敬語を使わない。口調は docs/guide/hanane-character.md(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
   hanane: {
     start: 'よろしく。いい将棋にしよう',
     ahead: 'このまま、決めるよ',
@@ -73,7 +73,7 @@ const LINES = Object.freeze({
     loss: '私の負け。……悔しいけど',
   },
   // 善彦は、中継の解説と同じ口調(「そうですね」「ちょっと」「〜かなと思います」。モデルの羽生善治・藤井聡太の対局後の話し方。
-  // docs/tournament-relay-design.mdの36・37・42・43章)。
+  // docs/design/tournament-relay-design.mdの36・37・42・43章)。
   yoshihiko: {
     start: 'よろしくお願いします',
     ahead: 'そうですね、少し、指しやすくなったかなという気はします',
@@ -184,7 +184,7 @@ export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {})
   const order = { oshi: 0, rival: 1, peer: 2, next: 3, upset: 4, plain: 5 };
   const items = games.filter(({ winner, loser }) => players[winner] && players[loser]).map((game) => ({ ...newsItem(game), pair: [game.winner, game.loser] }));
   return items.sort((a, b) => order[a.tone] - order[b.tone]).slice(0, NEWS_PER_GAME);
-  /** 1件の速報。pairは[勝者, 敗者](対局後の中継ボードで、速報で伝えた対局を終局した札にする。docs/tournament-relay-design.mdの35章)。 */
+  /** 1件の速報。pairは[勝者, 敗者](対局後の中継ボードで、速報で伝えた対局を終局した札にする。docs/design/tournament-relay-design.mdの35章)。 */
   function newsItem(game) {
     const { winner, loser } = game;
     const key = `news-${winner}-${loser}`;
@@ -216,7 +216,7 @@ export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {})
 }
 
 /**
- * 団体戦の仲間の局の速報(docs/team-battle-design.mdの4章の9)。決めておいた手数(at)で、席と勝ち負けとチームの星を知らせる。
+ * 団体戦の仲間の局の速報(docs/design/team-battle-design.mdの4章の9)。決めておいた手数(at)で、席と勝ち負けとチームの星を知らせる。
  * @param {any} run 団体戦の大会(pending.teamBoardsに仲間の局)
  */
 export function teamNews(run) {
@@ -270,7 +270,7 @@ export function newsDue(news, ply, shownCount) {
   return shownCount < due && shownCount < news.length ? news[shownCount] : null;
 }
 
-// ---- 中継(段階2): 勝率バーと控室の一言(docs/tournament-match-presence-design.mdの3章)
+// ---- 中継(段階2): 勝率バーと控室の一言(docs/design/tournament-match-presence-design.mdの3章)
 
 /** 控室が「形勢が動いた」と言う、勝率の変わり方(10%)。 */
 export const ROOM_SWING = 0.1;
@@ -334,7 +334,7 @@ export function roomComment({
   return null;
 }
 
-// ---- 終局の判子(段階3。docs/tournament-match-presence-design.mdの6章)
+// ---- 終局の判子(段階3。docs/design/tournament-match-presence-design.mdの6章)
 
 /**
  * 勝って終局したときに盤に押す判子。期の画面の節目の判子(ryuo-milestone.mjsのlastGameMilestone)と同じ言葉にする。
@@ -343,7 +343,7 @@ export function roomComment({
  *   mateTier?: string | null }} options
  *   crowned: 名人戦で名人になった(または防衛した)。weight: 対局の舞台の重さ(plain/big/title)。upset: 格上(2Lv以上強い相手)に勝った。
  *   mateTier: 詰ませて勝ったときの寄せの重さ(mate-finish.mjsのmateTier)。9手以上の寄せは判子を1段大きく、15手以上は紙吹雪も
- *   (docs/mate-finish-design.md。G:3-1 出来事の重さ)。
+ *   (docs/design/mate-finish-design.md。G:3-1 出来事の重さ)。
  * @returns {{ seal: string, title: string, size: "small" | "mid" | "big", confetti: boolean } | null}
  */
 export function finishStamp({ win, milestone = null, event = 'ryuo', crowned = false, weight = 'plain', upset = false, mateTier = null }) {
@@ -357,7 +357,7 @@ function baseFinishStamp({ milestone, event, crowned, weight, upset }) {
     const size = milestone.weight === 'max' ? 'big' : milestone.weight === 'big' ? 'mid' : 'small';
     return { seal: milestone.seal, title: milestone.title, size, confetti: milestone.weight === 'max' };
   }
-  // 格上(2Lv以上強い相手)に勝ったときは、それを一言で伝える(G:4-8 どれぐらい良いことをした？。docs/tournament-strength-spread-design.md)。
+  // 格上(2Lv以上強い相手)に勝ったときは、それを一言で伝える(G:4-8 どれぐらい良いことをした？。docs/design/tournament-strength-spread-design.md)。
   if (upset) return { seal: '勝ち', title: '格上に勝った！', size: weight === 'title' ? 'big' : 'mid', confetti: false };
   return { seal: '勝ち', title: '', size: weight === 'title' ? 'big' : weight === 'big' ? 'mid' : 'small', confetti: false };
 }

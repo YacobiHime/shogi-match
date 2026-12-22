@@ -1,5 +1,5 @@
 /**
- * 「つぎはこれ」の見立て(docs/home-next-adaptive-design.mdの3章・4章)。
+ * 「つぎはこれ」の見立て(docs/design/home-next-adaptive-design.mdの3章・4章)。
  * 段階1: レーティングと、最近の勝ち負け・Lvごとの勝ち負けから、勝ち越せそうな相手のLvと、勧める理由の1行を決める。
  * 段階2: 自由対局の中身の記録(core/skill/play-insight.mjs)から、内容の強さを見立てに混ぜ、復習の1問・弱点の練習を勧める。
  * 黙って難易度を変えない。勧めるだけで、選ぶのは本人(自由対局ではどのLvでも選べる)。画面に依存しない。
@@ -116,7 +116,7 @@ export function unbeatenCap(state) {
  *   via?: 'tutorial' | 'problems' | 'play', chapterId?: string, fromLessonId?: string, drill?: PracticeDrill,
  * }} PracticeStep
  *   rookは、matchupでは相手に指してもらう戦法、widenではプレイヤーが試す戦法。
- *   viaは弱点の練習の行き先(docs/first-play-design.mdの6-1): 教室の章(chapterIdの、fromLessonIdから)・問題集の5問(drill)・
+ *   viaは弱点の練習の行き先(docs/design/first-play-design.mdの6-1): 教室の章(chapterIdの、fromLessonIdから)・問題集の5問(drill)・
  *   今までの練習(play)。復習の1問と戦型の癖にはない
  * @typedef {{
  *   level: number, kind: string, title: string, reason: string, base: number, cap: number, handicapLevel: number | null,
@@ -159,7 +159,7 @@ const PRACTICE_TEXT = Object.freeze({
 });
 
 /**
- * 練習の行き先の教室の章(docs/first-play-design.mdの6-1)。bossは章の腕だめし。対局画面から教室の重いデータを読まないよう、
+ * 練習の行き先の教室の章(docs/design/first-play-design.mdの6-1)。bossは章の腕だめし。対局画面から教室の重いデータを読まないよう、
  * IDと名前だけをここに持つ(tutorial-curriculum.mjsと食い違わないことはテストで確かめる)。
  */
 export const PRACTICE_CHAPTERS = Object.freeze({
@@ -196,7 +196,7 @@ function ownRook(state) {
 }
 
 /**
- * 弱点の練習の行き先(docs/first-play-design.mdの6-1)。教室の章(腕だめしをまだクリアしていない最初の章) → 問題集の5問 →
+ * 弱点の練習の行き先(docs/design/first-play-design.mdの6-1)。教室の章(腕だめしをまだクリアしていない最初の章) → 問題集の5問 →
  * 今までの練習の順。教室の章を終えたあとは、前にその弱点で行った先が問題集なら今までの練習、ほかは問題集にし、交互に勧める。
  * @param {{ kind: string, count: number, problemId?: string, plies?: number }} weakness
  * @param {{ state: any, problemIds: Set<string> | null, tutorialLessons: any, lastVia: { [kind: string]: string } }} options
@@ -263,7 +263,7 @@ const gamesOf = (tally) => tally.wins + tally.losses + tally.draws;
 const rateOf = (tally) => (tally.wins + tally.losses ? tally.wins / (tally.wins + tally.losses) : 0);
 
 /**
- * 戦型の癖(docs/home-next-adaptive-design.mdの14章)。レーティングの対局の戦法の成績(player-ratingのusage)から。
+ * 戦型の癖(docs/design/home-next-adaptive-design.mdの14章)。レーティングの対局の戦法の成績(player-ratingのusage)から。
  * - matchup: 相手の戦法(居飛車・振り飛車)の片方に、勝率4割以下で、もう片方より2割以上低い(両方5局以上)
  * - widen: 自分の戦法が、戦型を記録した15局以上で、9割以上どちらかに偏っている
  * @param {any} state player-ratingの記録
@@ -351,7 +351,7 @@ function recommendMatch(state, content, insightGames = [], reward = null) {
     return { level, kind: 'first-win', title: `Lv.${level}に挑戦`, reason: `Lv.${played}に初勝利！ 次は1つ上へ`, base, cap, handicapLevel: null };
   }
   if (losses >= 3) {
-    // いちばん下の24級(Lv1)に勝てないときは、Lv0(練習相手。レーティングに数えない)と飛車落ち(docs/level-ladder-design.mdの3-4)。
+    // いちばん下の24級(Lv1)に勝てないときは、Lv0(練習相手。レーティングに数えない)と飛車落ち(docs/design/level-ladder-design.mdの3-4)。
     const level = played <= 1 ? 0 : clampLevel(played - 2);
     if (level < played) {
       return {
@@ -383,7 +383,7 @@ function withPromotion(state, plan) {
 }
 
 /**
- * 「対局する」の理由の1行(docs/home-next-adaptive-design.mdの13-4)。同じ状態なら同じ文にし、対局が1つ進むと変わるよう、
+ * 「対局する」の理由の1行(docs/design/home-next-adaptive-design.mdの13-4)。同じ状態なら同じ文にし、対局が1つ進むと変わるよう、
  * 候補をレーティングの対局の数で選ぶ: 最近5局の成績・前の対局・そのLvとの通算・次の級まで・良い内容・あと少しのご褒美。
  */
 export function normalReason(state, games, level, insightGames = [], reward = null) {
@@ -404,7 +404,7 @@ export function normalReason(state, games, level, insightGames = [], reward = nu
   if (goal) candidates.push(`${gradeName(goal.label)}まであとR${goal.remaining}。Lv.${level}で一歩ずつ`);
   const good = goodContentLine(insightGames);
   if (good) candidates.push(`${good}その調子でLv.${level}と`);
-  // あと少しのご褒美(★・着せ替え。docs/home-next-adaptive-design.mdの15章)。
+  // あと少しのご褒美(★・着せ替え。docs/design/home-next-adaptive-design.mdの15章)。
   if (reward) candidates.push(...nearRewardLines({ level, ...reward }));
   return candidates[(state?.games ?? 0) % candidates.length];
 }
@@ -413,7 +413,7 @@ export function normalReason(state, games, level, insightGames = [], reward = nu
 const GOOD_MIN_MOVES = 15;
 const GOOD_IMPROVEMENT = 0.75;
 /**
- * いちばん新しい対局の中身が良かったら、その1行(良い手の続き。docs/home-next-adaptive-design.mdの14章)。
+ * いちばん新しい対局の中身が良かったら、その1行(良い手の続き。docs/design/home-next-adaptive-design.mdの14章)。
  * 大きな悪手がなければ「前の局は大きな悪手なし！」、それまでの平均損失より25%以上少なければ「いつもより損の少ない内容」。
  */
 export function goodContentLine(insightGames) {
@@ -440,7 +440,7 @@ function recentRecordText(games) {
 }
 
 /**
- * 立て直しで勧める駒落ち。いちばん下の24級(Lv1)は飛車落ち、それより上は香落ち(docs/level-ladder-design.mdの3-4)。
+ * 立て直しで勧める駒落ち。いちばん下の24級(Lv1)は飛車落ち、それより上は香落ち(docs/design/level-ladder-design.mdの3-4)。
  * @param {number} level 連敗したLv
  * @returns {{ id: 'rook' | 'lance', label: string }}
  */
@@ -480,7 +480,7 @@ export function resultNextStep({ won, rated, level, lanceHandicap = false, handi
 export const INVITE_MIN_GAMES = 3;
 
 /**
- * 大会への誘い(docs/first-play-design.mdの6-2)。大会は主役なので、強くなる道の4段目を待たずに勧める。
+ * 大会への誘い(docs/design/first-play-design.mdの6-2)。大会は主役なので、強くなる道の4段目を待たずに勧める。
  * - ryuo: 竜王戦に出たことがなく、棋力が分かっていて(測定を終えたか、レーティングの対局が3局以上)、直前の2局で練習を勧めていない
  * - meijin: 竜王戦の期を1つ終え、名人戦に出たことがない
  * gradeは棋力の段級位の名前、difficultyは竜王戦のおすすめの難易度。

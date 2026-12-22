@@ -1,4 +1,4 @@
-// 大会のほかの対局の中継(docs/tournament-relay-design.md)。決まった勝ち負けと展開に沿って、エンジンで1手ずつ指した棋譜を作る。
+// 大会のほかの対局の中継(docs/design/tournament-relay-design.md)。決まった勝ち負けと展開に沿って、エンジンで1手ずつ指した棋譜を作る。
 // 勝ち負けは自動対局(ryuo-simulation.mjs)で先に決まっている。ここは、その展開(序盤・中盤・終盤のあとの形勢)を目標の線にして、
 // 損をする側が分かれ目で悪手を指し、勝つ側が最善を指すように手を選ぶ。手はどれも合法で、終局は投了か詰み、勝者は決まった勝者。
 // 持ち時間(1手の考えた時間・秒読み)と時刻(休憩・封じ手)も、ここで決める。エンジンの呼び出しは、引数のsearchに任せる(画面に依存しない)。
@@ -476,7 +476,7 @@ const KIFU_BOOK_PLY = 12;
 const KIFU_BOOK_LOSS = 80;
 
 /**
- * 指し終えた棋譜(自分の対局。my-games.mjsのmyRelaySpecのkifu)を1手ずつ読み、中継の棋譜の形にする(docs/mate-finish-design.md)。
+ * 指し終えた棋譜(自分の対局。my-games.mjsのmyRelaySpecのkifu)を1手ずつ読み、中継の棋譜の形にする(docs/design/mate-finish-design.md)。
  * 手は変えず、各局面の最善手・指した手の評価値・損・読み筋を付ける。考えた時間は残した秒数のまま。勝ち負けと終わり方も残したまま。
  * 止めたらnull。
  * @param {{
@@ -660,7 +660,7 @@ async function widerCandidates({ sfen, moves, legal, candidates, search, evaluat
 
 /** 棋士の、この局の戦法と囲い(定跡案内の戦法・囲いのid)。 */
 export function openingPlanOf(spec, side) {
-  // 師匠の1年の棋士は、定跡補助の戦法と囲いのidで作戦を受け取る(disciple-plans.mjsのplanSpec。docs/disciple-mode-design.mdの35章)。
+  // 師匠の1年の棋士は、定跡補助の戦法と囲いのidで作戦を受け取る(disciple-plans.mjsのplanSpec。docs/design/disciple-mode-design.mdの35章)。
   const direct = spec.plans?.[side];
   if (direct && (direct.strategyId || direct.castleId)) return { ...direct, chain: [...(direct.chain ?? [])] };
   const id = spec.openings?.[side];
@@ -709,7 +709,7 @@ const traitDegree = (character, id) => {
  * @param {ReturnType<typeof relayPlan>} plan
  */
 export function createRelayClock(spec, plan) {
-  // 師匠の1年の弟子の対局は、研修会・奨励会の決まり(spec.control。docs/disciple-mode-design.mdの38章)。
+  // 師匠の1年の弟子の対局は、研修会・奨励会の決まり(spec.control。docs/design/disciple-mode-design.mdの38章)。
   const control = spec.control ?? relayTimeControl({ event: spec.event, kind: spec.kind });
   const remaining = { black: control.main, white: control.main };
   const tempoRng = createRng(spec.seed ^ 0x7feb352d);

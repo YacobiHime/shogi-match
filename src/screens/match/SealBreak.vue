@@ -1,6 +1,6 @@
 <template>
   <!--
-    封じ手のあとの休憩(docs/seal-break-design.mdの2-3)。ボクシングのラウンドの合間のように、対局を止めてひと息つく全画面。
+    封じ手のあとの休憩(docs/design/seal-break-design.mdの2-3)。ボクシングのラウンドの合間のように、対局を止めてひと息つく全画面。
     ① 封じ手の札 → ② 1日目のまとめ(必ず出す・やこび姫の助言つき) → ③ ノベルの場面(台本があるときだけ) → ④ 2日目を始める／ここで中断。
     対局の盤は後ろで暗くしておく。段は親が保存し(リロード・中断のあとも続く)、ここは見せ方と進め方だけ。
   -->
@@ -60,7 +60,7 @@ import TitleDaySheet, { type DaySummaryView } from "./TitleDaySheet.vue";
 import { STAGE_CARD_MS } from "../../core/match/match-stage.mjs";
 
 type Step = "card" | "summary" | "novel" | "ready";
-/** まとめの「次へ」を押せるまで(ミリ秒。docs/seal-break-design.mdの4章)。 */
+/** まとめの「次へ」を押せるまで(ミリ秒。docs/design/seal-break-design.mdの4章)。 */
 const NEXT_LOCK_MS = 1000;
 
 const props = defineProps({

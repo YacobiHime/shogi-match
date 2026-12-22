@@ -773,7 +773,7 @@ const props = defineProps({
   /** ホームのはじめての案内で選んだ道(beginner・rules・player)。最初の問いの「おすすめ」に使う。 */
   welcomeChoice: { type: String, default: "" },
   /**
-   * 「つぎはこれ」の弱点の練習(docs/first-play-design.mdの6-1)で開いたときの章。fromLessonIdから先で、
+   * 「つぎはこれ」の弱点の練習(docs/design/first-play-design.mdの6-1)で開いたときの章。fromLessonIdから先で、
    * まだクリアしていない最初のレッスンをすぐ始める(鍵はかけない)。
    */
   startChapter: { type: Object as PropType<{ chapterId: string; fromLessonId?: string } | null>, default: null },
@@ -823,7 +823,7 @@ function toggleGlasses() {
 // ===== 分かるところから始める(設計17章) =====
 const PLACEMENT_QUESTION = "将棋、どのくらい知ってる？";
 const placements = TUTORIAL_PLACEMENTS;
-/** 「ルールは分かる」と答えた人は、札の代わりに1手詰めを1問解いて、始める場所を決める(docs/first-play-design.mdの4章)。 */
+/** 「ルールは分かる」と答えた人は、札の代わりに1手詰めを1問解いて、始める場所を決める(docs/design/first-play-design.mdの4章)。 */
 const placementCheck = !props.startChapter && shouldCheckPlacement(progress.value, { welcomeChoice: props.welcomeChoice, storageAvailable: Boolean(storage) });
 const placementOpen = ref(!props.startChapter && !placementCheck && shouldAskPlacement(progress.value, { welcomeChoice: props.welcomeChoice, storageAvailable: Boolean(storage) }));
 const recommendedPlacementId = recommendedPlacement(props.welcomeChoice);

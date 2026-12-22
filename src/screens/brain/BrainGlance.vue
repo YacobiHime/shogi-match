@@ -1,6 +1,6 @@
 <template>
   <!--
-    ちらっと盤(docs/brain-training-design.mdの3-1)。盤が一瞬だけ出て隠れる。真ん中の駒と、玉の方向を答える。
+    ちらっと盤(docs/design/brain-training-design.mdの3-1)。盤が一瞬だけ出て隠れる。真ん中の駒と、玉の方向を答える。
     答えは2回押すだけ(金か銀か・8方向)。両方押したらすぐ採点し、答えを盤で見せて次へ進む。
     variantが'symbols'なら、計算力の「ちらっと見る」(11-5)。白い紙に、真ん中の●か■と、まわりの★を見せる。
   -->
@@ -218,7 +218,7 @@ function judge() {
   lastCorrect.value = correct;
   emit("sound", correct ? "correct" : "miss");
   // 出ていた時間が約束と違った問題は、段の上げ下げにも使わない(数えない)。
-  // 3問続けて正解で1段上(正答率およそ8割。docs/brain-training-design.mdの14-3)。
+  // 3問続けて正解で1段上(正答率およそ8割。docs/design/brain-training-design.mdの14-3)。
   if (counted) stair.value = nextStair(stair.value, correct, { max: GLANCE_MAX_LEVEL, upAfter: SPEED_STAIR_UP });
   phase.value = "feedback";
   timers.push(setTimeout(advance, correct ? 900 : 1600));

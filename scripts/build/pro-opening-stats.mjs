@@ -1,4 +1,4 @@
-// プロの棋譜から、時代ごとの作戦の割合を数える(docs/disciple-mode-design.mdの40章のL1)。
+// プロの棋譜から、時代ごとの作戦の割合を数える(docs/design/disciple-mode-design.mdの40章のL1)。
 // 手元の棋譜(scripts/build/fetch-pro-kifu.mjsの.kifu-cache/)を戦型の判定(formation-tracker.mjs)にかけ、60手までに組んだ戦法・囲いから、
 // 棋士の得意戦法の目録(ryuo-data.mjsのOPPONENT_STYLES)のどれに当たるかを、先手・後手ごとに数える。
 // アプリに入れるのは数えた数だけ(src/data/pro-opening-eras.mjs)。棋譜は入れない。
@@ -107,7 +107,7 @@ if (isMain) {
   if (args.includes('--names')) console.log([...nameCount].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([n, c]) => `${n}:${c}`).join(' '));
   if (args.includes('--write')) {
     const body = groups.map((id) => `  ${id}: Object.freeze(${JSON.stringify(table[id])}),`).join('\n');
-    writeFileSync(OUT, `// 時代ごとの作戦の数(docs/disciple-mode-design.mdの40章のL1)。scripts/build/pro-opening-stats.mjs --writeで作る。手で書き換えない。
+    writeFileSync(OUT, `// 時代ごとの作戦の数(docs/design/disciple-mode-design.mdの40章のL1)。scripts/build/pro-opening-stats.mjs --writeで作る。手で書き換えない。
 // 将棋DB2のプロの棋譜(私的利用)を戦型の判定にかけ、60手までに組んだ形から得意戦法の目録(ryuo-data.mjsのOPPONENT_STYLES)のidに寄せて数えた。
 // 棋譜そのものは入れていない。gamesは数えた局の数、black・whiteは先手・後手ごとの数(other-static・other-rangingは目録に当たらない居飛車・振り飛車)。
 // edo=江戸、early=明治〜昭和前期(1960年まで)、showa=昭和後期(1988年まで)、heisei=平成(2018年まで)、reiwa=令和、shoreikai=奨励会。

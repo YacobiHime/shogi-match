@@ -1,6 +1,6 @@
 <template>
   <!--
-    名人戦の五重塔(docs/meijin-design.mdの7章)。1階がC級2組、5階がA級、上の相輪の座が名人。
+    名人戦の五重塔(docs/design/meijin-design.mdの7章)。1階がC級2組、5階がA級、上の相輪の座が名人。
     自分の駒は、いまのクラスの階に立つ。竜王への道の山と同じドット絵の空。
   -->
   <div class="meijin-pagoda" data-pagoda>

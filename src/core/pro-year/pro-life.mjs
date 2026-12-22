@@ -1,4 +1,4 @@
-// 棋士の暮らし(docs/pro-year-design.mdの10章)。棋士の1年の、公式戦のあいだの日の遊び(研究会・将棋まつり)と、
+// 棋士の暮らし(docs/design/pro-year-design.mdの10章)。棋士の1年の、公式戦のあいだの日の遊び(研究会・将棋まつり)と、
 // 対局料・賞金・研究の道具の表。日付と表だけを持つ純粋な処理で、1年の進め方(pro-year.mjs)からも画面からも呼ぶ。
 // 金額はゲームの値(実物は非公表のものが多い。単位は万円)。
 
@@ -123,7 +123,7 @@ export function studyDaysBetween(from, until, busy = new Set()) {
   return days;
 }
 
-/** 研究会の言葉(羽音は敬語と「！」なし。docs/hanane-character.md)。 */
+/** 研究会の言葉(羽音は敬語と「！」なし。docs/guide/hanane-character.md)。 */
 export const STUDY_TEXT = Object.freeze({
   label: '研究会 練習対局',
   eventText: '研究会',

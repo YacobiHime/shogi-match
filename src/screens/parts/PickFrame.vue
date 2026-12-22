@@ -1,8 +1,8 @@
 <template>
   <!--
-    選ぶ画面の枠(docs/story-mode-design.mdの1章。参考の画像は将棋のゲームの「ストーリー選択」)。
+    選ぶ画面の枠(docs/design/story-mode-design.mdの1章。参考の画像は将棋のゲームの「ストーリー選択」)。
     左上に戻るボタンと題名の札、右上に案内の一文、左に選んでいるものの人物の立ち絵、右にタブと白い一覧の板。
-    決める操作(「出場する」など)があるときだけ、一覧の板の右下にボタンを置く。ゲーム機のような操作の案内の帯は置かない(docs/story-mode-design.mdの7章)。
+    決める操作(「出場する」など)があるときだけ、一覧の板の右下にボタンを置く。ゲーム機のような操作の案内の帯は置かない(docs/design/story-mode-design.mdの7章)。
     縦長の画面では、立ち絵は題名の札の右に胸から上を小さく出し、一覧を画面の幅いっぱいにする。
     物語のストーリー選択(ShogiStory.vue)と、団体戦の形式選び・出場の画面(ShogiTeamBattle.vue)で使う。
   -->
@@ -116,7 +116,7 @@ const props = defineProps({
   tone: { type: String, default: "pink" },
   /** 決める操作(primaryのものだけ、板の右下のボタンにする)。戻るは左上のボタン(押すとaction 'back')。 */
   actions: { type: Array as PropType<Action[]>, default: () => [] },
-  /** 左上の戻るボタンの言葉(どの画面も「戻る」。docs/return-path-design.mdの4章)。 */
+  /** 左上の戻るボタンの言葉(どの画面も「戻る」。docs/design/return-path-design.mdの4章)。 */
   backLabel: { type: String, default: "戻る" },
   assetBaseUrl: { type: String, default: "." },
   /** 題名の札のid(外の画面のaria-labelledbyが指すとき)。 */

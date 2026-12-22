@@ -1,6 +1,6 @@
 <template>
   <!--
-    頭の中の盤(docs/brain-training-design.mdの3-3)。駒を覚える → 駒が消え、指し手が文字で流れる → 問いに答える。
+    頭の中の盤(docs/design/brain-training-design.mdの3-3)。駒を覚える → 駒が消え、指し手が文字で流れる → 問いに答える。
     答えのあとは、指したあとの盤を見せて、どこにいたかを確かめられる(失敗の理由が見える。D:7-2)。
   -->
   <section class="brain-game brain-mental" aria-label="頭の中の盤" data-brain-mental>

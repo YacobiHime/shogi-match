@@ -1,7 +1,7 @@
 // 竜王戦の物語の人物。名簿の乱数の棋士とは別に、決まった名前・強さ・個性・台詞を持つ。
 // - 天鷺羽音(あまさぎ はのん): プレイヤーのライバル。三段リーグを突破した新四段の女子高生。
 // - 天鷺善彦(あまさぎ よしひこ): 羽音の父。史上最強と言われる、竜王を含む六冠のオールラウンダー。絵と台詞はない。
-// 登場する人物はすべて架空。設計は docs/hanane-rival-design.md。画面に依存しない。
+// 登場する人物はすべて架空。設計は docs/design/hanane-rival-design.md。画面に依存しない。
 
 import { GROUP_MEAN_RATING, GROUP_RATING_SPREAD } from './ryuo-strength.mjs';
 import { styleEntry } from './ryuo-repertoire.mjs';
@@ -20,7 +20,7 @@ export const HANANE_GRUDGE_RATING = 40;
 /** 羽音の絵。37×80ドットを8倍にした、劣化のない透過webp。差し替えたらversionを上げる。 */
 export const HANANE_SPRITE = Object.freeze({ file: 'hanane-mini.webp', version: 1, dots: { width: 37, height: 80 } });
 /**
- * 羽音の立ち絵(イラスト。4つの表情。docs/hanane-rival-design.mdの12章)。対局画面の開幕の札だけで使い、ほかはドット絵(HANANE_SPRITE)。public/characters/に、全身(662×2325)と小さい画面用の-320(265×930)。
+ * 羽音の立ち絵(イラスト。4つの表情。docs/design/hanane-rival-design.mdの12章)。対局画面の開幕の札だけで使い、ほかはドット絵(HANANE_SPRITE)。public/characters/に、全身(662×2325)と小さい画面用の-320(265×930)。
  * neutral: 口を結んだ無表情、smile: 小さな微笑み、gentle: 目を細めたやわらかい笑み、worried: 困り顔。差し替えたらversionを上げる。
  */
 export const HANANE_PORTRAIT = Object.freeze({
@@ -230,7 +230,7 @@ export function hananeGrudgeBonus(member, vsUser) {
 
 /**
  * 羽音の台詞。場面ごとに候補を並べ、対局の回数で順に回す(同じ文を続けて出さない)。
- * 書き方: docs/hanane-character.mdの口調(ノベルの設定から写したもの。ノベルはミステリーの部分だけ使わない)。淡々としているが、素っ気なく聞こえない程度に親しみを込める。
+ * 書き方: docs/guide/hanane-character.mdの口調(ノベルの設定から写したもの。ノベルはミステリーの部分だけ使わない)。淡々としているが、素っ気なく聞こえない程度に親しみを込める。
  * 「よ」「でしょ」「ね」で終え、「へえ」「なるほど」「そっか」をはさむ。感嘆符を使わない。敬語を使わない
  * (「です・ます」「よろしくお願いします」「負けました」も言わない)。プレイヤーは「君」。
  * 勝敗と対戦歴だけで選ぶので、個別の指し手・読み筋・研究内容を決めつけない。

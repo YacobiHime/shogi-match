@@ -1,5 +1,5 @@
 /**
- * ホームの「強くなる道」(docs/home-roadmap-design.md)。やこび姫と強くなる5つの段を、保存してある記録だけで決める。
+ * ホームの「強くなる道」(docs/design/home-roadmap-design.md)。やこび姫と強くなる5つの段を、保存してある記録だけで決める。
  * 前の段を終えていなくても、後の段の条件を満たしていれば、その段も終えたことにする(遊び方の順番を押しつけない)。
  * 画面から独立した純粋な処理にして、単体テストで確かめる。
  */
@@ -45,7 +45,7 @@ function passed(tutorialProgress, lessonId) {
  */
 export function homeRoadmap(records = {}) {
   const { tutorialProgress, ratedGames = 0, problemsSolved = 0, ryuoPlayed = false, welcomeChoice = "", measured = false } = records;
-  // 答えごとに終えたことにする段(docs/first-play-design.mdの3章): ルールは分かる・少し指せる・よく指しているは駒を覚える段、
+  // 答えごとに終えたことにする段(docs/design/first-play-design.mdの3章): ルールは分かる・少し指せる・よく指しているは駒を覚える段、
   // 少し指せる・よく指しているは測定を終えたら初めての対局の段、よく指しているは詰みの段も。
   const experienced = ["rules", "some", "player"].includes(welcomeChoice);
   const measuredPlayer = (welcomeChoice === "some" || welcomeChoice === "player") && measured;

@@ -1,5 +1,5 @@
 /**
- * 相棒（docs/jantama-reference-design.mdの11章）。
+ * 相棒（docs/design/jantama-reference-design.mdの11章）。
  *
  * 選んだ相棒が、対局の勝負どころと結果の窓で一言かける。相棒は強さを変えない。
  * はじめはやこび姫（今のまま。掛け声を足さない）。羽音・百花は出会うと選べる。
@@ -46,7 +46,7 @@ export const TOURNAMENT_LINE_LEVEL = 4;
 export const MIN_BOND_PLIES = 10;
 
 /**
- * last: 最後のCPUとの対局(ホームの相棒が話題にする。docs/jantama-reference-design.mdの22-4)。
+ * last: 最後のCPUとの対局(ホームの相棒が話題にする。docs/design/jantama-reference-design.mdの22-4)。
  * @typedef {{ at: number, outcome: 'win' | 'loss' | 'draw', mate: number, god: number, feat: string }} PartnerLastGame
  * @typedef {{ selected: string, met: Record<string, boolean>, bonds: Record<string, number>, last?: PartnerLastGame | null }} PartnerState
  */

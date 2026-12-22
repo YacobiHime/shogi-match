@@ -1,5 +1,5 @@
 /**
- * 棋力テストの手筋の問題で使う、名前の付いた手筋の形(docs/skill-assessment-design.mdの10-5)。
+ * 棋力テストの手筋の問題で使う、名前の付いた手筋の形(docs/design/skill-assessment-design.mdの10-5)。
  * 盤の形だけで判定する(良い手かどうかは見ない。効き目は問題を作るときに読み筋で確かめる)。
  * IDは手筋図鑑(core/dex/reference-dex.mjs)か用語辞典(data/shogi-glossary.mjs)の項目と同じにする。
  * 図鑑は重いので、名前と一言はここにも書く(テストで図鑑の一言と一致を確かめる)。

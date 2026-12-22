@@ -1,6 +1,6 @@
 /**
  * 大会の札の一言(いまどこまでか)。大会の選択の画面(ShogiTournament.vue)と、
- * スマホのホームの「あそぶ」のタブ(docs/home-roadmap-design.mdの9章)で同じ言葉を出す。
+ * スマホのホームの「あそぶ」のタブ(docs/design/home-roadmap-design.mdの9章)で同じ言葉を出す。
  * 画面・保存に依存しない。渡す値は、どちらも対局画面が持っている大会の記録と画面の形。
  */
 import { CLASSES as KENSHUKAI_CLASSES } from './kenshukai.mjs';

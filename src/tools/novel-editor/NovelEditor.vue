@@ -47,7 +47,7 @@
           </ul>
         </section>
         <section class="ne__panel" aria-label="演出の早見表">
-          <h2>早見表 <small>(くわしくは docs/novel-authoring-guide.md)</small></h2>
+          <h2>早見表 <small>(くわしくは docs/guide/novel-authoring-guide.md)</small></h2>
           <dl class="ne__sheet">
             <template v-for="group in cheatSheet" :key="group.title">
               <dt>{{ group.title }}</dt>

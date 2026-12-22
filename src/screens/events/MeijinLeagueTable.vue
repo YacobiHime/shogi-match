@@ -1,6 +1,6 @@
 <template>
   <!--
-    順位戦のリーグ表(docs/meijin-design.mdの7章)。行は今期の順位(勝ち数、同じなら前期の順位)。
+    順位戦のリーグ表(docs/design/meijin-design.mdの7章)。行は今期の順位(勝ち数、同じなら前期の順位)。
     自分の行は琥珀、次の相手は朱。昇級ラインと、降級点(降級)ラインに線を引く。表は枠の中だけを動かす(U:7-5)。
   -->
   <div ref="frameEl" class="meijin-table" data-league-table>
@@ -32,7 +32,7 @@
               <span v-else-if="row.next" class="meijin-table__tag meijin-table__tag--next">次の相手</span>
               <span v-if="row.story === 'hanane'" class="meijin-table__tag meijin-table__tag--rival">ライバル</span>
               <span v-if="row.points" class="meijin-table__tag meijin-table__tag--point" :aria-label="`降級点${row.points}`">{{ "▼".repeat(row.points) }}</span>
-              <!-- 回戦の中継ボード(docs/tournament-relay-design.mdの22章): いま指している対局の何手目と、この棋士の側の勝率。押すと中継。 -->
+              <!-- 回戦の中継ボード(docs/design/tournament-relay-design.mdの22章): いま指している対局の何手目と、この棋士の側の勝率。押すと中継。 -->
               <button
                 v-if="live[row.id]"
                 type="button"

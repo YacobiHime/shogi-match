@@ -3,7 +3,7 @@ import { NOVEL_BACKGROUNDS, NOVEL_MAX_LINES, NOVEL_PEOPLE, TEAM_SCENES, momentSc
 
 const KEIGO = /です|ます|ございます|よろしくお願いします|ありがとうございました|負けました/;
 
-describe('団体戦のノベルの場面(docs/team-battle-design.mdの6章)', () => {
+describe('団体戦のノベルの場面(docs/design/team-battle-design.mdの6章)', () => {
   it('どの場面も12行まで。話す人・表情・背景は決まったものだけ', () => {
     for (const scene of Object.values(TEAM_SCENES)) {
       expect(scene.lines.length, scene.id).toBeGreaterThan(0);
@@ -17,7 +17,7 @@ describe('団体戦のノベルの場面(docs/team-battle-design.mdの6章)', ()
     }
   });
 
-  it('羽音は敬語と「！」を使わない(docs/hanane-character.md)', () => {
+  it('羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)', () => {
     for (const scene of Object.values(TEAM_SCENES)) {
       for (const entry of scene.lines.filter(({ who }) => who === 'hanane')) {
         expect(entry.text, `${scene.id}: ${entry.text}`).not.toMatch(KEIGO);
@@ -60,7 +60,7 @@ describe('団体戦のノベルの場面(docs/team-battle-design.mdの6章)', ()
     }
   });
 
-  it('高校は地区大会・県大会の始めに場面。決勝トーナメントと決勝の前は全国大会だけ(docs/team-battle-design.mdの15章)', () => {
+  it('高校は地区大会・県大会の始めに場面。決勝トーナメントと決勝の前は全国大会だけ(docs/design/team-battle-design.mdの15章)', () => {
     const view = (over) => ({ format: 'school', phase: 'ko', stage: 'district', seen: [], next: { label: '地区大会 1回戦', games: [] }, ...over });
     expect(teamMomentFor(view())).toBe('school-district');
     expect(teamMomentFor(view({ seen: ['school-district'] }))).toBe('');
@@ -78,7 +78,7 @@ describe('団体戦のノベルの場面(docs/team-battle-design.mdの6章)', ()
   });
 });
 
-describe('立ち絵の身長差(docs/novel-scene-design.mdの8・9章)', () => {
+describe('立ち絵の身長差(docs/design/novel-scene-design.mdの8・9章)', () => {
   it('羽音147cm・百花158cmの差を少し縮めて見せ(実際の差の6割)、1人のときはそのままの大きさ', () => {
     expect(portraitScale('momoka', ['hanane', 'momoka'])).toBe(1);
     expect(portraitScale('hanane', ['hanane', 'momoka'])).toBeCloseTo(1 - (1 - 147 / 158) * 0.6, 5);

@@ -119,7 +119,7 @@ describe('対局の舞台(大会の1局を見分ける形)', () => {
   });
 });
 
-describe('背景の景色(docs/tournament-match-presence-design.mdの5章)', () => {
+describe('背景の景色(docs/design/tournament-match-presence-design.mdの5章)', () => {
   const plain = (pending, extra = {}) => describeMatchStage({ event: extra.event ?? 'ryuo', season: { no: 1, players, pending: { opponentId: 'p1', ...pending }, ...extra.season } });
   it('竜王戦は、組・決勝トーナメント・挑戦者決定戦で山の上へ。タイトル戦は金屏風', () => {
     expect(plain({ kind: 'game', phase: 'ranking' }).scenery).toBe('foot');
@@ -155,7 +155,7 @@ describe('背景の景色(docs/tournament-match-presence-design.mdの5章)', () 
   });
 });
 
-describe('封じ手の予告(docs/seal-break-design.mdの2-1)', () => {
+describe('封じ手の予告(docs/design/seal-break-design.mdの2-1)', () => {
   it('先手は3→2→1→次の手が封じ手→空', async () => {
     const { sealCountdown, stageDayLabel } = await import('./match-stage.mjs');
     const title = { twoDay: true };

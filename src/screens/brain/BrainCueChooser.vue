@@ -1,6 +1,6 @@
 <template>
   <!--
-    いつ稽古するか(実行意図。docs/brain-training-design.mdの14-4の柱3、14-3のB29)。
+    いつ稽古するか(実行意図。docs/design/brain-training-design.mdの14-4の柱3、14-3のB29)。
     最初の稽古を終えた成績表で1回だけと、入口の「変える」から。押すとすぐ決まる(確認は出さない)。
   -->
   <section class="brain-cue" aria-label="いつ稽古するか" data-brain-cue>

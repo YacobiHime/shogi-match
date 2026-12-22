@@ -1,6 +1,6 @@
 <template>
   <!--
-    記憶力の場所法の学校と毎日の練習(docs/brain-training-design.mdの11-6)。自分の宮殿の場所に、覚えるものを場所とからんで動く絵にして置き、
+    記憶力の場所法の学校と毎日の練習(docs/design/brain-training-design.mdの11-6)。自分の宮殿の場所に、覚えるものを場所とからんで動く絵にして置き、
     場所をたどって思い出す。講1〜9で方法を身につけ、講3を終えると毎日の練習(前の回の言葉・宮殿に置く・数字)が開く。
   -->
   <section class="brain-game brain-palace" aria-label="記憶の宮殿" data-brain-palace>
@@ -26,7 +26,7 @@
           </button>
         </li>
       </ol>
-      <!-- 実用コース(docs/brain-training-design.mdの17章)。講4のあとに開く。本当に役立つものを最後まで覚えきる。 -->
+      <!-- 実用コース(docs/design/brain-training-design.mdの17章)。講4のあとに開く。本当に役立つものを最後まで覚えきる。 -->
       <p class="brain-section-title brain-palace__course-head"><span>実用コース</span></p>
       <button
         type="button"

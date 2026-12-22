@@ -1,5 +1,5 @@
 /**
- * 研究モードの検討の見せ方(docs/research-mode-design.mdの3-3)。エンジンの候補を、読み筋の表・矢印・勝率のバー・
+ * 研究モードの検討の見せ方(docs/design/research-mode-design.mdの3-3)。エンジンの候補を、読み筋の表・矢印・勝率のバー・
  * やこび姫の一言の形にする。画面に依存しない。
  */
 
@@ -138,7 +138,7 @@ export function himeLine(rows, { settled = true } = {}) {
 }
 
 /**
- * 相手の手を自動で指すか、まだ待つかを決める(docs/research-mode-design.mdの10章)。
+ * 相手の手を自動で指すか、まだ待つかを決める(docs/design/research-mode-design.mdの10章)。
  * 考える長さが過ぎるか読み終えたら、候補の1番を指す。読み終えても候補がない(詰んでいる・読めない)なら指さない。
  * @param {{ rows?: { usi: string }[], searching: boolean, waitedMs: number, waitMs: number }} input
  * @returns {{ kind: "wait" } | { kind: "move", usi: string } | { kind: "none" }}

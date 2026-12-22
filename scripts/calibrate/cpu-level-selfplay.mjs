@@ -2,7 +2,7 @@
 // 使い方:
 //   node scripts/calibrate/cpu-level-selfplay.mjs --players L1,L5,L10 [--games 40] [--gap 2] [--workers 8] [--out result.json]
 //   選手はL<レベル>、D<読み>-<作戦>-<安定>-<詰み>(師匠の1年の弟子。+fujii-curveのようにスキルを足せる)、
-//   R<読み>-<作戦>-<安定>-<詰み>(評価関数を使わず理由で指す棋士。能力値のLv12〜49。docs/disciple-mode-design.mdの34章)、
+//   R<読み>-<作戦>-<安定>-<詰み>(評価関数を使わず理由で指す棋士。能力値のLv12〜49。docs/design/disciple-mode-design.mdの34章)、
 //   S<深さ>(m)(t<ミリ秒>)(全部の手を読む論理の探索。mは駒の損得だけ。34-15)、
 //   T<読み>-<作戦>-<安定>-<詰み>(理由で指す棋士の考え方。34-16)、G(棋力測定の指導対局の相手。skill-measure-designの13章)、s<技量>(例: s0.3)、e<もとの校正のLv>(小数可、例: e12.5)、old<旧識別値>(2026-09-26版の設定、例: old6000)で指定する。
 //   末尾にn<nodes>を付けると探索量だけを差し替える(例: L40n2000000)。
@@ -78,7 +78,7 @@ export function strengthForPlayer(spec) {
     }
     return { ...base, logicHybrid: hybrid[2] === "hybrid" };
   }
-  // prev: docs/cpu-human-model-design.mdの14章の前の版(候補数12・A級とB級を分けない今までの悪手の回数)。比べる用。
+  // prev: docs/design/cpu-human-model-design.mdの14章の前の版(候補数12・A級とB級を分けない今までの悪手の回数)。比べる用。
   const prev = spec.match(/^(.+)prev$/);
   if (prev) {
     const base = strengthForPlayer(prev[1]);
@@ -99,7 +99,7 @@ export function strengthForPlayer(spec) {
     if (!base.human?.belief) return base;
     return { ...base, human: { ...base.human, belief: { ...base.human.belief, mateSight: base.human.belief.mateSight + Number(sight[2]) } } };
   }
-  // nobelief: 信念の式(docs/cpu-human-model-design.mdの13-3)を外し、評価値と好みで比べる。校正用。
+  // nobelief: 信念の式(docs/design/cpu-human-model-design.mdの13-3)を外し、評価値と好みで比べる。校正用。
   const noBelief = spec.match(/^(.+)nobelief$/);
   if (noBelief) {
     const base = strengthForPlayer(noBelief[1]);
@@ -123,7 +123,7 @@ export function strengthForPlayer(spec) {
   if (noRisk) return { ...strengthForPlayer(noRisk[1]), riskAttitude: 0 };
   const nodesOverride = spec.match(/^(.+?)n(\d+)$/);
   if (nodesOverride) return { ...strengthForPlayer(nodesOverride[1]), nodes: Number(nodesOverride[2]) };
-  // D<読み>-<作戦>-<安定>-<詰み>(+スキル): 師匠の1年の弟子(docs/disciple-mode-design.mdの22章)。
+  // D<読み>-<作戦>-<安定>-<詰み>(+スキル): 師匠の1年の弟子(docs/design/disciple-mode-design.mdの22章)。
   // mf: 詰みを見つける確率(大会の棋士と同じ。player-character.mjsのbaseMateFinding)を付ける(例: L30mf)。弟子と比べる用。
   const withMate = spec.match(/^(L\d+)mf$/);
   if (withMate) {
@@ -140,7 +140,7 @@ export function strengthForPlayer(spec) {
   // 末尾のkを付けると、プロの序盤の手(40-9)を使わずに指す(例: T45-45-45-45bk)。
   // 末尾のwを付けると、形の点を手で決めた重み(40章のL2の前)で読む(例: T45-45-45-45bw)。
   // 末尾のhを付けると、プロの棋譜から数えた手の好み(40章のL3)を使わずに指す(例: T45-45-45-45bh)。
-  // 末尾のuを付けると、往復を除く・誰でも知る形の点の下限・見て分かる捨て駒を外す(docs/magic-move-design.mdの6章)前の版で指す(例: T12-12-12-12bu)。
+  // 末尾のuを付けると、往復を除く・誰でも知る形の点の下限・見て分かる捨て駒を外す(docs/design/magic-move-design.mdの6章)前の版で指す(例: T12-12-12-12bu)。
   // 末尾のmを付けると、妙手のスキル(5章。確率0.5)を持たせる(例: T30-30-30-30bm)。
   const thinkSpec = spec.match(/^T(\d+)-(\d+)-(\d+)-(\d+)(b)?(c)?(h)?(w)?(k)?(u)?(m)?$/);
   if (thinkSpec) {
@@ -166,7 +166,7 @@ export function strengthForPlayer(spec) {
     if (reasonSpec[6]) profile.readNodes = Number(reasonSpec[6]);
     return { reasonProfile: profile, reasonTimeMs: reasonSpec[7] ? Number(reasonSpec[7]) : 800, nodes: 0 };
   }
-  // G: 棋力測定の指導対局の相手(docs/skill-measure-design.mdの13章)。強めに候補を読み、帯へ寄せる手・問いの手を選ぶ。
+  // G: 棋力測定の指導対局の相手(docs/design/skill-measure-design.mdの13章)。強めに候補を読み、帯へ寄せる手・問いの手を選ぶ。
   if (spec === "G") return { guided: true, nodes: GUIDE_SEARCH.nodes, multiPv: GUIDE_SEARCH.multiPv };
   if (/^L\d+$/.test(spec)) {
     const preset = CPU_STRENGTH_PRESETS.find(({ level }) => level === Number(spec.slice(1)));

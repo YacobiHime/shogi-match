@@ -1,5 +1,5 @@
 /**
- * 危機感知センサー(docs/coach-advice-expansion-design.mdの12章)。相手が指した直後に、取られて損をする自分の駒
+ * 危機感知センサー(docs/design/coach-advice-expansion-design.mdの12章)。相手が指した直後に、取られて損をする自分の駒
  * (相手の今の手で当たりが掛かった駒)を見つけ、盤の赤い輪とやこび姫の一言で知らせる。相手の狙い(coach-reason.mjsのthreatAdvice)の強化版。
  * - CPU(ロジックAI)と同じ取り合いの計算(exchange-eval.mjs)だけで決める。エンジンの読みを待たないので、知らせが遅れない。
  * - 歩は数えない(歩の当たりは多く、言いすぎる)。守りが足りていて取られても損をしない駒は言わない。

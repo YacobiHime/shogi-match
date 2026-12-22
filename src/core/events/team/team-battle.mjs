@@ -1,4 +1,4 @@
-// 団体戦(docs/team-battle-design.md)。羽音と組んで出る、高校の団体戦(全国高校将棋団体戦)とプロの早指し団体戦。
+// 団体戦(docs/design/team-battle-design.md)。羽音と組んで出る、高校の団体戦(全国高校将棋団体戦)とプロの早指し団体戦。
 // 画面・保存の仕組み・暦に依存しない。研修会(kenshukai.mjs)と同じく、1つの大会(run)を作って、プレイヤーの1局ずつ進める。
 // 仲間とほかのチームの対局は、レーティングの勝率(ryuo-simulation.mjsのsimulateMemberGame)で決める。
 
@@ -23,8 +23,8 @@ export const TEAM_MOMOKA_ID = 'momoka';
 export const USER_TEAM = 'T0';
 
 /**
- * 高校の団体戦の、自分たちの学校(羽音と百花が通う)。燈ヶ丘(ともりがおか)高校(ノベルと同じ舞台。docs/novel-reference.mdの2章)。
- * 読み仮名は、はじめて出る誘いの場面に添える(docs/team-battle-design.mdの13章)。
+ * 高校の団体戦の、自分たちの学校(羽音と百花が通う)。燈ヶ丘(ともりがおか)高校(ノベルと同じ舞台。docs/guide/novel-reference.mdの2章)。
+ * 読み仮名は、はじめて出る誘いの場面に添える(docs/design/team-battle-design.mdの13章)。
  */
 export const SCHOOL_NAME = '燈ヶ丘高校';
 /** 学校の名前の読み。 */
@@ -77,7 +77,7 @@ export const TEAM_FORMAT_IDS = Object.freeze(Object.keys(TEAM_FORMATS));
 export const teamFormat = (id) => TEAM_FORMATS[id] ?? TEAM_FORMATS.school;
 
 /**
- * 高校の団体戦の段階(docs/team-battle-design.mdの15章)。地区大会で決勝に進めば県大会、県大会で優勝すれば全国大会。
+ * 高校の団体戦の段階(docs/design/team-battle-design.mdの15章)。地区大会で決勝に進めば県大会、県大会で優勝すれば全国大会。
  * meanは、その段階のほかの学校の選手の真ん中(全国より弱い。地区大会は易しく、全国に近づくほど強くなる。D:4-4)。
  * placeBaseは最高成績の比べ方(小さいほど良い。全国1〜99、県大会100番台、地区大会200番台)。
  */
@@ -478,7 +478,7 @@ function setGameWinner(run, match, game, winner) {
   finishIfDecided(run, match);
 }
 
-/** 仲間の局を知らせる手数(自分の対局の手数。docs/team-battle-design.mdの19章の1)。 */
+/** 仲間の局を知らせる手数(自分の対局の手数。docs/design/team-battle-design.mdの19章の1)。 */
 export const REVEAL_MIN_PLY = 28;
 export const REVEAL_MAX_PLY = 80;
 
@@ -912,7 +912,7 @@ function teamOpponentLevel(run, opponent) {
 }
 
 /**
- * 団体戦の途中で難易度(世界)を変える(docs/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
+ * 団体戦の途中で難易度(世界)を変える(docs/design/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
  * @param {any} run
  * @param {{ difficulty: number, world: number }} next
  */
@@ -1311,7 +1311,7 @@ function knockoutViewOf(run, ko, champion = null) {
 }
 
 /**
- * トーナメント表(竜王戦と同じRyuoBracket.vueの形。docs/team-battle-design.mdの22章)。
+ * トーナメント表(竜王戦と同じRyuoBracket.vueの形。docs/design/team-battle-design.mdの22章)。
  * 初めの組み合わせ(ko.slots)から決勝までの山を全部作り、まだの回戦は「準決勝の勝者」の札で見せる。
  * 指した回戦の札は試合のid、まだの札は`ko-回戦-番号`。決着した札の右には、その学校の勝ち数を出す。
  * @param {any} run
@@ -1528,7 +1528,7 @@ function rivalLine(member, { next = false } = {}) {
 }
 
 /**
- * 仲間のステータス(docs/team-battle-design.mdの16章)。この大会の成績・強さの目安(段級位)・棋風と得意戦法・一言と、
+ * 仲間のステータス(docs/design/team-battle-design.mdの16章)。この大会の成績・強さの目安(段級位)・棋風と得意戦法・一言と、
  * 能力の形を作るための写し(profile。名鑑と同じmemberAbilityViewに渡す)。自分は強さを持たないので、プレイヤーのLv。
  * 自分の局の前の高校の試合は、仲間の結果をまだ数えない(対局の途中の速報で知らせる。4章の9)。
  * @param {any} run
@@ -1572,7 +1572,7 @@ export function teamMemberStatus(run, memberId) {
 }
 
 /**
- * 出場の前のチームの3人のステータス(出場の画面で顔を押したとき。docs/team-battle-design.mdの17章の3)。
+ * 出場の前のチームの3人のステータス(出場の画面で顔を押したとき。docs/design/team-battle-design.mdの17章の3)。
  * 大会を作る前なので成績はない。羽音と百花は大会でも同じ人物(羽音は名簿の写し、百花は決まった種)。
  * @param {{ format: 'school' | 'pro', roster?: any, userSeat?: number, draftPick?: string | null, userName?: string, userLevel?: number, world?: number | null }} options
  */
@@ -1648,7 +1648,7 @@ function memberLine(run, member) {
   return `羽音「${member.name}さんは${best.label}が強い。${worst.label}は、ほかの2人で補えばいい」`;
 }
 
-/** 見た節目の場面を覚える(同じ大会で2回は出さない。docs/team-battle-design.mdの3章)。 */
+/** 見た節目の場面を覚える(同じ大会で2回は出さない。docs/design/team-battle-design.mdの3章)。 */
 export function markTeamScene(run, id) {
   if (!run || !id || (run.seen ?? []).includes(id)) return run;
   return { ...run, seen: [...(run.seen ?? []), id] };
@@ -1691,7 +1691,7 @@ export function finishTeamRun(career, run, at = Date.now()) {
   return next;
 }
 
-/** 大会を途中でやめる(棄権。docs/tournament-withdraw-design.md)。経歴に「棄権」と残し、いまの大会を外す。 */
+/** 大会を途中でやめる(棄権。docs/design/tournament-withdraw-design.md)。経歴に「棄権」と残し、いまの大会を外す。 */
 export function withdrawTeamRun(career, at = Date.now()) {
   const run = career?.current;
   if (!run) return career;

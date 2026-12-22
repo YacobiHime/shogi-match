@@ -1,4 +1,4 @@
-// 奨励会(docs/shoreikai-design.md)。入会試験に受かり、例会で級・段を上がり、三段リーグを抜けて四段(プロ棋士)になるまで。
+// 奨励会(docs/design/shoreikai-design.md)。入会試験に受かり、例会で級・段を上がり、三段リーグを抜けて四段(プロ棋士)になるまで。
 // 奨励会員は、竜王戦の名簿とは別の架空の世界に持つ。画面・保存の仕組み・暦に依存しない(後で作る棋士モードからも呼ぶ)。
 // 登場する人物はすべて架空で、実在の人物とは関係がない。
 //
@@ -54,7 +54,7 @@ const FEED_LIMIT = 24;
 const RECENT_OPPONENTS = 4;
 
 /**
- * 規模(docs/shoreikai-design.mdの2章)。kyuは6級〜2級からの昇級、danは1級〜二段からの昇段。
+ * 規模(docs/design/shoreikai-design.mdの2章)。kyuは6級〜2級からの昇級、danは1級〜二段からの昇段。
  * streakは連勝、marksは[勝ち, 負けの上限]。slumpは降級点([勝ちの上限, 負け])、clearは降級点を消す成績。
  */
 export const SHOREIKAI_SCALES = Object.freeze([
@@ -201,7 +201,7 @@ function createMember(world, rng, used, { rank, age, talent = gauss(rng) * 35, k
   world.nextId += 1;
   // 強さはいまの段級の目安のまわり。才能は、これからの伸び(1か月の伸び)に効く。
   const rating = Math.round(RANK_RATINGS[Math.min(rank, SANDAN)] + gauss(rng) * 18 + (kind === 'examinee' ? -30 : 0));
-  // 奨励会員は、奨励会の棋譜の作戦の割合(docs/disciple-mode-design.mdの40章)。
+  // 奨励会員は、奨励会の棋譜の作戦の割合(docs/design/disciple-mode-design.mdの40章)。
   const repertoire = createRepertoire(rng, 6, { era: 'shoreikai' });
   const style = styleEntry(repertoire.styles[0]);
   const member = {
@@ -327,7 +327,7 @@ function playMonth(world, rng, busy = [], { teai = false } = {}) {
     for (let index = 0; index + 1 < order.length; index += 2) {
       const a = order[index];
       const b = order[index + 1];
-      // 手合い(師匠の1年。docs/disciple-mode-design.mdの36-4)。香落ちの下手は、そのぶん強く指す。
+      // 手合い(師匠の1年。docs/design/disciple-mode-design.mdの36-4)。香落ちの下手は、そのぶん強く指す。
       const decided = teai ? nextTeai({ a: { id: a.id, rank: a.rank }, b: { id: b.id, rank: b.rank }, memory: (world.teai ??= {}), rng }) : null;
       const aWins = decided
         ? memberGame(rng, { ...a, rating: a.rating + teaiRatingBonus(decided, a.id) }, { ...b, rating: b.rating + teaiRatingBonus(decided, b.id) })
@@ -689,7 +689,7 @@ function examSecondOpponents(world, rng, rank) {
   return picked;
 }
 
-/** 相手を指させるLv。世界の物差しを持つ挑戦は、会の中の差を残す(6級を基準。三段リーグがいちばん高い壁。docs/tournament-strength-spread-design.mdの4-4)。 */
+/** 相手を指させるLv。世界の物差しを持つ挑戦は、会の中の差を残す(6級を基準。三段リーグがいちばん高い壁。docs/design/tournament-strength-spread-design.mdの4-4)。 */
 function shoreikaiLevel(run, opponent, userLevel) {
   return Number.isFinite(run.settings.world)
     ? worldCpuLevel(opponent.rating, run.settings.world, RANK_RATINGS[0])
@@ -697,7 +697,7 @@ function shoreikaiLevel(run, opponent, userLevel) {
 }
 
 /**
- * 挑戦の途中で難易度(世界)を変える(docs/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
+ * 挑戦の途中で難易度(世界)を変える(docs/design/tournament-strength-spread-design.mdの11章)。次の相手のLvも付け直す。
  * @param {any} run
  * @param {{ difficulty: number, world: number, userLevel?: number }} next
  */
@@ -906,7 +906,7 @@ function startLeague(run, rng, userLevel, { entering = false } = {}) {
 }
 
 /**
- * 新しい挑戦を始める(入会試験から)。transferがあれば、入会試験なしで6級に編入する(研修会のA2以上から。docs/kenshukai-design.mdの4章)。
+ * 新しい挑戦を始める(入会試験から)。transferがあれば、入会試験なしで6級に編入する(研修会のA2以上から。docs/design/kenshukai-design.mdの4章)。
  * @param {{
  *   seed: number, settings: any, examRank: number, mentor?: any, userName?: string, userLevel: number,
  *   transfer?: { from: string, label: string } | null,
@@ -1467,7 +1467,7 @@ export function bestStreak(games) {
 
 /** 奨励会のキャリア(いまの挑戦と、これまでの挑戦の要約)。 */
 export function createShoreikaiCareer() {
-  // transferは、研修会でA2以上に上がって得た6級への編入の資格(使うまで残る。docs/kenshukai-design.mdの4章)。
+  // transferは、研修会でA2以上に上がって得た6級への編入の資格(使うまで残る。docs/design/kenshukai-design.mdの4章)。
   return { version: SHOREIKAI_VERSION, ladder: LADDER_VERSION, settings: { ...DEFAULT_SETTINGS }, run: null, history: [], pro: null, transfer: null };
 }
 
@@ -1500,7 +1500,7 @@ export function closeShoreikaiRun(career) {
 }
 
 /**
- * 四段になった挑戦の記録(棋士の1年を奨励会から始めるときに使う。docs/pro-year-design.mdの18章)。
+ * 四段になった挑戦の記録(棋士の1年を奨励会から始めるときに使う。docs/design/pro-year-design.mdの18章)。
  * いちばん新しく四段になった挑戦を残す。四段になった三段リーグの期(term)で、デビューの日(春・秋)が決まる。
  * @param {any} run
  * @param {{ entry: string, games: number, wins: number, losses: number, mentor: string }} summary
@@ -1524,7 +1524,7 @@ function proRecord(run, summary) {
 }
 
 /**
- * 自分から奨励会をやめる(docs/tournament-withdraw-design.md)。会員なら退会として経歴に残し、入会試験の途中なら、そのまま閉じる
+ * 自分から奨励会をやめる(docs/design/tournament-withdraw-design.md)。会員なら退会として経歴に残し、入会試験の途中なら、そのまま閉じる
  * (まだ会員でないので、経歴には残さない)。四段になった挑戦は変えない。
  * @param {ReturnType<typeof createShoreikaiCareer>} career
  */

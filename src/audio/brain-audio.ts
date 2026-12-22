@@ -1,4 +1,4 @@
-// 脳トレ道場の音を、その場で作って鳴らす(docs/brain-training-design.mdの14-8)。どの音を鳴らすかはcore/brain/brain-sound.mjs。
+// 脳トレ道場の音を、その場で作って鳴らす(docs/design/brain-training-design.mdの14-8)。どの音を鳴らすかはcore/brain/brain-sound.mjs。
 // ノベルの場面の音(novel-audio.ts)と同じ作り方。効果音のオン/オフ(core/effects/move-sound.tsのloadSoundEnabled)がOFFなら鳴らさない。
 
 import { loadSoundEnabled } from "../core/effects/move-sound";
@@ -10,7 +10,7 @@ type Tone = { wave: "sine" | "triangle" | "noise"; freq: number; to?: number; at
 
 export type BrainAudio = {
   play: (kind: BrainSoundKind, step?: number) => void;
-  /** モールス信号の符号を鳴らす(docs/brain-training-design.mdの17-4)。鳴らす長さ(ミリ秒)を返す(音を消していても返す)。 */
+  /** モールス信号の符号を鳴らす(docs/design/brain-training-design.mdの17-4)。鳴らす長さ(ミリ秒)を返す(音を消していても返す)。 */
   morse: (code: string, unitMs?: number) => number;
   /** 相手のモールス信号を鳴らす(18-3。自分の音より少し高い)。stopSignalで途中で止められる。 */
   signal: (marks: readonly { at: number; ms: number }[]) => void;

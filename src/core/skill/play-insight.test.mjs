@@ -45,7 +45,7 @@ describe('対局の中身の保存', () => {
     expect(insight.games.at(-1).at).toBe(39);
   });
 
-  it('練習の行き先を、弱点ごとに覚えて保存する(docs/first-play-design.mdの6-1)', () => {
+  it('練習の行き先を、弱点ごとに覚えて保存する(docs/design/first-play-design.mdの6-1)', () => {
     const storage = memoryStorage();
     let insight = recordPractice(createPlayInsight(), { kind: 'mate', games: 4, via: 'problems' });
     insight = recordPractice(insight, { kind: 'free', games: 6, via: 'tutorial' });
@@ -205,7 +205,7 @@ describe('弱点の見立て(直近3局)', () => {
   });
 });
 
-describe('竜王戦の対局の中身(docs/home-next-adaptive-design.mdの14章)', () => {
+describe('竜王戦の対局の中身(docs/design/home-next-adaptive-design.mdの14章)', () => {
   it('ほかで解析した対局を、棋戦の印つきで足す。保存から読み戻せて、弱点の見立てにも入る', () => {
     let insight = addAnalyzedGame(createPlayInsight(), { at: 3, level: 20, outcome: 'win', color: 'white', event: 'ryuo', summary: summary({ freeLosses: 3 }) });
     insight = addAnalyzedGame(insight, { at: 3, level: 20, outcome: 'win', color: 'white', event: 'ryuo', summary: summary({ freeLosses: 3 }) });

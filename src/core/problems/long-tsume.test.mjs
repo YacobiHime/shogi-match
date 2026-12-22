@@ -1,4 +1,4 @@
-// 詰将棋解答選手権の一般戦の9〜15手詰め(docs/jantama-reference-design.mdの21-7)。
+// 詰将棋解答選手権の一般戦の9〜15手詰め(docs/design/jantama-reference-design.mdの21-7)。
 import { describe, expect, it } from 'vitest';
 import { LONG_TSUME_PROBLEMS } from '../../data/long-tsume-problems.mjs';
 import { LONG_TSUME_SET, judgeProblemMove, problemById } from './problem-set.mjs';

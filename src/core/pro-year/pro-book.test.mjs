@@ -5,7 +5,7 @@ import { FastBoard } from '../rules/fast-board.mjs';
 
 const START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
 
-describe('プロの序盤の手(docs/disciple-mode-design.mdの40-9)', () => {
+describe('プロの序盤の手(docs/design/disciple-mode-design.mdの40-9)', () => {
   it('鍵は手数を除いた局面で、表の手は数を持ち、初形には7六歩と2六歩がある', () => {
     expect(bookKey(START)).toBe(bookKey(START.replace(/ 1$/, ' 31')));
     const moves = bookMoves(START);

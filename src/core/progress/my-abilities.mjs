@@ -1,5 +1,5 @@
 // プレイヤー(あなた)の能力値。名鑑の棋士と同じ8つの能力・ランク・特殊能力の形で、最近の対局の中身から出す。
-// 設計は docs/player-abilities-design.md の12章。画面に依存しない。
+// 設計は docs/design/player-abilities-design.md の12章。画面に依存しない。
 // - 能力の配分(どこが得意か): 最近の対局の要約(play-insight.mjsのaxes)を、能力ごとの「Lvと値の対応」でLvに直し、
 //   その平均からの差を、名鑑の棋士と同じ「平均からの差(dev)」にする。
 // - 全体の高さ: 竜王戦の世界の物差し。おすすめの難易度なら、6組の平均の棋士に7割勝てる棋士として置く(ryuo-strength.mjsの考え方)。
@@ -17,7 +17,7 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
 /**
  * 集計の軸ごとの「Lvと値の対応」。強さの分かっているCPU(Lv1〜48)どうしの96局を、アプリと同じ段階解析で読み(棋力測定の表と同じデータ。
- * docs/skill-measure-design.mdの7章)、1局ずつの値をLvに直線で当てはめた。キーは集計の軸(play-insight.mjsのaxes)。
+ * docs/design/skill-measure-design.mdの7章)、1局ずつの値をLvに直線で当てはめた。キーは集計の軸(play-insight.mjsのaxes)。
  * - loss: 1手の損(同じ読みの中の差、1000まで)の平均+10の対数 = a + b×Lv
  * - rate: 割合のロジット = a + b×Lv(読み: 最善手を指した割合、安定感: 損300以上の割合、詰み: 詰みを逃さなかった割合、
  *   視野: 駒をタダで取られる形にした・タダの駒を取り逃した手の割合、発想: 手筋の形か捨て駒の最善手を指した割合)。割合はfloor〜1−floorで打ち切る(既定2%)
@@ -32,7 +32,7 @@ export const AXIS_MODELS = Object.freeze({
   reading: Object.freeze({ kind: 'rate', a: -2.2923, b: 0.07151, shrink: 60 }),
   stability: Object.freeze({ kind: 'rate', a: 0.113, b: -0.07016, shrink: 60 }),
   mate: Object.freeze({ kind: 'rate', a: 1.2952, b: 0.06667, shrink: 8 }),
-  // 視野・発想(2026-10-30。docs/player-abilities-design.mdの13-7)。CPUの88局(Lv2〜46を4Lvおき)を同じ段階解析で読み、
+  // 視野・発想(2026-10-30。docs/design/player-abilities-design.mdの13-7)。CPUの88局(Lv2〜46を4Lvおき)を同じ段階解析で読み、
   // めったに起きないことを数えるので、Lvごとに合わせた割合を当てはめた(scripts/calibrate/my-ability-axis-calibration.mjs)。
   // 視野は強いほど1%前後まで下がるので、割合の下限(floor)を0.5%にする(2%で打ち切るとLv35で頭打ちになる)。
   vision: Object.freeze({ kind: 'rate', a: -1.5617, b: -0.06678, shrink: 120, floor: 0.005 }),
@@ -44,7 +44,7 @@ export const AXIS_MODELS = Object.freeze({
  */
 export const MATE_CEILING = 4;
 /**
- * 能力(player-abilities.mjsの項目)ごとに、どの集計の軸で測るか(docs/player-abilities-design.mdの13-7)。
+ * 能力(player-abilities.mjsの項目)ごとに、どの集計の軸で測るか(docs/design/player-abilities-design.mdの13-7)。
  * 研究は序盤、大局観は中盤の1手の損、寄せは優勢での1手の損と詰みを逃さなかった割合、受けは劣勢での1手の損で測る。
  * 視野・発想は2026-10-30に足した軸(前の要約にはないので、新しい対局が解析されるまでは「まだ材料がない」)。
  */
@@ -71,7 +71,7 @@ export function axisLevel(key, { n, value }) {
   const floor = /** @type {{ floor?: number }} */ (model).floor ?? 0.02;
   const rate = clamp(value, floor, 1 - floor);
   const y = model.kind === 'loss' ? Math.log(Math.max(0, value) + 10) : Math.log(rate / (1 - rate));
-  // 当てはめはCPU(2026-10-23〜11-12の割り当て)で測ったので、同じ強さの今のLvへ引き直す(docs/difficulty-calibration.mdの2026-11-13の節)。
+  // 当てはめはCPU(2026-10-23〜11-12の割り当て)で測ったので、同じ強さの今のLvへ引き直す(docs/results/difficulty-calibration.mdの2026-11-13の節)。
   return clamp(currentLevelFromV3(clamp((y - model.a) / model.b, MIN_AXIS_LEVEL, MAX_AXIS_LEVEL)), MIN_AXIS_LEVEL, MAX_AXIS_LEVEL);
 }
 
@@ -159,7 +159,7 @@ const GROWTH_HINTS = Object.freeze({
   defense: '不利なときは、あわてずに玉の逃げ道を広げる手を探そう。',
 });
 
-// ---- 得意戦法と棋風(docs/tournament-relay-design.mdの28章)
+// ---- 得意戦法と棋風(docs/design/tournament-relay-design.mdの28章)
 // 分身は、プレイヤーが対局で組んだ戦法・囲いの回数(コレクション。collection.mjsのformations)から、名鑑の棋士と同じ形の
 // 使用率(opening-usage.mjs)を持つ。1局ごとに、その使用率で戦法と囲いを選び、序盤は定跡で指す(自分らしい分身)。
 

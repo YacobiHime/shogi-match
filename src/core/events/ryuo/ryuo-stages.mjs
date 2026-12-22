@@ -1,4 +1,4 @@
-// 竜王戦の期を、① 組のトーナメント・② 決勝トーナメント・③ 番勝負の3つの段階に分けて見せるための形(docs/ryuo-stages-design.md)。
+// 竜王戦の期を、① 組のトーナメント・② 決勝トーナメント・③ 番勝負の3つの段階に分けて見せるための形(docs/design/ryuo-stages-design.md)。
 // 制度(組み合わせ・昇級・番勝負)は変えない。ryuo.mjsの表と番勝負を、画面で読みやすい形に直すだけ。
 // ryuo.mjsから読まない(循環を避ける)。棋士の札や回戦の名前は、呼ぶ側(describeSeason)が関数で渡す。
 
@@ -73,7 +73,7 @@ export function seasonStages(season) {
  *   pendingNodeId?: string | null,
  *   userId?: string,
  * }} options brief: 棋士の札、roundLabel: 回戦の名前、labels: 名前に添える札(例: 1組優勝)、
- *   userId: 「あなた」の印を付けるid(団体戦は自分の学校。docs/team-battle-design.mdの22章)
+ *   userId: 「あなた」の印を付けるid(団体戦は自分の学校。docs/design/team-battle-design.mdの22章)
  */
 export function matchBracket(bracket, { brief, roundLabel, labels = {}, pendingNodeId = null, userId = USER }) {
   if (!bracket?.root?.from) return { rounds: [], matches: [], leafCount: 0, userNext: null };

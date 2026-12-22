@@ -1,4 +1,4 @@
-// 棋士の1年の結果の札(docs/pro-year-design.mdの19-3の7)。pro-year.mjsが積んだ結果(state.results)を、
+// 棋士の1年の結果の札(docs/design/pro-year-design.mdの19-3の7)。pro-year.mjsが積んだ結果(state.results)を、
 // 1枚ずつめくる札の形にする。画面(ProYearResults.vue)はこの形をそのまま描く。
 // 重さ(G:3-1): gold=段階6(判子・紙吹雪・音)、good=段階5、plain=段階4、calm=負け・失冠(短く控えめ。G:7)。
 

@@ -1,4 +1,4 @@
-// 流れるコメントの置き方(docs/tournament-relay-design.mdの33章・45章)。ニコニコ動画の置き方をもとにする。
+// 流れるコメントの置き方(docs/design/tournament-relay-design.mdの33章・45章)。ニコニコ動画の置き方をもとにする。
 // - コメントは右の端から左の端の外まで、4秒で流れる(長い字ほど速い。ニコニコと同じ時間)。
 // - 置く高さで、そこにいるコメントとぶつかれば、ぶつかったコメントのすぐ下へずらして探し直す。
 //   どこにも空きがなければ(弾幕)、無作為の高さに置く。待たない。
@@ -82,7 +82,7 @@ export function estimateTextWidth(text, fontPx) {
   return units * fontPx;
 }
 
-// ---- コメントの出し方(docs/tournament-relay-design.mdの50章)
+// ---- コメントの出し方(docs/design/tournament-relay-design.mdの50章)
 // 画面のコマ数(リフレッシュレート)が少ないと、流れる字は1コマで大きく跳び、ぶれて読みにくい。
 // 1コマに動く幅は速さに比例するので、ゆっくり流すか、動かさずに出す。
 

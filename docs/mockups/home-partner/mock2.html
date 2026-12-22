@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相棒が立つホーム（モックアップ）</title>
+<!--
+  docs/design/home-roadmap-design.mdの9章のモックアップ。相棒を太ももから上で大きく立たせたホームと、5つのタブの中身。
+  立ち絵は今の素材(public/characters/)を、頭の上から絵の高さの66%(やこび姫のドット絵は82%)で切って見せる。
+  アイコンは今のアプリのドット絵(ShogiMatchGame.vue・ShogiTournament.vue・DexIcon.vueのSVG)。目標・相棒・眺める・メニューの絵だけ、同じ形で足した見本。
+  背景は絵がまだないので、CSSで部屋の窓と床を描いた仮のもの。文字・数字は見本。動きは仮のCSS。
+-->
+<style>
+:root {
+  --navy: #1d303f; --panel: #34546b; --deep: #172632; --ink: #0f1b25;
+  --amber: #f1a54c; --amber-shadow: #a8652a; --ivory: #fffcf4; --story: #c8b8ff; --story-deep: #6b58b8;
+  --line: rgba(255, 252, 244, .32);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #0e1820; color: var(--ivory); font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+h1 { margin: 0 0 6px; font-size: 22px; } h2 { margin: 0 0 4px; font-size: 18px; }
+.lead { margin: 0 0 14px; color: #cfd8de; font-size: 13px; line-height: 1.6; max-width: 72em; }
+.plan { margin: 0 0 40px; } .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+figure { margin: 0; } figcaption { margin-top: 6px; color: #cfd8de; font-size: 12px; max-width: 390px; line-height: 1.5; }
+body:not(.shot) .frame[data-wide] { zoom: .6; }
+
+.frame { position: relative; overflow: hidden; border: 2px solid #4b6577; border-radius: 12px; container-type: size; background: var(--navy); font-size: 13px; }
+.ico { width: 100%; height: 100%; display: block; }
+.ico text, .shogi-home__koma-char { font-size: 9px; font-weight: 700; fill: #1d303f; text-anchor: middle; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
+
+/* ---- 背景(仮。部屋の窓と床、時刻で色を変える) ---- */
+.bg { position: absolute; inset: 0; }
+.bg::before { content: ""; position: absolute; left: 8%; right: 8%; top: 9%; height: 34%; border: 6px solid rgba(255,255,255,.55); border-radius: 6px; background: var(--sky); box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); }
+.bg::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: var(--floor); }
+.bg--day { background: linear-gradient(#f4ead9, #e8d9c0); --sky: linear-gradient(#8fcdf0, #d9f0f7 80%); --floor: linear-gradient(#cda97f, #b48b60); }
+.bg--eve { background: linear-gradient(#e9cdb7, #c9a7a4); --sky: linear-gradient(#5f6fb3, #f39a6b 70%, #ffd38a); --floor: linear-gradient(#a7806a, #84604f); }
+.bg--night { background: linear-gradient(#25384a, #1d303f); --sky: radial-gradient(circle at 20% 30%, #fffcf4 0 1.5px, transparent 2px), radial-gradient(circle at 70% 20%, #fffcf4 0 1px, transparent 2px), radial-gradient(circle at 55% 60%, #d7d1fd 0 1.5px, transparent 2px), linear-gradient(#0d1824, #23395a); --floor: linear-gradient(#22313d, #18242e); }
+.dimmer { position: absolute; inset: 0; z-index: 1; background: rgba(15, 27, 37, .82); }
+
+/* ---- 相棒(太ももから上)。切るところ(--cut)は下のタブ・画面の下の端の後ろ ---- */
+.partner { position: absolute; z-index: 2; left: 50%; top: var(--p-top); height: var(--p-h); transform: translateX(-50%); pointer-events: none; }
+.partner img { display: block; height: 100%; width: auto; transform-origin: 50% 66%; animation: breathe 4.2s ease-in-out infinite; }
+.partner--pixel img { image-rendering: pixelated; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 50% { transform: scale(1.006, 1.012) rotate(.3deg); } }
+body.shot .partner img { animation: none; }
+
+/* ---- 共通の部品 ---- */
+.me { position: absolute; z-index: 5; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; padding: 6px 12px 7px; min-height: 48px; border: 2px solid var(--amber); border-radius: 14px; background: rgba(15, 27, 37, .88); }
+.me b { font-size: 15px; } .me__aff { padding: 1px 7px; border-radius: 999px; background: var(--amber); color: var(--deep); font-size: 11px; font-weight: 900; justify-self: start; }
+.me small { grid-column: 1 / -1; color: #dfe7ec; font-size: 11px; font-weight: 700; }
+.round { position: absolute; z-index: 5; width: 44px; height: 44px; padding: 9px; border-radius: 50%; border: 1.5px solid var(--line); background: rgba(15, 27, 37, .88); }
+.round .mark { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); border: 2px solid var(--ink); }
+.logo { position: absolute; z-index: 5; margin: 0; font-family: "Courier New", monospace; font-weight: 700; text-shadow: .08em .08em 0 var(--deep); white-space: nowrap; }
+.col { position: absolute; z-index: 5; display: grid; gap: 10px; }
+.rb { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--line); background: rgba(15, 27, 37, .88); font-size: 10px; font-weight: 800; }
+.rb .ico { width: 22px; height: 22px; }
+.rb--new::after { content: ""; position: absolute; top: 1px; right: 1px; width: 11px; height: 11px; border-radius: 50%; background: #ff7a6b; border: 2px solid var(--ink); }
+.banner { position: absolute; z-index: 5; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; padding: 8px 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: linear-gradient(135deg, rgba(52,84,107,.95), rgba(29,48,63,.95)); }
+.banner .ico { width: 30px; height: 30px; }
+.banner b { display: block; font-size: 12px; } .banner small { display: block; color: #dfe7ec; font-size: 10px; line-height: 1.35; }
+.banner i { position: absolute; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; gap: 5px; }
+.banner i::before, .banner i::after, .banner i span { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,252,244,.35); }
+.banner i span { background: var(--amber); }
+.talk { position: absolute; z-index: 6; padding: 16px 16px 12px; border-radius: 16px; background: rgba(255, 252, 244, .94); color: var(--deep); box-shadow: 0 3px 0 rgba(0,0,0,.18); font-size: 15px; font-weight: 700; line-height: 1.55; }
+.talk p { margin: 0; }
+.talk__who { position: absolute; top: -12px; left: 14px; padding: 2px 12px; border-radius: 999px; background: var(--amber); color: var(--deep); font-size: 12px; font-weight: 900; }
+.cluster { position: absolute; z-index: 6; display: grid; gap: 8px; }
+.cluster__top { display: flex; gap: 8px; align-items: stretch; }
+.callout { position: relative; flex: 1; margin: 0; display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: var(--ivory); color: var(--deep); font-size: 12px; font-weight: 800; line-height: 1.4; }
+.callout::after { content: ""; position: absolute; left: 50%; bottom: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--ivory); transform: translateX(-50%); }
+.sub { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--amber); background: rgba(15, 27, 37, .9); color: var(--amber); font-size: 12px; font-weight: 900; white-space: nowrap; }
+.cluster__row { display: grid; grid-template-columns: 58px 1fr 58px; gap: 10px; align-items: end; }
+.side { display: grid; justify-items: center; align-content: center; gap: 3px; height: 64px; padding: 0; border-radius: 16px; border: 2px solid var(--amber); background: rgba(29, 48, 63, .94); box-shadow: 0 4px 0 var(--amber-shadow); font-size: 12px; font-weight: 900; }
+.side .ico { width: 28px; height: 28px; }
+.side--story { border-color: var(--story); box-shadow: 0 4px 0 var(--story-deep); }
+.primary { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; height: 72px; padding: 0 12px; border-radius: 20px; background: linear-gradient(#ffc777, var(--amber)); color: var(--deep); box-shadow: 0 6px 0 var(--amber-shadow), 0 0 0 3px rgba(255,252,244,.85); }
+.primary .ico { width: 34px; height: 34px; padding: 5px; border-radius: 50%; background: var(--deep); }
+.primary small { display: block; font-size: 11px; font-weight: 900; letter-spacing: .12em; color: #7a4512; }
+.primary b { display: block; font-size: 17px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.primary i { font-style: normal; font-size: 18px; font-weight: 900; }
+
+/* 下のタブ(縦向き)と左の列(横向き)。ホームは中央で盛り上げる */
+.nav { position: absolute; z-index: 8; display: flex; background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); }
+.nav span { position: relative; flex: 1; display: grid; justify-items: center; align-content: center; gap: 3px; color: #cfd8de; font-size: 11px; font-weight: 800; }
+.nav .ico { width: 22px; height: 22px; }
+.nav .on { color: var(--amber); }
+.nav .on::before { content: ""; position: absolute; background: var(--amber); }
+.nav .home { z-index: 1; }
+.nav .home em { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--panel); border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--amber); }
+.nav .home .ico { width: 30px; height: 30px; }
+.nav .home.on em { background: linear-gradient(#ffc777, var(--amber)); }
+
+/* ---- 縦向き(スマホ縦・タブレット縦) ---- */
+.scr { position: absolute; inset: 0; }
+.p .scr { --nav: 64px; --top: 130px; --p-top: var(--top); --p-h: calc((100cqh - var(--top) - var(--nav)) / .66); }
+.p .nav { left: 0; right: 0; bottom: 0; height: var(--nav); padding-bottom: 4px; }
+.p .nav .on::before { left: 22%; right: 22%; top: 0; height: 3px; }
+.p .nav .home em { margin-top: -26px; }
+.p .nav .home.on::before { display: none; }
+.p .me { left: 12px; top: 8px; }
+.p .round--menu { right: 12px; top: 10px; }
+.p .banner { right: 12px; top: 62px; width: 168px; min-height: 64px; }
+.p .col--left { left: 10px; top: 140px; }
+.p .col--right { right: 10px; top: 148px; }
+.p .talk { left: 50%; transform: translateX(-50%); width: min(560px, calc(100cqw - 24px)); bottom: calc(var(--nav) + 182px); }
+.p .cluster { left: 50%; transform: translateX(-50%); width: min(560px, calc(100cqw - 24px)); bottom: calc(var(--nav) + 34px); }
+.p .logo { display: none; }
+@container (min-width: 700px) {
+  .p .banner { width: 260px; min-height: 84px; } .p .banner .ico { width: 40px; height: 40px; } .p .banner b { font-size: 14px; } .p .banner small { font-size: 12px; }
+  .p .scr { --top: 160px; } .p .primary b { font-size: 21px; }
+  .p .col--left, .p .col--right { top: 180px; } .p .rb { width: 64px; height: 64px; font-size: 11px; } .p .rb .ico { width: 26px; height: 26px; }
+  .p .talk { font-size: 17px; }
+}
+@container (max-height: 639px) {
+  .p .scr { --top: 60px; } .p .banner { display: none; }
+  .p .col--left { top: 66px; } .p .col--right { top: 66px; }
+  .p .col { gap: 6px; } .p .rb { width: 48px; height: 48px; font-size: 9px; } .p .rb .ico { width: 18px; height: 18px; }
+  .p .talk { padding: 13px 14px 9px; font-size: 13.5px; bottom: calc(var(--nav) + 166px); }
+  .p .cluster { gap: 6px; bottom: calc(var(--nav) + 30px); } .p .primary { height: 64px; } .p .side { height: 60px; }
+}
+
+/* ---- 横向き(PC・スマホ横)。左の列、相棒は左寄り、右に文と大きなボタン ---- */
+.l .scr { --rail: 96px; --ra: calc(var(--rail) + (100cqw - var(--rail)) * .54); --p-top: 36px; --p-h: calc((100cqh - var(--p-top)) / .66); }
+.l .partner { left: calc(var(--rail) + (100cqw - var(--rail)) * .30); }
+.l .nav { left: 0; top: 0; bottom: 0; width: var(--rail); flex-direction: column; justify-content: center; gap: 6px; border-top: 0; border-right: 1px solid rgba(255,255,255,.08); }
+.l .nav span { flex: 0 0 auto; height: 74px; }
+.l .nav .on::before { left: 0; top: 18%; bottom: 18%; width: 3px; }
+.l .nav .home { height: 96px; } .l .nav .home.on::before { display: none; }
+.l .logo { left: calc(var(--rail) + 20px); top: 18px; font-size: 26px; }
+.l .me { left: var(--ra); top: 14px; }
+.l .round--menu { right: 16px; top: 16px; }
+.l .col--left { left: calc(var(--rail) + 18px); top: 50%; transform: translateY(-50%); }
+.l .col--right { right: 72px; top: 12px; grid-auto-flow: column; }
+.l .col--right .rb { width: 48px; height: 48px; font-size: 9px; } .l .col--right .rb .ico { width: 18px; height: 18px; }
+.l .banner { left: var(--ra); right: 16px; top: 82px; min-height: 84px; } .l .banner .ico { width: 40px; height: 40px; } .l .banner b { font-size: 14px; } .l .banner small { font-size: 12px; }
+.l .talk { left: var(--ra); right: 16px; max-width: 560px; top: 44%; font-size: 17px; }
+.l .cluster { left: var(--ra); right: 16px; max-width: 560px; bottom: 20px; }
+@container (max-height: 639px) {
+  .l .scr { --rail: 76px; --p-top: 8px; --ra: calc(var(--rail) + (100cqw - var(--rail)) * .52); }
+  .l .logo, .l .banner { display: none; }
+  .l .nav span { height: 58px; font-size: 10px; } .l .nav .home { height: 70px; } .l .nav .home em { width: 48px; height: 48px; } .l .nav .home .ico { width: 24px; height: 24px; }
+  .l .me { top: 8px; } .l .round--menu { top: 10px; right: 12px; }
+  .l .col--right { right: 62px; top: 8px; }
+  .l .col--left { left: calc(var(--rail) + 10px); } .l .col--left .rb { width: 52px; height: 52px; }
+  .l .talk { top: 70px; right: 12px; font-size: 13.5px; padding: 13px 14px 9px; }
+  .l .cluster { bottom: 10px; right: 12px; gap: 6px; } .l .primary { height: 62px; } .l .primary b { font-size: 16px; } .l .side { height: 58px; }
+}
+
+/* ---- 眺める: 札をしまい、相棒だけ ---- */
+.viewing .scr { --top: 36px; --nav: 0px; }
+.viewing :is(.me, .round--menu, .banner, .col, .cluster, .nav) { display: none; }
+.viewing .talk { bottom: 28px; }
+.restore { position: absolute; z-index: 7; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; height: 44px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(15, 27, 37, .8); font-size: 12px; font-weight: 800; }
+.restore .ico { width: 20px; height: 20px; }
+
+/* ---- メニューのシート ---- */
+.veil { position: absolute; inset: 0; z-index: 20; background: rgba(15, 27, 37, .6); }
+.sheet { position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; padding: 16px 16px 24px; border-radius: 20px 20px 0 0; background: var(--navy); border-top: 2px solid var(--amber); }
+.sheet .logo { position: static; display: block; font-size: 26px; margin-bottom: 10px; }
+.sheet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sheet li { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; min-height: 54px; padding: 0 14px; border-radius: 12px; background: var(--panel); font-size: 15px; font-weight: 800; }
+.sheet li .ico { width: 24px; height: 24px; } .sheet li small { color: var(--amber); font-size: 11px; font-weight: 900; }
+.sheet li i { font-style: normal; color: #cfd8de; }
+
+/* ---- タブの中身(あそぶ・まなぶ・しらべる) ---- */
+.panel { position: absolute; z-index: 3; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+.p .panel { left: 12px; right: 12px; top: 14px; bottom: calc(var(--nav) + 30px); }
+.l .panel { left: calc(var(--rail) + 28px); right: 28px; top: 24px; bottom: 24px; }
+.panel h3 { margin: 6px 0 0; color: var(--amber); font-size: 12px; font-weight: 900; letter-spacing: .14em; }
+.cards { display: grid; gap: 8px; }
+.card { position: relative; display: grid; gap: 4px; align-content: start; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: rgba(52, 84, 107, .96); }
+.card .ico { width: 30px; height: 30px; }
+.card b { font-size: 15px; font-weight: 900; } .card small { color: #dfe7ec; font-size: 11px; font-weight: 700; line-height: 1.4; }
+.card--big { grid-template-columns: 40px 1fr; column-gap: 10px; align-items: center; align-content: center; border: 2px solid var(--amber); box-shadow: 0 4px 0 var(--amber-shadow); background: rgba(43, 70, 91, .97); }
+.card--big .ico { width: 40px; height: 40px; grid-row: span 2; } .card--big b { font-size: 17px; }
+.card--story { border-color: var(--story); box-shadow: 0 4px 0 var(--story-deep); }
+.card--mini { justify-items: center; align-content: center; text-align: center; padding: 10px 4px; }
+.grow { grid-auto-rows: 1fr; min-height: 0; }
+.card--mini b { font-size: 12.5px; white-space: nowrap; } .card--mini small { font-size: 10px; }
+.card .next-tag { position: absolute; top: -9px; right: 10px; padding: 1px 8px; border-radius: 999px; background: var(--amber); color: var(--deep); font-size: 10px; font-weight: 900; }
+.danger { margin: auto 0 0; display: flex; justify-content: center; gap: 18px; color: #cfd8de; font-size: 11px; font-weight: 700; }
+.danger span { padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; }
+.road { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 10px 10px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: rgba(52, 84, 107, .96); }
+.road b { grid-column: 1 / -1; font-size: 12px; color: var(--amber); letter-spacing: .1em; }
+.road span { display: grid; justify-items: center; gap: 3px; font-size: 10px; font-weight: 800; color: #cfd8de; text-align: center; }
+.road span::before { content: attr(data-n); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line); font-size: 11px; }
+.road .done::before { background: #6fd68a; color: var(--deep); border-color: #6fd68a; content: "✓"; }
+.road .now { color: var(--ivory); } .road .now::before { background: var(--amber); color: var(--deep); border-color: var(--amber); }
+.lcard { grid-template-columns: 40px 1fr auto; column-gap: 12px; align-items: center; align-content: center; flex: 1; }
+.lcard .ico { width: 40px; height: 40px; grid-row: span 3; }
+.lcard > i { grid-row: span 3; font-style: normal; font-size: 20px; color: #cfd8de; }
+.bar { height: 8px; border-radius: 999px; background: rgba(255,252,244,.18); overflow: hidden; } .bar::before { content: ""; display: block; height: 100%; width: var(--r); background: #6fd68a; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; } .chips em { font-style: normal; padding: 1px 8px; border-radius: 999px; background: rgba(15,27,37,.6); font-size: 10px; font-weight: 800; }
+.l .card--mini b { font-size: 16px; } .l .card--mini small { font-size: 12px; } .l .card--mini .ico { width: 40px; height: 40px; }
+.dcard { justify-items: center; align-content: center; text-align: center; }
+.dcard .ico { width: 40px; height: 40px; }
+</style></head>
+<body>
+<h1>相棒が立つホーム（モックアップ）</h1>
+<p class="lead">ホームを改造し、相棒を太ももから上で大きく立たせる案（`docs/design/home-roadmap-design.md`の9章）。下のタブは5つ（あそぶ・まなぶ・ホーム・しらべる・ノート）で、ホームを中央に盛り上げる。今のホームの遊びの一覧と大会の選択の画面は、新しい「あそぶ」のタブへ移す。立ち絵とアイコンは今のアプリの素材。背景は仮。</p>
+
+<!-- ホームの中身(縦・横で同じ形。並びはCSSで変える) -->
+<template id="home">
+  <div class="bg bg--day"></div>
+  <div class="partner"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <p class="logo">shogi-match</p>
+  <div class="me"><b>あゆむ</b><span class="me__aff">6組</span><small>初段 R1520 ・ 続けて3日</small></div>
+  <span class="round round--menu"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></g></svg><span class="mark"></span></span>
+  <div class="banner"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="5" y="4" width="6" height="1" /><rect x="3" y="5" width="10" height="1" /><rect x="1" y="6" width="14" height="4" /><rect x="3" y="10" width="10" height="1" /><rect x="5" y="11" width="6" height="1" /></g><g fill="#f1a54c"><rect x="6" y="5" width="4" height="6" /><rect x="5" y="6" width="6" height="4" /><rect x="13" y="1" width="1" height="3" /><rect x="12" y="2" width="3" height="1" /></g><g fill="#1d303f"><rect x="7" y="7" width="2" height="2" /></g></svg><div><b>今日の稽古</b><small>計算力の部屋で10分</small></div><i><span></span></i></div>
+  <div class="col col--left"><span class="rb"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="3" y="1" width="1" height="14"/></g><g fill="#f1a54c"><rect x="4" y="2" width="9" height="2"/><rect x="4" y="4" width="7" height="2"/><rect x="4" y="6" width="9" height="2"/></g><g fill="#a8652a"><rect x="2" y="14" width="5" height="1"/></g></svg>目標</span><span class="rb"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="3" width="12" height="10" /></g><g fill="#172632"><rect x="9" y="5" width="1" height="6" /><rect x="6" y="5" width="1" height="4" /></g><rect x="4" y="9" width="2" height="2" fill="#c4604c" /></svg>賞状帳</span><span class="rb rb--new"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="#f4efe2" /><g fill="#172632"><rect x="3" y="4" width="10" height="2" /><rect x="3" y="7" width="5" height="1" /><rect x="3" y="9" width="5" height="1" /><rect x="3" y="11" width="5" height="1" /></g><rect x="9" y="7" width="4" height="5" fill="#c4604c" /></svg>ニュース</span></div>
+  <div class="col col--right"><span class="rb"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="3" width="9" height="2"/><rect x="9" y="1" width="2" height="6"/><rect x="11" y="2" width="1" height="4"/><rect x="12" y="3" width="1" height="2"/></g><g fill="#fffcf4"><rect x="5" y="11" width="9" height="2"/><rect x="5" y="9" width="2" height="6"/><rect x="4" y="10" width="1" height="4"/><rect x="3" y="11" width="1" height="2"/></g></svg>相棒</span><span class="rb"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="4" y="4" width="8" height="1"/><rect x="2" y="5" width="2" height="1"/><rect x="12" y="5" width="2" height="1"/><rect x="1" y="6" width="1" height="4"/><rect x="14" y="6" width="1" height="4"/><rect x="2" y="10" width="2" height="1"/><rect x="12" y="10" width="2" height="1"/><rect x="4" y="11" width="8" height="1"/></g><g fill="#f1a54c"><rect x="6" y="6" width="4" height="4"/></g><g fill="#1d303f"><rect x="7" y="7" width="2" height="2"/></g></svg>眺める</span></div>
+  <div class="talk"><b class="talk__who">百花</b><p>次は羽音ちゃんとだね！ 6組の2回戦、いっしょにがんばろう</p></div>
+  <div class="cluster">
+    <div class="cluster__top"><p class="callout">竜王戦 6組 2回戦。次の相手は 天鷺羽音</p><span class="sub">対策を練習 ›</span></div>
+    <div class="cluster__row">
+      <span class="side"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg>大会</span>
+      <span class="primary"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg><span><small>つぎはこれ</small><b>竜王戦の続き</b></span><i>▶</i></span>
+      <span class="side side--story"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="3" width="6" height="10" /><rect x="9" y="3" width="6" height="10" /></g><g fill="#f1a54c"><rect x="7" y="3" width="2" height="11" /><rect x="1" y="13" width="14" height="1" /></g><g fill="#1d303f"><rect x="2" y="5" width="4" height="1" /><rect x="2" y="7" width="4" height="1" /><rect x="2" y="9" width="3" height="1" /><rect x="10" y="5" width="4" height="1" /><rect x="10" y="7" width="4" height="1" /><rect x="10" y="9" width="3" height="1" /></g></svg>物語</span>
+    </div>
+  </div>
+  <nav class="nav">
+    <span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg>あそぶ</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="1" y="5" width="14" height="1" /><rect x="3" y="4" width="10" height="1" /><rect x="6" y="3" width="4" height="1" /><rect x="12" y="6" width="1" height="4" /></g><g fill="#fffcf4"><rect x="4" y="7" width="8" height="5" /><rect x="3" y="12" width="10" height="1" /></g><g fill="#f1a54c"><rect x="6" y="9" width="4" height="1" /></g></svg>まなぶ</span><span class="home on"><em><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="1" /><rect x="5" y="2" width="6" height="1" /><rect x="3" y="3" width="10" height="2" /><rect x="1" y="5" width="14" height="2" /></g><g fill="#fffcf4"><rect x="3" y="7" width="10" height="8" /></g><g fill="#1d303f"><rect x="7" y="10" width="2" height="5" /></g></svg></em>ホーム</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g><g fill="#1d303f"><rect x="2" y="3" width="7" height="7" /></g><g fill="#fffcf4"><rect x="4" y="5" width="3" height="1" /><rect x="4" y="7" width="3" height="1" /></g><g fill="#d7d1fd"><rect x="9" y="9" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="13" y="13" width="2" height="2" /></g></svg>しらべる</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /></g><g fill="#1d303f"><rect x="5" y="10" width="2" height="2" /><rect x="8" y="7" width="2" height="5" /><rect x="11" y="4" width="1" height="8" /></g></svg>ノート</span>
+  </nav>
+</template>
+
+<template id="nav-play"><nav class="nav"><span class="on"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg>あそぶ</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="1" y="5" width="14" height="1" /><rect x="3" y="4" width="10" height="1" /><rect x="6" y="3" width="4" height="1" /><rect x="12" y="6" width="1" height="4" /></g><g fill="#fffcf4"><rect x="4" y="7" width="8" height="5" /><rect x="3" y="12" width="10" height="1" /></g><g fill="#f1a54c"><rect x="6" y="9" width="4" height="1" /></g></svg>まなぶ</span><span class="home"><em><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="1" /><rect x="5" y="2" width="6" height="1" /><rect x="3" y="3" width="10" height="2" /><rect x="1" y="5" width="14" height="2" /></g><g fill="#fffcf4"><rect x="3" y="7" width="10" height="8" /></g><g fill="#1d303f"><rect x="7" y="10" width="2" height="5" /></g></svg></em>ホーム</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g><g fill="#1d303f"><rect x="2" y="3" width="7" height="7" /></g><g fill="#fffcf4"><rect x="4" y="5" width="3" height="1" /><rect x="4" y="7" width="3" height="1" /></g><g fill="#d7d1fd"><rect x="9" y="9" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="13" y="13" width="2" height="2" /></g></svg>しらべる</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /></g><g fill="#1d303f"><rect x="5" y="10" width="2" height="2" /><rect x="8" y="7" width="2" height="5" /><rect x="11" y="4" width="1" height="8" /></g></svg>ノート</span></nav></template>
+<template id="nav-learn"><nav class="nav"><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg>あそぶ</span><span class="on"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="1" y="5" width="14" height="1" /><rect x="3" y="4" width="10" height="1" /><rect x="6" y="3" width="4" height="1" /><rect x="12" y="6" width="1" height="4" /></g><g fill="#fffcf4"><rect x="4" y="7" width="8" height="5" /><rect x="3" y="12" width="10" height="1" /></g><g fill="#f1a54c"><rect x="6" y="9" width="4" height="1" /></g></svg>まなぶ</span><span class="home"><em><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="1" /><rect x="5" y="2" width="6" height="1" /><rect x="3" y="3" width="10" height="2" /><rect x="1" y="5" width="14" height="2" /></g><g fill="#fffcf4"><rect x="3" y="7" width="10" height="8" /></g><g fill="#1d303f"><rect x="7" y="10" width="2" height="5" /></g></svg></em>ホーム</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g><g fill="#1d303f"><rect x="2" y="3" width="7" height="7" /></g><g fill="#fffcf4"><rect x="4" y="5" width="3" height="1" /><rect x="4" y="7" width="3" height="1" /></g><g fill="#d7d1fd"><rect x="9" y="9" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="13" y="13" width="2" height="2" /></g></svg>しらべる</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /></g><g fill="#1d303f"><rect x="5" y="10" width="2" height="2" /><rect x="8" y="7" width="2" height="5" /><rect x="11" y="4" width="1" height="8" /></g></svg>ノート</span></nav></template>
+<template id="nav-dex"><nav class="nav"><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg>あそぶ</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="1" y="5" width="14" height="1" /><rect x="3" y="4" width="10" height="1" /><rect x="6" y="3" width="4" height="1" /><rect x="12" y="6" width="1" height="4" /></g><g fill="#fffcf4"><rect x="4" y="7" width="8" height="5" /><rect x="3" y="12" width="10" height="1" /></g><g fill="#f1a54c"><rect x="6" y="9" width="4" height="1" /></g></svg>まなぶ</span><span class="home"><em><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="1" /><rect x="5" y="2" width="6" height="1" /><rect x="3" y="3" width="10" height="2" /><rect x="1" y="5" width="14" height="2" /></g><g fill="#fffcf4"><rect x="3" y="7" width="10" height="8" /></g><g fill="#1d303f"><rect x="7" y="10" width="2" height="5" /></g></svg></em>ホーム</span><span class="on"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g><g fill="#1d303f"><rect x="2" y="3" width="7" height="7" /></g><g fill="#fffcf4"><rect x="4" y="5" width="3" height="1" /><rect x="4" y="7" width="3" height="1" /></g><g fill="#d7d1fd"><rect x="9" y="9" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="13" y="13" width="2" height="2" /></g></svg>しらべる</span><span><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /></g><g fill="#1d303f"><rect x="5" y="10" width="2" height="2" /><rect x="8" y="7" width="2" height="5" /><rect x="11" y="4" width="1" height="8" /></g></svg>ノート</span></nav></template>
+
+<template id="play">
+  <div class="bg bg--day"></div><div class="dimmer"></div>
+  <div class="panel">
+    <h3>大会</h3>
+    <div class="cards grow" style="grid-template-columns: 1fr 1fr; flex: 1.2">
+      <span class="card card--big"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg><b>竜王戦</b><small>6組 2回戦・次は天鷺羽音</small><span class="next-tag">つづき</span></span>
+      <span class="card card--big"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="2" /><rect x="4" y="3" width="8" height="1" /><rect x="6" y="4" width="4" height="2" /><rect x="3" y="6" width="10" height="1" /><rect x="5" y="7" width="6" height="2" /><rect x="2" y="9" width="12" height="1" /><rect x="4" y="10" width="8" height="3" /><rect x="1" y="13" width="14" height="1" /></g></svg><b>名人戦</b><small>C級2組 3回戦</small></span>
+    </div>
+    <div class="cards grow" style="grid-template-columns: repeat(4, 1fr); flex: 1">
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="11" width="4" height="3" /><rect x="6" y="8" width="4" height="6" /><rect x="10" y="4" width="4" height="10" /></g></svg><b>研修会</b><small>D2クラス</small></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="11" width="4" height="3" /><rect x="6" y="8" width="4" height="6" /><rect x="10" y="4" width="4" height="10" /></g></svg><b>奨励会</b><small>入会試験から</small></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="4" width="3" height="3" /><rect x="6.5" y="2" width="3" height="3" /><rect x="11" y="4" width="3" height="3" /><rect x="1" y="8" width="5" height="6" /><rect x="5.5" y="6" width="5" height="8" /><rect x="10" y="8" width="5" height="6" /></g></svg><b>団体戦</b><small>県大会</small></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="2" /><rect x="2" y="3" width="12" height="9" /><rect x="6" y="12" width="4" height="3" /></g><g fill="#1e2d3d"><rect x="7" y="4" width="2" height="5" /><rect x="5" y="6" width="6" height="1" /></g></svg><b>詰将棋選手権</b><small>最高 52点</small></span>
+    </div>
+    <h3>物語</h3>
+    <div class="cards grow" style="flex: .9"><span class="card card--big card--story"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="3" width="6" height="10" /><rect x="9" y="3" width="6" height="10" /></g><g fill="#f1a54c"><rect x="7" y="3" width="2" height="11" /><rect x="1" y="13" width="14" height="1" /></g><g fill="#1d303f"><rect x="2" y="5" width="4" height="1" /><rect x="2" y="7" width="4" height="1" /><rect x="2" y="9" width="3" height="1" /><rect x="10" y="5" width="4" height="1" /><rect x="10" y="7" width="4" height="1" /><rect x="10" y="9" width="3" height="1" /></g></svg><b>物語</b><small>メインは準備中・サブは団体戦の場面</small></span></div>
+    <h3>ひとりで遊ぶ</h3>
+    <div class="cards grow" style="grid-template-columns: repeat(4, 1fr); flex: 1">
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="2" width="12" height="1" /><rect x="2" y="13" width="12" height="1" /><rect x="2" y="2" width="1" height="12" /><rect x="13" y="2" width="1" height="12" /><rect x="5" y="2" width="1" height="12" /><rect x="8" y="2" width="1" height="12" /><rect x="11" y="2" width="1" height="12" /><rect x="2" y="5" width="12" height="1" /><rect x="2" y="8" width="12" height="1" /><rect x="2" y="11" width="12" height="1" /></g><g fill="#f1a54c"><rect x="3" y="3" width="2" height="2" /><rect x="12" y="9" width="2" height="2" /></g></svg><b>自由対局</b></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="2" /><rect x="6" y="3" width="4" height="2" /><rect x="5" y="5" width="6" height="6" /><rect x="4" y="11" width="8" height="2" /></g><g fill="#fffcf4"><rect x="2" y="13" width="12" height="2" /><rect x="7" y="7" width="2" height="2" /></g></svg><b>終盤戦</b></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="2" width="4" height="4" /><rect x="2" y="7" width="6" height="7" /></g><g fill="#fffcf4"><rect x="10" y="5" width="3" height="3" /><rect x="9" y="9" width="5" height="5" /></g></svg><b>師匠の1年</b></span>
+      <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="3" width="12" height="11" /><rect x="4" y="1" width="2" height="3" /><rect x="10" y="1" width="2" height="3" /></g><g fill="#172632"><rect x="3" y="6" width="10" height="7" /></g><g fill="#fffcf4"><rect x="4" y="7" width="2" height="2" /><rect x="7" y="7" width="2" height="2" /><rect x="10" y="7" width="2" height="2" /><rect x="4" y="10" width="2" height="2" /><rect x="7" y="10" width="2" height="2" /></g><rect x="10" y="10" width="2" height="2" fill="#f1948a" /></svg><b>棋士の1年</b></span>
+    </div>
+    <p class="danger"><span>大会をやめる</span><span>棋士の世界を最初に戻す</span></p>
+  </div>
+</template>
+
+<template id="play-wide">
+  <div class="bg bg--day"></div><div class="dimmer"></div>
+  <div class="panel" style="flex-direction: row; gap: 28px">
+    <div style="flex: 1.25; display:flex; flex-direction:column; gap:10px; min-height:0">
+      <h3>大会</h3>
+      <div class="cards grow" style="grid-template-columns: 1fr 1fr; flex: 1.3">
+        <span class="card card--big"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="4" y="2" width="8" height="1" /><rect x="4" y="3" width="8" height="4" /><rect x="2" y="3" width="2" height="1" /><rect x="12" y="3" width="2" height="1" /><rect x="5" y="7" width="6" height="1" /><rect x="7" y="8" width="2" height="3" /><rect x="5" y="11" width="6" height="2" /></g></svg><b>竜王戦</b><small>6組 2回戦・次は天鷺羽音</small><span class="next-tag">つづき</span></span>
+        <span class="card card--big"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="2" /><rect x="4" y="3" width="8" height="1" /><rect x="6" y="4" width="4" height="2" /><rect x="3" y="6" width="10" height="1" /><rect x="5" y="7" width="6" height="2" /><rect x="2" y="9" width="12" height="1" /><rect x="4" y="10" width="8" height="3" /><rect x="1" y="13" width="14" height="1" /></g></svg><b>名人戦</b><small>C級2組 3回戦</small></span>
+      </div>
+      <div class="cards grow" style="grid-template-columns: 1fr 1fr; flex: 1.6">
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="11" width="4" height="3" /><rect x="6" y="8" width="4" height="6" /><rect x="10" y="4" width="4" height="10" /></g></svg><b>研修会</b><small>D2クラス</small></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="11" width="4" height="3" /><rect x="6" y="8" width="4" height="6" /><rect x="10" y="4" width="4" height="10" /></g></svg><b>奨励会</b><small>入会試験から</small></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="4" width="3" height="3" /><rect x="6.5" y="2" width="3" height="3" /><rect x="11" y="4" width="3" height="3" /><rect x="1" y="8" width="5" height="6" /><rect x="5.5" y="6" width="5" height="8" /><rect x="10" y="8" width="5" height="6" /></g></svg><b>団体戦</b><small>県大会</small></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="2" /><rect x="2" y="3" width="12" height="9" /><rect x="6" y="12" width="4" height="3" /></g><g fill="#1e2d3d"><rect x="7" y="4" width="2" height="5" /><rect x="5" y="6" width="6" height="1" /></g></svg><b>詰将棋選手権</b><small>最高 52点</small></span>
+      </div>
+      <p class="danger" style="justify-content:flex-start; margin:0"><span>大会をやめる</span><span>棋士の世界を最初に戻す</span></p>
+    </div>
+    <div style="flex: 1; display:flex; flex-direction:column; gap:10px; min-height:0">
+      <h3>物語</h3>
+      <div class="cards grow" style="flex: 1"><span class="card card--big card--story"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="3" width="6" height="10" /><rect x="9" y="3" width="6" height="10" /></g><g fill="#f1a54c"><rect x="7" y="3" width="2" height="11" /><rect x="1" y="13" width="14" height="1" /></g><g fill="#1d303f"><rect x="2" y="5" width="4" height="1" /><rect x="2" y="7" width="4" height="1" /><rect x="2" y="9" width="3" height="1" /><rect x="10" y="5" width="4" height="1" /><rect x="10" y="7" width="4" height="1" /><rect x="10" y="9" width="3" height="1" /></g></svg><b>物語</b><small>メインは準備中・サブは団体戦の場面</small></span></div>
+      <h3>ひとりで遊ぶ</h3>
+      <div class="cards grow" style="grid-template-columns: 1fr 1fr; flex: 1.6">
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="2" width="12" height="1" /><rect x="2" y="13" width="12" height="1" /><rect x="2" y="2" width="1" height="12" /><rect x="13" y="2" width="1" height="12" /><rect x="5" y="2" width="1" height="12" /><rect x="8" y="2" width="1" height="12" /><rect x="11" y="2" width="1" height="12" /><rect x="2" y="5" width="12" height="1" /><rect x="2" y="8" width="12" height="1" /><rect x="2" y="11" width="12" height="1" /></g><g fill="#f1a54c"><rect x="3" y="3" width="2" height="2" /><rect x="12" y="9" width="2" height="2" /></g></svg><b>自由対局</b></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="7" y="1" width="2" height="2" /><rect x="6" y="3" width="4" height="2" /><rect x="5" y="5" width="6" height="6" /><rect x="4" y="11" width="8" height="2" /></g><g fill="#fffcf4"><rect x="2" y="13" width="12" height="2" /><rect x="7" y="7" width="2" height="2" /></g></svg><b>終盤戦</b></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="2" width="4" height="4" /><rect x="2" y="7" width="6" height="7" /></g><g fill="#fffcf4"><rect x="10" y="5" width="3" height="3" /><rect x="9" y="9" width="5" height="5" /></g></svg><b>師匠の1年</b></span>
+        <span class="card card--mini"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="2" y="3" width="12" height="11" /><rect x="4" y="1" width="2" height="3" /><rect x="10" y="1" width="2" height="3" /></g><g fill="#172632"><rect x="3" y="6" width="10" height="7" /></g><g fill="#fffcf4"><rect x="4" y="7" width="2" height="2" /><rect x="7" y="7" width="2" height="2" /><rect x="10" y="7" width="2" height="2" /><rect x="4" y="10" width="2" height="2" /><rect x="7" y="10" width="2" height="2" /></g><rect x="10" y="10" width="2" height="2" fill="#f1948a" /></svg><b>棋士の1年</b></span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="learn">
+  <div class="bg bg--day"></div><div class="dimmer"></div>
+  <div class="panel">
+    <div class="road"><b>強くなる道</b><span class="done" data-n="1">駒</span><span class="done" data-n="2">対局</span><span class="done" data-n="3">詰み</span><span class="now" data-n="4">竜王戦</span><span data-n="5">勝ち上がる</span></div>
+    <span class="card lcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="1" y="5" width="14" height="1" /><rect x="3" y="4" width="10" height="1" /><rect x="6" y="3" width="4" height="1" /><rect x="12" y="6" width="1" height="4" /></g><g fill="#fffcf4"><rect x="4" y="7" width="8" height="5" /><rect x="3" y="12" width="10" height="1" /></g><g fill="#f1a54c"><rect x="6" y="9" width="4" height="1" /></g></svg><b>将棋教室</b><i>›</i><small>つぎは 第3巻1章「玉の囲い方」</small><span style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center"><span class="bar" style="--r:58%"></span><small>23/40</small></span></span>
+    <span class="card lcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="5" y="2" width="6" height="1" /><rect x="4" y="3" width="2" height="2" /><rect x="10" y="3" width="2" height="3" /><rect x="8" y="6" width="3" height="1" /><rect x="7" y="7" width="2" height="3" /></g><g fill="#f1a54c"><rect x="7" y="12" width="2" height="2" /></g></svg><b>問題集</b><i>›</i><small>解いた問題 42問</small><span class="chips"><em>あなたの対局 3問</em></span></span>
+    <span class="card lcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="5" y="4" width="6" height="1" /><rect x="3" y="5" width="10" height="1" /><rect x="1" y="6" width="14" height="4" /><rect x="3" y="10" width="10" height="1" /><rect x="5" y="11" width="6" height="1" /></g><g fill="#f1a54c"><rect x="6" y="5" width="4" height="6" /><rect x="5" y="6" width="6" height="4" /><rect x="13" y="1" width="1" height="3" /><rect x="12" y="2" width="3" height="1" /></g><g fill="#1d303f"><rect x="7" y="7" width="2" height="2" /></g></svg><b>脳トレ</b><i>›</i><small>今日は 記憶力の部屋</small><span class="chips"><em>今週 2日</em></span></span>
+  </div>
+</template>
+
+<template id="dex">
+  <div class="bg bg--day"></div><div class="dimmer"></div>
+  <div class="panel">
+    <div class="cards" style="grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; flex: 1">
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="5" y="1" width="6" height="1" /><rect x="4" y="2" width="8" height="2" /><rect x="3" y="4" width="10" height="8" /><rect x="4" y="12" width="8" height="2" /><rect x="5" y="14" width="6" height="1" /></g><text x="8" y="11" class="shogi-home__koma-char" aria-hidden="true">飛</text></svg><b>駒図鑑</b><small>8種の動きと成り</small></span>
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="3" y="2" width="10" height="12" /><rect x="2" y="1" width="2" height="14" /></g><g fill="#f1a54c"><rect x="6" y="4" width="6" height="1" /><rect x="6" y="6" width="6" height="1" /><rect x="6" y="8" width="6" height="1" /><rect x="6" y="10" width="4" height="1" /></g></svg><b>手筋図鑑</b><small>使った手筋 7</small></span>
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="3" width="5" height="10" /><rect x="9" y="3" width="5" height="10" /><rect x="7" y="2" width="2" height="12" /></g><g fill="#f1a54c"><rect x="3" y="4" width="3" height="1" /><rect x="3" y="6" width="3" height="1" /><rect x="3" y="8" width="3" height="1" /><rect x="10" y="4" width="3" height="1" /><rect x="10" y="6" width="3" height="1" /><rect x="10" y="8" width="3" height="1" /></g></svg><b>定跡図鑑</b><small>組んだ戦法・囲い 12種</small></span>
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="2" width="10" height="5" /><rect x="1" y="3" width="2" height="3" /><rect x="13" y="3" width="2" height="3" /><rect x="5" y="7" width="6" height="2" /><rect x="7" y="9" width="2" height="2" /><rect x="4" y="11" width="8" height="2" /></g><g fill="#fffcf4"><rect x="7" y="3" width="2" height="3" /><rect x="3" y="13" width="10" height="1" /></g></svg><b>将棋界図鑑</b><small>タイトル戦と名局</small></span>
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /><rect x="13" y="3" width="2" height="2" /><rect x="13" y="7" width="2" height="2" /><rect x="13" y="11" width="2" height="2" /></g><g fill="#1d303f"><rect x="5" y="4" width="4" height="1" /><rect x="5" y="6" width="6" height="1" /><rect x="5" y="8" width="6" height="1" /><rect x="5" y="10" width="5" height="1" /></g></svg><b>用語辞典</b><small>「穴熊」「筋違い角」…</small></span>
+      <span class="card dcard"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="1" y="2" width="9" height="9" /></g><g fill="#1d303f"><rect x="2" y="3" width="7" height="7" /></g><g fill="#fffcf4"><rect x="4" y="5" width="3" height="1" /><rect x="4" y="7" width="3" height="1" /></g><g fill="#d7d1fd"><rect x="9" y="9" width="2" height="2" /><rect x="11" y="11" width="2" height="2" /><rect x="13" y="13" width="2" height="2" /></g></svg><b>研究</b><small>研究帳 3局</small></span>
+    </div>
+  </div>
+</template>
+
+<section class="plan"><h2>ホーム</h2>
+<p class="lead">中央に相棒、下の中央に「つぎはこれ」の大きなボタン（上の吹き出しが説明、右の小さなボタンが2つ目の入口）、その左右に大会・物語。左上に自分の札、右上にメニューとおしらせのバナー、左に大会の記録（目標・賞状帳・ニュース）、右に相棒（替える・眺める）。相棒の話は腰の前の文の窓。</p>
+<div class="row">
+<figure><div class="frame p" style="width:390px;height:844px" data-use="home" data-shot="home-390x844"></div><figcaption>スマホ縦 390×844（昼）</figcaption></figure>
+<figure><div class="frame p" style="width:375px;height:553px" data-use="home" data-bg="night" data-shot="home-375x553"></div><figcaption>小さいスマホ（ブラウザ）375×553（夜）。バナーを出さず、左右の列を文の窓より上に収める</figcaption></figure>
+<figure><div class="frame p" style="width:820px;height:1180px" data-use="home" data-bg="eve" data-wide data-shot="home-820x1180"></div><figcaption>タブレット縦 820×1180（夕方）</figcaption></figure>
+</div>
+<div class="row" style="margin-top:24px">
+<figure><div class="frame l" style="width:1366px;height:768px" data-use="home" data-wide data-partner="hanane" data-shot="home-1366x768"></div><figcaption>PC 1366×768（羽音を相棒にしたとき）。相棒は左寄り、右に文の窓と大きなボタン</figcaption></figure>
+<figure><div class="frame l" style="width:844px;height:390px" data-use="home" data-bg="eve" data-partner="yakobi" data-wide data-shot="home-844x390"></div><figcaption>スマホ横 844×390（やこび姫を相棒にしたとき。ドット絵の1つの点を9pxにそろえる）</figcaption></figure>
+</div>
+</section>
+
+<section class="plan"><h2>眺める・メニュー</h2>
+<p class="lead">右の「眺める」で札をしまい、相棒だけにする（戻すか、戻る操作で戻る）。右上の≡で、名前・引き継ぎと同期・意見を送る・設定のシート。</p>
+<div class="row">
+<figure><div class="frame p viewing" style="width:390px;height:844px" data-use="home" data-view data-shot="view-390x844"></div><figcaption>眺める（相棒を押すと話し、文の窓だけが出る）</figcaption></figure>
+<figure><div class="frame p" style="width:390px;height:844px" data-use="home" data-menu data-shot="menu-390x844"></div><figcaption>メニュー（同期で選んでほしいときは≡に琥珀の点）</figcaption></figure>
+</div>
+</section>
+
+<section class="plan"><h2>あそぶ・まなぶ・しらべる</h2>
+<p class="lead">あそぶは新しいタブ。大会（今の大会の選択の画面の中身）・物語・ひとりで遊ぶ。まなぶは今の札に「強くなる道」を足す。しらべるは今のまま。どのタブにも相棒は出さず、部屋を暗くした背景にする。</p>
+<div class="row">
+<figure><div class="frame p" style="width:390px;height:844px" data-use="play" data-nav="nav-play" data-shot="play-390x844"></div><figcaption>あそぶ（スマホ縦）</figcaption></figure>
+<figure><div class="frame p" style="width:390px;height:844px" data-use="learn" data-nav="nav-learn" data-shot="learn-390x844"></div><figcaption>まなぶ（スマホ縦）</figcaption></figure>
+<figure><div class="frame p" style="width:390px;height:844px" data-use="dex" data-nav="nav-dex" data-shot="dex-390x844"></div><figcaption>しらべる（スマホ縦）</figcaption></figure>
+</div>
+<div class="row" style="margin-top:24px">
+<figure><div class="frame l" style="width:1366px;height:768px" data-use="play-wide" data-nav="nav-play" data-wide data-shot="play-1366x768"></div><figcaption>あそぶ（PC 1366×768）</figcaption></figure>
+</div>
+</section>
+
+<script>
+const PARTNERS = {
+  hanane: { src: '../../../public/characters/hanane-smile.webp', who: '羽音', line: '2回戦の相手は序盤が鋭いらしい。君なら、落ち着いて指せば勝てる', callout: '竜王戦 6組 2回戦。次の相手は 高峰 聡' },
+  yakobi: { src: '../../../public/characters/yakobihime-mini.webp', who: 'やこび姫', line: '夕方の1局、いいね！ わたしがついてるよ', pixel: true },
+};
+document.querySelectorAll('[data-use]').forEach((frame) => {
+  const scr = document.createElement('div');
+  scr.className = 'scr';
+  frame.append(scr);
+  scr.append(document.getElementById(frame.dataset.use).content.cloneNode(true));
+  if (frame.dataset.nav) scr.append(document.getElementById(frame.dataset.nav).content.cloneNode(true));
+  if (frame.dataset.bg) frame.querySelector('.bg').className = `bg bg--${frame.dataset.bg}`;
+  const p = PARTNERS[frame.dataset.partner];
+  if (p) {
+    frame.querySelector('.partner img').src = p.src;
+    frame.querySelector('.talk__who').textContent = p.who;
+    frame.querySelector('.talk p').textContent = p.line;
+    if (p.callout) frame.querySelector('.callout').textContent = p.callout;
+    if (p.pixel) {
+      // ドット絵は太ももの位置が違う(82%)。1つの点を整数のpxにそろえる(53点の高さ)。
+      const part = frame.querySelector('.partner');
+      part.classList.add('partner--pixel');
+      const visible = frame.clientHeight - 8;
+      const px = Math.floor(visible / 0.82 / 53);
+      part.style.height = `${px * 53}px`;
+    }
+  }
+  if (frame.hasAttribute('data-view')) {
+    frame.querySelector('.talk p').textContent = '今日もいっしょにがんばろ！ ゆっくりしていってね';
+    scr.insertAdjacentHTML('beforeend', '<span class="restore"><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="2" width="12" height="12"/></g><g fill="#1d303f"><rect x="3" y="3" width="10" height="10"/></g><g fill="#f1a54c"><rect x="5" y="5" width="6" height="1"/><rect x="5" y="7" width="6" height="1"/><rect x="5" y="9" width="6" height="1"/></g></svg>戻す</span>');
+  }
+  if (frame.hasAttribute('data-menu')) {
+    scr.insertAdjacentHTML('beforeend', `<div class="veil"></div><div class="sheet"><p class="logo">shogi-match</p><ul>
+      <li><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#f1a54c"><rect x="3" y="1" width="10" height="14" /></g><g fill="#fffcf4"><rect x="4" y="2" width="8" height="12" /></g><g fill="#1d303f"><rect x="5" y="10" width="2" height="2" /><rect x="8" y="7" width="2" height="5" /><rect x="11" y="4" width="1" height="8" /></g></svg>名前を変える<i>›</i></li>
+      <li><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="5" y="4" width="4" height="1" /><rect x="4" y="5" width="6" height="2" /><rect x="9" y="6" width="3" height="1" /><rect x="2" y="7" width="12" height="4" /><rect x="3" y="11" width="10" height="1" /></g></svg><span>引き継ぎと同期<br><small>どちらの記録を使うか選んでね</small></span><i>›</i></li>
+      <li><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="10" fill="#f4efe2" /><g fill="#172632"><rect x="3" y="4" width="10" height="2" /><rect x="3" y="7" width="5" height="1" /><rect x="3" y="9" width="5" height="1" /><rect x="3" y="11" width="5" height="1" /></g><rect x="9" y="7" width="4" height="5" fill="#c4604c" /></svg>意見を送る<i>›</i></li>
+      <li><svg class="ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="#fffcf4"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></g></svg>設定<i>›</i></li></ul></div>`);
+  }
+});
+</script>
+</body></html>

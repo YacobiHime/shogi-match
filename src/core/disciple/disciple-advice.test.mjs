@@ -22,7 +22,7 @@ function flipSfen(sfen) {
   return [rows.join('/'), turn === 'b' ? 'w' : 'b', handsOut, ply].join(' ');
 }
 
-describe('師匠の教え(docs/disciple-mode-design.mdの51章)', () => {
+describe('師匠の教え(docs/design/disciple-mode-design.mdの51章)', () => {
   it('教えた手から条件の札を取り出す(行き先・まわりの相手の駒・角道)', () => {
     const made = adviceConditions(OPEN, '8h7g');
     expect(made?.pk).toBe('B');

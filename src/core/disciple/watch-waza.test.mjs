@@ -19,7 +19,7 @@ function replay(side, options = {}) {
   return shown;
 }
 
-describe('弟子の観戦の技の演出(docs/disciple-mode-design.mdの42章)', () => {
+describe('弟子の観戦の技の演出(docs/design/disciple-mode-design.mdの42章)', () => {
   it('その日の作戦の名前を戦法と囲いに分ける', () => {
     expect(planNames('ノーマル四間飛車＋本美濃')).toEqual(['ノーマル四間飛車', '本美濃']);
     expect(planNames('')).toEqual([]);

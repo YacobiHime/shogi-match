@@ -1,8 +1,8 @@
-// 団体戦のノベルの場面(docs/team-battle-design.mdの6章)。羽音に誘われるところから、試合の節目ごとの短い掛け合い。
-// 仮の台本。ノベルのリポジトリはミステリーの部分だけ使わず、人物・舞台は参考にしてよい(docs/novel-reference.md)。物語モードで考え直す(13章)。
+// 団体戦のノベルの場面(docs/design/team-battle-design.mdの6章)。羽音に誘われるところから、試合の節目ごとの短い掛け合い。
+// 仮の台本。ノベルのリポジトリはミステリーの部分だけ使わず、人物・舞台は参考にしてよい(docs/guide/novel-reference.md)。物語モードで考え直す(13章)。
 // 台本の形 { id, title, summary, background, lines: [{ who, face, text }] } は、後の物語モードでも使う(NovelScene.vue)。
-// summaryは「飛ばす」で見せるあらすじ(docs/novel-scene-design.mdの4-2)。
-// 羽音は敬語と「！」を使わない(docs/hanane-character.md)。百花は明るく、「！」を使う(この依頼で決めた初期値。0章)。
+// summaryは「飛ばす」で見せるあらすじ(docs/design/novel-scene-design.mdの4-2)。
+// 羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)。百花は明るく、「！」を使う(この依頼で決めた初期値。0章)。
 // 長い場面で遊びを止めない(D:8-2)ので、どの場面も12行まで。
 
 import { hananePortraitFile } from '../ryuo/ryuo-story.mjs';
@@ -22,7 +22,7 @@ export const NOVEL_BACKGROUNDS = Object.freeze(['classroom', 'hall', 'venue', 'n
 /** 1つの場面の行の上限(D:8-2)。 */
 export const NOVEL_MAX_LINES = 12;
 
-/** 台本の1行。fxは演出(キャラの動き・漫符・画面の効果など。docs/novel-scene-design.mdの12章、書き方はdocs/novel-authoring-guide.md)。 */
+/** 台本の1行。fxは演出(キャラの動き・漫符・画面の効果など。docs/design/novel-scene-design.mdの12章、書き方はdocs/guide/novel-authoring-guide.md)。 */
 const line = (who, face, text, fx = {}) => Object.freeze({ who, face, text, ...fx });
 
 /**
@@ -60,7 +60,7 @@ export const TEAM_SCENES = Object.freeze({
       line('hanane', 'smile', '迷ったら、私に任せて。君に足りないところを埋められる人を探すから。'),
     ],
   }),
-  // 地区大会・県大会の始め(docs/team-battle-design.mdの15章)。
+  // 地区大会・県大会の始め(docs/design/team-battle-design.mdの15章)。
   'school-district': Object.freeze({
     id: 'school-district',
     title: '地区大会の会場',
@@ -217,7 +217,7 @@ export { PORTRAIT_HEIGHT_CM };
 
 /**
  * 絵で見せる身長差の割合(実際の差のこの割合だけ縮める)。ノベルゲームの立ち絵は、実際の身長差より少し小さく見せる
- * (差が大きいと背の低い人の顔が小さく遠くなり、並んで話す絵にならないため。ユーザーの指定 2026-11-01。docs/novel-scene-design.mdの9章)。
+ * (差が大きいと背の低い人の顔が小さく遠くなり、並んで話す絵にならないため。ユーザーの指定 2026-11-01。docs/design/novel-scene-design.mdの9章)。
  */
 export const PORTRAIT_HEIGHT_DIFF_RATIO = 0.6;
 
@@ -234,7 +234,7 @@ export function portraitScale(who, cast) {
 }
 
 /**
- * 立ち絵の画像の幅÷高さ(全身の絵。ノベルの場面で上半身だけを映す大きさを決める。docs/novel-scene-design.mdの7章)。
+ * 立ち絵の画像の幅÷高さ(全身の絵。ノベルの場面で上半身だけを映す大きさを決める。docs/design/novel-scene-design.mdの7章)。
  * 表情ちがいの絵も同じ大きさ。知らない人は羽音と同じにする。
  * @param {string} who
  */
@@ -280,7 +280,7 @@ export function momentScene(run, moment) {
 
 /**
  * 大会の画面の形(team-battle.mjsのteamRunView)から、いま見せる節目の場面(見たものと、見せないときは空)。
- * 高校は地区大会・県大会の始め、全国大会の始め・決勝トーナメント・決勝の前、終わり(docs/team-battle-design.mdの15章の8)。
+ * 高校は地区大会・県大会の始め、全国大会の始め・決勝トーナメント・決勝の前、終わり(docs/design/team-battle-design.mdの15章の8)。
  * @param {any} view
  * @returns {string}
  */

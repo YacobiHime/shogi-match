@@ -11,7 +11,7 @@ import {
 import { parseSfenBoard } from '../rules/sfen-board.mjs';
 import { CUSTOM_CASTLE_RULES, CUSTOM_STRATEGY_RULES, customRuleSpecificity, ruleSpecificity, sideCells, strategyRuleMatches, turnCells } from './formation-catalog.mjs';
 
-/** 戦法の名前を新しく付けるのは、この手数まで(docs/formation-detect-design.mdの7-2。終盤に急に戦法が付かない)。 */
+/** 戦法の名前を新しく付けるのは、この手数まで(docs/design/formation-detect-design.mdの7-2。終盤に急に戦法が付かない)。 */
 export const STRATEGY_PLY_LIMIT = 60;
 /** 囲いを「組んだ」と数えるのは、この手数まで。 */
 export const CASTLE_PLY_LIMIT = 100;
@@ -173,7 +173,7 @@ const FORMATION_PARENTS_BY_SPECIFIC = new Map([
 ]);
 
 /**
- * 戦型の名前(ひらがなすいしょうの形の名前)を、コレクションの目録(作戦カード)の名前へ寄せる(docs/player-world-note-design.mdの9章)。
+ * 戦型の名前(ひらがなすいしょうの形の名前)を、コレクションの目録(作戦カード)の名前へ寄せる(docs/design/player-world-note-design.mdの9章)。
  * 目録にない呼び方(「棒銀」「矢倉」「四間飛車」など)で見つかると、コレクション・使用率・分身の得意戦法に入らなかったため。
  */
 export const FORMATION_LABEL_ALIASES = Object.freeze(new Map([
@@ -219,7 +219,7 @@ export const FORMATION_LABEL_ALIASES = Object.freeze(new Map([
  * 1局で見つかった戦型の名前を、コレクションに数える名前にする。目録の呼び方へ寄せた名前と、
  * くわしい名前に隠れた親の名前(「一手損角換わり」の「角換わり」)も足す。目録にない名前はそのまま残す(数える側が捨てる)。
  * labels(目録の名前)を渡すと、それ自身が目録にある名前(「棒銀」など)は別名(「原始棒銀」)へ寄せない
- * (docs/formation-detect-design.mdの17章。F1で別のカードになったので、両方に数えない)。
+ * (docs/design/formation-detect-design.mdの17章。F1で別のカードになったので、両方に数えない)。
  * @param {Iterable<string>} names
  * @param {Set<string>} [labels]
  * @returns {string[]}

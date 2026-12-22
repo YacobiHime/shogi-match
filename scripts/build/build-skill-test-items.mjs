@@ -1,4 +1,4 @@
-// 棋力テストの問題を作る開発用スクリプト(docs/skill-assessment-design.mdの4章と10章。v2)。
+// 棋力テストの問題を作る開発用スクリプト(docs/design/skill-assessment-design.mdの4章と10章。v2)。
 // 問いは約束で、約束を守る手を全部正解にする。人のものさし(問いの約束)とエンジンのものさしが一致する局面だけを問題にする。
 //   - take(見る・取る): 得する駒取り(取り合いの2手の読みで300以上)のすべてが正解。どれも最善から300以内で、ほかの手は300以上悪い
 //   - save(見る・守る): 取られないようにする手(取り合いの2手の読みで損100以下)のすべてが正解。どれも最善から400以内で、ほかの手は300以上悪い
@@ -76,7 +76,7 @@ const SAVE_SPREAD = 400;
 const TESUJI_SPREAD = 200;
 /**
  * 寄せの手筋では、形でない手が最善よりこれだけ悪い。寄せの局面は良い攻めの手が並びやすく、300では1問も見つからなかった
- * (約3万3千局面。2026-10-30)ので、200にする(docs/skill-assessment-design.mdの10-11)。
+ * (約3万3千局面。2026-10-30)ので、200にする(docs/design/skill-assessment-design.mdの10-11)。
  */
 const YOSE_GAP = 200;
 /** 判断の3択: 2つの選択肢は、深い読みで最善より200〜1200劣る。 */
@@ -93,7 +93,7 @@ const QUOTA = { take: 80, save: 80, gain: 60, yose: 30, defend: 80, judge: 80 };
 const SAME_GAME_PLIES = 6;
 
 const random = seededRandom(SEED);
-/** make-yoseで腹銀の形の局面だけを作る(--belly。docs/skill-assessment-design.mdの10-13)。 */
+/** make-yoseで腹銀の形の局面だけを作る(--belly。docs/design/skill-assessment-design.mdの10-13)。 */
 const BELLY = process.argv.includes("--belly");
 /** 腹銀の形(--belly-shape rank2|rank3|nodragon。10-14)。 */
 const BELLY_SHAPE = option("belly-shape", "rank2");
@@ -739,7 +739,7 @@ async function main() {
     process.exit(0);
   }
   if (PHASE === "verify") {
-    // 選んだ問題を読み直す(docs/skill-assessment-design.mdの10-11)。
+    // 選んだ問題を読み直す(docs/design/skill-assessment-design.mdの10-11)。
     // 受け: 全部の合法手の読みと、正解の手ごとの深い読み(相手の側から)のどれかで詰みが見つかった手は、正解から外す。最善手が外れたら問題ごと外す。
     // 判断: 3つの選択肢だけをもう一度深く読み、答えが同じで2番目より150以上良いものだけ残す(読みのぶれで答えが揺れる問題を外す)。
     const engine = await createNodeEngine();
@@ -794,7 +794,7 @@ async function main() {
     const calibrated = Object.assign({}, ...String(option("cal", "")).split(",").filter(Boolean).map(readJson));
     const items = INPUTS.flatMap(readJson).filter((item) => calibrated[item.id]).map((item) => outputItem(item, calibrated[item.id].cpuB));
     const lines = [
-      "// 棋力テストの問題。scripts/build/build-skill-test-items.mjs で生成したもので、手で書き換えない(docs/skill-assessment-design.mdの4章と10章)。",
+      "// 棋力テストの問題。scripts/build/build-skill-test-items.mjs で生成したもので、手で書き換えない(docs/design/skill-assessment-design.mdの4章と10章)。",
       "// いろいろなLvのCPUどうしの対局の局面から、問いの約束と審判のエンジンが一致する局面を選んだ(v2)。",
       "// acceptedは正解の手(USI。約束を守る手のすべて)、choicesは3択の選択肢、bestは最善手、pvは答えからの読み筋、lineは答えのあとに盤で見せる3手。",
       "// threatは何もしないときの相手の手(守る: 駒を取る手、受け: 詰み筋の1手目)、targetは取られそうな駒のマス、tesujiは手筋の形のid、targetsはその形でねらう駒のマス。",

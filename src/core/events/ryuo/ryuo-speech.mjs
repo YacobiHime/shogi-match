@@ -19,7 +19,7 @@ export function ryuoGuideLines() {
 }
 
 /**
- * 難易度(世界の物差し)についての一言(docs/tournament-strength-spread-design.mdの4-3)。
+ * 難易度(世界の物差し)についての一言(docs/design/tournament-strength-spread-design.mdの4-3)。
  * recommendedは入口で選んでおいた番号(世界があれば「いつもの世界」、なければ棋力からのおすすめ)。
  * mountainは上の組の強さ(1組の平均・竜王のLv)。reviewは、世界を決めたときからの棋力のずれ(tournament-world.mjsのworldReview)。
  * Lvの数字には段級位の名前を添える(数字だけでは強さが分からないため。8章)。realは、いちばん上の難易度「本物」(9章)。

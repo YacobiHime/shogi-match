@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FastBoard } from '../rules/fast-board.mjs';
 import { moveFeatures, priorPhase, priorScore, quietPrior } from './move-prior.mjs';
 
-describe('人が指しそうな手の好み(docs/disciple-mode-design.mdの40章のL3)', () => {
+describe('人が指しそうな手の好み(docs/design/disciple-mode-design.mdの40章のL3)', () => {
   it('手の特徴を出す(駒・向き・取る・取り返し・王手・取られる升)', () => {
     // 後手の歩が7六へ来て、先手の7七の銀で取り返せる局面。
     const board = FastBoard.fromSfen('4k4/9/9/9/9/2p6/2S6/9/4K4 b - 1');

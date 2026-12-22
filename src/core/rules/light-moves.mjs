@@ -1,4 +1,4 @@
-// 軽い局面(logic-position.mjsのstateFromSfen・playLight)の合法手の生成(docs/disciple-mode-design.mdの34章。段階E1)。
+// 軽い局面(logic-position.mjsのstateFromSfen・playLight)の合法手の生成(docs/design/disciple-mode-design.mdの34章。段階E1)。
 // tsshogiの合法手の生成は1秒に約3,000局面と遅く、数手先を読む「理由で指す」探索に使えない。
 // 盤の写し(Map)のまま、動かす手・成る手・打つ手を作り、自分の玉に王手が残る手・二歩・行き所のない駒・打ち歩詰めを除く。
 

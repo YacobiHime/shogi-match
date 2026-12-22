@@ -189,7 +189,7 @@ describe('分かるところから始める(設計17章)', () => {
     expect(recommendedPlacement('')).toBe('');
   });
 
-  it('「ルールは分かる」の人は、札の代わりに1手詰めの1問で始める場所を決める(docs/first-play-design.mdの4章)', () => {
+  it('「ルールは分かる」の人は、札の代わりに1手詰めの1問で始める場所を決める(docs/design/first-play-design.mdの4章)', () => {
     const empty = { lessons: {} };
     expect(shouldCheckPlacement(empty, { welcomeChoice: 'rules' })).toBe(true);
     expect(shouldCheckPlacement(empty, { welcomeChoice: 'player' })).toBe(false);

@@ -1,4 +1,4 @@
-// 中継の声(docs/tournament-relay-design.mdの5章)。解説者と聞き手(やこび姫)・視聴者のコメント・対局者の心の声を、棋譜から作る。
+// 中継の声(docs/design/tournament-relay-design.mdの5章)。解説者と聞き手(やこび姫)・視聴者のコメント・対局者の心の声を、棋譜から作る。
 // どれも盤の事実(手の種類・評価値・時間・戦型の判定)と、棋士の能力・特殊能力から作り、言い切れないことは言わない。
 // 対局者を責める言葉は使わない(U:4-3, 8)。種(対局の鍵)が同じなら、同じ中継になる。保存はしない。画面に依存しない。
 
@@ -734,7 +734,7 @@ const THOUGHTS = Object.freeze({
     start: '自分の将棋を指そう', think: 'ここは大事な局面だ', ahead: '良くなった。丁寧にいこう', behind: '苦しいが、何かあるはず',
     byoyomi: '時間がない。落ち着いて', regret: 'しまった……', chance: '今の手は、甘いんじゃないか', resign: '……負けだ', win: '勝てた。いい将棋だった',
   },
-  // 羽音は敬語を使わない。口調は docs/hanane-character.md(ノベルの設定から写した羽音の口調)。
+  // 羽音は敬語を使わない。口調は docs/guide/hanane-character.md(ノベルの設定から写した羽音の口調)。
   hanane: {
     start: 'いつも通りでいい', think: 'もう少し、深く読もう', ahead: 'このまま、正確にいこう', behind: 'ふぅん……そう来るんだ',
     byoyomi: '大丈夫。読めてる', regret: 'ああ……今の、甘かった', chance: 'え、見えた', resign: '私の負け、か', win: 'よし、勝った',
@@ -791,7 +791,7 @@ function shortOpening(name) {
 }
 /** 珍しい囲い(「まさかの○○」)と、囲いの発展形(「ここから○○でもいいぞ」。上から順に合わせる)。 */
 const RARE_CASTLE = /ミレニアム|エルモ|elmo|銀冠|天守閣|菊水|カニ囲い|木村美濃|中住まい/;
-/** 珍しい囲い(27章の名前に、戦型の目録の★4以上を足す。docs/formation-detect-design.mdの17章)。 */
+/** 珍しい囲い(27章の名前に、戦型の目録の★4以上を足す。docs/design/formation-detect-design.mdの17章)。 */
 const isRareCastle = (name) => RARE_CASTLE.test(name) || formationRarity(name) >= 4;
 /** 解説の行に添える★(★3から。「銀冠穴熊（★4）」)。 */
 const starNote = (name) => (formationRarity(name) >= 3 ? `（★${formationRarity(name)}）` : '');
@@ -1025,7 +1025,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     line(0, 'move', 'host', `先手の${call('black')}は${playerHighlight(black)}。後手の${call('white')}は${playerHighlight(white)}。`);
     // 観戦の期の分身(あなたの対局から出した能力で戦う棋士)。
     const avatarSide = (['black', 'white']).find((side) => players[side]?.kind === 'avatar');
-    // 自分の対局の中継(docs/mate-finish-design.md)。プレイヤー本人が指した局を振り返る。
+    // 自分の対局の中継(docs/design/mate-finish-design.md)。プレイヤー本人が指した局を振り返る。
     const userSide = (['black', 'white']).find((side) => players[side]?.kind === 'user');
     if (userSide) line(0, 'move', 'host', `今日は、あなたの対局をふり返るよ。${SIDE_NAME[userSide]}が、あなた！ 解説つきで、もう一度見ていこう。`);
     // 分身の対局の相手は「次の相手」だが、いま戦っている相手なので「よく見ておこう」は言わない(34章)。自分の対局も同じ。
@@ -1192,7 +1192,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
   function add({ index, entry, previousEval, sfenBefore, sfenAfter, before, after, formations = null, last = false, end = null }) {
     const at = index + 1;
     const side = index % 2 === 0 ? 'black' : 'white';
-    // 王手だったか(終局のときに、最後の寄せが何手詰めだったかを数える。docs/mate-finish-design.md)。
+    // 王手だったか(終局のときに、最後の寄せが何手詰めだったかを数える。docs/design/mate-finish-design.md)。
     checks[index] = givesCheck(sfenAfter);
     const facts = moveFacts(sfenBefore, entry.move);
     const text = moveTextOf(sfenBefore, entry.move, previousUsi);
@@ -1491,7 +1491,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       }
     }
 
-    // 珍しい戦法(★4以上)が初めて付いたとき、聞き手が名前と★を言う(docs/formation-detect-design.mdの17章)。
+    // 珍しい戦法(★4以上)が初めて付いたとき、聞き手が名前と★を言う(docs/design/formation-detect-design.mdの17章)。
     if (formations) {
       for (const color of /** @type {const} */ (['black', 'white'])) {
         for (const name of formations[color]?.tactics ?? []) {

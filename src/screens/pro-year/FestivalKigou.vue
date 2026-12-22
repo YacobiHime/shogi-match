@@ -1,6 +1,6 @@
 <template>
   <!--
-    揮毫(docs/pro-year-design.mdの10-2の6)。色紙に書く言葉を選び、ボタンを押し続けて1字ずつ書く(離すと止まり、また押すと続き)。
+    揮毫(docs/design/pro-year-design.mdの10-2の6)。色紙に書く言葉を選び、ボタンを押し続けて1字ずつ書く(離すと止まり、また押すと続き)。
     書き終えたら名前を入れて、揮毫帳に残す。言葉は、タイトル獲得・棋戦優勝の回数で増える(D:5-1 ご褒美の使い道)。
   -->
   <section class="festival-kigou" aria-label="揮毫" data-festival-kigou>

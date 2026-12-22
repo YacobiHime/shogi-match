@@ -1,4 +1,4 @@
-// 囲いのおすすめ(相手の飛車で決める)と、対局中の組み替え(docs/opening-guide-ux-design.mdの14-3・14-4)。
+// 囲いのおすすめ(相手の飛車で決める)と、対局中の組み替え(docs/design/opening-guide-ux-design.mdの14-3・14-4)。
 // 画面に依存しない。相手の向きは呼ぶ側が`inferOpeningRookStyle`で、角換わりは`bishopExchangeState`で出して渡す。
 
 /** 作戦カードの囲いの欄の「おすすめ(相手の飛車で決める)」の値。 */

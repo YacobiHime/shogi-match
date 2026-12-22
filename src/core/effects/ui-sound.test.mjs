@@ -4,7 +4,7 @@ import { UI_GAIN_MAX, UI_MAX_MS, UI_SOUNDS, discipleResultSound, growTier, uiSou
 
 const endOf = (plan) => Math.max(...plan.tones.map((tone) => tone.at + tone.ms));
 
-describe('操作と育成の音(docs/sound-design.mdの3章)', () => {
+describe('操作と育成の音(docs/design/sound-design.mdの3章)', () => {
   it('どの音も短く(0.6秒以内)、小さい(お祝いの音より短い)', () => {
     const shortestCelebration = Math.min(...['win', 'good', 'title', 'legend'].map((tier) => endOf(CELEBRATION_SOUNDS[tier])));
     for (const plan of Object.values(UI_SOUNDS)) {

@@ -1,4 +1,4 @@
-// ノベルの台本の検査(docs/novel-scene-design.mdの12-4、使い方はdocs/novel-authoring-guide.mdの2章)。
+// ノベルの台本の検査(docs/design/novel-scene-design.mdの12-4、使い方はdocs/guide/novel-authoring-guide.mdの2章)。
 //   npm run novel:check                       … src/story/scenes/*.mdと、組み込みの場面(団体戦・棋士の1年)を全部
 //   npm run novel:check -- path/to/scene.md  … 指定したファイルだけ
 // まちがい(error)が1つでもあれば、終わりのコードを1にする(注意だけなら0)。

@@ -22,7 +22,7 @@ type RyuoStatsDeps = {
 /*
  * 竜王戦の統計のために、終えた対局を、対局用とは別のエンジンで裏で解析する。
  * 依頼は期の保存(analysisQueue)に残すので、リロードしても続きから解析する。
- * 同じ解析から、対局の中身の要約も作り、弱点の練習の材料(play-insight)に足す(docs/home-next-adaptive-design.mdの14章)。
+ * 同じ解析から、対局の中身の要約も作り、弱点の練習の材料(play-insight)に足す(docs/design/home-next-adaptive-design.mdの14章)。
  * 見逃した短い詰みは、自由対局と同じく復習の箱へ入れる。
  */
 export function useRyuoStatsAnalysis({ season, saveSeason, engineFactory, compact, storage, onInsight }: RyuoStatsDeps) {

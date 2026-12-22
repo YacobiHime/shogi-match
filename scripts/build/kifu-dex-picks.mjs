@@ -1,4 +1,4 @@
-// 棋譜図鑑(docs/kifu-dex-design.md)に並べる対局の目録。棋譜の本体は将棋DB2から手元(.kifu-cache/)に集めたもの。
+// 棋譜図鑑(docs/design/kifu-dex-design.md)に並べる対局の目録。棋譜の本体は将棋DB2から手元(.kifu-cache/)に集めたもの。
 // scripts/build/build-kifu-dex.mjsが、この目録と手元の棋譜からsrc/data/kifu-dex-games.mjsを書く。
 // open: true の局をふだんの書き出しでアプリに入れる。江戸時代の古典棋譜に加え、今の棋士の局も
 // 2026-12-05にユーザーが公開してよいと決めたので open: true にした(2章)。

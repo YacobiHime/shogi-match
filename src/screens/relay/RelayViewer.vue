@@ -1,6 +1,6 @@
 <template>
   <!--
-    大会のほかの対局の中継(docs/tournament-relay-design.mdの6章)。将棋中継の記録を見るように、盤・残り時間・勝率・解説・
+    大会のほかの対局の中継(docs/design/tournament-relay-design.mdの6章)。将棋中継の記録を見るように、盤・残り時間・勝率・解説・
     視聴者のコメント・心の声を、1手ずつ再生する。見るだけで、閉じても何も失わない(確認は出さない)。
     棋譜は開いたときに裏のエンジンで作り始め、再生より先の手を作り続ける(core/relay/relay-game.mjs)。
   -->
@@ -145,7 +145,7 @@
           <button type="button" class="relay__fun-close relay__fun-go" data-relay-tsume-start @click="startTsume">解いてみる</button>
         </div>
         <!--
-          大盤解説の仕事(棋士の1年。docs/pro-year-design.mdの14-3の1)。次の一手と形勢当てを半分ずつ、job.quizzes問当てる。
+          大盤解説の仕事(棋士の1年。docs/design/pro-year-design.mdの14-3の1)。次の一手と形勢当てを半分ずつ、job.quizzes問当てる。
           問いの局面は解説者が選ぶ(52章)。「次の問いまで進める」で、その局面まで進めて止める。
         -->
         <div v-if="job && !quiz" class="relay__fun relay__fun--job" data-relay-job>
@@ -674,7 +674,7 @@ function onKey(event: KeyboardEvent) {
 
 // ---- 駒音(再生中の手だけ。効果音のオン・オフに従う)
 // 中継は盤を触らずに進むので、Web Audioで鳴らす(押してからしばらくしか鳴らせないHTMLの音声だと、途中で止まる。
-// docs/tournament-relay-design.mdの53章)。開いた瞬間(中継を開いた押す操作のすぐあと)に音の出口を開く。
+// docs/design/tournament-relay-design.mdの53章)。開いた瞬間(中継を開いた押す操作のすぐあと)に音の出口を開く。
 const sounds = createMoveSoundPlayer(() => props.assetBaseUrl, { webAudio: true });
 function playSound(ply: number) {
   const entry = entries.value[ply - 1];

@@ -3,7 +3,7 @@
     棋士の能力値(パワプロの基本能力に当たる)。主役はレーダーチャートとランクの文字(U:4。数字を読まなくても、何が得意か分かる)。
     その下に、特殊能力の札(金・青・赤)と、戦法の使用率。名鑑と、竜王戦の次の相手の札で共通に使う。
     やこびノートの自分の能力は、チャート(part="chart")とランク・型・特殊能力(part="details")を別の列に置き、
-    戦法の使用率は「戦型」の項目に出すので省く(docs/player-world-note-design.mdの8-3)。
+    戦法の使用率は「戦型」の項目に出すので省く(docs/design/player-world-note-design.mdの8-3)。
   -->
   <div class="player-ability" :class="[{ 'player-ability--compact': compact }, `player-ability--${part}`]" data-player-ability>
     <div v-if="part !== 'details'" class="player-ability__main">
@@ -32,7 +32,7 @@
     </ul>
     <template v-if="part !== 'chart'">
       <p v-if="view.type" class="player-ability__type">{{ view.type }}</p>
-      <!-- 序盤・中盤・終盤の強さ(能力から計算する帯。docs/player-abilities-design.mdの13-7)。1行に収め、文字のランクで読む。 -->
+      <!-- 序盤・中盤・終盤の強さ(能力から計算する帯。docs/design/player-abilities-design.mdの13-7)。1行に収め、文字のランクで読む。 -->
       <p v-if="view.phases?.length" class="player-ability__phases" aria-label="局面ごとの強さ" data-ability-phases>
         <span v-for="phase in view.phases" :key="phase.key" class="player-ability__phase" :title="`${phase.label} ${phase.value}`">
           <span class="player-ability__label">{{ phase.label }}</span>
@@ -95,7 +95,7 @@ const props = defineProps({
   part: { type: String as PropType<"all" | "chart" | "details">, default: "all" },
   /** 戦法の使用率を出すか(やこびノートの自分の能力では「戦型」の項目に出すので出さない)。 */
   openings: { type: Boolean, default: true },
-  /** 能力値の上限(図の外周)。名鑑の8つの能力は100、師匠の1年の4つの能力は1200(docs/disciple-mode-design.mdの44章)。 */
+  /** 能力値の上限(図の外周)。名鑑の8つの能力は100、師匠の1年の4つの能力は1200(docs/design/disciple-mode-design.mdの44章)。 */
   chartMax: { type: Number, default: 100 },
 });
 

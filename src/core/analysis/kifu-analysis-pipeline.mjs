@@ -8,7 +8,7 @@ import {
 import { GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP, capGodMoves, judgeGodMove, moveContext, winRate } from "../coach/god-move.mjs";
 import { uglyMove } from "../coach/ugly-move.mjs";
 
-/** 指した手の文脈(当たり前の手・捨て駒)と、人の目に悪く見える手の種類(docs/magic-move-design.mdの4章)。 */
+/** 指した手の文脈(当たり前の手・捨て駒)と、人の目に悪く見える手の種類(docs/design/magic-move-design.mdの4章)。 */
 function contextWithUgly(steps, ply) {
   const sfen = steps[ply - 1].sfen;
   const usi = steps[ply].lastMove;
@@ -247,7 +247,7 @@ function alignedSecondScore(pairRead, secondRead) {
 /**
  * 棋力診断(skill-estimate.mjs)に使う1手の損。指した手が、着手前の読みのいちばん良い手なら0、2番目の手なら
  * 同じ読みの中の1番目と2番目の差にする。着手前と着手後を別々に読んだ評価値の差(loss)は、読みのぶれで
- * 最善手でも損が出るため。読みの候補にない手は、そのままlossを使う(docs/skill-measure-design.mdの7章)。
+ * 最善手でも損が出るため。読みの候補にない手は、そのままlossを使う(docs/design/skill-measure-design.mdの7章)。
  */
 function readLoss(read, playedMove, loss) {
   const best = rankOf(read?.candidates, 1);

@@ -1,5 +1,5 @@
 // 棋力カルテ。CPUとの勝ち負け・棋力テスト・対局の場面採点・自己申告の幅を合わせて、棋力(このゲームのCPUと五分に
-// 指せるLv)と幅を出す(docs/skill-assessment-design.mdの6章)。勝ち負けを正とし、テストと場面採点は「その人では勝ち負けと
+// 指せるLv)と幅を出す(docs/design/skill-assessment-design.mdの6章)。勝ち負けを正とし、テストと場面採点は「その人では勝ち負けと
 // どれだけずれるか」の幅(個人のずれ)を足して入れる。画面と保存の仕組みに依存しない(保存はload/saveに渡す)。
 
 import { levelRating } from './player-rating.mjs';

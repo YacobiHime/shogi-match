@@ -592,7 +592,7 @@ describe('career', () => {
   });
 });
 
-describe('速報のために同じ回戦を先に決める(docs/tournament-match-presence-design.mdの4章)', () => {
+describe('速報のために同じ回戦を先に決める(docs/design/tournament-match-presence-design.mdの4章)', () => {
   it('プレイヤーの試合を待つときには、同じ表の同じ回戦のほかの試合はもう決まっている', () => {
     let season = createSeason({ no: 1, mode: 'challenge', group: 6, settings: settings(), userLevel: 28, seed: 21 });
     for (let game = 0; game < 6 && season.pending; game += 1) {
@@ -608,7 +608,7 @@ describe('速報のために同じ回戦を先に決める(docs/tournament-match
   });
 });
 
-describe('本物の世界の期(docs/tournament-strength-spread-design.mdの9章)', () => {
+describe('本物の世界の期(docs/design/tournament-strength-spread-design.mdの9章)', () => {
   it('棋士は奨励会三段〜タイトル保持者の強さ、天鷺善彦はいつも藤井聡太並み(Lv49)', () => {
     const roster = createRoster({ seed: 3 });
     addStoryMembers(roster, { userGroup: 6, fresh: true });

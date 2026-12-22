@@ -271,7 +271,7 @@ describe('対局画面とのつなぎ', () => {
   });
 });
 
-describe('地区大会・県大会から全国へ(docs/team-battle-design.mdの15章)', () => {
+describe('地区大会・県大会から全国へ(docs/design/team-battle-design.mdの15章)', () => {
   it('新しい大会は地区大会から。同じ地区の8校のトーナメントで、相手は全国の学校より弱い', () => {
     const run = schoolFull();
     expect(run.stage).toBe('district');
@@ -384,7 +384,7 @@ describe('地区大会・県大会から全国へ(docs/team-battle-design.mdの1
   });
 });
 
-describe('仲間のステータス(docs/team-battle-design.mdの16章)', () => {
+describe('仲間のステータス(docs/design/team-battle-design.mdの16章)', () => {
   it('3人の席・成績・強さの目安・棋風と、能力の写し。羽音の一言は敬語と「！」なし、羽音のことは百花が言う', () => {
     const run = schoolFull(3);
     const view = teamRunView(run);

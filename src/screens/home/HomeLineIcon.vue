@@ -1,5 +1,5 @@
 <template>
-  <!-- ホームのあたたかい色・青の線のアイコン(docs/home-roadmap-design.mdの9-19)。形のないものはドット絵のHomeIconを出す。 -->
+  <!-- ホームのあたたかい色・青の線のアイコン(docs/design/home-roadmap-design.mdの9-19)。形のないものはドット絵のHomeIconを出す。 -->
   <HomeIcon v-if="!line || !SHAPES[name]" :name="name" />
   <!-- eslint-disable-next-line vue/no-v-html (決まった文字列だけ) -->
   <svg v-else class="home-icon home-icon--line" viewBox="0 0 24 24" aria-hidden="true" v-html="SHAPES[name]"></svg>

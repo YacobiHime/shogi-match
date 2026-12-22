@@ -6,7 +6,7 @@ function memoryStorage() {
   return { getItem: (key) => (data.has(key) ? data.get(key) : null), setItem: (key, value) => { data.set(key, String(value)); }, data };
 }
 
-describe('遅れて読み込む部分が読めなかったとき(docs/chunk-reload-design.md)', () => {
+describe('遅れて読み込む部分が読めなかったとき(docs/design/chunk-reload-design.md)', () => {
   it('ブラウザごとの言い方を見分け、ほかの失敗は見分けない', () => {
     expect(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://x/dist/chunks/endgame-start-a.js'))).toBe(true);
     expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);

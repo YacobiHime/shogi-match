@@ -13,7 +13,7 @@ export function useAssistTools(actions: Ref<HTMLElement | null>, fontSize: Ref<n
     const style = getComputedStyle(element);
     const minimum = parseFloat(style.getPropertyValue("--assist-button-min-em")) || 5.5;
     const gap = parseFloat(style.columnGap) || 0;
-    // 表示補助のボタンの数は、並べてあるボタンから数える(足しても数え直さなくてよい。docs/stable-board-layout-design.mdの8-1)。
+    // 表示補助のボタンの数は、並べてあるボタンから数える(足しても数え直さなくてよい。docs/design/stable-board-layout-design.mdの8-1)。
     const toolCount = tools.value?.querySelectorAll(".shogi-game__display-tools-buttons > button").length || 6;
     const count = primaryCount.value + toolCount;
     // Primary buttons can have a slightly larger font than the row itself.

@@ -5,7 +5,7 @@ import { flipColor, goodStamp, winCount } from './shared.mjs';
 
 const DONE_TEXT = { pro: '四段昇段！ プロ棋士になりました！', failed: '入会試験は不合格でした。すぐに受け直せます。', retired: '奨励会を退会しました。' };
 
-/** 奨励会(docs/shoreikai-design.md)。保存は経歴(runが挑戦)。 @type {import('./shared.mjs').TournamentPart} */
+/** 奨励会(docs/design/shoreikai-design.md)。保存は経歴(runが挑戦)。 @type {import('./shared.mjs').TournamentPart} */
 export const shoreikaiPart = Object.freeze({
   id: 'shoreikai',
   back: '奨励会へ戻る',

@@ -1,4 +1,4 @@
-// 脳トレ「計算力」の問題の作り方と採点(docs/brain-training-design.mdの11-5)。
+// 脳トレ「計算力」の問題の作り方と採点(docs/design/brain-training-design.mdの11-5)。
 // スピード計算・N問前の答え・色で切り替え。乱数の種から同じ問題を作り、答えはいつも0以上の整数。画面に依存しない。
 
 import { createRng } from '../events/ryuo/ryuo-random.mjs';

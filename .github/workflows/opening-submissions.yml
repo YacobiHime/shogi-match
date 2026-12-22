@@ -1,4 +1,4 @@
-# 送られた自作の定跡を、毎日GitHubのIssueにする(docs/custom-opening-design.mdの10章)。
+# 送られた自作の定跡を、毎日GitHubのIssueにする(docs/design/custom-opening-design.mdの10章)。
 # 読むのは公開先のFirestoreのopeningSubmissions(ルールは誰にも読ませないので、サービスアカウントで読む)。
 # 鍵はリポジトリのSecretsのFIREBASE_SERVICE_ACCOUNT_SHOGI_64125(公開と同じもの)。Issueは同じリポジトリに、ラベルopening-submissionで作る。
 name: 送られた定跡をIssueにする

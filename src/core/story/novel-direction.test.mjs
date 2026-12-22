@@ -9,7 +9,7 @@ const say = (who, text, fx = {}) => ({ who, face: 'neutral', name: '', text, ...
 const errors = (problems) => problems.filter((problem) => problem.level === 'error').map((problem) => problem.message);
 const warns = (problems) => problems.filter((problem) => problem.level === 'warn').map((problem) => problem.message);
 
-describe('演出の形(docs/novel-scene-design.mdの12-2)', () => {
+describe('演出の形(docs/design/novel-scene-design.mdの12-2)', () => {
   it('act・emoteは文字なら話す人、{who, …}ならその人。書かなければ空', () => {
     expect(lineDirection(say('hanane', 'あ', { act: 'hop', emote: { who: 'momoka', emote: 'heart' } }))).toMatchObject({
       acts: [{ who: 'hanane', act: 'hop' }], emotes: [{ who: 'momoka', emote: 'heart' }], screen: '', wait: 0,

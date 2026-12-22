@@ -4,7 +4,7 @@ import { PRO_OPENING_ERAS } from '../../data/pro-opening-eras.mjs';
 import { createRepertoire } from '../events/ryuo/ryuo-repertoire.mjs';
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
 
-describe('棋士の育った時代と作戦の割合(docs/disciple-mode-design.mdの40章)', () => {
+describe('棋士の育った時代と作戦の割合(docs/design/disciple-mode-design.mdの40章)', () => {
   it('年齢から、20歳の頃の時代を決める', () => {
     expect(eraOfYear(1850)).toBe('edo');
     expect(eraOfYear(1950)).toBe('early');

@@ -56,7 +56,7 @@ describe('終盤の見分け(41-3)', () => {
   });
 });
 
-describe('自分の駒の往復を選ばない(docs/magic-move-design.mdの6章の1)', () => {
+describe('自分の駒の往復を選ばない(docs/design/magic-move-design.mdの6章の1)', () => {
   it('直前の自分の手を戻す手と、直近4手で同じ駒が元にいた升へ戻る手を見分ける', async () => {
     const { isOwnShuffle } = await import('./move-shuffle.mjs');
     // 自分の4八銀→3七銀、相手の手のあと、3七銀→4八銀は往復。

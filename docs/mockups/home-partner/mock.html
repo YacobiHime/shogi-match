@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大きな相棒のホーム（モックアップ）</title>
+<!--
+  docs/design/jantama-reference-design.mdの23章のモックアップ。相棒を画面いっぱいに出す2つの案を、今のホームと並べる。
+  絵は今の素材（public/characters/）をそのまま使う。動き（呼吸・揺れ）はCSSの仮の動きで、本番はWebGLのメッシュで作る。
+  文字・数字は見本。
+-->
+<style>
+:root { --navy:#1d303f; --panel:#34546b; --deep:#172632; --amber:#f1a54c; --amber-shadow:#a8652a; --ivory:#fffcf4; --story:#c8b8ff; }
+* { box-sizing: border-box; }
+body { margin:0; padding:24px; background:#0e1820; color:var(--ivory); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif; }
+h1 { margin:0 0 6px; font-size:22px; } h2 { margin:0 0 4px; font-size:18px; }
+.lead { margin:0 0 14px; color:#cfd8de; font-size:13px; line-height:1.6; max-width:72em; }
+.plan { margin:0 0 40px; } .row { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+figure { margin:0; } figcaption { margin-top:6px; color:#cfd8de; font-size:12px; }
+body:not(.shot) .frame--pc { zoom:.6; }
+.frame { position:relative; overflow:hidden; border:2px solid #4b6577; border-radius:12px; background:radial-gradient(circle at 80% 10%, rgba(255,255,255,.08), transparent 35%), var(--navy); }
+.frame--phone { width:390px; height:844px; font-size:13px; } .frame--pc { width:1366px; height:768px; font-size:16px; }
+/* 相棒の絵と仮の動き */
+.partner { position:absolute; bottom:0; transform-origin:50% 100%; animation:breathe 4.2s ease-in-out infinite; pointer-events:none; }
+.partner img { display:block; height:100%; width:auto; }
+@keyframes breathe { 0%,100% { transform:scale(1,1) rotate(0deg); } 50% { transform:scale(1.006,1.012) rotate(.35deg); } }
+.glow { position:absolute; left:50%; bottom:6%; width:70%; height:40%; transform:translateX(-50%); background:radial-gradient(ellipse at 50% 70%, rgba(241,165,76,.22), transparent 65%); }
+.bubble { position:absolute; padding:.45em 1em; border-radius:.7em; background:var(--ivory); color:var(--deep); font-weight:800; white-space:nowrap; box-shadow:0 .2em 0 rgba(0,0,0,.25); }
+.bubble b { color:#9a5414; margin-right:.4em; font-size:.85em; }
+.logo { position:absolute; margin:0; font-family:"Courier New",monospace; font-weight:700; text-shadow:.08em .08em 0 var(--deep); white-space:nowrap; }
+/* 札 */
+.card { border:.18em solid var(--amber); border-radius:1em; background:rgba(52,84,107,.94); box-shadow:0 .35em 0 var(--amber-shadow); padding:.9em 1em; }
+.card .eyebrow { color:var(--amber); font-size:.78em; font-weight:900; letter-spacing:.15em; }
+.card .label { font-size:1.35em; font-weight:900; margin:.15em 0; }
+.card .desc { color:#dfe7ec; font-size:.8em; }
+.card .go { margin-top:.6em; padding:.55em; border-radius:999px; background:var(--amber); color:var(--deep); font-weight:900; text-align:center; }
+.pillars { display:grid; grid-template-columns:1fr 1fr; gap:.6em; }
+.pillar { padding:1em; border-radius:.8em; border:.15em solid var(--amber); background:rgba(43,70,91,.94); font-weight:900; font-size:1.25em; text-align:center; }
+.pillar--story { border-color:var(--story); }
+.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:.45em; }
+.tile { padding:.9em .2em; border-radius:.6em; border:1px solid rgba(255,252,244,.3); background:rgba(43,70,91,.94); font-weight:800; font-size:.85em; text-align:center; }
+.strip { display:flex; gap:.5em; } .strip span { flex:1; padding:.6em; border-radius:999px; border:1px solid rgba(255,252,244,.3); background:rgba(23,38,50,.9); font-weight:800; font-size:.85em; text-align:center; }
+/* 下のタブ・左の列 */
+.tabbar { position:absolute; left:0; right:0; bottom:0; height:64px; display:flex; background:#0f1b25; border-top:1px solid rgba(255,255,255,.08); }
+.tabbar span { flex:1; display:grid; place-items:center; font-size:.85em; color:#cfd8de; }
+.tabbar span.on { color:var(--amber); font-weight:900; box-shadow:inset 0 3px 0 var(--amber); }
+.rail { position:absolute; left:0; top:0; bottom:0; width:96px; display:flex; flex-direction:column; justify-content:center; gap:28px; background:#0f1b25; }
+.rail span { text-align:center; color:#cfd8de; font-size:.85em; } .rail span.on { color:var(--amber); font-weight:900; box-shadow:inset 3px 0 0 var(--amber); padding:6px 0; }
+.round { position:absolute; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:rgba(15,27,37,.85); border:1px solid rgba(255,252,244,.4); font-size:20px; }
+.hint { position:absolute; padding:.3em .8em; border-radius:999px; background:rgba(15,27,37,.8); color:#cfd8de; font-size:.8em; }
+.menu { position:absolute; display:grid; gap:.6em; }
+</style></head>
+<body>
+<h1>大きな相棒のホーム（モックアップ）</h1>
+<p class="lead">相棒（ここでは百花の立ち絵）を画面いっぱいに出す2つの案。動きは仮のCSS（ゆっくりした呼吸と揺れ）で、本番は絵を格子に分けて歪ませるWebGLで作る（23章）。</p>
+
+<section class="plan"><h2>今のホーム</h2><div class="row">
+<figure><div class="frame frame--phone">
+  <img src="../../../public/characters/yakobihime-mini.webp" style="position:absolute;left:34px;top:46px;height:120px;image-rendering:pixelated" alt="">
+  <p class="logo" style="left:96px;top:56px;font-size:2.4em">shogi-match</p>
+  <div class="bubble" style="left:100px;top:122px">はじめまして！ いっしょに覚えよう</div>
+  <div class="menu" style="left:16px;right:16px;top:190px">
+    <div class="card"><div class="eyebrow">つぎはこれ</div><div class="label">竜王戦 5組 2回戦</div><div class="desc">次の相手は 天鷺羽音</div><div class="go">▶ 対局する</div></div>
+    <div class="strip"><span>名前</span><span>R1520 初段</span><span>引き継ぎ</span></div>
+    <div class="pillars"><div class="pillar">大会</div><div class="pillar pillar--story">物語</div></div>
+    <div class="tiles"><div class="tile">自由対局</div><div class="tile">終盤戦</div><div class="tile">師匠の1年</div><div class="tile">棋士の1年</div></div>
+  </div>
+  <div class="tabbar"><span class="on">ホーム</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+</div><figcaption>スマホ縦 390×844（今）</figcaption></figure>
+</div></section>
+
+<section class="plan"><h2>案1 新しいタブ「相棒」</h2>
+<p class="lead">下のタブ（横向きは左の列）に「相棒」を足して5つにする。相棒のタブは絵と吹き出しだけ。今のホームはそのまま。</p>
+<div class="row">
+<figure><div class="frame frame--phone">
+  <div class="glow"></div>
+  <div class="partner" style="left:50%;margin-left:-160px;height:770px;bottom:56px"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <div class="bubble" style="left:22px;top:40px;font-size:1.1em"><b>百花</b>羽音ちゃんと次だね！</div>
+  <div class="hint" style="left:50%;transform:translateX(-50%);bottom:84px">押すと話すよ</div>
+  <div class="tabbar"><span>ホーム</span><span class="on">相棒</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+</div><figcaption>スマホ縦 390×844</figcaption></figure>
+<figure><div class="frame frame--pc">
+  <div class="rail"><span>ホーム</span><span class="on">相棒</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+  <div class="glow" style="left:58%"></div>
+  <div class="partner" style="left:50%;height:740px"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <div class="bubble" style="left:820px;top:170px;font-size:1.3em"><b>百花</b>羽音ちゃんと次だね！</div>
+</div><figcaption>PC 1366×768</figcaption></figure>
+</div></section>
+
+<section class="plan"><h2>案2 ホームを改造（おすすめ）</h2>
+<p class="lead">ホームの後ろに相棒を大きく立たせ、札はその手前。右上の「眺める」（目の印）で札をしまうと、相棒だけの画面になる（もう一度押すか、戻るで札が戻る）。タブは今の4つのまま。</p>
+<div class="row">
+<figure><div class="frame frame--phone">
+  <div class="glow" style="bottom:30%"></div>
+  <div class="partner" style="left:150px;height:820px;bottom:40px;opacity:.95"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <p class="logo" style="left:16px;top:40px;font-size:2em">shogi-match</p>
+  <div class="bubble" style="left:16px;top:96px"><b>百花</b>羽音ちゃんと次だね！</div>
+  <div class="round" style="right:16px;top:36px">👁</div>
+  <div class="menu" style="left:16px;right:16px;bottom:80px">
+    <div class="card"><div class="eyebrow">つぎはこれ</div><div class="label">竜王戦 5組 2回戦</div><div class="desc">次の相手は 天鷺羽音</div><div class="go">▶ 対局する</div></div>
+    <div class="strip"><span>名前</span><span>R1520 初段</span><span>引き継ぎ</span></div>
+    <div class="pillars"><div class="pillar">大会</div><div class="pillar pillar--story">物語</div></div>
+    <div class="tiles"><div class="tile">自由対局</div><div class="tile">終盤戦</div><div class="tile">師匠の1年</div><div class="tile">棋士の1年</div></div>
+  </div>
+  <div class="tabbar"><span class="on">ホーム</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+</div><figcaption>スマホ縦 390×844（ふだん。上半身が札の上に見える）</figcaption></figure>
+<figure><div class="frame frame--phone">
+  <div class="glow"></div>
+  <div class="partner" style="left:50%;margin-left:-160px;height:770px;bottom:56px"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <div class="bubble" style="left:22px;top:40px;font-size:1.1em"><b>百花</b>今日もいっしょにがんばろ！</div>
+  <div class="round" style="right:16px;top:36px">▣</div>
+  <div class="tabbar"><span class="on">ホーム</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+</div><figcaption>スマホ縦 390×844（眺める。札をしまう）</figcaption></figure>
+<figure><div class="frame frame--pc">
+  <div class="rail"><span class="on">ホーム</span><span>まなぶ</span><span>しらべる</span><span>ノート</span></div>
+  <div class="glow" style="left:30%"></div>
+  <div class="partner" style="left:230px;height:760px"><img src="../../../public/characters/sakurano-momoka.webp" alt=""></div>
+  <p class="logo" style="left:470px;top:70px;font-size:48px">shogi-match</p>
+  <div class="bubble" style="left:470px;top:150px;font-size:1.2em"><b>百花</b>羽音ちゃんと次だね！</div>
+  <div class="round" style="right:24px;top:24px">👁</div>
+  <div class="menu" style="left:780px;right:60px;top:140px">
+    <div class="card"><div class="eyebrow">つぎはこれ</div><div class="label">竜王戦 5組 2回戦</div><div class="desc">次の相手は 天鷺羽音</div><div class="go">▶ 対局する</div></div>
+    <div class="strip"><span>名前</span><span>R1520 初段</span><span>引き継ぎ</span></div>
+    <div class="pillars"><div class="pillar">大会</div><div class="pillar pillar--story">物語</div></div>
+    <div class="tiles"><div class="tile">自由対局</div><div class="tile">終盤戦</div><div class="tile">師匠の1年</div><div class="tile">棋士の1年</div></div>
+  </div>
+</div><figcaption>PC 1366×768（左に全身、右に札）</figcaption></figure>
+</div></section>
+</body></html>

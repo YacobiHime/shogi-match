@@ -7,7 +7,7 @@ import { TESUJI_NAMES } from '../coach/move-tesuji.mjs';
 
 const ids = (move) => detectWazaTesuji(move).map((entry) => entry.id);
 
-describe('技の目録(docs/move-waza-design.mdの4-1・4-3)', () => {
+describe('技の目録(docs/design/move-waza-design.mdの4-1・4-3)', () => {
   it('はじめの9つは今までのコレクションの手筋(IDと名前が同じ)。全部で18、どれにも一言', () => {
     expect(WAZA_TESUJI.slice(0, 9).map(({ id }) => id)).toEqual(Object.keys(TESUJI_NAMES));
     for (const [id, name] of Object.entries(TESUJI_NAMES)) expect(WAZA_TESUJI_NAMES[id]).toBe(name);

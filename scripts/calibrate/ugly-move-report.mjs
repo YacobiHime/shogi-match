@@ -1,5 +1,5 @@
 // 人が避ける「見た目の悪い手」(タダ捨て・手損・利きの悪い駒打ち・悪形)が、プロの棋譜とCPUの対局でどのくらい出るかを数える開発用スクリプト。
-// 設計はdocs/magic-move-design.mdの3章。分類はmove-naturalness.mjsのタグとgod-move.mjsのmoveContext(捨て駒)。
+// 設計はdocs/design/magic-move-design.mdの3章。分類はmove-naturalness.mjsのタグとgod-move.mjsのmoveContext(捨て駒)。
 // --judge: 見た目の悪い手をエンジン(--nodes)で読み、最善との差が300以上の「悪い」手と、それ未満の「よい」手に分ける。最善手だった手(よい手のうち差0)も数える。
 // 使い方: npx vite-node scripts/calibrate/ugly-move-report.mjs -- [--pro 300] [--logic 1,5,9] [--think 12,30,49] [--games 6] [--plies 140] [--judge] [--nodes 20000]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';

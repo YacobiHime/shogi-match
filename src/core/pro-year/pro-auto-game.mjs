@@ -1,4 +1,4 @@
-// 分身の表示と勝敗確定で、同じ補正・先後・戦型を使う（docs/pro-year-design.mdの30章）。
+// 分身の表示と勝敗確定で、同じ補正・先後・戦型を使う（docs/design/pro-year-design.mdの30章）。
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
 import { simulateMemberGame } from '../events/ryuo/ryuo-simulation.mjs';
 import { CONDITION_DEFAULT, autoRatingBonus } from './pro-week.mjs';

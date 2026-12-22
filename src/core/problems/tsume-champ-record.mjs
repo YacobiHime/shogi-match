@@ -1,4 +1,4 @@
-// 詰将棋解答選手権(docs/jantama-reference-design.mdの21章)の部門ごとの自己ベストと優勝の回数。
+// 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)の部門ごとの自己ベストと優勝の回数。
 // 大会の選択の札でも読むので、問題のデータを読まない軽いモジュールにする。
 
 export const TSUME_CHAMP_KEY = 'yacobihime:shogi-match:tsume-champ:v1';

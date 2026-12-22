@@ -1,6 +1,6 @@
 <template>
   <!--
-    研究モード(docs/research-mode-design.md)。好きな局面をAIと一緒に調べる。
+    研究モード(docs/design/research-mode-design.md)。好きな局面をAIと一緒に調べる。
     PCは対局画面と同じ3列(左に棋譜・分岐・グラフ、真ん中に盤、右に検討の欄)、スマホは盤の下にタブ(検討・棋譜・グラフ)。
     局面編集のあいだは、検討の欄が駒箱と編集の道具に替わる(盤の大きさと位置は変えない)。
   -->
@@ -581,7 +581,7 @@ type Mark = { kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant"; la
 
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },
-  /** 検討に使うエンジンを借りる(対局用のエンジン。docs/research-mode-design.mdの2章の5)。 */
+  /** 検討に使うエンジンを借りる(対局用のエンジン。docs/design/research-mode-design.mdの2章の5)。 */
   acquireEngine: { type: Function as PropType<() => Promise<ShogiEngine>>, required: true },
   /** 借りたエンジンを返す。 */
   releaseEngine: { type: Function as PropType<(engine: ShogiEngine) => void>, default: null },
@@ -1742,7 +1742,7 @@ defineExpose({ goBack });
 .shogi-game .shogi-research--land .shogi-research__move { grid-template-columns: 40px 40px minmax(0, 1fr) 40px 40px; }
 .shogi-game .shogi-research--land .shogi-research__move button { min-height: 36px; }
 .shogi-game .shogi-research--land .shogi-research__bar button { min-height: 40px; }
-/* スマホ: 盤の段の高さは中身で変えない(docs/stable-board-layout-design.md)。 */
+/* スマホ: 盤の段の高さは中身で変えない(docs/design/stable-board-layout-design.md)。 */
 .shogi-game .shogi-research:not(.shogi-research--wide) .shogi-research__board { height: min(calc(100vw * 1.18), 50dvh); }
 
 .shogi-game .shogi-research:not(.shogi-research--wide) .shogi-research__center { grid-template-rows: auto auto auto; gap: 4px; padding-top: 4px; }

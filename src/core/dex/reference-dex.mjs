@@ -58,7 +58,7 @@ export const REFERENCE_DEX_KINDS = Object.freeze({
     listLabel: "用語一覧",
     description: "「詰めろ」「さばき」のような将棋の言葉を、盤面で確かめよう。",
   },
-  // 棋譜図鑑(docs/kifu-dex-design.md)。将棋DB2の棋譜から選んだ対局を1手ずつ並べる。
+  // 棋譜図鑑(docs/design/kifu-dex-design.md)。将棋DB2の棋譜から選んだ対局を1手ずつ並べる。
   kifu: {
     title: "棋譜図鑑",
     listLabel: "対局一覧",

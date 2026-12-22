@@ -309,7 +309,7 @@ describe('15級(Lv1)の立て直し(2026-10-22の段級位の作り直し)', () 
   });
 });
 
-describe('大会への誘い(docs/first-play-design.mdの6-2)', () => {
+describe('大会への誘い(docs/design/first-play-design.mdの6-2)', () => {
   const base = { ryuoEntered: false, ryuoSeasons: 0, meijinEntered: false, measured: false, ratedGames: 0, lastPractice: null };
   it('竜王戦: 出たことがなく、測定を終えたかレーティングの対局が3局以上', () => {
     expect(tournamentInvite(base)).toBeNull();

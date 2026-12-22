@@ -1,5 +1,5 @@
 /**
- * ログインのページの小さな決まり(docs/cloud-sync-design.mdの5章)。画面とSDKに依存しない(テストのため分ける)。
+ * ログインのページの小さな決まり(docs/design/cloud-sync-design.mdの5章)。画面とSDKに依存しない(テストのため分ける)。
  */
 
 /**

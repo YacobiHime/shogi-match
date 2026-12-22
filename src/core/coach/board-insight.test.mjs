@@ -162,7 +162,7 @@ describe("駒得の数字", async () => {
     expect(pop("k8/9/9/7+p1/9/9/9/7R1/8K b - 1", "2h2d")).toMatchObject({ text: "＋90", points: 90, big: false });
   });
 
-  // 成りの分(docs/material-guide-design.mdの「成りの分」)。
+  // 成りの分(docs/design/material-guide-design.mdの「成りの分」)。
   const { materialBalance, materialPops, moveMaterial, promotionBonus } = await import("../rules/piece-points.mjs");
   const ai = (sfen, move, side = "black") => materialPops(sfen, move, side, 1, AI_PIECE_POINTS, AI_PIECE_POINTS.B).map(({ text, sub, offset, points }) => ({ text, sub, offset, points }));
   it("成った分は、成った駒と元の駒の値段の差", () => {

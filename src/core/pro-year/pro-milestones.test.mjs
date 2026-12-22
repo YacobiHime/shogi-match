@@ -94,7 +94,7 @@ describe('棋士の1年の目標(27章)', () => {
     expect(choices.find((goal) => goal.id === 'crownsUp')?.label).toBe('三冠になる');
     const recommended = choices.filter((goal) => goal.recommended).map((goal) => goal.id);
     expect(recommended).toHaveLength(3);
-    // 2つ以上持っていれば、全冠防衛をおすすめにする(docs/pro-year-design.mdの33-3)。
+    // 2つ以上持っていれば、全冠防衛をおすすめにする(docs/design/pro-year-design.mdの33-3)。
     expect(recommended).toContain('defendAll');
     expect(ids).toContain('defendAll');
     const set = setYearGoals(state, recommended);

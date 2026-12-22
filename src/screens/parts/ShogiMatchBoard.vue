@@ -135,15 +135,15 @@ const props = defineProps({
   riskDestinations: { type: Function as PropType<((source: string) => string[]) | null>, default: null },
   // 悪手の理由で取られる駒の升(N2)。次の手を指すまで赤い輪を出す。
   riskSquares: { type: Array as PropType<string[]>, default: () => [] },
-  // 技の演出(docs/move-waza-design.mdの4-2)。指した駒のマスの光と、ねらった駒のマスの赤い輪。
+  // 技の演出(docs/design/move-waza-design.mdの4-2)。指した駒のマスの光と、ねらった駒のマスの赤い輪。
   wazaGlow: { type: Object as PropType<{ id: number; square: string; tier: string; mine: boolean; targets: string[]; pieces?: string[]; edge?: boolean; look?: string } | null>, default: null },
-  // 決め手の演出(docs/jantama-reference-design.mdの10章)。
+  // 決め手の演出(docs/design/jantama-reference-design.mdの10章)。
   finishEffect: { type: Object as PropType<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>, default: null },
   // 相手の狙い(N2)。相手の手を、その側の色の点線の矢印で出す。手番は相手でないので、手番を入れ替えた局面で手を作る。
   threatArrows: { type: Array as PropType<{ usi: string; color: "black" | "white" }[]>, default: () => [] },
   lastMove: { type: String, default: "" },
   allowMove: { type: Boolean, default: true },
-  // 研究モードの局面編集(docs/research-mode-design.mdの3-5)。盤と持ち駒の駒を自由に動かす(editのイベント)。
+  // 研究モードの局面編集(docs/design/research-mode-design.mdの3-5)。盤と持ち駒の駒を自由に動かす(editのイベント)。
   allowEdit: { type: Boolean, default: false },
   enableDragAndDrop: { type: Boolean, default: true },
   flip: { type: Boolean, default: false },
@@ -162,7 +162,7 @@ const props = defineProps({
   },
   // 早送りで減っている時計(大会の対局で、相手が考えているあいだ)。
   fastClock: { type: String as PropType<"black" | "white" | "">, default: "" },
-  // 相手の心の声(自由対局の将棋AI(論理)。docs/disciple-mode-design.mdの43章)。
+  // 相手の心の声(自由対局の将棋AI(論理)。docs/design/disciple-mode-design.mdの43章)。
   opponentThought: { type: Object as PropType<{ id: number; lines: string[]; text: string } | null>, default: null },
 });
 const emit = defineEmits(["usi-move", "invalid-sfen", "resize", "edit", "square-click", "hand-click"]);

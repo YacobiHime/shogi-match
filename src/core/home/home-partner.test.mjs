@@ -32,7 +32,7 @@ function context(over = {}) {
   };
 }
 
-describe('ホームの相棒(docs/jantama-reference-design.mdの22章)', () => {
+describe('ホームの相棒(docs/design/jantama-reference-design.mdの22章)', () => {
   it('時刻と季節を分ける。1月1日〜3日は正月', () => {
     expect([5, 10, 11, 16, 17, 22, 23, 0, 4].map(timeOfDay)).toEqual(['morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night', 'night']);
     expect(seasonOf(1, 2)).toBe('newyear');
@@ -96,7 +96,7 @@ describe('ホームの相棒(docs/jantama-reference-design.mdの22章)', () => {
     }
   });
 
-  it('羽音は「！」と敬語を使わず、百花は敬語を使わない(docs/hanane-character.md、docs/team-battle-design.mdの0章)', () => {
+  it('羽音は「！」と敬語を使わず、百花は敬語を使わない(docs/guide/hanane-character.md、docs/design/team-battle-design.mdの0章)', () => {
     const hanane = [
       ...Object.values(PARTNER_HOME_LINES.hanane).flat().map((line) => line.text),
       ...PARTNER_HOME_TALKS.flatMap((talk) => talk.lines.filter(([who]) => who === 'hanane').map(([, text]) => text)),

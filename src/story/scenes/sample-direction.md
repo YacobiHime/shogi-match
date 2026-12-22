@@ -4,7 +4,7 @@ bg: classroom
 cast: hanane momoka
 summary: 放課後の空き教室で、羽音と百花が演出の使い方を見せてくれる見本の場面。物語の目録には載らない。
 
-// 書き手のメモ: この台本は docs/novel-authoring-guide.md の見本です。試し読みのページ(npm run novel-editor)でも最初に読み込まれます。
+// 書き手のメモ: この台本は docs/guide/novel-authoring-guide.md の見本です。試し読みのページ(npm run novel-editor)でも最初に読み込まれます。
 // 百花は、はじめは舞台にいない(あとで[enter]するので、castにいても最初は出ない)。
 
 : 放課後の空き教室。羽音がひとりで盤を見ている。 [間:400]

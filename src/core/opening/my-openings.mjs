@@ -1,5 +1,5 @@
 /**
- * 自作の定跡(docs/custom-opening-design.mdの3〜5章・10章)。画面に依存しない。
+ * 自作の定跡(docs/design/custom-opening-design.mdの3〜5章・10章)。画面に依存しない。
  *
  * - 作る盤: 平手から自分(先手)の駒だけを動かす。相手の駒は動かさず、相手の陣地(1〜3段目)へ入る手・取る手・成る手・打つ手は指せない。
  * - 定義: 公式の定跡と同じ形(先手向けの自分の手`blackMoves`・完成形`completionVariants`・分類`classification`)。後手では今と同じく反転する。

@@ -1,4 +1,4 @@
-// 送られた自作の定跡を読む側の処理(docs/custom-opening-design.mdの10章)。画面からは読まない。
+// 送られた自作の定跡を読む側の処理(docs/design/custom-opening-design.mdの10章)。画面からは読まない。
 // scripts/ops/opening-submissions.mjs(手で動かす道具と、毎日のGitHub Actions)が使う。
 // 送られた中身は誰が書いたか分からない文字なので、IssueではMarkdownとして働かないようにして載せる。
 
@@ -108,7 +108,7 @@ export function submissionIssue(docId, data) {
 export function communityFileText(list) {
   const entries = list.map((entry) => `  ${JSON.stringify(entry)},`).join('\n');
   return [
-    '// みんなの定跡(docs/custom-opening-design.mdの6-3・10章)。遊ぶ人が送った自作の定跡のうち、採用したもの。',
+    '// みんなの定跡(docs/design/custom-opening-design.mdの6-3・10章)。遊ぶ人が送った自作の定跡のうち、採用したもの。',
     '// scripts/ops/opening-submissions.mjs --adopt <文書のid> で1件ずつ足す。手で書き換えない(書き換えるなら同じ形を守る)。',
     '// 1件の形はsrc/core/opening/my-openings.mjsのnormalizeMyOpeningと同じ。idは`cm-`で始め、authorは作った人のペンネーム、',
     '// anonは送った端末の匿名の番号の短い指紋(採用の知らせに使う)。',

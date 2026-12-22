@@ -1,4 +1,4 @@
-// ホームがスマホのブラウザで1画面に収まるかを測る(docs/home-roadmap-design.mdの5章)。
+// ホームがスマホのブラウザで1画面に収まるかを測る(docs/design/home-roadmap-design.mdの5章)。
 // 使い方(先に npm run build と node scripts/check/serve-static.mjs 8766 を起動しておく):
 //   node scripts/check/home-fit-check.mjs [--out <写真の置き場所>] [--url http://127.0.0.1:8766/game.html] [--seed seed.json] [--only narrow,desktop]
 // 見える大きさ(住所の帯とツールバーを除く)ごとに、ホームの欄(.shogi-home)の中身の下の端が見える高さに入るかを見る。

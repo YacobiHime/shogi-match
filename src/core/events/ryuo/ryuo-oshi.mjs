@@ -91,7 +91,7 @@ export function oshiSeasonStatus(view, oshiId) {
 }
 
 /**
- * 推しの棋士の、いまの段(竜王戦の画面の帯に小さく出す。docs/ryuo-ux-redesign.mdの4-7)。
+ * 推しの棋士の、いまの段(竜王戦の画面の帯に小さく出す。docs/design/ryuo-ux-redesign.mdの4-7)。
  * 例: 「推し 中村蓮さん: 準決勝」「推し 中村蓮さん: 2回戦で敗退」。ほかの組なら「ほかの組」。
  * @param {ReturnType<typeof oshiSeasonStatus>} status
  * @param {string} name

@@ -82,7 +82,7 @@
             </div>
             <p v-else class="shogi-note__goal-text">いちばん上の目安に届いたよ！</p>
 
-            <!-- 称号は棋士の1年で得たものだけ。代表の称号は選べる(docs/pro-year-design.mdの39章)。ほかは6つまで並べ、残りは数だけ。 -->
+            <!-- 称号は棋士の1年で得たものだけ。代表の称号は選べる(docs/design/pro-year-design.mdの39章)。ほかは6つまで並べ、残りは数だけ。 -->
             <ul v-if="featured" class="shogi-note__badges" aria-label="称号">
               <li class="shogi-note__badge shogi-note__badge--group" :title="featured.detail" data-note-featured>
                 <small>称号</small>{{ featured.label }}
@@ -142,7 +142,7 @@
         </section>
 
         <!--
-          能力(docs/player-abilities-design.mdの12章)。名鑑の棋士と同じ8つの能力・ランク・特殊能力を、最近の対局の中身から出す。
+          能力(docs/design/player-abilities-design.mdの12章)。名鑑の棋士と同じ8つの能力・ランク・特殊能力を、最近の対局の中身から出す。
           主役はレーダーチャート。名鑑の棋士(ライバル・竜王・同じ組の平均)を点線で重ねて比べられる。
           横長の画面は2列(左にチャート、右にやこび姫の一言・ランク・型・特殊能力)、縦長は1列で、1画面に収める(8-3)。
           戦法の使用率は「戦型」の項目に出す。
@@ -383,7 +383,7 @@
         </section>
 
         <!--
-          大会(docs/player-world-note-design.mdの3-2・8-3)。項目の中のタブで、棋戦(竜王戦・名人戦・研修会・奨励会の歩み)・
+          大会(docs/design/player-world-note-design.mdの3-2・8-3)。項目の中のタブで、棋戦(竜王戦・名人戦・研修会・奨励会の歩み)・
           賞状帳・観戦記・記録(寄せの記録・勝負メシ帳・研究ノート)に分ける。タブの名前に数を添える。
           棋戦の札は、いま(大きく)・最高・回数の同じ形。出ていない棋戦は1行の札。一覧は枠の中だけを動かす。
         -->
@@ -465,7 +465,7 @@
               <p v-else class="shogi-note__hint">まだ参加していません<span class="shogi-note__event-where">（タイトル画面の「大会」から）</span></p>
             </section>
 
-            <!-- 研修会の歩み(docs/kenshukai-design.md)。いまのクラスと、これまでの最高のクラス、これまでの挑戦。 -->
+            <!-- 研修会の歩み(docs/design/kenshukai-design.md)。いまのクラスと、これまでの最高のクラス、これまでの挑戦。 -->
             <section
               :class="['shogi-note__card', 'shogi-note__event', eventClass('kenshukai')]"
               :style="{ order: eventOrder.kenshukai }"
@@ -491,7 +491,7 @@
               <p v-else class="shogi-note__hint">まだ受験していません<span class="shogi-note__event-where">（タイトル画面の「大会」の「研修会」から）</span></p>
             </section>
 
-            <!-- 奨励会の歩み(docs/shoreikai-design.mdの13章)。いまの段級か、四段の棋士番号と、これまでの挑戦。 -->
+            <!-- 奨励会の歩み(docs/design/shoreikai-design.mdの13章)。いまの段級か、四段の棋士番号と、これまでの挑戦。 -->
             <section
               :class="['shogi-note__card', 'shogi-note__event', eventClass('shoreikai')]"
               :style="{ order: eventOrder.shoreikai }"
@@ -518,7 +518,7 @@
               <p v-else class="shogi-note__hint">まだ受験していません<span class="shogi-note__event-where">（タイトル画面の「大会」の「奨励会」から）</span></p>
             </section>
 
-            <!-- 棋士の1年の歩み(docs/pro-year-design.mdの12章)。いまの年度・今年度の成績・順位戦のクラス・タイトルと、これまでの年度。 -->
+            <!-- 棋士の1年の歩み(docs/design/pro-year-design.mdの12章)。いまの年度・今年度の成績・順位戦のクラス・タイトルと、これまでの年度。 -->
             <section
               :class="['shogi-note__card', 'shogi-note__event', eventClass('proyear')]"
               :style="{ order: eventOrder.proyear }"
@@ -534,7 +534,7 @@
                   <div><dt>通算</dt><dd data-note-proyear-total>{{ proYear.total.wins }}勝{{ proYear.total.losses }}敗</dd></div>
                   <div><dt>順位戦</dt><dd>{{ proYear.cls || "—" }}</dd></div>
                 </dl>
-                <!-- 奨励会から四段になってデビューした道(docs/pro-year-design.mdの18章)。 -->
+                <!-- 奨励会から四段になってデビューした道(docs/design/pro-year-design.mdの18章)。 -->
                 <p v-if="proYear.origin" class="shogi-note__hint" data-note-proyear-origin>{{ proYear.origin }}</p>
                 <!-- タイトルと棋戦優勝(17章)。いま持っているタイトル(冠の数)・タイトルの通算期数・棋戦優勝・将棋大賞。 -->
                 <p v-if="proYear.titles.length" class="shogi-note__proyear-crown" data-note-proyear-titles>
@@ -587,7 +587,7 @@
             <p v-else class="shogi-note__hint">竜王戦や名人戦の期を終えると、表彰式で賞状がもらえるよ。ここにたまっていくからね。</p>
           </section>
 
-          <!-- 観戦記(docs/title-match-day-design.mdの3章、docs/mate-finish-design.md)。大会の1局ごとに、新しい順。押すと紙面を開く。 -->
+          <!-- 観戦記(docs/design/title-match-day-design.mdの3章、docs/design/mate-finish-design.md)。大会の1局ごとに、新しい順。押すと紙面を開く。 -->
           <section v-else-if="tournamentView === 'kansenki'" class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-kansenki" data-note-kansenki>
             <h2 id="shogi-note-kansenki">観戦記<small class="shogi-note__count">{{ kansenki.length }}局</small></h2>
             <ul v-if="kansenki.length" v-scroll-more class="shogi-note__awards shogi-note__scroll">
@@ -602,7 +602,7 @@
           </section>
 
           <div v-else class="shogi-note__records" data-note-records>
-            <!-- 寄せの記録(docs/mate-finish-design.md)。大会で詰ませて勝った局の数、いちばん長い寄せ、最近の寄せ。 -->
+            <!-- 寄せの記録(docs/design/mate-finish-design.md)。大会で詰ませて勝った局の数、いちばん長い寄せ、最近の寄せ。 -->
             <section class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-mates" data-note-mates>
               <h2 id="shogi-note-mates">寄せの記録<small class="shogi-note__count">{{ mates.count }}局</small></h2>
               <template v-if="mates.best">
@@ -616,7 +616,7 @@
               <p v-else class="shogi-note__hint">大会の対局で詰ませて勝つと、最後の寄せが何手詰めだったかを、ここに残すよ。</p>
             </section>
             <!--
-              勝負メシ帳(docs/title-match-day-design.mdの8-4)。タイトル戦の昼に選んだ品を、行った対局場ごとに献立の3品で並べる。
+              勝負メシ帳(docs/design/title-match-day-design.mdの8-4)。タイトル戦の昼に選んだ品を、行った対局場ごとに献立の3品で並べる。
               勝った局の品は勝ちメシ(★)。まだ食べていない品も薄く出し、次に試す楽しみにする。
             -->
             <section class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-meals" data-note-meals>
@@ -636,7 +636,7 @@
               </ul>
               <p v-else class="shogi-note__hint">タイトル戦（七番勝負）の昼休みに選んだ勝負メシが、ここに並ぶよ。勝った局の勝負メシは「勝ちメシ」の★がつくよ。</p>
             </section>
-            <!-- 研究ノート(docs/tournament-relay-design.mdの24-5)。中継で残した局面を新しい順に。押すと盤で見て、中継で開ける。 -->
+            <!-- 研究ノート(docs/design/tournament-relay-design.mdの24-5)。中継で残した局面を新しい順に。押すと盤で見て、中継で開ける。 -->
             <section class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-study" data-note-study>
               <h2 id="shogi-note-study">研究ノート<small class="shogi-note__count">{{ studyNotes.length }}局面</small></h2>
               <ul v-if="studyNotes.length" v-scroll-more class="shogi-note__awards shogi-note__scroll">
@@ -652,13 +652,13 @@
           </div>
         </section>
 
-        <!-- 棋士名鑑(docs/player-world-note-design.mdの3-3)。 -->
+        <!-- 棋士名鑑(docs/design/player-world-note-design.mdの3-3)。 -->
         <section v-if="tab === 'book'" id="shogi-note-pane-book" class="shogi-note__panel shogi-note__panel--fit shogi-note__panel--book" role="tabpanel" aria-label="棋士名鑑">
           <RyuoRosterBook ref="bookEl" :roster="roster" :initial-group="career.champion ? 1 : career.group" :asset-base-url="assetBaseUrl" />
         </section>
 
         <!--
-          コレクション(docs/player-world-note-design.mdの4章・8-3)。いちばん上に印の合計と次の着せ替えまでのゲージ、
+          コレクション(docs/design/player-world-note-design.mdの4章・8-3)。いちばん上に印の合計と次の着せ替えまでのゲージ、
           「印のアルバム｜着せ替え」の切り替え。アルバムはページに分け、ページの切り替えは「戦法」(居飛車・振り飛車・奇襲)・
           「囲い」(居飛車・振り飛車)・「そのほか」(手筋・Lvの壁・記念)の見出しでまとめる。
           戦法・囲いは完成形の小さな盤のカード。作戦カードで使えるのにまだ組んでいないものを「挑戦できる」として先に出す。
@@ -763,7 +763,7 @@
             </section>
 
             <!--
-              教室のコツ(docs/nyumon-mode-design.mdの22-3): 12枚の文字のカード。対局で使ったカードは回数、覚えたがまだ使っていないカードは「覚えた」、
+              教室のコツ(docs/design/nyumon-mode-design.mdの22-3): 12枚の文字のカード。対局で使ったカードは回数、覚えたがまだ使っていないカードは「覚えた」、
               覚えていないカードは薄く「まだ」(存在だけ見せる)。眺めるだけで、押しても画面は移らない。
             -->
             <section v-else-if="albumPage === 'tips'" class="shogi-note__card shogi-note__album" aria-label="教室のコツ" data-album-tips>
@@ -782,7 +782,7 @@
             </section>
 
             <!--
-              珍しい出来事(docs/jantama-reference-design.mdの9章): 14枚の文字のカード。取った札は何が起きたかと回数、
+              珍しい出来事(docs/design/jantama-reference-design.mdの9章): 14枚の文字のカード。取った札は何が起きたかと回数、
               取っていない札は薄く条件を見せる(存在だけ見せる)。★は珍しさ。眺めるだけで、押しても画面は移らない。
             -->
             <section v-else-if="albumPage === 'feats'" class="shogi-note__card shogi-note__album" aria-label="珍しい出来事" data-album-feats>
@@ -866,7 +866,7 @@
                 </li>
               </ul>
             </div>
-            <!-- 決め手の演出(docs/jantama-reference-design.mdの10章)。詰ませて勝った一手に盤の上で流す。 -->
+            <!-- 決め手の演出(docs/design/jantama-reference-design.mdの10章)。詰ませて勝った一手に盤の上で流す。 -->
             <div class="shogi-note__themes shogi-note__effects" role="radiogroup" aria-label="決め手の演出" data-finish-effects>
               <p class="shogi-note__subhead">決め手の演出<small>詰ませて勝った一手に流れるよ</small></p>
               <ul>
@@ -893,7 +893,7 @@
           </section>
 
           <!--
-            相棒(docs/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+            相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
             まだ出会っていない相棒も、名前と出会い方を見せる(D:5-1)。絆Lv5で絆の場面の場所が開く(中身はあとで)。
           -->
           <section v-else v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-partners" data-album-partners>
@@ -936,12 +936,12 @@
           棋力の調整に使う項目。棋力を測るのは「まとめ」のボタンだけにする(重ねて置かない。8-3)。
         -->
         <section v-if="tab === 'settings'" id="shogi-note-pane-settings" class="shogi-note__panel shogi-note__panel--fit shogi-note__settings" role="tabpanel" aria-label="設定">
-          <!-- ホームの形(docs/home-roadmap-design.mdの9-20)。横向きの今までの形には≡のメニューがないので、どのホームからも来られるここにも置く。 -->
+          <!-- ホームの形(docs/design/home-roadmap-design.mdの9-20)。横向きの今までの形には≡のメニューがないので、どのホームからも来られるここにも置く。 -->
           <p v-if="homeLayout" class="shogi-note__hint shogi-note__stats-line" data-note-home-layout>
             ホームは{{ HOME_LAYOUTS.find(({ id }) => id === homeLayout)?.label }}です。
             <button type="button" class="shogi-note__link" data-note-home-layout-toggle @click="emit('home-layout', otherHomeLayout(homeLayout).id)">{{ otherHomeLayout(homeLayout).label }}にする</button>
           </p>
-          <!-- 棋力テストの答えを名前なしで送るか(公式の公開先だけ。docs/skill-assessment-design.mdの7-2)。 -->
+          <!-- 棋力テストの答えを名前なしで送るか(公式の公開先だけ。docs/design/skill-assessment-design.mdの7-2)。 -->
           <section v-if="skillDataAvailable" class="shogi-note__card shogi-note__card--minor" data-note-skill-data>
             <h2>答えを送って、問題を良くする</h2>
             <p class="shogi-note__hint">
@@ -953,12 +953,12 @@
             </div>
           </section>
 
-          <!-- 遊んでいる人の数(名前なし。1日に開いた日と遊んだモードだけ。公式の公開先だけ。docs/play-stats-design.md)。 -->
+          <!-- 遊んでいる人の数(名前なし。1日に開いた日と遊んだモードだけ。公式の公開先だけ。docs/design/play-stats-design.md)。 -->
           <p v-if="playStatsAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-play-stats>
             遊んだ日とモードを名前なしで数えています。
             <button type="button" class="shogi-note__link" :aria-pressed="!playStatsOptOut" @click="emit('play-stats-opt-out', !playStatsOptOut)">{{ playStatsOptOut ? "数える" : "数えない" }}</button>
           </p>
-          <!-- 開発者に意見を送る(docs/feedback-design.md)。公式の公開先だけ。 -->
+          <!-- 開発者に意見を送る(docs/design/feedback-design.md)。公式の公開先だけ。 -->
           <p v-if="feedbackAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-feedback>
             {{ FEEDBACK_TEXT.noteLine }}
             <button type="button" class="shogi-note__link" data-note-feedback-open @click="emit('feedback')">{{ FEEDBACK_TEXT.open }}</button>
@@ -1124,7 +1124,7 @@ import FormationThumb from "../parts/FormationThumb.vue";
 import { formationCatalog, formationShapes } from "../../core/opening/formation-catalog.mjs";
 import hiraganaFormationMaster from "../../data/hiragana_suisho_formations.json";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "../../core/opening/opening-guide.mjs";
-// 手筋のページは技の演出と同じ目録(docs/move-waza-design.mdの4-3)。
+// 手筋のページは技の演出と同じ目録(docs/design/move-waza-design.mdの4-3)。
 import { WAZA_TESUJI_NAMES as TESUJI_NAMES } from "../../core/effects/move-waza.mjs";
 import { formationFans } from "../../core/events/ryuo/ryuo-book.mjs";
 import {
@@ -1202,7 +1202,7 @@ type UsageRow = { name: string; wins: number; losses: number; draws: number; gam
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },
   backLabel: { type: String, default: "戻る" },
-  /** 戻るボタンを出すか。ホームのタブが見えているときは、タブで移れるので出さない(docs/home-roadmap-design.mdの8章)。 */
+  /** 戻るボタンを出すか。ホームのタブが見えているときは、タブで移れるので出さない(docs/design/home-roadmap-design.mdの8章)。 */
   showBack: { type: Boolean, default: true },
   /** 開いたときの項目(大会の結果の画面からは「大会」)。空なら最後に開いた項目。覚えている項目は変えない。 */
   initialTab: { type: String, default: "" },
@@ -1237,7 +1237,7 @@ const props = defineProps({
   skillDataAvailable: { type: Boolean, default: false },
   playStatsOptOut: { type: Boolean, default: false },
   playStatsAvailable: { type: Boolean, default: false },
-  /** 開発者に意見を送れるか(公式の公開先だけ。docs/feedback-design.md)。 */
+  /** 開発者に意見を送れるか(公式の公開先だけ。docs/design/feedback-design.md)。 */
   feedbackAvailable: { type: Boolean, default: false },
   /** ホームの形(core/home/home-skin.mjsのHOME_LAYOUTS)。ホームのない表示では空。 */
   homeLayout: { type: String, default: "" },
@@ -1297,7 +1297,7 @@ function selectTab(id: TabId) {
  * コレクション(core/progress/collection.mjs)。開いたときに端末の保存から読む。
  * 着せ替えは、ここで選ぶと保存し、開いている盤にも知らせる(core/app/themes.mjsのsaveTheme)。
  */
-// 得意戦法・棋士の得意は作戦カードの目録で数え、アルバムは作戦カードのない戦型も足した目録(docs/formation-detect-design.mdの4章)。
+// 得意戦法・棋士の得意は作戦カードの目録で数え、アルバムは作戦カードのない戦型も足した目録(docs/design/formation-detect-design.mdの4章)。
 const PLAN_COLLECTION_CATALOG = collectionCatalog({ strategies: OPENING_STRATEGIES, castles: OPENING_CASTLES });
 const COLLECTION_CATALOG = formationCatalog(PLAN_COLLECTION_CATALOG);
 const FORMATION_SHAPES = formationShapes(hiraganaFormationMaster);
@@ -1313,7 +1313,7 @@ const formationFanRows = computed(() => PLAN_COLLECTION_CATALOG
   .filter(({ fans }) => fans.length)
   .slice(0, 8));
 
-// ---- アルバム(docs/player-world-note-design.mdの4章)
+// ---- アルバム(docs/design/player-world-note-design.mdの4章)
 /** 印のアルバムか、着せ替えか。 */
 const albumView = ref<"album" | "themes" | "partners">(props.initialAlbum === "partners" || props.initialAlbum === "themes" ? props.initialAlbum : "album");
 const ALBUM_PAGE_KEY = "yacobihime:shogi-match:note-album-page";
@@ -1357,7 +1357,7 @@ const tesujiCards = computed(() => TESUJI_IDS.map((id) => {
 const tipUses = loadTipUses(safeStorage());
 const tipsLearned = new Set(learnedTips(loadTutorialProgress(safeStorage())));
 const tipCards = TIP_MOMENTS.map(({ id, short }) => ({ id, label: short, count: tipUses[id] ?? 0, learned: tipsLearned.has(id) }));
-/** 珍しい出来事(docs/jantama-reference-design.mdの9章)。取っていない札は条件を見せる(存在だけ見せる)。ノートを開くたびに読む。 */
+/** 珍しい出来事(docs/design/jantama-reference-design.mdの9章)。取っていない札は条件を見せる(存在だけ見せる)。ノートを開くたびに読む。 */
 const featCards = rareFeatCards(loadRareFeats(safeStorage()), { seenAt: collectionSeenAt });
 const wall = computed(() => levelWall(collection.value, { recommended: props.state.games ? recommendedLevel(props.state.rating) : null }));
 /** ページの切り替えに、取った数と全部の数を添える(記念は数えない)。 */
@@ -1420,13 +1420,13 @@ const themeGroups = computed(() => ([
   }),
 })));
 /*
- * 決め手の演出(docs/jantama-reference-design.mdの10章)。着せ替えの盤・駒の下に並べて選ぶ。
+ * 決め手の演出(docs/design/jantama-reference-design.mdの10章)。着せ替えの盤・駒の下に並べて選ぶ。
  * まだ使えない演出も、名前と解放の条件を見せる(D:5-1)。
  */
 const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [], tsumeWins: longMateWins(loadChampRecord(safeStorage())) };
 const finishEffects = ref(loadFinishEffects(safeStorage()));
 const finishEffectRows = computed(() => finishEffectCards(finishEffects.value, finishEffectCtx));
-/** 相棒(docs/jantama-reference-design.mdの11章)。団体戦で出会った相棒は、ノートを開いたときにも拾う。 */
+/** 相棒(docs/design/jantama-reference-design.mdの11章)。団体戦で出会った相棒は、ノートを開いたときにも拾う。 */
 const partnerStateNote = ref((() => {
   const met = meetPartners(loadPartner(safeStorage()), { teamSchool: enteredSchoolTeam(loadTeamBattle(safeStorage())) });
   if (met.fresh.length) savePartner(safeStorage(), met.state);
@@ -1474,7 +1474,7 @@ const measuredDate = computed(() => {
   return at ? new Date(at).toLocaleDateString("ja-JP") : "";
 });
 /*
- * 称号(docs/pro-year-design.mdの39章)。棋士の1年で得たものだけを、対局画面が並べて渡す(pro-year-note.mjsのnoteTitleBadges)。
+ * 称号(docs/design/pro-year-design.mdの39章)。棋士の1年で得たものだけを、対局画面が並べて渡す(pro-year-note.mjsのnoteTitleBadges)。
  * 代表の称号は選んだもの(なければいちばん高いもの)。ほかは6つまで並べ、残りは「ほか○」。
  */
 const TITLE_SHOWN_MAX = 6;
@@ -1523,7 +1523,7 @@ const awardShown = ref<SeasonAwardData | null>(null);
 const shoreikai = ref(loadShoreikai(typeof localStorage === "undefined" ? null : localStorage));
 /** 棋士の1年(保存をそのまま読む。12章)。始めていなければnull。 */
 const proYear = ref(loadProYearNote(typeof localStorage === "undefined" ? null : localStorage));
-/** 詰将棋解答選手権の部門ごとの記録(docs/jantama-reference-design.mdの21-7)。出た部門だけ、上の部門から。 */
+/** 詰将棋解答選手権の部門ごとの記録(docs/design/jantama-reference-design.mdの21-7)。出た部門だけ、上の部門から。 */
 const tsumeRows = ref(champNoteRows(loadChampRecord(safeStorage())));
 const shoreikaiNow = computed(() => {
   const run = shoreikai.value.run;
@@ -1551,7 +1551,7 @@ const kenshukaiGames = computed(() => (kenshukai.value.run?.games?.length ?? 0)
   + kenshukai.value.history.reduce((sum: number, entry: { games: number }) => sum + (entry.games ?? 0), 0));
 // ---- 観戦記(大会の項目の「観戦記」)。新しい順に全部。
 const kansenki = ref<(KansenkiView & { id: string; win?: boolean })[]>(loadKansenki(typeof localStorage === "undefined" ? null : localStorage));
-/** 寄せの記録(docs/mate-finish-design.md)。 */
+/** 寄せの記録(docs/design/mate-finish-design.md)。 */
 const mates = loadMateRecords(typeof localStorage === "undefined" ? null : localStorage);
 /** どの対局の寄せか(「第3期 竜王戦 決勝トーナメント 2回戦・対 中村大輔」)。 */
 function mateWhere(item: { eventText?: string; label?: string; opponent?: string }) {
@@ -1650,13 +1650,13 @@ const nearestPreset = computed(() => {
 /** 次の目標と、そこまでの残り。計算は結果画面と共通(core/skill/player-rating.mjs)。 */
 const nextGoal = computed(() => nextRatingGoal(props.state.rating));
 
-// ===== 能力(docs/player-abilities-design.mdの12章) =====
+// ===== 能力(docs/design/player-abilities-design.mdの12章) =====
 const myAbility = computed(() => myAbilityProfile({
   games: props.insightGames,
   playerLevel: ratingLevel(props.state.rating),
   difficulty: props.ryuoDifficulty,
   world: props.ryuoWorld,
-  // 得意戦法(組んだ戦法・囲いの回数から。分身もこれで指す。docs/tournament-relay-design.mdの28章)。
+  // 得意戦法(組んだ戦法・囲いの回数から。分身もこれで指す。docs/design/tournament-relay-design.mdの28章)。
   repertoire: myRepertoire({ formations: collection.value.formations, catalog: PLAN_COLLECTION_CATALOG }),
 }));
 /** 名鑑の棋士の能力を、比べる形(軸ごとの値とランク)にする。 */
@@ -1829,7 +1829,7 @@ function restLine(rest: { count: number; games: number }) {
 }
 /** 自分の戦法: コレクションで組んだ回数からの、くわしい戦法の使用率(なければ振り飛車の戦法の記録)。 */
 const ownStrategies = computed(() => {
-  // 組んだ戦法の勝ち負け(居飛車の戦法も。docs/player-world-note-design.mdの9章)があれば、使用率と勝率を出す。
+  // 組んだ戦法の勝ち負け(居飛車の戦法も。docs/design/player-world-note-design.mdの9章)があれば、使用率と勝率を出す。
   const played = usageTable(props.state, "strategy");
   if (played.rows.length) {
     return {
@@ -2081,7 +2081,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__nav .shogi-note__nav-item[aria-selected="true"] .shogi-note__nav-desc { color: rgba(23, 38, 50, 0.75); }
 }
 
-/* ===== 項目を1画面に収める(docs/player-world-note-design.mdの8-3) =====
+/* ===== 項目を1画面に収める(docs/design/player-world-note-design.mdの8-3) =====
  * 項目の欄は中身の欄の高さいっぱいに置き、一覧(最近の対局・棋士・賞状・カードなど)だけが枠の中で動く。
  * 欄の高さが足りない小さな画面では、項目の欄ごと中身の欄の中で動く(今までどおり)。 */
 .shogi-game .shogi-note__pane > .shogi-note__panel--fit { flex: 1 1 0; min-height: 0; box-sizing: border-box; }
@@ -2582,7 +2582,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__button--ghost { justify-self: start; width: auto; border-width: 1px; font-weight: 700; }
 .shogi-game .shogi-note__button:disabled { opacity: 0.45; cursor: default; }
 .shogi-game .shogi-note__stats-line { margin: 0; padding: 0 0.25rem; }
-/* 遊んでいる人の数を止める小さな文字のボタン(設定の奥の控えめな項目。docs/play-stats-design.md)。 */
+/* 遊んでいる人の数を止める小さな文字のボタン(設定の奥の控えめな項目。docs/design/play-stats-design.md)。 */
 .shogi-game .shogi-note__link {
   display: inline; min-height: 0; margin: 0 0 0 0.3em; padding: 0.1em 0.2em; border: 0; border-radius: 4px;
   background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
@@ -2708,11 +2708,11 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   font-weight: 800;
   cursor: pointer;
 }
-/* 切り替えは3つ(印のアルバム・着せ替え・相棒)。狭い画面でも1行に収める(docs/jantama-reference-design.mdの11章)。 */
+/* 切り替えは3つ(印のアルバム・着せ替え・相棒)。狭い画面でも1行に収める(docs/design/jantama-reference-design.mdの11章)。 */
 .shogi-game .shogi-note__album-switch button { padding: 0 0.35em; white-space: nowrap; }
 .shogi-game .shogi-note__album-switch button[aria-selected="true"],
 .shogi-game .shogi-note__album-pages button[aria-selected="true"] { color: #172632; background: var(--note-gold); }
-/* 相棒の札(docs/jantama-reference-design.mdの11章)。顔・名前・見ているところ・絆の段と次までのゲージ。 */
+/* 相棒の札(docs/design/jantama-reference-design.mdの11章)。顔・名前・見ているところ・絆の段と次までのゲージ。 */
 .shogi-game .shogi-note__partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
 .shogi-game .shogi-note__partner {
   display: flex; gap: 0.7rem; align-items: center; width: 100%; min-height: 5rem; padding: 0.6rem 0.75rem;
@@ -2742,7 +2742,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__album-pages button { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0 0.85rem; border: 2px solid #3b5570; background: var(--note-deep); }
 .shogi-game .shogi-note__album-pages button small { font-size: 0.78em; opacity: 0.8; }
 .shogi-game .shogi-note__album-pages button[aria-selected="true"] { border-color: var(--note-gold); }
-/* いちばん小さいスマホ(幅380px以下)では、ページの札を詰めて「そのほか」を1行に収め、切り替えの字も折り返さない(中身の欄をスクロールさせない。docs/player-world-note-design.mdの8章、docs/home-roadmap-design.mdの8-8)。 */
+/* いちばん小さいスマホ(幅380px以下)では、ページの札を詰めて「そのほか」を1行に収め、切り替えの字も折り返さない(中身の欄をスクロールさせない。docs/design/player-world-note-design.mdの8章、docs/design/home-roadmap-design.mdの8-8)。 */
 @media (max-width: 380px) {
   .shogi-game .shogi-note__album-pages { gap: 0.3rem 0.6rem; }
   .shogi-game .shogi-note__album-group { gap: 0.25rem; }
@@ -2807,7 +2807,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__album-grid--text { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
 .shogi-game .shogi-note__album-card--text { min-height: 4.2rem; align-content: center; }
 .shogi-game .shogi-note__album-card--text .shogi-note__album-name { min-height: 0; font-size: 0.95em; }
-/* 珍しい出来事のカード(docs/jantama-reference-design.mdの9章)。名前の横に★、下に何が起きたか(取っていなければ条件)。 */
+/* 珍しい出来事のカード(docs/design/jantama-reference-design.mdの9章)。名前の横に★、下に何が起きたか(取っていなければ条件)。 */
 .shogi-game .shogi-note__album-grid--text:has(.shogi-note__album-card--feat) { grid-template-columns: repeat(auto-fill, minmax(min(9rem, 46%), 1fr)); }
 .shogi-game .shogi-note__album-card--feat { min-height: 5.4rem; gap: 0.15rem; }
 .shogi-game .shogi-note__feat-stars { margin-left: 0.25em; color: #f1a54c; font-size: 0.8em; font-style: normal; letter-spacing: 0.02em; }
@@ -2892,7 +2892,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__theme--locked img { filter: grayscale(1) brightness(0.55); }
 .shogi-game .shogi-note__theme:disabled { opacity: 1; cursor: default; }
 /*
- * 決め手の演出の札(docs/jantama-reference-design.mdの10章)。画像の代わりに、演出の色の小さな見本(墨・桜・雷・紅葉・金)。
+ * 決め手の演出の札(docs/design/jantama-reference-design.mdの10章)。画像の代わりに、演出の色の小さな見本(墨・桜・雷・紅葉・金)。
  * まだ使えない札は見本を暗くし、解放の条件を下に書く。
  */
 .shogi-game .shogi-note__effects ul { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }

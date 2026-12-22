@@ -1,4 +1,4 @@
-// 棋士どうしの自動対局(docs/player-abilities-design.mdの6-1、docs/rating-realism-design.md)。
+// 棋士どうしの自動対局(docs/design/player-abilities-design.mdの6-1、docs/design/rating-realism-design.md)。
 // 勝ち負けは、レーティングの差からElo式(400。実物の棋士レーティングと同じ)で決める。先手の有利と、能力の配分・戦法の相性・
 // 特殊能力は、レーティングに直した小さな上乗せ(合わせて±STYLE_EDGE_MAXまで)にして足す。
 // どう勝ったか(序盤・中盤・終盤の形勢)は、序盤→中盤→終盤と形勢を進める対局のまねで、決まった勝ち負けに合う展開を選ぶ。
@@ -118,7 +118,7 @@ export function simulateMemberGame(rng, a, b, { ratingOf = (member) => member.ra
   };
   // 序盤より中盤、中盤より終盤と強くなる(羽音)。合わせると0。
   const bloom = (phase) => (traitDegree(a, 'late-bloom') - traitDegree(b, 'late-bloom')) * (phase === 0 ? -10 : phase === 2 ? 10 : 0);
-  // 寄せと受けは、かみ合わせで効く(docs/player-abilities-design.mdの13-7)。攻める側の寄せと、受ける側の受けの差。
+  // 寄せと受けは、かみ合わせで効く(docs/design/player-abilities-design.mdの13-7)。攻める側の寄せと、受ける側の受けの差。
   // 勝ち負けには、どちらが攻める側になりやすいか(レーティングの差からの見込み)で重みをつけ、展開では中盤を終えて優勢な側が攻める。
   const yoseA = dev(a, 'attack') - dev(b, 'defense');
   const yoseB = dev(b, 'attack') - dev(a, 'defense');
@@ -179,7 +179,7 @@ export function simulateMemberGame(rng, a, b, { ratingOf = (member) => member.ra
 /**
  * 対局の記録(トーナメント表の結果・番勝負の1局)に残す形。blackは先手のid、openingsは棋士のidごとの戦法。
  * storyは、序盤・中盤・終盤のあとの形勢(先手から見たレーティングの単位)、castlesは棋士のidごとの囲い。
- * どちらも、中継の棋譜を展開どおりに作るのに使う(docs/tournament-relay-design.mdの3章)。前の保存の記録にはない。
+ * どちらも、中継の棋譜を展開どおりに作るのに使う(docs/design/tournament-relay-design.mdの3章)。前の保存の記録にはない。
  */
 export function gameRecordOf(result, aId, bId) {
   const sign = result.aColor === 'black' ? 1 : -1;

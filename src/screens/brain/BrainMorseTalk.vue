@@ -1,6 +1,6 @@
 <template>
   <!--
-    モールス信号で話す「無線で話す」(docs/brain-training-design.mdの18章)。
+    モールス信号で話す「無線で話す」(docs/design/brain-training-design.mdの18章)。
     相手(やこび姫・羽音)の信号を音とランプで受け取り、電鍵(押す長さでトンとツー)で返事を打って送る。
   -->
   <section class="brain-talk" :class="`brain-talk--${phase}`" aria-label="無線で話す" data-brain-talk>

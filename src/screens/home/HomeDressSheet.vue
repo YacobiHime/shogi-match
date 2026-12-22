@@ -1,5 +1,5 @@
 <template>
-  <!-- きせかえのシート(docs/home-roadmap-design.mdの9-19)。押すとその場で替わる。確認も決定ボタンもない(UD:5-2)。 -->
+  <!-- きせかえのシート(docs/design/home-roadmap-design.mdの9-19)。押すとその場で替わる。確認も決定ボタンもない(UD:5-2)。 -->
   <section ref="root" class="dress l-panel" role="dialog" aria-label="きせかえ" tabindex="-1" data-home-dress>
     <header class="dress__head">
       <h2>きせかえ</h2>

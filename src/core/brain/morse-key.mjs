@@ -1,4 +1,4 @@
-// モールス信号を電鍵で打つ・相手の信号を鳴らす(docs/brain-training-design.mdの18-4)。画面に依存しない。
+// モールス信号を電鍵で打つ・相手の信号を鳴らす(docs/design/brain-training-design.mdの18-4)。画面に依存しない。
 // 時刻はミリ秒で外から渡す(テストで時間を進められるように)。押した長さでトンとツーを分け、手を止めた時間で文字と言葉を区切る。
 
 import { MORSE_CODES } from './palace-morse.mjs';

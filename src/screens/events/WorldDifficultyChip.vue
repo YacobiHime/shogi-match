@@ -1,6 +1,6 @@
 <template>
   <!--
-    大会の途中で難易度を変える札(docs/tournament-strength-spread-design.mdの11章)。上の帯の右に「難易度 5」。
+    大会の途中で難易度を変える札(docs/design/tournament-strength-spread-design.mdの11章)。上の帯の右に「難易度 5」。
     押すと入口と同じ難易度の選択シートを開き、選び直すと次の対局から強さが変わる(選ぶこと自体が決定。UD:5-2)。
   -->
   <button type="button" class="world-chip" :aria-label="`難易度 ${label}を変える`" data-world-chip @click="open = true">

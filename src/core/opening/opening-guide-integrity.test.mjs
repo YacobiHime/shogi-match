@@ -1,4 +1,4 @@
-// 本番と同じデータ(エディターの保存を読んだ定義)で、定跡補助を通しで確かめる(docs/opening-guide-integrity-design.mdの6章)。
+// 本番と同じデータ(エディターの保存を読んだ定義)で、定跡補助を通しで確かめる(docs/design/opening-guide-integrity-design.mdの6章)。
 // エディターの保存は、環境変数を立ててからモジュールを読むと使われる。vitestはテストのファイルごとにモジュールを読み直すので、
 // ほかのテスト(組み込みの定義のまま)には影響しない。
 import { beforeAll, describe, expect, it } from 'vitest';

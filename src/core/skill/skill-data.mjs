@@ -1,4 +1,4 @@
-// 棋力テストの答えと対局の結果を、同意を取って匿名で送る(docs/skill-assessment-design.mdの7章)。
+// 棋力テストの答えと対局の結果を、同意を取って匿名で送る(docs/design/skill-assessment-design.mdの7章)。
 // 送り先はこのゲームの公開先のFirebaseプロジェクトのFirestore(REST)。SDKは使わない(最初に読むJSを重くしない)。
 // 公式の公開先で開いたときだけ送る。失敗しても遊びは止めない。名前・棋譜・端末の情報は送らない。
 
@@ -45,7 +45,7 @@ export function skillDataAnonId(storage, random = Math.random) {
 
 /**
  * 送ってよい場所で開いているか(公式の公開先だけ)。
- * 公開ページ(game.html)はexhibitの属性を既定で付けているので、exhibitでは分けない(2026-12-10。docs/feedback-design.mdの3章)。
+ * 公開ページ(game.html)はexhibitの属性を既定で付けているので、exhibitでは分けない(2026-12-10。docs/design/feedback-design.mdの3章)。
  * インターネットなしの展示用のパッケージは手元のサーバーで開くので、公開先の名前で外れる。
  * @param {{ hostname?: string, exhibit?: boolean }} [where] exhibitは前の呼び出しとの互換のために受け取るだけ
  */

@@ -12,7 +12,7 @@ import { OPENING_SIGMA_SCALE, allowedMatePlies, beliefScores, blunderKind, chanc
 /**
  * Lv11〜39。気づいた脅威・機会から候補を作り、読みとロジックの加点で選ぶ。
  * verifyとprobeは呼び出し側のエンジンを必ず直列に使う。
- * strength.human(human-model.mjsのhumanSettingsForLevel)があれば、人間らしいCPU(docs/cpu-human-model-design.md)として選ぶ:
+ * strength.human(human-model.mjsのhumanSettingsForLevel)があれば、人間らしいCPU(docs/design/cpu-human-model-design.md)として選ぶ:
  * 気づきは見えにくさの倍率つき、温度の抽選の代わりに判断のぶれ、わざと選ぶ見落としはなし、指す前に台無しの手を確かめる。
  * human.beliefがあれば、評価値の代わりに信念(見えている駒の損得＋大局観の重み×大局観、13-3)で比べ、気づかなかったことをoversightsに残す(13-4)。
  * blunderAllowanceは、1局の台無しの手の残り(A級・B級を分けて数える。human-model.mjsのhumanBlunderAllowance)。
@@ -176,7 +176,7 @@ export async function chooseAwareMove({ strength, sfen, legalMoves, moveHistory 
     const seen = ["free-capture", "winning-capture"].includes(chance.kind) ? noticed.freeCapture
       : chance.kind === "fork" ? noticed.threat : chance.kind === "mate" ? noticed.mate1 : true;
     // 駒をただで渡す王手は、目に付いた手の枠を使わない(詰みは別のmateで、最善手はengineで足す)。
-    // 使うと、序盤の角打ちの王手(▽9五角など)が枠を埋め、ほかの手が残らない(docs/cpu-human-model-design.mdの15章)。
+    // 使うと、序盤の角打ちの王手(▽9五角など)が枠を埋め、ほかの手が残らない(docs/design/cpu-human-model-design.mdの15章)。
     if (seen) for (const move of chance.moves) {
       if (chance.kind === "check" && naturalness.isSacrifice(move)) continue;
       add(move, chance.kind, chance.kind === "mate" ? 10 : 5, chance.value);

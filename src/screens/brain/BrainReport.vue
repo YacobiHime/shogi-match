@@ -1,6 +1,6 @@
 <template>
   <!--
-    今日の成績(docs/brain-training-design.mdの14-4の柱5)。稽古帳の紙に、その日の最初の稽古なら朱肉の判子をポンと押す(止めと音。D:2-2、G:3-1)。
+    今日の成績(docs/design/brain-training-design.mdの14-4の柱5)。稽古帳の紙に、その日の最初の稽古なら朱肉の判子をポンと押す(止めと音。D:2-2、G:3-1)。
     種目ごとに今日の記録と前との差(下がったときは前の値を並べるだけ。G:6-2)、自己ベストは金の帯で1つだけ目立たせる(UD:5-3)、次の目標を1行(D:5-2)。
   -->
   <section class="brain-report" :class="`brain-report--${room}`" aria-label="今日の成績" data-brain-report>

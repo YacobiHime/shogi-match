@@ -171,7 +171,7 @@ export function noDefenseAdvice(value, { inCheck = false } = {}) {
   };
 }
 
-/** 最善手が2番目よりこれだけ良いとき、最善手の種類を言う(N1。docs/coach-advice-expansion-design.md)。 */
+/** 最善手が2番目よりこれだけ良いとき、最善手の種類を言う(N1。docs/design/coach-advice-expansion-design.md)。 */
 export const INSIGHT_MARGIN = 300;
 
 /** 王手を掛けられても、プレイヤーがこれ以上の評価(詰みを含む)なら「思い出王手」とみなす。 */

@@ -63,7 +63,7 @@ describe("staged kifu analysis", () => {
     expect(moveFacts(steps, results, 1)).toEqual({ loss: 400, playedBest: true, mate: false });
   });
 
-  it("棋力診断の損(measureLoss)は、最善手なら0、2番目の手なら同じ読みの中の差にする(docs/skill-measure-design.mdの7章)", () => {
+  it("棋力診断の損(measureLoss)は、最善手なら0、2番目の手なら同じ読みの中の差にする(docs/design/skill-measure-design.mdの7章)", () => {
     const steps = koyama.steps.slice(0, 3);
     const read = (first, second, value) => ({ reads: [{ nodes: 100, multiPv: 2, candidates: [
       { rank: 1, move: first, score: cp(value) },

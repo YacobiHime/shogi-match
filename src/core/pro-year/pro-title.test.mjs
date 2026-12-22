@@ -1,4 +1,4 @@
-// 棋士の1年のタイトルの防衛・獲得・奪還・失冠と結果の札(docs/pro-year-design.mdの19章)。
+// 棋士の1年のタイトルの防衛・獲得・奪還・失冠と結果の札(docs/design/pro-year-design.mdの19章)。
 import { describe, expect, it } from 'vitest';
 import {
   ETERNAL_RULES, applyTitleResult, crownsLabel, emptyTitleRecord, eternalProgress, eternalRuleText, isTitleWin, seriesStatusText, titleCoachLine, titleKind,
@@ -277,7 +277,7 @@ describe('結果の札の並び(pro-year-results.mjs)', () => {
   });
 });
 
-describe('防衛戦の夜(docs/pro-year-design.mdの20章)', async () => {
+describe('防衛戦の夜(docs/design/pro-year-design.mdの20章)', async () => {
   const { proYearSceneDue, proYearSealSceneId, markProYearScene, isStreakSceneMark } = await import('./pro-year-story.mjs');
   const { proYearScene, queuedProYearScene } = await import('./pro-year-scenes.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
@@ -307,7 +307,7 @@ describe('防衛戦の夜(docs/pro-year-design.mdの20章)', async () => {
     const state = plain(firstDefenseGame(startNextYear(year1.state)));
     expect(state).toBeTruthy();
     const due = proYearSceneDue(state);
-    // 防衛戦の前夜は、ほかに持っているタイトルの数と連覇で台本が分かれる(docs/pro-year-design.mdの31-3)。
+    // 防衛戦の前夜は、ほかに持っているタイトルの数と連覇で台本が分かれる(docs/design/pro-year-design.mdの31-3)。
     expect(due.id).toMatch(/^pro-defense-eve/);
     const challenger = state.players[state.pending.opponentId].name;
     expect(due.vars.challenger).toBe(challenger);
@@ -362,7 +362,7 @@ describe('防衛戦の夜(docs/pro-year-design.mdの20章)', async () => {
   });
 });
 
-describe('相手が羽音・善彦のときの場面(docs/pro-year-design.mdの22章)', async () => {
+describe('相手が羽音・善彦のときの場面(docs/design/pro-year-design.mdの22章)', async () => {
   const { proYearSceneDue, proYearSealSceneId, sealSeriesText, rivalRecordText } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
   const { HANANE, YOSHIHIKO } = await import('../events/ryuo/ryuo-story.mjs');

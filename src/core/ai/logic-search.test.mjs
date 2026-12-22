@@ -83,7 +83,7 @@ describe('形の点の重みを棋譜の勝ち負けに合わせる(40章のL2)'
   });
 });
 
-describe('見て分かる捨て駒(docs/magic-move-design.mdの6章の3)', () => {
+describe('見て分かる捨て駒(docs/design/magic-move-design.mdの6章の3)', () => {
   it('近くの相手の駒がただで取れる升への駒打ちは捨て駒', () => {
     expect(visibleSacrificeUsi('4k4/9/9/9/9/9/9/9/4K4 b G 1', 'G*5b')).toBe(true);
     // 歩は数えない。守りのある升で、取り合っても損をしない手も数えない。
@@ -95,7 +95,7 @@ describe('見て分かる捨て駒(docs/magic-move-design.mdの6章の3)', () =>
   });
 });
 
-describe('妙手の候補(docs/magic-move-design.mdの5章)', () => {
+describe('妙手の候補(docs/design/magic-move-design.mdの5章)', () => {
   it('相手玉の近くへ駒をただで渡す手を選び、ふつうの手は入れない', async () => {
     const { magicCandidates } = await import('./logic-search.mjs');
     // 後手玉5一、先手は金を持つ。5二金打ちは玉で取れる捨て駒。

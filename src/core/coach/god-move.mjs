@@ -20,7 +20,7 @@ export { winRate };
  *    ただし、詰ませる手（次善手では詰まない）は、勝っている局面の決め手でも勝敗を決める手とし、3と4を問わない。
  * 5. 浅い読みでは見えない（候補に入らないか、浅い読みの最善より300以上低い）。
  *    または、浅い読みでまだ詰みが見えていない局面での捨て駒か、人の目に悪く見える手（ugly-move.mjs。手損・利きの悪い駒打ち・悪形。
- *    docs/magic-move-design.mdの4章）。悪く見える手は人が最初から考えないので、見つけにくい。
+ *    docs/design/magic-move-design.mdの4章）。悪く見える手は人が最初から考えないので、見つけにくい。
  * 棋譜解析では、候補のうち強さ（勝率差と、見つけにくさ・捨て駒の加点の合計）の上位3手だけを神の一手と表示する。
  */
 
@@ -38,7 +38,7 @@ export const GOD_MOVE_HIDDEN_BONUS = 10;
 export const GOD_MOVE_SACRIFICE_BONUS = 10;
 /** 詰ませる決め手の強さへの加点。勝率差は小さくても、勝負を決めた手として順位を上げる。 */
 export const GOD_MOVE_MATE_BONUS = 20;
-/** 悪く見える手の強さへの加点。種類が2つ以上なら大きくする(docs/magic-move-design.mdの4章)。 */
+/** 悪く見える手の強さへの加点。種類が2つ以上なら大きくする(docs/design/magic-move-design.mdの4章)。 */
 export const GOD_MOVE_UGLY_BONUS = 10;
 export const GOD_MOVE_UGLY_MULTI_BONUS = 15;
 /** 表示の名前。羽生マジックなどに替えるときは、この1つを替える(4章)。 */

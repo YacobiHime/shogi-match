@@ -1,4 +1,4 @@
-// 大会の途中で難易度(世界の物差し)を変える(docs/tournament-strength-spread-design.mdの11章)。画面と保存に依存しない。
+// 大会の途中で難易度(世界の物差し)を変える(docs/design/tournament-strength-spread-design.mdの11章)。画面と保存に依存しない。
 // 竜王戦・名人戦の期は、期の初めに棋士の写しへLvを付けるので、写しのLvを新しい世界で付け直す。
 // 奨励会・研修会・団体戦・棋士の1年は、対局のたびに相手のLvを決めるので、それぞれのモジュールの retune…World で設定と次の相手だけ直す。
 

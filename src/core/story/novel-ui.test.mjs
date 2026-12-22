@@ -42,7 +42,7 @@ const SCENE = {
   ],
 };
 
-describe('ノベルの場面の設定(docs/novel-scene-design.mdの4-4・4-5)', () => {
+describe('ノベルの場面の設定(docs/design/novel-scene-design.mdの4-4・4-5)', () => {
   it('知らない値はふつうに戻し、保存して読み直せる', () => {
     expect(normalizeNovelSettings(null)).toEqual(DEFAULT_NOVEL_SETTINGS);
     expect(normalizeNovelSettings({ text: 'warp', auto: 'fast' })).toEqual({ text: 'normal', auto: 'fast', voice: 'auto', volume: 'normal' });

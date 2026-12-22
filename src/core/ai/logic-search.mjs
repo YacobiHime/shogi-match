@@ -1,4 +1,4 @@
-// 全部の手を読む探索(docs/disciple-mode-design.mdの34-15。段階E2.5)。
+// 全部の手を読む探索(docs/design/disciple-mode-design.mdの34-15。段階E2.5)。
 // 速い局面(fast-board.mjs)の上で、1手ずつ深くするアルファベータ探索。王手されたら1手延ばし、末端は取る手と成る手の静止探索。
 // 末端の点は、駒の損得(将棋AIで使われる駒の価値)と、名前のある形の点(玉の守り・玉に迫る駒・大駒の働き・持ち駒)だけ。
 // 形の点は1つずつ名前を持ち、思考の記録で「玉の守りが2枚減る」のように言えるようにする(evaluateTerms)。
@@ -164,7 +164,7 @@ export function attackMap(board) {
 }
 
 /**
- * 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒。docs/magic-move-design.mdの6章の2)。
+ * 誰でも知る形の点(玉の守り・玉の位置・囲い・浮き駒。docs/design/magic-move-design.mdの6章の2)。
  * 大局観(shapeScale)が低くても、この点はbasicFloorの重みで効かせる。ほかの形の点(攻め駒・駒の働き・敵陣の利きなど)は大局観だけで決まる。
  */
 export const BASIC_SHAPE_TERMS = Object.freeze(['guard', 'kingCenter', 'castle', 'loose', 'hanging']);
@@ -196,7 +196,7 @@ const moverValue = (board, move) => {
 };
 
 /**
- * 見て分かる捨て駒か(docs/magic-move-design.mdの6章の3)。歩・玉以外の駒を、相手の近くの駒(1升の利き・桂の跳び)が
+ * 見て分かる捨て駒か(docs/design/magic-move-design.mdの6章の3)。歩・玉以外の駒を、相手の近くの駒(1升の利き・桂の跳び)が
  * ただで取れる升へ動かす・打つ手。守りがあっても、取り合いで損をするなら捨て駒。遠い駒(角・飛車・香の離れた利き)で取られる手は数えない
  * (人の弱い人の見落としとして残す)。
  * @param {FastBoard} board 指す前の局面(調べたあと元に戻す)
@@ -230,7 +230,7 @@ export function visibleSacrifice(board, move) {
   }
 }
 
-/** 妙手の候補を選ぶ数(docs/magic-move-design.mdの5章)。 */
+/** 妙手の候補を選ぶ数(docs/design/magic-move-design.mdの5章)。 */
 export const MAGIC_CANDIDATES = 4;
 
 /**

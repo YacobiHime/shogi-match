@@ -5,7 +5,7 @@
         <span aria-hidden="true">←</span> {{ backLabel }}
       </button>
       <h1 id="shogi-dex-title">定跡図鑑</h1>
-      <!-- 自作の定跡(docs/custom-opening-design.md)。自分の駒だけで指せる定跡は、その続きを作れる。 -->
+      <!-- 自作の定跡(docs/design/custom-opening-design.md)。自分の駒だけで指せる定跡は、その続きを作れる。 -->
       <button type="button" class="shogi-dex__make" data-dex-make @click="makeOpening">
         {{ developable ? "この定跡を発展させる" : "定跡を作る" }}
       </button>

@@ -1,6 +1,6 @@
 <template>
   <!--
-    対局中継の一覧(docs/tournament-relay-design.mdの7章)。決着した棋士どうしの対局を、注目(羽音・善彦・推し・次の相手)・この回戦・
+    対局中継の一覧(docs/design/tournament-relay-design.mdの7章)。決着した棋士どうしの対局を、注目(羽音・善彦・推し・次の相手)・この回戦・
     区分ごとに並べ、押すと中継を開く。棋士を決めて開いたとき(次の相手の対局)は、その棋士の対局だけを出す。
   -->
   <div class="shogi-tournament__sheet relay-list" role="dialog" aria-modal="true" :aria-label="heading" data-relay-list @click.self="emit('close')">
@@ -81,7 +81,7 @@ function metaText(entry: any) {
   const white = openingLabel(entry.openings?.white);
   const opening = black && white ? `${black} 対 ${white}` : black || white || "";
   const winner = entry.winner === "black" ? entry.black.name : entry.white.name;
-  // 自分の対局は、勝ち負けと寄せの手数(docs/mate-finish-design.md)。
+  // 自分の対局は、勝ち負けと寄せの手数(docs/design/mate-finish-design.md)。
   if (entry.tags?.mine) {
     const won = (entry.winner === "black" ? entry.black : entry.white)?.kind === "user";
     return [won ? "あなたの勝ち" : `${winner}の勝ち`, won && entry.mate ? `${entry.mate.plies}手詰め` : ""].filter(Boolean).join("・");

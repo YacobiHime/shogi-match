@@ -1,4 +1,4 @@
-// 師匠の1年の検討(docs/disciple-mode-design.mdの33章の段階B)。観戦した本局の棋譜を1手ずつ見るための形と、弟子の棋譜帳。
+// 師匠の1年の検討(docs/design/disciple-mode-design.mdの33章の段階B)。観戦した本局の棋譜を1手ずつ見るための形と、弟子の棋譜帳。
 // 画面に依存しない。本局の棋譜はengine-game.mjsのentries(指し手・評価値・最善手・読み筋)。新しくエンジンで読まない。
 
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from '../../board/game-state';

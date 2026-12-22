@@ -1,6 +1,6 @@
 <template>
   <!--
-    羽音との因縁の札(docs/tournament-design.mdの案C)。通算成績・連勝・竜王戦の組と順位戦のクラス・タイトル・どちらが先に上がったか。
+    羽音との因縁の札(docs/design/tournament-design.mdの案C)。通算成績・連勝・竜王戦の組と順位戦のクラス・タイトル・どちらが先に上がったか。
     羽音の一言は、いまある台詞を立場で選ぶ(hanane-rivalry.mjsのrivalryLine)。大会の画面の入口・次の相手・くわしい結果で共通。
   -->
   <section class="hanane-rivalry" aria-label="羽音との因縁" data-hanane-rivalry>

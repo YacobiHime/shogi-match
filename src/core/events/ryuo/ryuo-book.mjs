@@ -153,7 +153,7 @@ export function memberProfile(roster, member) {
     totalTitles: career.totalTitles,
     repertoire: repertoireText(member.repertoire),
     style: character.style,
-    // 投了の早さ(潔い・ふつう・粘る・最後まで指す。docs/tournament-relay-design.mdの29章)。
+    // 投了の早さ(潔い・ふつう・粘る・最後まで指す。docs/design/tournament-relay-design.mdの29章)。
     resign: (() => { const style = resignStyleOf(member); return `${style.label}（${style.note}）`; })(),
     // 一覧の行にも出す、個性の一言(棋風と、いちばん目立つ特徴)。物語の人物は、立場の一言。
     catchphrase: member.story === HANANE ? 'ライバル' : member.story === YOSHIHIKO ? '羽音の父・史上最強' : characterCatchphrase(character),

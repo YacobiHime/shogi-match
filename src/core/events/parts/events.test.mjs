@@ -27,7 +27,7 @@ const VIEWS = {
 };
 const context = { playerName: 'やこび', userLevel: 20, ply: 80 };
 
-describe('大会の部品(docs/tournament-parts-design.md)', () => {
+describe('大会の部品(docs/design/tournament-parts-design.md)', () => {
   it('保存に書く大会の名前ごとに、同じ形の部品がある', () => {
     expect(Object.keys(EVENT_PARTS).sort()).toEqual([...TOURNAMENT_EVENTS].sort());
     for (const event of TOURNAMENT_EVENTS) {
