@@ -22,6 +22,8 @@ export const LONG_MATE_PLIES = 9;
 export const HOME_TOPICS = Object.freeze(['next', 'recent', 'time', 'talk', 'season', 'bond']);
 /** やりとりの2行目に自動で替わるまで(押せばすぐ。U:6)。 */
 export const HOME_TALK_REPLY_MS = 2200;
+/** 押して替わった表情が、いつもの顔に戻るまで(docs/design/home-roadmap-design.mdの9-22の5)。 */
+export const HOME_FACE_MS = 6000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -171,16 +173,20 @@ function levelOf(ctx) {
   return ctx.partner === DEFAULT_PARTNER ? 1 : bondLevel(ctx.bond ?? 0);
 }
 
+/** 話題の場面(PARTNER_HOME_LINESの鍵)。やりとり(talk)は鍵がないのでそのまま。話せないときは空。 */
+function topicKey(ctx, topic) {
+  if (topic === 'next') return ctx.next?.key ?? '';
+  if (topic === 'recent') return ctx.recent?.key ?? '';
+  if (topic === 'time') return `time-${timeOfDay(ctx.hour)}`;
+  if (topic === 'season') return `season-${seasonOf(ctx.month, ctx.date)}`;
+  return ['away', 'bond', 'talk'].includes(topic) ? topic : '';
+}
+
 /** 1行の話題の一言。 */
 function topicLine(ctx, topic, seed, avoid) {
   const level = levelOf(ctx);
   const words = { call: ctx.call, opponent: ctx.next?.opponent ?? '', feat: ctx.recent?.feat ?? '', mate: ctx.recent?.mate ?? 0 };
-  const key = topic === 'next' ? ctx.next?.key
-    : topic === 'recent' ? ctx.recent?.key
-    : topic === 'time' ? `time-${timeOfDay(ctx.hour)}`
-    : topic === 'season' ? `season-${seasonOf(ctx.month, ctx.date)}`
-    : topic === 'away' || topic === 'bond' ? topic
-    : '';
+  const key = topicKey(ctx, topic);
   if (!key) return '';
   const text = homeLine(ctx.partner, key, { level, seed, avoid, words });
   // 札の名前が長くて一言に収まらないときは、ふつうの勝ちの一言にする。
@@ -261,6 +267,31 @@ export function homeTapTalk(ctx, tap, current = '') {
 export function homeTopics(ctx) {
   const topics = HOME_TOPICS.filter((topic) => (topic === 'talk' ? Boolean(homeExchange(ctx, 0)) : Boolean(topicLine(ctx, topic, 0, ''))));
   return topics.length ? topics : ['time'];
+}
+
+/**
+ * 話題に合う表情(9-22の5)。書いていない場面は、いつもの顔(羽音はほほえみ、百花は笑顔)。やこび姫は絵が1枚なので替えない。
+ * 羽音は、次の相手の話で真剣な顔、最近負けた話で心配する顔、久しぶりと絆の話で優しい顔。百花は、最近負けた話で心配する顔、
+ * おしゃべりと夜ふかしの話で苦笑い(勝った話は、いつもの笑顔がいちばん合う)。
+ * @type {Readonly<Record<string, Readonly<Record<string, string>>>>}
+ */
+const HOME_FACES = Object.freeze({
+  hanane: Object.freeze({
+    'next-rival': 'neutral', 'next-father': 'neutral', 'next-opponent': 'neutral', 'recent-loss': 'worried', away: 'gentle', bond: 'gentle',
+  }),
+  momoka: Object.freeze({ 'recent-loss': 'worried', talk: 'wry', 'time-night': 'wry' }),
+});
+
+/** その相棒が使う表情の絵(先に読んでおくため)。 @param {string} partner */
+export const homeFacesOf = (partner) => [...new Set(Object.values(HOME_FACES[partner] ?? {}))];
+
+/**
+ * 一言に合う表情。いつもの顔なら空。
+ * @param {HomeTalkContext} ctx
+ * @param {{ topic: string } | null | undefined} talk
+ */
+export function homeTalkFace(ctx, talk) {
+  return (talk && HOME_FACES[ctx.partner]?.[topicKey(ctx, talk.topic)]) || '';
 }
 
 /** 端末の暦の日の番号(一言を日ごとに替える種)。 @param {number} time */

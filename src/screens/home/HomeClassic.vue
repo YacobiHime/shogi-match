@@ -35,13 +35,16 @@
         v-if="banner"
         type="button"
         class="shogi-stage__banner"
+        :style="swipe.style.value"
         :data-home-banner="banner.id"
-        @click="emit('banner', banner.id)"
+        v-on="swipe.handlers"
         @pointerenter="emit('bannerHold', true)"
         @pointerleave="emit('bannerHold', false)"
       >
-        <HomeIcon :name="banner.icon" />
-        <span><b>{{ banner.title }}</b><small>{{ banner.text }}</small></span>
+        <span :key="banner.id" class="shogi-stage__banner-body" :style="{ '--from': bannerFrom }">
+          <HomeIcon :name="banner.icon" />
+          <span><b>{{ banner.title }}</b><small>{{ banner.text }}</small></span>
+        </span>
         <i v-if="bannerCount > 1" aria-hidden="true"><span v-for="n in bannerCount" :key="n" :class="{ 'is-on': n - 1 === bannerIndex }"></span></i>
       </button>
       <!-- 左の列は大会の記録、右の列は相棒(9-6)。 -->
@@ -85,6 +88,7 @@
 import { computed } from "vue";
 import HomeIcon from "./HomeIcon.vue";
 import { homePortraitPlacement } from "../../core/home/portrait-height.mjs";
+import { useBannerSwipe } from "../../composables/useBannerSwipe";
 
 // 色・きせかえなど、この形で使わない値も一緒に渡される。
 defineOptions({ inheritAttrs: false });
@@ -97,6 +101,8 @@ const props = defineProps<{
   banner: { id: string; icon: string; title: string; text: string } | null;
   bannerCount: number;
   bannerIndex: number;
+  /** お知らせが出てくる側(1は右から、-1は左から)。 */
+  bannerFrom: number;
   newsAny: boolean;
   newsFresh: boolean;
   syncChoose: boolean;
@@ -106,7 +112,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   talk: []; me: []; name: []; menu: []; next: []; sub: []; partners: [];
-  view: [on: boolean]; sheet: [id: string]; mode: [id: string]; banner: [id: string]; bannerHold: [hold: boolean];
+  view: [on: boolean]; sheet: [id: string]; mode: [id: string]; banner: [id: string]; bannerHold: [hold: boolean]; bannerStep: [step: number];
 }>();
 
 /** 立ち絵の身長差(9-19)。ドット絵は対象外。 */
@@ -114,6 +120,12 @@ const partnerStyle = computed(() => {
   if (props.partner.kind !== "portrait") return undefined;
   const { height, top } = homePortraitPlacement(props.partner.id);
   return { "--ph": height.toFixed(4), "--py": top.toFixed(4) };
+});
+/** お知らせを指と矢印で送る(9-22の2)。 */
+const swipe = useBannerSwipe({
+  step: (step) => emit("bannerStep", step),
+  press: () => { if (props.banner) emit("banner", props.banner.id); },
+  many: () => props.bannerCount > 1,
 });
 </script>
 

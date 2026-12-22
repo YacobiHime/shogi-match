@@ -66,6 +66,8 @@ const props = defineProps({
   /** 百花の呼び方(player-name.mjsのmomokaCallName。空なら名前に「さん」)。 */
   momokaCall: { type: String, default: "" },
   playerProfile: { type: Object, default: null },
+  /** 開いたときに選んでおく話(ホームの「物語の新しい話」から)。空なら、前に見たところから。 */
+  startEpisode: { type: String, default: "" },
 });
 const emit = defineEmits<{ close: [] }>();
 
@@ -83,7 +85,8 @@ const novelRead = ref(loadNovelRead(storage));
 /** 場面に差し込む名前(名前がなければ、台本は「あなた」と呼ぶ)。 */
 const sceneName = computed(() => (props.playerName === "あなた" ? "" : props.playerName));
 
-const tab = ref<TabId>(progress.value.last.tab as TabId);
+const startCard = storyEpisode(props.startEpisode);
+const tab = ref<TabId>((startCard?.tab ?? progress.value.last.tab) as TabId);
 const tabLabel = computed(() => STORY_TABS.find((entry) => entry.id === tab.value)?.label ?? "");
 const tone = computed(() => STORY_TABS.find((entry) => entry.id === tab.value)?.tone ?? "pink");
 const cards = computed(() => storyCards(progress.value, tab.value, { read: novelRead.value, playerName: sceneName.value }));
@@ -94,7 +97,7 @@ const tabTiles = computed(() => STORY_TABS.map((entry) => {
 
 // 選んでいるカード(タブごと)。はじめは前に見た話、なければ読める話の最初、それもなければ一覧の最初。
 const selection = reactive<Record<TabId, string>>({ main: "", sub: "" });
-selection[tab.value] = progress.value.last.id;
+selection[tab.value] = startCard?.id ?? progress.value.last.id;
 const selectedId = computed(() => {
   const list = cards.value;
   if (list.some((card) => card.id === selection[tab.value])) return selection[tab.value];
@@ -221,7 +224,10 @@ function onKeydown(event: KeyboardEvent) {
     emit("close");
   }
 }
-onMounted(() => window.addEventListener("keydown", onKeydown));
+onMounted(() => {
+  window.addEventListener("keydown", onKeydown);
+  if (startCard) void nextTick(() => frameEl.value?.revealItem(`[data-pick-card="${startCard.id}"]`));
+});
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKeydown);
   audio.close();

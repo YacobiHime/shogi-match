@@ -73,7 +73,7 @@
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`src/core/skill/play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
-| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19、今までの形は9-20） |
+| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19・9-22、今までの形は9-20） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
@@ -104,7 +104,7 @@
 | 研修会・奨励会 | `src/core/events/kenshukai.mjs`・`shoreikai.mjs`、`src/screens/events/ShogiKenshukai.vue`・`ShogiShoreikai.vue` | `kenshukai-design.md`・`shoreikai-design.md` |
 | 詰将棋解答選手権 | `src/core/problems/tsume-champ.mjs`・`tsume-champ-record.mjs`、`src/screens/problems/TsumeChampionship.vue` | `jantama-reference-design.md`（21章） |
 | 大会をやめる・難易度を変える・世界を戻す | `src/core/events/tournament-withdraw.mjs`・`src/core/world/world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
-| 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`src/screens/parts/PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs` | `story-mode-design.md` |
+| 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`src/screens/parts/PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs`・`story-main.mjs`（メインの話の目録） | `story-mode-design.md` |
 | ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む** | `novel-scene-design.md` |
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
@@ -308,7 +308,7 @@ git diff --check
 
 ### ユーザーが決めたこと・ユーザーの答えを待っていること
 
-- 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-mode.mjs`の`STORY_EPISODES`。
+- 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。
 - 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/design/sound-design.md`の6章、指示書`docs/guide/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
@@ -318,7 +318,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）。
+- 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）、大きな相棒のホームの残り（スマホの横・おしらせを指で送る・まなぶの「強くなる道」・相棒の顔。`home-roadmap-design.md`の9-22）。
 - 2026-12-22: `src/core`・画面・`scripts`・`docs`を分野のフォルダに分けた（中身は変えず移しただけ。`docs/structure-review.md`の7-4）。
 - 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/design/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
 - 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/design/home-roadmap-design.md`の9-20）。

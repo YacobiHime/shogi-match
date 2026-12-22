@@ -79,7 +79,7 @@
 
 ## 4. 処理（`src/core/story/story-mode.mjs`。画面に依存しない）
 
-- 目録`STORY_EPISODES`（`{ id, tab, no, label, title, cast, background, scene?, status?, unlock? }`）とタブ`STORY_TABS`。
+- 目録`STORY_EPISODES`（`{ id, tab, no, label, title, cast, background, scene?, status?, unlock? }`）とタブ`STORY_TABS`。メインの話の行は`src/core/story/story-main.mjs`の`MAIN_EPISODES`に置く（ホームのお知らせが、台本の一覧を読み込まずに「新しい話」を調べるため。`docs/design/home-roadmap-design.md`の9-22）。
 - `episodeLabel(episode)`：帯の言葉（メインは「第一話」、サブは出どころ「団体戦（高校）」など）。
 - `storyCards(progress, tab)`：カードの形（状態・印・題名・人物）。
 - `syncStoryUnlocks(progress, { read, teamCareer })`：読んだ印と団体戦の経歴から、開いた話を拾う（消さない）。
@@ -90,7 +90,7 @@
 ## 5. 話を足す手順（物語を書く人へ）
 
 1. 台本を書く（`{ id, title, summary, background, cast, lines }`。ノベルの場面の形。`docs/design/novel-scene-design.md`）。羽音は敬語と「！」を使わない（`docs/guide/hanane-character.md`）。
-2. `STORY_EPISODES`に1行足す（メインは`tab: 'main'`と話の番号`no`）。準備中の行を書き換えるなら`status`を消す。
+2. メインは`story-main.mjs`の`MAIN_EPISODES`（`tab: 'main'`と話の番号`no`）、サブは`story-mode.mjs`の`STORY_EPISODES`に1行足す。準備中の行を書き換えるなら`status`を消す。メインの話が読めるようになると、ホームのお知らせに「物語の新しい話」が出る。
 3. 開く条件があるなら`unlock`（例：前の話を読んだら）を書き、`storyCards`のテストに足す。
 4. `npm test`（台本の決まり：行の数・羽音の口調）。
 

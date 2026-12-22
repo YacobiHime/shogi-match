@@ -5086,6 +5086,29 @@
   grid-template-rows: repeat(3, minmax(0, 1fr));
   min-height: 0;
 }
+/* まなぶの「強くなる道」の札(9-22の4)。見出しの下の1段。いまの段の名前を大きく、右に5つの段の印。 */
+.shogi-title__group--learn:has(> .shogi-title__road-card) { grid-template-rows: auto auto minmax(0, 1fr); }
+.shogi-game .shogi-title__road-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.8em;
+  min-height: max(3.6em, 48px);
+  padding: 0.35em 2.4em 0.35em 1em;
+  border: 2px solid var(--title-learn);
+  border-radius: 0.8em;
+  color: #fffcf4;
+  background: linear-gradient(135deg, rgba(47, 96, 84, 0.96), rgba(37, 64, 84, 0.96));
+  box-shadow: 0 0.2em 0 #2c6a53;
+  text-align: left;
+}
+.shogi-title__road-card small { grid-column: 1; color: var(--title-learn); font-size: max(0.72em, 12px); font-weight: 800; letter-spacing: 0.08em; line-height: 1.3; }
+.shogi-title__road-card strong { grid-column: 1; font-size: 1.1em; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+.shogi-title__road-card .shogi-title__road { grid-column: 2; grid-row: 1 / 3; font-size: max(0.78em, 12px); font-weight: 800; }
+.shogi-title__road-card .shogi-title__road i { font-size: 1em; }
+.shogi-game .shogi-title__road-card:not(:disabled):active { box-shadow: 0 0.05em 0 #2c6a53; transform: translateY(0.15em); }
+@media (hover: hover) { .shogi-game .shogi-title__road-card:not(:disabled):hover { border-color: #fffcf4; } }
 /* 終盤戦が入ると4枚(docs/design/pro-road-design.mdの3章)。横向きの面では2列にして、1枚ずつの高さを保つ。 */
 .shogi-game .shogi-title__group--learn .shogi-title__tiles--learn-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 .shogi-game .shogi-home--wide .shogi-title__group--learn .shogi-title__tiles--learn-4 {
@@ -5910,3 +5933,35 @@
 }
 /* 横向き(9-19): メニューは幅を決めて中央に出す。 */
 .shogi-home--wide .shogi-stage__sheet { right: 50%; bottom: 50%; left: auto; width: min(480px, 90%); border: 2px solid var(--amber); border-radius: 1.5em; translate: 50% 50%; }
+/*
+ * スマホの横(9-22の1)。背が低いので、メニューは2列、あそぶは左に大会・右に棋士の道と物語・自由対局を置く。
+ * それでも入りきらないときは、字を小さくせずに縦へ送れるようにする。
+ */
+.shogi-home--low .shogi-title__panel:not(.shogi-title__panel--lobby) { overflow-y: auto; overscroll-behavior: contain; font-size: clamp(12.5px, 3.6cqh, 15.5px); }
+.shogi-game .shogi-home--low .shogi-title__group--dex .shogi-title__tiles--dex { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shogi-home--low .shogi-stage__sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; width: min(620px, 94%); max-height: 96%; padding: 0.8em 1em; font-size: 13px; }
+.shogi-home--low .shogi-stage__sheet-logo,
+.shogi-home--low .shogi-stage__sheet-close { grid-column: 1 / -1; }
+.shogi-home--low .shogi-stage__sheet-logo { margin: 0; font-size: 1.4em; }
+.shogi-game .shogi-home--low .shogi-stage__sheet-row { min-height: 46px; padding-block: 0.2em; }
+.shogi-home--low .shogi-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1.2fr) auto minmax(min-content, 1fr) auto; gap: 0.4em 1.2em; }
+.shogi-home--low .shogi-play__pair { grid-row: 3 / 5; }
+.shogi-home--low .shogi-play__head:nth-of-type(n + 2),
+.shogi-home--low .shogi-play__road,
+.shogi-home--low .shogi-play__pair--last { grid-column: 2; }
+.shogi-home--low .shogi-play__head:nth-of-type(2) { grid-row: 1; }
+.shogi-home--low .shogi-play__road { grid-row: 2; }
+.shogi-home--low .shogi-play__head:nth-of-type(3) { grid-row: 3; }
+.shogi-home--low .shogi-play__pair--last { grid-row: 4; }
+.shogi-home--low .shogi-play__danger { grid-column: 1 / -1; grid-row: 5; }
+/* 字は12pxより小さくしない。札の幅から決める駅の名前も、12pxなら細い札に1行で入る。 */
+.shogi-game .shogi-home--low :is(.shogi-play__card small, .shogi-play__tag, .shogi-title__card .shogi-title__card-info, .shogi-title__card-week span, .pro-road--strip .pro-road__note, .pro-road--strip .pro-road__tag, .shogi-stage__sheet-row small) { font-size: 12px; }
+.shogi-home--low .shogi-play__head { font-size: max(12px, 0.95em); }
+/* 駅の印は、すぐ上の見出しに触れないように少し下げる。 */
+.shogi-home--low .pro-road--strip .pro-road__tag { top: -0.45em; line-height: 1.2; }
+.shogi-home--low .shogi-play__tag { line-height: 1.2; }
+.shogi-home--low .shogi-title__tiles--dex .shogi-title__card-info { word-break: auto-phrase; text-wrap: balance; }
+.shogi-game .shogi-home--low .pro-road--strip .pro-road__name { font-size: max(12px, min(1em, 15cqi)); }
+.shogi-game .shogi-home--low .pro-road--strip .pro-road__card { padding-inline: 0.1em; }
+/* 細い札では、駅の一言は3行を超えるので出さない(棋士の道の地図で読める)。 */
+@container (max-width: 90px) { .shogi-home--low .pro-road--strip .pro-road__note { display: none; } }

@@ -3144,20 +3144,30 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__rank { gap: 0.35rem; }
   .shogi-game .shogi-note__form li { width: 1.45rem; height: 1.45rem; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+/* 横に長くて背の低い画面で、左の目次の下のほう(コレクション・設定)が画面の外へ出て押せなくならないよう、説明を省いて詰める。 */
+@media (orientation: landscape) and (max-height: 680px) and (min-width: 900px) {
+  .shogi-game .shogi-note__nav { gap: 0.3rem; }
+  .shogi-game .shogi-note__nav-item { min-height: 2.75rem; padding-block: 0.2rem; }
+  .shogi-game .shogi-note__nav-desc { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
   .shogi-game .shogi-note__highlights { display: none; }
   .shogi-game .shogi-note__ring { width: 5.2rem; height: 5.2rem; }
   .shogi-game .shogi-note__score-body { flex-wrap: nowrap; gap: 0.7rem; }
   .shogi-game .shogi-note__card { padding: 0.7rem 0.8rem; gap: 0.5rem; }
   .shogi-game .shogi-note__layout {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-columns: clamp(10.4rem, 23vw, 11rem) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     gap: 0.7rem;
     padding: 0.5rem 0.8rem;
   }
-  /* 7つの項目を縦に収めつつ、押せる高さは44px以上にする(UI_Nintendo_Implementation.md 7-4)。 */
-  .shogi-game .shogi-note__nav { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.15rem; }
-  .shogi-game .shogi-note__nav-item { min-height: 2.75rem; padding: 0.2rem 0.6rem; justify-items: start; }
+  /* 8つの項目を2列4段に収めつつ、押せる高さは44px以上にする(UI_Nintendo_Implementation.md 7-4)。 */
+  .shogi-game .shogi-note__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0.4rem 0.35rem; }
+  .shogi-game .shogi-note__nav-item { min-height: 2.75rem; padding: 0.2rem 0.1rem; justify-items: center; }
+  .shogi-game .shogi-note__nav-label { display: none; }
+  .shogi-game .shogi-note__nav-short { display: block; font-size: 0.85em; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .shogi-game .shogi-note__actions { gap: 0.4rem; }
+  .shogi-game .shogi-note__actions .shogi-note__button { padding: 0.2rem 0.4rem; line-height: 1.25; white-space: normal; word-break: auto-phrase; text-wrap: balance; }
   .shogi-game .shogi-note__cover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     align-items: center;

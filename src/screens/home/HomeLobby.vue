@@ -1,12 +1,13 @@
 <template>
   <!--
-    相棒が立つホーム(docs/design/home-roadmap-design.mdの9章。形は9-19)。縦向きと、高さのある横向きで使う。
+    相棒が立つホーム(docs/design/home-roadmap-design.mdの9章。形は9-19、スマホの横は9-22の1)。
     紺と橙・あたたかい・青は同じ配置で塗りだけが違い、緑(ウマ娘風)は紋章・ゲージ・大きな文字のおしらせの配置。
+    スマホの横では、緑も同じ配置にして色だけを緑にする(紋章とゲージは高さが要る)。
     値の用意と押したあとの処理は対局画面が持ち、ここは見せて知らせるだけ。
   -->
   <div
     class="lobby"
-    :class="[`lobby--${skin}`, wide ? 'lobby--wide' : 'lobby--tall', green ? 'lobby--uma' : 'lobby--room', { 'is-viewing': viewing, 'is-dressing': dressing }]"
+    :class="[`lobby--${skin}`, low ? 'lobby--low' : wide ? 'lobby--wide' : 'lobby--tall', green ? 'lobby--uma' : 'lobby--room', { 'is-viewing': viewing, 'is-dressing': dressing }]"
     data-home-stage
     :data-home-skin="skin"
   >
@@ -20,7 +21,7 @@
       :data-home-partner="partner.id"
       @click="dressing ? emit('dress', false) : emit('talk')"
     >
-      <img :src="partner.src" alt="" draggable="false">
+      <img :src="partner.src" :style="partner.artStyle" alt="" draggable="false" decoding="sync">
     </button>
 
     <template v-if="!viewing">
@@ -57,8 +58,8 @@
       <!-- 右上: 続けた日・賞状・きせかえ・眺める・メニュー。同期で選んでほしいときは、メニューに印。 -->
       <div class="l-tools">
         <template v-if="!green">
-          <span v-if="streak >= 2" class="l-stat l-g" :aria-label="`続けて${streak}日`"><LobbyIcon name="day" :line="line" /><span>{{ streak }}日<template v-if="wide">つづけた</template></span></span>
-          <span v-if="wide && awards" class="l-stat l-g"><LobbyIcon name="award" :line="line" /><span>賞状 {{ awards }}</span></span>
+          <span v-if="streak >= 2" class="l-stat l-g" :aria-label="`続けて${streak}日`"><LobbyIcon name="day" :line="line" /><span>{{ streak }}日<template v-if="wide && !low">つづけた</template></span></span>
+          <span v-if="wide && !low && awards" class="l-stat l-g"><LobbyIcon name="award" :line="line" /><span>賞状 {{ awards }}</span></span>
           <template v-if="wide">
             <button type="button" class="l-sq l-g" aria-label="きせかえ" title="きせかえ" :aria-expanded="dressing" data-home-dress-open @click="emit('dress', !dressing)">
               <LobbyIcon name="dress" :line="line" /><span v-if="dressNew" class="l-dot" data-home-dress-new></span>
@@ -74,25 +75,28 @@
       <p v-if="toast" class="l-toast" role="status" data-sync-toast>{{ toast }}</p>
       <button v-else-if="unlockNote" type="button" class="l-toast" data-home-unlock @click="emit('dress', true)"><span role="status">{{ unlockNote }}</span></button>
 
-      <!-- おしらせ(今日の稽古・復習・緑では途中の大会)。6秒ごとにめくり、指を乗せると止まる。 -->
+      <!-- おしらせ(物語の新しい話・今日の稽古・復習・緑では途中の大会)。6秒ごとにめくり、指を乗せると止まる。横に動かすか←→で送る(9-22の2)。 -->
       <button
-        v-if="banner && !dressing"
+        v-if="banner && !dressing && !low"
         type="button"
         :class="green ? 'u-event' : 'l-news l-g'"
+        :style="swipe.style.value"
         :data-home-banner="banner.id"
-        @click="emit('banner', banner.id)"
+        v-on="swipe.handlers"
         @pointerenter="emit('bannerHold', true)"
         @pointerleave="emit('bannerHold', false)"
       >
-        <template v-if="green">
-          <b class="u-event__lead">{{ banner.lead }}</b>
-          <b class="u-event__big" :class="{ 'is-long': banner.big.length > 6 }">{{ banner.big }}</b>
-          <span v-if="banner.note" class="u-event__note">{{ banner.note }}</span>
-        </template>
-        <template v-else>
-          <span class="l-news__pic"><LobbyIcon :name="banner.icon" :line="line" /></span>
-          <span class="l-news__text"><b>{{ banner.title }}</b><small>{{ banner.text }}</small></span>
-        </template>
+        <span :key="banner.id" :class="green ? 'u-event__body' : 'l-news__body'" :style="{ '--from': bannerFrom }">
+          <template v-if="green">
+            <b class="u-event__lead">{{ banner.lead }}</b>
+            <b class="u-event__big" :class="{ 'is-long': banner.big.length > 6 }">{{ banner.big }}</b>
+            <span v-if="banner.note" class="u-event__note">{{ banner.note }}</span>
+          </template>
+          <template v-else>
+            <span class="l-news__pic"><LobbyIcon :name="banner.icon" :line="line" /></span>
+            <span class="l-news__text"><b>{{ banner.title }}</b><small>{{ banner.text }}</small></span>
+          </template>
+        </span>
         <i v-if="bannerCount > 1" class="l-pages" aria-hidden="true"><i v-for="n in bannerCount" :key="n" :class="{ 'is-on': n - 1 === bannerIndex }"></i></i>
       </button>
 
@@ -171,11 +175,14 @@
       </div>
     </div>
 
-    <!-- 横向きの下の帯: 11の入口を、縦向きのタブと同じ名前の3つの組に分ける(UD:3-2・UD:9)。大会と図鑑は、そのタブの画面を開く。 -->
+    <!--
+      横向きの下の帯: 11の入口を、縦向きのタブと同じ名前の3つの組に分ける(UD:3-2・UD:9)。大会と図鑑は、そのタブの画面を開く。
+      スマホの横では、組の名前を出さずに線で分け、「つづき」「おすすめ」は印だけにする(名前は読み上げにある)。
+    -->
     <nav v-if="wide && !viewing" class="l-dock" :class="{ 'l-g': !green }" aria-label="あそぶ・まなぶ・しらべる">
       <template v-for="(group, index) in DOCK" :key="group.label">
         <div class="l-dock__group" role="group" :aria-label="group.label">
-          <h2 aria-hidden="true">{{ group.label }}</h2>
+          <h2 v-if="!low" aria-hidden="true">{{ group.label }}</h2>
           <button
             v-for="item in group.items"
             :key="item.id"
@@ -186,7 +193,7 @@
             :data-home-pillar="item.id === 'tournament' ? 'tournament' : undefined"
             @click="emit('mode', item.id)"
           >
-            <span class="l-dock__i"><LobbyIcon :name="item.icon" :line="line" /></span>{{ item.label }}<em v-if="tags[item.id]" class="l-tag">{{ tags[item.id] }}</em>
+            <span class="l-dock__i"><LobbyIcon :name="item.icon" :line="line" /></span>{{ item.label }}<i v-if="low && tags[item.id]" class="l-dot"></i><em v-else-if="tags[item.id]" class="l-tag">{{ tags[item.id] }}</em>
           </button>
         </div>
         <button v-if="green && index === 0" type="button" class="l-dock__home" aria-current="page" @click="emit('dress', false)"><span><HomeIcon name="home" /></span>ホーム</button>
@@ -213,16 +220,20 @@ import HomeDressSheet, { type DressCard } from "./HomeDressSheet.vue";
 import HomeIcon from "./HomeIcon.vue";
 import LobbyIcon from "./HomeLineIcon.vue";
 import { homePortraitPlacement } from "../../core/home/portrait-height.mjs";
+import { useBannerSwipe } from "../../composables/useBannerSwipe";
 
 const props = defineProps<{
   assetBaseUrl: string;
   skin: string;
-  /** 横向き(高さのある画面)の配置か。 */
+  /** 横向きの配置か(下に11の入口の帯)。 */
   wide: boolean;
+  /** 背の低い横向き(スマホの横)か。wideも真。 */
+  low: boolean;
   viewing: boolean;
   dressing: boolean;
   hop: boolean;
-  partner: { id: string; name: string; kind: string; src: string; face: string };
+  /** srcは、話題に合う表情のあいだだけ替わる(9-22の5)。artStyleは、その絵の体をいつもの絵に重ねる位置。 */
+  partner: { id: string; name: string; kind: string; src: string; artStyle?: Record<string, string>; face: string };
   canCycle: boolean;
   me: { name: string; grade: string[]; rating: number; badge: string; goal: { label: string; remaining: number; percent: number } | null; aria: string };
   streak: number;
@@ -232,6 +243,8 @@ const props = defineProps<{
   banner: { id: string; icon: string; title: string; text: string; lead: string; big: string; note: string } | null;
   bannerCount: number;
   bannerIndex: number;
+  /** お知らせが出てくる側(1は右から、-1は左から)。 */
+  bannerFrom: number;
   newsAny: boolean;
   newsFresh: boolean;
   syncChoose: boolean;
@@ -249,16 +262,24 @@ const props = defineProps<{
 const emit = defineEmits<{
   talk: []; me: []; name: []; menu: []; next: []; sub: []; partners: [];
   dress: [open: boolean]; view: [on: boolean]; sheet: [id: string]; mode: [id: string];
-  banner: [id: string]; bannerHold: [hold: boolean]; cycle: [step: number]; pick: [kind: string, id: string];
+  banner: [id: string]; bannerHold: [hold: boolean]; bannerStep: [step: number]; cycle: [step: number]; pick: [kind: string, id: string];
 }>();
 
-const green = computed(() => props.skin === "green");
-const line = computed(() => props.skin === "warm" || props.skin === "blue");
+/** 緑の紋章とゲージの配置か。スマホの横では色だけ緑にする。 */
+const green = computed(() => props.skin === "green" && !props.low);
+const line = computed(() => props.skin === "warm" || props.skin === "blue" || (props.skin === "green" && props.low));
 /** 立ち絵の身長差(百花の絵の高さを1とした、絵の高さと上の位置)。ドット絵は対象外。 */
 const partnerStyle = computed(() => {
   if (props.partner.kind !== "portrait") return undefined;
   const { height, top } = homePortraitPlacement(props.partner.id);
   return { "--ph": height.toFixed(4), "--py": top.toFixed(4) };
+});
+
+/** お知らせを指と矢印で送る(9-22の2)。 */
+const swipe = useBannerSwipe({
+  step: (step) => emit("bannerStep", step),
+  press: () => { if (props.banner) emit("banner", props.banner.id); },
+  many: () => props.bannerCount > 1,
 });
 
 const RECORDS = [

@@ -683,7 +683,7 @@ describe("match screen regressions", () => {
     // 強さは、実力と実績の見立て(play-coach)で決める。香落ちの立て直しは振り駒をしない。
     expect(quick).toMatch(/options\.level \?\? playPlan\.value\.level/);
     expect(quick).toMatch(/if \(options\.handicapId\) \{[\s\S]*?learningHandicapGiver\.value = "cpu";\s*beginMatch\(\);\s*return;/);
-    expect(source).toMatch(/default:[\s\S]{0,1500}?return \{ id: "match", label: plan\.title, description: plan\.reason, handicapLevel: plan\.handicapLevel, handicapId: plan\.handicapId \?\? null \}/);
+    expect(source).toMatch(/const step = roadStepNext\(homeRoadmapState\.value\.current\);\s*if \(step\) return step;[\s\S]{0,1800}?return \{ id: "match", label: plan\.title, description: plan\.reason, handicapLevel: plan\.handicapLevel, handicapId: plan\.handicapId \?\? null \}/);
     // 竜王戦の期の途中は、次の相手の対策か続き。主役でない方を小さな入口にする(docs/design/home-next-adaptive-design.mdの13章)。
     expect(source).toMatch(/const going = homeEventPlan\.value;[\s\S]*?id: `\$\{event\}-counter`[\s\S]*?sub: \{ id: `\$\{event\}-season`[\s\S]*?id: `\$\{event\}-season`[\s\S]*?sub: \{ id: `\$\{event\}-counter`/);
     // 竜王戦と名人戦のどちらを出すかは、直前に指した大会(docs/design/meijin-design.mdの17-6)。
@@ -1016,7 +1016,7 @@ describe("match screen regressions", () => {
   });
 
   it('ホームの主役の2枚の物語は、押すとストーリー選択を開く(docs/design/story-mode-design.md・docs/design/home-roadmap-design.mdの6章)', () => {
-    expect(source).toMatch(/class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory"/);
+    expect(source).toMatch(/class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory\(\)"/);
     expect(source).toMatch(/const ShogiStory = lazyScreen\(\(\) => import\("\.\.\/story\/ShogiStory\.vue"\)\);/);
     // 団体戦で見た場面は、物語のサブの話として開く(物語の処理は押したときに読み込む)。
     expect(source).toMatch(/import\("\.\.\/\.\.\/core\/story\/story-mode\.mjs"\)/);
@@ -1051,7 +1051,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/:start-chapter="tutorialStartChapter"/);
     expect(source).toMatch(/:drill="problemSetDrill"/);
     // 誘いは強くなる道の段より先(中断した対局と、竜王戦の期の途中の次)。
-    expect(source).toMatch(/const going = homeEventPlan\.value;[\s\S]{0,1200}?const invite = homeInvite\.value;[\s\S]{0,400}?switch \(homeRoadmapState\.value\.current\)/);
+    expect(source).toMatch(/const going = homeEventPlan\.value;[\s\S]{0,1200}?const invite = homeInvite\.value;[\s\S]{0,400}?const step = roadStepNext\(homeRoadmapState\.value\.current\)/);
     expect(source).toMatch(/homeNext\.value\.id === "ryuo-entry"\) openTournamentAt\("ryuo"\)/);
     expect(source).toMatch(/homeNext\.value\.id === "meijin-entry"\) openTournamentAt\("meijin"\)/);
   });
@@ -1165,15 +1165,18 @@ describe("match screen regressions", () => {
     // 主役の2枚と、あそぶの3つ。
     expect(source).toMatch(/shogi-title__tiles--pillars[\s\S]*?data-home-pillar="tournament"[\s\S]*?data-story-tile[\s\S]*?shogi-title__tiles--play/);
   });
-  it("縦向きと、高さのある横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/design/home-roadmap-design.mdの9章)", () => {
+  it("縦向きと横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/design/home-roadmap-design.mdの9章)", () => {
     expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
-    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homePortrait\.value \|\| \(homeWide\.value && !homeClassic\.value\)\)\)/);
+    expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homeShape\.value === "tall" \|\| \(homeWide\.value && !homeClassic\.value\)\)\)/);
     // 今までの形(9-20)は、メニューとノートの設定のどちらからも切り替えられる。
     expect(source).toMatch(/data-home-layout-toggle @click="setHomeLayout\(otherHomeLayout\(homeSkin\.layout\)\.id\)"/);
     expect(source).toMatch(/@home-layout="setHomeLayout"/);
     expect(source).toMatch(/:is="homeClassic \? HomeClassic : HomeLobby"/);
-    // 高さの足りない横向き(スマホの横)は前のホームのまま(9-19)。
-    expect(source).toContain('HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 960px) and (min-height: 560px)"');
+    // スマホの横(背の低い横向き)も相棒が立つ形(9-22の1)。もっと小さい横向きだけが、前からのタイトル画面のまま。
+    expect(source).toContain('HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 640px) and (min-height: 320px)"');
+    expect(source).toContain('HOME_ROOMY_QUERY = "(min-width: 960px) and (min-height: 560px)"');
+    // 画面を回したときに一瞬「どの形でもない」と見て、開いているタブを閉じない(3つの条件を、どの知らせでも全部見直す)。
+    expect(source).toMatch(/for \(const media of \[tall, wide, roomy\]\) media\?\.addEventListener\?\.\("change", sync\)/);
     expect(source).toMatch(/v-if="homeStage"[\s\S]*?data-home-group="play-tab"/);
     // 大会の画面の選択は、縦向きではあそぶのタブへ戻す。
     expect(source).toMatch(/:home-select="homeStage[^"]*"[\s\S]{0,240}?@to-select="onTournamentToSelect"/);

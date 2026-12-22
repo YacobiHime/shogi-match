@@ -1,6 +1,6 @@
 /*
- * 相棒が立つホーム(docs/design/home-roadmap-design.mdの9-19)。縦向きと、高さのある横向きで使う。
- * 長さは--u(縦は390×844、横は1366×768の1pxにあたる長さ)で書き、画面に合わせて伸び縮みさせる。
+ * 相棒が立つホーム(docs/design/home-roadmap-design.mdの9-19)。縦向き(lobby--tall)と、PC・タブレットの横(lobby--wide)と、スマホの横(lobby--low)。
+ * 長さは--u(縦は390×844、横は1366×768、スマホの横は844×390の1pxにあたる長さ)で書き、画面に合わせて伸び縮みさせる。
  * 字は12px、押す所は44pxより小さくしない(U:7-4)。立ち絵は--v(横では高さだけで決まる)で書く。
  * 色は.shogi-home--skin-*の変数だけで替える。部品の形は、紺と橙・あたたかい・青が同じで、緑だけ別(u-*)。
  */
@@ -31,7 +31,8 @@
 .shogi-home--stage .shogi-title__panels { position: absolute; inset: 0; display: block; }
 /* 前のホームの「上に寄せる」(align-self: start)は、絶対配置の箱も縦に縮めるので、伸ばし直す。 */
 .shogi-home--stage .shogi-title__panel { position: absolute; inset: 0 0 var(--stage-nav); align-self: stretch; justify-self: stretch; overflow: hidden; }
-.shogi-home--stage .shogi-title__panel.shogi-title__panel--lobby { inset: 0; }
+/* 相棒の足は面の下にはみ出す。hiddenのままだと、キーボードで相棒を選んだときに面が中で動いてしまうので、clipにする。 */
+.shogi-home--stage .shogi-title__panel.shogi-title__panel--lobby { inset: 0; overflow: clip; }
 .shogi-home--stage .shogi-title__group--learn,
 .shogi-home--stage .shogi-title__group--dex { padding: calc(var(--stage-top) + 0.3em) 0.9em 0.9em; gap: 0.6em; }
 /* 横向きでは、まなぶ・しらべる・あそぶの札を中央の幅にそろえる(横に伸びすぎると目で追いにくい)。 */
@@ -152,6 +153,10 @@
   left: var(--px, 50%);
   height: calc(var(--pw) * var(--ph, 1) * var(--v));
   min-height: 0;
+  /* ボタンは中身を縦の真ん中に寄せるので、高さの少し違う表情の絵がずれる。上にそろえる(9-22の5)。 */
+  display: grid;
+  grid-template-rows: 100%;
+  align-items: start;
   line-height: 0;
   translate: -50% 0;
 }
@@ -164,6 +169,14 @@
 @keyframes home-breathe {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.004, 1.009); }
+}
+/* 立ち絵は、足元を中心に呼吸2回で1往復ゆっくり揺れる(9-22の5)。ドット絵は傾けると粗く見えるので揺らさない。 */
+.lobby__partner--portrait { transform-origin: 50% 100%; animation: home-sway 8.4s ease-in-out infinite; }
+.lobby__partner--portrait.is-hop { animation: shogi-title-chara-hop 0.36s ease-out, home-sway 8.4s ease-in-out infinite; }
+.shogi-game .lobby button.lobby__partner--portrait:not(#_):active { transform: scale(0.98); }
+@keyframes home-sway {
+  0%, 100% { rotate: -0.4deg; }
+  50% { rotate: 0.4deg; }
 }
 .lobby--tall { --pt: 84; --pw: 1050; }
 .lobby--tall .lobby__partner--sprite { --pt: 138; --pw: 640; }
@@ -182,20 +195,20 @@
 .lobby .l-me { position: absolute; top: calc(var(--l-top) + 4px); left: calc(14 * var(--u)); z-index: 2; display: flex; align-items: center; gap: calc(12 * var(--u)); max-width: calc(236 * var(--u)); min-height: max(44px, calc(54 * var(--u))); text-align: left; --b-p: 0 calc(12 * var(--u)) 0 0; }
 .l-me__grade { display: grid; flex: none; place-content: center; box-sizing: border-box; min-width: calc(54 * var(--u)); height: calc(54 * var(--u)); padding: 0 calc(5 * var(--u)); border: calc(5 * var(--u)) solid var(--a); color: var(--on-deep); background: var(--deep); font-size: max(12px, calc(16 * var(--u))); font-weight: 900; line-height: 1.1; text-align: center; white-space: nowrap; }
 .l-me__grade > span:nth-last-child(n + 2) { font-size: max(12px, 0.75em); }
-.lobby--tall:not(.lobby--navy) .l-me__grade { border-radius: 50%; }
-.lobby--tall:not(.lobby--navy) .l-me { --b-r: 999px 16px 16px 999px; }
+.lobby:not(.lobby--navy, .lobby--wide) .l-me__grade { border-radius: 50%; }
+.lobby:not(.lobby--navy, .lobby--wide) .l-me { --b-r: calc(28 * var(--u)) 16px 16px calc(28 * var(--u)); }
 .l-me__in { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 2px; line-height: 1.3; }
 .l-me__name { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; }
 .l-me__name b { overflow: hidden; font-size: max(12px, calc(15 * var(--u))); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
 .l-me__name > span { flex: none; font-size: max(12px, calc(12 * var(--u))); }
 .l-me__to { display: flex; flex-wrap: wrap; gap: 0 0.6em; color: var(--sub); font-size: max(12px, calc(12 * var(--u))); }
-/* 長い段の名前(「アマ三段」「タイトル保持者」)は、縦向きの細い札には入らないので「あと◯」だけにする。 */
+/* 長い段の名前(「アマ三段」「タイトル保持者」)は、縦向きとスマホの横の細い札には入らないので「あと◯」だけにする。 */
 .l-me__goal { display: flex; gap: 0 0.4em; white-space: nowrap; }
-.lobby--tall .l-me__long,
+.lobby:not(.lobby--wide) .l-me__long,
 .l-me__xl { display: none; }
 .l-me__to em { overflow: hidden; max-width: 11em; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
-/* 縦向きは幅がないので、称号があれば「次の段まで」の文の代わりに出す(進みは帯で分かる)。 */
-.lobby--tall .l-me__to:has(em) > span { display: none; }
+/* 縦向きとスマホの横は幅がないので、称号があれば「次の段まで」の文の代わりに出す(進みは帯で分かる)。 */
+.lobby:not(.lobby--wide) .l-me__to:has(em) > span { display: none; }
 .lobby--wide .l-me { top: calc(20 * var(--u)); left: calc(26 * var(--u)); gap: calc(20 * var(--u)); width: calc(372 * var(--u)); max-width: none; min-height: calc(88 * var(--u)); --b-c: var(--on-deep); --b-p: 0 calc(26 * var(--u)) 0 calc(22 * var(--u)); }
 .lobby--wide .l-me__grade { min-width: calc(80 * var(--u)); border: 0; background: none; font-size: calc(36 * var(--u)); }
 .lobby--wide .l-me__grade > span:nth-last-child(n + 2) { font-size: max(12px, 0.5em); }
@@ -209,7 +222,7 @@
 .l-tools { position: absolute; z-index: 2; top: calc(var(--l-top) + 4px); right: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(12 * var(--u)); }
 .l-stat { display: flex; align-items: center; gap: calc(6 * var(--u)); box-sizing: border-box; height: calc(32 * var(--u)); padding: 0 calc(10 * var(--u)) 0 calc(6 * var(--u)); font-size: max(12px, calc(13 * var(--u))); white-space: nowrap; }
 .lobby .l-stat .home-icon { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
-.lobby--tall:not(.lobby--navy) :is(.l-stat, .l-sq) { --b-r: 999px; }
+.lobby:not(.lobby--navy, .lobby--wide) :is(.l-stat, .l-sq) { --b-r: 999px; }
 .lobby .l-sq { position: relative; display: grid; place-items: center; width: max(44px, calc(46 * var(--u))); height: max(44px, calc(46 * var(--u))); }
 .lobby .l-sq .home-icon { width: calc(28 * var(--u)); height: calc(28 * var(--u)); min-width: 22px; min-height: 22px; }
 .lobby--wide .l-tools { top: calc(20 * var(--u)); right: calc(26 * var(--u)); gap: calc(14 * var(--u)); }
@@ -223,18 +236,25 @@
 .lobby--wide .l-toast { top: calc(26 * var(--u)); left: 47%; max-width: calc(480 * var(--u)); font-size: max(12px, calc(15 * var(--u))); }
 
 /* おしらせ */
-.lobby .l-news { position: absolute; z-index: 1; top: calc(var(--l-top) + 65 * var(--u)); right: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); width: calc(150 * var(--u)); min-height: max(44px, calc(50 * var(--u))); text-align: left; --b-p: calc(3 * var(--u)) calc(4 * var(--u)); }
+.lobby .l-news { position: absolute; z-index: 1; top: calc(var(--l-top) + 65 * var(--u)); right: calc(14 * var(--u)); display: flex; width: calc(150 * var(--u)); min-height: max(44px, calc(50 * var(--u))); text-align: left; --b-p: calc(3 * var(--u)) calc(4 * var(--u)); }
+.l-news__body { display: flex; flex: 1; align-items: center; gap: calc(8 * var(--u)); min-width: 0; }
 .l-news__pic { display: grid; flex: none; align-self: stretch; place-items: center; width: calc(38 * var(--u)); color: #fff; background: linear-gradient(140deg, #6f7bf0, #c56fd0 55%, #ffb37a); border-radius: calc(var(--r) / 2); }
 .lobby .l-news .home-icon { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
 .l-news .home-icon--line .f { fill: #ffffff59; }
 .lobby--navy .l-news__pic { background: #1d303f; }
 .l-news__text { display: grid; line-height: 1.3; }
 .l-news__text b { font-size: max(12px, calc(13 * var(--u))); font-weight: 900; }
-.l-news__text small { color: var(--sub); font-size: max(12px, calc(12 * var(--u))); font-weight: 700; }
+.l-news__text small { color: var(--sub); font-size: max(12px, calc(12 * var(--u))); font-weight: 700; word-break: auto-phrase; overflow-wrap: anywhere; }
+/* 横に動かすと次・前へ送る(9-22の2)。縦に動かしたときは、画面を送る動きに渡す。札は指に少しついてきて、離すと戻る。 */
+.lobby :is(.l-news, .u-event) { touch-action: pan-y; }
+.shogi-game .lobby button:is(.l-news, .u-event):not(#_) { transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.2s ease-out, filter 0.14s; }
+:is(.l-news__body, .u-event__body) { animation: home-banner-in 0.24s ease-out; }
+@keyframes home-banner-in { from { translate: calc(var(--from, 1) * 22px) 0; opacity: 0; } }
 .l-pages { position: absolute; right: 50%; bottom: -10px; display: flex; gap: 5px; translate: 50% 0; }
 .l-pages > i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.55; box-shadow: 0 0 2px #0006; }
 .l-pages > i.is-on { background: var(--a); opacity: 1; }
-.lobby--wide .l-news { top: calc(94 * var(--u)); right: calc(30 * var(--u)); gap: calc(14 * var(--u)); width: calc(328 * var(--u)); min-height: calc(88 * var(--u)); --b-p: calc(8 * var(--u)); }
+.lobby--wide .l-news__body { gap: calc(14 * var(--u)); }
+.lobby--wide .l-news { top: calc(94 * var(--u)); right: calc(30 * var(--u)); width: calc(328 * var(--u)); min-height: calc(88 * var(--u)); --b-p: calc(8 * var(--u)); }
 .lobby--wide .l-news__pic { width: calc(96 * var(--u)); }
 .lobby--wide .l-news .home-icon { width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
 .lobby--wide .l-news__text b { font-size: max(13px, calc(18 * var(--u))); }
@@ -248,7 +268,8 @@
 .l-side__i { display: grid; box-sizing: border-box; place-items: center; width: calc(46 * var(--u)); height: calc(46 * var(--u)); margin: 4px 0 calc(5 * var(--u)); }
 .lobby .l-side__i .home-icon { width: calc(29 * var(--u)); height: calc(29 * var(--u)); }
 .lobby--warm .l-side__i,
-.lobby--tall.lobby--blue .l-side__i { --b-r: 50%; }
+.lobby--tall.lobby--blue .l-side__i,
+.lobby--low:is(.lobby--blue, .lobby--green) .l-side__i { --b-r: 50%; }
 .l-side__t { color: var(--ink); text-shadow: 0 0 3px var(--glow), 0 0 3px var(--glow), 0 0 5px var(--glow), 0 0 8px var(--glow); white-space: nowrap; }
 .l-side__b .l-dot { right: calc(50% - 26 * var(--u)); top: 0; }
 /* 暗い背景(星空の山と、夜の時刻の色。9-21)では、ボタンの名前を白い字に濃い縁で出す。 */
@@ -325,10 +346,13 @@
 .lobby .l-dock__b .l-tag { top: 0; left: calc(50% + 10 * var(--u)); translate: 0; }
 @media (hover: hover) { .lobby:not(.lobby--uma) .l-dock__b:hover { --b-bg: color-mix(in srgb, var(--a) 22%, transparent); } }
 
+/* ノートを開いているあいだは、下のタブのすき間から帯と相棒が見えるのでしまう(背景は残る)。 */
+.shogi-home--wide:not(.shogi-home--dock) .lobby { visibility: hidden; }
+
 /* 青の横向きは、札を斜めにする(中の字はまっすぐ)。 */
 .lobby--wide.lobby--blue :is(.l-me, .l-stat, .l-sq, .l-cta, .l-news) { --b-tf: skewX(-11deg); transform: var(--b-tf); }
 .lobby--wide.lobby--blue :is(.l-me, .l-stat, .l-sq, .l-cta) > *,
-.lobby--wide.lobby--blue .l-news > .l-news__text { transform: skewX(11deg); }
+.lobby--wide.lobby--blue .l-news__text { transform: skewX(11deg); }
 
 /* 眺める */
 .lobby .l-restore { position: absolute; z-index: 5; top: calc(var(--l-top) + 4px); right: calc(16 * var(--u)); min-height: 46px; font-size: max(13px, calc(15 * var(--u))); --b-p: 0 1.4em; }
@@ -365,7 +389,8 @@ button.u-chip > span { background: #b9560a; }
 .lobby .u-chip .home-icon { width: calc(15 * var(--u)); height: calc(15 * var(--u)); min-width: 13px; min-height: 13px; }
 .lobby--uma .l-tools { top: calc(var(--l-top) - 4px); right: calc(8 * var(--u)); }
 .lobby--uma .l-sq--menu { width: calc(80 * var(--u)); --b-mw: 64px; font-size: max(12px, calc(14 * var(--u))); --b-bg: linear-gradient(#4f9f38, #2f7d1e); --b-bd: 3px solid #fff; --b-r: 11px; --b-c: #fff; }
-.lobby .u-event { position: absolute; z-index: 1; top: calc(var(--l-top) + 88 * var(--u)); right: calc(8 * var(--u)); display: grid; justify-items: end; max-width: calc(250 * var(--u)); min-height: 44px; font-style: italic; text-align: right; }
+.u-event__body { display: grid; justify-items: end; }
+.lobby .u-event { position: absolute; z-index: 1; top: calc(var(--l-top) + 88 * var(--u)); right: calc(8 * var(--u)); display: grid; max-width: calc(250 * var(--u)); min-height: 44px; font-style: italic; text-align: right; }
 .u-event b { font-weight: 900; line-height: 1.15; paint-order: stroke fill; }
 .u-event__lead { color: #d32a66; font-size: max(13px, calc(19 * var(--u))); -webkit-text-stroke: calc(5 * var(--u)) #fff; }
 .u-event__big { color: #d32a66; font-size: calc(30 * var(--u)); -webkit-text-stroke: calc(6 * var(--u)) #fff; }
@@ -522,6 +547,62 @@ button.u-chip > span { background: #b9560a; }
 /* 横向きのホームのタブでは11の入口の帯を出すので、タブはしまう(場所は残し、ノートの下の余白を測れるようにする)。 */
 .shogi-home--lobby.shogi-home--dock .shogi-title__tabs,
 .shogi-home--lobby.shogi-home--viewing .shogi-title__tabs { visibility: hidden; }
+
+/*
+ * ---- 背の低い横向き(スマホの横。9-22の1) ----
+ * 左に相棒(腰から上)、右に話・理由・つぎはこれ、下に11の入口。お知らせと組の名前は出さない。
+ * 相棒と右の列は画面の真ん中から測り、横に長い画面でも、話す人と吹き出しを離さない。
+ */
+.shogi-home.shogi-home--title.shogi-home--low {
+  --u: min(100cqw / 844, 100cqh / 390);
+  --v: min(100cqh / 390, 100cqw / 760);
+  --tabbar-h: max(calc(52 * var(--u)), 50px);
+  --dock-h: max(calc(54 * var(--u)), 50px);
+  --l-top: calc(6 * var(--u));
+}
+.lobby--low { --px: calc(50cqw - 118 * var(--u)); --pt: 26; --pw: 800; }
+.lobby--low .lobby__partner--sprite { --pt: 46; --pw: 470; }
+.lobby--low .l-side { top: calc(72 * var(--u)); gap: calc(4 * var(--u)); }
+.lobby--low .l-bottom { bottom: calc(var(--dock-h) + 24 * var(--u) + env(safe-area-inset-bottom)); left: calc(50cqw + 26 * var(--u)); gap: calc(12 * var(--u)); width: min(calc(50cqw - 40 * var(--u)), calc(440 * var(--u))); translate: 0; }
+.lobby--low .l-next { gap: calc(12 * var(--u)); }
+.lobby--low.lobby--navy :is(.l-bottom, .l-next) { gap: calc(15 * var(--u)); }
+.lobby--low.lobby--navy .l-bottom { bottom: calc(var(--dock-h) + 31 * var(--u) + env(safe-area-inset-bottom)); }
+.lobby--low .l-talk { padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); }
+.lobby--low .l-talk__who { position: absolute; top: calc(-9 * var(--u)); left: calc(14 * var(--u)); }
+.lobby--low .l-why { padding: 0 calc(3 * var(--u)) 0 calc(12 * var(--u)); }
+.lobby--low .l-why button { max-width: 42%; --b-p: 0.2em 0.6em; }
+.lobby--low .l-talk::before { top: calc(28 * var(--u)); left: -11px; border: 8px solid transparent; border-left: 0; border-right: 11px solid var(--paper); translate: 0; }
+.lobby--low.lobby--navy .l-talk::before { left: -15px; }
+.lobby--low .l-row { grid-template-columns: minmax(0, 1fr); }
+.lobby--low .l-cta { gap: calc(14 * var(--u)); min-height: max(48px, calc(60 * var(--u))); --b-p: calc(4 * var(--u)) calc(18 * var(--u)); }
+.lobby--low.is-viewing .l-bottom { bottom: calc(24 * var(--u) + env(safe-area-inset-bottom)); }
+.lobby--low .l-toast { top: calc(10 * var(--u)); left: 52%; max-width: calc(420 * var(--u)); }
+.lobby--low .l-dock { right: calc(14 * var(--u)); bottom: calc(9 * var(--u) + env(safe-area-inset-bottom)); left: calc(14 * var(--u)); height: var(--dock-h); padding: 0 calc(6 * var(--u)); }
+.lobby--low:not(.lobby--navy) .l-dock { --b-r: calc(27 * var(--u)); padding: 0 calc(12 * var(--u)); }
+.lobby--low .l-dock__group { padding: 0 calc(2 * var(--u)); }
+.lobby--low .l-dock__b { gap: 1px; font-size: max(12px, calc(12.5 * var(--u))); }
+.lobby--low .l-dock__b .home-icon { width: max(22px, calc(26 * var(--u))); height: max(22px, calc(26 * var(--u))); }
+.lobby--low .l-dock__b .l-dot { top: 1px; right: calc(50% - 20 * var(--u)); }
+/* 緑は、部室のロビーの形に緑の色を塗る。 */
+.lobby--low.lobby--green .l-cta { --b-bg: linear-gradient(#97e169, #47b22f 70%, #3a9f24); --b-c: #fff; --b-bd: 4px solid #fff; --b-r: calc(17 * var(--u)); --b-sh: 0 4px 0 #2f8a1e, 0 8px 14px #3a2a2250, inset 0 2px 0 #ffffff90; }
+.lobby--low.lobby--green .l-cta__t { -webkit-text-stroke: calc(4 * var(--u)) #1f6414; paint-order: stroke fill; }
+.lobby--low.lobby--green .l-dock { --b-bg: linear-gradient(#36861f, #27701a); --line: #ffffff55; border: 2px solid #fff; color: #fff; }
+/* きせかえのシートは右側に。相棒と左の札は見せたまま、下敷きになる帯と右上はしまう。 */
+.lobby--low .dress { top: calc(8 * var(--u)); right: calc(14 * var(--u)); bottom: calc(8 * var(--u)); left: auto; grid-template-rows: auto repeat(3, minmax(min-content, 1fr)); gap: 0; width: max(calc(430 * var(--u)), 332px); max-height: none; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u)); }
+.lobby--low .dress__group { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); align-items: center; }
+.lobby--low .dress__pic { height: calc(44 * var(--u)); }
+.lobby--low .dress__hint { position: absolute; top: calc(4 * var(--u)); right: 150px; left: calc(12 * var(--u)); display: grid; align-content: center; min-height: 44px; font-size: 12px; line-height: 1.2; text-align: left; }
+.lobby--low .dress__head:has(~ .dress__hint:not(:empty)) h2 { visibility: hidden; }
+.lobby--low.is-dressing :is(.l-tools, .l-dock) { visibility: hidden; }
+/* 下のタブは、絵と名前を横に並べて低くする。 */
+.shogi-home--low .shogi-title__tabs { padding-bottom: env(safe-area-inset-bottom); }
+.shogi-game .shogi-home--low .shogi-title__tab { grid-auto-flow: column; justify-content: center; align-items: center; gap: 0.5em; max-width: calc(170 * var(--u)); padding: 0; font-size: max(12px, calc(13 * var(--u))); }
+.shogi-home--low .shogi-title__tab .shogi-title__tab-icon { width: max(22px, calc(24 * var(--u))); height: max(22px, calc(24 * var(--u))); }
+.shogi-home--low .shogi-title__tab--center .shogi-title__tab-icon { width: calc(38 * var(--u)); height: calc(38 * var(--u)); margin-top: 0; padding: calc(6 * var(--u)); }
+/* 星空の山は、頂が右の列に隠れるので左右を返し、相棒の左に見せる。 */
+.shogi-home--low .home-bg--star .home-bg__art { transform: scaleX(-1); }
+.shogi-home--low .home-bg__moon { top: calc(8 * var(--v)); left: calc(50cqw - 48 * var(--u)); width: calc(96 * var(--v)); }
+.shogi-home--low .home-bg__lamp { background-image: radial-gradient(ellipse 40% 90% at 36% 46%, #ffd9a08c, #ffd9a000 100%); }
 
 /* ---- 背の低い縦の画面(小さいスマホ)。おしらせを出さず、相棒と間を詰める。押せる操作は減らさない(9-9)。 ---- */
 @container home (orientation: portrait) and (max-height: 700px) {

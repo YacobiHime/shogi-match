@@ -2,6 +2,7 @@
  * 相棒が立つホーム(HomeLobby.vue。docs/design/home-roadmap-design.mdの9-19)の言葉の組み立て。元の記録がないものは出さない。画面に依存しない。
  */
 import { gradeName } from '../skill/player-rating.mjs';
+import { mainEpisodeLabel } from '../story/story-main.mjs';
 
 /**
  * 段級の札に入れる1〜2行(「3級」「アマ/三段」「タイトル/保持者」)。小さな札で切れないよう、長い名前は2行に分ける。
@@ -20,6 +21,32 @@ export function gradeLines(label) {
  * おしらせの1枚。leadとbigは緑のホームの大きな文字、titleとtextはほかの色の札で使う。
  * @typedef {{ id: string, icon: string, title: string, text: string, lead: string, big: string, note: string }} HomeBanner
  */
+
+/** お知らせを送る指の動き(px)。これより短ければ送らない。 */
+export const SWIPE_MIN = 30;
+/**
+ * お知らせの上で指を動かした量から、送る向きを決める(9-22の2)。左へ動かすと次(1)、右へ動かすと前(-1)。
+ * 短い動きと、縦の動きのほうが大きいときは送らない(0)。
+ * @param {number} dx
+ * @param {number} dy
+ * @returns {-1 | 0 | 1}
+ */
+export function swipeStep(dx, dy) {
+  if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
+/**
+ * 物語のメインの新しい話のおしらせ(9-22の3)。新しい話がなければ出さない。
+ * @param {{ no?: number, title: string } | null | undefined} episode story-main.mjsのnewMainEpisode
+ * @returns {HomeBanner[]}
+ */
+export function storyBanners(episode) {
+  if (!episode) return [];
+  const label = mainEpisodeLabel(episode);
+  const title = episode.title ? `「${episode.title}」` : '';
+  return [{ id: 'story', icon: 'story', title: '物語の新しい話', text: `${label}${title}`, lead: '物語の新しい話', big: label, note: title }];
+}
 
 /**
  * 今日の稽古・復習の1問のおしらせ。

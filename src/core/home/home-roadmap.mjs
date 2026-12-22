@@ -71,6 +71,18 @@ export function homeRoadmap(records = {}) {
 }
 
 /**
+ * まなぶのタブのいちばん上の「強くなる道」の札(9-22の4)。いまの段の名前と、5つの段の印。
+ * 最後の段(大会で勝ち上がる)は終わりがなく、行き先も大会なので、そこまで来た人には出さない。
+ * @param {ReturnType<typeof homeRoadmap>} road
+ * @returns {{ label: string, aria: string, steps: ReturnType<typeof homeRoadmap>['steps'] } | null}
+ */
+export function roadmapCard({ steps, current }) {
+  const step = steps[current - 1];
+  if (!step || current >= steps.length) return null;
+  return { label: step.label, aria: `強くなる道 ${current}/${steps.length}：${step.label}`, steps };
+}
+
+/**
  * ホームの入口を薄くするか。入口の段が、いまの段の2つ以上先なら薄くし、「1局指したら」のように添える。鍵はかけない。
  * @param {string} tileId ROADMAP_TILE_STEPSのキー
  * @param {number} current いまの段

@@ -4,6 +4,7 @@ import {
   VOLUME_1_LAST_LESSON,
   VOLUME_2_LAST_LESSON,
   homeRoadmap,
+  roadmapCard,
   roadmapTile,
   welcomeChoiceFrom,
 } from "./home-roadmap.mjs";
@@ -60,6 +61,16 @@ describe("ホームの強くなる道", () => {
     expect(roadmapTile("tournament", 4).recommended).toBe(true);
     expect(roadmapTile("endgame", 5).recommended).toBe(true);
     expect(roadmapTile("dex", 1)).toEqual({ dim: false, recommended: false, after: "" });
+  });
+
+  it("まなぶの札には、いまの段の名前と5つの印を出し、最後の段まで来たら出さない(9-22の4)", () => {
+    const first = roadmapCard(homeRoadmap({}));
+    expect(first).toMatchObject({ label: ROADMAP_STEPS[0].label, aria: `強くなる道 1/5：${ROADMAP_STEPS[0].label}` });
+    expect(first?.steps.map((step) => step.current)).toEqual([true, false, false, false, false]);
+    expect(roadmapCard(homeRoadmap({ welcomeChoice: "player", measured: true }))?.label).toBe(ROADMAP_STEPS[3].label);
+    const last = homeRoadmap({ welcomeChoice: "player", measured: true, ryuoPlayed: true });
+    expect(last.current).toBe(5);
+    expect(roadmapCard(last)).toBeNull();
   });
 
   it("前の版のはじめての案内で選んだ道を読む", () => {

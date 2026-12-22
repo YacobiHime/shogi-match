@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gradeLines, practiceBanners, tournamentBanners } from './home-lobby.mjs';
+import { SWIPE_MIN, gradeLines, practiceBanners, storyBanners, swipeStep, tournamentBanners } from './home-lobby.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 
 describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.mdの9-19)', () => {
@@ -17,5 +17,18 @@ describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.md�
     expect(tournamentBanners({ ryuo: { title: '竜王戦 2回戦', opponent: '高峰聡 四段' } })[0]).toMatchObject({ lead: '竜王戦', big: '2回戦', note: '次は高峰聡 四段' });
     expect(tournamentBanners({ ryuo: { title: '決勝戦' } })[0]).toMatchObject({ lead: '竜王戦', big: '決勝戦', note: '' });
     expect(tournamentBanners({ meijin: { note: 'C級2組' } })[0]).toMatchObject({ id: 'meijin', big: '名人戦', note: 'C級2組' });
+  });
+  it('お知らせは、横に30px以上動かしたときだけ送る(9-22の2)', () => {
+    expect(swipeStep(-SWIPE_MIN, 0)).toBe(1);
+    expect(swipeStep(SWIPE_MIN, 10)).toBe(-1);
+    expect(swipeStep(-(SWIPE_MIN - 1), 0)).toBe(0);
+    // 縦に送るつもりの動きでは送らない。
+    expect(swipeStep(-40, 60)).toBe(0);
+    expect(swipeStep(40, -40)).toBe(0);
+  });
+  it('物語の新しい話は、何話目かと題を出す。新しい話がなければ出さない(9-22の3)', () => {
+    expect(storyBanners(null)).toEqual([]);
+    expect(storyBanners({ no: 2, title: '見本の題' })[0]).toMatchObject({ id: 'story', title: '物語の新しい話', text: '第二話「見本の題」', big: '第二話', note: '「見本の題」' });
+    expect(storyBanners({ no: 1, title: '' })[0]).toMatchObject({ text: '第一話', note: '' });
   });
 });

@@ -29,7 +29,7 @@ summary: 放課後の空き教室で、羽音と少し話す。
 1. **書く**：`src/story/scenes/<id>.md`に台本を書く（この文書の3〜6章）。
 2. **試し読み**：`npm run novel-editor`で開くページに台本を貼り、「再生」を押す。検査の結果も右に出る（9章）。
 3. **検査**：`npm run novel:check`（ファイルを指定してもよい：`npm run novel:check -- src/story/scenes/first-talk.md`）。まちがいが0件になるまで直す。
-4. **物語の目録に載せる**（メインの話のとき）：`src/core/story/story-mode.mjs`の`STORY_EPISODES`のメインの行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。
+4. **物語の目録に載せる**（メインの話のとき）：`src/core/story/story-main.mjs`の`MAIN_EPISODES`の行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。読めるようになった話は、ホームのお知らせに「物語の新しい話」として出る（1度開くと消える）。
 5. **テスト**：`npm test`。`novel-library.test.mjs`が`src/story/scenes/`の台本を全部検査し、まちがいがあると落ちる。
 
 大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/events/team/team-story.mjs`・`src/core/pro-year/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
@@ -331,7 +331,7 @@ docs/guide/novel-authoring-guide.md のきまりに従って、src/story/scenes/
 - 長さ：12行まで。1行60字まで。
 - 演出：大事な行にだけ付け、大きい演出は1〜2回まで。演出と同じ意味を文でも書く。
 - 書いたら npm run novel:check -- src/story/scenes/<id>.md を実行し、まちがいと注意が0件になるまで直す。
-- 物語の目録に載せるときは、src/core/story/story-mode.mjs の STORY_EPISODES の行に scene を書き、npm test を通す。
+- 物語の目録に載せるときは、src/core/story/story-main.mjs の MAIN_EPISODES の行に scene を書き、npm test を通す。
 ```
 
 書けたら、試し読みのページで実際に読んで、気持ちと演出が合っているかを人が確かめます。検査は書きまちがいを見つけますが、面白いかどうかは見つけられません。

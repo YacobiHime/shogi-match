@@ -7,8 +7,10 @@ import {
   HOME_TALK_LINE_MAX,
   HOME_TOPICS,
   homeExchange,
+  homeFacesOf,
   homeGreetingTalk,
   homeLine,
+  homeTalkFace,
   homeTapTalk,
   homeTopics,
   lineLength,
@@ -169,5 +171,25 @@ describe('ホームの相棒(docs/design/jantama-reference-design.mdの22章)', 
     const feat = homeTapTalk(context({ partner: 'momoka', recent: { key: 'recent-feat', feat: longest } }), 2, '');
     expect(feat.topic).toBe('recent');
     expect(lineLength(feat.lines[0].text)).toBeLessThanOrEqual(HOME_LINE_MAX);
+  });
+});
+
+describe('話題に合う表情(docs/design/home-roadmap-design.mdの9-22の5)', () => {
+  it('負けた話で心配し、羽音は相手の話で真剣、絆の話で優しい顔になる', () => {
+    const loss = { recent: { key: 'recent-loss' } };
+    expect(homeTalkFace(context(loss), { topic: 'recent' })).toBe('worried');
+    expect(homeTalkFace(context({ ...loss, partner: 'momoka' }), { topic: 'recent' })).toBe('worried');
+    expect(homeTalkFace(context({ next: { key: 'next-opponent', opponent: '竹内誠' } }), { topic: 'next' })).toBe('neutral');
+    expect(homeTalkFace(context({ bond: 5 }), { topic: 'bond' })).toBe('gentle');
+    expect(homeTalkFace(context({ partner: 'momoka' }), { topic: 'talk' })).toBe('wry');
+  });
+  it('勝った話・ほかの話題・まだ押していないときは、いつもの顔。絵が1枚のやこび姫は替えない', () => {
+    const win = { recent: { key: 'recent-win' } };
+    for (const partner of ['hanane', 'momoka']) expect(homeTalkFace(context({ ...win, partner }), { topic: 'recent' })).toBe('');
+    expect(homeTalkFace(context(), { topic: 'season' })).toBe('');
+    expect(homeTalkFace(context(), null)).toBe('');
+    expect(homeTalkFace(context({ partner: 'yakobihime', recent: { key: 'recent-loss' } }), { topic: 'recent' })).toBe('');
+    expect(homeFacesOf('yakobihime')).toEqual([]);
+    expect([...homeFacesOf('hanane')].sort()).toEqual(['gentle', 'neutral', 'worried']);
   });
 });

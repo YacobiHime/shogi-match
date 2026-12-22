@@ -1,16 +1,17 @@
 // 物語モードのストーリー選択(docs/design/story-mode-design.md)。話の目録・カードの状態・進み具合の保存。画面に依存しない。
 // メインは本編(まだ準備中)、サブは大会で見た場面をもう一度読む話(いまは団体戦の場面。team-story.mjs)。
-// 話を足すときは、STORY_EPISODESに1行足す(5章)。メインの話の台本はsrc/story/scenes/<id>.md(docs/guide/novel-authoring-guide.md)。
+// 話を足すときは、サブはSTORY_EPISODES、メインはstory-main.mjsのMAIN_EPISODESに1行足す(5章)。
+// メインの話の台本はsrc/story/scenes/<id>.md(docs/guide/novel-authoring-guide.md)。
 
 import { TEAM_SCENES, teamScene } from '../events/team/team-story.mjs';
 import { PRO_YEAR_SCENES, proYearScene } from '../pro-year/pro-year-scenes.mjs';
 import { isSceneRead } from './novel-ui.mjs';
+import { MAIN_EPISODES, STORY_PROGRESS_KEY, mainEpisodeLabel, mainEpisodeOpen } from './story-main.mjs';
 import { hasLibraryScene, libraryParsed, libraryScene } from './novel-library.mjs';
 import { DISCIPLES } from '../disciple/disciple-strength.mjs';
 
 export { STORY_TEXT } from './story-text.mjs';
-
-export const STORY_PROGRESS_KEY = 'yacobihime:shogi-match:story:v1';
+export { MAIN_EPISODES, STORY_PROGRESS_KEY, kanjiNumber, mainEpisodeOpen } from './story-main.mjs';
 
 /** 押せない話を押したときの一言を出す時間(ms)。そのあと、もとの案内の一文に戻る(3章の5)。 */
 export const STORY_NOTICE_MS = 4000;
@@ -28,15 +29,6 @@ export function storyNotice(card) {
   if (card.state === 'soon') return `${card.title ? `${card.label}「${card.title}」` : 'この話'}はただいま準備中です。完成をお楽しみに。`;
   if (card.state === 'locked') return `まだ読めません。${card.unlock || '大会を進めると読めます。'}`;
   return '';
-}
-
-const KANJI_DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-/** 1〜99を漢数字に(第一話・第十二話)。 */
-export function kanjiNumber(value) {
-  const n = Math.max(1, Math.min(99, Math.round(Number(value) || 1)));
-  const tens = Math.floor(n / 10);
-  const ones = n % 10;
-  return `${tens ? `${tens > 1 ? KANJI_DIGITS[tens] : ''}十` : ''}${KANJI_DIGITS[ones]}`;
 }
 
 const sub = (scene, label, unlock) => {
@@ -112,14 +104,12 @@ const discipleSubs = () => [
 
 /**
  * 話の目録(並びは画面の並び)。
- * メインはno(第○話)と、まだ書いていない話のstatus: 'soon'。台本(src/story/scenes/<scene>.md)ができたら、scene: '<台本のid>'を書き、
- * status: 'soon'を消すと読める(第一話はいつでも、第二話からは前の話を読むと開く。docs/design/novel-scene-design.mdの12-6)。
+ * メインはstory-main.mjsのMAIN_EPISODES(ホームのお知らせも使うので、軽いファイルに分けてある)。
  * サブはscene(台本のid)と、開き方の一言unlock。
  * @type {readonly { id: string, tab: 'main' | 'sub', no?: number, label?: string, title: string, cast: readonly string[], background: string, scene?: string, status?: 'soon', unlock?: string, vars?: Record<string, string>, relationships?: any }[]}
  */
 export const STORY_EPISODES = Object.freeze([
-  Object.freeze({ id: 'main:1', tab: 'main', no: 1, title: 'プロローグ', cast: Object.freeze(['momoka']), background: 'classroom', status: 'soon' }),
-  Object.freeze({ id: 'main:2', tab: 'main', no: 2, title: '', cast: Object.freeze(['momoka']), background: 'classroom', status: 'soon' }),
+  ...MAIN_EPISODES,
   sub('invite-school', '団体戦（高校）', '団体戦で、羽音に誘われると読めます。'),
   sub('school-district', '団体戦（高校）', '高校の団体戦の地区大会に出ると読めます。'),
   sub('school-prefecture', '団体戦（高校）', '地区大会を勝ち抜くと読めます。'),
@@ -294,7 +284,7 @@ export const episodeOfScene = (sceneId) => STORY_EPISODES.find((episode) => epis
 /** 帯の言葉(メインは「第一話」、サブは出どころ)。 */
 export function episodeLabel(episode) {
   if (!episode) return '';
-  if (episode.tab === 'main') return `第${kanjiNumber(episode.no ?? 1)}話`;
+  if (episode.tab === 'main') return mainEpisodeLabel(episode);
   return episode.label ?? '';
 }
 
@@ -409,14 +399,6 @@ export function storyCards(progress, tab, { read = null, playerName = '' } = {})
       patterned: state === 'locked' || (state === 'soon' && !episode.title),
     };
   });
-}
-
-/** メインの話が開いているか(第一話はいつでも、第二話からは前の話を読んだら)。 */
-export function mainEpisodeOpen(episode, progress, episodes = STORY_EPISODES) {
-  const mains = episodes.filter((entry) => entry.tab === 'main');
-  const at = mains.indexOf(episode);
-  if (at <= 0) return at === 0;
-  return Boolean(progress.read?.[mains[at - 1].id]);
 }
 
 /**

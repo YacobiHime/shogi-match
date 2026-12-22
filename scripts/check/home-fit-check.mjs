@@ -5,8 +5,8 @@
 // 「長い文」の段では、つぎはこれの説明・記録の帯の札・2つ目の入口・同期の印と一言を、いちばん長くなる形に書き換えて測る。
 // ホームに行を足したら、これで溢れないことを確かめる(新しい1行にせず、すでにある行の中に入れる)。
 // タイルの名前がはみ出していないか(5-7)と、中身が下のタブ・左の列に重なっていないか(6章)も見る。
-// 相棒が立つホーム(縦向きと、高さのある横向き。9章・9-19)では、4つの色のそれぞれで、四隅の札・左右のボタン・文の窓・下のボタン・
-// 下の帯が画面に入り、互いに重ならないか、相棒の顔に掛からないか、文が切れないか、押す所が44px・字が12px以上あるかと、
+// 相棒が立つホーム(縦向き・PCやタブレットの横・スマホの横。9章・9-19・9-22の1)では、4つの色のそれぞれで、四隅の札・左右のボタン・
+// 文の窓・下のボタン・下の帯が画面に入り、互いに重ならないか、相棒の顔に掛からないか、文が切れないか、押す所が44px・字が12px以上あるかと、
 // あそぶ・まなぶのタブと「棋士の道」の地図が溢れないかを見る。色ごとに相棒も替え、きせかえのシートも開いて見る。
 // 「今までの形」のホーム(9-20。縦向きはHomeClassic.vue、横向きは前からのタイトル画面)も、同じ大きさで見る(色の欄がclassic)。
 // 1度に何枚かのページを並べて開く(--jobs。省くと8)。
@@ -44,7 +44,13 @@ const SIZES = [
   ['android-chrome', 412, 780],
   ['iphone14-full', 390, 844],
   ['narrow', 320, 568],
+  // スマホの横(9-22の1)。いちばん小さい大きさ・小さいiPhone・Android・ブラウザの帯があるとき・ないとき。
+  ['low-smallest', 640, 320],
+  ['iphone-se-side', 667, 331],
+  ['android-side', 740, 360],
   ['landscape', 844, 340],
+  ['iphone14-side', 844, 390],
+  ['promax-side', 932, 430],
   ['tablet', 820, 1180],
   ['tablet-wide', 1024, 768],
   ['desktop', 1366, 768],
@@ -94,8 +100,10 @@ function stress(long) {
   if (tools && !tools.querySelector('.l-stat')) tools.insertAdjacentHTML('afterbegin', `<span class="l-stat l-g">${tools.closest('.lobby--wide') ? '120日つづけた</span><span class="l-stat l-g">賞状 12' : '120日'}</span>`);
   document.querySelectorAll('.l-news, .u-event').forEach((el) => el.remove());
   const lobby = document.querySelector('.lobby');
-  if (lobby?.classList.contains('lobby--uma')) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="u-event"><b class="u-event__lead">途中の大会</b><b class="u-event__big is-long">決勝トーナメント1回戦</b><span class="u-event__note">次は金剛寺源一郎 八段</span></button>');
-  else if (lobby) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="l-news l-g"><span class="l-news__pic"></span><span class="l-news__text"><b>今日の稽古</b><small>前に間違えた問題をもう一度</small></span></button>');
+  // スマホの横には、おしらせの札がない(9-22の1)。
+  if (lobby?.classList.contains('lobby--low')) { /* 足さない */ }
+  else if (lobby?.classList.contains('lobby--uma')) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="u-event"><span class="u-event__body"><b class="u-event__lead">途中の大会</b><b class="u-event__big is-long">決勝トーナメント1回戦</b><span class="u-event__note">次は金剛寺源一郎 八段</span></span></button>');
+  else if (lobby) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="l-news l-g"><span class="l-news__body"><span class="l-news__pic"></span><span class="l-news__text"><b>物語の新しい話</b><small>前に間違えた問題をもう一度</small></span></span></button>');
   // 今までの形(9-20)。
   set('.shogi-stage__talk p', 'おかえり、今日もいっしょに指そうね。続きから指そう');
   set('.shogi-stage__callout', '得意の四間飛車（42%）を、本番と同じ後手で試そう。記録には残らないよ');
@@ -205,9 +213,10 @@ function measureStage() {
   return { overlaps, outside, small, tiny, clipped, pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 }
 
-/** あそぶ(9-5)・まなぶのタブが1画面に収まり、下のタブに重ならず、札の字が札の外へ出ていないか。 */
+/** あそぶ(9-5)・まなぶのタブが1画面に収まり、下のタブに重ならず、札の字が札の外へ出ていないか。スマホの横では、送る箱は面のほう。 */
 function measureTab(selector) {
   const play = document.querySelector(selector);
+  const panel = play.closest('.shogi-title__panel');
   const bar = document.querySelector('.shogi-title__tabs').getBoundingClientRect();
   const under = [...play.querySelectorAll('button')].filter((el) => {
     const b = el.getBoundingClientRect();
@@ -217,7 +226,8 @@ function measureTab(selector) {
     const b = el.getBoundingClientRect();
     return b.width > 0 && b.height < 43.5;
   }).map((el) => `${el.className.split(' ')[0]}:${Math.round(el.getBoundingClientRect().height)}`);
-  return { overflow: play.scrollHeight - play.clientHeight, under, small, spill: spillOf(play) };
+  const tiny = panel.closest('.shogi-home--low') ? [...new Set([...play.querySelectorAll('*')].filter((el) => el.getBoundingClientRect().width > 0 && !el.closest('svg') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11.99).map((el) => el.className || el.tagName))] : [];
+  return { overflow: Math.max(play.scrollHeight - play.clientHeight, panel.scrollHeight - panel.clientHeight), under, small, tiny, spill: spillOf(play) };
   /** 札の中の字が、札の枠から出ている札の名前。 */
   function spillOf(root) {
     return [...root.querySelectorAll('button')].filter((card) => {
@@ -236,11 +246,13 @@ function measureTab(selector) {
 const { chromium } = loadPlaywright();
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 let failed = 0;
-/** 相棒が立つホームになる大きさか(ShogiMatchGame.vueのHOME_WIDE_QUERYと同じ)。 */
-const isStage = (width, height) => height >= width || (width >= 960 && height >= 560);
+/** 相棒が立つホームになる大きさか(useHomeShape.tsのHOME_WIDE_QUERYと同じ)。 */
+const isStage = (width, height) => height >= width || (width >= 640 && height >= 320);
+/** スマホの横の形か(useHomeShape.tsのHOME_ROOMY_QUERYに足りない横向き)。おしらせの札がない。 */
+const isLow = (width, height) => width > height && !(width >= 960 && height >= 560);
 // 「はじめて」の段は、まだ何も開いていない人のきせかえ(条件の1行と、押したときの一言が増えて、いちばん高くなる)。
 const runs = ['real', 'stress', 'first'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? [...SKINS, CLASSIC] : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
-const describeTab = (m) => `${m.overflow > 1 ? ` 溢れ${m.overflow}px` : ''}${m.under ? ` タブに重なる: ${m.under}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.spill.length ? ` 字が札の外: ${m.spill.join('・')}` : ''}`;
+const describeTab = (m) => `${m.overflow > 1 ? ` 溢れ${m.overflow}px` : ''}${m.under ? ` タブに重なる: ${m.under}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.tiny.length ? ` 12px未満: ${m.tiny.join(' ')}` : ''}${m.spill.length ? ` 字が札の外: ${m.spill.join('・')}` : ''}`;
 async function check({ mode, size: [name, width, height], skin: [skin, partner, bg] }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 900 });
   await page.addInitScript(([seed, look]) => {
@@ -260,7 +272,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
   // 動きの途中で測らない。おしらせは、進み具合を数え終えてから出る(1.5秒後)。
   await page.addStyleTag({ content: '.shogi-stage *, .lobby *, .lobby { animation: none !important; transition: none !important; }' });
   // 書き換える前にも待つ(あとから届いた本物の札が、書き換えた札に重なって数が増えるため)。
-  if (isStage(width, height) && skin !== 'classic') await page.waitForSelector('[data-home-banner]', { state: 'attached', timeout: 8000 }).catch(() => {});
+  if (isStage(width, height) && !isLow(width, height) && skin !== 'classic') await page.waitForSelector('[data-home-banner]', { state: 'attached', timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(400);
   if (mode === 'stress') await page.evaluate(stress, skin !== 'blue');
   // 端末が混んでいると、描き終わる前に測ってしまう。部品の位置が0.3秒動かなくなるまで待つ。
@@ -293,7 +305,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
     if (out) await page.screenshot({ path: `${shot}-play.png` });
     await page.click('[data-home-tab-button="learn"]');
     await page.waitForTimeout(150);
-    const learn = describeTab(await page.evaluate(measureTab, '.shogi-title__tiles--learn'));
+    const learn = describeTab(await page.evaluate(measureTab, '[data-home-group="learn"]'));
     if (out) await page.screenshot({ path: `${shot}-learn.png` });
     // 棋士の道の地図(横向きの帯と緑の札から開く)。
     await page.click('[data-home-tab-button="home"]');

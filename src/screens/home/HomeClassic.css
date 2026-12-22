@@ -144,9 +144,7 @@
   top: calc(var(--stage-top) + 4.2em);
   right: 0.9em;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.6em;
   width: min(14em, 46%);
   min-height: 4.6em;
   padding: 0.55em 0.75em 1em;
@@ -157,6 +155,9 @@
   box-shadow: none;
   text-align: left;
 }
+/* 横に動かすと次・前へ送る(9-22の2)。札は指に少しついてきて、離すと戻る。 */
+.shogi-game .shogi-stage__banner { touch-action: pan-y; transition: translate 0.2s ease-out; }
+.shogi-stage__banner-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6em; animation: home-banner-in 0.24s ease-out; }
 .shogi-stage__banner .home-icon { width: 2.3em; height: 2.3em; }
 .shogi-stage__banner b { display: block; font-size: 0.95em; }
 .shogi-stage__banner small { display: block; color: #dfe7ec; font-size: 0.8em; line-height: 1.35; }
@@ -403,7 +404,9 @@
   .shogi-home--classic .shogi-stage__next-go { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shogi-stage__partner img { animation: none; }
+  .shogi-stage__partner img,
+  .shogi-stage__banner-body { animation: none; }
+  .shogi-game .shogi-stage__banner { transition: none; }
   .shogi-game .shogi-stage__partner--hop { animation: none; }
 }
 

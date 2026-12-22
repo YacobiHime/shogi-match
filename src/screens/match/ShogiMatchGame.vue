@@ -22,7 +22,7 @@
       v-if="homeOpen"
       class="shogi-home shogi-home--title"
       :class="homeStage && homeClassic ? ['shogi-home--stage', 'shogi-home--classic', { 'shogi-home--viewing': homeViewing }] : homeStage ? ['shogi-home--stage', 'shogi-home--lobby', `shogi-home--skin-${homeSkin.skin}`, `shogi-home--bg-${homeSkin.bg}`, {
-        'shogi-home--wide': homeWide, 'shogi-home--viewing': homeViewing, 'shogi-home--dock': homeWide && homeTab === 'home' && !noteAboveBar,
+        'shogi-home--wide': homeWide, 'shogi-home--low': homeLow, 'shogi-home--viewing': homeViewing, 'shogi-home--dock': homeWide && homeTab === 'home' && !noteAboveBar,
       }] : ''"
       aria-label="ホーム"
     >
@@ -111,7 +111,8 @@
             @sheet="openTournamentSheet"
             @mode="openHomeMode"
             @banner="openHomeBanner"
-            @banner-hold="holdHomeBanner"
+            @banner-hold="homeBannerTurn.hold"
+            @banner-step="homeBannerTurn.step"
             @cycle="cycleHomePartner"
             @pick="pickHomeDress"
           />
@@ -336,7 +337,7 @@
                 </svg>
                 <span class="shogi-title__label">大会</span>
               </button>
-              <button type="button" class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory">
+              <button type="button" class="shogi-title__tile shogi-title__tile--pillar shogi-title__tile--story" data-story-tile @click="openStory()">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#fffcf4">
                     <rect x="1" y="3" width="6" height="10" />
@@ -481,7 +482,7 @@
             <ProRoad class="shogi-play__road" :road="proRoadView" :asset-base-url="assetBaseUrl" @open="openRoadStation" />
             <h2 class="shogi-play__head">物語と自由対局</h2>
             <div class="shogi-play__pair shogi-play__pair--last">
-              <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory">
+              <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory()">
                 <HomeIcon name="story" />
                 <span class="shogi-play__name">物語</span>
                 <small>羽音や百花たちの話を読む</small>
@@ -513,6 +514,15 @@
           </section>
           <section class="shogi-title__panel shogi-title__group shogi-title__group--learn" :class="{ 'shogi-title__panel--off': homeTab !== 'learn' }" :inert="homeTab !== 'learn'" aria-labelledby="shogi-home-school" data-home-group="learn">
             <h2 id="shogi-home-school" class="shogi-title__group-title">まなぶ</h2>
+            <!-- 強くなる道(docs/design/home-roadmap-design.mdの9-22)。いまの段の名前と、5つの段の印。押すとその段を始める。 -->
+            <button v-if="homeRoadCard" type="button" class="shogi-title__road-card" :aria-label="`${homeRoadCard.aria}。押すと始まる`" data-home-road-card @click="startRoadStep">
+              <small>強くなる道</small>
+              <strong>{{ homeRoadCard.label }}</strong>
+              <span class="shogi-title__road" aria-hidden="true">
+                <i v-for="step in homeRoadCard.steps" :key="step.id" :class="{ 'is-done': step.done, 'is-current': step.current }">{{ step.done ? "✓" : step.number }}</i>
+              </span>
+              <span class="shogi-title__card-go" aria-hidden="true">›</span>
+            </button>
             <div class="shogi-title__tiles shogi-title__tiles--learn" :class="{ 'shogi-title__tiles--learn-4': homeStage }">
               <button type="button" class="shogi-title__tile shogi-title__card" :class="homeTileClass('tutorial')" data-learn-card="tutorial" @click="tutorialOpen = true">
                 <span v-if="homeTile('tutorial').recommended" class="shogi-title__tile-badge">おすすめ</span>
@@ -755,6 +765,7 @@
       :asset-base-url="assetBaseUrl"
       :player-name="playerDisplayName(playerName)"
       :momoka-call="momokaCallName(playerProfile)"
+      :start-episode="storyStart"
       @close="storyOpen = false"
     />
     <ShogiProblemSet
@@ -3381,7 +3392,8 @@ import { loadFortunePlans } from "../../core/opening/opening-fortune.mjs";
 import { mistakeReason, mistakeTarget, threatAdvice, withMistakeReason } from "../../core/coach/coach-reason.mjs";
 import { dangerSensor, dangerSensorAuto } from "../../core/coach/danger-sensor.mjs";
 import { discipleMatchAdvice, opponentStyleAdvice } from "../../core/coach/coach-opponent.mjs";
-import { gradeLines, practiceBanners, tournamentBanners } from "../../core/home/home-lobby.mjs";
+import { gradeLines, practiceBanners, storyBanners, tournamentBanners } from "../../core/home/home-lobby.mjs";
+import { loadMainProgress, newMainEpisode } from "../../core/story/story-main.mjs";
 import {
   announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
 } from "../../core/home/home-skin.mjs";
@@ -3395,7 +3407,7 @@ import {
   rememberLastGame, savePartner, TOURNAMENT_LINE_LEVEL,
 } from "../../core/progress/partner.mjs";
 import {
-  dayNumber, daysAway, HOME_TALK_REPLY_MS, homeGreetingTalk, homeTapTalk, nextTopic, recentTopic, type HomeTalk,
+  dayNumber, daysAway, HOME_TALK_REPLY_MS, homeGreetingTalk, homeTalkFace, homeTapTalk, nextTopic, recentTopic, type HomeTalk,
 } from "../../core/home/home-partner.mjs";
 import { PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "../../data/partner-lines.mjs";
 import { blipPlan } from "../../core/story/novel-sound.mjs";
@@ -3498,7 +3510,7 @@ import { dexLines, learnCards } from "../../core/home/home-tab-cards.mjs";
 import { useBackNavigation } from "../../composables/useBackNavigation";
 import { createScreenStack } from "../../core/app/screen-stack.mjs";
 import { WELCOME_SEEN_KEY } from "../../core/app/welcome.mjs";
-import { VOLUME_2_LAST_LESSON, homeRoadmap, roadmapTile, welcomeChoiceFrom } from "../../core/home/home-roadmap.mjs";
+import { VOLUME_2_LAST_LESSON, homeRoadmap, roadmapCard, roadmapTile, welcomeChoiceFrom } from "../../core/home/home-roadmap.mjs";
 import { loadProblemProgress } from "../../core/problems/problem-progress.mjs";
 import {
   type AnalysisPoint,
@@ -3512,6 +3524,9 @@ import {
 import { useCpuSearchGauge } from "../../composables/match/useCpuSearchGauge";
 import { useDexAnalysisEngine } from "../../composables/match/useDexAnalysisEngine";
 import { useGuidedReview } from "../../composables/match/useGuidedReview";
+import { useHomeBanner } from "../../composables/match/useHomeBanner";
+import { useHomePartnerFace } from "../../composables/match/useHomePartnerFace";
+import { useHomeShape } from "../../composables/match/useHomeShape";
 import { useByoyomi } from "../../composables/match/useByoyomi";
 import { useMatchClock } from "../../composables/match/useMatchClock";
 import {
@@ -4261,7 +4276,10 @@ const brainTrainingOpen = ref(false);
 // ---- 物語(docs/design/story-mode-design.md)。ホームの「物語」から開くストーリー選択。
 const storyOpen = ref(false);
 const storyView = ref<{ goBack: () => boolean } | null>(null);
-function openStory() {
+/** 開いたときに選んでおく話(お知らせの「物語の新しい話」から)。空なら、前に見たところから。 */
+const storyStart = ref("");
+function openStory(episodeId = "") {
+  storyStart.value = episodeId;
   storyOpen.value = true;
 }
 // ---- 師匠の1年(docs/design/disciple-mode-design.md)。ホームの「師匠の1年」から開く。
@@ -10647,30 +10665,17 @@ const HOME_STAGE_TABS: readonly { id: HomeTabId; label: string }[] = [
 type HomeTab = Exclude<HomeTabId, "note">;
 const homeTab = ref<HomeTab>("home");
 /*
- * 相棒が立つホーム(docs/design/home-roadmap-design.mdの9章・9-19)。縦向きの画面と、高さのある横向きの画面(PC・タブレットの横)。
- * 高さの足りない横向き(スマホの横)は、相棒を大きく立たせると札が入らないので、今までのホームのまま。
+ * 相棒が立つホーム(docs/design/home-roadmap-design.mdの9章・9-19・9-22の1)。縦向きの画面と、横向きの画面(PC・タブレットの横・スマホの横)。
+ * スマホの横(homeLow)は背が低いので、お知らせと組の名前を出さない配置にする。もっと小さい横向きは、前からのタイトル画面のまま。
  */
-const PORTRAIT_QUERY = "(orientation: portrait)";
-const portraitMedia = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PORTRAIT_QUERY) : null;
-const homePortrait = ref(Boolean(portraitMedia?.matches));
-function syncHomePortrait() {
-  homePortrait.value = Boolean(portraitMedia?.matches);
-}
-portraitMedia?.addEventListener?.("change", syncHomePortrait);
-onBeforeUnmount(() => portraitMedia?.removeEventListener?.("change", syncHomePortrait));
-const HOME_WIDE_QUERY = "(orientation: landscape) and (min-width: 960px) and (min-height: 560px)";
-const homeWideMedia = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(HOME_WIDE_QUERY) : null;
-const homeWide = ref(Boolean(homeWideMedia?.matches));
-function syncHomeWide() {
-  homeWide.value = Boolean(homeWideMedia?.matches);
-}
-homeWideMedia?.addEventListener?.("change", syncHomeWide);
-onBeforeUnmount(() => homeWideMedia?.removeEventListener?.("change", syncHomeWide));
+const homeShape = useHomeShape();
+const homeWide = computed(() => homeShape.value === "wide" || homeShape.value === "low");
+const homeLow = computed(() => homeShape.value === "low");
 /** きせかえの色と背景(9-19)・ホームの形(9-20)と、そのシート。 */
 const homeSkin = ref<HomeSkinState>(loadHomeSkin(browserStorage()));
 /** 今までの形のホーム(9-20)。縦向きはHomeClassic.vue、横向きは前からのタイトル画面。 */
 const homeClassic = computed(() => homeSkin.value.layout === "classic");
-const homeStage = computed(() => props.showHome && (homePortrait.value || (homeWide.value && !homeClassic.value)));
+const homeStage = computed(() => props.showHome && (homeShape.value === "tall" || (homeWide.value && !homeClassic.value)));
 const homeBackdropId = computed(() => (homeClassic.value ? "clock" : homeSkin.value.bg));
 const homeTabs = computed(() => (homeStage.value ? HOME_STAGE_TABS : HOME_TABS));
 /** 眺める(9-4)。札とボタンをしまい、相棒だけを大きく出す。戻る操作か「もどす」で戻す。 */
@@ -10679,7 +10684,7 @@ const homeViewing = ref(false);
 const homeMenuOpen = ref(false);
 const homeDressOpen = ref(false);
 watch(homeStage, (stage) => {
-  // スマホを横向きにしたら、あそぶのタブ・眺める・メニュー・きせかえはないので、ホームのタブへ。
+  // 前からのタイトル画面(小さな横向きと、今までの形の横向き)には、あそぶのタブ・眺める・メニュー・きせかえがないので、ホームのタブへ。
   if (!stage) {
     if (homeTab.value === "play") homeTab.value = "home";
     homeViewing.value = false;
@@ -10991,9 +10996,32 @@ const homeNextMain = computed<HomeNext>(() => {
   // 大会への誘い(竜王戦に出よう・名人戦に出よう)。大会は主役なので、強くなる道の段を待たずに勧める。
   const invite = homeInvite.value;
   if (invite) return { id: invite.id === "meijin" ? "meijin-entry" : "ryuo-entry", label: invite.title, description: invite.reason };
+  const step = roadStepNext(homeRoadmapState.value.current);
+  if (step) return step;
+  // 5段目: 実力と実績の見立て(初勝利の次・立て直し・連勝の挑戦・復習の1問・弱点の練習・昇級をかけた一局・ふだんの対局)。
+  // 理由を1行で添える。
+  // 竜王戦・名人戦の期を終えたばかりなら、次の期へ。
   const plan = playPlan.value;
+  if (homeNextSeason.value) return { id: homeNextSeason.value.id, label: homeNextSeason.value.title, description: homeNextSeason.value.reason };
+  if (plan.practice) return { id: "practice", label: plan.title, description: plan.reason };
+  // ふだんの対局の場面だけ: まだ見ていない遊び(今日1局以上指したあと、3局ごと)と、その日初めての「今日の1局」。
+  if (plan.kind === "normal") {
+    const discover = homeDiscovery.value;
+    if (discover) return { id: "discover", label: discover.title, description: discover.reason };
+    const today = todayPlan({
+      playedToday: homeStreak.value.playedToday,
+      streak: homeStreak.value.current,
+      level: plan.level,
+      everPlayed: ratingState.value.games > 0,
+    });
+    if (today) return { id: "match", label: today.title, description: today.reason, handicapLevel: plan.handicapLevel, handicapId: plan.handicapId ?? null };
+  }
+  return { id: "match", label: plan.title, description: plan.reason, handicapLevel: plan.handicapLevel, handicapId: plan.handicapId ?? null };
+});
+/** 強くなる道の段(1〜4段目)の行き先。つぎはこれと、まなぶのタブの「強くなる道」の札が使う。5段目は見立てで決めるのでnull。 */
+function roadStepNext(step: number): HomeNext | null {
   const preset = playPreset.value;
-  switch (homeRoadmapState.value.current) {
+  switch (step) {
     case 1:
       return homeLessonsDone.value
         ? { id: "tutorial", label: "将棋教室のつづき", description: `${homeLessonsDone.value}レッスン終わったよ。駒の動きを覚えて、第1巻を終えよう` }
@@ -11009,26 +11037,18 @@ const homeNextMain = computed<HomeNext>(() => {
     case 4:
       return { id: "tournament", label: "竜王戦に出よう", description: "6組から、トーナメントを勝ち上がって竜王をめざそう" };
     default:
-      // 5段目: 実力と実績の見立て(初勝利の次・立て直し・連勝の挑戦・復習の1問・弱点の練習・昇級をかけた一局・ふだんの対局)。
-      // 理由を1行で添える。
-      // 竜王戦・名人戦の期を終えたばかりなら、次の期へ。
-      if (homeNextSeason.value) return { id: homeNextSeason.value.id, label: homeNextSeason.value.title, description: homeNextSeason.value.reason };
-      if (plan.practice) return { id: "practice", label: plan.title, description: plan.reason };
-      // ふだんの対局の場面だけ: まだ見ていない遊び(今日1局以上指したあと、3局ごと)と、その日初めての「今日の1局」。
-      if (plan.kind === "normal") {
-        const discover = homeDiscovery.value;
-        if (discover) return { id: "discover", label: discover.title, description: discover.reason };
-        const today = todayPlan({
-          playedToday: homeStreak.value.playedToday,
-          streak: homeStreak.value.current,
-          level: plan.level,
-          everPlayed: ratingState.value.games > 0,
-        });
-        if (today) return { id: "match", label: today.title, description: today.reason, handicapLevel: plan.handicapLevel, handicapId: plan.handicapId ?? null };
-      }
-      return { id: "match", label: plan.title, description: plan.reason, handicapLevel: plan.handicapLevel, handicapId: plan.handicapId ?? null };
+      return null;
   }
-});
+}
+/** まなぶのタブの「強くなる道」の札(9-22の4)。相棒が立つホームだけ(横向きの前のホームは、つぎはこれの見出しに段の印がある)。 */
+const homeRoadCard = computed(() => (homeStage.value ? roadmapCard(homeRoadmapState.value) : null));
+function startRoadStep() {
+  const id = roadStepNext(homeRoadmapState.value.current)?.id;
+  if (id === "tutorial") openTutorialLesson();
+  else if (id === "problems") problemSetOpen.value = true;
+  else if (id === "tournament") openTournamentAt("ryuo");
+  else if (id === "match") startQuickMatch();
+}
 /**
  * 「つぎはこれ」の将棋教室と、はじめての案内の「はじめて」。本棚を通さずに、次のレッスンをすぐ始める。
  * タイトル画面の「将棋教室」のタイルからは、今までどおり本棚を開く。
@@ -11257,18 +11277,26 @@ const homeGreeting = computed(() => {
   }
 });
 /*
- * おしらせのバナー(9-6)。つぎはこれ以外に勧めたいことを3枚まで、6秒ごとにめくる。指を乗せているあいだと、
- * 動きを減らす設定ではめくらない。出すものがなければ出さない。
+ * おしらせのバナー(9-6・9-22)。つぎはこれ以外に勧めたいことを3枚まで、6秒ごとにめくる(useHomeBanner.ts)。
+ * 出すものがなければ出さない。
  */
+/** 物語のメインの新しい話(9-22の3)。物語の画面で読んだら替わる。 */
+const homeStoryNew = shallowRef(newMainEpisode(loadMainProgress(browserStorage())));
+watch(() => homeOpen.value && !storyOpen.value, (shown) => {
+  if (shown) homeStoryNew.value = newMainEpisode(loadMainProgress(browserStorage()));
+});
 const homeBanners = computed(() => {
+  // 物語の新しい話は、ほかのお知らせより先に出す(9-22の3)。
+  const story = storyBanners(homeStoryNew.value);
   const practice = practiceBanners({
     brainPick: homeTabStatsValue.value?.brain?.pick ?? null,
     reviewDue: Boolean(homeReviewDueId.value) && homeNext.value.id !== "practice",
   });
   // 緑のホームの大きな文字には、途中の大会も出す(9-19)。
-  if (homeSkin.value.skin !== "green") return practice;
+  if (homeSkin.value.skin !== "green") return [...story, ...practice].slice(0, 3);
   const pending = homeRyuoPlan.value ? ryuoView.value?.pending?.opponent : null;
   return [
+    ...story,
     ...tournamentBanners({
       ryuo: homeRyuoPlan.value ? { title: homeRyuoPlan.value.continue.title, opponent: pending ? `${pending.name} ${pending.dan}` : "" } : null,
       meijin: playMeijinGoing.value ? { note: playCardNotes.value.meijin } : null,
@@ -11276,15 +11304,13 @@ const homeBanners = computed(() => {
     ...practice,
   ].slice(0, 3);
 });
-const homeBannerIndex = ref(0);
-let homeBannerHold = false;
-let homeBannerTimer: ReturnType<typeof setInterval> | undefined;
-const homeBanner = computed(() => homeBanners.value[homeBannerIndex.value % Math.max(1, homeBanners.value.length)] ?? null);
-function holdHomeBanner(hold: boolean) {
-  homeBannerHold = hold;
-}
+const homeBannerTurn = useHomeBanner({
+  list: () => homeBanners.value,
+  shown: () => homeStage.value && homeOpen.value && homeTab.value === "home",
+});
 function openHomeBanner(id: string) {
-  if (id === "brain") openBrainTraining();
+  if (id === "story") openStory(homeStoryNew.value?.id);
+  else if (id === "brain") openBrainTraining();
   else if (id === "ryuo") openRyuoSeasonScreen();
   else if (id === "meijin") openTournamentAt("meijin");
   else if (id === "review" && homeReviewDueId.value) {
@@ -11292,18 +11318,6 @@ function openHomeBanner(id: string) {
     problemSetOpen.value = true;
   }
 }
-watch(() => homeStage.value && homeOpen.value && homeTab.value === "home" && homeBanners.value.length > 1, (rotate) => {
-  if (homeBannerTimer) clearInterval(homeBannerTimer);
-  homeBannerTimer = undefined;
-  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  if (!rotate || reduced) return;
-  homeBannerTimer = setInterval(() => {
-    if (!homeBannerHold) homeBannerIndex.value += 1;
-  }, 6000);
-}, { immediate: true });
-onBeforeUnmount(() => {
-  if (homeBannerTimer) clearInterval(homeBannerTimer);
-});
 /*
  * ホームの相棒(docs/design/jantama-reference-design.mdの22章)。ノートで選んだ相棒がホームに立ち、押すと一言話す。
  * 押した回数は保存しない(ホームを開き直すと1つ目の話題から)。押しても強さと絆は変わらない。
@@ -11357,6 +11371,13 @@ const homeTalkContext = computed(() => {
 });
 /** ホームを開いたときの羽音・百花の一言(やこび姫は今の吹き出しのまま。22-2)。 */
 const homeGreetingByPartner = computed(() => homeGreetingTalk(homeTalkContext.value));
+/** 大きな相棒の表情(9-22の5)。押すと話題に合う顔になり、少しするといつもの顔に戻る。開いたときは、久しぶりの人にだけ優しい顔を見せる。 */
+const homeExpression = useHomePartnerFace({
+  assetBaseUrl: () => props.assetBaseUrl,
+  partner: () => homePartnerId.value,
+  shown: () => homeOpen.value && homeStage.value && !homeClassic.value,
+  greeting: () => (homeGreetingByPartner.value?.topic === "away" ? homeTalkFace(homeTalkContext.value, homeGreetingByPartner.value) : ""),
+});
 /** 吹き出しに出す行。読み込みの知らせがいちばん先。 */
 const homeBubble = computed<{ speaker: string; text: string }>(() => {
   if (loadNotice.value) return { speaker: homePartnerId.value, text: loadNotice.value };
@@ -11394,17 +11415,20 @@ function tapHomePartner() {
   homeHopTimer = setTimeout(() => { homeHop.value = false; }, 420);
   const talk = homeTalk.value;
   if (talk && talk.shown + 1 < talk.lines.length) {
+    homeExpression.show(homeTalkFace(homeTalkContext.value, talk));
     showHomeLine(talk.shown + 1);
     return;
   }
   homeNow.value = Date.now();
   homeTapCount += 1;
   homeTalk.value = { ...homeTapTalk(homeTalkContext.value, homeTapCount, homeBubble.value.text), shown: 0 };
+  homeExpression.show(homeTalkFace(homeTalkContext.value, homeTalk.value));
   showHomeLine(0);
 }
 /** ホームを開き直したとき・ノートを閉じたときに、相棒を読み直して1つ目の話題に戻す(ノートで替えた相棒を立たせる)。 */
 watch(() => homeOpen.value && !yakobiNoteOpen.value, (shown) => {
   clearHomeTalkTimer();
+  homeExpression.reset();
   homeTalk.value = null;
   homeTapCount = 0;
   if (!shown) return;
@@ -11490,6 +11514,7 @@ function setHomePartner(id: string) {
   savePartner(browserStorage(), state);
   partnerState.value = state;
   clearHomeTalkTimer();
+  homeExpression.reset();
   homeTalk.value = null;
   homeTapCount = 0;
 }
@@ -11541,10 +11566,16 @@ const homeLobbyView = computed(() => {
   return {
     skin: homeSkin.value.skin,
     wide: homeWide.value,
+    low: homeLow.value,
     viewing: homeViewing.value,
     dressing: homeDressOpen.value,
     hop: homeHop.value,
-    partner: { id, name: homePartnerArt.value.name, kind: art.kind, src: `${props.assetBaseUrl}/characters/${homeClassic.value && id === "hanane" ? "hanane.webp" : art.file}`, face: homeFace(id).src },
+    partner: {
+      id, name: homePartnerArt.value.name, kind: art.kind, face: homeFace(id).src,
+      // 表情が替わるのは大きな相棒のホームだけ(今までの形は、いつもの絵のまま)。
+      src: (!homeClassic.value && homeExpression.art.value?.src) || `${props.assetBaseUrl}/characters/${homeClassic.value && id === "hanane" ? "hanane.webp" : art.file}`,
+      artStyle: homeClassic.value ? undefined : homeExpression.art.value?.style,
+    },
     canCycle: homePartnerChoices.value.length > 1,
     me: {
       name: playerName.value,
@@ -11557,9 +11588,10 @@ const homeLobbyView = computed(() => {
     streak,
     awards: seasonAwards.value.length,
     week: Number.isFinite(days) ? days : null,
-    banner: homeBanner.value,
-    bannerCount: homeBanners.value.length,
-    bannerIndex: homeBannerIndex.value % Math.max(1, homeBanners.value.length),
+    banner: homeBannerTurn.current.value,
+    bannerCount: homeBannerTurn.count.value,
+    bannerIndex: homeBannerTurn.index.value,
+    bannerFrom: homeBannerTurn.direction.value,
     newsAny: homeNewsAny.value,
     newsFresh: homeNewsFresh.value,
     syncChoose: homeSyncMark.value === "choose",
