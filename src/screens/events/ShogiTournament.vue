@@ -343,6 +343,8 @@
           @world-change="emit('world-change', { event: 'meijin', difficulty: $event })"
           ref="meijinEl"
           :view="meijinView"
+          :season="meijinSeason"
+          :waiting="playedBoard?.event === 'meijin'"
           :career="meijinCareer"
           :entry-class="meijinEntryClass"
           :rival-class="meijinRivalClass"
@@ -359,7 +361,8 @@
           :rating-text="ratingText"
           :roster="teamRoster"
           :suspended-moves="meijinSuspendedMoves"
-          :open-season="meijinFromGame"
+          :open-season="meijinOpenSeason"
+          :from-game="meijinFromGame"
           @enter="emit('meijin-enter', $event)"
           @play="emit('meijin-play')"
           @resume="emit('meijin-resume')"
@@ -1237,7 +1240,7 @@ const props = defineProps({
   userLevel: { type: Number, default: 20 },
   ratingText: { type: String, default: "" },
   /** 開いたときの画面。ryuoは竜王戦の入口(期の途中なら期の画面)。棋力測定の結果の「竜王戦に出る」から。 */
-  startAt: { type: String as PropType<"select" | "season" | "meijin" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "tsume">, default: "select" },
+  startAt: { type: String as PropType<"select" | "season" | "meijin" | "meijin-season" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "tsume">, default: "select" },
   /**
    * 大会の選択をホームの「あそぶ」のタブに置く画面(スマホの縦向き。docs/design/home-roadmap-design.mdの9章)。
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
@@ -1456,7 +1459,7 @@ const screen = ref<"select" | "ryuo" | "season" | "result" | "meijin" | "shoreik
   : props.startAt === "team" ? "team"
   : props.startAt === "kenshukai" ? "kenshukai"
   : props.startAt === "shoreikai" ? "shoreikai"
-  : props.startAt === "meijin" ? "meijin"
+  : props.startAt === "meijin" || props.startAt === "meijin-season" ? "meijin"
   : props.startAt === "tsume" && props.tsumeComponent ? "tsume"
     : props.startAt === "season" && props.view ? (props.view.result ? "result" : "season")
       : props.startAt === "ryuo" ? (props.view && !props.view.result ? "season" : "ryuo")
@@ -1543,9 +1546,12 @@ function transferToShoreikai() {
 const meijinCardNote = computed(() => meijinNote({ entryClass: props.meijinEntryClass, view: props.meijinView, careerNo: props.meijinCareer.no }));
 /** 対局から名人戦へ戻ってきた(期の画面から開く)。大会の選択から選び直したら、入口の五重塔から。 */
 const meijinFromGame = ref(props.fromGame && props.startAt === "meijin");
+/** ホームの「続きを指す」から来た。期の画面を直接開くが、戻ってきた動き(足場・判子)は見せない。 */
+const meijinOpenSeason = ref(meijinFromGame.value || props.startAt === "meijin-season");
 /** 名人戦を選ぶ。 */
 function chooseMeijin() {
   meijinFromGame.value = false;
+  meijinOpenSeason.value = false;
   screen.value = "meijin";
 }
 const reEntry = ref(false);

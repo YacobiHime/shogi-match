@@ -31,7 +31,7 @@ describe("match screen regressions", () => {
     // 駒の段を終えてコツに触れていない人だけ。ほかの小さな入口(竜王戦の対策・続き、立て直しの駒落ち)があれば出さない。
     expect(source).toMatch(/const homeTipsInvite = computed\(\(\) => Boolean\(homeRoadmapState\.value\.steps\[0\]\?\.done\) && !tipsTouched\(homeTutorialProgress\.value\)\);/);
     expect(source).toMatch(/if \(main\.id === "resume" \|\| main\.sub \|\| \(main\.handicapLevel !== undefined && main\.handicapLevel !== null\) \|\| !homeTipsInvite\.value\) return main;/);
-    expect(source).toMatch(/else if \(sub\?\.id === "tips"\) openTutorialTips\(\);/);
+    expect(source).toMatch(/if \(sub\?\.id === "tips"\) openTutorialTips\(\);/);
     expect(source).toMatch(/else if \(id === "tips"\) openTutorialTips\(\);/);
     // 開くときは、コツのコースを記録に残してから(教室は開いたときに記録を読む)。
     expect(source).toMatch(/saveTutorialProgress\(store, withTutorialCourse\(placed, "tips"\)\);\s*noteFeatureSeen\("tips"\);\s*tutorialAutoStart\.value = false;\s*tutorialOpen\.value = true;/);
@@ -393,7 +393,10 @@ describe("match screen regressions", () => {
     // 名人戦の3つの画面は、どれも同じ上の帯の左上に、行き先を書いた戻るを置く。入口は大会の選択へ、期の画面と結果は入口(五重塔)へ。
     // 大会の選択から選んだら入口から。対局から戻ったときだけ、期の画面を直接開く。
     const meijin = readFileSync(new URL("../../screens/events/ShogiMeijin.vue", import.meta.url), "utf8");
-    expect(meijin.match(/<header class="shogi-tournament__topbar meijin__topbar">/g)).toHaveLength(3);
+    expect(meijin.match(/<header class="shogi-tournament__topbar meijin__topbar">/g)).toHaveLength(4);
+    // 足場・判子・最終局の一斉対局(docs/design/meijin-design.mdの17章)は、対局から戻ったときか、中継ボードを見終えて期が進んだときに1回だけ。
+    expect(meijin).toMatch(/if \(props\.fromGame && !props\.waiting && playedCount\.value\) arrive\(\);/);
+    expect(tournament).toMatch(/:open-season="meijinOpenSeason"\s*:from-game="meijinFromGame"/);
     // 左上の戻るボタンは「戻る」で、押すと1つ前の画面へ(docs/design/return-path-design.mdの5章)。
     expect(meijin).toMatch(/const backLabel = computed\(\(\) => "戻る"\);/);
     expect(meijin).toMatch(/function topBack\(\) \{\s*if \(screen\.value === "entry"\) \{\s*emit\("back"\);[\s\S]*?screen\.value = "entry";/);
@@ -682,11 +685,14 @@ describe("match screen regressions", () => {
     expect(quick).toMatch(/if \(options\.handicapId\) \{[\s\S]*?learningHandicapGiver\.value = "cpu";\s*beginMatch\(\);\s*return;/);
     expect(source).toMatch(/default:[\s\S]{0,1500}?return \{ id: "match", label: plan\.title, description: plan\.reason, handicapLevel: plan\.handicapLevel, handicapId: plan\.handicapId \?\? null \}/);
     // 竜王戦の期の途中は、次の相手の対策か続き。主役でない方を小さな入口にする(docs/design/home-next-adaptive-design.mdの13章)。
-    expect(source).toMatch(/const ryuo = homeRyuoPlan\.value;[\s\S]*?id: "ryuo-counter"[\s\S]*?sub: \{ id: "ryuo-season"[\s\S]*?id: "ryuo-season"[\s\S]*?sub: \{ id: "ryuo-counter"/);
+    expect(source).toMatch(/const going = homeEventPlan\.value;[\s\S]*?id: `\$\{event\}-counter`[\s\S]*?sub: \{ id: `\$\{event\}-season`[\s\S]*?id: `\$\{event\}-season`[\s\S]*?sub: \{ id: `\$\{event\}-counter`/);
+    // 竜王戦と名人戦のどちらを出すかは、直前に指した大会(docs/design/meijin-design.mdの17-6)。
+    expect(source).toMatch(/pickEventPlan\(\{ ryuo: homeRyuoPlan\.value, meijin: homeMeijinPlan\.value, lastRatedEvent: lastRatedEvent\.value \}\)/);
     expect(source).toMatch(/v-if="homeNext\.sub"[\s\S]*?:data-next-sub="homeNext\.sub\.id"[\s\S]*?@click="startHomeNextSub"/);
-    expect(homeNext).toContain('homeNext.value.id === "ryuo-counter") startRyuoCounter()');
+    expect(homeNext).toContain('else if (startEventNext(homeNext.value.id)) return;');
+    expect(source).toMatch(/if \(match\[2\] === "counter"\) startEventCounter\(event\);\s*else openEventSeasonScreen\(event\);/);
     // 対策は学習対局(レーティングにも竜王戦にも数えない)で、相手の棋風と得意戦法、本番と同じ手番。終局後は「本番へ」。
-    const counter = source.split("function startRyuoCounter()")[1]?.split(/\r?\n\}\r?\n/)[0] ?? "";
+    const counter = source.split("function startEventCounter(")[1]?.split(/\r?\n\}\r?\n/)[0] ?? "";
     expect(counter).toMatch(/confirmDiscardSuspended[\s\S]*?matchKind\.value = "learning";[\s\S]*?selectedPlayerColor\.value = color;[\s\S]*?counterStyle\([\s\S]*?beginMatch\(\);/);
     expect(source).toMatch(/ryuoGame\.value \? ryuoOpponent\.value\?\.character \?\? null : ryuoCounterOpponent\.value\?\.character \?\? null/);
     expect(source).toMatch(/v-else-if="ryuoCounter && !tutorialMatch && !measureSession"[\s\S]*?data-counter-go @click="goToRyuoFromCounter"/);
@@ -1045,7 +1051,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/:start-chapter="tutorialStartChapter"/);
     expect(source).toMatch(/:drill="problemSetDrill"/);
     // 誘いは強くなる道の段より先(中断した対局と、竜王戦の期の途中の次)。
-    expect(source).toMatch(/const ryuo = homeRyuoPlan\.value;[\s\S]{0,1000}?const invite = homeInvite\.value;[\s\S]{0,400}?switch \(homeRoadmapState\.value\.current\)/);
+    expect(source).toMatch(/const going = homeEventPlan\.value;[\s\S]{0,1200}?const invite = homeInvite\.value;[\s\S]{0,400}?switch \(homeRoadmapState\.value\.current\)/);
     expect(source).toMatch(/homeNext\.value\.id === "ryuo-entry"\) openTournamentAt\("ryuo"\)/);
     expect(source).toMatch(/homeNext\.value\.id === "meijin-entry"\) openTournamentAt\("meijin"\)/);
   });

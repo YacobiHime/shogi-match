@@ -147,10 +147,10 @@ describe('大会ごとの結果', () => {
     expect(ending.done).toBe(true);
   });
 
-  it('名人戦: 敗れて終わった期は、名人になったと言わない', () => {
+  it('名人戦: 敗れて終わった期は、名人になったと言わない。最終局のあとは、ほかの盤の結果を見届けるまで結果を言わない', () => {
     const { results, ending } = playOut('meijin', 'loss');
     expect(results.some(({ crowned }) => crowned)).toBe(false);
-    expect(ending).toMatchObject({ done: true, doneText: 'この期の対局は、すべて終わりました。' });
+    expect(ending).toEqual({ done: false, doneText: '', next: '', back: 'ほかの盤の結果へ' });
   });
 
   it('団体戦: 仲間の局が残っていれば、チームの結果も大会の成績も先に言わない', () => {

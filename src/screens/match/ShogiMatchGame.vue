@@ -3025,7 +3025,7 @@
           <div v-else-if="ryuoCounter && !tutorialMatch && !measureSession" class="shogi-game__result-step" data-counter-next>
             <p>{{ ryuoCounterOpponent?.name ?? "" }}さんの対策、おつかれさま。本番は{{ ryuoCounter.label }}</p>
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-counter-go @click="goToRyuoFromCounter">本番へ</button>
-            <button type="button" class="shogi-game__result-step-same" data-counter-again @click="startRyuoCounter">もう一度対策</button>
+            <button type="button" class="shogi-game__result-step-same" data-counter-again @click="startEventCounter(ryuoCounter.event ?? 'ryuo')">もう一度対策</button>
           </div>
           <div v-else-if="!tutorialMatch && !measureSession && resultRetrySuggestion" class="shogi-game__result-retry" data-retry-suggestion>
             <p>Lv.{{ resultRetrySuggestion.level }}、手強いね。どうする？</p>
@@ -3811,7 +3811,8 @@ import {
 import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "../../core/save/play-stats.mjs";
 import { FEEDBACK_TEXT, canSendFeedback } from "../../core/save/feedback.mjs";
 import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "../../core/home/play-coach.mjs";
-import { counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "../../core/events/ryuo/ryuo-next.mjs";
+import { counterKey, counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "../../core/events/ryuo/ryuo-next.mjs";
+import { meijinNextPlan, meijinNextSeasonPlan, pickEventPlan } from "../../core/events/meijin-next.mjs";
 import {
   CLASS_LABELS, advanceLeague, applyMeijinSeason, asAvatarMeijinSeason, createMeijinSeason, meijinRestOpen, settleMeijinRest, describeMeijinSeason, loadMeijinCareer, loadMeijinSeason, meijinDan,
   playMeijinSpectatorGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
@@ -4893,14 +4894,18 @@ function tournamentSeasonOf(game: RyuoGame | null) {
   return EVENT_PARTS[event].season(tournamentHosts[event].state());
 }
 /**
- * 竜王戦の次の相手の対策(学習対局。docs/design/home-next-adaptive-design.mdの13-5)。レーティングにも竜王戦にも数えない。
+ * 竜王戦・名人戦の次の相手の対策(学習対局。docs/design/home-next-adaptive-design.mdの13-5、名人戦はmeijin-design.mdの17-6)。レーティングにも大会にも数えない。
  * 相手の棋風と特殊能力・得意戦法で指し、盤の名札に「（対策）」を添える。
  */
-const ryuoCounter = ref<{ opponentId: string; label: string; key: string } | null>(null);
-const ryuoCounterOpponent = computed(() => (ryuoCounter.value ? ryuoSeason.value?.players?.[ryuoCounter.value.opponentId] ?? null : null));
+const ryuoCounter = ref<{ event?: "ryuo" | "meijin"; opponentId: string; label: string; key: string } | null>(null);
+const ryuoCounterOpponent = computed(() => {
+  if (!ryuoCounter.value) return null;
+  const season = ryuoCounter.value.event === "meijin" ? meijinSeason.value : ryuoSeason.value;
+  return season?.players?.[ryuoCounter.value.opponentId] ?? null;
+});
 /** 対策をした次の一局の印(期と次の一局の組)。 */
 const ryuoCounterDoneKey = ref(loadCounterKey(browserStorage()));
-const tournamentStartAt = ref<"select" | "season" | "meijin" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year">("select");
+const tournamentStartAt = ref<"select" | "season" | "meijin" | "meijin-season" | "ryuo" | "shoreikai" | "kenshukai" | "team" | "pro-year">("select");
 /** いまの竜王(名簿の竜王。プレイヤーが竜王ならnull)。竜王戦の入口の山で、七番勝負に顔を出す。 */
 const ryuoHolder = computed(() => {
   const roster = ryuoRoster.value;
@@ -6182,7 +6187,9 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
   const day = stage?.twoDay ? titleDay.value : null;
   const marks = [...(stage?.marks ?? []), win ? "win" : "loss"];
   const wins = marks.filter((mark) => mark === "win").length;
-  const decided = finishMilestone?.kind === "crown" ? (finishMilestone.seal === "防衛" ? "竜王防衛" : "竜王獲得")
+  // 名人戦の節目(meijin-milestone.mjs)は、竜王戦と同じ種類の名前を使うので、大会で言い分ける。
+  const meijin = tournamentEventOf(game.event) === "meijin";
+  const decided = !meijin && finishMilestone?.kind === "crown" ? (finishMilestone.seal === "防衛" ? "竜王防衛" : "竜王獲得")
     : finishCrowned ? (stage?.userRole === "名人" ? "名人防衛" : "名人獲得") : "";
   const label = stage?.shortLabel ?? stage?.label ?? game.label;
   const mate = win && finishMate.value ? { plies: finishMate.value.plies, from: finishMate.value.from } : null;
@@ -6197,8 +6204,8 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
   };
   if (!stage?.twoDay || !day) {
     // 番勝負(三番勝負など)のときだけ星を書く。ふつうの1局は、節目の言葉(「6組優勝」など)を書く。
-    const milestoneText = finishMilestone?.kind === "group" ? finishMilestone.title.replace(/！$/, "")
-      : finishMilestone?.kind === "challenger" ? "竜王挑戦" : "";
+    const milestoneText = ["group", "promote"].includes(finishMilestone?.kind ?? "") ? finishMilestone!.title.replace(/！$/, "")
+      : finishMilestone?.kind === "challenger" ? (meijin ? "名人挑戦" : "竜王挑戦") : "";
     const text = writeGameKansenki({
       eventText, label, venue, userName: playerDisplayName(playerName.value),
       opponentName: ryuoOpponent.value?.name ?? "相手", userColor: activePlayerColor.value, formations,
@@ -8752,12 +8759,12 @@ function startRyuoMatch() {
 }
 
 /**
- * 竜王戦の次の相手の対策(docs/design/home-next-adaptive-design.mdの13-5)。相手のLv・棋風・特殊能力と、相手の手番でいちばん多い戦法で、
- * 本番と同じ手番の学習対局を始める。レーティングにも竜王戦にも数えない。対策をしたことは、次の一局の印で覚える。
+ * 竜王戦・名人戦の次の相手の対策(docs/design/home-next-adaptive-design.mdの13-5)。相手のLv・棋風・特殊能力と、相手の手番でいちばん多い戦法で、
+ * 本番と同じ手番の学習対局を始める。レーティングにも大会にも数えない。対策をしたことは、次の一局の印で覚える。
  */
-function startRyuoCounter() {
-  const season = ryuoSeason.value;
-  const pending = ryuoView.value?.pending;
+function startEventCounter(event: "ryuo" | "meijin") {
+  const season = event === "meijin" ? meijinSeason.value : ryuoSeason.value;
+  const pending = (event === "meijin" ? meijinView.value : ryuoView.value)?.pending;
   const opponent = pending ? season?.players?.[pending.opponentId] : null;
   if (!season || !pending || !opponent) return;
   confirmDiscardSuspended(() => {
@@ -8774,12 +8781,10 @@ function startRyuoCounter() {
     // 本番と同じく、自分の作戦の指定はしない(作戦カードは対局中に開ける)。
     selectedStrategy.value = "";
     selectedCastle.value = "";
-    const plan = homeRyuoPlan.value;
-    ryuoCounter.value = { opponentId: opponent.id, label: pending.label ?? "", key: plan?.key ?? "" };
-    if (plan?.key) {
-      ryuoCounterDoneKey.value = plan.key;
-      saveCounterKey(browserStorage(), plan.key);
-    }
+    const key = counterKey(String(season.id ?? ""), pending);
+    ryuoCounter.value = { event, opponentId: opponent.id, label: pending.label ?? "", key };
+    ryuoCounterDoneKey.value = key;
+    saveCounterKey(browserStorage(), key);
     selectedPlayerColor.value = color;
     searchNodes.value = CPU_STRENGTH_PRESETS.find(({ level }) => level === opponent.level)?.value ?? DEFAULT_STRENGTH_VALUE;
     cpuStrategy.value = "random";
@@ -8787,7 +8792,7 @@ function startRyuoCounter() {
     cpuBishopPreference.value = "";
     cpuRookPreference.value = "";
     cpuTempoPreference.value = "";
-    const style = counterStyle(ryuoView.value?.pending?.opponent ?? opponent, color)?.style ?? null;
+    const style = counterStyle(pending.opponent ?? opponent, color)?.style ?? null;
     cpuStrategyDetailsOpen.value = Boolean(style);
     if (style) {
       cpuDetailedStrategy.value = style.strategy;
@@ -8803,10 +8808,19 @@ function openRyuoSeasonScreen() {
   tournamentOpen.value = true;
   if (ryuoSeason.value?.analysisQueue?.length) void ryuoStats.processQueue();
 }
-/** 対策の対局を終えて、本番(竜王戦の期の画面)へ。 */
+/** 名人戦の期の画面を開く(つぎはこれの「続きを指す」、対策の終局の「本番へ」)。期の途中でなければ、入口の五重塔。 */
+function openMeijinSeasonScreen() {
+  openTournamentAt(meijinSeason.value?.pending ? "meijin-season" : "meijin");
+}
+function openEventSeasonScreen(event: "ryuo" | "meijin") {
+  if (event === "meijin") openMeijinSeasonScreen();
+  else openRyuoSeasonScreen();
+}
+/** 対策の対局を終えて、本番(その大会の期の画面)へ。 */
 function goToRyuoFromCounter() {
+  const event = ryuoCounter.value?.event ?? "ryuo";
   leaveFinishedMatch();
-  openRyuoSeasonScreen();
+  openEventSeasonScreen(event);
 }
 
 // ---- 大会の統計のための、対局の裏での解析。対局用のエンジンとは別の、軽いエンジンで読む。
@@ -10214,7 +10228,7 @@ function openMatchSetup(kind: MatchKind) {
 
 /** タイトル画面の「大会」。大会の画面を開く。 */
 /** 大会の画面を、竜王戦か名人戦の入口で開く(期の途中なら、その期の画面)。 */
-function openTournamentAt(startAt: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year") {
+function openTournamentAt(startAt: "ryuo" | "meijin" | "meijin-season" | "shoreikai" | "kenshukai" | "team" | "pro-year") {
   tournamentStartAt.value = startAt;
   tournamentFromGame.value = false;
   tournamentOpen.value = true;
@@ -10860,14 +10874,14 @@ function homeTileClass(id: string) {
 type HomeSkinState = ReturnType<typeof loadHomeSkin>;
 
 type HomeNext = {
-  id: "resume" | "tutorial" | "match" | "tournament" | "ryuo-entry" | "meijin-entry" | "ryuo-season" | "ryuo-counter" | "problems" | "practice" | "discover";
+  id: "resume" | "tutorial" | "match" | "tournament" | "ryuo-entry" | "meijin-entry" | "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "problems" | "practice" | "discover";
   label: string; description: string;
   /** 立て直しのときの「香落ちで挑む」のLv。 */
   handicapLevel?: number | null;
   /** 立て直しの駒落ち(いちばん下の24級は飛車落ち、ほかは香落ち)。 */
   handicapId?: { id: string; label: string } | null;
   /** 主役でない方の小さな入口。竜王戦の期の途中の対策か続き、またはすぐ使えるコツ(21-14-4)。 */
-  sub?: { id: "ryuo-season" | "ryuo-counter" | "tips"; label: string } | null;
+  sub?: { id: "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "tips"; label: string } | null;
 };
 /** 竜王戦の期の途中の「つぎはこれ」(対策か続き。docs/design/home-next-adaptive-design.mdの13-3)。 */
 const homeRyuoPlan = computed(() => {
@@ -10880,8 +10894,34 @@ const homeRyuoPlan = computed(() => {
     seasonId: String(season.id ?? ""),
     gamesPlayed: season.userGames?.length ?? 0,
     lastGame: last ? { win: Boolean(last.win), opponentId: last.opponentId } : null,
-    counterDone: ryuoCounterDoneKey.value !== "" && ryuoCounterDoneKey.value === `${season.id}:${pending.opponentId}:${pending.label ?? ""}`,
+    counterDone: ryuoCounterDoneKey.value !== "" && ryuoCounterDoneKey.value === counterKey(String(season.id ?? ""), pending),
   });
+});
+/** 名人戦の期の途中の「つぎはこれ」(docs/design/meijin-design.mdの17-6)。 */
+const homeMeijinPlan = computed(() => {
+  const season = meijinSeason.value;
+  const pending = meijinView.value?.pending;
+  if (!season || !pending || season.phase === "done") return null;
+  const last = season.userGames?.at(-1) ?? null;
+  return meijinNextPlan({
+    view: meijinView.value,
+    seasonId: String(season.id ?? ""),
+    lastGame: last ? { win: Boolean(last.win), opponentId: last.opponentId } : null,
+    counterDone: ryuoCounterDoneKey.value !== "" && ryuoCounterDoneKey.value === counterKey(String(season.id ?? ""), pending),
+  });
+});
+/** 直前のレーティングの対局の大会(大会でなければ空)。 */
+const lastRatedEvent = computed(() => ratingState.value.history?.filter((entry: { opponentLevel?: number }) => Number.isFinite(entry?.opponentLevel)).at(-1)?.event ?? "");
+/** 「つぎはこれ」に出す、途中の大会の続き(竜王戦か名人戦)。両方が途中なら、直前に指した大会。 */
+const homeEventPlan = computed(() => {
+  const picked = pickEventPlan({ ryuo: homeRyuoPlan.value, meijin: homeMeijinPlan.value, lastRatedEvent: lastRatedEvent.value });
+  if (!picked) return null;
+  const meijin = picked.event === "meijin";
+  return {
+    ...picked,
+    opponent: (meijin ? meijinView.value : ryuoView.value)?.pending?.opponent ?? null,
+    spectator: Boolean((meijin ? meijinSeason.value : ryuoSeason.value)?.spectator),
+  };
 });
 /**
  * すぐ使えるコツの小さな入口(docs/design/nyumon-mode-design.mdの21-14-4)。強くなる道の1段目(教室で駒の動き)を終え、
@@ -10914,14 +10954,15 @@ const homeNextMain = computed<HomeNext>(() => {
       : "対局";
     return { id: "resume", label: "対局を再開", description: `中断した${what}（${suspendedMatch.value.moves}手目まで）` };
   }
-  // 竜王戦の期の途中: 次の相手の対策か、続きを指すか。主役でない方を小さな入口にする。
-  const ryuo = homeRyuoPlan.value;
-  // 観戦の期(エントリーの「対局: 観戦」)は、対策の練習を出さず、期の画面へ(「観戦する」で見る)。
-  if (ryuo && ryuoSeason.value?.spectator) return { id: "ryuo-season", label: ryuo.continue.title, description: ryuo.continue.reason, sub: null };
-  if (ryuo) {
-    return ryuo.main === "counter"
-      ? { id: "ryuo-counter", label: ryuo.counter.title, description: ryuo.counter.reason, sub: { id: "ryuo-season", label: ryuo.continue.sub } }
-      : { id: "ryuo-season", label: ryuo.continue.title, description: ryuo.continue.reason, sub: { id: "ryuo-counter", label: ryuo.counter.sub } };
+  // 竜王戦・名人戦の期の途中: 次の相手の対策か、続きを指すか。主役でない方を小さな入口にする。
+  const going = homeEventPlan.value;
+  if (going) {
+    const { event, plan, spectator } = going;
+    // 観戦の期(エントリーの「対局: 観戦」)は、対策の練習を出さず、期の画面へ(「観戦する」で見る)。
+    if (spectator) return { id: `${event}-season`, label: plan.continue.title, description: plan.continue.reason, sub: null };
+    return plan.main === "counter"
+      ? { id: `${event}-counter`, label: plan.counter.title, description: plan.counter.reason, sub: { id: `${event}-season`, label: plan.continue.sub } }
+      : { id: `${event}-season`, label: plan.continue.title, description: plan.continue.reason, sub: { id: `${event}-counter`, label: plan.counter.sub } };
   }
   // 大会への誘い(竜王戦に出よう・名人戦に出よう)。大会は主役なので、強くなる道の段を待たずに勧める。
   const invite = homeInvite.value;
@@ -10946,8 +10987,8 @@ const homeNextMain = computed<HomeNext>(() => {
     default:
       // 5段目: 実力と実績の見立て(初勝利の次・立て直し・連勝の挑戦・復習の1問・弱点の練習・昇級をかけた一局・ふだんの対局)。
       // 理由を1行で添える。
-      // 竜王戦の期を終えたばかりなら、次の期へ。
-      if (homeNextSeason.value) return { id: "tournament", label: homeNextSeason.value.title, description: homeNextSeason.value.reason };
+      // 竜王戦・名人戦の期を終えたばかりなら、次の期へ。
+      if (homeNextSeason.value) return { id: homeNextSeason.value.id, label: homeNextSeason.value.title, description: homeNextSeason.value.reason };
       if (plan.practice) return { id: "practice", label: plan.title, description: plan.reason };
       // ふだんの対局の場面だけ: まだ見ていない遊び(今日1局以上指したあと、3局ごと)と、その日初めての「今日の1局」。
       if (plan.kind === "normal") {
@@ -10999,7 +11040,7 @@ function openDiscovery(id: string) {
 /** 「つぎはこれ」の絵。弱点の練習は、行き先(教室・問題集)の絵にする。 */
 const homeNextIcon = computed(() => {
   const { id } = homeNext.value;
-  if (["tournament", "ryuo-entry", "meijin-entry", "ryuo-season", "ryuo-counter"].includes(id)) return "tournament";
+  if (["tournament", "ryuo-entry", "meijin-entry", "ryuo-season", "ryuo-counter", "meijin-season", "meijin-counter"].includes(id)) return "tournament";
   const via = id === "practice" ? playPlan.value.practice?.via : "";
   if (id === "problems" || via === "problems") return "problems";
   if (id === "tutorial" || via === "tutorial") return "tutorial";
@@ -11016,23 +11057,36 @@ const homeInvite = computed(() => tournamentInvite({
   grade: recommendedStrengthPreset.value.label,
   difficulty: ryuoDefaultDifficulty.value,
 }));
-/** 竜王戦の期を終えたあとの「次の期へ」(直前のレーティングの対局が竜王戦のとき)。 */
-const homeNextSeason = computed(() => {
+/** 竜王戦・名人戦の期を終えたあとの「次の期へ」(直前のレーティングの対局がその大会のとき)。 */
+const homeNextSeason = computed<{ id: "tournament" | "meijin-entry"; title: string; reason: string } | null>(() => {
+  const meijin = meijinNextSeasonPlan({
+    inSeason: playMeijinGoing.value, lastRatedEvent: lastRatedEvent.value,
+    seasons: meijinCareer.value.no ?? 0, no: meijinEntryNo.value, cls: meijinEntryClass.value,
+  });
+  if (meijin) return { id: "meijin-entry", ...meijin };
   const season = ryuoSeason.value;
-  const lastRated = ratingState.value.history?.filter((entry: { opponentLevel?: number }) => Number.isFinite(entry?.opponentLevel)).at(-1);
-  return ryuoNextSeasonPlan({
+  const ryuo = ryuoNextSeasonPlan({
     inSeason: Boolean(season?.pending) && season?.phase !== "done",
-    lastRatedEvent: lastRated?.event ?? "",
+    lastRatedEvent: lastRatedEvent.value,
     seasons: ryuoCareer.value.seasons ?? 0,
     group: ryuoCareer.value.group ?? 6,
     ryuo: ryuoCareer.value.champion === true,
   });
+  return ryuo ? { id: "tournament", ...ryuo } : null;
 });
+/** 途中の大会の「続きを指す」「○○対策」。ほかの行き先なら偽。 */
+function startEventNext(id: string) {
+  const match = /^(ryuo|meijin)-(season|counter)$/.exec(id);
+  if (!match) return false;
+  const event = match[1] as "ryuo" | "meijin";
+  if (match[2] === "counter") startEventCounter(event);
+  else openEventSeasonScreen(event);
+  return true;
+}
 function startHomeNextSub() {
   const sub = homeNext.value.sub;
-  if (sub?.id === "ryuo-counter") startRyuoCounter();
-  else if (sub?.id === "ryuo-season") openRyuoSeasonScreen();
-  else if (sub?.id === "tips") openTutorialTips();
+  if (sub?.id === "tips") openTutorialTips();
+  else if (sub) startEventNext(sub.id);
 }
 /**
  * 将棋教室を「すぐ使えるコツ」の地図で開く(21-14-4)。開いたコースは教室の記録に残る。
@@ -11049,8 +11103,7 @@ function openTutorialTips() {
 }
 function startHomeNext() {
   if (homeNext.value.id === "resume") resumeSuspendedMatch();
-  else if (homeNext.value.id === "ryuo-counter") startRyuoCounter();
-  else if (homeNext.value.id === "ryuo-season") openRyuoSeasonScreen();
+  else if (startEventNext(homeNext.value.id)) return;
   else if (homeNext.value.id === "discover" && homeDiscovery.value) openDiscovery(homeDiscovery.value.id);
   else if (homeNext.value.id === "tutorial") openTutorialLesson();
   else if (homeNext.value.id === "tournament") openTournamentScreen();
@@ -11163,9 +11216,9 @@ function onLazyLoadError(error: unknown) {
 const homeGreeting = computed(() => {
   if (loadNotice.value) return loadNotice.value;
   if (homeNext.value.id === "resume") return "さっきの対局、続きをしよう！";
-  const ryuoName = ryuoView.value?.pending?.opponent?.name ?? "";
-  if (homeNext.value.id === "ryuo-counter") return `${ryuoName}さんの対策、いっしょにしよう！`;
-  if (homeNext.value.id === "ryuo-season") return `次は${ryuoName}さんとの一局だね！`;
+  const nextName = homeEventPlan.value?.opponent?.name ?? "";
+  if (homeNext.value.id.endsWith("-counter")) return `${nextName}さんの対策、いっしょにしよう！`;
+  if (homeNext.value.id.endsWith("-season")) return `次は${nextName}さんとの一局だね！`;
   if (homeNext.value.id === "practice") return "いっしょに練習しよう！";
   if (homeNext.value.id === "discover") return "ほかにも遊べるよ！";
   if (homeNext.value.id === "ryuo-entry") return "腕だめしに、竜王戦に出てみよう！";
@@ -11259,7 +11312,7 @@ const homeTalkContext = computed(() => {
   const now = homeNow.value;
   const date = new Date(now);
   const state = partnerState.value;
-  const pending = ryuoView.value?.pending?.opponent;
+  const pending = homeEventPlan.value?.opponent;
   // 続けて遊んだ日の記録は、ホームの記録の帯と同じとき(refreshHomeProgress)に読み直す。
   void homeStreak.value;
   return {
@@ -11982,8 +12035,8 @@ function restoreLearningSettings(snapshot: { [key: string]: any }) {
   ryuoGame.value = restoredRyuo;
   const savedCounter = snapshot.ryuoCounter;
   ryuoCounter.value = matchKind.value === "learning" && savedCounter && typeof savedCounter.opponentId === "string"
-    && ryuoSeason.value?.players?.[savedCounter.opponentId]
-    ? { opponentId: savedCounter.opponentId, label: String(savedCounter.label ?? ""), key: String(savedCounter.key ?? "") }
+    && (savedCounter.event === "meijin" ? meijinSeason.value : ryuoSeason.value)?.players?.[savedCounter.opponentId]
+    ? { event: savedCounter.event === "meijin" ? "meijin" : "ryuo", opponentId: savedCounter.opponentId, label: String(savedCounter.label ?? ""), key: String(savedCounter.key ?? "") }
     : null;
   // 保存時の開始局面で棋譜を再生する。不正なSFENは復元全体を取り消す。
   const startSfen = typeof snapshot.startSfen === "string" ? snapshot.startSfen : props.initialSfen;

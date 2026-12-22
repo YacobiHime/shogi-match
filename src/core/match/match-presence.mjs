@@ -352,7 +352,7 @@ export function finishStamp({ win, milestone = null, event = 'ryuo', crowned = f
 }
 
 function baseFinishStamp({ milestone, event, crowned, weight, upset }) {
-  if (event === 'meijin' && crowned) return { seal: '名人', title: '名人になった！', size: 'big', confetti: true };
+  if (event === 'meijin' && crowned && !milestone) return { seal: '名人', title: '名人になった！', size: 'big', confetti: true };
   if (milestone) {
     const size = milestone.weight === 'max' ? 'big' : milestone.weight === 'big' ? 'mid' : 'small';
     return { seal: milestone.seal, title: milestone.title, size, confetti: milestone.weight === 'max' };

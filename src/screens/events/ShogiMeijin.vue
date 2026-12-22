@@ -104,8 +104,13 @@
       </header>
 
       <section class="meijin__main" :aria-label="showSeries ? '名人戦七番勝負' : `${view.clsLabel}の順位表`">
-        <div class="shogi-tournament__stagehead">
+        <div class="shogi-tournament__stagehead meijin__head">
           <h2>{{ showSeries ? "名人戦七番勝負" : `${view.clsLabel} 順位戦` }}</h2>
+          <!-- 狭い画面では、足場と順位表を同じ場所で切り替える(17-2)。広い画面では両方を出すので、切り替えは出さない。 -->
+          <div v-if="climb && !showSeries && !livePanel" class="shogi-tournament__view-switch meijin__switch" role="tablist" aria-label="道のりと順位表の切り替え">
+            <button type="button" role="tab" :aria-selected="!tableOpen" data-meijin-view="climb" @click="tableOpen = false">道のり</button>
+            <button type="button" role="tab" :aria-selected="tableOpen" data-meijin-view="table" @click="tableOpen = true">順位表</button>
+          </div>
           <p data-meijin-goal-line>{{ showSeries ? seriesNote : goalLine }}</p>
         </div>
         <p v-if="view.outlook.text && !showSeries" :class="['meijin__outlook', `meijin__outlook--${view.outlook.status}`]" data-meijin-outlook>
@@ -126,9 +131,10 @@
           title-name="名人"
           :journey-steps="afterWatch ? undefined : journeySteps ?? undefined"
         />
+        <template v-else>
+        <MeijinClimb v-if="climb" :class="['meijin__climb', { 'meijin__pane--hidden': tableShown }]" :climb="climb" :animate="climbing" @played="climbing = false" />
         <MeijinLeagueTable
-          v-else
-          class="meijin__table"
+          :class="['meijin__table', { 'meijin__pane--hidden': climb && !tableShown }]"
           :rows="view.rows"
           :rounds="view.rounds"
           :current-round="view.round"
@@ -138,7 +144,25 @@
           :live="liveRows"
           @watch="emit('live-open', $event)"
         />
+        </template>
       </section>
+
+      <!-- 勝って戻ったときの判子(17-3)。竜王戦の節目と同じ札。押すと閉じ、操作は止めない。 -->
+      <button
+        v-if="milestoneOpen && milestone"
+        type="button"
+        :class="['shogi-tournament__milestone', `shogi-tournament__milestone--${milestone.weight}`]"
+        role="status"
+        aria-live="polite"
+        data-milestone
+        @click="milestoneOpen = false"
+      >
+        <span class="shogi-tournament__milestone-seal" aria-hidden="true">{{ milestone.seal }}</span>
+        <span class="shogi-tournament__milestone-text">
+          <strong>{{ milestone.title }}</strong>
+          <small>{{ milestone.sub }}</small>
+        </span>
+      </button>
 
       <!-- 分身の回戦の中継ボード(docs/design/tournament-relay-design.mdの22章)。リーグ表の上で、同じ回戦の対局が同時に進む。 -->
       <RelayLivePanel
@@ -269,6 +293,21 @@
       </div>
     </div>
 
+    <!-- 最終局の一斉対局(17-4)。自分の最終局を指して戻ったときだけ。 -->
+    <div v-else-if="screen === 'final' && view && finalDay" class="shogi-tournament__stage shogi-tournament__stage--meijin" data-meijin-screen="final">
+      <header class="shogi-tournament__topbar meijin__topbar">
+        <button type="button" class="shogi-tournament__topbar-back" :aria-label="backLabel" data-meijin-back @click="topBack">
+          <span aria-hidden="true">←</span><span class="shogi-tournament__topbar-back-text">{{ backLabel }}</span>
+        </button>
+        <span class="shogi-tournament__seal" aria-hidden="true">名</span>
+        <div class="shogi-tournament__topbar-title">
+          <h1 id="shogi-tournament-title">{{ view.title }}</h1>
+          <p class="shogi-tournament__topbar-sub">{{ view.clsLabel }} 最終局</p>
+        </div>
+      </header>
+      <MeijinFinalDay :day="finalDay" :next-text="finalNextText" :asset-base-url="assetBaseUrl" @done="leaveFinalDay" />
+    </div>
+
     <!-- 結果 -->
     <div v-else-if="screen === 'result' && view?.result" class="shogi-tournament__stage shogi-tournament__stage--entry meijin__framed" data-meijin-screen="result">
       <header class="shogi-tournament__topbar meijin__topbar">
@@ -282,7 +321,7 @@
         </div>
       </header>
       <div class="shogi-tournament__mapwrap">
-        <MeijinPagoda :current="entryClass" :holder-name="holderName" :headroom="110" />
+        <MeijinPagoda :current="entryClass" :from="pagodaFrom" :holder-name="holderName" :headroom="110" @landed="onPagodaLanded" />
         <div class="shogi-tournament__logo">
           <span class="shogi-tournament__seal" aria-hidden="true">名</span>
           <strong>{{ view.title }}</strong>
@@ -309,8 +348,10 @@
 
 <script setup lang="ts">
 import { difficultyName, difficultyOptions, rankTag } from "../../core/world/tournament-world.mjs";
-import { computed, ref, watch, type PropType } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import MeijinPagoda from "./MeijinPagoda.vue";
+import MeijinClimb from "./MeijinClimb.vue";
+import MeijinFinalDay from "./MeijinFinalDay.vue";
 import MeijinLeagueTable, { type LeagueRow, type LiveRow } from "./MeijinLeagueTable.vue";
 import RelayLivePanel, { type LivePanelView } from "../relay/RelayLivePanel.vue";
 import RyuoSeries, { type SeriesView } from "./RyuoSeries.vue";
@@ -323,6 +364,10 @@ import PowerScouter from "../parts/PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import { MEASURE_PICKER_ACTION } from "../../core/skill/skill-estimate.mjs";
 import { CLASS_LABELS, CLASS_RULES, MEIJIN_OUTCOME_TEXT, MEIJIN_SCALES, meijinGoalLine, meijinScale } from "../../core/events/meijin.mjs";
+import { meijinClimb } from "../../core/events/meijin-climb.mjs";
+import { meijinFinalDay } from "../../core/events/meijin-final-day.mjs";
+import { meijinMilestone } from "../../core/events/meijin-milestone.mjs";
+import { createMoveSoundPlayer } from "../../core/effects/move-sound";
 import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "../../core/events/ryuo/ryuo-strength.mjs";
 import { HANANE_SPRITE } from "../../core/events/ryuo/ryuo-story.mjs";
 import { LEARNING_ASSIST_LIMITS } from "../../core/match/learning-setup.mjs";
@@ -353,6 +398,11 @@ const props = defineProps({
   /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<MeijinView | null>, default: null },
+  /** 期の保存の形。今期の足場・節目の判子・最終局の一斉対局(docs/design/meijin-design.mdの17章)を、ここから読む。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  season: { type: Object as PropType<any>, default: null },
+  /** 自分の対局のあとの、同じ回戦の中継ボードを見ている(35章)。見終わって期が進むまで、足場と判子を待つ。 */
+  waiting: { type: Boolean, default: false },
   /** 棋士の名簿(名鑑と同じもの)。次の相手の「くわしく」に名鑑の中身を出す。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   roster: { type: Object as PropType<any>, default: null },
@@ -379,6 +429,8 @@ const props = defineProps({
   suspendedMoves: { type: Number as PropType<number | null>, default: null },
   /** 対局から戻ったとき。進行中の期の画面を直接開く(大会の選択から来たときは、入口の五重塔から)。 */
   openSeason: { type: Boolean, default: false },
+  /** 対局から戻ってきた(足場を登る・判子・最終局の一斉対局を1回だけ見せる)。 */
+  fromGame: { type: Boolean, default: false },
   /** 対局中継を見られる(棋譜を作るエンジンがある)。 */
   relayAvailable: { type: Boolean, default: false },
   /** 分身の回戦の中継ボードの欄(22章)。ボードを見ていないときはnull。 */
@@ -435,7 +487,7 @@ const inProgress = computed(() => Boolean(props.view && !props.view.result));
  * 画面は3つで、入口(五重塔)が名人戦の中の起点。期の画面と結果は入口の1つ先で、左上の戻るは入口へ、
  * 入口の戻るは大会の選択へ(どの画面も同じ場所に、行き先を書いた戻るを置く。docs/design/meijin-design.mdの15章)。
  */
-const screen = ref<"entry" | "season" | "result">(
+const screen = ref<"entry" | "season" | "final" | "result">(
   props.view?.result && !props.view.resultSeen ? "result" : props.openSeason && props.view && !props.view.result ? "season" : "entry",
 );
 const backLabel = computed(() => "戻る");
@@ -450,8 +502,67 @@ function topBack() {
     endAfter();
     return;
   }
+  // 一斉対局(17-4)は、結果か期の画面の手前の1回だけの場面。戻るは先へ進む。
+  if (screen.value === "final") {
+    leaveFinalDay();
+    return;
+  }
   if (screen.value === "result") emit("result-seen");
   screen.value = "entry";
+}
+
+// ---- 今期の足場・節目の判子・最終局の一斉対局(docs/design/meijin-design.mdの17章)
+const climb = computed(() => meijinClimb(props.season));
+const milestone = computed(() => meijinMilestone(props.season));
+const finalDay = computed(() => meijinFinalDay(props.season));
+/** 狭い画面で、足場の代わりに順位表を出しているか。同じ回戦の中継ボードは表の上で進むので、そのあいだは表。 */
+const tableOpen = ref(false);
+const tableShown = computed(() => tableOpen.value || Boolean(props.livePanel));
+/** 足場の駒を、前の段から動かす。 */
+const climbing = ref(false);
+const milestoneOpen = ref(false);
+const sounds = createMoveSoundPlayer(() => props.assetBaseUrl);
+const arrivalTimers: ReturnType<typeof setTimeout>[] = [];
+const playedCount = computed(() => props.season?.userGames?.length ?? 0);
+/** 対局を1つ終えて戻った(中継ボードがあれば、見終わったあと)。最終局なら一斉対局、期が終われば結果、ほかは足場を登る。 */
+function arrive() {
+  if (finalDay.value) {
+    screen.value = "final";
+    return;
+  }
+  if (props.view?.result) {
+    if (!props.season?.spectator) screen.value = "result";
+    return;
+  }
+  screen.value = "season";
+  tableOpen.value = false;
+  const last = props.season?.userGames?.at(-1);
+  climbing.value = last?.kind === "league";
+  milestoneOpen.value = Boolean(milestone.value);
+  if (milestoneOpen.value) {
+    arrivalTimers.push(setTimeout(() => sounds.play("stamp"), 630), setTimeout(() => { milestoneOpen.value = false; }, 3200));
+  } else if (climbing.value && last?.win) arrivalTimers.push(setTimeout(() => sounds.play("climb"), 350));
+}
+onMounted(() => {
+  if (props.fromGame && !props.waiting && playedCount.value) arrive();
+});
+watch(() => [props.season?.id, playedCount.value] as const, ([id, count], [beforeId, before]) => {
+  if (id === beforeId && count === before + 1) arrive();
+});
+onBeforeUnmount(() => arrivalTimers.forEach(clearTimeout));
+const finalNextText = computed(() => (props.view?.pending?.kind === "playoff" ? "プレーオフへ" : props.view?.pending ? "名人戦七番勝負へ" : "結果へ"));
+function leaveFinalDay() {
+  screen.value = props.view?.result ? "result" : "season";
+}
+/** 結果の五重塔で、駒が登り(下り)はじめる階(17-5)。見終えた期は動かさない。 */
+const pagodaFrom = computed<"C2" | "C1" | "B2" | "B1" | "A" | "meijin" | "">(() => {
+  const view = props.view;
+  if (!view?.result || view.resultSeen) return "";
+  return view.mode === "defense" ? "meijin" : view.cls as "C2" | "C1" | "B2" | "B1" | "A";
+});
+/** 登って着いたときだけ、判子の音を鳴らす(下りたときは鳴らさない)。 */
+function onPagodaLanded(up: boolean) {
+  if (up) sounds.play("stamp");
 }
 
 // ---- 入口と設定
@@ -707,6 +818,24 @@ defineExpose({ goBack, closeLiveSheet });
   background: #1e2d3d;
 }
 .shogi-game .meijin__table { flex: 1 1 0; }
+/* 見出しの行の右に、足場と順位表の切り替え。広い画面では両方を出す(17-2)。 */
+.shogi-game .meijin__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.6rem; }
+.shogi-game .meijin__head p { grid-column: 1 / -1; }
+.shogi-game .meijin__head .meijin__switch { grid-area: auto; z-index: auto; margin: 0; padding: 0.15rem; }
+.shogi-game .meijin__head .meijin__switch button { padding: 0 0.8rem; }
+.shogi-game .meijin__climb { flex: 1 1 0; }
+@media (max-width: 599.98px) {
+  .shogi-game .meijin__pane--hidden { display: none; }
+}
+@media (min-width: 600px) {
+  .shogi-game .meijin__head .meijin__switch { display: none; }
+  .shogi-game .meijin__climb { flex: 0 0 clamp(8.5rem, 24vh, 14rem); }
+}
+@media (min-width: 600px) and (max-height: 600px) {
+  .shogi-game .meijin__head .meijin__switch { display: flex; }
+  .shogi-game .meijin__climb { flex: 1 1 0; }
+  .shogi-game .meijin__pane--hidden { display: none; }
+}
 .shogi-game .meijin__series { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 .shogi-game .meijin__outlook {
   margin: 0;
@@ -723,7 +852,8 @@ defineExpose({ goBack, closeLiveSheet });
 .shogi-game .meijin__outlook--out b { display: none; }
 .shogi-game .meijin__stamp {
   justify-self: start;
-  margin: 0;
+  align-self: flex-start;
+  margin: 0.3rem 0 0.2rem 0.3rem;
   padding: 0.2rem 0.9rem;
   border: 3px solid #fffcf4;
   color: #fffcf4;

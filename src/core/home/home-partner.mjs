@@ -74,7 +74,7 @@ export function daysAway(playedDays, today) {
  */
 export function nextTopic({ nextId = '', opponent = '', opponentStory = '' } = {}) {
   if (nextId === 'resume') return { key: 'next-resume', opponent: '' };
-  if (['ryuo-season', 'ryuo-counter'].includes(nextId)) {
+  if (['ryuo-season', 'ryuo-counter', 'meijin-season', 'meijin-counter'].includes(nextId)) {
     if (opponentStory === 'hanane') return { key: 'next-rival', opponent };
     if (opponentStory === 'yoshihiko') return { key: 'next-father', opponent };
     if (opponent) return { key: 'next-opponent', opponent };

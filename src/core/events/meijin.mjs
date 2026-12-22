@@ -47,7 +47,10 @@ const CLASS_DAN = Object.freeze({ C2: '四段', C1: '五段', B2: '六段', B1: 
 const DAN_ORDER = Object.freeze(['四段', '五段', '六段', '七段', '八段', '九段']);
 
 const classIndex = (cls) => MEIJIN_CLASSES.indexOf(cls);
-const upperClass = (cls) => MEIJIN_CLASSES[classIndex(cls) - 1] ?? null;
+/** 1つ上のクラス(A級はnull)。 */
+export const upperClass = (cls) => MEIJIN_CLASSES[classIndex(cls) - 1] ?? null;
+/** 昇級(A級は挑戦)できる人数。 */
+export const promotionSlots = (cls) => (cls === 'A' ? 1 : CLASS_RULES[cls]?.promote ?? 0);
 const lowerClass = (cls) => MEIJIN_CLASSES[classIndex(cls) + 1] ?? null;
 
 function shuffle(rng, list) {
@@ -488,14 +491,23 @@ export function standings(season) {
  * @returns {{ status: 'clinched' | 'self' | 'others' | 'out' | 'none', slots: number, rivals: string[] }}
  */
 export function promotionOutlook(season, id = USER_ID) {
-  const rule = CLASS_RULES[season.cls];
-  const slots = season.cls === 'A' ? 1 : rule.promote;
-  const records = seasonRecords(season);
+  return outlookOf(season.cls, seasonRecords(season), id);
+}
+
+/**
+ * 成績の表から見た、昇級(A級は挑戦)の見通し(promotionOutlookの中身)。最終局の一斉対局で、1局届くごとの見通しにも使う。
+ * @param {string} cls
+ * @param {Record<string, { wins: number, remaining: number, rank: number }>} records
+ * @param {string} [id]
+ * @returns {{ status: 'clinched' | 'self' | 'others' | 'out' | 'none', slots: number, rivals: string[] }}
+ */
+export function outlookOf(cls, records, id = USER_ID) {
+  const slots = promotionSlots(cls);
   const me = records[id];
   if (!me || !slots) return { status: 'none', slots, rivals: [] };
   const best = me.wins + me.remaining;
   const worst = me.wins;
-  const tieBeats = (other) => (season.cls === 'A' ? false : other.rank < me.rank);
+  const tieBeats = (other) => (cls === 'A' ? false : other.rank < me.rank);
   const beats = (wins, other, target) => wins > target || (wins === target && tieBeats(other));
   const others = Object.entries(records).filter(([other]) => other !== id);
   const canPass = others.filter(([, other]) => beats(other.wins + other.remaining, other, best));
