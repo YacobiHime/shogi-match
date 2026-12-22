@@ -1168,7 +1168,11 @@ describe("match screen regressions", () => {
   it("縦向きと横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/design/home-roadmap-design.mdの9章)", () => {
     expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
     expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homeShape\.value === "tall" \|\| \(homeWide\.value && !homeClassic\.value\)\)\)/);
-    // 今までの形(9-20)は、メニューとノートの設定のどちらからも切り替えられる。
+    // 今までの形(9-20)は、メニュー・コレクション・ノートの設定のどこからでも切り替えられる。
+    // メニューは、相棒が立たない横向きのホームにもある(左の列。9-23)。ここで消すと、新しい形に戻せなくなる。
+    expect(source).toMatch(/<button v-if="!homeStage"[^>]*data-home-menu-open @click="openRailMenu"/);
+    expect(source).toMatch(/<div v-if="homeMenuOpen" class="shogi-stage__veil"/);
+    expect(source).toMatch(/<button v-if="homeShape"[^>]*data-home-layout-toggle/);
     expect(source).toMatch(/data-home-layout-toggle @click="setHomeLayout\(otherHomeLayout\(homeSkin\.layout\)\.id\)"/);
     expect(source).toMatch(/@home-layout="setHomeLayout"/);
     expect(source).toMatch(/:is="homeClassic \? HomeClassic : HomeLobby"/);

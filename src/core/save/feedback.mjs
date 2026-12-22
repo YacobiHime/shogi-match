@@ -44,7 +44,7 @@ export const FEEDBACK_TEXT = Object.freeze({
   empty: '何か書いてから送ってね',
   limit: `送れるのは1日${FEEDBACK_DAILY}回までだよ。また明日ね`,
   open: '意見を送る',
-  noteLine: 'このゲームへの意見や困ったことを、作っている人に送れます。',
+  noteLine: '困ったことやほしい機能を、作者に届けます',
 });
 
 const today = (now) => new Date(now).toISOString().slice(0, 10);

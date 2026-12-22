@@ -844,6 +844,30 @@
 
           <section v-else-if="albumView === 'themes'" v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-themes" data-album-themes>
             <h2 id="shogi-note-themes">着せ替え</h2>
+            <!-- ホームの形(docs/design/home-roadmap-design.mdの9-23)。盤や駒と同じように、見本を押すとその場で替わる。印がなくても、はじめから両方使える。 -->
+            <div v-if="homeLayout" class="shogi-note__themes shogi-note__homes" role="radiogroup" aria-label="ホームの形" data-note-homes>
+              <p class="shogi-note__subhead">ホームの形<small>ホームに戻ると替わっているよ</small></p>
+              <ul>
+                <li v-for="layout in HOME_LAYOUTS" :key="layout.id">
+                  <button
+                    type="button"
+                    role="radio"
+                    class="shogi-note__theme"
+                    :aria-checked="layout.id === homeLayout"
+                    :data-note-home="layout.id"
+                    @click="emit('home-layout', layout.id)"
+                  >
+                    <span class="shogi-note__home-pic" :class="`shogi-note__home-pic--${layout.id}`" aria-hidden="true">
+                      <HomeBackdrop :bg="layout.id === 'classic' ? 'clock' : homeBackground" :asset-base-url="assetBaseUrl" thumb />
+                      <img :src="`${assetBaseUrl}/characters/${layout.id === 'classic' ? 'yakobihime-mini.webp?v=4' : homePicFace}`" alt="">
+                      <i></i>
+                    </span>
+                    <span>{{ layout.label }}</span>
+                    <small>{{ layout.id === homeLayout ? "使用中" : "押すと替わる" }}</small>
+                  </button>
+                </li>
+              </ul>
+            </div>
             <div v-for="group in themeGroups" :key="group.kind" class="shogi-note__themes" role="radiogroup" :aria-label="group.label">
               <p class="shogi-note__subhead">{{ group.label }}</p>
               <ul>
@@ -936,11 +960,18 @@
           棋力の調整に使う項目。棋力を測るのは「まとめ」のボタンだけにする(重ねて置かない。8-3)。
         -->
         <section v-if="tab === 'settings'" id="shogi-note-pane-settings" class="shogi-note__panel shogi-note__panel--fit shogi-note__settings" role="tabpanel" aria-label="設定">
-          <!-- ホームの形(docs/design/home-roadmap-design.mdの9-20)。横向きの今までの形には≡のメニューがないので、どのホームからも来られるここにも置く。 -->
-          <p v-if="homeLayout" class="shogi-note__hint shogi-note__stats-line" data-note-home-layout>
-            ホームは{{ HOME_LAYOUTS.find(({ id }) => id === homeLayout)?.label }}です。
-            <button type="button" class="shogi-note__link" data-note-home-layout-toggle @click="emit('home-layout', otherHomeLayout(homeLayout).id)">{{ otherHomeLayout(homeLayout).label }}にする</button>
-          </p>
+          <!-- ホームの形(docs/design/home-roadmap-design.mdの9-23)と、開発者に意見を送る(docs/design/feedback-design.md。公式の公開先だけ)。小さな文字では気づけないので、大きなボタンにする。 -->
+          <div v-if="homeLayout || feedbackAvailable" class="shogi-note__doors">
+            <button v-if="homeLayout" type="button" class="shogi-note__door" data-note-home-layout-toggle @click="emit('home-layout', otherHomeLayout(homeLayout).id)">
+              <HomeIcon name="layout" />
+              <span>ホームを{{ otherHomeLayout(homeLayout).label }}にする<small>いまは{{ HOME_LAYOUTS.find(({ id }) => id === homeLayout)?.label }}</small></span>
+            </button>
+            <button v-if="feedbackAvailable" type="button" class="shogi-note__door" data-note-feedback-open @click="emit('feedback')">
+              <HomeIcon name="mail" />
+              <span>{{ FEEDBACK_TEXT.open }}<small>{{ FEEDBACK_TEXT.noteLine }}</small></span>
+              <i aria-hidden="true">›</i>
+            </button>
+          </div>
           <!-- 棋力テストの答えを名前なしで送るか(公式の公開先だけ。docs/design/skill-assessment-design.mdの7-2)。 -->
           <section v-if="skillDataAvailable" class="shogi-note__card shogi-note__card--minor" data-note-skill-data>
             <h2>答えを送って、問題を良くする</h2>
@@ -952,17 +983,6 @@
               <button type="button" class="shogi-note__button" :class="{ 'shogi-note__button--ghost': skillDataConsent === 'yes' }" :aria-pressed="skillDataConsent !== 'yes'" @click="emit('skill-data-consent', 'no')">送らない</button>
             </div>
           </section>
-
-          <!-- 遊んでいる人の数(名前なし。1日に開いた日と遊んだモードだけ。公式の公開先だけ。docs/design/play-stats-design.md)。 -->
-          <p v-if="playStatsAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-play-stats>
-            遊んだ日とモードを名前なしで数えています。
-            <button type="button" class="shogi-note__link" :aria-pressed="!playStatsOptOut" @click="emit('play-stats-opt-out', !playStatsOptOut)">{{ playStatsOptOut ? "数える" : "数えない" }}</button>
-          </p>
-          <!-- 開発者に意見を送る(docs/design/feedback-design.md)。公式の公開先だけ。 -->
-          <p v-if="feedbackAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-feedback>
-            {{ FEEDBACK_TEXT.noteLine }}
-            <button type="button" class="shogi-note__link" data-note-feedback-open @click="emit('feedback')">{{ FEEDBACK_TEXT.open }}</button>
-          </p>
 
           <section class="shogi-note__card shogi-note__card--minor">
             <h2>段級位を申告する</h2>
@@ -983,6 +1003,12 @@
               <button type="button" class="shogi-note__button" :disabled="!declareLabel" @click="declare">申告して設定</button>
             </div>
           </section>
+
+          <!-- 遊んでいる人の数(名前なし。1日に開いた日と遊んだモードだけ。公式の公開先だけ。docs/design/play-stats-design.md)。 -->
+          <p v-if="playStatsAvailable" class="shogi-note__hint shogi-note__stats-line" data-note-play-stats>
+            遊んだ日とモードを名前なしで数えています。
+            <button type="button" class="shogi-note__link" :aria-pressed="!playStatsOptOut" @click="emit('play-stats-opt-out', !playStatsOptOut)">{{ playStatsOptOut ? "数える" : "数えない" }}</button>
+          </p>
 
           <!--
             CPUのレベルごとの成績。申告中なら、申告した棋力での成績を同じ札の下に続ける(札を1枚にして、小さいスマホでも1画面に収める。8-6)。
@@ -1097,6 +1123,8 @@ import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
 import { myAbilityProfile, myRepertoire } from "../../core/progress/my-abilities.mjs";
 import { difficultyName, worldDifficultyText } from "../../core/world/tournament-world.mjs";
 import { HOME_LAYOUTS, otherHomeLayout } from "../../core/home/home-skin.mjs";
+import HomeBackdrop from "../home/HomeBackdrop.vue";
+import HomeIcon from "../home/HomeIcon.vue";
 import { ABILITIES, abilityRank, abilityValues } from "../../core/world/player-abilities.mjs";
 import { HANANE } from "../../core/events/ryuo/ryuo-story.mjs";
 import { CPU_STRENGTH_PRESETS } from "../../core/ai/strength-settings.mjs";
@@ -1241,6 +1269,8 @@ const props = defineProps({
   feedbackAvailable: { type: Boolean, default: false },
   /** ホームの形(core/home/home-skin.mjsのHOME_LAYOUTS)。ホームのない表示では空。 */
   homeLayout: { type: String, default: "" },
+  /** 新しい形のホームの背景(コレクションの「ホームの形」の見本)。 */
+  homeBackground: { type: String, default: "star" },
   /** 中継の棋譜を作るエンジン(研究ノートから中継を開くのに使う。24-5)。 */
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
 });
@@ -1269,8 +1299,8 @@ const TABS = [
   { id: "style", label: "戦型", short: "戦型", description: "得意な戦法・囲いと使用率" },
   { id: "tournament", label: "大会", short: "大会", description: "棋戦の歩み・賞状・観戦記" },
   { id: "book", label: "棋士名鑑", short: "名鑑", description: "棋士と、あなたとの対戦" },
-  { id: "collection", label: "コレクション", short: "コレクション", description: "集めた印と着せ替え" },
-  { id: "settings", label: "設定", short: "設定", description: "段級位の申告と、Lvごとの成績" },
+  { id: "collection", label: "コレクション", short: "コレクション", description: "集めた印・着せ替え・ホーム" },
+  { id: "settings", label: "設定", short: "設定", description: "ホームの形・段級位の申告" },
 ] as const;
 type TabId = typeof TABS[number]["id"];
 const TAB_STORAGE_KEY = "yacobihime:shogi-match:note-tab";
@@ -1441,6 +1471,8 @@ const partnerRows = computed(() => partnerCards(partnerStateNote.value).map((car
   const face = PARTNER_FACE_FILES[card.id];
   return { ...card, face: `${props.assetBaseUrl}/characters/${face.file}`, faceKind: face.kind };
 }));
+/** ホームの形の見本に立つ相棒。 */
+const homePicFace = computed(() => PARTNER_FACE_FILES[partnerRows.value.find((card) => card.selected)?.id ?? "yakobihime"].file);
 function choosePartnerCard(id: string) {
   const next = choosePartner(partnerStateNote.value, id);
   if (next === partnerStateNote.value) return;
@@ -2282,9 +2314,16 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__album-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 0.4rem 0.8rem; padding: 0.6rem 0.8rem; }
   .shogi-game .shogi-note__album-head .shogi-note__gauge-text { font-size: 0.8em; }
   .shogi-game .shogi-note__album-head .shogi-note__gauge-text img { width: 1.6rem; height: 1.6rem; }
-  .shogi-game .shogi-note__album-switch button { min-height: 44px; font-size: 0.88em; }
+  .shogi-game .shogi-note__album-switch { grid-template-columns: auto auto auto; }
+  .shogi-game .shogi-note__album-switch button { min-height: 44px; padding: 0 0.2em; font-size: 0.88em; }
+  /* 着せ替え: 見出しは上の切り替えと同じ名前なので省き、ホームの形の見本を低くして、1画面目で押せるようにする。 */
+  .shogi-game #shogi-note-themes { display: none; }
+  .shogi-game .shogi-note__home-pic { height: 3.2rem; }
   .shogi-game .shogi-note__album > .shogi-note__hint:first-child { display: none; }
   .shogi-game .shogi-note__card.shogi-note__album { padding: 0.5rem 0.6rem; }
+  @media (max-width: 480px) {
+    .shogi-game .shogi-note__album-head { grid-template-columns: minmax(0, 1fr); }
+  }
   /* いちばん背の低いスマホでも中身の欄を動かさないよう、カードの枠のいちばん低い高さを少し下げる(カードの枠の中は動く)。 */
   .shogi-game .shogi-note__panel--album.shogi-note__panel--fit > :last-child { min-height: 4.5rem; }
 }
@@ -2302,8 +2341,8 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__settings .shogi-note__card { padding: 0.75rem 0.85rem; gap: 0.5rem; }
 }
 @media (min-width: 760px) {
-  .shogi-game .shogi-note__panel.shogi-note__settings { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; align-items: start; }
-  .shogi-game .shogi-note__settings > .shogi-note__level-card { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+  .shogi-game .shogi-note__panel.shogi-note__settings { grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; align-items: start; }
+  .shogi-game .shogi-note__settings > .shogi-note__level-card { grid-column: 2; grid-row: 2 / span 3; align-self: stretch; }
 }
 /* 背の低い画面(小さいスマホ・横向きのスマホ): 説明の続き(補足)を省き、札の余白を詰めて1画面に収める(U:7-5の③)。 */
 @media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 500px) {
@@ -2312,6 +2351,16 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__panel.shogi-note__settings { gap: 0.45rem; }
   .shogi-game .shogi-note__settings .shogi-note__card { padding: 0.55rem 0.75rem; gap: 0.35rem; }
   .shogi-game .shogi-note__settings .shogi-note__hint { line-height: 1.4; }
+}
+/* 中身が入りきらない大きさでは、設定の欄を縦に送れる。 */
+.shogi-game .shogi-note__panel.shogi-note__settings { overflow-y: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+/* スマホの縦と背の低い横では、大きなボタンの2つを横に並べて説明を省く。 */
+@media (max-width: 759px), (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-note__settings > .shogi-note__level-card { min-height: 9rem; }
+  .shogi-game .shogi-note__settings .shogi-note__doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+  .shogi-game .shogi-note__settings .shogi-note__door { grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; min-height: 48px; padding: 0.2rem 0.6rem; font-size: 0.9em; line-height: 1.25; }
+  .shogi-game .shogi-note__settings .shogi-note__door :is(small, i) { display: none; }
+  .shogi-game .shogi-note__settings .shogi-note__door .home-icon { width: 1.4rem; height: 1.4rem; }
 }
 /* 送る・送らないは、同じ幅で横に並べる(片方だけ細くならない)。 */
 .shogi-game .shogi-note__settings .shogi-note__declare .shogi-note__button { justify-self: stretch; width: 100%; }
@@ -2581,11 +2630,11 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__button:not(:disabled):active { box-shadow: none; transform: translateY(3px); }
 .shogi-game .shogi-note__button--ghost { justify-self: start; width: auto; border-width: 1px; font-weight: 700; }
 .shogi-game .shogi-note__button:disabled { opacity: 0.45; cursor: default; }
-.shogi-game .shogi-note__stats-line { margin: 0; padding: 0 0.25rem; }
-/* 遊んでいる人の数を止める小さな文字のボタン(設定の奥の控えめな項目。docs/design/play-stats-design.md)。 */
+.shogi-game .shogi-note__stats-line { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0; padding: 0 0.25rem; }
+/* 遊んでいる人の数を止めるボタン(設定の奥の控えめな項目。押す所は44px。docs/design/play-stats-design.md)。 */
 .shogi-game .shogi-note__link {
-  display: inline; min-height: 0; margin: 0 0 0 0.3em; padding: 0.1em 0.2em; border: 0; border-radius: 4px;
-  background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+  min-height: 44px; margin: 0; padding: 0 1em; border: 1px solid rgba(255, 252, 244, 0.45); border-radius: 0.6rem;
+  background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
 
 /* ===== タブ ===== */
@@ -2911,6 +2960,46 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__effect--momiji .shogi-note__effect-swatch { background: radial-gradient(circle at 35% 40%, #f36b3b 0 14%, transparent 15%), radial-gradient(circle at 65% 65%, #b8281c 0 12%, transparent 13%), linear-gradient(135deg, #c79b5d, #e2c08a); box-shadow: none; }
 .shogi-game .shogi-note__effect--kin .shogi-note__effect-swatch { background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 227, 163, 0.95) 0deg 10deg, #8a6a3f 10deg 30deg); box-shadow: inset 0 0 0 2px rgba(23, 38, 50, 0.6); }
 .shogi-game .shogi-note__theme--locked .shogi-note__effect-swatch { filter: grayscale(1) brightness(0.55); }
+
+/* ホームの形の見本(docs/design/home-roadmap-design.mdの9-23)。背景と相棒の本物の絵を小さく重ね、下に帯。 */
+.shogi-game .shogi-note__homes ul { grid-template-columns: repeat(2, minmax(0, 12rem)); }
+.shogi-game .shogi-note__home-pic { position: relative; display: block; overflow: hidden; width: 100%; height: 5rem; border-radius: 0.3rem; background: #1d303f; }
+.shogi-game .shogi-note__home-pic > img { position: absolute; bottom: 0; left: 50%; width: auto; height: 100%; border-radius: 0; object-fit: contain; translate: -50% 0; }
+.shogi-game .shogi-note__home-pic--classic > img { bottom: 12%; height: 74%; image-rendering: pixelated; }
+.shogi-game .shogi-note__home-pic > i { position: absolute; right: 0; bottom: 0; left: 0; height: 14%; background: rgba(15, 26, 35, 0.92); }
+.shogi-game .shogi-note__homes .shogi-note__theme[aria-checked="true"] small { color: var(--note-gold); font-weight: 800; }
+
+/* 背の低い横画面では、見本を名前の左に小さく置いて、送らなくても押せるようにする。 */
+@media (orientation: landscape) and (max-height: 380px) {
+  .shogi-game .shogi-note__homes .shogi-note__theme { grid-template-columns: 4.5rem minmax(0, 1fr); justify-items: start; gap: 0 0.6rem; min-height: 44px; padding: 0.25rem 0.4rem; text-align: left; }
+  .shogi-game .shogi-note__home-pic { grid-row: 1 / span 2; height: 2.4rem; }
+}
+
+/* 設定のいちばん上の大きなボタン(ホームの形・意見を送る)。 */
+.shogi-game .shogi-note__doors { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.6rem; }
+.shogi-game .shogi-note__door {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--note-gold);
+  border-radius: 0.7rem;
+  color: #fffcf4;
+  background: #34546b;
+  box-shadow: 0 3px 0 var(--note-gold-shadow);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.shogi-game .shogi-note__door:active { box-shadow: none; transform: translateY(3px); }
+.shogi-game .shogi-note__door .home-icon { width: 1.8rem; height: 1.8rem; }
+.shogi-game .shogi-note__door small { display: block; color: #cfd8de; font-size: 0.78em; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.shogi-game .shogi-note__door { word-break: auto-phrase; }
+.shogi-game .shogi-note__door i { color: var(--note-gold); font-style: normal; }
 
 /* 勝ち負け: 勝率の輪と、数のタイル */
 .shogi-game .shogi-note__score-body { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }

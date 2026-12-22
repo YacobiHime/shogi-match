@@ -8,7 +8,7 @@
 
 - 目的（コンセプトとの関係）：遊んでいる人が、困ったこと・ほしい機能・楽しかったことを作者に届ける。作者は直す順番を決める手がかりにする。遊びそのものではないので、ホームには出さない。
 - 利用場面：
-  - やこびノートの「設定」の1行「このゲームへの意見や困ったことを、作っている人に送れます。［意見を送る］」（遊んでいる人の数の1行のすぐ下）。設定はメニューの奥に最小限に置く（UD:3-1）。
+  - やこびノートの「設定」の1行「このゲームへの意見や困ったことを、作っている人に送れます。［意見を送る］」（遊んでいる人の数の1行のすぐ下）。設定はメニューの奥に最小限に置く（UD:3-1）。→ 2026-12-22、「小さすぎて分からない」というユーザーの指摘で、下線の文字をやめ、設定のいちばん上の大きなボタンにした。ホームの≡のメニューの「意見を送る」も、今までの形の横向きを含むどのホームからも開ける（`home-roadmap-design.md`の9-23）。
   - 対局中の右上のメニューの「意見を送る」（棋譜の書き出しの下）。対局で困ったときに、その場から送れる。メニューは閉じてからシートを開く。
 - シート（`src/screens/home/FeedbackSheet.vue`）：
   - 種類を4つの札から1つ選ぶ（困ったこと・こうしてほしい・よかったこと・そのほか）。札の下に、選んだ種類の短い例を1行出す（UD:4 文言は具体的に）。
@@ -45,6 +45,6 @@
 - 送る処理は`src/core/save/feedback.mjs`、テストは`feedback.test.mjs`。
 - シートは`src/screens/home/FeedbackSheet.vue`（`lazyScreen`で開いたときに読む）。
 - 対局画面は`ShogiMatchGame.vue`の`feedbackAllowed`・`openFeedback`・`closeFeedback`・`feedbackOpen`（画面の一覧`screens`・Escで閉じる）、メニューの`data-feedback-open`。
-- ノートの1行は`YakobiNote.vue`の`data-note-feedback`（`feedback`のイベント）。
+- ノートの設定のボタンは`YakobiNote.vue`の`data-note-feedback-open`（`feedback`のイベント）。
 - ルールは`firestore.rules`の`feedback`。読む道具は`scripts/ops/feedback.mjs`（`--all`・`--done <id>`・`--json`）。
 - 公開（ルールとHostingのデプロイ）はまだ。公開するまで届かない。

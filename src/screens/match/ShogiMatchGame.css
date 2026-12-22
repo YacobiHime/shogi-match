@@ -4998,6 +4998,8 @@
   border-radius: 999px;
 }
 .shogi-title__tab-icon { width: 2.1em; height: 2.1em; }
+/* 左の列の≡のメニュー(9-23)。タブではないので、線で分ける。 */
+.shogi-game .shogi-title__tab--menu { border-top: 1px solid rgba(255, 252, 244, 0.22); }
 .shogi-title__tab:not(.shogi-title__tab--on) .shogi-title__tab-icon { opacity: 0.75; }
 .shogi-title__tab-dot {
   position: absolute;
@@ -5932,18 +5934,18 @@
   .shogi-home--stage :is(.shogi-play__pair .shogi-play__card small, .pro-road--strip .pro-road__note) { display: none; }
 }
 /* 横向き(9-19): メニューは幅を決めて中央に出す。 */
-.shogi-home--wide .shogi-stage__sheet { right: 50%; bottom: 50%; left: auto; width: min(480px, 90%); border: 2px solid var(--amber); border-radius: 1.5em; translate: 50% 50%; }
+:is(.shogi-home--wide, .shogi-home--rail) .shogi-stage__sheet { right: 50%; bottom: 50%; left: auto; width: min(480px, 90%); border: 2px solid var(--amber); border-radius: 1.5em; translate: 50% 50%; }
 /*
  * スマホの横(9-22の1)。背が低いので、メニューは2列、あそぶは左に大会・右に棋士の道と物語・自由対局を置く。
  * それでも入りきらないときは、字を小さくせずに縦へ送れるようにする。
  */
 .shogi-home--low .shogi-title__panel:not(.shogi-title__panel--lobby) { overflow-y: auto; overscroll-behavior: contain; font-size: clamp(12.5px, 3.6cqh, 15.5px); }
 .shogi-game .shogi-home--low .shogi-title__group--dex .shogi-title__tiles--dex { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.shogi-home--low .shogi-stage__sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; width: min(620px, 94%); max-height: 96%; padding: 0.8em 1em; font-size: 13px; }
-.shogi-home--low .shogi-stage__sheet-logo,
-.shogi-home--low .shogi-stage__sheet-close { grid-column: 1 / -1; }
-.shogi-home--low .shogi-stage__sheet-logo { margin: 0; font-size: 1.4em; }
-.shogi-game .shogi-home--low .shogi-stage__sheet-row { min-height: 46px; padding-block: 0.2em; }
+:is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5em; width: min(620px, 94%); max-height: 96%; padding: 0.8em 1em; font-size: 13px; }
+:is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-logo,
+:is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-close { grid-column: 1 / -1; }
+:is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-logo { margin: 0; font-size: 1.4em; }
+.shogi-game :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-row { min-height: 46px; padding-block: 0.2em; }
 .shogi-home--low .shogi-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1.2fr) auto minmax(min-content, 1fr) auto; gap: 0.4em 1.2em; }
 .shogi-home--low .shogi-play__pair { grid-row: 3 / 5; }
 .shogi-home--low .shogi-play__head:nth-of-type(n + 2),

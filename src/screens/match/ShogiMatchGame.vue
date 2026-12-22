@@ -23,7 +23,7 @@
       class="shogi-home shogi-home--title"
       :class="homeStage && homeClassic ? ['shogi-home--stage', 'shogi-home--classic', { 'shogi-home--viewing': homeViewing }] : homeStage ? ['shogi-home--stage', 'shogi-home--lobby', `shogi-home--skin-${homeSkin.skin}`, `shogi-home--bg-${homeSkin.bg}`, {
         'shogi-home--wide': homeWide, 'shogi-home--low': homeLow, 'shogi-home--viewing': homeViewing, 'shogi-home--dock': homeWide && homeTab === 'home' && !noteAboveBar,
-      }] : ''"
+      }] : ['shogi-home--rail', { 'shogi-home--rail-low': homeShape !== 'wide' }]"
       aria-label="ホーム"
     >
       <!-- 相棒が立つホームの背景(docs/design/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
@@ -682,19 +682,24 @@
           <span class="shogi-title__tab-label">{{ tab.label }}</span>
           <span v-if="tab.id === 'learn' && homeLearnRecommended && homeTab !== 'learn'" class="shogi-title__tab-dot" data-home-tab-dot aria-label="おすすめあり"></span>
         </button>
+        <!-- 今までの形の横向きと、小さすぎる横向きの≡のメニュー(9-23)。ホームの形を戻す・意見を送るに、ホームから届くようにする。 -->
+        <button v-if="!homeStage" type="button" class="shogi-title__tab shogi-title__tab--menu" aria-haspopup="dialog" data-home-menu-open @click="openRailMenu">
+          <HomeIcon class="shogi-title__tab-icon" name="menu" />
+          <span class="shogi-title__tab-label">メニュー</span>
+        </button>
       </div>
       <!-- ≡のメニュー(docs/design/home-roadmap-design.mdの9-8)。下から出るシート。名前・引き継ぎ・意見・設定はホームの札からここへ移した。 -->
-      <div v-if="homeStage && homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
+      <div v-if="homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
         <div class="shogi-stage__sheet" role="dialog" aria-modal="true" aria-label="メニュー">
           <p class="shogi-stage__sheet-logo">shogi-match</p>
-          <button v-if="!homeClassic" type="button" class="shogi-stage__sheet-row" data-home-dress-menu @click="openFromHomeMenu(openHomeDress)">
+          <button v-if="homeStage && !homeClassic" type="button" class="shogi-stage__sheet-row" data-home-dress-menu @click="openFromHomeMenu(openHomeDress)">
             <HomeIcon name="dress" /><span>きせかえ<small>相棒・色・背景</small></span>
             <em v-if="homeSkin.fresh.length" class="shogi-stage__sheet-badge">新しい</em>
             <i aria-hidden="true">›</i>
           </button>
-          <!-- ホームの形(9-20)。押すとその場で替わる。横向きの今までの形にはこのメニューがないので、戻し方を先に言う。 -->
-          <button type="button" class="shogi-stage__sheet-row" data-home-layout-toggle @click="setHomeLayout(otherHomeLayout(homeSkin.layout).id)">
-            <HomeIcon name="layout" /><span>ホームを{{ otherHomeLayout(homeSkin.layout).label }}にする<small>{{ homeClassic ? "色と背景を選べる" : homeWide ? "戻すときは、ノートの設定から" : "ここからいつでも戻せる" }}</small></span>
+          <!-- ホームの形(9-20)。押すとその場で替わる。どちらの形にもこのメニューがある(9-23)。小さすぎる横向きは、どちらを選んでも前からの画面なので出さない。 -->
+          <button v-if="homeShape" type="button" class="shogi-stage__sheet-row" data-home-layout-toggle @click="setHomeLayout(otherHomeLayout(homeSkin.layout).id)">
+            <HomeIcon name="layout" /><span>ホームを{{ otherHomeLayout(homeSkin.layout).label }}にする<small>{{ homeClassic ? "色と背景を選べる" : "ここからいつでも戻せる" }}</small></span>
             <i aria-hidden="true">›</i>
           </button>
           <button type="button" class="shogi-stage__sheet-row" data-player-name @click="openFromHomeMenu(openNameDialog)">
@@ -963,6 +968,7 @@
       :feedback-available="feedbackAllowed"
       :relay-engine-factory="ensureEngineFactory"
       :home-layout="showHome ? homeSkin.layout : ''"
+      :home-background="homeSkin.bg"
       @home-layout="setHomeLayout"
       @close="closeYakobiNote"
       @open-plan="openPlanFromNote"
@@ -10684,7 +10690,7 @@ const homeViewing = ref(false);
 const homeMenuOpen = ref(false);
 const homeDressOpen = ref(false);
 watch(homeStage, (stage) => {
-  // 前からのタイトル画面(小さな横向きと、今までの形の横向き)には、あそぶのタブ・眺める・メニュー・きせかえがないので、ホームのタブへ。
+  // 前からのタイトル画面(小さな横向きと、今までの形の横向き)には、あそぶのタブ・眺める・きせかえがないので、ホームのタブへ。
   if (!stage) {
     if (homeTab.value === "play") homeTab.value = "home";
     homeViewing.value = false;
@@ -10794,6 +10800,11 @@ function openYakobiNoteAt(tab: string, album = "") {
   noteInitialTab.value = tab;
   noteInitialAlbum.value = album;
   openYakobiNote();
+}
+/** 左の列の≡のメニュー(9-23)。ノートを横に開いていたら、閉じてから出す(メニューはホームの上に出る)。 */
+function openRailMenu() {
+  if (yakobiNoteOpen.value) closeYakobiNote();
+  homeMenuOpen.value = true;
 }
 function openFromHomeMenu(action: () => void) {
   homeMenuOpen.value = false;

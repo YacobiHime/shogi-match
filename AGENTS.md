@@ -73,7 +73,7 @@
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`src/core/skill/play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
-| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19・9-22、今までの形は9-20） |
+| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19・9-22、今までの形は9-20・9-23） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
@@ -318,11 +318,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-22: 今までの形のホームから戻す道（左の列の「メニュー」・コレクションの着せ替え・設定の大きなボタン）と、「意見を送る」の大きなボタン（`docs/design/home-roadmap-design.md`の9-23）。
 - 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）、大きな相棒のホームの残り（スマホの横・おしらせを指で送る・まなぶの「強くなる道」・相棒の顔。`home-roadmap-design.md`の9-22）。
 - 2026-12-22: `src/core`・画面・`scripts`・`docs`を分野のフォルダに分けた（中身は変えず移しただけ。`docs/structure-review.md`の7-4）。
 - 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/design/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
 - 2026-12-22: 今までの形のホームも選べるようにした（≡のメニューとノートの設定。`docs/design/home-roadmap-design.md`の9-20）。
-- 2026-12-22: 研修会・奨励会・棋士の1年・師匠の1年を「棋士の道」の1つの入口にまとめ、終盤戦を「まなぶ」へ移した（`docs/design/pro-road-design.md`）。
 
 ### 次の候補
 
