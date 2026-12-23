@@ -175,6 +175,12 @@ describe("寄せのふり返り(10章)", () => {
     expect(gaugeMoments([e(80, true, 4, 1)], { wonByMateAt: 81 })[0]).toMatchObject({ key: "mate", outcome: "詰ませた" });
     expect(gaugeMoments([e(80, true, 4, 1), e(81, false, 1, 1)])[0]).toMatchObject({ outcome: "見逃した", good: false });
   });
+  it("3手詰め以上も、最後の王手の連続がその手から始まっていれば詰ませた。寄せの途中の揺れは1つにまとめる", () => {
+    const log = [e(45, true, 4, 1), e(46, false, 2, 1), e(47, true, 2, 1), e(48, false, 2, 1), e(49, true, 4, 1)];
+    expect(gaugeMoments(log, { wonByMateAt: 50, mateFrom: 46 }).map((m) => [m.move, m.outcome])).toEqual([[46, "詰ませた"]]);
+    // 寄せがその手より後から始まったなら、その手の詰みは見逃している。
+    expect(gaugeMoments(log, { wonByMateAt: 50, mateFrom: 50 }).map((m) => [m.move, m.outcome])).toEqual([[46, "見逃した"], [50, "詰ませた"]]);
+  });
   it("詰めろをかけた手は、上がったときだけ", () => {
     const moments = gaugeMoments([e(71, false, 3, 1), e(72, true, 2, 1), e(73, false, 3, 1)]);
     expect(moments.map((m) => [m.key, m.move])).toEqual([["race", 71], ["race", 73]]);

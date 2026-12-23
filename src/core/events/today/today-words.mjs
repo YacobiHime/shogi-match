@@ -196,12 +196,12 @@ export function sheetTitle(view, state) {
 const gameHead = ({ phase, round, gameNo }) => (phase === 'finals' ? `七番勝負 第${gameNo}局` : phase === 'playoff' ? `三番勝負 第${gameNo}局` : gameShort({ phase, round, gameNo }));
 
 /**
- * ドットの字で前もって作る字(scripts/build/build-dot-letters.mjs)。smallは札の上の行と帯、big22は5字までの大きな字、big17は6字から、big20はシートの見出し。
+ * ドットの字で前もって作る字(scripts/build/build-dot-letters.mjs)。smallは札の上の行と帯、big22は5字までの大きな字、big17は6字から、big20はシートの見出し(ペア将棋のシートの見出しも)。
  * 札の言葉を変えて足りない字が出たら、today-words.test.mjsが落ちる。
  */
 export const DOT_TEXTS = Object.freeze({
   small: `${Object.values(SHORT_NAMES).join('')}${Object.values(PHASE_NAMES).join('')}第局回戦決勝0123456789まで延期中${WEEKDAYS.join('')}曜日に対局今日が対局日月まで指せる指せるのは今日が最後次は次の期は結果を見る`,
   big22: '第1234567局!!12回戦決勝あと日あした今日まで勝ち負け通過突破挑戦者竜王防衛',
   big17: '分身が指した一発勝負!!',
-  big20: `七番勝負三番勝負 第1234567局${Object.values(SHORT_NAMES).join('')}12回戦決勝日程と道のり分身が勝ち負け今日の対局`,
+  big20: `七番勝負三番勝負 第1234567局${Object.values(SHORT_NAMES).join('')}12回戦決勝日程と道のり分身が勝ち負け今日の対局ペア将棋杯`,
 });

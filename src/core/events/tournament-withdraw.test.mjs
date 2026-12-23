@@ -63,6 +63,10 @@ describe('やめられる大会の一覧', () => {
     expect(options[1].action).toBe('退会する');
     expect(withdrawOptions({ shoreikaiRun: { phase: 'exam' } })[0].action).toBe('受験をやめる');
     expect(withdrawOptions({ shoreikaiRun: { phase: 'pro' } })).toEqual([]);
+    // ペア将棋は、途中のペア杯だけ。1局だけの対局と、終わったペア杯は並べない。
+    expect(withdrawOptions({ pairRun: { kind: 'cup', phase: 'play' } }).map(({ id }) => id)).toEqual(['pair']);
+    expect(withdrawOptions({ pairRun: { kind: 'cup', phase: 'done' } })).toEqual([]);
+    expect(withdrawOptions({ pairRun: { kind: 'single', phase: 'play' } })).toEqual([]);
   });
 });
 

@@ -22,6 +22,8 @@ const EVENTS = Object.freeze({
   'pro-year': { name: '棋士の1年', title: 'タイトル' },
   // 今日の対局(docs/design/today-match-design.md)。週に1局の竜王戦。
   today: { name: '竜王戦', title: '竜王' },
+  // ペア将棋(docs/design/pair-shogi-design.md)。1局だけか、4組のペア杯(pending.eventText)。
+  pair: { name: 'ペア将棋', title: '優勝' },
 });
 
 /**
@@ -78,7 +80,7 @@ export function seriesStakes({ need, winsUser, winsOpponent, goal, finish, prize
  * 対局を始めるときの舞台。期の保存形式から、対局の札・開幕の札・名札・やこび姫の一言を作る。
  * stakesは、期の画面と同じ「この1局に賭けているもの」(竜王戦はpendingStakes、名人戦はdescribeMeijinSeasonのstakes)。
  * @param {{
- *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today', season: any, label?: string, userName?: string,
+ *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair', season: any, label?: string, userName?: string,
  *   stakes?: { goal?: string, win?: string, text?: string, boss?: boolean } | null,
  * }} input
  */
@@ -120,7 +122,8 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   const holderIsUser = title && seriesInfo?.defense === true;
   const opponentRole = title ? (holderIsUser ? '挑戦者' : info.title) : '';
   const userRole = title ? (holderIsUser ? info.title : '挑戦者') : '';
-  const opponentName = opponent?.name ?? '';
+  // ペア将棋は、相手の2人の名前を並べる。
+  const opponentName = event === 'pair' && pending.opponents ? pending.opponents.map((id) => season.players?.[id]?.name ?? '').filter(Boolean).join('・') : opponent?.name ?? '';
   const sides = title
     ? [
       { role: info.title, name: holderIsUser ? you : opponentName, you: holderIsUser },
@@ -130,7 +133,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   return {
     event,
     weight,
-    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' ? pending.eventText ?? info.name
+    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' ? pending.eventText ?? info.name
       : event === 'pro-year' ? `${season.no}年度 ${info.name}` : `第${season.no}期 ${info.name}`,
     label: stageLabel,
     // 札では、大会の名前と重ねない(「第7期 竜王戦」の下の「七番勝負 第3局」)。
@@ -146,7 +149,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
     sides,
     opponentRole,
     userRole,
-    scenery: stageScenery(event, pending, title),
+    scenery: stageScenery(event, pending, title, season),
     longestDay: event === 'meijin' && pending.kind === 'league' && season.cls === 'A' && pending.round === season.rounds - 1,
     // 期が一言を決めている対局(棋士の1年の研究会など)は、その一言。
     coachLine: pending.coachLine
@@ -160,12 +163,14 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
  * 奨励会は道場(畳と木の壁)。三段リーグだけは、名人戦と同じ暮れていく空(夕方の将棋会館。docs/design/shoreikai-design.mdの7-2)。
  * 研修会も道場。
  */
-function stageScenery(event, pending, title) {
+function stageScenery(event, pending, title, season) {
   if (title) return 'title';
   if (event === 'shoreikai') return pending.kind === 'league' ? 'sky' : 'dojo';
   if (event === 'kenshukai') return 'dojo';
   // 団体戦は大会の会場(名人戦と同じ暮れていく空の明かり)。
   if (event === 'team') return 'sky';
+  // ペア将棋: 1局だけは道場、ペア杯は大会の会場。
+  if (event === 'pair') return season.kind === 'cup' ? 'sky' : 'dojo';
   // 棋士の1年: 予選は将棋会館の対局室(道場)、本戦・リーグ・順位戦は暮れていく空。研究会・将棋まつりの対局も道場。
   if (event === 'pro-year') return /予選/.test(pending.label ?? '') || (pending.kind !== 'game' && pending.kind !== 'finals') ? 'dojo' : 'sky';
   if (event === 'meijin') return 'sky';

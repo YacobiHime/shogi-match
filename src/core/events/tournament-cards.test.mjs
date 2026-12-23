@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from './tournament-cards.mjs';
+import { kenshukaiCardNote, meijinCardNote, pairCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from './tournament-cards.mjs';
 
 describe('大会の札の一言', () => {
   it('竜王戦は組・参加期数・竜王の期数・進行中', () => {
@@ -24,5 +24,14 @@ describe('大会の札の一言', () => {
     expect(teamCardNote(null, { best: {} })).toBe('羽音と組んで出る');
     expect(teamCardNote(null, { best: { a: { place: 3, label: '県大会3位' }, b: { place: 1, label: '地区優勝' } } })).toBe('最高 地区優勝');
     expect(teamCardNote({ phase: 'run', short: '県大会' }, {})).toBe('県大会・出場中');
+  });
+
+  it('ペア将棋は、ペア杯の途中ならどこまでか、ほかはいちばん勝った相棒との成績', () => {
+    const nameOf = (id) => (id === 'hanane' ? '羽音' : '百花');
+    expect(pairCardNote(null, nameOf)).toBe('');
+    expect(pairCardNote({ run: { kind: 'cup', phase: 'play', round: 2 } }, nameOf)).toBe('ペア杯 決勝へ');
+    const records = { hanane: { games: 5, wins: 3, cups: 0 }, momoka: { games: 2, wins: 2, cups: 1 } };
+    expect(pairCardNote({ run: { kind: 'cup', phase: 'done', round: 2 }, records }, nameOf)).toBe('百花と優勝1回');
+    expect(pairCardNote({ run: { kind: 'single', phase: 'play', round: 1 }, records: { hanane: records.hanane } }, nameOf)).toBe('羽音と3勝2敗');
   });
 });

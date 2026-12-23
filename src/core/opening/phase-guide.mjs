@@ -247,11 +247,13 @@ export function noteGauge(log, entry) {
  * @param {GaugeLogEntry[]} log
  * 受けたかは、指したあとに1手詰めが残っていないことと、そのあと詰めろの読みの手数(7手)のうちに詰まされていないことで決める
  * (詳しい助言の詰めろは長い詰みも見るので、1手詰めだけでは受けたかを決められない)。
- * @param {{ wonByMateAt?: number | null, lostByMateAt?: number | null }} [options]
+ * 詰ませたかは、最後の王手の連続(mateFrom)がその手までに始まっていることで決める(3手詰め以上は、次の1手では終わらない)。
+ * @param {{ wonByMateAt?: number | null, lostByMateAt?: number | null, mateFrom?: number | null }} [options]
  *   wonByMateAt: プレイヤーが詰ませて勝った手数(指した数)。lostByMateAt: プレイヤーが詰まされた手数。
+ *   mateFrom: 最後の寄せの最初の手の手数(finishingMateのfrom)。省くと、詰ませた手だけを見る。
  * @returns {{ key: string, ply: number, move: number, text: string, outcome: string, good: boolean | null, weight: number }[]}
  */
-export function gaugeMoments(log, { wonByMateAt = null, lostByMateAt = null } = {}) {
+export function gaugeMoments(log, { wonByMateAt = null, lostByMateAt = null, mateFrom = null } = {}) {
   const sorted = [...log].sort((a, b) => a.ply - b.ply);
   const at = (ply) => sorted.find((item) => item.ply === ply) ?? null;
   const moments = [];
@@ -262,7 +264,10 @@ export function gaugeMoments(log, { wonByMateAt = null, lostByMateAt = null } = 
       const move = item.ply + 1;
       if (item.attack === 4 && (prevMine?.attack ?? 0) < 4) {
         const after = at(item.ply + 1);
-        if (wonByMateAt === move) moments.push({ key: 'mate', ply: item.ply, move, text: '詰みがあった', outcome: '詰ませた', good: true, weight: 2 });
+        const mating = wonByMateAt !== null && move <= wonByMateAt && move >= (mateFrom ?? wonByMateAt);
+        // 同じ寄せの途中で段が揺れても、「詰ませた」は最初の手の1つだけにする。
+        if (mating && moments.some(({ outcome }) => outcome === '詰ませた')) { /* もう数えた */ }
+        else if (mating) moments.push({ key: 'mate', ply: item.ply, move, text: '詰みがあった', outcome: '詰ませた', good: true, weight: 2 });
         else if (after) moments.push({ key: 'mate', ply: item.ply, move, text: '詰みがあった', outcome: '見逃した', good: false, weight: 3 });
       }
       if (item.risk === 3 && (prevMine?.risk ?? 0) !== 3) {

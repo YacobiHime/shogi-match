@@ -64,3 +64,16 @@ export function teamCardNote(view, career) {
   const top = Object.values(career?.best ?? {}).sort((a, b) => a.place - b.place)[0];
   return top ? `最高 ${top.label}` : '羽音と組んで出る';
 }
+
+/**
+ * ペア将棋の札の記録(docs/design/pair-shogi-design.md)。ペア杯の途中ならどこまでか、終わっていれば、いちばん勝った相棒との成績。まだなら空。
+ * @param {{ run?: any, records?: Record<string, { games: number, wins: number, cups: number }> } | null} state
+ * @param {(partner: string) => string} nameOf 相棒の呼び名
+ */
+export function pairCardNote(state, nameOf) {
+  const run = state?.run;
+  if (run?.kind === 'cup' && run.phase !== 'done') return `ペア杯 ${run.round === 2 ? '決勝' : '準決勝'}へ`;
+  const [partner, top] = Object.entries(state?.records ?? {}).filter(([, row]) => row.games).sort(([, a], [, b]) => b.cups - a.cups || b.wins - a.wins)[0] ?? [];
+  if (!partner || !top) return '';
+  return top.cups ? `${nameOf(partner)}と優勝${top.cups}回` : `${nameOf(partner)}と${top.wins}勝${top.games - top.wins}敗`;
+}

@@ -152,11 +152,11 @@ export const WAZA_HOLD_MS = Object.freeze({ normal: 500, rare: 700, legend: 900 
  * 帯の見せ方(4-2)。mineは自分の技、repeatは同じ対局で同じ側が前にも使った技、firstはコレクションにまだない技、
  * tipは同じ手で教室のコツの形ができたか。
  * 囲い・戦法(rarityのあるもの)は★1〜5で見せ方を変える(docs/design/formation-detect-design.mdの5・6章)。evolvedは進化のもとの名前、
- * simpleは表示補助の「かんたん」(どの★も小さな帯だけ)。
+ * simpleは表示補助の「かんたん」(どの★も小さな帯だけ)。mateはペア将棋で相棒が指した手筋のときの相棒の名前(「羽音の手筋」)。
  * @param {{ kind: 'tesuji' | 'castle' | 'strategy', name: string, tier: 'normal' | 'rare' | 'legend', rarity?: number }} waza
- * @param {{ mine: boolean, repeat?: boolean, first?: boolean, tip?: boolean, evolved?: string, simple?: boolean }} options
+ * @param {{ mine: boolean, repeat?: boolean, first?: boolean, tip?: boolean, evolved?: string, simple?: boolean, mate?: string }} options
  */
-export function wazaPresentation(waza, { mine, repeat = false, first = false, tip = false, evolved = '', simple = false }) {
+export function wazaPresentation(waza, { mine, repeat = false, first = false, tip = false, evolved = '', simple = false, mate = '' }) {
   if (waza.kind !== 'tesuji' && waza.rarity) return formationPresentation(waza, { mine, repeat, first, tip, evolved, simple });
   const big = mine && !repeat && !simple;
   const kindLabel = WAZA_KIND_LABELS[waza.kind];
@@ -171,7 +171,7 @@ export function wazaPresentation(waza, { mine, repeat = false, first = false, ti
     size: /** @type {'big' | 'small'} */ (big ? 'big' : 'small'),
     mine,
     kind: waza.kind,
-    kindLabel: mine ? kindLabel : `相手の${kindLabel}`,
+    kindLabel: mine ? `${mate ? `${mate}の` : ''}${kindLabel}` : `相手の${kindLabel}`,
     name: waza.name,
     // 囲いは「完成」を添える(今までの札と同じ言い方)。
     suffix: waza.kind === 'castle' ? '完成' : '',

@@ -44,10 +44,10 @@ export function withdrawMeijinSeason(season) {
 
 /**
  * いまやめられる大会(大会の選択の「途中でやめる」の行)。
- * @param {{ ryuoSeason?: any, meijinSeason?: any, shoreikaiRun?: any, kenshukaiRun?: any, teamRun?: any, proYear?: any }} state
- * @returns {{ id: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year', label: string, action: string, note: string }[]}
+ * @param {{ ryuoSeason?: any, meijinSeason?: any, shoreikaiRun?: any, kenshukaiRun?: any, teamRun?: any, proYear?: any, pairRun?: any }} state
+ * @returns {{ id: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'pair', label: string, action: string, note: string }[]}
  */
-export function withdrawOptions({ ryuoSeason = null, meijinSeason = null, shoreikaiRun = null, kenshukaiRun = null, teamRun = null, proYear = null } = {}) {
+export function withdrawOptions({ ryuoSeason = null, meijinSeason = null, shoreikaiRun = null, kenshukaiRun = null, teamRun = null, proYear = null, pairRun = null } = {}) {
   const options = [];
   if (canWithdrawSeason(ryuoSeason)) {
     options.push({
@@ -86,6 +86,13 @@ export function withdrawOptions({ ryuoSeason = null, meijinSeason = null, shorei
     options.push({
       id: 'pro-year', label: '棋士の1年', action: 'やめる',
       note: 'いま遊んでいる記録の、この1年とこれまでの年度が消えます。ほかの記録の枠と、賞状帳の賞状は残ります。',
+    });
+  }
+  // ペア杯(docs/design/pair-shogi-design.md)。1局だけの対局は、やめても失うものがないので並べない。
+  if (pairRun?.kind === 'cup' && pairRun.phase !== 'done') {
+    options.push({
+      id: 'pair', label: 'ペア杯', action: 'やめる',
+      note: 'この大会は、ここで終わります。相棒との記録と絆は残ります。',
     });
   }
   return options;

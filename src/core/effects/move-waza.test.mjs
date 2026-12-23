@@ -89,6 +89,7 @@ describe('見せ方と音(4-2・4-4)', () => {
   it('自分の技は大きく止め付き、相手の技と2回目からは小さく止めなし。1.5秒以内', () => {
     expect(wazaPresentation(fork, { mine: true })).toMatchObject({ size: 'big', kindLabel: '手筋', stars: 2, ms: WAZA_MS.rare, holdMs: WAZA_HOLD_MS.rare, badge: '' });
     expect(wazaPresentation(fork, { mine: false })).toMatchObject({ size: 'small', kindLabel: '相手の手筋', ms: WAZA_MS.small, holdMs: 0, badge: '' });
+    expect(wazaPresentation(fork, { mine: true, mate: '羽音' })).toMatchObject({ kindLabel: '羽音の手筋', size: 'big' });
     expect(wazaPresentation(fork, { mine: true, repeat: true })).toMatchObject({ size: 'small', holdMs: 0 });
     expect(wazaPresentation(fork, { mine: true, first: true })).toMatchObject({ badge: 'はじめて！', ms: Math.min(1500, WAZA_MS.rare + WAZA_FIRST_EXTRA_MS) });
     expect(wazaPresentation({ ...fork, tier: 'normal' }, { mine: true, first: true }).ms).toBe(WAZA_MS.normal + WAZA_FIRST_EXTRA_MS);

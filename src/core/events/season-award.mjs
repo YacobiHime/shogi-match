@@ -1,6 +1,8 @@
 // 大会(竜王戦・名人戦)の期の終わりの表彰式で渡す賞状と、賞状帳(これまでの賞状)の保存。
 // 設計は docs/design/season-award-design.md。賞状は縦書きで見せるので、数字は漢数字にして返す。
 
+import { partnerEntry } from '../progress/partner.mjs';
+
 export const AWARDS_KEY = 'yacobihime:shogi-match:awards';
 const MAX_AWARDS = 200;
 
@@ -190,6 +192,24 @@ export function todayAward({ run }, step, { playerName = 'あなた', at = Date.
 }
 
 /**
+ * ペア杯(docs/design/pair-shogi-design.md)の賞状。優勝だけ。相棒と2人の連名にする。
+ * @param {{ run: any, records: Record<string, { cups: number }> }} state 結果を記録したあとの保存
+ * @param {{ playerName?: string, at?: number }} [options]
+ */
+export function pairAward({ run, records }, { playerName = 'あなた', at = Date.now() } = {}) {
+  const partner = partnerEntry(run.partner).name;
+  const no = Object.values(records).reduce((sum, { cups }) => sum + (cups ?? 0), 0);
+  const links = run.userGames.reduce((sum, game) => sum + (game.links ?? 0), 0);
+  return {
+    ...makeAward({
+      tournament: 'pair', name: 'ペア杯', seal: '優', no, grade: 'red', prize: '優勝', notes: [`${partner}と二人で`, ...(links ? [`連携${links}回`] : [])], entry: partner,
+      wins: run.userGames.filter(({ win }) => win).length, losses: run.userGames.filter(({ win }) => !win).length, playerName, at,
+    }),
+    id: `pair-${run.id}`,
+  };
+}
+
+/**
  * 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)の賞状。3位まで。大会ごとに1枚(runNoで分ける)。
  * @param {{ runNo: number, division: string, divisionLabel: string, seal: string, prize: string, grade: string, total: number, solved: number, count: number }} input tsume-champ.mjsのchampAwardInput
  * @param {{ playerName?: string, at?: number }} [options]
@@ -280,6 +300,17 @@ export function awardText(award) {
       date: kanjiDate(award.at),
     };
   }
+  if (award.tournament === 'pair') {
+    return {
+      heading: '賞状',
+      title: award.name,
+      prize: award.prize,
+      notes: award.notes.map(kanjiText),
+      name: `${award.playerName} 殿`,
+      body: kanjiText(`あなたはペア杯において、${award.entry}と交代で指し、言葉を交わさずに息を合わせて優勝しました。よってここに、これを賞します。`),
+      date: kanjiDate(award.at),
+    };
+  }
   if (award.tournament === 'pro-year') {
     const title = `${award.no}年度 ${award.name}`;
     return {
@@ -325,6 +356,7 @@ export function awardText(award) {
 export function awardTalk(award) {
   if (award.tournament === 'shoreikai') return '四段昇段、ほんとうにおめでとう！ 今日から、あなたはプロ棋士だよ';
   if (award.tournament === 'team') return '団体優勝、おめでとう！ 3人で取った優勝だね';
+  if (award.tournament === 'pair') return 'ペア杯優勝、おめでとう！ 相談しなくても、ちゃんと伝わってたね';
   if (award.tournament === 'team-stage') return `${award.prize}、おめでとう！ 3人でつかんだ入賞だね`;
   if (award.tournament === 'team-player') return `${award.prize}、おめでとう！ あなたの白星がたくさん並んだね`;
   if (award.tournament === 'pro-year') return `${award.name.replace(/戦$/, '')}${award.prize}、ほんとうにおめでとう！`;
@@ -349,6 +381,7 @@ export const awardLine = (award) => {
   if (award.tournament === 'team-stage' || award.tournament === 'team-player') return `${award.name} ${award.prize}（${award.entry}）`;
   if (award.tournament === 'pro-year') return `${award.no}年度 ${award.name} ${award.prize}`;
   if (award.tournament === 'tsume') return `${award.name} ${award.prize}（${award.total ?? 0}点）`;
+  if (award.tournament === 'pair') return `${award.name} ${award.prize}（${award.entry}と）`;
   if (award.tournament === 'today') return `今日の対局 第${award.no}期 ${award.prize}`;
   return `第${award.no}期 ${award.name} ${award.prize}`;
 };

@@ -141,16 +141,16 @@ export function activePartner(state, { opponentStory = '' } = {}) {
 }
 
 /**
- * 相棒と指し終えた対局を絆に数える。指し終えると+1、勝てば+1、大会の1局ならさらに+1。
+ * 相棒と指し終えた対局を絆に数える。指し終えると+1、勝てば+1、大会の1局ならさらに+1。ペア将棋で一緒に指した対局は、その2倍。
  * @param {PartnerState} state
- * @param {{ partner: string | null, plies: number, won: boolean, tournament?: boolean }} game
+ * @param {{ partner: string | null, plies: number, won: boolean, tournament?: boolean, pair?: boolean }} game
  */
-export function recordPartnerGame(state, { partner, plies, won, tournament = false }) {
+export function recordPartnerGame(state, { partner, plies, won, tournament = false, pair = false }) {
   if (!partner || partner === DEFAULT_PARTNER || !(plies >= MIN_BOND_PLIES)) {
     return { state, gained: 0, before: null, after: null, levelUp: false };
   }
   const beforePoints = state.bonds?.[partner] ?? 0;
-  const gained = 1 + (won ? 1 : 0) + (tournament ? 1 : 0);
+  const gained = (1 + (won ? 1 : 0) + (tournament ? 1 : 0)) * (pair ? 2 : 1);
   const afterPoints = beforePoints + gained;
   const before = bondView(beforePoints);
   const after = bondView(afterPoints);

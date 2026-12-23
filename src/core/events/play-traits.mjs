@@ -6,5 +6,6 @@ export const PLAY_TRAITS = Object.freeze({
   ryuo: '負けられない勝ち抜き戦',
   meijin: '負けても取り返せるリーグ戦',
   today: '現実の日付で、週に1局',
+  pair: '相棒と1手ずつ、2対2',
   'pro-year': '8つのタイトルと暮らしの1年',
 });

@@ -130,6 +130,12 @@
                 <span class="shogi-title__label">団体戦</span>
                 <small class="shogi-title__desc">{{ teamCardNote }}</small>
               </button>
+              <!-- ペア将棋(docs/design/pair-shogi-design.md)。ホームの上のシートで開く。 -->
+              <button type="button" class="shogi-title__tile" data-tournament="pair" @click="emit('pair')">
+                <HomeIcon class="shogi-title__icon" name="pair" />
+                <span class="shogi-title__label">ペア将棋</span>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.pair" :record="pairNote" /></small>
+              </button>
               <!-- 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。 -->
               <button v-if="tsumeComponent" type="button" class="shogi-title__tile" data-tournament="tsume" @click="screen = 'tsume'">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -1134,6 +1140,7 @@ import { nextGoalLine } from "../../core/events/tournament-goals.mjs";
 import { awardLine } from "../../core/events/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
+import HomeIcon from "../home/HomeIcon.vue";
 import PlayNote from "../parts/PlayNote.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "../parts/PowerScouter.vue";
@@ -1267,6 +1274,8 @@ const props = defineProps({
   homeSelect: { type: Boolean, default: false },
   /** 今日の対局の札の記録(core/events/today/today-words.mjs)。始めていなければ空。 */
   todayNote: { type: String, default: "" },
+  /** ペア将棋の札の記録(core/events/tournament-cards.mjs)。指していなければ空。 */
+  pairNote: { type: String, default: "" },
   /** 棋士の道の4つの駅(core/pro-year/pro-road.mjs)。大会の選択に帯で出す。 */
   proRoad: { type: Object as PropType<ReturnType<typeof import("../../core/pro-year/pro-road.mjs").proRoad> | null>, default: null },
   /**
@@ -1436,6 +1445,7 @@ const emit = defineEmits<{
   disciple: [];
   /** 大会の選択の「今日の対局」。ホームの上のシートなので、対局画面に開いてもらう。 */
   today: [];
+  pair: [];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
   "to-select": [notice: string];
   "team-scene-seen": [id: string];

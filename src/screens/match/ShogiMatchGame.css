@@ -5903,10 +5903,11 @@
 .shogi-play__card--big .home-icon { grid-area: icon; width: 2.9em; height: 2.9em; }
 .shogi-play__card--big .shogi-play__name { grid-area: name; font-size: 1.35em; }
 .shogi-play__card--big small { grid-area: note; font-size: max(12px, 0.86em); }
-/* 今日の対局(週に1局の竜王戦): タイトル戦の2枚の下に、横1列で。 */
-.shogi-game .shogi-play__card--today { grid-column: 1 / -1; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 0.7em; padding: 0.2em 0.8em; border-color: var(--amber); text-align: left; }
-.shogi-play__card--today .home-icon { width: 1.8em; height: 1.8em; }
-.shogi-play__card--today small { justify-self: end; text-align: right; }
+/* 今日の対局(週に1局の竜王戦)とペア将棋: タイトル戦の2枚の下に、1枚ずつ。 */
+.shogi-game .shogi-play__card--today { container-type: inline-size; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon note"; justify-items: start; gap: 0 0.5em; padding: 0.3em 0.6em; border-color: var(--amber); text-align: left; }
+.shogi-play__card--today .home-icon { grid-area: icon; width: 1.8em; height: 1.8em; }
+.shogi-play__card--today .shogi-play__name { grid-area: name; font-size: min(1.05em, 12cqi); }
+.shogi-play__card--today small { grid-area: note; line-height: 1.25; }
 .shogi-game .shogi-play__card--story { border: 2px solid var(--story); box-shadow: 0 4px 0 var(--story-deep); }
 .shogi-play__tag {
   position: absolute;
@@ -5982,6 +5983,8 @@
 }
 @media (max-height: 335px) {
   .shogi-home--low .shogi-play:has(.shogi-play__danger) .shogi-play__pair .shogi-play__card small { display: none; }
+  .shogi-game .shogi-home--low .shogi-play__card--today { padding-block: 0.1em; }
+  .shogi-game .shogi-home--low .shogi-play__card--today small { line-height: 1.12; }
 }
 /* 字は12pxより小さくしない。札の幅から決める駅の名前も、12pxなら細い札に1行で入る。 */
 .shogi-game .shogi-home--low :is(.shogi-play__card small, .shogi-play__tag, .shogi-title__card .shogi-title__card-info, .shogi-title__card-week span, .pro-road--strip .pro-road__note, .pro-road--strip .pro-road__tag, .shogi-stage__sheet-row small) { font-size: 12px; }

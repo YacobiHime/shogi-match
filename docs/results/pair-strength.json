@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-12-23",
+  "note": "docs/design/pair-shogi-design.mdの3-4。scripts/calibrate/pair-selfplay.mjsと同じ条件で測った",
+  "rows": [
+    {"partner": "yakobihime", "user": 9, "mate": 8, "rival": 9, "games": 32, "winRate": 94, "averagePlies": 77, "linksPerGame": 5.3, "links": {"carry": 78, "mind": 49, "aim": 8, "save": 21, "mate": 14}, "mateMs": {"average": 60, "max": 253}},
+    {"partner": "hanane", "user": 9, "mate": 10, "rival": 9, "games": 26, "winRate": 81, "averagePlies": 84, "linksPerGame": 4.8, "links": {"carry": 85, "mate": 8, "mind": 20, "save": 11, "aim": 2}, "mateMs": {"average": 81, "max": 308}},
+    {"partner": "momoka", "user": 9, "mate": 9, "rival": 9, "games": 26, "winRate": 88, "averagePlies": 88, "linksPerGame": 6.3, "links": {"save": 23, "carry": 100, "mind": 24, "mate": 7, "aim": 9}, "mateMs": {"average": 73, "max": 376}},
+    {"partner": "plain", "user": 9, "mate": 9, "rival": 9, "games": 31, "winRate": 32, "averagePlies": 90, "linksPerGame": 4.2, "links": {"carry": 81, "mate": 2, "save": 40, "aim": 6}, "mateMs": {"average": 0, "max": 0}},
+    {"partner": "yakobihime", "user": 9, "mate": 8, "rival": 12, "games": 19, "winRate": 74, "averagePlies": 88, "linksPerGame": 5.4, "links": {"carry": 47, "save": 17, "mind": 32, "aim": 3, "mate": 4}, "mateMs": {"average": 54, "max": 526}},
+    {"partner": "hanane", "user": 9, "mate": 10, "rival": 12, "games": 18, "winRate": 67, "averagePlies": 94, "linksPerGame": 5.1, "links": {"carry": 47, "mind": 18, "save": 20, "aim": 3, "mate": 4}, "mateMs": {"average": 71, "max": 311}},
+    {"partner": "momoka", "user": 9, "mate": 9, "rival": 12, "games": 18, "winRate": 61, "averagePlies": 92, "linksPerGame": 6.4, "links": {"mind": 17, "carry": 75, "save": 16, "aim": 6, "mate": 2}, "mateMs": {"average": 66, "max": 380}},
+    {"partner": "yakobihime", "user": 20, "mate": 19, "rival": 20, "games": 35, "winRate": 80, "averagePlies": 98, "linksPerGame": 6.2, "links": {"mind": 60, "carry": 84, "save": 58, "aim": 4, "mate": 10}, "mateMs": {"average": 61, "max": 625}},
+    {"partner": "hanane", "user": 20, "mate": 21, "rival": 20, "games": 38, "winRate": 87, "averagePlies": 94, "linksPerGame": 7.5, "links": {"mind": 58, "carry": 138, "save": 75, "mate": 5, "aim": 10}, "mateMs": {"average": 61, "max": 433}},
+    {"partner": "momoka", "user": 20, "mate": 20, "rival": 20, "games": 43, "winRate": 84, "averagePlies": 90, "linksPerGame": 7.3, "links": {"mind": 59, "carry": 166, "save": 62, "aim": 16, "mate": 13}, "mateMs": {"average": 58, "max": 537}},
+    {"partner": "plain", "user": 20, "mate": 20, "rival": 20, "games": 42, "winRate": 60, "averagePlies": 95, "linksPerGame": 5.5, "links": {"carry": 145, "aim": 14, "save": 67, "mate": 4}, "mateMs": {"average": 0, "max": 0}},
+    {"partner": "yakobihime", "user": 20, "mate": 19, "rival": 22, "games": 30, "winRate": 57, "averagePlies": 95, "linksPerGame": 5.9, "links": {"mind": 51, "save": 43, "carry": 74, "mate": 6, "aim": 4}, "mateMs": {"average": 64, "max": 632}},
+    {"partner": "hanane", "user": 20, "mate": 21, "rival": 22, "games": 30, "winRate": 60, "averagePlies": 93, "linksPerGame": 5.5, "links": {"save": 51, "carry": 74, "mind": 36, "mate": 4, "aim": 1}, "mateMs": {"average": 62, "max": 206}},
+    {"partner": "momoka", "user": 20, "mate": 20, "rival": 22, "games": 27, "winRate": 56, "averagePlies": 104, "linksPerGame": 6.7, "links": {"carry": 99, "mind": 29, "save": 45, "aim": 7, "mate": 2}, "mateMs": {"average": 65, "max": 646}},
+    {"partner": "yakobihime", "user": 33, "mate": 32, "rival": 33, "games": 25, "winRate": 40, "averagePlies": 99, "linksPerGame": 5.4, "links": {"mind": 48, "carry": 47, "save": 37, "mate": 1, "aim": 2}, "mateMs": {"average": 89, "max": 627}},
+    {"partner": "hanane", "user": 33, "mate": 34, "rival": 33, "games": 21, "winRate": 71, "averagePlies": 105, "linksPerGame": 5.9, "links": {"carry": 54, "mind": 36, "save": 30, "aim": 3, "mate": 1}, "mateMs": {"average": 118, "max": 625}},
+    {"partner": "momoka", "user": 33, "mate": 33, "rival": 33, "games": 16, "winRate": 53, "averagePlies": 136, "linksPerGame": 9.8, "links": {"carry": 68, "mind": 49, "save": 35, "mate": 1, "aim": 4}, "mateMs": {"average": 109, "max": 652}},
+    {"partner": "plain", "user": 33, "mate": 33, "rival": 33, "games": 26, "winRate": 50, "averagePlies": 96, "linksPerGame": 3.9, "links": {"carry": 57, "save": 36, "aim": 5, "mate": 3}, "mateMs": {"average": 0, "max": 0}}
+  ]
+}
