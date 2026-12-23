@@ -239,13 +239,15 @@
 
 /* おしらせ */
 .lobby .l-news { position: absolute; z-index: 1; top: calc(var(--l-top) + 65 * var(--u)); right: calc(14 * var(--u)); display: flex; width: calc(150 * var(--u)); min-height: max(44px, calc(50 * var(--u))); text-align: left; --b-p: calc(3 * var(--u)) calc(4 * var(--u)); }
+/* ほかの棋士の結果は2人の名前が入って長いので、横に広げて3行までにし、相棒の顔に掛けない(docs/design/today-match-design.mdの10-4)。 */
+.lobby--tall .l-news[data-home-banner="today-news"] { width: calc(180 * var(--u)); }
 .l-news__body { display: flex; flex: 1; align-items: center; gap: calc(8 * var(--u)); min-width: 0; }
 .l-news__pic { display: grid; flex: none; align-self: stretch; place-items: center; width: calc(38 * var(--u)); color: #fff; background: linear-gradient(140deg, #6f7bf0, #c56fd0 55%, #ffb37a); border-radius: calc(var(--r) / 2); }
 .lobby .l-news .home-icon { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
 .l-news .home-icon--line .f { fill: #ffffff59; }
 .lobby--navy .l-news__pic { background: #1d303f; }
 .l-news__text { display: grid; line-height: 1.3; }
-.l-news__text b { font-size: max(12px, calc(13 * var(--u))); font-weight: 900; }
+.l-news__text b { font-size: max(12px, calc(13 * var(--u))); font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
 .l-news__text small { color: var(--sub); font-size: max(12px, calc(12 * var(--u))); font-weight: 700; word-break: auto-phrase; overflow-wrap: anywhere; }
 /* 横に動かすと次・前へ送る(9-22の2)。縦に動かしたときは、画面を送る動きに渡す。札は指に少しついてきて、離すと戻る。 */
 .lobby :is(.l-news, .l-today, .u-event) { touch-action: pan-y; }

@@ -187,10 +187,11 @@ export function proxyNext(state, today) {
   return { label: `次は${dayTextLong(seen.schedule.date)}。日程を見る`, view: 'detail' };
 }
 
-/** シートの見出し(紺と橙ではドットの字)。 @param {'start' | 'prep' | 'detail' | 'proxy'} view @param {any} state */
+/** シートの見出し(紺と橙ではドットの字)。 @param {'start' | 'prep' | 'detail' | 'news' | 'proxy'} view @param {any} state */
 export function sheetTitle(view, state) {
   if (view === 'prep') return gameHead(state.run.pending);
   if (view === 'proxy') return `分身が${state.proxy.win ? '勝ち' : '負け'}`;
+  if (view === 'news') return 'ほかの棋士の結果';
   return view === 'start' ? '今日の対局' : '日程と道のり';
 }
 const gameHead = ({ phase, round, gameNo }) => (phase === 'finals' ? `七番勝負 第${gameNo}局` : phase === 'playoff' ? `三番勝負 第${gameNo}局` : gameShort({ phase, round, gameNo }));
@@ -203,5 +204,5 @@ export const DOT_TEXTS = Object.freeze({
   small: `${Object.values(SHORT_NAMES).join('')}${Object.values(PHASE_NAMES).join('')}第局回戦決勝0123456789まで延期中${WEEKDAYS.join('')}曜日に対局今日が対局日月まで指せる指せるのは今日が最後次は次の期は結果を見る`,
   big22: '第1234567局!!12回戦決勝あと日あした今日まで勝ち負け通過突破挑戦者竜王防衛',
   big17: '分身が指した一発勝負!!',
-  big20: `七番勝負三番勝負 第1234567局${Object.values(SHORT_NAMES).join('')}12回戦決勝日程と道のり分身が勝ち負け今日の対局ペア将棋杯`,
+  big20: `七番勝負三番勝負 第1234567局${Object.values(SHORT_NAMES).join('')}12回戦決勝日程と道のりほかの棋士の結果分身が勝ち負け今日の対局ペア将棋杯`,
 });

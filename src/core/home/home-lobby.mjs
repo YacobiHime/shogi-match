@@ -53,18 +53,21 @@ export function storyBanners(episode) {
  * 今日の対局のおしらせ(docs/design/today-match-design.mdの4章)。
  * 近い日(3日前から、指し終えた日と分身の結果まで)は大きな札をいつも先頭に出し、対局の日・今日まで・分身の結果は、ほかのお知らせに替わらない。
  * 遠い日とお休み中・始める前は、ふつうの札でほかのお知らせのあとに並べる。
+ * ほかの棋士の結果(同じ文書の10-4)は、遠い日は「あと4日」の札と入れ替えて物語の次に、近い日は大きな札の次に出す。
  * @param {import('../events/today/today-words.mjs').TodayBanner | null} banner
  * @param {HomeBanner[]} others 物語・稽古などのお知らせ(並べたい順)
+ * @param {HomeBanner | null} [news] まだ見ていない、ほかの棋士の結果
  * @returns {HomeBanner[]}
  */
-export function withTodayBanner(banner, others) {
+export function withTodayBanner(banner, others, news = null) {
   if (!banner) return others;
   const { kind, title, text, lead, big, foot } = banner;
   /** @type {HomeBanner} */
   const item = { id: 'today', icon: 'tournament', title, text, lead, big, note: foot };
+  if (news && kind === 'far') return [...others.filter(({ id }) => id === 'story'), news, ...others.filter(({ id }) => id !== 'story')];
   if (CALM_TODAY.has(kind)) return [...others.slice(0, 2), item];
   const large = { ...item, today: banner };
-  return ALONE_TODAY.has(kind) ? [large] : [large, ...others];
+  return ALONE_TODAY.has(kind) ? [large] : [large, ...(news && kind === 'soon' ? [news] : []), ...others];
 }
 /** ふつうの札で出す状態と、1枚だけで出す状態(today-words.mjsのkind)。 */
 const CALM_TODAY = new Set(['start', 'far', 'paused']);

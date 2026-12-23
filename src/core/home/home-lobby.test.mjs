@@ -26,6 +26,12 @@ describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.md�
     for (const kind of ['soon', 'late', 'done']) expect(ids(kind)).toEqual(['today', 'story', 'practice', 'news']);
     for (const kind of ['day', 'last', 'proxy']) expect(ids(kind)).toEqual(['today']);
     for (const kind of ['start', 'far', 'paused']) expect(ids(kind)).toEqual(['story', 'practice', 'today']);
+    // ほかの棋士の結果は、4日以上前と3日前から前日だけ。遠い日は「あと4日」の札と入れ替え、近い日は大きな札の次に出す(10-4)。
+    const result = { id: 'today-news', icon: 'news', title: '1組 準決勝', text: '', lead: '', big: '', note: '' };
+    const withNews = (kind) => withTodayBanner(banner(kind), others, result).map(({ id }) => id);
+    expect(withNews('far')).toEqual(['story', 'today-news', 'practice', 'news']);
+    expect(withNews('soon')).toEqual(['today', 'today-news', 'story', 'practice', 'news']);
+    for (const kind of ['day', 'last', 'proxy', 'late', 'done', 'start', 'paused']) expect(withNews(kind)).toEqual(ids(kind));
     expect(withTodayBanner(banner('soon'), [])[0]).toMatchObject({ lead: '竜王戦 第3局まで', big: 'あと2日', note: '土曜日に対局', today: { kind: 'soon' } });
     expect(withTodayBanner(banner('far'), [])[0]).not.toHaveProperty('today');
   });

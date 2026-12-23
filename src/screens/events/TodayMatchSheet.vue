@@ -1,7 +1,7 @@
 <template>
   <!--
     今日の対局のシート(docs/design/today-match-design.mdの5章)。ホームの札・「つぎはこれ」・大会の選択から開く。
-    はじめ(曜日を選ぶ)・対局の準備・日程と道のり・分身の結果の4つを、1つの枠で切り替える。どれも閉じればホーム。
+    はじめ(曜日を選ぶ)・対局の準備・日程と道のり・ほかの棋士の結果(10章)・分身の結果の5つを、1つの枠で切り替える。どれも閉じればホーム。
     紺と橙・あたたかい・青のホームではドットの字と橙の縁、緑のホームでは赤と金の見出し(6章)。
   -->
   <RelayViewer
@@ -72,6 +72,7 @@
           <div v-if="!paused && dates.length" class="today-sheet__dates" :style="{ '--n': dates.length }">
             <span v-for="cell in dates" :key="cell.day">{{ cell.label }}<b>{{ dayText(cell.day) }}</b></span>
           </div>
+          <p v-if="news" class="today-sheet__set"><span>ほかの棋士の結果</span><button type="button" data-today-news-open @click="emit('news')">見る</button></p>
           <div class="today-sheet__set">
             <span>毎週 {{ WEEKDAYS[match.schedule.weekday] }}曜日が対局日</span>
             <button type="button" :aria-expanded="weekdayOpen" data-today-weekday-open @click="weekdayOpen = !weekdayOpen">曜日を変える</button>
@@ -86,6 +87,30 @@
             <button v-else type="button" data-today-pause @click="emit('pause')">しばらく休む</button>
           </p>
           <div class="today-sheet__btns"><button ref="mainButton" type="button" class="today-sheet__go" data-today-back @click="emit('back')">戻る</button></div>
+        </div>
+
+        <!-- ほかの棋士の結果: いま出た1つと、自分の道とのつながり。この期の一覧は、押したときだけ出す(10-5)。 -->
+        <div v-else-if="view === 'news' && news" class="today-sheet__body today-sheet__body--news" data-today-news>
+          <div class="today-sheet__duel">
+            <p>{{ news.day }}<b>{{ news.title }}</b></p>
+            <div class="is-win"><i aria-hidden="true">○</i><b>{{ news.winner.name }}<small>{{ news.winner.dan }}</small></b><span>{{ news.score || "勝ち" }}</span></div>
+            <div><i aria-hidden="true">●</i><b>{{ news.loser.name }}<small>{{ news.loser.dan }}</small></b><span v-if="!news.score">負け</span></div>
+          </div>
+          <div class="today-sheet__link"><p v-for="text in news.lines" :key="text">{{ text }}</p></div>
+          <section v-if="news.field" class="today-sheet__field">
+            <h3>{{ news.field.title }}<b>{{ news.field.count }}</b></h3>
+            <ul>
+              <li v-for="person in news.field.people" :key="person.id" :class="`is-${person.state}`"><span>{{ person.name }}</span><small v-if="person.note">{{ person.note }}</small></li>
+            </ul>
+          </section>
+          <ol v-if="listOpen" class="today-sheet__list" data-today-news-list>
+            <li v-for="item in news.list" :key="item.key"><time>{{ item.day }}</time><span><small>{{ item.title }}</small>{{ item.text }}</span><b v-if="item.score">{{ item.score }}</b></li>
+          </ol>
+          <div class="today-sheet__btns">
+            <button type="button" :aria-expanded="listOpen" data-today-news-all @click="listOpen = !listOpen">{{ listOpen ? "一覧を閉じる" : "結果の一覧" }}</button>
+            <button type="button" data-today-detail @click="emit('detail')">日程と道のり</button>
+            <button ref="mainButton" type="button" class="today-sheet__go" data-today-back @click="emit('back')">戻る</button>
+          </div>
         </div>
 
         <!-- 分身の結果 -->
@@ -113,6 +138,7 @@ import type { TodayView } from "../../composables/match/useTodayMatch";
 import { dotHeading } from "../../core/home/dot-banner.mjs";
 import { dotImage } from "../home/dot-image";
 import { describeToday, todaySceneId, todaySceneSeen, todayStatus, TODAY_WORLD_SPREAD } from "../../core/events/today/today-match.mjs";
+import { describeNews } from "../../core/events/today/today-news-view.mjs";
 import { dayText, dayTextLong, deadlineOf, firstWeekday, WEEKDAYS, weekdayOf } from "../../core/events/today/today-schedule.mjs";
 import { dateCells, gameCells, proxyNext, proxyText, scheduleLine, sheetTitle } from "../../core/events/today/today-words.mjs";
 import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "../../core/events/ryuo/ryuo-strength.mjs";
@@ -141,11 +167,14 @@ const props = defineProps<{
   recommendedDifficulty: number;
   relayEngineFactory: () => Promise<EngineFactory>;
   compact: boolean;
+  /** 推しの棋士(いなければ空)。 */
+  oshiId: string;
 }>();
 const emit = defineEmits<{
   close: [];
   back: [];
   detail: [];
+  news: [];
   begin: [choice: { weekday: number; now: boolean }];
   play: [];
   "resume-game": [];
@@ -182,11 +211,16 @@ const heading = computed(() => dotHeading(title.value));
 const headingSrc = computed(() => (props.green ? "" : dotImage(heading.value)));
 const headNote = computed(() => {
   if (props.view === "start") return "週に1局の竜王戦";
+  if (props.view === "news") return `第${news.value?.no}期 竜王戦`;
   const no = props.view === "proxy" ? props.state.proxy.no : match.value?.no;
   if (props.view === "proxy") return `第${no}期 ${props.state.proxy.label}`;
   const venue = props.view === "prep" && pending.value?.phase === "finals" ? stageVenue("today", no, pending.value.gameNo) : "";
   return `第${no}期 竜王戦${venue ? `　${venue}` : ""}`;
 });
+
+// ---- ほかの棋士の結果(まだ1つも出ていなければnull)
+const news = computed(() => describeNews(props.state, props.today, { oshiId: props.oshiId }));
+const listOpen = ref(false);
 
 // ---- はじめ
 const todayWeekday = computed(() => weekdayOf(props.today));
@@ -288,6 +322,7 @@ const panel = ref<HTMLElement | null>(null);
 const mainButton = ref<HTMLButtonElement | null>(null);
 watch([() => props.view, scene, relay, sceneLoading], async () => {
   weekdayOpen.value = false;
+  listOpen.value = false;
   await nextTick();
   if (!panel.value) return;
   panel.value.querySelector(".today-sheet__scroll")?.scrollTo({ top: 0 });

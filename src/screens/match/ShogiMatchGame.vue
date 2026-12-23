@@ -819,9 +819,11 @@
       :recommended-difficulty="ryuoDefaultDifficulty"
       :relay-engine-factory="ensureEngineFactory"
       :compact="mobile || boardLayout === 'portrait'"
+      :oshi-id="todayMatch.oshiId.value"
       @close="todayMatch.close()"
       @back="todayMatch.goBack()"
       @detail="todayMatch.openDetail()"
+      @news="todayMatch.openNews()"
       @begin="todayMatch.begin($event)"
       @play="startTournamentGame('today')"
       @resume-game="todayMatch.close(); resumeSuspendedMatch()"
@@ -11594,7 +11596,7 @@ const homeBanners = computed(() => {
     reviewDue: Boolean(homeReviewDueId.value) && homeNext.value.id !== "practice",
   });
   // 緑のホームの大きな文字には、途中の大会も出す(9-19)。
-  if (homeSkin.value.skin !== "green") return withTodayBanner(todayMatch.banner.value, [...story, ...practice]).slice(0, 3);
+  if (homeSkin.value.skin !== "green") return withTodayBanner(todayMatch.banner.value, [...story, ...practice], todayMatch.news.value).slice(0, 3);
   const pending = homeRyuoPlan.value ? ryuoView.value?.pending?.opponent : null;
   return withTodayBanner(todayMatch.banner.value, [
     ...story,
@@ -11603,7 +11605,7 @@ const homeBanners = computed(() => {
       meijin: playMeijinGoing.value ? { note: playCardNotes.value.meijin } : null,
     }),
     ...practice,
-  ]).slice(0, 3);
+  ], todayMatch.news.value).slice(0, 3);
 });
 const homeBannerTurn = useHomeBanner({
   list: () => homeBanners.value,
@@ -11613,6 +11615,7 @@ const homeBannerTurn = useHomeBanner({
 const homeTodayShown = computed(() => Boolean(homeBannerTurn.current.value?.today) && !homeLow.value && !homeClassic.value);
 function openHomeBanner(id: string) {
   if (id === "today") todayMatch.open();
+  else if (id === "today-news") todayMatch.openNews();
   else if (id === "story") openStory(homeStoryNew.value?.id);
   else if (id === "brain") openBrainTraining();
   else if (id === "ryuo") openRyuoSeasonScreen();
