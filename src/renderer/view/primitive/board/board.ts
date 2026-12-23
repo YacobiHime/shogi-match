@@ -83,10 +83,8 @@ export class BoardLayoutBuilder {
       "text-shadow": `${shadow}px ${shadow}px  ${shadow}px white`,
     };
     for (let rank = 1; rank <= 9; rank++) {
-      const x =
-        boardParams.leftPiecePadding * 0.5 * this.ratio * (this.config.flip ? 1 : -1) -
-        fontSize * 0.5 +
-        (this.config.flip ? 0 : boardParams.width) * this.ratio;
+      // 字は縁の余白より広いので、余白の真ん中に置くと盤の外へはみ出す(スマホの縦の盤では、はみ出た分が切れる)。盤の縁にそろえる。
+      const x = this.config.flip ? 0 : boardParams.width * this.ratio - fontSize;
       const y =
         (boardParams.topSquarePadding +
           ((this.config.flip ? 10 - rank : rank) - 0.5) * boardParams.squareHeight) *

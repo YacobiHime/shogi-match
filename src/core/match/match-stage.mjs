@@ -78,6 +78,10 @@ export function seriesStakes({ need, winsUser, winsOpponent, goal, finish, prize
   return { tone: '', text: `${goal}まであと${myLeft}勝` };
 }
 
+/** 研修会と奨励会の入会試験。大会の名前(pending.eventText)と回の名前の両方に「入会試験」が入る。 */
+const EXAM_EVENTS = new Set(['shoreikai', 'kenshukai']);
+const EXAM_NAME = '入会試験';
+
 /**
  * 対局を始めるときの舞台。期の保存形式から、対局の札・開幕の札・名札・やこび姫の一言を作る。
  * stakesは、期の画面と同じ「この1局に賭けているもの」(竜王戦はpendingStakes、名人戦はdescribeMeijinSeasonのstakes)。
@@ -138,8 +142,10 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
     eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' || event === 'weekly' ? pending.eventText ?? info.name
       : event === 'pro-year' ? `${season.no}年度 ${info.name}` : `第${season.no}期 ${info.name}`,
     label: stageLabel,
-    // 札では、大会の名前と重ねない(「第7期 竜王戦」の下の「七番勝負 第3局」)。
-    shortLabel: stageLabel.startsWith(info.name) ? stageLabel.slice(info.name.length).trim() : stageLabel,
+    // 札では、大会の名前と重ねない(「第7期 竜王戦」の下の「七番勝負 第3局」、「研修会 入会試験（D2受験）」の下の「1局目」)。
+    shortLabel: stageLabel.startsWith(info.name) ? stageLabel.slice(info.name.length).trim()
+      : EXAM_EVENTS.has(event) && pending.eventText?.includes(EXAM_NAME) && stageLabel.startsWith(EXAM_NAME) ? stageLabel.slice(EXAM_NAME.length).trim()
+        : stageLabel,
     venue: title ? stageVenue(event, season.no, seriesInfo?.gameNo ?? 1) : '',
     // 棋士の1年は、五番勝負のタイトル戦は1日で指す(pending.twoDay)。
     twoDay: title && (event !== 'pro-year' || Boolean(pending.twoDay)),

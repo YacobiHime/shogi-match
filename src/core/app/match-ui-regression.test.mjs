@@ -25,7 +25,7 @@ describe("match screen regressions", () => {
     expect(source.match(/<p v-if="matchTipsUsed\.length" class="shogi-game__result-tips" data-result-tips>/g)?.length).toBe(2);
     // 対局の始めと、復元した局面で、もうできている形の印を作り直す。
     expect(source).toMatch(/syncPosition\(\);\s*resetTipMoments\(\);\s*emit\("match-ready"/);
-    expect(source).toMatch(/startPresence\(\{ greet: false \}\);\s*(?:\}\s*else matchClock\.clear\(\);\s*)?resetTipMoments\(\);\s*return true;/);
+    expect(source).toMatch(/startPresence\(\{ greet: false \}\);\s*(?:\}\s*else matchClock\.clear\(\);\s*)?resetTipMoments\(\);\s*restoreMatchTally\(snapshot\.tally, moves\.length\);\s*return true;/);
   });
   it("offers the tips course as the one small entry under the home's next step (21-14-4)", () => {
     // 駒の段を終えてコツに触れていない人だけ。ほかの小さな入口(竜王戦の対策・続き、立て直しの駒落ち)があれば出さない。
@@ -1219,6 +1219,12 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/notePresenceScore\(score\);\s*if \(riskOnly && !winningMate\) \{/);
     expect(source).toMatch(/\.shogi-game__broadcast \{[^}]*min-height: 1\.4em;/);
   });
+  it("リロードや中断のあとも、相棒が残り、組んだ囲い・手筋・神の一手・コツを続きから数える", () => {
+    expect(source).toMatch(/resetTipMoments\(\);\s*restoreMatchTally\(snapshot\.tally, moves\.length\);\s*return true;/);
+    expect(source).toMatch(/function restoreMatchTally\([^)]*\) \{\s*preparePartner\(\);/);
+    expect(source).toMatch(/tally: tallySnapshot\(\{ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves/);
+  });
+
   it("名場面の札は、ほめたときに手数を控え、大会の記録のあと・測定の印を消す前に残す(docs/design/highlight-card-design.md)", () => {
     expect(source).toMatch(/if \(turning\.advice\?\.key === "praise-reversal"\) highlights\.note\("reversal", historyLength\);\s*if \(coachLevel\.value === "off"\) return null;/);
     expect(source).toMatch(/matchGodMoves \+= 1;\s*highlights\.note\("god", playerMoveHistoryLength, moveFlair\);/);

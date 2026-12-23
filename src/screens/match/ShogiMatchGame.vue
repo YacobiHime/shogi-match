@@ -3659,6 +3659,7 @@ import GreetingTalk from "./GreetingTalk.vue";
 import GreetingResult from "./GreetingResult.vue";
 import { useGreeting } from "../../composables/match/useGreeting";
 import { lastRivalMove } from "../../core/match/greeting.mjs";
+import { restoreTally, tallySnapshot } from "../../core/match/match-tally.mjs";
 import { GREETING_TEXT } from "../../data/greeting-lines.mjs";
 import { UI_SOUNDS } from "../../core/effects/ui-sound.mjs";
 import { HIGHLIGHT_TEXT } from "../../data/highlight-text.mjs";
@@ -7411,6 +7412,21 @@ function preparePartner() {
   }
   const cpuMatch = normalizedMode.value === "cpu" && !tutorialMatch.value && !researchMatch.value && !measureMode.value;
   matchPartnerId.value = cpuMatch ? activePartner(met.state, { opponentStory: ryuoOpponent.value?.story ?? "" }) : null;
+}
+/** リロードや中断のあとの対局で、相棒と、この対局で数えていた物(囲い・手筋・神の一手・コツ)を戻す。始めの一言はもう言わない。 */
+function restoreMatchTally(saved: unknown, plies: number) {
+  preparePartner();
+  const tally = restoreTally(saved, plies);
+  matchFormationNames.clear();
+  matchTesuji.clear();
+  // 控えのない前の版の保存でも、いま盤に残っている囲いと戦法は数える。
+  if (normalizedMode.value === "cpu") for (const name of [...tally.formations, ...formedNamesFromState(formationState.value, playerColorKey.value)]) matchFormationNames.add(name);
+  for (const id of tally.tesuji) matchTesuji.add(id);
+  matchGodMoves = tally.godMoves;
+  partnerCheckSaid = tally.partnerCheck;
+  ryuoCpuMoves = tally.cpuMoves;
+  matchTipsUsed.value = tally.tips;
+  for (const { id } of tally.tips) tipMomentsFired.add(id);
 }
 /** 対局の始めの一言。大会の1局は、絆Lv4から大会向けの一言にする。助言が「なし」なら対局中は話さない。 */
 function greetPartner(tournament: boolean) {
@@ -12535,6 +12551,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves }),
   });
 }
 
@@ -12769,6 +12786,7 @@ function restorePersistedMatch({ resume = false } = {}): boolean {
       startPresence({ greet: false });
     } else matchClock.clear();
     resetTipMoments();
+    restoreMatchTally(snapshot.tally, moves.length);
     return true;
   } catch {
     discardPersistedMatch();

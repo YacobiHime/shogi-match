@@ -324,11 +324,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-23: 名人戦・棋士の1年・研修会・奨励会・団体戦・番勝負の対局を始めから終局まで点検し、見つけた不具合を直した（リロードのあとに相棒が消える、スマホの盤の段の字が切れる、など。`docs/design/greeting-design.md`の最後の節）。
 - 2026-12-23: 残っていた案をまとめて5つ作った。名場面の札（`docs/design/highlight-card-design.md`）、今日の対局のほかの棋士の結果（`today-match-design.md`の10章）、大盤解説会と色紙帳（`board-commentary-event-design.md`）、今週のお祭り（`weekly-festival-design.md`の9章）、礼とひとこと（`greeting-design.md`の7章）。言葉は仮で、1か所ずつのファイルにある（`src/data/highlight-text.mjs`・`today-news-lines.mjs`・`hall-lines.mjs`・`shikishi-words.mjs`・`weekly-lines.mjs`・`greeting-lines.mjs`）。手応えとお祭りの強さは、ユーザーが遊んでから直す。
 - 2026-12-23: 相棒と1手ずつ交代で指す「ペア将棋」を作った（1局だけと、4組の勝ち抜きのペア杯。`docs/design/pair-shogi-design.md`の8章）。強さは自動対局で合わせただけなので、ユーザーが遊んでから直す（`pair-choice.mjs`の`PAIR_MATE_OFFSETS`と`pair-cup.mjs`の`pairRivalExtra`）。
 - 2026-12-23: 大会と棋士の1年の持ち味を、入口に1行ずつ書いた（言葉は`src/core/events/play-traits.mjs`の1か所。`docs/design/tournament-design.md`の案E）。
 - 2026-12-23: 「今日の対局」（現実の日付で週に1局ずつ進む竜王戦）を作った（`docs/design/today-match-design.md`の9章）。名人戦などは、ユーザーが遊んでから。節目の場面はユーザーの台本待ち（置き場所は9-3）。
-- 2026-12-22: 今までの形のホームから戻す道（左の列の「メニュー」・コレクションの着せ替え・設定の大きなボタン）と、「意見を送る」の大きなボタン（`docs/design/home-roadmap-design.md`の9-23）。
 
 ### 次の候補
 

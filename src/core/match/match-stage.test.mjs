@@ -172,6 +172,15 @@ describe('封じ手の予告(docs/design/seal-break-design.mdの2-1)', () => {
     expect(stageDayLabel({ twoDay: false }, 40, 'black')).toBe('');
   });
 
+  it('入会試験は、大会の名前と回の名前で「入会試験」を重ねない', () => {
+    const exam = (event, eventText, label) => describeMatchStage({
+      event, season: { no: 1, players: { p1: { name: '相手' } }, pending: { kind: 'exam', opponentId: 'p1', eventText, label } },
+    });
+    expect(exam('kenshukai', '研修会 入会試験（D2受験）', '入会試験 1局目').shortLabel).toBe('1局目');
+    expect(exam('shoreikai', '奨励会 入会試験（6級受験）', '入会試験 一次 2局目').shortLabel).toBe('一次 2局目');
+    expect(exam('kenshukai', '研修会 D2クラス', '第1回 1局目').shortLabel).toBe('第1回 1局目');
+  });
+
   it('後手も、自分の手番の数で数える', async () => {
     const { sealCountdown } = await import('./match-stage.mjs');
     expect(sealCountdown(36, 'white')).toEqual({ left: 3, next: false });
