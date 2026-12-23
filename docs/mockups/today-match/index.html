@@ -65,68 +65,31 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
 .pc .step { --s: 6px; }
 .koma { position: absolute; filter: drop-shadow(0 4px 5px #0008); }
 
-/* 対局日: 開幕の札と同じ緋毛氈の赤と金。 */
-.tm--day { width: 246px; height: 90px; }
-.pc .tm--day { width: 404px; height: 128px; }
-.tm--day .rim { position: absolute; inset: 0; background: linear-gradient(#ffe9ab, #d99a35 55%, #f6cd73); }
-.tm--day .face { position: absolute; inset: 3px; overflow: hidden; background: linear-gradient(#a92a2b, #6d1417); }
-.tm--day .face::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, #ffcf6b1c 0 14px, transparent 14px 34px); }
-.tm--day .face::after { content: ""; position: absolute; inset: -20% auto -20% -40%; width: 26%; background: #fff3; transform: skewX(-20deg); animation: shine 4.5s 1s infinite; }
-@keyframes shine { 0%, 72% { left: -40%; } 100% { left: 130%; } }
-.tm--day .koma { left: -12px; top: 3px; width: 78px; rotate: -10deg; animation: thump 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-.pc .tm--day .koma { left: -20px; top: 0; width: 118px; }
 @keyframes thump { from { scale: 1.9; opacity: 0; } }
-.tm--day .txt { position: absolute; inset: 9px 12px auto 72px; }
-.pc .tm--day .txt { inset: 13px 20px auto 112px; }
-.tm--day .lead2 { display: block; color: #ffe3a1; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-.pc .tm--day .lead2 { font-size: 20px; }
-.tm--day .big { display: block; font: 800 35px/1.12 "Hiragino Mincho ProN", "Yu Mincho", "Shippori Mincho B1", serif; -webkit-text-stroke: 4px #4b0c0f; paint-order: stroke fill; white-space: nowrap; }
-.pc .tm--day .big { font-size: 54px; -webkit-text-stroke-width: 6px; }
-.tm--day .foot { position: absolute; right: 3px; bottom: 3px; left: 3px; display: flex; align-items: center; justify-content: flex-end; height: 21px; padding: 0 10px; color: #4b0c0f; background: linear-gradient(90deg, transparent 18%, #ffd77a 34%); font-size: 13px; font-weight: 900; }
-.pc .tm--day .foot { height: 28px; padding: 0 16px; font-size: 17px; }
-.tm--day { animation: slide 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
 @keyframes slide { from { translate: 60px 0; opacity: 0; } }
-
-/* 予告・対局後・ふだん: ほかのおしらせと同じ紺の札。 */
-.calm { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 8px; background: #2b465b; }
-.tm--soon { width: 222px; min-height: 62px; }
-.tm--far { width: 184px; min-height: 52px; }
-.pc .calm { gap: 16px; padding: 10px 20px 10px 12px; }
-.pc .tm--soon { width: 372px; min-height: 96px; }
-.pc .tm--far { width: 328px; min-height: 80px; }
-.calm .pic { display: grid; flex: none; place-items: center; align-self: stretch; width: 46px; background: #1d303f; }
+/* 紺と橙: 枠を置かず、背景の月や山と同じベタ塗りのドットだけで描く(下のdotBanner)。光沢・ぼかし・グラデーションは使わない。 */
+.navy.phone .tm { top: 76px; right: 12px; }
+.navy.pc .tm { top: 86px; right: 28px; }
+.dot { display: block; }
+.dot img { display: block; width: calc(var(--w) * 1px); }
+.pc .dot img { width: calc(var(--w) * 1.5px); }
+.dot--in { animation: put 0.24s steps(3) both; }
+@keyframes put { from { translate: 0 -18px; opacity: 0; } }
+/* ふだんの小さな札: ほかのおしらせと同じ紺の札。 */
+.calm { display: flex; align-items: center; gap: 10px; width: 184px; min-height: 52px; padding: 7px 12px 7px 8px; background: #2b465b; }
+.pc .calm { gap: 16px; width: 328px; min-height: 80px; padding: 10px 20px 10px 12px; }
+.calm .pic { display: grid; flex: none; place-items: center; align-self: stretch; width: 44px; background: #1d303f; }
 .pc .calm .pic { width: 84px; }
-.calm .pic img { width: 34px; }
-.pc .calm .pic img { width: 58px; }
+.calm .pic img { width: 32px; }
+.pc .calm .pic img { width: 56px; }
 .calm .in { flex: 1; line-height: 1.3; }
 .calm b { display: block; font-size: 13px; font-weight: 900; }
 .calm small { display: block; color: #d8d0ff; font-size: 12px; font-weight: 700; }
-.calm .n { display: block; color: #ffc37a; font-size: 13px; font-weight: 900; line-height: 1.15; }
-.calm .n i { margin: 0 2px; font-style: normal; font-size: 26px; }
 .pc .calm b { font-size: 18px; }
 .pc .calm small { font-size: 14px; }
-.pc .calm .n { font-size: 18px; }
-.pc .calm .n i { font-size: 38px; }
 .mk { display: inline-flex; gap: 3px; vertical-align: -1px; }
 .mk i { width: 12px; height: 12px; border: 2px solid #f1a54d; border-radius: 50%; }
-.mk i.l { border-color: #9fb2c0; background: #9fb2c0; }
-.mk i.x { border-color: #fff6; border-style: dotted; }
 .pc .mk i { width: 16px; height: 16px; }
-
-/* 延期中: 白い紙の札に、赤い「延期」の判。対局日の赤い札とも、予告の紺の札とも見分ける。 */
-.tm--late { display: flex; align-items: center; gap: 10px; width: 236px; min-height: 70px; padding: 8px 12px 8px 10px; color: #1d303f; background: #fffcf5; }
-.pc .tm--late { gap: 18px; width: 392px; min-height: 108px; padding: 12px 22px 12px 16px; }
-.han { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border: 3px solid #b3282d; border-radius: 50%; color: #b3282d; font-size: 15px; font-weight: 900; line-height: 1; rotate: -9deg; }
-.pc .han { width: 74px; height: 74px; border-width: 4px; font-size: 24px; }
-.tm--late .in { flex: 1; line-height: 1.25; }
-.tm--late b { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; }
-.tm--late .n { display: block; color: #97400a; font-size: 13px; font-weight: 900; white-space: nowrap; }
-.tm--late .n i { margin: 0 2px; font-style: normal; font-size: 27px; line-height: 1.1; }
-.pc .tm--late :is(b, .n) { font-size: 18px; }
-.pc .tm--late .n i { font-size: 40px; }
-.tm--last .in .n { width: max-content; padding: 1px 9px; color: #fff; background: #b3282d; }
-.tm--last .in .n i { font-size: 21px; }
-.pc .tm--last .in .n i { font-size: 32px; }
 
 /* 緑(ウマ娘風): 札を置かず、大きな文字で出す。 */
 .green .tm { color: #d32a66; font-style: italic; text-align: right; }
@@ -211,6 +174,23 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
 .dates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .dates span { padding: 6px 2px; background: #2b465b; font-size: 13px; line-height: 1.4; text-align: center; }
 .dates b { display: block; font-size: 16px; }
+/* 紺と橙のシート: 札と同じく、ベタ塗りと段々の角だけ。 */
+.navy .sheet { background: #1d303f; }
+.navy.pc .sheet, .navy.low .sheet { border: 0; padding: 4px; background: #f1a54d; clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
+.navy.phone .sheet { border-top: 4px solid #f1a54d; }
+.navy .sheet .body { background: #1d303f; }
+.navy .sheet header { border: 0; background: #2b465b; }
+.navy .sheet header small { color: #fffcf5; }
+.navy .sheet h2 { margin: 6px 0 2px; font-size: 0; }
+.navy .sheet h2 img { width: calc(var(--w) * 1.5px); max-width: 100%; }
+.navy.low .sheet h2 { margin: 2px 0; }
+.navy.low .sheet h2 img { width: calc(var(--w) * 1px); }
+.navy .tok { border-width: 2px; background: #f1a54d; }
+.navy .tok--me { background: #fffcf5; }
+.navy :is(.row7 .now, .road .now) { outline: 0; color: #1d303f; background: #f1a54d; }
+.navy :is(.row7 .now b, .road .now > i, .road .now small) { color: #1d303f; }
+.navy .btns .go { border: 4px solid #fffcf5; }
+.navy .novel .place { color: #1d303f; background: #f1a54d; }
 /* ノベルの場面(形だけ) */
 .novel { position: absolute; z-index: 5; inset: 0; border: 0; padding: 0; color: #2b1d18; text-align: left; background: linear-gradient(#0b141c40, #0b141c90); }
 .novel p { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: 26px 24px 40px; background: #fffaf0f2; font-size: 17px; line-height: 1.7; }
@@ -274,7 +254,7 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
   const NOTE = {
     far: 'まだ先なので、今日の稽古などのおしらせと順番に、小さく出ます。',
     soon: '3日前からは、ほかのおしらせより前に出て、日数を大きく見せます。',
-    day: '対局の日。札が赤と金に変わります。「つぎはこれ」も同じ対局になります。',
+    day: '対局の日。駒が付いて、いちばん大きな字になります。「つぎはこれ」も同じ対局になります。',
     late: '指せなかったので延期中。次の対局の前日まで指せます。',
     last: '延期できる最後の日。日数の代わりに「今日まで」と出ます。',
     done: '指し終わると、結果と次の対局の日に変わります。',
@@ -282,7 +262,93 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
   };
   const TAG = { day: '対局', late: '延期', last: '最後', done: '指した', proxy: '分身' };
 
-  const ryu = '<img src="ryu.webp" alt="">';
+  // ===== 紺と橙の札の絵。1マスを1つの色で塗るだけで描く。大きな文字は2マスで1つのドット =====
+  const NAVY = '#1d303f', NIGHT = '#2b465b', ORANGE = '#f1a54d', CREAM = '#fffcf5', WISTERIA = '#d8d0ff', PEACH = '#fed4bb', WOOD = '#c8742f';
+  const BIG = '900 $ "Noto Sans JP"', SMALL = 'dot';
+  // 字と駒のドットの形(1字ずつ、[幅, 段ごとの16進])。つくりは下のdrawGlyph・drawKoma。ここにない字は、その場で字から作る。
+  const SHAPES = /*SHAPES*/{"201":[13,"0 0 0 0 0 0 0 0 3e0 7e0 7e0 e0 e0 e0 e0 e0 e0 e0 e0 7fc 7fc 7fc 0 0 0 0 0 0"],"202":[13,"0 0 0 0 0 0 0 1c0 7f0 ff8 678 38 38 38 78 f0 1e0 1c0 3c0 ffc ffc ffc 0 0 0 0 0 0"],"203":[13,"0 0 0 0 0 0 0 1c0 7f0 ff8 678 3c 38 1f8 1f0 1f8 3c 3c 43c f7c ff8 7f0 0 0 0 0 0 0"],"204":[13,"0 0 0 0 0 0 0 0 f8 1f8 1f8 3b8 3b8 738 f38 e38 1ffe 1ffe ffc 38 38 38 0 0 0 0 0 0"],"205":[13,"0 0 0 0 0 0 0 0 7f8 7f8 780 700 700 7f0 7f8 27c 3c 1c 43c f7c ff8 7f0 0 0 0 0 0 0"],"206":[13,"0 0 0 0 0 0 0 60 3fc 7fc 798 f00 e00 ef0 ffc fbc e1c e1c 71c 7bc 3f8 1f0 0 0 0 0 0 0"],"207":[13,"0 0 0 0 0 0 0 0 ffc ffc 3c 38 70 70 e0 e0 1e0 1e0 1c0 1c0 1c0 1c0 0 0 0 0 0 0"],"221":[14,"0 0 0 0 0 0 0 1e0 7e0 fe0 fe0 1e0 1e0 1e0 1e0 1e0 1e0 1e0 1e0 1e0 ffc ffc ffc 0 0 0 0 0 0 0"],"222":[14,"0 0 0 0 0 0 0 7e0 1ff0 1ff8 c78 38 38 78 78 f0 1e0 3e0 7c0 f80 1ffc 1ffc 1ffc 0 0 0 0 0 0 0"],"223":[14,"0 0 0 0 0 0 0 7e0 1ff8 ff8 c7c 3c 78 1f8 3f0 3f8 7c 3c 3c c3c 1ffc 1ff8 ff0 0 0 0 0 0 0 0"],"224":[14,"0 0 0 0 0 0 0 f8 1f8 1f8 3f8 3f8 778 f78 e78 1e78 1ffe 3ffe 3ffe 78 78 78 78 0 0 0 0 0 0 0"],"225":[14,"0 0 0 0 0 0 0 ff8 ff8 ff8 f00 f00 e00 ff0 ff8 ffc 3c 3c 3c 83c 1ff8 1ff8 fe0 0 0 0 0 0 0 0"],"226":[14,"0 0 0 0 0 0 0 1f8 7fc 7fc f08 e00 1e00 1ef0 1ff8 1ffc 1e1c 1e1c 1e1c e1c ffc 7f8 3f0 0 0 0 0 0 0 0"],"227":[14,"0 0 0 0 0 0 0 1ffc 1ffc 1ffc 38 78 70 f0 e0 1e0 1e0 1c0 1c0 3c0 3c0 3c0 3c0 0 0 0 0 0 0 0"],"s竜":[16,"0 100 7ffc 820 440 fffe 0 3ff8 2108 3ff8 2108 2108 3ffa 2102 102 fc 0 0"],"s王":[16,"0 0 3ff8 100 100 100 100 100 3ff8 100 100 100 100 100 7ffe 0 0 0"],"s戦":[16,"0 9120 4928 224 7f24 4920 7f3e 49e0 4924 7f28 810 810 ffb2 852 88a 804 0 0"],"s七":[16,"0 400 400 400 400 40e 4f0 1f00 e400 400 400 404 404 404 3f8 0 0 0"],"s番":[16,"0 38 3fc0 910 520 7ffe 340 d20 3110 dffe 1108 1ff8 1108 1108 1ff8 1008 0 0"],"s勝":[16,"0 40 7a48 4948 4950 4bfc 78a0 4890 4ffe 7908 4a46 4df8 4848 8848 8888 b330 0 0"],"s負":[16,"0 400 400 fc0 840 1080 7ff8 1008 1ff8 1008 1ff8 1008 1008 1ff8 c30 700e 0 0"],"s第":[16,"0 1040 1f7e 2890 c508 0 3ff8 108 3ff8 4100 7ffc 304 504 1904 e138 100 0 0"],"s1":[8,"0 0 38 8 8 8 8 8 8 8 8 8 8 8 8 0 0 0"],"s2":[8,"0 0 38 44 82 82 82 4 8 30 40 80 80 80 fe 0 0 0"],"s3":[8,"0 0 38 44 82 82 2 4 38 4 2 82 82 44 38 0 0 0"],"s4":[8,"0 0 2 6 6 a a 12 12 22 22 42 ff 2 2 0 0 0"],"s5":[8,"0 0 fc 80 80 80 80 b8 c4 82 2 2 82 44 38 0 0 0"],"s6":[8,"0 0 38 44 82 82 80 b8 c4 82 82 82 82 44 38 0 0 0"],"s7":[8,"0 0 fe 2 4 4 8 8 8 10 10 10 20 20 20 0 0 0"],"s局":[16,"0 1ffc 1004 1004 1ffc 1000 1000 1ffe 1002 1002 17f2 2412 2412 27f2 4002 401c 0 0"],"sま":[16,"0 80 80 80 3ffc 80 80 3ffc 80 80 80 1f80 20e0 2090 2088 1f04 0 0"],"sで":[16,"0 0 0 fffc c0 108 224 412 808 800 800 800 400 600 1f0 0 0 0"],"s延":[16,"0 1c 79e0 820 1020 1120 213c 7920 920 4920 4920 33fc 1000 2c00 43fe 8000 0 0"],"s期":[16,"0 1100 113e 7fa2 1122 1122 1f3e 1122 1f22 113e 1122 7fe2 22 1242 2142 408c 0 0"],"s中":[16,"0 100 100 100 7ffc 4104 4104 4104 4104 4104 7ffc 4104 100 100 100 100 0 0"],"s土":[16,"0 100 100 100 100 100 100 7ffc 100 100 100 100 100 100 fffe 0 0 0"],"s曜":[16,"0 7bc f084 97bc 9084 97bc f110 9220 97fe 9a20 93fc f220 83fc 8220 3fe 200 0 0"],"s日":[16,"0 0 3ff8 2008 2008 2008 2008 2008 3ff8 2008 2008 2008 2008 2008 3ff8 2008 0 0"],"sに":[16,"0 0 1000 1000 13fc 2000 2000 2000 2000 2000 2000 2200 2200 2100 20fc 0 0 0"],"s対":[16,"0 1008 1008 1008 1008 fefe 408 488 4888 2848 1048 1808 2408 2408 4008 8070 0 0"],"s今":[16,"0 100 100 280 440 820 3018 cfe6 0 0 1ff0 20 20 40 40 80 0 0"],"sが":[16,"0 408 414 40a 424 7f90 848 844 1044 1042 1040 2040 2080 4080 4f00 0 0 0"],"s月":[16,"0 0 7fc 404 404 404 7fc 404 404 7fc 404 804 804 1004 1004 2078 0 0"],"s指":[16,"0 1100 111c 11e0 1102 fd02 10fc 1000 11fc 1d04 f104 11fc 1104 1104 11fc e104 0 0"],"sせ":[16,"0 0 810 810 810 810 7ffe 810 810 810 810 8e0 800 400 3f8 0 0 0"],"sる":[16,"0 0 0 1ff0 20 40 180 200 7f0 1808 2004 e04 1108 1118 fe0 0 0 0"],"sの":[16,"0 0 0 3e0 c98 1084 2084 2102 4102 4102 4202 4202 4404 2404 1818 e0 0 0"],"sは":[16,"0 0 2020 2020 4020 4ffc 4020 4020 4020 4020 4020 47e0 4830 4828 47c4 0 0 0"],"s最":[16,"0 0 1ff0 1010 1ff0 1010 1ff0 0 fffe 2200 3efc 2244 3e48 2230 3e28 c2c6 0 0"],"s後":[16,"0 840 1280 1110 2120 c8c8 908 17f4 3080 d0f8 1108 1710 1090 1060 10b0 170e 0 0"],"s次":[16,"0 100 100 4100 21fc 1204 244 448 1040 10a0 20a0 2090 4110 8108 204 c02 0 0"],"s結":[16,"0 1020 1020 a5fe 4420 2820 1020 24fc 4400 fa00 10fc 5484 5284 9284 90fc 1084 0 0"],"s果":[16,"0 3ff8 2108 2108 3ff8 2108 2108 3ff8 100 100 fffe 340 d20 3118 c106 100 0 0"],"sを":[16,"0 200 200 200 7ff0 400 f00 88c 10b0 20c0 2380 4480 880 880 800 7f8 0 0"],"s見":[16,"0 1ff0 1010 1010 1ff0 1010 1010 1ff0 1010 1010 1010 1ff0 442 442 1842 e03c 0 0"],"22第":[23,"0 0 0 0 60300 f0780 1ff7fc 1ffffc 3f9ee0 3b8ce0 ffff0 ffff0 ffff0 3c70 ffff0 ffff0 e3c00 ffff8 1ffff8 1ffff8 1f838 7f978 1fb9f8 1e38f0 83800 0 0 0 0 0"],"22局":[23,"0 0 0 0 0 ffff0 ffff0 ffff0 e0070 ffff0 ffff0 ffff0 e0000 ffffc ffffc ffffc e0038 1eff38 1cff38 1ce738 3ce738 38ff38 38fff8 18e0f8 f0 0 0 0 0 0"],"22!":[9,"0 0 0 0 0 0 38 78 78 38 38 38 38 38 38 38 38 0 0 38 7c 7c 38 0 0 0 0 0 0 0"],"22あ":[23,"0 0 0 0 0 7000 7000 fffe0 fffe0 fffe0 e100 e3c0 ffc0 1fff0 3f7f8 7e738 fef38 1efe3c 1cfc38 1c7838 1ff078 1ff3f0 ff7f0 3c0 0 0 0 0 0 0"],"22と":[23,"0 0 0 0 0 0 38000 38000 3c0c0 3c3e0 1efe0 1ff80 fe00 fc00 1f000 3c000 78000 78000 70000 78000 7e0f0 7fff0 3fff0 ffe0 0 0 0 0 0 0"],"22日":[23,"0 0 0 0 0 0 ffff0 ffff0 ffff0 e0070 e0070 e0070 f00f0 ffff0 ffff0 ffff0 e0070 e0070 e0070 e0070 ffff0 ffff0 ffff0 f00f0 e0070 0 0 0 0 0"],"22し":[23,"0 0 0 0 0 38000 78000 38000 38000 38000 38000 38000 38000 38000 78000 78000 78000 78030 78078 780f8 3c1f8 3fff0 3ffc0 ff80 3c00 0 0 0 0 0"],"22た":[23,"0 0 0 0 0 f000 e000 f400 1dfe00 1ffe00 1ffc00 3e000 1c7f8 3c7f8 3c7f8 38000 78000 79c00 71c00 f1c00 f1e08 1e1ff8 1e0ff8 e07f8 0 0 0 0 0 0"],"22今":[23,"0 0 0 0 3c00 7e00 fe00 1ff00 3e780 7c3e0 f81f0 1ffffc 3ffffc 19ff18 0 c0 fffe0 fffe0 3e0 1c0 3c0 380 780 700 700 0 0 0 0 0"],"22ま":[23,"0 0 0 0 0 1c00 1c00 7fff0 7fff0 7ffe0 1c00 1c00 7fff0 7fff0 7fff0 1c00 1c00 3fe00 7ff80 79fe0 f1ff0 7bcf0 7fc60 3fc00 0 0 0 0 0 0"],"22で":[23,"0 0 0 0 0 0 10 7fff0 1ffff0 1ffff0 1c1e00 3c30 78d8 70f8 7060 f000 f000 f000 7800 7e00 3fc0 1fc0 fc0 3c0 0 0 0 0 0 0"],"22勝":[23,"0 0 0 0 300 1fbbb8 1fbf38 1f9f30 1bbffc 1bbffc 1f8fe0 1f8ff0 1ffffc 1bfffc 1bbc38 1ffbbc 1ffb9c 3ffffc 3b9ff8 3b8770 3b8730 3b9e70 3fbe70 37bdf0 1710e0 0 0 0 0 0"],"22ち":[23,"0 0 0 0 0 e000 e000 1e0e0 1fffe0 1fffe0 1fff00 3c000 3c000 38f00 3ffe0 3fff0 7e0f0 78070 70070 f0 1f0 1ffe0 ffc0 ff00 0 0 0 0 0 0"],"22負":[23,"0 0 0 0 10000 1e000 3ff00 7ff00 1f0e00 3ffff0 3ffff0 1ffff0 700f0 7fff0 7fff0 700f0 7fff0 7fff0 700f0 7fff0 7fff0 3c1c0 1fe3f0 1f00f8 1e0030 0 0 0 0 0"],"22け":[23,"0 0 0 0 0 801c0 e01c0 1e01c0 1e01c0 1c01e8 1c7ff8 1c7ff8 1c7ff8 1c01c0 1c01c0 1d01c0 1f01c0 1f01c0 1f03c0 1f03c0 1e0780 1e0f80 e1f00 e00 400 0 0 0 0 0"],"17分":[17,"0 0 0 0 0 c60 1c70 3c38 383c 701e f01f fffe 7ff8 738 638 e38 1e38 3c38 f9f8 70f0 0 0 0 0 0"],"17身":[17,"0 0 0 0 0 380 3ff8 3ff8 3838 3ff8 383e 3ffe 3ffc 3878 fff8 fff8 ff8 3f38 fdf8 f0f0 c0 0 0 0 0"],"17が":[17,"0 0 0 0 6 81e e1a e08 e1c ffdc ffce 9cee 18e6 38e6 38e4 30e0 70c0 77c0 e7c0 6700 0 0 0 0 0"],"17指":[17,"0 0 0 0 0 3388 33fc 73f0 ff86 fb86 31fe 31fc 7c00 1fffe f3fe 33fe 33fe 338e f3fe f3fe 0 0 0 0 0"],"17し":[17,"0 0 0 0 0 1800 1800 1800 1800 1800 1800 3800 3800 3800 3800 380c 381e 1efc 1ff8 fe0 0 0 0 0 0"],"17た":[17,"0 0 0 0 0 e00 e00 f80 7f80 7f80 1cfc 1cfc 1cfc 1800 3800 3980 7180 71fe 71fe 207c 0 0 0 0 0"],"20七":[20,"0 0 0 0 0 3800 3c00 3c00 3c00 3c00 383e 3ffe 7fffe 7ffc0 7e000 3c00 3c08 3c0e 3c0e 3c0e 3e3e 1ffc ff8 0 0 0 0 0"],"20番":[20,"0 0 0 0 0 70 3fff8 1fff0 ee70 ee70 7fffe 7fffe 7fffe fff0 3ee7e 7c03e 3fffc 1fff8 1ce38 1fff8 1ef78 1fff8 1fff8 1c038 0 0 0 0"],"20勝":[20,"0 0 0 0 0 4cc 7eedc 7e7dc 76ffe 76ffe 7e3f8 7f3b8 7fffe 77ffe 76f1c 7fece 7fffe 76ffc 767fc 7619c 6639c 6efb8 6ee78 c470 0 0 0 0"],"20負":[20,"0 0 0 0 0 7000 7f80 ffc0 1e380 7e780 7fff8 3fff8 1e038 1fff8 1e038 1fff8 1fff8 1c038 1fff8 1fff8 70e0 3f8f8 7e07e 38018 0 0 0 0"],"20第":[20,"0 0 0 0 0 1c1c0 1fdfe 3fffe 7fff8 77338 36330 1fffc 1fffc f3c 1fffc 1fffc 1ce00 3fffe 3fffe 7e0c fe1c 7e67c 38678 600 0 0 0 0"],"20局":[20,"0 0 0 0 0 0 1fff8 1fff8 1c038 1c038 1fff8 1fff8 18000 1fffe 1fffe 3c01e 3bfce 3bfce 3b9ce 739cc 73fdc 73ffc 2387c 38 0 0 0 0"],"20日":[20,"0 0 0 0 0 0 1fff8 1fff8 1fff8 1c038 1c038 1c038 1c038 1fff8 1fff8 1c038 1c038 1c038 1c038 1c038 1fff8 1fff8 1c038 1c038 0 0 0 0"],"20程":[20,"0 0 0 0 0 6000 3f7fe 7f7fe 7c70e 1c70e 1e7fe 7f7fe 7f7fc 1c000 3e7fe 3fffe 7f0e0 7f7fc 7c7fc 5c7fc 1c0e0 1cffe 1cffe 1c000 0 0 0 0"],"20と":[20,"0 0 0 0 0 0 6000 f000 f030 70f0 79f8 3fe0 3f80 3e00 7800 f000 e000 1e000 1e000 f818 fff8 7ff8 1ff8 0 0 0 0 0"],"20道":[20,"0 0 0 0 0 638 70e38 7fffe 3fffe 181c0 ffc ffc c1c 7cffc 7ce1c 1cffc 1cffc 1cc1c 1cffc 3cffc 7f000 7fffe 63ffe 0 0 0 0 0"],"20の":[20,"0 0 0 0 0 0 0 1fc0 7ff0 fff8 1ef78 3cf3c 38e1c 78e1e 70e1e 71e1e 71c1e 7bc1c 3f83c 3f878 1f3f8 e3e0 180 0 0 0 0 0"],"20り":[20,"0 0 0 0 0 0 e000 e7c0 ffe0 fff0 f870 f070 e070 e078 e078 e070 e070 c0f0 f0 3e0 1fc0 3f80 1e00 0 0 0 0 0"],"20分":[20,"0 0 0 0 0 2040 79e0 70e0 f0f0 1e078 3e03c 7c01e ffffe 7fffc 2fff8 1c70 1c70 3c70 3870 7870 1f070 3e3f0 3c3f0 101c0 0 0 0 0"],"20身":[20,"0 0 0 0 0 f00 f00 fff0 fff0 e070 fff0 fffc e07e fffc fff8 e0f8 7fff0 7fff0 7fff0 7f70 3fc70 7f3f0 3c3e0 201e0 0 0 0 0"],"20が":[20,"0 0 0 0 0 6 3836 381a 3818 3838 7ff3c 7ff9c 7f7de 71ce f1ce e1cf e1c4 1e1c0 1c380 3c380 3bf80 79f80 31f00 0 0 0 0 0"],"20け":[20,"0 0 0 0 0 0 3c0f0 3c070 38070 38070 38ffc 38ffc 38ffc 38070 38070 3e070 3e0e0 3c0e0 3c0e0 3c1e0 3c3c0 387c0 380 0 0 0 0 0"],"koma32out":[30,"0 0 3e000 3ffe00 1ffffc0 3ffffe0 3ffffe0 3ffffe0 3fffff0 3fffff0 3fffff0 7fffff0 7fffff0 7fffff0 7fffff0 7fffff0 7fffff0 7fffff8 7fffff8 7fffff8 7fffff8 7fffff8 ffffff8 ffffff8 ffffff8 ffffff8 ffffffc ffffffc ffffffc ffffffc ffffffc 0"],"koma32ink":[30,"0 0 0 0 0 0 0 186000 186210 7f7f10 fe7010 366600 267f00 ff3700 ff0e00 fe7e00 7f6000 636608 7f6608 636408 7f6600 ff6780 e366c0 ef78c0 e77fc0 673fe0 4 4 4 4 ffffffc 0"],"koma34out":[32,"0 0 7c000 3ffc00 3ffffc0 7ffffc0 fffffe0 fffffe0 fffffe0 fffffe0 fffffe0 fffffe0 ffffff0 ffffff0 ffffff0 1ffffff0 1ffffff0 1ffffff0 1ffffff0 1ffffff0 1ffffff8 1ffffff8 1ffffff8 1ffffff8 3ffffff8 3ffffff8 3ffffff8 3ffffff8 3ffffff8 3ffffffc 3ffffffc 3ffffffc 1ffffffc 0"],"koma34ink":[32,"0 0 0 0 0 0 0 308000 30c000 3cfe00 1fefe00 1fcc000 ccde10 ccfe10 1fe4e10 3fc1e10 1fcfc00 1fcc000 18ecc00 1fece00 1fecc08 1cecc08 1fec688 1c7cf88 1a7fd80 19ef1c0 18effc0 847fc0 0 4 4 4 1ffffffc 0"]}/*END*/;
+  const pack = (rows) => [rows[0].length, rows.map((q) => BigInt(`0b0${q.map((v) => (v ? 1 : 0)).join('')}`).toString(16)).join(' ')];
+  const unpack = ([w, hex]) => hex.split(' ').map((q) => [...BigInt(`0x${q}`).toString(2).padStart(w, '0')].map((v) => v === '1'));
+  const shape = (key, make) => (SHAPES[key] ? unpack(SHAPES[key]) : make());
+  const pen = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
+  function drawGlyph(ch, font, h) {
+    if (font === SMALL) {
+      // 細い字: DotGothic16を大きく描き、升の真ん中が塗られているかを拾う。升の幅は字の大きさの0.0618倍で、半分ずれた字がある。
+      const size = 260, pitch = size * 0.0618, x = pen(300, 340);
+      x.font = `${size}px DotGothic16`; x.fillText(ch, 0, 260);
+      const wide = Math.round(x.measureText(ch).width / pitch), d = x.getImageData(0, 0, 300, 340).data;
+      const on = (i, j, from) => d[(Math.round(260 - size * 0.878 + (j - 0.5) * pitch) * 300 + Math.max(0, Math.round((from + i + 0.5) * pitch))) * 4 + 3] > 128;
+      const each = (f) => Array.from({ length: 18 }, (_, j) => Array.from({ length: wide }, (_, i) => f(i, j)));
+      const miss = (from) => each((i, j) => on(i - 0.3, j, from) !== on(i + 0.3, j, from)).flat().filter(Boolean).length;
+      const from = miss(0.5) <= miss(0) ? 0.5 : 0;
+      return each((i, j) => on(i, j, from));
+    }
+    const x = pen(h + 12, h + 8);
+    x.font = font.replace('$', `${h}px`); x.fillText(ch, 0, Math.round(h * 0.88) + 4);
+    const wide = Math.ceil(x.measureText(ch).width), d = x.getImageData(0, 0, h + 12, h + 8).data;
+    return Array.from({ length: h + 8 }, (_, j) => Array.from({ length: wide }, (_, i) => d[(j * (h + 12) + i) * 4 + 3] > 128));
+  }
+  /** 文字を、h段のドットの形にする。 */
+  function letters(text, font, h) {
+    const lines = Array.from({ length: font === SMALL ? 18 : h + 8 }, () => []);
+    for (const ch of text) {
+      const rows = ch === ' ' ? null : shape(`${font === SMALL ? 's' : h}${ch}`, () => drawGlyph(ch, font, h));
+      lines.forEach((q, j) => q.push(...(rows ? rows[j] : Array(font === SMALL ? 5 : Math.round(h / 3)).fill(false))));
+    }
+    const used = lines.map((q, j) => (q.some(Boolean) ? j : -1)).filter((j) => j >= 0);
+    return lines.slice(used[0], used.at(-1) + 1);
+  }
+  class Dots {
+    constructor(w, h) { this.w = w; this.h = h; this.g = Array.from({ length: h }, () => Array(w).fill(null)); }
+    rect(x, y, w, h, c) { for (let j = Math.max(0, y); j < Math.min(this.h, y + h); j++) for (let i = Math.max(0, x); i < Math.min(this.w, x + w); i++) this.g[j][i] = c; }
+    /** 形mをk倍のドットで置く。rimは紺の縁の太さ(ドット)。 */
+    put(m, x, y, k, color, rim = 1) {
+      m.forEach((q, j) => q.forEach((v, i) => { if (v) this.rect(x + (i - rim) * k, y + (j - rim) * k, (rim * 2 + 1) * k, (rim * 2 + 1) * k, NAVY); }));
+      m.forEach((q, j) => q.forEach((v, i) => { if (v) this.rect(x + i * k, y + j * k, k, k, typeof color === 'function' ? color(v) : color); }));
+    }
+    url() {
+      const k = 4, c = document.createElement('canvas'); c.width = this.w * k; c.height = this.h * k;
+      const x = c.getContext('2d');
+      this.g.forEach((q, j) => q.forEach((v, i) => { if (v) { x.fillStyle = v; x.fillRect(i * k, j * k, k, k); } }));
+      return c.toDataURL();
+    }
+  }
+  const ryuPhoto = new Image(); ryuPhoto.src = 'ryu.webp';
+  /** アプリの駒(ryu.webp)を、高さhのドットの形に直す。外の形と、字の形の2枚。 */
+  function drawKoma(h, layer) {
+    const w = Math.round((h * 140) / 148), x = pen(w, h);
+    x.imageSmoothingQuality = 'high'; x.drawImage(ryuPhoto, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    return Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => d[(j * w + i) * 4 + 3] > 140 && (layer === 'out' || d[(j * w + i) * 4 + 1] < 128)));
+  }
+  function komaDots(h) {
+    const out = shape(`koma${h}out`, () => drawKoma(h, 'out')), ink = shape(`koma${h}ink`, () => drawKoma(h, 'ink'));
+    const on = (i, j) => out[j]?.[i];
+    return out.map((q, j) => q.map((v, i) => (!v ? 0 : ink[j][i] ? 'ink' : !on(i, j + 1) || !on(i, j + 2) || !on(i + 1, j) ? 'side' : 'face')));
+  }
+  const komaColor = (v) => ({ ink: NAVY, side: WOOD, face: PEACH })[v];
+  const made = {};
+  const image = (key, make) => (made[key] ??= make());
+  const tag = ({ w, url }) => `<img src="${url}" alt="" style="--w:${w}">`;
+  const komaImage = () => image('koma', () => { const a = new Dots(34, 36), m = komaDots(32); a.put(m, 2, 2, 1, komaColor); return { w: 34, url: a.url() }; });
+  /** 紺と橙の札。上の行・大きな文字・下の帯。残りの日数(days)は、背景の山道と同じ四角の点を、日数の分だけ並べる。 */
+  const dotBanner = ({ top, big, foot, color, footBack = color, koma = false, days = 0, stars = [] }) => image(JSON.stringify([top, big, foot, color, koma, days, stars]), () => {
+    const T = letters(top, SMALL, 16), B = letters(big, BIG, big.length > 5 ? 17 : 22), F = letters(foot, SMALL, 16);
+    const left = koma ? 72 : 0, bw = B[0].length * 2, fw = F[0].length + 14, sw = stars.length * 15;
+    const w = Math.max(T[0].length, bw, fw + days * 13 + sw) + left + 6, a = new Dots(w, 94), R = w - 3;
+    if (koma) a.put(komaDots(34), 2, 14, 2, komaColor);
+    a.put(T, R - T[0].length, 3, 1, CREAM, 2);
+    a.put(B, R - bw, 24 + (22 - B.length), 2, color, 1);
+    const y = 24 + 22 - B.length + B.length * 2 + 5;
+    a.rect(R - fw - 1, y - 1, fw + 3, 22, NAVY); a.rect(R - fw, y, fw + 1, 20, footBack);
+    F.forEach((q, j) => q.forEach((v, i) => { if (v) a.rect(R - fw + 7 + i, y + Math.round((20 - F.length) / 2) + j, 1, 1, NAVY); }));
+    for (let n = 0; n < days; n++) { a.rect(R - fw - 15 - n * 13, y + 5, 10, 10, NAVY); a.rect(R - fw - 14 - n * 13, y + 6, 8, 8, color === CREAM ? ORANGE : color); }
+    stars.forEach((v, n) => { const x = R - fw - 4 - sw + n * 15; a.rect(x - 1, y + 3, 14, 14, NAVY); a.rect(x, y + 4, 12, 12, v === 'w' ? ORANGE : WISTERIA); if (v === 'w') a.rect(x + 3, y + 7, 6, 6, NAVY); });
+    return { w, url: a.url() };
+  });
+  /** シートの見出し。紺と橙ではドットの文字、緑では今までの字。 */
+  const heading = (text) => (st.skin === 'navy' ? image(`h:${text}`, () => { const m = letters(text, BIG, 20), a = new Dots(m[0].length + 2, m.length + 2); a.put(m, 1, 1, 1, ORANGE); return { w: a.w, url: a.url() }; }) : null);
+  const h2 = (text) => { const i = heading(text); return `<h2>${i ? tag(i).replace('alt=""', `alt="${text}"`) : text}</h2>`; };
   function banner({ k, n, g }) {
     const G = `第${g}局`;
     if (st.skin === 'green') {
@@ -294,23 +360,23 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
         proxy: U('late', `竜王戦 ${G}`, '分身が指した', '結果を見る'),
       }[k];
     }
-    const calm = (cls, inner) => `<span class="calm step tm--${cls}"><span class="pic">${ryu}</span><span class="in">${inner}</span></span>`;
-    return {
-      far: calm('far', `<b>竜王戦 ${G}</b><small>あと${n}日（土曜日）</small>`),
-      soon: calm('soon', `<b>竜王戦七番勝負 ${G}</b><span class="n">${n === 1 ? '<i>あした</i>' : `あと<i>${n}</i>日`}</span>`),
-      day: `<span class="tm--day" style="display:block;position:relative"><span class="rim step"></span><span class="face step"></span><span class="foot">今日が対局日</span><img class="koma" src="ryu.webp" alt=""><span class="txt"><span class="lead2">竜王戦七番勝負</span><span class="big">${G}!!</span></span></span>`,
-      late: `<span class="tm--late step"><span class="han">延期</span><span class="in"><b>竜王戦七番勝負 ${G}</b><span class="n">指せるのは あと<i>${n}</i>日</span></span></span>`,
-      last: `<span class="tm--late tm--last step"><span class="han">延期</span><span class="in"><b>竜王戦七番勝負 ${G}</b><span class="n"><i>今日まで</i>指せる</span></span></span>`,
-      done: calm('soon', `<b>${G}は勝ち　${marks(starsOf({ k, g }))}</b><small>次は1月2日（土）第${g + 1}局</small>`),
-      proxy: calm('soon', `<b>竜王戦七番勝負 ${G}</b><small>分身が代わりに指したよ。結果を見る ›</small>`),
+    if (k === 'far') return `<span class="calm step"><span class="pic">${tag(komaImage())}</span><span class="in"><b>竜王戦 ${G}</b><small>あと${n}日（土曜日）</small></span></span>`;
+    const art = {
+      soon: { top: `竜王戦 ${G}まで`, big: n === 1 ? 'あした' : `あと${n}日`, foot: '土曜日に対局', color: CREAM, days: n },
+      day: { top: '竜王戦七番勝負', big: `${G}!!`, foot: '今日が対局日', color: ORANGE, koma: true },
+      late: { top: `竜王戦 ${G} 延期中`, big: `あと${n}日`, foot: '1月1日まで指せる', color: WISTERIA, days: n },
+      last: { top: `竜王戦 ${G} 延期中`, big: '今日まで', foot: '指せるのは今日が最後', color: ORANGE },
+      done: { top: `竜王戦 ${G}`, big: '勝ち', foot: '次は1月2日', color: CREAM, stars: starsOf({ k, g }) },
+      proxy: { top: `竜王戦 ${G}`, big: '分身が指した', foot: '結果を見る', color: WISTERIA, footBack: CREAM },
     }[k];
+    return `<span class="dot${k === 'day' ? ' dot--in' : ''}">${tag(dotBanner(art))}</span>`;
   }
 
   function prep({ k, n, g }) {
     const res = starsOf({ k, g });
     const W = res.filter((x) => x === 'w').length, L = res.length - W;
     const row = Array.from({ length: 7 }, (_, i) => `<span class="${res[i] ?? (i === g - 1 ? 'now' : 'later')}">第${i + 1}局<b>${res[i] === 'w' ? '○' : res[i] === 'l' ? '●' : i === g - 1 ? '次' : '-'}</b></span>`).join('');
-    return `<div class="veil"><section class="sheet" role="dialog" aria-label="対局の準備"><header><small>第7期 竜王戦${g === 3 ? '　宮城・松島をのぞむ宿' : ''}</small><h2>七番勝負 第${g}局</h2></header><div class="body">
+    return `<div class="veil"><section class="sheet" role="dialog" aria-label="対局の準備"><header><small>第7期 竜王戦${g === 3 ? '　宮城・松島をのぞむ宿' : ''}</small>${h2(`七番勝負 第${g}局`)}</header><div class="body">
       ${k === 'late' || k === 'last' ? `<p class="till">延期中。${k === 'last' ? '指せるのは今日まで' : `1月1日（金）まで指せる。あと${n}日`}</p>` : ''}
       <div class="vs"><div><span class="tok tok--me">自</span><span><b>あゆむ</b><small>挑戦者</small></span></div><strong>${W}-${L}</strong><div><span><b>天鷺善彦</b><small>竜王</small></span><span class="tok">天</span></div></div>
       ${st.dev === 'low' ? '' : `<div class="row7">${row}</div>`}
@@ -318,13 +384,13 @@ h1 { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 900; }
       <p class="set"><span>${g % 2 ? '後手' : '先手'}　閃き3回・待った3回</span><button type="button">変える</button></p>
       <div class="btns"><button type="button" class="go" data-to="match">対局を始める</button><button type="button" data-to="detail">日程と道のり</button><button type="button" data-to="home">あとで</button></div></div></section></div>`;
   }
-  const detail = (now) => `<div class="veil"><section class="sheet" role="dialog" aria-label="日程と道のり"><header><small>第7期 竜王戦</small><h2>日程と道のり</h2></header><div class="body body--road">
+  const detail = (now) => `<div class="veil"><section class="sheet" role="dialog" aria-label="日程と道のり"><header><small>第7期 竜王戦</small>${h2('日程と道のり')}</header><div class="body body--road">
       <ol class="road"><li><i>✓</i><span>ランキング戦<small>2勝で通過、2敗で敗退</small></span><b>2勝1敗</b></li><li><i>✓</i><span>決勝トーナメント<small>1局勝負</small></span><b>1勝</b></li><li><i>✓</i><span>挑戦者決定三番勝負<small>先に2勝</small></span><b>2勝0敗</b></li><li class="now"><i>▶</i><span>竜王戦七番勝負<small>先に4勝</small></span><b>${starsOf(now).length ? score(starsOf(now)) : '開幕'}</b></li></ol>
       <div class="dates">${['12/26', '1/2', '1/9', '1/16', '1/23'].map((d, i) => [d, no() + i]).slice(now.g > no() || now.k === 'done' ? 1 : 0).slice(0, 4).map(([d, g]) => `<span>第${g}局<b>${d}</b></span>`).join('')}</div>
       <p class="set"><span>毎週 土曜日が対局日</span><button type="button">曜日を変える</button></p>
       <p class="set"><span>忙しいときは、対局を止めておける</span><button type="button">しばらく休む</button></p>
       <div class="btns"><button type="button" class="go" data-to="back">戻る</button></div></div></section></div>`;
-  const proxy = () => `<div class="veil"><section class="sheet" role="dialog" aria-label="分身の対局の結果"><header><small>第7期 竜王戦</small><h2>第${no()}局 分身が負け</h2></header><div class="body">
+  const proxy = () => `<div class="veil"><section class="sheet" role="dialog" aria-label="分身の対局の結果"><header><small>第7期 竜王戦</small>${h2(`第${no()}局 分身が負け`)}</header><div class="body">
       <p style="margin:0">来られなかったあいだに、分身があなたの強さで指したよ。七番勝負は${score([...starsOf({ g: no() }), 'l'])}。まだ取り返せるよ！</p>
       <div class="btns"><button type="button" class="go" data-to="next">今日は第${no() + 1}局。準備する</button><button type="button">棋譜を見る</button><button type="button" data-to="home">あとで</button></div></div></section></div>`;
   const novel = () => '<button type="button" class="novel" data-to="prep"><span class="place">七番勝負 開幕</span><p>ここに、節目の場面が入る。台詞はこれから書く台本。<small>押すと、対局の準備へ</small></p></button>';

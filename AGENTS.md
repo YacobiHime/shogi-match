@@ -310,7 +310,7 @@ git diff --check
 
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
-- ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。
+- ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
 - 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/design/sound-design.md`の6章、指示書`docs/guide/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 - 雀魂を参考にした案のD・E、詰将棋以外の14〜20章の案（H・J・K）は、ユーザーが選ぶまで作らない（`docs/design/jantama-reference-design.md`）。大会の強化の案Eは作らない。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
