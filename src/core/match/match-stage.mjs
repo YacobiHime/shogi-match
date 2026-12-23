@@ -24,6 +24,8 @@ const EVENTS = Object.freeze({
   today: { name: '竜王戦', title: '竜王' },
   // ペア将棋(docs/design/pair-shogi-design.md)。1局だけか、4組のペア杯(pending.eventText)。
   pair: { name: 'ペア将棋', title: '優勝' },
+  // 今週のお祭り(docs/design/weekly-festival-design.md)。週替わりの決まりの1局(pending.eventText)。
+  weekly: { name: '今週のお祭り', title: '優勝' },
 });
 
 /**
@@ -80,7 +82,7 @@ export function seriesStakes({ need, winsUser, winsOpponent, goal, finish, prize
  * 対局を始めるときの舞台。期の保存形式から、対局の札・開幕の札・名札・やこび姫の一言を作る。
  * stakesは、期の画面と同じ「この1局に賭けているもの」(竜王戦はpendingStakes、名人戦はdescribeMeijinSeasonのstakes)。
  * @param {{
- *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair', season: any, label?: string, userName?: string,
+ *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly', season: any, label?: string, userName?: string,
  *   stakes?: { goal?: string, win?: string, text?: string, boss?: boolean } | null,
  * }} input
  */
@@ -133,7 +135,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   return {
     event,
     weight,
-    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' ? pending.eventText ?? info.name
+    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' || event === 'weekly' ? pending.eventText ?? info.name
       : event === 'pro-year' ? `${season.no}年度 ${info.name}` : `第${season.no}期 ${info.name}`,
     label: stageLabel,
     // 札では、大会の名前と重ねない(「第7期 竜王戦」の下の「七番勝負 第3局」)。
@@ -171,6 +173,8 @@ function stageScenery(event, pending, title, season) {
   if (event === 'team') return 'sky';
   // ペア将棋: 1局だけは道場、ペア杯は大会の会場。
   if (event === 'pair') return season.kind === 'cup' ? 'sky' : 'dojo';
+  // 今週のお祭り: 人の集まる会場。
+  if (event === 'weekly') return 'sky';
   // 棋士の1年: 予選は将棋会館の対局室(道場)、本戦・リーグ・順位戦は暮れていく空。研究会・将棋まつりの対局も道場。
   if (event === 'pro-year') return /予選/.test(pending.label ?? '') || (pending.kind !== 'game' && pending.kind !== 'finals') ? 'dojo' : 'sky';
   if (event === 'meijin') return 'sky';

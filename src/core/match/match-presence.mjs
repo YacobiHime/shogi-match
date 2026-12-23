@@ -173,7 +173,7 @@ function sameRoundGames(event, season) {
 
 /**
  * 対局中に流す速報(優先順に、多くて4件)。推し → 羽音 → 次に当たるかもしれない試合 → 大番狂わせ → そのほか。
- * @param {{ event?: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today", season?: any, oshiId?: string | null }} [options]
+ * @param {{ event?: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today" | "weekly", season?: any, oshiId?: string | null }} [options]
  * @returns {{ key: string, text: string, tone: "oshi" | "rival" | "peer" | "next" | "upset" | "plain", pair: string[], at?: number }[]}
  */
 export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {}) {

@@ -448,7 +448,7 @@ describe("match screen regressions", () => {
     // 賞状は期が終わったときに対局画面が足す(竜王戦・名人戦とも)。
     expect(source).toMatch(/saveCareer\(browserStorage\(\), career\);\s*awardRyuoSeason\(season\);/);
     expect(source).toMatch(/saveMeijinCareer\(browserStorage\(\), meijinCareer\.value\);\s*awardMeijinSeason\(next\);/);
-    expect(source).toContain('{{ tournamentResult.done && !todayGame && !pairGame ? "結果を見る" : tournamentResult.back }}');
+    expect(source).toContain('{{ tournamentResult.done && !todayGame && !pairGame && !weeklyGame ? "結果を見る" : tournamentResult.back }}');
     // 節目の判子(段階3): 対局から戻ったときだけ出し、押すと閉じる。判子の音を鳴らすときは、登る音を鳴らさない。
     expect(tournament).toMatch(/const milestoneOpen = ref\(props\.fromGame && Boolean\(props\.view\?\.milestone\)/);
     expect(tournament).toMatch(/data-milestone\s*@click="milestoneOpen = false"/);
@@ -1135,7 +1135,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/threatAdvice\(\{\s*threatSfen,\s*threatMove: mateThreatResult\.best\.move,/);
   });
   it("大会の1局の始めに、相手の棋風と特殊能力から戦い方を一言いう(大一番は開幕の一言を優先)", () => {
-    expect(source).toMatch(/const opponentLine = (?:discipleMatchAdvice\(opponent\) \?\? )?opponentStyleAdvice\(opponent\.character, opponent\.name\);[\s\S]{0,300}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,200}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
+    expect(source).toMatch(/const opponentLine = (?:discipleMatchAdvice\(opponent\) \?\? )?opponentStyleAdvice\(opponent\.character, opponent\.name\);[\s\S]{0,500}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,200}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
   });
   it("形勢の一言には駒の損得を、好手のほめ言葉には指した手の手筋を渡す", () => {
     expect(source).toMatch(/advisedTopics: advisedCoachTopics,\s*materialBalance: playerMaterialBalance\(\),/);
@@ -1514,11 +1514,11 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。
       "opening-maker", "tournament", "note", "reference-dex", "opening-dex", "tutorial", "problem-set", "brain-training", "disciple", "story", "research",
-      "today", "pair", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
+      "today", "pair", "weekly", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
       // 対局画面と対局準備。
       "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "pregame-picker", "pregame", "guided-review", "analysis",
     ]);
-    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pair", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
+    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pair", "weekly", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
     // ブラウザの戻るも同じ一覧を読む。
     expect(source).toMatch(/useBackNavigation\(\{ enabled: props\.showHome, canGoBack: screens\.canGoBack, goBack: screens\.back \}\);/);
   });
@@ -1553,7 +1553,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/data-tournament="today" @click="emit\('today'\)"/);
     // 大会の画面を持たないので、終局後はホームへ。日付は対局した日を記録する。
-    expect(source).toMatch(/const backToTournament = [^;]*&& !todayGame\.value && !backToPair;/);
+    expect(source).toMatch(/const backToTournament = [^;]*&& !todayGame\.value && !backToPair && !backToWeekly;/);
     expect(source).toMatch(/today: localDay\(\),\s*pair: pairMatch\.tally\.value,\s*\}\);/);
     // 日付を進めるのは、保存を読み直したあと、ホームが開いているときだけ。
     expect(source).toMatch(/onMounted\(\(\) => \{[\s\S]*?if \(homeOpen\.value\) todayMatch\.sync\(\);/);
@@ -1587,6 +1587,25 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     // 中断した対局は、組ごと戻す。終わったらシートへ戻る。
     expect(source).toMatch(/pair: savedEvent === "pair" \? pairMatch\.restoreGame\(savedRyuo\.pair\) : undefined/);
     expect(source).toMatch(/if \(backToPair\) pairMatch\.open\(\);/);
+  });
+
+  it("今週のお祭りは、週の決まりで1局を始め、終わったらシートへ戻る(docs/design/weekly-festival-design.md)", () => {
+    // 入口は、あそぶのタブ・大会の選択・おしらせ。
+    expect(source).toMatch(/data-tournament="weekly" @click="weeklyFestival\.open\(\)"/);
+    expect(source).toMatch(/else if \(id === "weekly"\) weeklyFestival\.open\(\);/);
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
+    expect(tournament).toMatch(/data-tournament="weekly" @click="emit\('weekly'\)"/);
+    // 始めるときは確認を挟み、局面が用意できてから始める。読めなければ知らせる。
+    expect(source).toMatch(/async function prepareWeekly[\s\S]*?await weeklyFestival\.prepare\(slot\);\s*\} catch \(error\) \{\s*onLazyLoadError\(error\);/);
+    expect(source).toMatch(/function startWeekly\(slot: WeeklySlot\) \{\s*confirmDiscardSuspended\(async \(\) => \{\s*if \(await prepareWeekly\(slot\)\) startTournamentGameNow\("weekly"\);/);
+    // もう一局は、用意が済んでから同じ瞬間に始める(間にホームを映すと、盤の大きさを測り違える)。
+    expect(source).toMatch(/if \(!await prepareWeekly\([^;]*\)\) return;\s*leaveFinishedMatch\(\{ toHome: true \}\);\s*startTournamentGameNow\("weekly"\);/);
+    // 局面から始める週は、棋士の1年の「勝負どころから」と同じ道で始める。棋譜の手合いは局面の名前。
+    expect(source).toMatch(/=== "pro-year" \? proYearCutStart : pending\.start \?\? null;/);
+    expect(source).toMatch(/learningStartLabel\.value = cutStart \? pending\.start\?\.label \?\? PRO_YEAR_CUT_LABEL : "";/);
+    // お祭りの判子は、名場面の理由にしない。
+    expect(source).toMatch(/milestone: weeklyGame\.value \? null : finishMilestone/);
+    expect(source).toMatch(/if \(backToWeekly\) weeklyFestival\.open\(\);/);
   });
 
   it("どの大会も、確認を挟んで同じ流れで始め、中断した対局は同じ大会の画面から再開する", () => {

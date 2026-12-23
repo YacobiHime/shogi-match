@@ -1214,6 +1214,7 @@ import { loadRareFeats, rareFeatCards, rareFeatCount } from "../../core/effects/
 import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects } from "../../core/effects/finish-effects.mjs";
 import { choosePartner, enteredSchoolTeam, loadPartner, meetPartners, partnerCards, savePartner } from "../../core/progress/partner.mjs";
 import { loadTeamBattle } from "../../core/events/team/team-battle.mjs";
+import { loadWeekly, weeklyStamps } from "../../core/events/weekly/weekly-match.mjs";
 import { loadGoalMarks } from "../../core/events/tournament-goals.mjs";
 import { champNoteRows, loadChampRecord, longMateWins } from "../../core/problems/tsume-champ-record.mjs";
 import { learnedTips, loadTutorialProgress } from "../../core/school/tutorial-progress.mjs";
@@ -1499,7 +1500,7 @@ const themeGroups = computed(() => ([
  * 決め手の演出(docs/design/jantama-reference-design.mdの10章)。着せ替えの盤・駒の下に並べて選ぶ。
  * まだ使えない演出も、名前と解放の条件を見せる(D:5-1)。
  */
-const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [], tsumeWins: longMateWins(loadChampRecord(safeStorage())) };
+const finishEffectCtx = { feats: rareFeatCount(loadRareFeats(safeStorage())), goalMarks: loadGoalMarks(safeStorage()) ?? [], tsumeWins: longMateWins(loadChampRecord(safeStorage())), weekly: weeklyStamps(loadWeekly(safeStorage())).count };
 const finishEffects = ref(loadFinishEffects(safeStorage()));
 const finishEffectRows = computed(() => finishEffectCards(finishEffects.value, finishEffectCtx));
 /** 相棒(docs/design/jantama-reference-design.mdの11章)。団体戦で出会った相棒は、ノートを開いたときにも拾う。 */
