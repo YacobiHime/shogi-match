@@ -99,6 +99,13 @@ export function usePairMatch(input: PairMatchInput) {
   const rivals = computed(() => (game.value ? game.value.opponents.map(player).filter(Boolean) : []));
   /** いま指す相手(強さ・棋風は人ごとに違う)。相手の番でなければnull。 */
   const rival = computed(() => (seat.value === "rival1" ? rivals.value[0] : seat.value === "rival2" ? rivals.value[1] : null) ?? null);
+  /** 最後に指した相手(まだ指していなければnull)。 */
+  const lastRival = () => {
+    const [first, second] = [lastPlyOf(input.ply(), input.color(), "rival1"), lastPlyOf(input.ply(), input.color(), "rival2")];
+    return first || second ? rivals.value[first > second ? 0 : 1] ?? null : null;
+  };
+  /** 相棒が、この対局でもう指したか。 */
+  const mateMoved = () => lastPlyOf(input.ply(), input.color(), "mate") > 0;
   const mateName = computed(() => (game.value ? pairPartnerName(game.value.partner) : ""));
   /** いま指す人の名前。 */
   const seatName = computed(() => (seat.value === "mate" ? mateName.value : seat.value === "user" ? "あなた" : rival.value?.name ?? ""));
@@ -193,6 +200,6 @@ export function usePairMatch(input: PairMatchInput) {
     state, opened, described, cup, settings, save, begin, setSettings, setPartner, clearRun,
     open: () => { opened.value = true; },
     close: () => { opened.value = false; },
-    game, seat, mateTurn, byMate, rival, rivals, mateName, seatName, rivalNames, undoPlies, turns, newGame, restoreGame, noteMove, noteThought, trim, talk, say, tally,
+    game, seat, mateTurn, byMate, mateMoved, lastRival, rival, rivals, mateName, seatName, rivalNames, undoPlies, turns, newGame, restoreGame, noteMove, noteThought, trim, talk, say, tally,
   };
 }

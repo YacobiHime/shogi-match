@@ -411,6 +411,13 @@
 .shogi-game.shogi-game--stack.shogi-game--narrow .shogi-game__summary-opponent {
   flex: 1 1 auto;
 }
+/* 相手・戦型と同じ1行に「礼」を置くぶんを空ける(docs/design/greeting-design.md)。 */
+.shogi-game--stack.shogi-game--narrow .shogi-game__summary:has(> .greeting--plain) {
+  padding-right: 42px;
+}
+.shogi-game.shogi-game--stack.shogi-game--narrow .shogi-game__summary:has(> .greeting--plain) > .shogi-game__summary-opponent {
+  padding-right: 0;
+}
 .shogi-game--stack.shogi-game--narrow .shogi-game__summary-opponent > b,
 .shogi-game--stack.shogi-game--narrow .shogi-game__summary-formation--pending {
   display: none;
@@ -740,6 +747,33 @@
 @media (prefers-reduced-motion: reduce) {
   .shogi-game__presence-line span { animation: none; }
   .shogi-game__opponent-face { transition: none; }
+}
+/*
+ * 礼とひとこと(GreetingTalk.vue。docs/design/greeting-design.mdの4-1)。「礼」は札の右の端に重ねるので、その行の文字だけ右を空ける。
+ * 返事が出ているあいだは、同じ場所の行を隠す(行は残すので、盤の大きさは変わらない)。大会の相手の顔は、返事の始めにおじぎをする。
+ */
+.shogi-game .shogi-game__summary { position: relative; }
+.shogi-game.shogi-game--wide .shogi-game__summary:has(> .greeting--band) .shogi-game__presence-line,
+.shogi-game .shogi-game__summary:has(> .greeting--band > [data-greeting-chip="bow"]) .shogi-game__presence-line { margin-right: 40px; }
+/* 1行しかない画面では、相手の一言や速報を短くしないように、出ているあいだだけ「礼」をしまう。始めの礼の前だけは、しまわない。 */
+.shogi-game:not(.shogi-game--wide) .shogi-game__summary:has(.shogi-game__presence-line > span) .greeting--band > [data-greeting-chip]:not([data-greeting-chip="bow"]),
+.shogi-game:not(.shogi-game--wide) .shogi-game__summary .greeting--band:has(> .greeting__line) > [data-greeting-chip] { visibility: hidden; }
+.shogi-game.shogi-game:not(.shogi-game--wide) .greeting--band .greeting__line { right: 0.8em; }
+/* 背の低い横画面の札は細いので、すぐ上に名前がある大会の相手は、名前を省く。 */
+.shogi-game--side.shogi-game--short .greeting--band .greeting__line [data-greeting-name="reply"] { display: none; }
+.shogi-game.shogi-game--side.shogi-game--short .greeting--band .greeting__line { bottom: 0; }
+.shogi-game .shogi-game__summary:has(> .greeting--pair) .shogi-game__stage-head,
+.shogi-game .shogi-game__summary:has(> .greeting--plain) > .shogi-game__summary-opponent { padding-right: 40px; }
+.shogi-game .shogi-game__summary:has(> .greeting--band > .greeting__line) .shogi-game__presence-line,
+.shogi-game .shogi-game__summary:has(> .greeting--pair > .greeting__line) :is(.shogi-game__stage-head, .shogi-game__stage-line),
+.shogi-game .shogi-game__summary:has(> .greeting--plain > .greeting__line) > div { visibility: hidden; }
+.shogi-game .shogi-game__summary:has([data-greeting-line="reply"]) .shogi-game__opponent-face { animation: shogi-greeting-bow 0.9s ease-in-out; }
+@keyframes shogi-greeting-bow {
+  0%, 100% { transform: none; }
+  35%, 65% { transform: translateY(0.18em) scaleY(0.78); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shogi-game .shogi-game__summary:has([data-greeting-line="reply"]) .shogi-game__opponent-face { animation: none; }
 }
 /* スマホ縦などの狭い画面では、対局場は開幕の札だけに出し、札を3行に収める。 */
 .shogi-game:not(.shogi-game--wide) .shogi-game__stage-venue {
