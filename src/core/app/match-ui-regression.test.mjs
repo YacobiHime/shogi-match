@@ -325,7 +325,7 @@ describe("match screen regressions", () => {
     // 対局から戻ったときは、竜王への道で前の段から登る動きを見せる(fromGame)。
     expect(source).toMatch(/if \(backToTournament\) \{\s*tournamentStartAt\.value = backEvent === "meijin" \|\| backEvent === "shoreikai" \|\| backEvent === "kenshukai" \|\| backEvent === "team" \|\| backEvent === "pro-year" \? backEvent : "season";\s*tournamentFromGame\.value = true;\s*tournamentOpen\.value = true;/);
     // 名人戦の対局も同じ道を通る(大会の対局のevent: "meijin")。終えたら名人戦の画面へ。
-    expect(source).toMatch(/const backEvent = ryuoGame\.value\?\.event;\s*stopGuidedReview\(\);\s*openPregame\(\);/);
+    expect(source).toMatch(/const backEvent = ryuoGame\.value\?\.event;[\s\S]{0,160}?stopGuidedReview\(\);\s*openPregame\(\);/);
     expect(source).toMatch(/:from-game="tournamentFromGame[^"]*"/);
     expect(source).toMatch(/@click="leaveFinishedMatch\(\{ toHome: true \}\)"/);
   });
@@ -448,7 +448,7 @@ describe("match screen regressions", () => {
     // 賞状は期が終わったときに対局画面が足す(竜王戦・名人戦とも)。
     expect(source).toMatch(/saveCareer\(browserStorage\(\), career\);\s*awardRyuoSeason\(season\);/);
     expect(source).toMatch(/saveMeijinCareer\(browserStorage\(\), meijinCareer\.value\);\s*awardMeijinSeason\(next\);/);
-    expect(source).toContain('{{ tournamentResult.done ? "結果を見る" : tournamentResult.back }}');
+    expect(source).toContain('{{ tournamentResult.done && !todayGame ? "結果を見る" : tournamentResult.back }}');
     // 節目の判子(段階3): 対局から戻ったときだけ出し、押すと閉じる。判子の音を鳴らすときは、登る音を鳴らさない。
     expect(tournament).toMatch(/const milestoneOpen = ref\(props\.fromGame && Boolean\(props\.view\?\.milestone\)/);
     expect(tournament).toMatch(/data-milestone\s*@click="milestoneOpen = false"/);
@@ -1499,11 +1499,11 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。
       "opening-maker", "tournament", "note", "reference-dex", "opening-dex", "tutorial", "problem-set", "brain-training", "disciple", "story", "research",
-      "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
+      "today", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
       // 対局画面と対局準備。
       "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "pregame-picker", "pregame", "guided-review", "analysis",
     ]);
-    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
+    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
     // ブラウザの戻るも同じ一覧を読む。
     expect(source).toMatch(/useBackNavigation\(\{ enabled: props\.showHome, canGoBack: screens\.canGoBack, goBack: screens\.back \}\);/);
   });
@@ -1512,7 +1512,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     for (const [id, view] of Object.entries({
       feedback: "feedbackView", "save-transfer": "saveTransferView", "opening-maker": "openingMakerView", tournament: "tournamentView", note: "noteView",
       "reference-dex": "referenceDexView", tutorial: "tutorialView", "problem-set": "problemSetView", "brain-training": "brainTrainingView",
-      disciple: "discipleView", story: "storyView", research: "researchView",
+      disciple: "discipleView", story: "storyView", research: "researchView", today: "todaySheetView",
     })) expect(row(id), id).toMatch(new RegExp(`${view}\\.value\\??\\.goBack\\(\\)`));
     // データのリセットは、選んだもの・大会の一覧・窓の順に閉じる。
     expect(row("data-reset")).toMatch(/if \(resetChoice\.value\) resetChoice\.value = "";\s*else if \(resetTournamentList\.value\) resetTournamentList\.value = false;\s*else closeExhibitReset\(\);/);
@@ -1522,6 +1522,24 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     expect(row("pregame")).toMatch(/leavePregame\(\)/);
     expect(row("measure-start")).toMatch(/cancelMeasureStart\(\)/);
     expect(row("plan-sheet")).toMatch(/closePlanSheet\(\)/);
+  });
+
+  it("今日の対局は、ホームの上のシートから始め、終わったらホームへ戻る(docs/design/today-match-design.md)", () => {
+    expect(source).toMatch(/v-if="homeOpen && todayMatch\.view\.value"\s*ref="todaySheetView"/);
+    expect(source).toMatch(/@play="startTournamentGame\('today'\)"/);
+    // 札を選ぶ画面が出す3つの入口: 「つぎはこれ」・お知らせの札・あそぶのタブ(と大会の選択)。
+    expect(source).toMatch(/homeNext\.value\.id === "today"\) todayMatch\.open\(\)/);
+    expect(source).toMatch(/if \(id === "today"\) todayMatch\.open\(\);/);
+    expect(source).toMatch(/data-tournament="today" @click="todayMatch\.open\(\)"/);
+    const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
+    expect(tournament).toMatch(/data-tournament="today" @click="emit\('today'\)"/);
+    // 大会の画面を持たないので、終局後はホームへ。日付は対局した日を記録する。
+    expect(source).toMatch(/const backToTournament = [^;]*&& !todayGame\.value;/);
+    expect(source).toMatch(/today: localDay\(\),\s*\}\);/);
+    // 日付を進めるのは、保存を読み直したあと、ホームが開いているときだけ。
+    expect(source).toMatch(/onMounted\(\(\) => \{[\s\S]*?if \(homeOpen\.value\) todayMatch\.sync\(\);/);
+    expect(source).toMatch(/visibilityState === "visible" && homeOpen\.value\) todayMatch\.sync\(\);/);
+    expect(source).toMatch(/suspended: \(\) => suspendedMatch\.value\?\.event === "today"/);
   });
 
   it("どの大会も、確認を挟んで同じ流れで始め、中断した対局は同じ大会の画面から再開する", () => {

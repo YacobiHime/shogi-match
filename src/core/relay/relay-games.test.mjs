@@ -3,7 +3,8 @@ import { USER_ID, createSeason, recordUserGame } from '../events/ryuo/ryuo.mjs';
 import { createLeague, createMeijinSeason, recordMeijinGame } from '../events/meijin.mjs';
 import { createRoster } from '../events/ryuo/ryuo-roster.mjs';
 import { HANANE } from '../events/ryuo/ryuo-story.mjs';
-import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, relaySections, ryuoRelayGames } from './relay-games.mjs';
+import { createTodayMatch, recordTodayGame, syncToday } from '../events/today/today-match.mjs';
+import { isFeatured, meijinRelayGames, relayGamesOf, relayRoundNews, relaySections, ryuoRelayGames, todayProxyRelay } from './relay-games.mjs';
 import { emptyRelayStore, isStaleRelayGame, loadRelayStore, markRelaySeen, packRelayGame, recallRelayGame, rememberRelayGame, saveRelayStore, unpackRelayGame } from './relay-store.mjs';
 
 const settings = { difficulty: 9, scale: 3, revival: true };
@@ -91,6 +92,28 @@ describe('ryuoRelayGames', () => {
     expect(same?.tags.self).toBe(true);
     expect(same?.tags.next).toBe(false);
     expect(watched.some((entry) => !entry.tags.self && entry.tags.next)).toBe(true);
+  });
+});
+
+describe('今日の対局の分身の1局(docs/design/today-match-design.md)', () => {
+  const season = { roster: createRoster({ seed: 11, userGroup: 6 }), world: { difficulty: 9, world: 20 }, userLevel: 20 };
+  const proxyAfter = (wins) => {
+    let state = createTodayMatch({ weekday: 6, today: '2026-12-22', seed: 7, ...season });
+    for (let game = 0; game < wins; game += 1) state = recordTodayGame(state, 'win', { day: state.schedule.date }).state;
+    const late = new Date(`${state.schedule.date}T12:00:00Z`);
+    late.setUTCDate(late.getUTCDate() + 8);
+    return syncToday(state, { today: late.toISOString().slice(0, 10), seed: 3, ...season }).proxy;
+  };
+  it('勝った側・2人の写し・棋譜の記録を、中継の画面が読める形にする。タイトル戦だけ会場がある', () => {
+    const proxy = proxyAfter(0);
+    const entry = todayProxyRelay(proxy);
+    expect(entry).toMatchObject({ key: proxy.key, event: 'ryuo', kind: 'game', label: proxy.label, venue: '' });
+    expect(entry[entry.winner].id === USER_ID).toBe(proxy.win);
+    expect([entry.black.id, entry.white.id].sort()).toEqual([USER_ID, proxy.players.rival.id].sort());
+    expect(entry.tags.self).toBe(true);
+    const finals = todayProxyRelay(proxyAfter(5));
+    expect(finals).toMatchObject({ kind: 'finals', weight: 'title', gameNo: 1 });
+    expect(finals.venue).not.toBe('');
   });
 });
 

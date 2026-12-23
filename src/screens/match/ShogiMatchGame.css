@@ -3844,7 +3844,7 @@
  * 対局準備の強さのシートの「棋力を測る」から開くため(docs/design/first-play-design.mdの13章)。
  */
 .shogi-game__confirm--measure { z-index: 115; }
-.shogi-game--home > :not(.shogi-home):not(.shogi-dex):not(.shogi-game__confirm--over-home):not(.shogi-skill-test):not(.shogi-story):not(.disciple):not(.opening-maker):not(.pro-road-map) { display: none !important; }
+.shogi-game--home > :not(.shogi-home):not(.shogi-dex):not(.shogi-game__confirm--over-home):not(.shogi-skill-test):not(.shogi-story):not(.disciple):not(.opening-maker):not(.pro-road-map):not(.today-veil):not(.relay):not(.novel) { display: none !important; }
 .shogi-home {
   position: absolute;
   inset: 0;
@@ -4954,6 +4954,8 @@
   /* 「はじめる」が右の列にある配置では、2つ目の入口を「はじめる」の下に重ねる(背が低いので行を足さない)。 */
   .shogi-title__next-wrap--sub .shogi-title__next-go { align-self: start; margin: 0; padding: 0.35em 1.2em; }
   .shogi-game .shogi-title__next-sub { right: 0.6em; bottom: 0; width: auto; max-width: 14em; min-height: 44px; }
+  /* 説明が1行の日(今日の対局)も、2つ目の入口(44px)が「はじめる」に重ならない高さにする。 */
+  .shogi-game .shogi-title__next-wrap--sub .shogi-title__next { min-height: 78px; }
   .shogi-title__groups { gap: 0.5em; }
   .shogi-title__group { gap: 0.2em; }
   /* 基準の文字が小さくなっても、タイルの押せる高さは44px以上にする(7-4)。 */
@@ -5851,7 +5853,7 @@
   padding: calc(var(--stage-top) + 0.2em) 0.9em 0.7em;
 }
 .shogi-play__head { margin: 0.2em 0 0; color: var(--amber); font-size: 0.95em; font-weight: 900; letter-spacing: 0.14em; }
-.shogi-play__titles { display: grid; flex: 1.25 1 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; min-height: 0; }
+.shogi-play__titles { display: grid; flex: 1.7 1 0; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; min-height: 0; }
 .shogi-play__pair { display: grid; flex: 0.8 1 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; min-height: 0; }
 .shogi-play__pair--last { flex-grow: 0.9; }
 .shogi-play__road { flex: 1.3 1 0; min-height: 0; }
@@ -5901,6 +5903,10 @@
 .shogi-play__card--big .home-icon { grid-area: icon; width: 2.9em; height: 2.9em; }
 .shogi-play__card--big .shogi-play__name { grid-area: name; font-size: 1.35em; }
 .shogi-play__card--big small { grid-area: note; }
+/* 今日の対局(週に1局の竜王戦): タイトル戦の2枚の下に、横1列で。 */
+.shogi-game .shogi-play__card--today { grid-column: 1 / -1; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 0.7em; padding: 0.2em 0.8em; border-color: var(--amber); text-align: left; }
+.shogi-play__card--today .home-icon { width: 1.8em; height: 1.8em; }
+.shogi-play__card--today small { justify-self: end; text-align: right; }
 .shogi-game .shogi-play__card--story { border: 2px solid var(--story); box-shadow: 0 4px 0 var(--story-deep); }
 .shogi-play__tag {
   position: absolute;
@@ -5947,7 +5953,9 @@
 :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-logo { margin: 0; font-size: 1.4em; }
 .shogi-game :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-row { min-height: 46px; padding-block: 0.2em; }
 .shogi-home--low .shogi-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1.2fr) auto minmax(min-content, 1fr) auto; gap: 0.4em 1.2em; }
-.shogi-home--low .shogi-play__pair { grid-row: 3 / 5; }
+/* 左の列は、タイトル戦の2枚と今日の対局に、右の見出しの行の高さまで使う(背の低い画面でも溢れない)。 */
+.shogi-home--low .shogi-play__titles { grid-row: 2 / 4; }
+.shogi-home--low .shogi-play__pair { grid-row: 4; }
 .shogi-home--low .shogi-play__head:nth-of-type(n + 2),
 .shogi-home--low .shogi-play__road,
 .shogi-home--low .shogi-play__pair--last { grid-column: 2; }
@@ -5956,6 +5964,14 @@
 .shogi-home--low .shogi-play__head:nth-of-type(3) { grid-row: 3; }
 .shogi-home--low .shogi-play__pair--last { grid-row: 4; }
 .shogi-home--low .shogi-play__danger { grid-column: 1 / -1; grid-row: 5; }
+.shogi-game .shogi-home--low .shogi-play__danger button { font-size: max(12px, 0.85em); }
+/* いちばん背の低い画面で、下に「最初に戻す」の行も出るときは、駅と小さな札の一言をしまう(9-9の小さいスマホと同じ)。 */
+@media (max-height: 360px) {
+  .shogi-home--low .shogi-play:has(.shogi-play__danger) .pro-road--strip .pro-road__note { display: none; }
+}
+@media (max-height: 335px) {
+  .shogi-home--low .shogi-play:has(.shogi-play__danger) .shogi-play__pair .shogi-play__card small { display: none; }
+}
 /* 字は12pxより小さくしない。札の幅から決める駅の名前も、12pxなら細い札に1行で入る。 */
 .shogi-game .shogi-home--low :is(.shogi-play__card small, .shogi-play__tag, .shogi-title__card .shogi-title__card-info, .shogi-title__card-week span, .pro-road--strip .pro-road__note, .pro-road--strip .pro-road__tag, .shogi-stage__sheet-row small) { font-size: 12px; }
 .shogi-home--low .shogi-play__head { font-size: max(12px, 0.95em); }

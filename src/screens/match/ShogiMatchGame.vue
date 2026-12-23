@@ -27,7 +27,7 @@
       aria-label="ホーム"
     >
       <!-- 相棒が立つホームの背景(docs/design/home-roadmap-design.mdの9-19)。きせかえで選ぶ。ほかのタブでは暗くする。 -->
-      <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" :hour="homeHour" />
+      <HomeBackdrop v-if="homeStage" :bg="homeBackdropId" :asset-base-url="assetBaseUrl" :wide="homeWide" :dim="homeTab !== 'home'" :hour="homeHour" :clear="homeTodayShown" />
       <template v-if="!homeStage">
       <span
         v-for="star in HOME_STARS"
@@ -468,6 +468,10 @@
                 <span class="shogi-play__name">名人戦</span>
                 <small>{{ playCardNotes.meijin }}</small>
               </button>
+              <!-- 今日の対局(docs/design/today-match-design.md)。札の出ないスマホの横や、しばらく休んだあとも、ここから開ける。 -->
+              <button type="button" class="shogi-play__card shogi-play__card--today" data-tournament="today" @click="todayMatch.open()">
+                <HomeIcon name="tournament" /><span class="shogi-play__name">今日の対局</span><small>{{ todayMatch.note.value }}</small>
+              </button>
             </div>
             <div class="shogi-play__pair">
               <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
@@ -794,6 +798,38 @@
       @play-plan="playPlanFromDex"
       @make-opening="openOpeningMaker"
     />
+    <!-- 今日の対局のシート(docs/design/today-match-design.mdの5章)。ホームの上に重ねる。 -->
+    <TodayMatchSheet
+      v-if="homeOpen && todayMatch.view.value"
+      ref="todaySheetView"
+      :view="todayMatch.view.value"
+      :state="todayMatch.state.value"
+      :today="todayMatch.today.value"
+      :green="homeStage && !homeClassic && homeSkin.skin === 'green'"
+      :shape="homeShape"
+      :asset-base-url="assetBaseUrl"
+      :player-name="playerDisplayName(playerName)"
+      :suspended-moves="suspendedMoves.today"
+      :world="tournamentWorld"
+      :user-level="ratingLevel(ratingState.rating)"
+      :recommended-difficulty="ryuoDefaultDifficulty"
+      :relay-engine-factory="ensureEngineFactory"
+      :compact="mobile || boardLayout === 'portrait'"
+      @close="todayMatch.close()"
+      @back="todayMatch.goBack()"
+      @detail="todayMatch.openDetail()"
+      @begin="todayMatch.begin($event)"
+      @play="startTournamentGame('today')"
+      @resume-game="todayMatch.close(); resumeSuspendedMatch()"
+      @weekday="todayMatch.setWeekday($event)"
+      @pause="todayMatch.pause()"
+      @unpause="todayMatch.resume()"
+      @settings="todayMatch.setSettings($event)"
+      @difficulty="changeTournamentWorld({ event: 'today', difficulty: $event })"
+      @proxy-next="todayMatch.leaveProxy($event)"
+      @scene-seen="todayMatch.sceneSeen($event)"
+      @lazy-error="onLazyLoadError"
+    />
     <OpeningMaker
       v-if="openingMakerOpen"
       ref="openingMakerView"
@@ -822,6 +858,8 @@
       :home-select="homeStage || proRoadOpen"
       :pro-road="proRoadView"
       @disciple="openDiscipleFromSelect"
+      :today-note="todayMatch.note.value"
+      @today="openTodayFromSelect"
       :start-sheet="tournamentStartSheet"
       @to-select="onTournamentToSelect"
       :from-game="tournamentFromGame && playedBoard?.event !== 'ryuo'"
@@ -3191,13 +3229,13 @@
         <div class="shogi-game__result-actions">
           <button v-if="ryuoGame.replay" type="button" class="shogi-game__rematch" @click="replayRyuoGame">指し直す</button>
           <button v-else type="button" class="shogi-game__rematch" @click="leaveToTournamentScreen">
-            {{ tournamentResult.done ? "結果を見る" : tournamentResult.back }}
+            {{ tournamentResult.done && !todayGame ? "結果を見る" : tournamentResult.back }}
           </button>
           <button v-if="resultKansenki" type="button" class="shogi-game__analysis-button" data-kansenki-open @click="kansenkiShown = resultKansenki">観戦記を読む</button>
           <!-- 自分の対局を、解説とコメントつきの中継で振り返る(docs/design/mate-finish-design.md)。 -->
           <button v-if="lastMyRelayKey && !ryuoGame.replay" type="button" class="shogi-game__analysis-button" data-my-relay @click="watchOwnRelay">中継で振り返る</button>
           <button type="button" class="shogi-game__analysis-button" @click="startKifuAnalysis">棋譜解析</button>
-          <button type="button" class="shogi-game__analysis-button" @click="leaveFinishedMatch({ toHome: true })">{{ showHome ? "ホームへ" : "対局準備" }}</button>
+          <button v-if="!todayGame" type="button" class="shogi-game__analysis-button" @click="leaveFinishedMatch({ toHome: true })">{{ showHome ? "ホームへ" : "対局準備" }}</button>
         </div>
       </div>
     </div>
@@ -3398,7 +3436,7 @@ import { loadFortunePlans } from "../../core/opening/opening-fortune.mjs";
 import { mistakeReason, mistakeTarget, threatAdvice, withMistakeReason } from "../../core/coach/coach-reason.mjs";
 import { dangerSensor, dangerSensorAuto } from "../../core/coach/danger-sensor.mjs";
 import { discipleMatchAdvice, opponentStyleAdvice } from "../../core/coach/coach-opponent.mjs";
-import { gradeLines, practiceBanners, storyBanners, tournamentBanners } from "../../core/home/home-lobby.mjs";
+import { gradeLines, practiceBanners, storyBanners, tournamentBanners, withTodayBanner } from "../../core/home/home-lobby.mjs";
 import { loadMainProgress, newMainEpisode } from "../../core/story/story-main.mjs";
 import {
   announceHomeUnlocks, chooseHomeBackground, chooseHomeLayout, chooseHomeSkin, homeSkinCards, loadHomeSkin, otherHomeLayout, saveHomeSkin, seeHomeUnlocks, tournamentTally, unlockNotice,
@@ -3513,6 +3551,7 @@ import { champCardNote, champTitle, loadChampRecord, longMateWins } from "../../
 import { peekDisciple, proRoad } from "../../core/pro-year/pro-road.mjs";
 import { emptyRivalry, loadRivalry, markRivalrySeen, noteJunniRivalry, noteRyuoRivalry, saveRivalry } from "../../core/events/hanane-rivalry.mjs";
 import { dexLines, learnCards } from "../../core/home/home-tab-cards.mjs";
+import { useTodayMatch } from "../../composables/match/useTodayMatch";
 import { useBackNavigation } from "../../composables/useBackNavigation";
 import { createScreenStack } from "../../core/app/screen-stack.mjs";
 import { WELCOME_SEEN_KEY } from "../../core/app/welcome.mjs";
@@ -3929,6 +3968,7 @@ const lazyScreen = (loader: () => Promise<any>) => defineAsyncComponent({
     fail();
   },
 });
+const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
 const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
@@ -4437,7 +4477,7 @@ const profileState = ref(loadProfile(browserStorage()));
 // 大会の設定と、進行中の大会。
 // 竜王戦(大会)。キャリア(いま何組か、竜王の期数)と、進行中の期は、1局ごとに端末へ保存する。
 /** 大会の対局。eventは大会(竜王戦・名人戦・奨励会・研修会)。省くと竜王戦。 */
-type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year";
+type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today";
 
 /** 保存や対局から読んだ大会の名前を確かめる(知らない名前は竜王戦)。 */
 const tournamentEventOf = (value: unknown): TournamentEvent => (TOURNAMENT_EVENTS.includes(value as TournamentEvent) ? value as TournamentEvent : "ryuo");
@@ -6220,7 +6260,7 @@ const dayBreakOffer = computed(() => (
   dayBreak.value && titleDay.value && active.value && !result.value && !reviewMode.value && !lunchOffer.value ? dayBreak.value : null
 ));
 /** 舞台の札がない局の観戦記に書く大会の名前。 */
-const TOURNAMENT_EVENT_TEXT: { [event in TournamentEvent]: string } = { ryuo: "竜王戦", meijin: "名人戦", shoreikai: "奨励会", kenshukai: "研修会", team: "団体戦", "pro-year": "棋士の1年" };
+const TOURNAMENT_EVENT_TEXT: { [event in TournamentEvent]: string } = { ryuo: "竜王戦", meijin: "名人戦", shoreikai: "奨励会", kenshukai: "研修会", team: "団体戦", "pro-year": "棋士の1年", today: "竜王戦" };
 /**
  * 大会の対局の観戦記を書く(やこびノートの「大会」で読み返せる)。タイトル戦(二日制)は1日目のまとめと封じ手つきの観戦記、ほかの対局は短い観戦記
  * (docs/design/mate-finish-design.md)。詰ませて勝ったら、最後の寄せを書く。
@@ -9650,6 +9690,30 @@ type TournamentHost = {
   /** 分身の期の難易度を変えたとき、分身の強さも決め直す。 */
   avatar?: (season: any, member: any) => any;
 };
+// ---- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む竜王戦。画面はホームの上のシート。
+const todayMatch = useTodayMatch({
+  storage: browserStorage,
+  roster() {
+    ensureRyuoRoster();
+    return ryuoRoster.value;
+  },
+  world: () => ({ difficulty: tournamentEntryDifficulty.value, world: commitTournamentWorld(tournamentEntryDifficulty.value) }),
+  userLevel: () => ratingLevel(ratingState.value.rating),
+  userName: () => playerDisplayName(playerName.value),
+  avatar: avatarMember,
+  suspended: () => suspendedMatch.value?.event === "today" && Boolean(suspendedMatch.value.ryuoOpponentId),
+  // 札で誘うのは、1局以上指した人から(はじめての人には、教室と対局を先に勧める)。
+  invite: () => ratingState.value.games > 0,
+});
+const todaySheetView = ref<{ goBack: () => boolean } | null>(null);
+/** いまの対局が今日の対局か(終わったら、大会の画面ではなくホームへ戻る)。 */
+const todayGame = computed(() => tournamentEventOf(ryuoGame.value?.event) === "today" && Boolean(ryuoGame.value));
+/** 大会の選択の「今日の対局」。 */
+function openTodayFromSelect() {
+  tournamentOpen.value = false;
+  todayMatch.open();
+}
+
 const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
   ryuo: {
     state: () => ryuoSeason.value,
@@ -9724,6 +9788,7 @@ const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
     },
   },
   "pro-year": { state: () => proYearState.value, view: () => proYearView(proYearState.value), save: setProYear },
+  today: { state: () => todayMatch.state.value, view: () => todayMatch.described.value, save: todayMatch.save },
 };
 
 /**
@@ -9742,6 +9807,7 @@ function startTournamentGame(event: TournamentEvent) {
   confirmDiscardSuspended(() => startTournamentGameNow(event));
 }
 function startTournamentGameNow(event: TournamentEvent) {
+  if (event === "today") todayMatch.close();
   const host = tournamentHosts[event];
   const part = EVENT_PARTS[event];
   const season = part.season(host.state());
@@ -9774,6 +9840,7 @@ function recordTournamentOutcome(matchResult: MatchResult) {
     userLevel: ratingLevel(ratingState.value.rating),
     ply: teamNewsPly(),
     way: learningStartLabel.value === PRO_YEAR_CUT_LABEL ? "cut" : "full",
+    today: localDay(),
   });
   if (result.replay) {
     host.save(result.state);
@@ -10471,6 +10538,7 @@ function acceptDiscardSuspended() {
 function openHome() {
   measureMode.value = false;
   homeOpen.value = true;
+  todayMatch.sync();
 }
 
 // ===== 開発者に意見を送る(docs/design/feedback-design.md) =====
@@ -10914,14 +10982,14 @@ function homeTileClass(id: string) {
 type HomeSkinState = ReturnType<typeof loadHomeSkin>;
 
 type HomeNext = {
-  id: "resume" | "tutorial" | "match" | "tournament" | "ryuo-entry" | "meijin-entry" | "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "problems" | "practice" | "discover";
+  id: "resume" | "today" | "tutorial" | "match" | "tournament" | "ryuo-entry" | "meijin-entry" | "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "problems" | "practice" | "discover";
   label: string; description: string;
   /** 立て直しのときの「香落ちで挑む」のLv。 */
   handicapLevel?: number | null;
   /** 立て直しの駒落ち(いちばん下の24級は飛車落ち、ほかは香落ち)。 */
   handicapId?: { id: string; label: string } | null;
   /** 主役でない方の小さな入口。竜王戦の期の途中の対策か続き、またはすぐ使えるコツ(21-14-4)。 */
-  sub?: { id: "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "tips"; label: string } | null;
+  sub?: { id: "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "tips" | "today-detail"; label: string } | null;
 };
 /** 竜王戦の期の途中の「つぎはこれ」(対策か続き。docs/design/home-next-adaptive-design.mdの13-3)。 */
 const homeRyuoPlan = computed(() => {
@@ -10990,10 +11058,13 @@ const homeNext = computed<HomeNext>(() => {
 const homeNextMain = computed<HomeNext>(() => {
   if (suspendedMatch.value) {
     const what = suspendedMatch.value.ryuoOpponentId
-      ? ({ meijin: "名人戦の対局", shoreikai: "奨励会の対局", kenshukai: "研修会の対局", team: "団体戦の対局", "pro-year": "棋士の1年の対局" } as { [key: string]: string })[suspendedMatch.value.event ?? ""] ?? "竜王戦の対局"
+      ? ({ meijin: "名人戦の対局", shoreikai: "奨励会の対局", kenshukai: "研修会の対局", team: "団体戦の対局", "pro-year": "棋士の1年の対局", today: "今日の対局" } as { [key: string]: string })[suspendedMatch.value.event ?? ""] ?? "竜王戦の対局"
       : "対局";
     return { id: "resume", label: "対局を再開", description: `中断した${what}（${suspendedMatch.value.moves}手目まで）` };
   }
+  // 今日の対局: 対局の日と「今日まで」の日だけ(docs/design/today-match-design.mdの5章)。
+  const today = todayMatch.next.value;
+  if (today) return { id: "today", label: today.title, description: today.text, sub: { id: "today-detail", label: "くわしく" } };
   // 竜王戦・名人戦の期の途中: 次の相手の対策か、続きを指すか。主役でない方を小さな入口にする。
   const going = homeEventPlan.value;
   if (going) {
@@ -11095,7 +11166,7 @@ function openDiscovery(id: string) {
 /** 「つぎはこれ」の絵。弱点の練習は、行き先(教室・問題集)の絵にする。 */
 const homeNextIcon = computed(() => {
   const { id } = homeNext.value;
-  if (["tournament", "ryuo-entry", "meijin-entry", "ryuo-season", "ryuo-counter", "meijin-season", "meijin-counter"].includes(id)) return "tournament";
+  if (["tournament", "today", "ryuo-entry", "meijin-entry", "ryuo-season", "ryuo-counter", "meijin-season", "meijin-counter"].includes(id)) return "tournament";
   const via = id === "practice" ? playPlan.value.practice?.via : "";
   if (id === "problems" || via === "problems") return "problems";
   if (id === "tutorial" || via === "tutorial") return "tutorial";
@@ -11141,6 +11212,7 @@ function startEventNext(id: string) {
 function startHomeNextSub() {
   const sub = homeNext.value.sub;
   if (sub?.id === "tips") openTutorialTips();
+  else if (sub?.id === "today-detail") todayMatch.openDetail();
   else if (sub) startEventNext(sub.id);
 }
 /**
@@ -11158,6 +11230,7 @@ function openTutorialTips() {
 }
 function startHomeNext() {
   if (homeNext.value.id === "resume") resumeSuspendedMatch();
+  else if (homeNext.value.id === "today") todayMatch.open();
   else if (startEventNext(homeNext.value.id)) return;
   else if (homeNext.value.id === "discover" && homeDiscovery.value) openDiscovery(homeDiscovery.value.id);
   else if (homeNext.value.id === "tutorial") openTutorialLesson();
@@ -11271,6 +11344,7 @@ function onLazyLoadError(error: unknown) {
 const homeGreeting = computed(() => {
   if (loadNotice.value) return loadNotice.value;
   if (homeNext.value.id === "resume") return "さっきの対局、続きをしよう！";
+  if (homeNext.value.id === "today") return `今日は、${todayMatch.described.value?.pending?.opponent?.name ?? "棋士"}さんとの対局の日だね！`;
   const nextName = homeEventPlan.value?.opponent?.name ?? "";
   if (homeNext.value.id.endsWith("-counter")) return `${nextName}さんの対策、いっしょにしよう！`;
   if (homeNext.value.id.endsWith("-season")) return `次は${nextName}さんとの一局だね！`;
@@ -11304,23 +11378,26 @@ const homeBanners = computed(() => {
     reviewDue: Boolean(homeReviewDueId.value) && homeNext.value.id !== "practice",
   });
   // 緑のホームの大きな文字には、途中の大会も出す(9-19)。
-  if (homeSkin.value.skin !== "green") return [...story, ...practice].slice(0, 3);
+  if (homeSkin.value.skin !== "green") return withTodayBanner(todayMatch.banner.value, [...story, ...practice]).slice(0, 3);
   const pending = homeRyuoPlan.value ? ryuoView.value?.pending?.opponent : null;
-  return [
+  return withTodayBanner(todayMatch.banner.value, [
     ...story,
     ...tournamentBanners({
       ryuo: homeRyuoPlan.value ? { title: homeRyuoPlan.value.continue.title, opponent: pending ? `${pending.name} ${pending.dan}` : "" } : null,
       meijin: playMeijinGoing.value ? { note: playCardNotes.value.meijin } : null,
     }),
     ...practice,
-  ].slice(0, 3);
+  ]).slice(0, 3);
 });
 const homeBannerTurn = useHomeBanner({
   list: () => homeBanners.value,
   shown: () => homeStage.value && homeOpen.value && homeTab.value === "home",
 });
+/** 今日の対局の大きな札が出ているか(背景の、札の下の星を描かない)。スマホの横は札を出さない。 */
+const homeTodayShown = computed(() => Boolean(homeBannerTurn.current.value?.today) && !homeLow.value && !homeClassic.value);
 function openHomeBanner(id: string) {
-  if (id === "story") openStory(homeStoryNew.value?.id);
+  if (id === "today") todayMatch.open();
+  else if (id === "story") openStory(homeStoryNew.value?.id);
   else if (id === "brain") openBrainTraining();
   else if (id === "ryuo") openRyuoSeasonScreen();
   else if (id === "meijin") openTournamentAt("meijin");
@@ -11363,7 +11440,7 @@ const homeTalkContext = computed(() => {
   const now = homeNow.value;
   const date = new Date(now);
   const state = partnerState.value;
-  const pending = homeEventPlan.value?.opponent;
+  const pending = homeNext.value.id === "today" ? todayMatch.described.value?.pending?.opponent : homeEventPlan.value?.opponent;
   // 続けて遊んだ日の記録は、ホームの記録の帯と同じとき(refreshHomeProgress)に読み直す。
   void homeStreak.value;
   return {
@@ -11610,7 +11687,7 @@ const homeLobbyView = computed(() => {
     unlockNote: homeUnlockNote.value,
     dressNew: homeSkin.value.fresh.length > 0,
     bubble: { speaker: homeBubble.value.speaker, name: homeBubbleOther.value?.name ?? homePartnerArt.value.name, text: homeBubble.value.text },
-    road: steps[current - 1]?.done === false && next.id !== "resume" ? `強くなる道 ${current}/${steps.length}` : "",
+    road: steps[current - 1]?.done === false && next.id !== "resume" && next.id !== "today" ? `強くなる道 ${current}/${steps.length}` : "",
     next: {
       id: next.id,
       label: next.label,
@@ -11704,6 +11781,8 @@ const screens = createScreenStack([
     if (researchView.value) researchView.value.goBack();
     else closeResearch();
   } },
+  // 今日の対局は、重ねた中継・場面・選択シート → 日程から準備 → ホーム、の順に戻る。
+  { id: "today", on: "home", open: () => Boolean(todayMatch.view.value), back: () => { if (!todaySheetView.value?.goBack()) todayMatch.goBack(); } },
   { id: "pro-road", on: "home", open: () => proRoadOpen.value, back: () => { proRoadOpen.value = false; } },
   { id: "home-menu", on: "home", open: () => homeMenuOpen.value, back: () => { homeMenuOpen.value = false; } },
   { id: "home-dress", on: "home", open: () => homeDressOpen.value, back: () => { homeDressOpen.value = false; } },
@@ -15341,7 +15420,7 @@ function resign() {
 /** 検討を終えるボタンの文字。押すと行く先を書く(completeReview・leaveFinishedMatchと同じ分かれ方)。 */
 const reviewCompleteLabel = computed(() => {
   if (tutorialMatch.value?.report) return "完了して教室へ";
-  if (props.showHome && ryuoGame.value) return ({ meijin: "完了して名人戦へ", shoreikai: "完了して奨励会へ", kenshukai: "完了して研修会へ", team: "完了して団体戦へ", "pro-year": "完了して棋士の1年へ" } as { [key: string]: string })[ryuoGame.value.event ?? ""] ?? "完了して竜王戦へ";
+  if (props.showHome && ryuoGame.value) return ({ meijin: "完了して名人戦へ", shoreikai: "完了して奨励会へ", kenshukai: "完了して研修会へ", team: "完了して団体戦へ", "pro-year": "完了して棋士の1年へ", today: "完了してホームへ" } as { [key: string]: string })[ryuoGame.value.event ?? ""] ?? "完了して竜王戦へ";
   return props.showHome ? "完了してホームへ" : "完了して対局準備へ";
 });
 
@@ -15363,8 +15442,11 @@ function completeReview() {
 /** 終わった対局から離れる。ホーム画面がある表示ならホームへ、なければ対局準備へ戻る。保存はどちらも消す。 */
 function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   // 竜王戦の対局は、対局や検討を終えたら、ホームではなく竜王戦の画面(トーナメント表)へ戻る。
-  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value);
+  // 今日の対局は専用の画面がないので、ホームへ戻る(札に結果と次の対局の日を出す)。
+  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value) && !todayGame.value;
   const backEvent = ryuoGame.value?.event;
+  // あそぶのタブから始めていても、札の見えるホームのタブへ。
+  if (todayGame.value) homeTab.value = "home";
   stopGuidedReview();
   openPregame();
   if (props.showHome) openHome();
@@ -15807,6 +15889,7 @@ function handlePageHide() {
 }
 function handleGlobalKeydown(event: KeyboardEvent) {
   if (event.key !== "Escape") return;
+  if (homeOpen.value && todayMatch.view.value && !discardSuspendedPending.value && !todaySheetView.value?.goBack()) todayMatch.goBack();
   // 引き継ぎは段を1つ戻し、はじめの段なら閉じる(UI_Nintendo_Implementation.mdの3-1。Escは「戻る」)。
   if (saveTransferOpen.value && !saveTransferView.value?.goBack()) saveTransferOpen.value = false;
   if (feedbackOpen.value) closeFeedback();
@@ -15896,7 +15979,14 @@ onMounted(() => {
   notePlay("open");
   // ホームのない埋め込みでは、ほかの画面を開かないので読まない。
   if (props.showHome) prefetchScreens();
+  if (homeOpen.value) todayMatch.sync();
+  document.addEventListener("visibilitychange", syncTodayOnReturn);
 });
+onBeforeUnmount(() => document.removeEventListener("visibilitychange", syncTodayOnReturn));
+/** 開いたままのページに戻ってきたとき、日付が変わっていれば今日の対局の札を直す。 */
+function syncTodayOnReturn() {
+  if (document.visibilityState === "visible" && homeOpen.value) todayMatch.sync();
+}
 
 const restoredPersistedMatch = restorePersistedMatch();
 queueMicrotask(() => {

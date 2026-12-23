@@ -98,7 +98,7 @@ function stress(long) {
   if (chips) chips.innerHTML = '<span class="u-chip u-chip--name"><span>やこびひめやこびひめ</span></span><span class="u-chip u-chip--badge"><span>竜王戦5組</span></span><span class="u-chip"><span>賞状12</span></span><span class="u-chip"><span>120日</span></span>';
   const tools = document.querySelector('.lobby--room .l-tools');
   if (tools && !tools.querySelector('.l-stat')) tools.insertAdjacentHTML('afterbegin', `<span class="l-stat l-g">${tools.closest('.lobby--wide') ? '120日つづけた</span><span class="l-stat l-g">賞状 12' : '120日'}</span>`);
-  document.querySelectorAll('.l-news, .u-event').forEach((el) => el.remove());
+  document.querySelectorAll('.l-news, .l-today, .u-event').forEach((el) => el.remove());
   const lobby = document.querySelector('.lobby');
   // スマホの横には、おしらせの札がない(9-22の1)。
   if (lobby?.classList.contains('lobby--low')) { /* 足さない */ }
@@ -170,7 +170,7 @@ function measure() {
 function measureStage() {
   const box = (el) => el && el.getBoundingClientRect();
   const vis = (el) => { const b = box(el); return b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-  const parts = ['.l-me', '.u-rank', '.u-gauges', '.u-chips', '.l-tools', '.l-news', '.u-event', '.l-side--left', '.l-side--right', '.u-arrow--prev', '.u-arrow--next', '.l-talk', '.l-why', '.l-cta', '.l-big[data-story-tile]', '.l-big[data-home-pillar]', '.u-story', '.u-squares', '.u-go', '.l-dock', '.shogi-title__tabs', '.dress',
+  const parts = ['.l-me', '.u-rank', '.u-gauges', '.u-chips', '.l-tools', '.l-news', '.l-today', '.u-event', '.l-side--left', '.l-side--right', '.u-arrow--prev', '.u-arrow--next', '.l-talk', '.l-why', '.l-cta', '.l-big[data-story-tile]', '.l-big[data-home-pillar]', '.u-story', '.u-squares', '.u-go', '.l-dock', '.shogi-title__tabs', '.dress',
     '.shogi-stage__me', '.shogi-stage__menu-button', '.shogi-stage__banner', '.shogi-stage__col--left', '.shogi-stage__col--right', '.shogi-stage__talk', '.shogi-stage__cluster'];
   const items = parts.map((s) => [s, document.querySelector(s)]).filter(([, el]) => vis(el)).map(([s, el]) => [s, box(el)]);
   // 相棒の顔(絵の中の割合で決めた四角)にも、札とボタンを掛けない。
@@ -200,7 +200,7 @@ function measureStage() {
   // 今までの形は、丸いボタンの字が前から小さい(前のまま残す形なので見ない)。
   const tiny = classic ? [] : [...new Set([...document.querySelectorAll('[data-home-stage] *, .shogi-title__tab-label')].filter((el) => vis(el) && !el.closest('.u-rank__shield') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11.99).map((el) => el.className || el.tagName))];
   // 文が、枠の中で切れていないか。
-  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event', '.dress__row', '.shogi-stage__talk p', '.shogi-stage__callout', '.shogi-stage__sub', '.shogi-stage__next-text b'].filter((s) => {
+  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event__body', '.dress__row', '.shogi-stage__talk p', '.shogi-stage__callout', '.shogi-stage__sub', '.shogi-stage__next-text b'].filter((s) => {
     const el = document.querySelector(s);
     if (!el || !vis(el)) return false;
     // 吹き出しのしっぽ(::after)は数えず、文の範囲が枠の中にあるかを見る。
@@ -273,6 +273,8 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
   await page.addStyleTag({ content: '.shogi-stage *, .lobby *, .lobby { animation: none !important; transition: none !important; }' });
   // 書き換える前にも待つ(あとから届いた本物の札が、書き換えた札に重なって数が増えるため)。
   if (isStage(width, height) && !isLow(width, height) && skin !== 'classic') await page.waitForSelector('[data-home-banner]', { state: 'attached', timeout: 8000 }).catch(() => {});
+  // 今日の対局の札は数え終える前に出るので、緑は「稽古」の札が届くのも待つ。
+  if (mode === 'stress' && skin === 'green') await page.waitForSelector('.u-gauge--week', { state: 'attached', timeout: 4000 }).catch(() => {});
   await page.waitForTimeout(400);
   if (mode === 'stress') await page.evaluate(stress, skin !== 'blue');
   // 端末が混んでいると、描き終わる前に測ってしまう。部品の位置が0.3秒動かなくなるまで待つ。

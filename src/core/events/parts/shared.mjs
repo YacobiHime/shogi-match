@@ -1,19 +1,19 @@
 // 大会の部品(docs/design/tournament-parts-design.md)が共通で使う形。画面と保存に依存しない。
 
 /** 大会の種類。保存(中断した対局・記録・レーティング)に書く名前なので変えない。 */
-export const TOURNAMENT_EVENTS = Object.freeze(['ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year']);
+export const TOURNAMENT_EVENTS = Object.freeze(['ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year', 'today']);
 
 /**
  * 記録に使う、画面が知っていること。
- * plyは自分の局が終わった手数(団体戦の仲間の局の順番)、wayは棋士の1年の指し方(fullは最初から、cutは勝負どころから)。
- * @typedef {{ playerName?: string, userLevel?: number, ply?: number, way?: 'full' | 'cut' }} EventContext
+ * plyは自分の局が終わった手数(団体戦の仲間の局の順番)、wayは棋士の1年の指し方(fullは最初から、cutは勝負どころから)、todayは指し終えた日(今日の対局の日程)。
+ * @typedef {{ playerName?: string, userLevel?: number, ply?: number, way?: 'full' | 'cut', today?: string }} EventContext
  *
  * 1局を記録した結果。milestoneは終局の判子(なければnull)、lineは終局の窓に添える1行、awardsは賞状帳に足す賞状。
  * replayは千日手の指し直し(同じ相手ともう一度)、outcomeは終局の札の勝ち負け(公式戦でない対局の引き分けは空)。
  * @typedef {{ kind: string, weight: 'mid' | 'big' | 'max', seal: string, title: string, sub: string, line: string }} EventMilestone
  * @typedef {{ state: any, replay?: boolean, milestone?: EventMilestone | null, line?: string, awards?: any[], crowned?: boolean }} EventRecord
  *
- * 大会の部品。stateは、その大会の保存(竜王戦・名人戦は期、研修会・奨励会・団体戦は経歴、棋士の1年は1年の記録)。
+ * 大会の部品。stateは、その大会の保存(竜王戦・名人戦は期、研修会・奨励会・団体戦は経歴、棋士の1年は1年の記録、今日の対局は日程と経歴)。
  * @typedef {{
  *   id: string,
  *   back: string,

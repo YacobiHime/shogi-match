@@ -175,6 +175,21 @@ export function proYearAward(win, { playerName = 'あなた', at = Date.now() } 
 }
 
 /**
+ * 今日の対局(docs/design/today-match-design.md)の賞状。竜王獲得・防衛(金)と、七番勝負の敗退(銀)だけ。ほかの段では出さない。
+ * @param {{ no: number, run: any }} state 結果を記録したあとの保存
+ * @param {string} step その1局で決まったこと(today-match.mjsのTodayStep)
+ * @param {{ playerName?: string, at?: number }} [options]
+ */
+export function todayAward({ run }, step, { playerName = 'あなた', at = Date.now() } = {}) {
+  const rank = { crown: ['gold', '竜王獲得'], defend: ['gold', '竜王防衛'], 'finals-lost': ['silver', '竜王挑戦'], 'title-lost': ['silver', '竜王戦七番勝負 出場'] }[step];
+  if (!rank) return null;
+  return makeAward({
+    tournament: 'today', name: '竜王戦', seal: '竜', no: run.no, grade: rank[0], prize: rank[1], notes: ['今日の対局'], entry: '七番勝負',
+    wins: run.result.wins, losses: run.result.losses, playerName, at,
+  });
+}
+
+/**
  * 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)の賞状。3位まで。大会ごとに1枚(runNoで分ける)。
  * @param {{ runNo: number, division: string, divisionLabel: string, seal: string, prize: string, grade: string, total: number, solved: number, count: number }} input tsume-champ.mjsのchampAwardInput
  * @param {{ playerName?: string, at?: number }} [options]
@@ -334,6 +349,7 @@ export const awardLine = (award) => {
   if (award.tournament === 'team-stage' || award.tournament === 'team-player') return `${award.name} ${award.prize}（${award.entry}）`;
   if (award.tournament === 'pro-year') return `${award.no}年度 ${award.name} ${award.prize}`;
   if (award.tournament === 'tsume') return `${award.name} ${award.prize}（${award.total ?? 0}点）`;
+  if (award.tournament === 'today') return `今日の対局 第${award.no}期 ${award.prize}`;
   return `第${award.no}期 ${award.name} ${award.prize}`;
 };
 

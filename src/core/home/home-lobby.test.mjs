@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SWIPE_MIN, gradeLines, practiceBanners, storyBanners, swipeStep, tournamentBanners } from './home-lobby.mjs';
+import { SWIPE_MIN, gradeLines, practiceBanners, storyBanners, swipeStep, tournamentBanners, withTodayBanner } from './home-lobby.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 
 describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.mdの9-19)', () => {
@@ -18,6 +18,18 @@ describe('相棒が立つホームの言葉(docs/design/home-roadmap-design.md�
     expect(tournamentBanners({ ryuo: { title: '決勝戦' } })[0]).toMatchObject({ lead: '竜王戦', big: '決勝戦', note: '' });
     expect(tournamentBanners({ meijin: { note: 'C級2組' } })[0]).toMatchObject({ id: 'meijin', big: '名人戦', note: 'C級2組' });
   });
+  it('今日の対局の札は、近い日は先頭に大きく、対局の日は1枚だけ、遠い日はほかのあとに小さく(today-match-design.md)', () => {
+    const others = [{ id: 'story', icon: 'book', title: '物語', text: '' }, { id: 'practice', icon: 'brain', title: '稽古', text: '' }, { id: 'news', icon: 'news', title: '知らせ', text: '' }];
+    const banner = (kind) => ({ kind, top: '竜王戦 第3局まで', big: 'あと2日', foot: '土曜日に対局', lead: '竜王戦 第3局まで', title: '竜王戦 第3局', text: 'あと2日', days: 2, marks: [], win: null, aria: '' });
+    const ids = (kind) => withTodayBanner(banner(kind), others).map(({ id }) => id);
+    expect(withTodayBanner(null, others)).toBe(others);
+    for (const kind of ['soon', 'late', 'done']) expect(ids(kind)).toEqual(['today', 'story', 'practice', 'news']);
+    for (const kind of ['day', 'last', 'proxy']) expect(ids(kind)).toEqual(['today']);
+    for (const kind of ['start', 'far', 'paused']) expect(ids(kind)).toEqual(['story', 'practice', 'today']);
+    expect(withTodayBanner(banner('soon'), [])[0]).toMatchObject({ lead: '竜王戦 第3局まで', big: 'あと2日', note: '土曜日に対局', today: { kind: 'soon' } });
+    expect(withTodayBanner(banner('far'), [])[0]).not.toHaveProperty('today');
+  });
+
   it('お知らせは、横に30px以上動かしたときだけ送る(9-22の2)', () => {
     expect(swipeStep(-SWIPE_MIN, 0)).toBe(1);
     expect(swipeStep(SWIPE_MIN, 10)).toBe(-1);

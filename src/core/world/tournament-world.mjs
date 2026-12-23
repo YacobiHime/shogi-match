@@ -83,13 +83,14 @@ export function difficultyName(difficulty) {
  * U:5-3 情報を言葉で)。いちばん上は「本物」(9章)。
  * @param {{ stored: ReturnType<typeof loadTournamentWorld>, playerLevel: number, base: number,
  *   bottom: { label: string, rating: number }, top: { label: string, rating: number },
- *   recommended?: number | null }} input
+ *   recommended?: number | null, spread?: number }} input
  *   bottomとtopは、説明に出す相手(竜王戦なら6組の平均と竜王)。baseは、その大会の基準の棋士のレーティング。
+ *   spreadは、棋士の差をLvの差に写す倍率(今日の対局だけ小さい。省くと、ほかの大会と同じ)。
  * @returns {{ value: number, label: string, description: string }[]}
  */
-export function difficultyOptions({ stored, playerLevel, base, bottom, top, recommended = null }) {
+export function difficultyOptions({ stored, playerLevel, base, bottom, top, recommended = null, spread }) {
   const options = [];
-  const gradeIn = (rating, world) => levelGradeName(worldCpuLevel(rating, world, base));
+  const gradeIn = (rating, world) => levelGradeName(worldCpuLevel(rating, world, base, spread));
   for (let difficulty = 1; difficulty <= REAL_DIFFICULTY; difficulty += 1) {
     const world = resolveWorld({ stored, playerLevel, difficulty, at: stored?.at ?? 0 }).level;
     const tags = [];

@@ -138,6 +138,7 @@ export const RATED_EVENTS = Object.freeze([
   Object.freeze({ id: 'team', label: '団体戦' }),
   // 棋士の1年(docs/design/pro-year-design.md)の自分の対局(分身に任せた対局は指していないので数えない)。
   Object.freeze({ id: 'pro-year', label: '棋士の1年' }),
+  Object.freeze({ id: 'today', label: '今日の対局' }),
 ]);
 const RATED_EVENT_IDS = new Set(RATED_EVENTS.map(({ id }) => id));
 

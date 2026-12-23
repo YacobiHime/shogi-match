@@ -54,6 +54,23 @@
                 <span class="shogi-title__label">名人戦</span>
                 <small class="shogi-title__desc">{{ meijinCardNote }}</small>
               </button>
+              <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦。ホームの上のシートで開く。 -->
+              <button type="button" class="shogi-title__tile shogi-tournament__today-tile" data-tournament="today" @click="emit('today')">
+                <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <g fill="#f1a54c">
+                    <rect x="2" y="3" width="12" height="11" />
+                    <rect x="4" y="1" width="2" height="3" />
+                    <rect x="10" y="1" width="2" height="3" />
+                  </g>
+                  <rect x="3" y="6" width="10" height="7" fill="#fffcf4" />
+                  <g fill="#c4604c">
+                    <rect x="7" y="7" width="2" height="5" />
+                    <rect x="6" y="8" width="4" height="1" />
+                  </g>
+                </svg>
+                <span class="shogi-title__label">今日の対局</span>
+                <small class="shogi-title__desc">{{ todayNote }}</small>
+              </button>
             </div>
           </section>
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-record">
@@ -1246,6 +1263,8 @@ const props = defineProps({
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
+  /** 今日の対局の札の一言(core/events/today/today-words.mjs)。 */
+  todayNote: { type: String, default: "" },
   /** 棋士の道の4つの駅(core/pro-year/pro-road.mjs)。大会の選択に帯で出す。 */
   proRoad: { type: Object as PropType<ReturnType<typeof import("../../core/pro-year/pro-road.mjs").proRoad> | null>, default: null },
   /**
@@ -1413,6 +1432,8 @@ const emit = defineEmits<{
   "tsume-award": [input: any];
   /** 棋士の道の「師匠の1年」。 */
   disciple: [];
+  /** 大会の選択の「今日の対局」。ホームの上のシートなので、対局画面に開いてもらう。 */
+  today: [];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
   "to-select": [notice: string];
   "team-scene-seen": [id: string];
@@ -3717,6 +3738,10 @@ onMounted(() => {
 /* 大会の選択。タイトル戦の2枚は同じ大きさで横並びにする。記録と準備中の大会は別の段。 */
 .shogi-game .shogi-tournament-home .shogi-tournament__title-tiles,
 .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 今日の対局は、2枚の下に1行で(名前の右に次の日)。 */
+.shogi-game .shogi-tournament-home .shogi-tournament__today-tile { grid-column: 1 / -1; grid-template-areas: "icon label desc"; grid-template-columns: auto auto minmax(0, 1fr); min-height: 3.2em; padding-block: 0.3em; }
+.shogi-tournament__today-tile .shogi-title__icon { width: 2em; height: 2em; }
+.shogi-game .shogi-tournament__today-tile .shogi-title__desc { justify-self: end; }
 .shogi-game .shogi-tournament-home .shogi-title__tile:disabled { opacity: 0.55; box-shadow: none; }
 /*
  * 名前の字の大きさをタイルの幅から決める。2列のタイルはみな同じ幅なので、どの名前もそろう。

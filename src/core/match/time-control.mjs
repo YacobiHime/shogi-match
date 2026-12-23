@@ -63,7 +63,7 @@ export function tournamentTimeControl({ event = '', season = null } = {}) {
   const pending = season?.pending ?? null;
   if (!pending) return null;
   const kind = pending.kind ?? 'game';
-  if (event === 'ryuo') return withName(kind === 'finals' ? 'h8' : 'h5');
+  if (event === 'ryuo' || event === 'today') return withName(kind === 'finals' ? 'h8' : 'h5');
   if (event === 'meijin') return withName(kind === 'finals' ? 'h9' : 'h6');
   if (event === 'shoreikai') return withName('m90');
   if (event === 'kenshukai') return withName('m30');

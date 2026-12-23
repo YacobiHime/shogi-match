@@ -7,6 +7,7 @@ import { createRoster } from '../ryuo/ryuo-roster.mjs';
 import { createShoreikaiRun, describeShoreikai } from '../shoreikai.mjs';
 import { createKenshukaiRun, describeKenshukai } from '../kenshukai.mjs';
 import { createTeamRun, emptyTeamCareer, teamRunView } from '../team/team-battle.mjs';
+import { createTodayMatch, describeToday } from '../today/today-match.mjs';
 import { advanceToNextGame, createProYear, proYearView } from '../../pro-year/pro-year.mjs';
 
 const roster = createRoster({ seed: 11, userGroup: 6 });
@@ -20,12 +21,13 @@ const STATES = {
   kenshukai: () => ({ run: createKenshukaiRun({ ...base, entryClass: 4 }), history: [] }),
   team: () => ({ ...emptyTeamCareer(), current: createTeamRun({ ...base, format: 'school' }) }),
   'pro-year': () => advanceToNextGame(createProYear({ ...base, fiscalYear: 2026 })),
+  today: () => createTodayMatch({ weekday: 6, today: '2026-12-26', roster, world: { difficulty: 9, world: 20 }, userLevel: 20, seed: 7 }),
 };
 const VIEWS = {
   ryuo: describeSeason, meijin: describeMeijinSeason, shoreikai: (state) => describeShoreikai(state.run), kenshukai: (state) => describeKenshukai(state.run),
-  team: (state) => teamRunView(state.current), 'pro-year': proYearView,
+  team: (state) => teamRunView(state.current), 'pro-year': proYearView, today: describeToday,
 };
-const context = { playerName: 'やこび', userLevel: 20, ply: 80 };
+const context = { playerName: 'やこび', userLevel: 20, ply: 80, today: '2026-12-26' };
 
 describe('大会の部品(docs/design/tournament-parts-design.md)', () => {
   it('保存に書く大会の名前ごとに、同じ形の部品がある', () => {

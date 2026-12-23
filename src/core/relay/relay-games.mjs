@@ -224,6 +224,19 @@ export function meijinRelayGames(season, { oshiId = null } = {}) {
 }
 
 /**
+ * 今日の対局で、分身が代わりに指した1局(docs/design/today-match-design.mdの4章)。棋譜は、見るときに作る。
+ * @param {any} proxy today-match.mjsのproxy(勝ち負け・自動対局の記録・2人の写し)
+ */
+export function todayProxyRelay({ key, phase, gameNo, no, label, win, game, players: { user, rival } }) {
+  const finals = phase === 'finals';
+  return entryOf({ players: { [USER_ID]: user, [rival.id]: rival } }, {
+    key, event: 'ryuo', kind: finals ? 'finals' : phase === 'playoff' ? 'playoff' : 'game', label, section: 'mine', order: 0, round: gameNo,
+    weight: finals ? 'title' : phase === 'playoff' || phase === 'main' ? 'big' : 'plain', a: USER_ID, b: rival.id, winnerId: win ? USER_ID : rival.id, game,
+    venue: finals ? stageVenue('today', no, gameNo) : '', gameNo: finals || phase === 'playoff' ? gameNo : 0,
+  }, { includeUser: true });
+}
+
+/**
  * 一覧を区分けする。注目(羽音・善彦・推し・次の相手)は、ほかの区分にも残す。
  * @param {any[]} entries
  * @returns {{ id: string, label: string, entries: any[] }[]}

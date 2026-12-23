@@ -182,6 +182,8 @@
 .lobby--tall .lobby__partner--sprite { --pt: 138; --pw: 640; }
 .lobby--tall.lobby--uma { --pt: 146; --pw: 1010; }
 .lobby--tall.lobby--uma .lobby__partner--sprite { --pt: 172; --pw: 600; }
+/* 今日の対局の札が出る日は、立ち絵の顔に札が掛からないように下げる(緑は、もともと札の下に立つ)。 */
+.lobby--tall:not(.lobby--uma):has([data-today-kind]) .lobby__partner--portrait { --pt: 132; }
 .lobby--wide { --px: 37cqw; --pt: 44; --pw: 1190; }
 .lobby--wide .lobby__partner--sprite { --px: 35.5cqw; --pt: 124; --pw: 780; }
 .lobby--wide.lobby--uma { --px: 35.5cqw; --pt: 74; --pw: 1250; }
@@ -246,13 +248,22 @@
 .l-news__text b { font-size: max(12px, calc(13 * var(--u))); font-weight: 900; }
 .l-news__text small { color: var(--sub); font-size: max(12px, calc(12 * var(--u))); font-weight: 700; word-break: auto-phrase; overflow-wrap: anywhere; }
 /* 横に動かすと次・前へ送る(9-22の2)。縦に動かしたときは、画面を送る動きに渡す。札は指に少しついてきて、離すと戻る。 */
-.lobby :is(.l-news, .u-event) { touch-action: pan-y; }
-.shogi-game .lobby button:is(.l-news, .u-event):not(#_) { transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.2s ease-out, filter 0.14s; }
+.lobby :is(.l-news, .l-today, .u-event) { touch-action: pan-y; }
+.shogi-game .lobby button:is(.l-news, .l-today, .u-event):not(#_) { transition: transform 0.14s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.2s ease-out, filter 0.14s; }
 :is(.l-news__body, .u-event__body) { animation: home-banner-in 0.24s ease-out; }
 @keyframes home-banner-in { from { translate: calc(var(--from, 1) * 22px) 0; opacity: 0; } }
 .l-pages { position: absolute; right: 50%; bottom: -10px; display: flex; gap: 5px; translate: 50% 0; }
 .l-pages > i { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: 0.55; box-shadow: 0 0 2px #0006; }
 .l-pages > i.is-on { background: var(--a); opacity: 1; }
+/* 今日の対局の札(docs/design/today-match-design.mdの6章)。枠を置かず、背景の月や山と同じベタ塗りのドットだけで描く。 */
+.lobby .l-today { position: absolute; z-index: 1; top: calc(var(--l-top) + 64 * var(--u)); right: calc(12 * var(--u)); display: block; min-width: 44px; min-height: 44px; padding: 0; line-height: 0; }
+.today-dot,
+.today-dot img { display: block; width: calc(var(--w) * var(--u)); }
+.today-dot--in { animation: today-dot-put 0.24s steps(3) both; }
+@keyframes today-dot-put { from { translate: 0 calc(-18 * var(--u)); opacity: 0; } }
+.lobby--wide .l-today { top: calc(86 * var(--u)); right: calc(28 * var(--u)); }
+.lobby--wide .today-dot,
+.lobby--wide .today-dot img { width: calc(var(--w) * 1.5 * var(--u)); }
 .lobby--wide .l-news__body { gap: calc(14 * var(--u)); }
 .lobby--wide .l-news { top: calc(94 * var(--u)); right: calc(30 * var(--u)); width: calc(328 * var(--u)); min-height: calc(88 * var(--u)); --b-p: calc(8 * var(--u)); }
 .lobby--wide .l-news__pic { width: calc(96 * var(--u)); }
@@ -393,6 +404,9 @@ button.u-chip > span { background: #b9560a; }
 .lobby .u-event { position: absolute; z-index: 1; top: calc(var(--l-top) + 88 * var(--u)); right: calc(8 * var(--u)); display: grid; max-width: calc(250 * var(--u)); min-height: 44px; font-style: italic; text-align: right; }
 .u-event b { font-weight: 900; line-height: 1.15; paint-order: stroke fill; }
 .u-event__lead { color: #d32a66; font-size: max(13px, calc(19 * var(--u))); -webkit-text-stroke: calc(5 * var(--u)) #fff; }
+/* 今日の対局の長い段の名前(「ランキング戦 1回戦（延期中）」)も、折り返さず1行に。 */
+.u-event__lead.is-long { font-size: max(12px, calc(16 * var(--u))); white-space: nowrap; }
+.lobby .u-event:has(.u-event__lead.is-long) { max-width: none; }
 .u-event__big { color: #d32a66; font-size: calc(30 * var(--u)); -webkit-text-stroke: calc(6 * var(--u)) #fff; }
 .u-event__big.is-long { font-size: calc(23 * var(--u)); }
 .u-event__note { margin-top: calc(5 * var(--u)); padding: 0 0.9em; border-radius: 5px; color: #fff; background: #c8275e; font-size: max(12px, calc(12 * var(--u))); font-style: normal; line-height: 1.75; }
@@ -441,11 +455,29 @@ button.u-chip > span { background: #b9560a; }
 .lobby--wide .u-chip .home-icon { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
 .lobby--wide.lobby--uma .l-tools { top: calc(20 * var(--u)); right: calc(24 * var(--u)); }
 .lobby--wide.lobby--uma .l-sq--menu { width: calc(124 * var(--u)); height: max(44px, calc(56 * var(--u))); font-size: max(13px, calc(19 * var(--u))); --b-r: 15px; }
+/* 今日の対局の札(緑)。形は途中の大会のお知らせと同じで、対局の日だけ駒と大きな赤い字、延期と分身は茶、指し終えた日は緑。 */
+.u-event__koma { position: absolute; top: calc(-2 * var(--u)); left: 0; width: calc(78 * var(--u)); rotate: -12deg; filter: drop-shadow(0 4px 5px #0008); animation: today-koma 0.5s 0.12s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes today-koma { from { scale: 1.9; opacity: 0; } }
+.u-event.is-day .u-event__body { position: relative; padding-left: calc(62 * var(--u)); animation: today-slide 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+@keyframes today-slide { from { translate: 60px 0; opacity: 0; } }
+.u-event.is-day b { position: relative; white-space: nowrap; }
+.u-event.is-day .u-event__big { color: transparent; background: linear-gradient(#ffb01f 8%, #f0344f 58%, #b3123c); background-clip: text; font-size: calc(43 * var(--u)); line-height: 1; -webkit-text-stroke: 0; filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 2px 2px #7a0b2b66); }
+.u-event:is(.is-late, .is-last, .is-proxy) b { color: #a24d08; }
+.u-event:is(.is-late, .is-last, .is-proxy) .u-event__note { background: #8a4a12; }
+.u-event.is-done b { color: #2f7d1e; }
+.u-event.is-done .u-event__note { background: #2f7d1e; }
+.u-event__marks { display: inline-flex; gap: 3px; margin-right: 0.6em; vertical-align: -1px; }
+.u-event__marks > i { box-sizing: border-box; width: 0.95em; height: 0.95em; border: 2px solid #ffe08a; border-radius: 50%; }
+.u-event__marks > i.is-loss { border-color: #fff; background: #fff; }
 .lobby--wide .u-event { top: calc(92 * var(--u)); right: calc(28 * var(--u)); max-width: calc(440 * var(--u)); }
 .lobby--wide .u-event__lead { font-size: calc(30 * var(--u)); -webkit-text-stroke-width: calc(7 * var(--u)); }
+.lobby--wide .u-event__lead.is-long { font-size: calc(25 * var(--u)); }
 .lobby--wide .u-event__big { font-size: calc(48 * var(--u)); -webkit-text-stroke-width: calc(9 * var(--u)); }
 .lobby--wide .u-event__big.is-long { font-size: calc(36 * var(--u)); }
 .lobby--wide .u-event__note { font-size: max(12px, calc(16 * var(--u))); }
+.lobby--wide .u-event.is-day .u-event__body { padding-left: calc(112 * var(--u)); }
+.lobby--wide .u-event.is-day .u-event__big { font-size: calc(68 * var(--u)); }
+.lobby--wide .u-event__koma { width: calc(134 * var(--u)); }
 .lobby--wide.lobby--uma .l-side--left { top: calc(168 * var(--u)); left: calc(24 * var(--u)); gap: calc(18 * var(--u)); }
 .lobby--wide.lobby--uma .l-side--right { top: calc(262 * var(--u)); right: calc(26 * var(--u)); left: auto; grid-auto-flow: column; gap: calc(14 * var(--u)); }
 .lobby--wide .u-face { width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
@@ -517,7 +549,7 @@ button.u-chip > span { background: #b9560a; }
 .is-dressing .l-bottom,
 .is-dressing .u-arrow,
 .lobby--tall.is-dressing .l-side,
-.lobby--wide.is-dressing :is(.l-news, .u-event, .l-side--right) { visibility: hidden; }
+.lobby--wide.is-dressing :is(.l-news, .l-today, .u-event, .l-side--right) { visibility: hidden; }
 
 /* ---- 下のタブ(縦向きと、横向きでホームのほかのタブ・ノートを開いているとき) ---- */
 .shogi-home.shogi-home--lobby .shogi-title__tabs { top: auto; right: 0; bottom: 0; left: 0; z-index: 3; flex-direction: row; justify-content: center; gap: 0; box-sizing: border-box; width: auto; height: var(--home-tabbar); padding: 0 calc(10 * var(--u)) env(safe-area-inset-bottom); overflow: visible; border: 0; background: none; }
@@ -616,7 +648,10 @@ button.u-chip > span { background: #b9560a; }
   .lobby--tall.lobby--uma.is-dressing .lobby__partner--sprite { --pt: 12; --pw: 330; }
   /* シートが高さの半分より上まで来るので、上の札もしまって相棒の顔を見せる。 */
   .lobby--tall.is-dressing :is(.l-me, .l-tools, .u-rank, .u-top) { visibility: hidden; }
-  .lobby--tall :is(.l-news, .u-event) { display: none; }
+  .lobby--tall :is(.l-news, .u-event:not([data-today-kind])) { display: none; }
+  /* 今日の対局の大きな札だけは、ブラウザの帯で背が低くなったスマホでも出す。右の列を札の下へ送り、相棒を少し下げて顔を空ける。 */
+  .lobby--tall .l-today { right: calc(10 * var(--u)); }
+  .lobby--tall.lobby--uma .u-event { top: calc(62 * var(--u)); }
   .lobby--tall .l-side { top: calc(84 * var(--u)); gap: calc(3 * var(--u)); }
   .lobby--tall.lobby--uma .l-side--left { top: calc(106 * var(--u)); gap: calc(3 * var(--u)); }
   .lobby--tall.lobby--uma .l-side--right { top: calc(66 * var(--u)); gap: calc(2 * var(--u)); }
@@ -638,8 +673,17 @@ button.u-chip > span { background: #b9560a; }
   .lobby--tall .dress__head:has(~ .dress__hint:not(:empty)) h2 { visibility: hidden; }
   .home-bg__moon { top: calc(66 * var(--u)); width: calc(110 * var(--u)); }
 }
+@container home (orientation: portrait) and (min-height: 600.1px) and (max-height: 700px) {
+  .lobby--tall:has([data-today-kind]) .l-side--right { top: calc(178 * var(--u)); }
+  .lobby--tall.lobby--uma:has([data-today-kind]) .l-side--right { top: calc(172 * var(--u)); }
+  .lobby--tall:not(.lobby--uma):has([data-today-kind]) .lobby__partner--portrait { --pt: 124; }
+  .lobby--tall:has([data-today-kind]) .lobby__partner--sprite { --pt: 100; }
+  .lobby--tall.lobby--uma:has([data-today-kind]) { --pt: 96; }
+  .lobby--tall.lobby--uma:has([data-today-kind]) .lobby__partner--sprite { --pt: 118; }
+}
 @container home (orientation: portrait) and (max-height: 600px) {
   .lobby--tall .u-gauge--week { display: none; }
+  .lobby--tall [data-today-kind] { display: none; }
 }
 @container home (max-width: 340px) {
   .lobby--tall .l-cta__i { display: none; }

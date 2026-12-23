@@ -16,7 +16,7 @@ export const PLAY_STATS_ENDPOINT = `https://firestore.googleapis.com/v1/projects
 export const PLAY_STAT_KINDS = Object.freeze([
   'open',
   'free', 'learning',
-  'ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year',
+  'ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year', 'today',
   'tutorial', 'problems', 'dex', 'note', 'story', 'disciple', 'research', 'brain',
 ]);
 

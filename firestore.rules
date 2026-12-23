@@ -106,7 +106,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['v', 'day', 'kind', 'age', 'device'])
         && request.resource.data.v == 1
         && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && request.resource.data.kind in ['open', 'free', 'learning', 'ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year',
+        && request.resource.data.kind in ['open', 'free', 'learning', 'ryuo', 'meijin', 'shoreikai', 'kenshukai', 'team', 'pro-year', 'today',
           'tutorial', 'problems', 'dex', 'note', 'story', 'disciple', 'research', 'brain']
         && request.resource.data.age in ['new', 'd1-6', 'd7-29', 'd30+']
         && request.resource.data.device in ['phone', 'tablet', 'pc'];

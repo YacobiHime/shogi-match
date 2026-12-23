@@ -42,11 +42,14 @@ function hallArt() {
   for(let x=-7;x<=7;x++)f+=`<path d="M${800+x*75} 610L${800+x*260} 900" stroke="#9fb1b9" stroke-width="3" opacity=".45"/>`;
   return svg(`<defs>${a[1]+b[1]}</defs><path d="M0 0h1600v560H0z" fill="url(#${a[0]})"/>${cloud(240,150,1.2,.9)+cloud(700,110,.9,.9)+cloud(980,250,1.1,.8)+cloud(1400,130,1.3,.9)}<path d="M0 500c90-60 170-50 250-15 70-60 190-60 270-5 90-50 180-45 260 5 80-60 200-60 290 0 90-50 180-50 270 0 80-45 170-45 260-5v80H0z" fill="#a9d6b4" opacity=".85"/>${w}<path d="M0 206h1600v12H0z" fill="#f3f8fa"/><path d="M0 548h1600v26H0z" fill="#fff"/><path d="M0 574h1600v36H0z" fill="#d3dee3"/><path d="M0 610h1600v290H0z" fill="url(#${b[0]})"/>${f}<g fill="#fff" opacity=".28"><path d="M250 0h150L120 900H-90zM760 0h90L560 900H430zM1240 0h190L1010 900H770z"/></g>`);
 }
-function starArt() {
-  return svg(`<g shape-rendering="crispEdges"><path d="M0 0h1600v900H0z" fill="#1d303f"/>${STARS.map(([x,y,k,z])=>spark(x,y,k,z)).join('')}<path d="${steps(1335,330,560,570,20)}" fill="#2b465b"/><path d="${steps(1335,330,84,86,3)}" fill="#fffcf5"/><path d="M1295 330h80v-14h-80zM1303 316h12v-34h-12zM1319 316h12v-40h-12zM1335 316h12v-40h-12zM1351 316h12v-34h-12z" fill="#f1a54d"/><path d="${steps(200,600,420,300,11)}" fill="#2b465b"/><path d="M1335 420v60h-70v70h130v80h-190v90h260v100h-330v80" fill="none" stroke="#f1a54d" stroke-width="8" stroke-dasharray="8 16"/><path d="M0 850H200V830H460V846H740V826H1000V842H1250V822H1600V900H0z" fill="#1d303f"/></g>`);
+/** おしらせの札の下に来る、大きな橙の星(今日の対局の札が出ている日は描かない)。 */
+const BANNER_STAR = STARS.find(([x, y]) => x === 1190 && y === 170);
+function starArt(clear = false) {
+  return svg(`<g shape-rendering="crispEdges"><path d="M0 0h1600v900H0z" fill="#1d303f"/>${STARS.filter((star)=>!clear||star!==BANNER_STAR).map(([x,y,k,z])=>spark(x,y,k,z)).join('')}<path d="${steps(1335,330,560,570,20)}" fill="#2b465b"/><path d="${steps(1335,330,84,86,3)}" fill="#fffcf5"/><path d="M1295 330h80v-14h-80zM1303 316h12v-34h-12zM1319 316h12v-40h-12zM1335 316h12v-40h-12zM1351 316h12v-34h-12z" fill="#f1a54d"/><path d="${steps(200,600,420,300,11)}" fill="#2b465b"/><path d="M1335 420v60h-70v70h130v80h-190v90h260v100h-330v80" fill="none" stroke="#f1a54d" stroke-width="8" stroke-dasharray="8 16"/><path d="M0 850H200V830H460V846H740V826H1000V842H1250V822H1600V900H0z" fill="#1d303f"/></g>`);
 }
-const ART: Record<string, () => string> = { sky: skyArt, hall: hallArt, star: starArt };
-export const backdropArt = (id: string) => ART[id]?.() ?? "";
+const ART: Record<string, (clear?: boolean) => string> = { sky: skyArt, hall: hallArt, star: starArt };
+/** clearは、札の下の大きな星を描かない(星空の山だけ)。 */
+export const backdropArt = (id: string, clear = false) => ART[id]?.(clear) ?? "";
 
 /** 星空の山の、頭の横の小さな月(ドットの三日月に見える満月)。 */
 export function moonArt() {

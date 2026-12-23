@@ -20,6 +20,8 @@ const EVENTS = Object.freeze({
   team: { name: '団体戦', title: '優勝' },
   // 棋士の1年(docs/design/pro-year-design.md)。棋戦ごとに名前とタイトルが変わる(pending.eventText・pending.titleName)。
   'pro-year': { name: '棋士の1年', title: 'タイトル' },
+  // 今日の対局(docs/design/today-match-design.md)。週に1局の竜王戦。
+  today: { name: '竜王戦', title: '竜王' },
 });
 
 /**
@@ -76,7 +78,7 @@ export function seriesStakes({ need, winsUser, winsOpponent, goal, finish, prize
  * 対局を始めるときの舞台。期の保存形式から、対局の札・開幕の札・名札・やこび姫の一言を作る。
  * stakesは、期の画面と同じ「この1局に賭けているもの」(竜王戦はpendingStakes、名人戦はdescribeMeijinSeasonのstakes)。
  * @param {{
- *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year', season: any, label?: string, userName?: string,
+ *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today', season: any, label?: string, userName?: string,
  *   stakes?: { goal?: string, win?: string, text?: string, boss?: boolean } | null,
  * }} input
  */
@@ -90,7 +92,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   const you = userName || 'あなた';
   const stageLabel = label || pending.label || '';
   const series = pending.kind === 'finals' ? season.finals
-    : pending.kind === 'playoff' && event === 'ryuo' ? season.playoff
+    : pending.kind === 'playoff' && (event === 'ryuo' || event === 'today') ? season.playoff
       : null;
   const title = pending.kind === 'finals' && Boolean(series);
   const seriesInfo = series ? (() => {

@@ -19,7 +19,8 @@ export function gradeLines(label) {
 
 /**
  * おしらせの1枚。leadとbigは緑のホームの大きな文字、titleとtextはほかの色の札で使う。
- * @typedef {{ id: string, icon: string, title: string, text: string, lead: string, big: string, note: string }} HomeBanner
+ * todayは、今日の対局が近い日の大きな札(ほかのお知らせにはない)。
+ * @typedef {{ id: string, icon: string, title: string, text: string, lead: string, big: string, note: string, today?: import('../events/today/today-words.mjs').TodayBanner }} HomeBanner
  */
 
 /** お知らせを送る指の動き(px)。これより短ければ送らない。 */
@@ -47,6 +48,27 @@ export function storyBanners(episode) {
   const title = episode.title ? `「${episode.title}」` : '';
   return [{ id: 'story', icon: 'story', title: '物語の新しい話', text: `${label}${title}`, lead: '物語の新しい話', big: label, note: title }];
 }
+
+/**
+ * 今日の対局のおしらせ(docs/design/today-match-design.mdの4章)。
+ * 近い日(3日前から、指し終えた日と分身の結果まで)は大きな札をいつも先頭に出し、対局の日・今日まで・分身の結果は、ほかのお知らせに替わらない。
+ * 遠い日とお休み中・始める前は、ふつうの札でほかのお知らせのあとに並べる。
+ * @param {import('../events/today/today-words.mjs').TodayBanner | null} banner
+ * @param {HomeBanner[]} others 物語・稽古などのお知らせ(並べたい順)
+ * @returns {HomeBanner[]}
+ */
+export function withTodayBanner(banner, others) {
+  if (!banner) return others;
+  const { kind, title, text, lead, big, foot } = banner;
+  /** @type {HomeBanner} */
+  const item = { id: 'today', icon: 'tournament', title, text, lead, big, note: foot };
+  if (CALM_TODAY.has(kind)) return [...others.slice(0, 2), item];
+  const large = { ...item, today: banner };
+  return ALONE_TODAY.has(kind) ? [large] : [large, ...others];
+}
+/** ふつうの札で出す状態と、1枚だけで出す状態(today-words.mjsのkind)。 */
+const CALM_TODAY = new Set(['start', 'far', 'paused']);
+const ALONE_TODAY = new Set(['day', 'last', 'proxy']);
 
 /**
  * 今日の稽古・復習の1問のおしらせ。

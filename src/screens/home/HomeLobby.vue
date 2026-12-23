@@ -75,9 +75,32 @@
       <p v-if="toast" class="l-toast" role="status" data-sync-toast>{{ toast }}</p>
       <button v-else-if="unlockNote" type="button" class="l-toast" data-home-unlock @click="emit('dress', true)"><span role="status">{{ unlockNote }}</span></button>
 
+      <!-- 今日の対局が近い日の大きな札(docs/design/today-match-design.mdの4・6章)。緑は大きな字、ほかの色はドットの札。 -->
+      <button
+        v-if="today && !dressing && !low"
+        type="button"
+        :class="[green ? 'u-event' : 'l-today', `is-${today.kind}`]"
+        :style="swipe.style.value"
+        :aria-label="today.aria"
+        :data-home-banner="banner?.id"
+        :data-today-kind="today.kind"
+        v-on="swipe.handlers"
+        @pointerenter="emit('bannerHold', true)"
+        @pointerleave="emit('bannerHold', false)"
+      >
+        <span v-if="green" :key="today.kind" class="u-event__body">
+          <img v-if="today.kind === 'day'" class="u-event__koma" :src="`${assetBaseUrl}/piece/hitomoji/black_dragon.webp`" alt="" draggable="false">
+          <b class="u-event__lead" :class="{ 'is-long': today.lead.length > 12 }">{{ today.lead }}</b>
+          <b class="u-event__big">{{ today.big }}</b>
+          <span class="u-event__note"><span v-if="today.marks.length" class="u-event__marks"><i v-for="(win, index) in today.marks" :key="index" :class="{ 'is-loss': !win }"></i></span>{{ today.foot }}</span>
+        </span>
+        <TodayBanner v-else :key="today.kind" :banner="today" />
+        <i v-if="bannerCount > 1" class="l-pages" aria-hidden="true"><i v-for="n in bannerCount" :key="n" :class="{ 'is-on': n - 1 === bannerIndex }"></i></i>
+      </button>
+
       <!-- おしらせ(物語の新しい話・今日の稽古・復習・緑では途中の大会)。6秒ごとにめくり、指を乗せると止まる。横に動かすか←→で送る(9-22の2)。 -->
       <button
-        v-if="banner && !dressing && !low"
+        v-else-if="banner && !dressing && !low"
         type="button"
         :class="green ? 'u-event' : 'l-news l-g'"
         :style="swipe.style.value"
@@ -215,12 +238,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import HomeDressSheet, { type DressCard } from "./HomeDressSheet.vue";
 import HomeIcon from "./HomeIcon.vue";
 import LobbyIcon from "./HomeLineIcon.vue";
 import { homePortraitPlacement } from "../../core/home/portrait-height.mjs";
 import { useBannerSwipe } from "../../composables/useBannerSwipe";
+import type { TodayBanner as TodayBannerWords } from "../../core/events/today/today-words.mjs";
+
+/** ドットの札(字の形のデータがあるので、出すときに読む)。 */
+const TodayBanner = defineAsyncComponent(() => import("./TodayBanner.vue"));
 
 const props = defineProps<{
   assetBaseUrl: string;
@@ -240,7 +267,7 @@ const props = defineProps<{
   awards: number;
   /** 今週、脳トレの判子がある日の数。まだ数えていなければnull。 */
   week: number | null;
-  banner: { id: string; icon: string; title: string; text: string; lead: string; big: string; note: string } | null;
+  banner: { id: string; icon: string; title: string; text: string; lead: string; big: string; note: string; today?: TodayBannerWords } | null;
   bannerCount: number;
   bannerIndex: number;
   /** お知らせが出てくる側(1は右から、-1は左から)。 */
@@ -274,6 +301,9 @@ const partnerStyle = computed(() => {
   const { height, top } = homePortraitPlacement(props.partner.id);
   return { "--ph": height.toFixed(4), "--py": top.toFixed(4) };
 });
+
+/** 今日の対局の大きな札(近い日だけ。遠い日とお休み中は、ふつうのお知らせの札で出す)。 */
+const today = computed(() => props.banner?.today ?? null);
 
 /** お知らせを指と矢印で送る(9-22の2)。 */
 const swipe = useBannerSwipe({

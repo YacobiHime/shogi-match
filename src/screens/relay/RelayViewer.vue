@@ -872,9 +872,6 @@ function scrollTalkToEnd() {
   if (el) el.scrollTop = el.scrollHeight;
   talkPinned.value = true;
 }
-watch(() => visibleLines.value.length, () => {
-  if (talkPinned.value) void nextTick(scrollTalkToEnd);
-}, { flush: "post" });
 // 解説の欄に戻ったら、いちばん新しい言葉から見せる。
 watch(tab, (next) => {
   if (next === "talk") void nextTick(scrollTalkToEnd);
@@ -1087,6 +1084,10 @@ const quizQuestion = computed(() => {
 });
 /** 形勢当ての問いのあいだ(答えを開くまで)、勝率・形勢の一言・グラフのいまの点・読み筋・心の声を伏せる。 */
 const judgeHidden = computed(() => quiz.value?.kind === "judge" && !quiz.value.result);
+// 解説の行は、上の「伏せる」を見て決まる。見張りはその場で1回読むので、ここより上には置けない(開いてすぐ解説がある棋譜で止まる)。
+watch(() => visibleLines.value.length, () => {
+  if (talkPinned.value) void nextTick(scrollTalkToEnd);
+}, { flush: "post" });
 
 /** 問いを出す(ボタンからも、解説者が選んだ局面からも)。 */
 function startQuiz(kind: QuizKind) {

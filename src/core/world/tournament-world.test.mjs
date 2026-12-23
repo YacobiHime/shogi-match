@@ -110,6 +110,16 @@ describe('難易度の目安と本物の世界(docs/design/tournament-strength-s
     expect(worldReview({ stored: real, playerLevel: 10 })).toBeNull();
   });
 
+  it('棋士の差を小さくする倍率を渡すと、下と上の相手の段級位が近づく(今日の対局)', () => {
+    const base = GROUP_MEAN_RATING[6];
+    const options = (spread) => difficultyOptions({ stored: null, playerLevel: 20, base, bottom: { label: '6組', rating: base }, top: { label: '竜王', rating: 2130 }, spread });
+    const [plain, near] = [options(undefined)[6].description, options(0.35)[6].description];
+    const world = recommendedWorldLevel(20) + (7 - recommendedDifficulty(20)) * 1.5;
+    expect(plain).toBe(`6組 ${levelGradeName(worldCpuLevel(base, world))}〜竜王 ${levelGradeName(worldCpuLevel(2130, world))}`);
+    expect(near).toBe(`6組 ${levelGradeName(worldCpuLevel(base, world, base, 0.35))}〜竜王 ${levelGradeName(worldCpuLevel(2130, world, base, 0.35))}`);
+    expect(near).not.toBe(plain);
+  });
+
   it('難易度の選択肢は、番号ごとに下と上の相手の段級位を言う。いちばん上は「本物」', () => {
     const options = difficultyOptions({
       stored: null, playerLevel: 20, base: GROUP_MEAN_RATING[6],

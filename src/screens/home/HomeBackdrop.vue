@@ -18,8 +18,8 @@ import { computed } from "vue";
 import { backdropArt, moonArt } from "./home-backdrop-art";
 import { backdropTime, dayPart } from "../../core/home/home-skin.mjs";
 
-const props = defineProps<{ bg: string; assetBaseUrl: string; wide?: boolean; dim?: boolean; thumb?: boolean; /** いまの時(0〜23)。省くと、開いたときの時計。 */ hour?: number }>();
+const props = defineProps<{ bg: string; assetBaseUrl: string; wide?: boolean; dim?: boolean; thumb?: boolean; /** いまの時(0〜23)。省くと、開いたときの時計。 */ hour?: number; /** 今日の対局の札が出ているか(札の下の星を描かない)。 */ clear?: boolean }>();
 const hourNow = computed(() => props.hour ?? new Date().getHours());
 const time = computed(() => (props.thumb ? "" : backdropTime(props.bg, hourNow.value)));
-const art = computed(() => backdropArt(props.bg));
+const art = computed(() => backdropArt(props.bg, props.clear));
 </script>

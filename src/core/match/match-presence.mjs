@@ -173,11 +173,13 @@ function sameRoundGames(event, season) {
 
 /**
  * 対局中に流す速報(優先順に、多くて4件)。推し → 羽音 → 次に当たるかもしれない試合 → 大番狂わせ → そのほか。
- * @param {{ event?: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year", season?: any, oshiId?: string | null }} [options]
+ * @param {{ event?: "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today", season?: any, oshiId?: string | null }} [options]
  * @returns {{ key: string, text: string, tone: "oshi" | "rival" | "peer" | "next" | "upset" | "plain", pair: string[], at?: number }[]}
  */
 export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {}) {
   if (event === 'team') return teamNews(season);
+  // 今日の対局は、自分の対局だけの短い竜王戦(同じ日のほかの対局はない)。
+  if (event === 'today') return [];
   const { games, nextFrom, nextOpponent } = sameRoundGames(event, season);
   const players = season?.players ?? {};
   const name = (pid) => `${players[pid]?.name ?? '？'}さん`;

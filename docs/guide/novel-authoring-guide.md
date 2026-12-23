@@ -32,6 +32,8 @@ summary: 放課後の空き教室で、羽音と少し話す。
 4. **物語の目録に載せる**（メインの話のとき）：`src/core/story/story-main.mjs`の`MAIN_EPISODES`の行に`scene: '<id>'`を書き、`status: 'soon'`を消す。第一話はいつでも、第二話からは前の話を読むと開く。読めるようになった話は、ホームのお知らせに「物語の新しい話」として出る（1度開くと消える）。
 5. **テスト**：`npm test`。`novel-library.test.mjs`が`src/story/scenes/`の台本を全部検査し、まちがいがあると落ちる。
 
+今日の対局の節目の場面は、決まった名前で`src/story/scenes/`に置くだけで出ます（コードは直さない）。名前は`today-finals-open`（七番勝負の第1局）・`today-finals-reach`（勝てば竜王）・`today-finals-last`（第7局）と、防衛戦の`today-defense-open`・`-reach`・`-last`です。相手の名前は`vars: opponent`と書いて`{opponent}`で入れます。1つの期に1回だけ、対局の準備の前に出ます（`docs/design/today-match-design.md`の9-3）。
+
 大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/events/team/team-story.mjs`・`src/core/pro-year/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
 
 ## 3. 台本の形
