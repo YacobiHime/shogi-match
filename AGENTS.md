@@ -111,6 +111,7 @@
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
 | 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`src/core/progress/partner.mjs`・`src/core/home/home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md` |
+| 名場面の札（ノートのコレクション・表紙） | `src/core/progress/highlight-cards.mjs`・`src/composables/match/useHighlightCards.ts`・`src/composables/useNoteHighlights.ts`、`src/screens/note/HighlightAlbum.vue`・`HighlightSheet.vue`、`src/data/highlight-text.mjs` | `highlight-card-design.md` |
 | 盤の見える化（駒の損得・利き） | `src/core/rules/piece-points.mjs`・`src/core/coach/board-insight.mjs`・`src/core/rules/exchange-eval.mjs` | `material-guide-design.md` |
 | 将棋問題集 | `src/screens/problems/ShogiProblemSet.vue`、`src/core/problems/problem-set.mjs`・`review-problems.mjs`・`problem-solver.ts`（`src/data/*tsume*`は外部データ。手で書き換えない） | `missed-mate-problems-design.md`・`problem-set-timing-design.md` |
 | 研究モード | `src/screens/research/ShogiResearch.vue`、`src/composables/useResearchEngine.ts`、`src/core/analysis/research-*.mjs`・`src/core/rules/position-editor.mjs` | `research-mode-design.md` |
@@ -314,7 +315,7 @@ git diff --check
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
 - 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/design/sound-design.md`の6章、指示書`docs/guide/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
-- 雀魂を参考にした案のD・Eと、14〜20章の案のJ・Kは、ユーザーが選ぶまで作らない（`docs/design/jantama-reference-design.md`。Hは2026-12-23にユーザーが選び、ペア将棋として作った）。
+- 雀魂とアワーノーツを参考にした案（D・E・H・J・K）は、2026-12-23にユーザーが全部作ると決めた（`docs/design/jantama-reference-design.md`の3章・16章）。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
