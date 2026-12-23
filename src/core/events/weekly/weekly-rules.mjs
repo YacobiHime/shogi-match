@@ -42,7 +42,7 @@ export const WEEKLY_RULES = Object.freeze([
   { id: 'endgame', name: '終盤戦の週', seal: '終', start: 'endgame', extra: { soft: 0, even: 0, hard: -3 } },
   { id: 'nakabisha', name: '中飛車の週', seal: '中', party: 'static', styles: NAKABISHA },
   { id: 'nohelp', name: '待ったなしの週', seal: '待', noHelp: true },
-  { id: 'anaguma', name: '穴熊くずしの週', seal: '穴', start: 'anaguma', extra: { soft: 1, even: 0, hard: 0 } },
+  { id: 'anaguma', name: '穴熊くずしの週', seal: '穴', start: 'anaguma', extra: { soft: 1, even: 0, hard: -1 } },
 ]);
 
 /** @param {string} id @returns {WeeklyRule | null} */

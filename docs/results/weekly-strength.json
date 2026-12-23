@@ -52,10 +52,10 @@
    "winRate": 48
   },
   "anaguma:hard": {
-   "levelOffset": 3,
-   "games": 35,
-   "wins": 9,
-   "winRate": 26
+   "levelOffset": 2,
+   "games": 123,
+   "wins": 42,
+   "winRate": 34
   }
  },
  "runs": [
@@ -610,6 +610,102 @@
    "winRate": 67,
    "averagePlies": 85,
    "startScore": 14
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 20,
+   "rival": 21,
+   "games": 25,
+   "wins": 6,
+   "draws": 0,
+   "winRate": 24,
+   "averagePlies": 84,
+   "startScore": 67
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 20,
+   "rival": 21,
+   "games": 24,
+   "wins": 11,
+   "draws": 0,
+   "winRate": 46,
+   "averagePlies": 80,
+   "startScore": 80
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 20,
+   "rival": 22,
+   "games": 27,
+   "wins": 9,
+   "draws": 0,
+   "winRate": 33,
+   "averagePlies": 78,
+   "startScore": 71
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 20,
+   "rival": 22,
+   "games": 27,
+   "wins": 7,
+   "draws": 0,
+   "winRate": 26,
+   "averagePlies": 80,
+   "startScore": 75
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 10,
+   "rival": 12,
+   "games": 21,
+   "wins": 10,
+   "draws": 0,
+   "winRate": 48,
+   "averagePlies": 90,
+   "startScore": 92
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 10,
+   "rival": 12,
+   "games": 20,
+   "wins": 9,
+   "draws": 0,
+   "winRate": 45,
+   "averagePlies": 99,
+   "startScore": 81
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 32,
+   "rival": 34,
+   "games": 12,
+   "wins": 2,
+   "draws": 0,
+   "winRate": 17,
+   "averagePlies": 100,
+   "startScore": 92
+  },
+  {
+   "rule": "anaguma",
+   "slot": "hard",
+   "user": 32,
+   "rival": 34,
+   "games": 16,
+   "wins": 5,
+   "draws": 0,
+   "winRate": 31,
+   "averagePlies": 83,
+   "startScore": 81
   }
  ]
 }
