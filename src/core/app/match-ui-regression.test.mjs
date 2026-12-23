@@ -1516,7 +1516,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
       "opening-maker", "tournament", "note", "reference-dex", "opening-dex", "tutorial", "problem-set", "brain-training", "disciple", "story", "research",
       "today", "pair", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
       // 対局画面と対局準備。
-      "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "pregame-picker", "pregame", "guided-review", "analysis",
+      "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "greeting", "pregame-picker", "pregame", "guided-review", "analysis",
     ]);
     expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pair", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
     // ブラウザの戻るも同じ一覧を読む。

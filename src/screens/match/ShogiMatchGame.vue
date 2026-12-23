@@ -1671,6 +1671,20 @@
           data-summary-formation
         ><b>{{ side.label }}</b><span>{{ side.text || "―" }}</span></div>
       </template>
+      <!-- 相手に礼をする・ひとこと話しかける(docs/design/greeting-design.md)。札に重ねて置き、行は増やさない。 -->
+      <GreetingTalk
+        v-if="greeting.shown.value"
+        :place="pairGame ? 'pair' : matchStage ? 'band' : 'plain'"
+        :mode="greeting.mode.value"
+        :words="greeting.words.value"
+        :opened="greeting.opened.value"
+        :line="greeting.line.value"
+        @press="greeting.press"
+        @say="greeting.say"
+        @resign="greeting.close(); requestResign()"
+        @close="greeting.close"
+        @dismiss="greeting.endLine"
+      />
     </section>
 
     <section v-if="uiLayout === 'wide'" class="shogi-game__kifu" aria-label="棋譜">
@@ -3068,6 +3082,8 @@
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
         </p>
+        <!-- 相手の終局の一言と、終わりの礼(docs/design/greeting-design.mdの4-2)。 -->
+        <GreetingResult v-if="greeting.ending.value" :ending="greeting.ending.value" @thank="greeting.giveThanks" />
         <!-- 相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
         <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
           <img
@@ -3243,6 +3259,8 @@
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
         </p>
+        <!-- 相手の終局の一言と、終わりの礼(docs/design/greeting-design.mdの4-2)。 -->
+        <GreetingResult v-if="greeting.ending.value" :ending="greeting.ending.value" @thank="greeting.giveThanks" />
         <!-- 相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
         <p v-if="partnerResult" class="shogi-game__result-partner" :data-result-partner="partnerResult.id">
           <img
@@ -3610,6 +3628,12 @@ import { dexLines, learnCards } from "../../core/home/home-tab-cards.mjs";
 import PairTurns from "../events/PairTurns.vue";
 import { usePairMatch, type PairGame } from "../../composables/match/usePairMatch";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
+import GreetingTalk from "./GreetingTalk.vue";
+import GreetingResult from "./GreetingResult.vue";
+import { useGreeting } from "../../composables/match/useGreeting";
+import { lastRivalMove } from "../../core/match/greeting.mjs";
+import { GREETING_TEXT } from "../../data/greeting-lines.mjs";
+import { UI_SOUNDS } from "../../core/effects/ui-sound.mjs";
 import { HIGHLIGHT_TEXT } from "../../data/highlight-text.mjs";
 import { useTodayMatch } from "../../composables/match/useTodayMatch";
 import { useBackNavigation } from "../../composables/useBackNavigation";
@@ -4714,6 +4738,8 @@ function showPresence(kind: "speech" | "trait" | "news" | "room", text: string, 
   if (!text || pairGame.value) return;
   // 特殊能力の札は、相手の一言や速報で上書きしない(出ているあいだは待つ)。
   if (presenceLine.value?.kind === "trait" && kind !== "trait") return;
+  // 礼やひとことへの返事が出ているあいだは、返事のあとに出す(docs/design/greeting-design.mdの4-1)。
+  if (greeting.hold(() => showPresence(kind, text, tone))) return;
   clearTimeout(presenceTimer);
   presenceLine.value = { id: Date.now(), kind, tone, text };
   presenceTimer = setTimeout(() => { presenceLine.value = null; }, PRESENCE_LINE_MS[kind]);
@@ -7251,6 +7277,42 @@ const partnerState = ref(loadPartner(browserStorage()));
 const matchPartnerId = ref<string | null>(null);
 /** 名場面の札(docs/design/highlight-card-design.md)。対局中の控え・終局の記録・ホームの相棒が話す表紙。 */
 const highlights = useHighlightCards({ storage: browserStorage, homeShown: () => homeOpen.value && !yakobiNoteOpen.value });
+/*
+ * 礼とひとこと(docs/design/greeting-design.md)。相手に話しかけると、相手の口調で返る。教室・棋力測定・研究と、
+ * 途中の局面から指す練習では出さない(2-4)。ペア将棋は、始めと終わりの礼に相手の2人が並んで返す。
+ */
+const greeting = useGreeting({
+  enabled: () => normalizedMode.value === "cpu" && matchStarted.value && !tutorialMatch.value && !researchMatch.value && !measureMode.value && !measureSession.value
+    && ![RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL].includes(learningStartLabel.value),
+  live: () => active.value && !reviewMode.value && !result.value,
+  ply: () => moveCount.value,
+  rivalMove: () => lastRivalMove(record.value.current, reverseColor(humanColor.value)),
+  rival: (whole) => {
+    const pair = pairGame.value ? pairMatch.rivals.value : [];
+    if (pair.length) {
+      // 最後に指した相手。先に指す相手(rival1)か、あとに指す相手か。
+      const last = pairMatch.lastRival();
+      return { name: whole ? pairMatch.rivalNames.value : (last ?? pair[0]).name, who: whole ? pair[0] : last ?? pair[0] };
+    }
+    const opponent = matchKind.value === "tournament" ? ryuoOpponent.value : null;
+    return opponent ? { name: opponent.name, who: opponent } : { name: GREETING_TEXT.cpu, who: null };
+  },
+  mate: () => (pairGame.value
+    ? { id: pairGame.value.partner, name: pairMatch.mateName.value, call: momokaCallName(playerProfile.value), moved: pairMatch.mateMoved() } : null),
+  ending: () => (result.value && !ryuoGame.value?.replay ? {
+    outcome: !result.value.winner ? "draw" : result.value.winner === humanColor.value ? "won" : "lost",
+    resigned: result.value.reason === "resignation" && result.value.winner !== humanColor.value,
+  } : null),
+  takeLine: () => {
+    const shown = presenceLine.value;
+    clearTimeout(presenceTimer);
+    presenceLine.value = null;
+    // 相手の一言は、話しかけたことで読み終えている。速報・特殊能力の札・控室の一言は、返事のあとに出し直す。
+    return shown && shown.kind !== "speech" ? () => showPresence(shown.kind, shown.text, shown.tone) : null;
+  },
+  sound: () => celebrationAudio.play(UI_SOUNDS.select),
+  changed: persistMatchState,
+});
 /** 終局した対局の名場面を札に残す。大会の節目が決まったあとに呼ぶ(相手と回戦は、対局を始めたときの舞台から取る)。 */
 function recordHighlights(matchResult: MatchResult, won: boolean) {
   const stage = matchStage.value;
@@ -12018,6 +12080,7 @@ const screens = createScreenStack([
   { id: "plan-sheet", on: "match", open: () => Boolean(planSheet.value), back: () => { closePlanSheet(); } },
   { id: "analysis-menu", on: "match", open: () => analysisMenuOpen.value, back: () => { analysisMenuOpen.value = false; } },
   { id: "settings", on: "match", open: () => settingsOpen.value, back: () => { closeSettings(); } },
+  { id: "greeting", on: "match", open: () => greeting.opened.value, back: () => { greeting.close(); } },
   { id: "pregame-picker", on: "match", open: () => Boolean(pregamePicker.value), back: () => { pregamePicker.value = ""; } },
   // 対局準備はホームへ戻る。
   { id: "pregame", on: "match", open: () => pregameOpen.value, back: () => { leavePregame(); } },
@@ -12381,6 +12444,7 @@ function persistMatchState() {
     strategyNearCompletionHandled: strategyNearCompletionHandled.value,
     coachAdviceHistory,
     highlights: highlights.snapshot(),
+    greeting: greeting.snapshot(),
   });
 }
 
@@ -12595,6 +12659,7 @@ function restorePersistedMatch({ resume = false } = {}): boolean {
       : "";
     coachAdviceHistory = normalizeCoachAdviceHistory(snapshot.coachAdviceHistory, moves.length);
     highlights.restore(snapshot.highlights, moves.length);
+    greeting.restore(snapshot.greeting, moves.length);
     result.value = restoredResult;
     resultDialogOpen.value = Boolean(restoredResult);
     matchStarted.value = true;
@@ -14760,6 +14825,7 @@ function undoTurn() {
     coachAdviceHistory = pruneCoachAdviceAfterPly(coachAdviceHistory, moveHistory.length);
     pairMatch.trim(moveHistory.length);
     highlights.trim(moveHistory.length);
+    greeting.trim(moveHistory.length);
   }
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
   if (!reviewMode.value) undosRemaining.value -= 1;
@@ -16075,6 +16141,7 @@ function restart() {
   matchTesuji.clear();
   matchGodMoves = 0;
   highlights.reset();
+  greeting.reset();
   collectionResult.value = null;
   matchFeats.value = [];
   finishFx.value = null;
