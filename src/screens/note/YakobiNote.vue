@@ -648,6 +648,8 @@
                 </li>
               </ul>
               <p v-else class="shogi-note__hint">大会の中継の「☆ノート」で、気に入った局面を残せるよ。ここから、盤で見たり、中継をその手から見直したりできるよ。</p>
+              <!-- 色紙帳(docs/design/board-commentary-event-design.md)。研究ノートと同じ、中継から持ち帰ったもの。 -->
+              <button type="button" class="shogi-note__button shogi-note__shikishi" data-note-shikishi @click="shikishiOpen = true">色紙帳を開く</button>
             </section>
           </div>
         </section>
@@ -1089,6 +1091,7 @@
           </div>
         </div>
       </div>
+      <ShikishiBook v-if="shikishiOpen" ref="shikishiEl" @close="shikishiOpen = false" />
       <StudyRelay
         v-if="studyRelay && relayEngineFactory"
         :spec="studyRelay.spec"
@@ -1596,6 +1599,10 @@ const mealBook = mealBookView(loadMealBook(typeof localStorage === "undefined" ?
 // ---- 研究ノート(24-5)。中継で残した局面。盤は開いたときに読み込む(重い部品なので)。
 const StudyBoard = defineAsyncComponent(() => import("../parts/ShogiMatchBoard.vue"));
 const StudyRelay = defineAsyncComponent(() => import("../relay/RelayViewer.vue"));
+/** 色紙帳(docs/design/board-commentary-event-design.md)。中継でもらった、解説の棋士の色紙。 */
+const ShikishiBook = defineAsyncComponent(() => import("../relay/ShikishiBook.vue"));
+const shikishiOpen = ref(false);
+const shikishiEl = ref<{ goBack: () => boolean } | null>(null);
 const noteStorage = () => (typeof localStorage === "undefined" ? null : localStorage);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const studyNotes = ref<any[]>(loadNotes(noteStorage()));
@@ -1614,6 +1621,10 @@ function removeStudy(id: string) {
 // ---- 戻る操作(ブラウザの戻る)。重ねて開いたもの(賞状・名鑑のくわしい情報)から閉じる。閉じたら真。
 const bookEl = ref<{ goBack: () => boolean } | null>(null);
 function goBack() {
+  if (shikishiOpen.value) {
+    if (!shikishiEl.value?.goBack()) shikishiOpen.value = false;
+    return true;
+  }
   if (titleSheetOpen.value) {
     titleSheetOpen.value = false;
     return true;
@@ -2593,6 +2604,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   border-radius: 0.6rem;
   font: inherit;
 }
+.shogi-game .shogi-note__shikishi { flex: none; min-height: 44px; margin-top: auto; }
 /* 研究ノートの局面(24-5)。ノートの上に重ねる。盤は枠の幅に合わせて描く(横にはみ出さない)。 */
 .shogi-game .shogi-note__sheet {
   position: fixed; inset: 0; z-index: 110; display: grid; place-items: center;

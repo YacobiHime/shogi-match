@@ -4,6 +4,7 @@
 import { appendUsiMove, createGameRecord, enumerateLegalMoves } from '../../board/game-state';
 import { blackWinRate, relaySeed } from './relay-game.mjs';
 import { kingGuard, materialText } from './relay-commentary.mjs';
+import { readHalls } from './relay-hall.mjs';
 import { moveExchange } from '../rules/exchange-eval.mjs';
 import { isKingAttacked, parseSfenState, parseUsiMove } from '../rules/piece-movement.mjs';
 
@@ -105,6 +106,7 @@ const emptyTally = () => ({ total: 0, hit: 0, stars: 0, streak: 0, best: 0 });
 /**
  * 当てものの記録。次の一手(move)と形勢当て(judge)を分けて、合計・当たり・★の点・連続・最高連続を持つ。
  * seenは対局の鍵ごとの見た手数(先を見た手は数えない。52-3の1)。前の版(total・hit・streak・best)は次の一手として読む。
+ * hallは大盤解説会の途中(relay-hall.mjs。docs/design/board-commentary-event-design.md)。
  */
 export function loadQuiz(storage) {
   const parsed = readJson(storage, QUIZ_KEY);
@@ -120,7 +122,7 @@ export function loadQuiz(storage) {
   if (parsed?.seen && typeof parsed.seen === 'object') {
     for (const [key, ply] of Object.entries(parsed.seen)) if (Number.isInteger(ply) && ply > 0) seen[key] = ply;
   }
-  return { move, judge, seen };
+  return { move, judge, seen, hall: readHalls(parsed?.hall) };
 }
 export const saveQuiz = (storage, store) => writeJson(storage, QUIZ_KEY, store);
 

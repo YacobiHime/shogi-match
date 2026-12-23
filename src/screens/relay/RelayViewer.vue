@@ -140,6 +140,12 @@
           </div>
           <button type="button" class="relay__fun-close" data-relay-tsume-close @click="endTsume">{{ tsume.status === "solved" || tsume.status === "answer" ? "閉じる" : "やめる" }}</button>
         </div>
+        <!-- 大盤解説会の終わり(3問に届かずに終局したとき。docs/design/board-commentary-event-design.md)。閉じたら、投了図から詰将棋の札へ。 -->
+        <div v-else-if="hallEnding && !quiz" class="relay__fun relay__fun--hall" data-relay-hall-ending>
+          <p class="relay__fun-head"><b>大盤解説会「抽選」</b><span>{{ HALL_DRAW_TEXT.end }}</span></p>
+          <HallBand :seats="hallSeats" :note="hallEndingNote" />
+          <button type="button" class="relay__fun-close" data-relay-hall-ending-close @click="closeHallEnding">{{ hallEnding.revealed ? "閉じる" : "結果を見る" }}</button>
+        </div>
         <div v-else-if="tsumeOffer" class="relay__fun relay__fun--tsume" data-relay-tsume-offer>
           <p class="relay__fun-head"><b>投了図から詰将棋</b><span>{{ tsumeOfferText }}</span></p>
           <button type="button" class="relay__fun-close relay__fun-go" data-relay-tsume-start @click="startTsume">解いてみる</button>
@@ -159,9 +165,9 @@
           </span>
         </div>
         <!-- 当てものの札(次の一手・形勢当て。52章)。盤には重ねない。 -->
-        <div v-else-if="quiz" :class="['relay__fun', 'relay__fun--quiz', `relay__fun--quiz-${quiz.kind}`]" :data-quiz-kind="quiz.kind" data-relay-quiz-panel>
+        <div v-else-if="quiz" :class="['relay__fun', 'relay__fun--quiz', `relay__fun--quiz-${quiz.kind}`, { 'relay__fun--hall': hallRound }]" :data-quiz-kind="quiz.kind" data-relay-quiz-panel>
           <p class="relay__fun-head">
-            <b>{{ quiz.kind === "judge" ? "形勢当て" : "次の一手" }}<i class="relay__stars" :aria-label="`難しさ 星${quiz.stars}つ`">{{ "★".repeat(quiz.stars) }}{{ "☆".repeat(3 - quiz.stars) }}</i></b>
+            <b>{{ hallHeading || (quiz.kind === "judge" ? "形勢当て" : "次の一手") }}<i class="relay__stars" :aria-label="`難しさ 星${quiz.stars}つ`">{{ "★".repeat(quiz.stars) }}{{ "☆".repeat(3 - quiz.stars) }}</i></b>
             <span>{{ quizQuestion }}</span>
           </p>
           <div v-if="!quiz.pick" class="relay__quiz-choices">
@@ -174,9 +180,11 @@
             </p>
             <p v-if="quiz.reason" class="relay__fun-text relay__quiz-reason" data-relay-quiz-reason>{{ cast.name }}「{{ quiz.reason }}」</p>
           </template>
+          <!-- 大盤解説会の5人の帯。解説者が選んだ次の一手の、はじめの3問だけ。 -->
+          <HallBand v-if="hallRound" :seats="hallSeats" :note="hallNote" />
           <span class="relay__job-actions">
             <button v-if="quiz.result" type="button" class="relay__fun-close relay__fun-go" data-relay-quiz-resume @click="resumeAfterQuiz">続きを見る</button>
-            <button type="button" class="relay__fun-close" data-relay-quiz-close @click="closeQuiz">{{ quiz.result ? "閉じる" : "見送る" }}</button>
+            <button v-if="!(quiz.result && hallRound)" type="button" class="relay__fun-close" data-relay-quiz-close @click="closeQuiz">{{ quiz.result ? "閉じる" : "見送る" }}</button>
           </span>
         </div>
         <div v-else-if="highlight" class="relay__fun" data-relay-highlight>
@@ -290,6 +298,9 @@
       </section>
     </div>
     <p v-if="errorText" class="relay__error" role="alert">{{ errorText }}</p>
+    <!-- 解説の棋士の色紙をもらったとき(大盤解説会)と、色紙帳。 -->
+    <ShikishiGift v-if="hallGift && !shikishiBookOpen" :gift="hallGift" :to="shikishiTo" @close="closeHallGift" @book="shikishiBookOpen = true" />
+    <ShikishiBook v-if="shikishiBookOpen" ref="shikishiBookEl" @close="shikishiBookOpen = false" @motto="refreshMotto" />
     <!-- コメントの出し方のシート(50章)。選ぶとすぐ閉じる。外側を押すか、戻る操作でも閉じる。 -->
     <div v-if="flowSheetOpen" class="relay__flow-sheet" role="dialog" aria-modal="true" aria-label="コメントの出し方" data-relay-flow-sheet @click.self="flowSheetOpen = false">
       <div class="relay__flow-panel">
@@ -312,6 +323,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
 import ShogiMatchBoard from "../parts/ShogiMatchBoard.vue";
+import HallBand from "./HallBand.vue";
+import ShikishiBook from "./ShikishiBook.vue";
+import ShikishiGift from "./ShikishiGift.vue";
+import { useRelayHall } from "../../composables/match/useRelayHall";
+import { HALL_DRAW_TEXT } from "../../data/hall-lines.mjs";
+import { loadPlayerName } from "../../core/progress/player-name.mjs";
 import { appendUsiMove, createGameRecord, STANDARD_SFEN } from "../../board/game-state";
 import {
   blackWinRate, clockText, rateVerdict, relayTimeControl, relayTimeline, remainingText, thinkTimeText, type RelayMoveEntry,
@@ -1037,6 +1054,21 @@ function wasAsked(kind: QuizKind, ply: number) {
   void askedVersion.value;
   return askedSpots.has(`${kind}:${ply}`);
 }
+/** 大盤解説会(docs/design/board-commentary-event-design.md)。竜王戦・名人戦の次の一手に、会場の4人も答える。 */
+const {
+  round: hallRound, heading: hallHeading, note: hallNote, seats: hallSeats, ending: hallEnding, endingNote: hallEndingNote, gift: hallGift,
+  refreshMotto, open: openHall, answer: answerHall, settle: settleHall, skip: skipHall, leave: leaveHall, end: endHallAtLast,
+  closeEnding: closeHallEnding, closeGift: closeHallGift,
+} = useRelayHall({
+  spec: props.spec, cast, pool: props.pool, job: props.job, quizStore, save: (store) => saveQuiz(browserStorage(), store), storage: browserStorage,
+  speed, pause: pausePlayback, resume: resumeAfterQuiz,
+});
+const shikishiBookOpen = ref(false);
+const shikishiBookEl = ref<{ goBack: () => boolean } | null>(null);
+/** 色紙の宛名(名前を決めていなければ書かない)。 */
+const userName = loadPlayerName(browserStorage());
+const shikishiTo = userName ? `${userName}さんへ` : "";
+watch(quiz, (value) => { if (!value) leaveHall(); });
 const spotCache = new Map<number, { move: boolean; judge: string }>();
 /** 解説者が選んだ出題の局面(棋譜が届くたびに後ろへ伸びる。前に選んだ局面は変わらない)。 */
 const spots = computed(() => (quizEnabled ? quizSpots({ entries: entries.value, sfens: sfens.value, cache: spotCache }) : []));
@@ -1126,6 +1158,9 @@ function startQuiz(kind: QuizKind) {
     kind, at, choices, pick: "", pickText: "", result: null, actualText: "",
     stars: answer ? quizStars({ kind, sfen, answer }) : 1, truth: "", reason: "",
   };
+  openHall({
+    spot: spots.value.some((item) => item.ply === ply && item.kind === "move"), ply: at, sfen, previous: previous?.move ?? "", choices: choices.map((choice) => choice.usi),
+  });
 }
 function answerQuiz(usi: string) {
   const current = quiz.value;
@@ -1133,6 +1168,7 @@ function answerQuiz(usi: string) {
   const pickText = current.choices.find((choice) => choice.usi === usi)?.text ?? "";
   quiz.value = { ...current, pick: usi, pickText };
   if (current.kind === "move") {
+    answerHall(usi, entries.value[current.at - 1]?.move || (entries.value[current.at - 2]?.pv ?? "").split(" ")[0]);
     playing.value = true;
     schedule();
     return;
@@ -1182,6 +1218,8 @@ watch(cursor, (value) => {
     const stars = answer ? quizStars({ kind: "move", sfen: sfens.value[current.at - 1], answer }) : current.stars;
     settleQuiz({ ...current, stars, result: hit ? "hit" : "miss", actualText: kifuText(current.at) });
     clearTimeout(quizTimer);
+    // 大盤解説会の問いは、再生を止めて会場の答えと抽選を見せ、少しあとに自分で続ける。
+    if (settleHall(answer?.move ?? "")) return;
     quizTimer = setTimeout(() => { if (quiz.value?.at === current.at) quiz.value = null; }, 3600 / Math.sqrt(speed.value));
   } else if (value !== current.at - 1 && !(current.result && value === current.at)) {
     quiz.value = null;
@@ -1194,6 +1232,8 @@ function closeQuiz() {
 }
 /** 答えのあと、再生を続ける。 */
 function resumeAfterQuiz() {
+  // 色紙の抽選の途中なら、先に結果を開く。
+  if (skipHall()) return;
   closeQuiz();
   if (playing.value) return;
   playing.value = true;
@@ -1360,6 +1400,9 @@ let tsumeSearched = false;
 let tsumeTimer: ReturnType<typeof setTimeout> | undefined;
 const atResignation = computed(() => finished.value && endInfo.value?.reason === "resign" && entries.value.length > 0 && cursor.value >= entries.value.length);
 const tsumeOffer = computed(() => Boolean(tsumeFound.value) && atResignation.value && !tsume.value && !quiz.value && !highlight.value && !variation.value);
+// 3問に届かずに終局した大盤解説会は、ここで終える(見どころ再生・変化を見ているあいだと、最後の問いの答えを見せているあいだは待つ)。
+const hallAtEnd = computed(() => finished.value && entries.value.length > 0 && cursor.value >= entries.value.length && !quiz.value && !highlight.value && !variation.value);
+watch(hallAtEnd, (reached) => { if (reached) endHallAtLast(); });
 const tsumeDefenseText = computed(() => {
   const found = tsumeFound.value;
   return found ? moveTextOf(found.start, found.defense, entries.value.at(-1)?.move ?? "") : "";
@@ -1492,6 +1535,14 @@ function endTsume() {
 }
 /** 戻る操作。中で開いたもの(コメントの出し方のシート・詰将棋)を閉じたら真。 */
 function goBack() {
+  if (shikishiBookOpen.value) {
+    if (!shikishiBookEl.value?.goBack()) shikishiBookOpen.value = false;
+    return true;
+  }
+  if (hallGift.value) {
+    closeHallGift();
+    return true;
+  }
   if (flowSheetOpen.value) {
     flowSheetOpen.value = false;
     return true;
@@ -2081,6 +2132,21 @@ onBeforeUnmount(() => {
   .shogi-game .relay { --relay-panel: 6rem; }
   .shogi-game .relay__close-text { display: none; }
   .shogi-game .relay__chips { display: none; }
+}
+/*
+ * 大盤解説会の帯がある札は、背の低い画面(スマホの横・小さなスマホ)では、問いとボタンの行をまとめ、いまの手の行まで重ねて全部見せる。
+ * 高さは、重ねる段の高さに合わせる(札の中身で段が伸びると、盤が縮んで動くため)。
+ */
+@media (max-height: 700px) {
+  .shogi-game .relay__fun--hall { grid-row: 1 / 4; align-content: space-between; gap: 0.15rem 0.35rem; height: 0; min-height: 100%; padding: 0.2rem 0.45rem; }
+  .shogi-game .relay__fun--hall .relay__fun-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 0.6rem; line-height: 1.25; }
+  .shogi-game .relay__fun--hall .relay__quiz-choices,
+  .shogi-game .relay__fun--hall .relay__fun-text { grid-row: 2; grid-column: 1; align-self: center; }
+  .shogi-game .relay__fun--hall .relay__job-actions,
+  .shogi-game .relay__fun--hall > .relay__fun-close { grid-row: 2; grid-column: 2; }
+  .shogi-game .relay__fun--hall .hall-band { gap: 0.1rem; }
+  .shogi-game .relay__fun--hall .hall-band__seat { padding-block: 0; line-height: 1.2; }
+  .shogi-game .relay__fun--hall .hall-band__note { min-height: 1.2em; font-size: 0.76rem; line-height: 1.2; }
 }
 /*
  * 横長の画面: 左に勝率と盤、右の列に欄・操作。スマホの横向き(844×390など)も、縦に積むと欄が高さを取って盤が消えるので、

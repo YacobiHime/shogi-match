@@ -6,6 +6,7 @@
 import { JISSEN_SET, LONG_TSUME_SET, TSUME_SET, ZUKOU_SET, problemById } from './problem-set.mjs';
 import { createRng, gauss, pick } from '../events/ryuo/ryuo-random.mjs';
 import { solveTimeText } from './problem-progress.mjs';
+import { shogiFan } from '../../data/shogi-fans.mjs';
 
 /** 区間の決まり。名前は撃奏ライブの区間を写さず、この大会の言葉(18章)。 */
 export const CHAMP_SECTIONS = Object.freeze([
@@ -64,17 +65,14 @@ export const SECTION_CARD_MS = 1200;
 /** 問題の重さ(手数のほかの見つけにくさ)。 */
 const SOURCE_WEIGHT = Object.freeze({ tsume: 1, jissen: 1.2, zukou: 2 });
 
-/** 初級戦・一般戦の相手(架空の人)。speedは時間の倍率の幅、missは1問で間違える見込み。 */
+/** 初級戦・一般戦の相手(架空の人。名前と肩書きは大盤解説会のお客さんと同じ)。speedは時間の倍率の幅、missは1問で間違える見込み。 */
 export const AMATEURS = Object.freeze([
-  Object.freeze({ id: 'a-sora', name: '森川そら', label: '研修会 C2', speed: [1.3, 1.5], miss: 0.12 }),
-  Object.freeze({ id: 'a-riku', name: '新田りく', label: '研修会 D1', speed: [1.4, 1.6], miss: 0.12 }),
-  Object.freeze({ id: 'a-yui', name: '浅野ゆい', label: '研修会 C1', speed: [1.3, 1.45], miss: 0.12 }),
-  Object.freeze({ id: 'a-takumi', name: '早瀬たくみ', label: '研修会 D2', speed: [1.45, 1.6], miss: 0.12 }),
-  Object.freeze({ id: 'a-okajima', name: '岡島正', label: '将棋道場の常連', speed: [1.7, 2], miss: 0.2 }),
-  Object.freeze({ id: 'a-midori', name: '河原みどり', label: '将棋サークル', speed: [1.8, 2.2], miss: 0.2 }),
-  Object.freeze({ id: 'a-sugimoto', name: '杉本健一', label: '詰将棋の愛好家', speed: [1.7, 1.9], miss: 0.2 }),
-  Object.freeze({ id: 'a-noguchi', name: '野口春子', label: '町の将棋教室', speed: [1.8, 2.1], miss: 0.2 }),
-]);
+  ['a-sora', [1.3, 1.5], 0.12], ['a-riku', [1.4, 1.6], 0.12], ['a-yui', [1.3, 1.45], 0.12], ['a-takumi', [1.45, 1.6], 0.12],
+  ['a-okajima', [1.7, 2], 0.2], ['a-midori', [1.8, 2.2], 0.2], ['a-sugimoto', [1.7, 1.9], 0.2], ['a-noguchi', [1.8, 2.1], 0.2],
+].map(([id, speed, miss]) => {
+  const { name, label } = shogiFan(id);
+  return Object.freeze({ id, name, label, speed, miss });
+}));
 
 /** チャンピオン戦の相手。名簿がないときの棋士2人も架空の人。 */
 export const CHAMPION_GUESTS = Object.freeze([
