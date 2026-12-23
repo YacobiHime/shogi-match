@@ -1219,6 +1219,21 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/notePresenceScore\(score\);\s*if \(riskOnly && !winningMate\) \{/);
     expect(source).toMatch(/\.shogi-game__broadcast \{[^}]*min-height: 1\.4em;/);
   });
+  it("名場面の札は、ほめたときに手数を控え、大会の記録のあと・測定の印を消す前に残す(docs/design/highlight-card-design.md)", () => {
+    expect(source).toMatch(/if \(turning\.advice\?\.key === "praise-reversal"\) highlights\.note\("reversal", historyLength\);\s*if \(coachLevel\.value === "off"\) return null;/);
+    expect(source).toMatch(/matchGodMoves \+= 1;\s*highlights\.note\("god", playerMoveHistoryLength, moveFlair\);/);
+    expect(source).toMatch(/recordTournamentOutcome\(matchResult\);[\s\S]*?recordHighlights\(matchResult, outcome === "win"\);\s*const measuring = [^;]*;\s*measureMode\.value = false;/);
+    // 待った・始め直し・中断とリロードで、控えがずれない。
+    expect(source).toMatch(/pairMatch\.trim\(moveHistory\.length\);\s*highlights\.trim\(moveHistory\.length\);/);
+    expect(source).toMatch(/matchGodMoves = 0;\s*highlights\.reset\(\);/);
+    expect(source).toMatch(/highlights: highlights\.snapshot\(\),/);
+    expect(source).toMatch(/highlights\.restore\(snapshot\.highlights, moves\.length\);/);
+    // 測る・習う・調べる対局と、同じ局面を何度でも指せる対局(敗着の前・終盤戦・札から)は残さない。
+    expect(source).toMatch(/\[RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL\]\.includes\(learningStartLabel\.value\)/);
+    expect(source).toMatch(/!researchMatch\.value && !tutorialMatch\.value && !measureMode\.value && !fromScene/);
+    // 結果の窓は、どちらの窓でも1行。
+    expect(source.match(/data-result-highlight/g)).toHaveLength(2);
+  });
   it("大会の1局の背景(竜王戦は山、名人戦は暮れる空)と、勝った終局の判子(docs/design/tournament-match-presence-design.mdの5・6章)", () => {
     expect(source).toMatch(/matchStage\?\.scenery && !homeOpen \? `shogi-game--scenery-\$\{matchStage\.scenery\}`/);
     expect(source).toMatch(/matchStage\?\.scenery === 'sky' && !homeOpen \? `shogi-game--sky-\$\{matchSky\}`/);

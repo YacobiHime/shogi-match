@@ -192,6 +192,10 @@ export const PARTNER_HOME_LINES = Object.freeze({
       { from: 1, text: '千日手、どっちも譲らなかったね！' },
       { from: 1, text: '千日手なんて、めずらしいね！' },
     ]),
+    cover: Object.freeze([
+      { from: 1, text: 'あの{scene}、飾ってあるね！' },
+      { from: 1, text: 'ノートの表紙、いい局面だよね！' },
+    ]),
     'time-morning': Object.freeze([
       { from: 1, text: 'おはよう！ 朝の1局、どう？' },
       { from: 1, text: 'おはよう！ 今日もよろしくね！' },
@@ -281,6 +285,10 @@ export const PARTNER_HOME_LINES = Object.freeze({
     'recent-draw': Object.freeze([
       { from: 1, text: '千日手か。お互い譲らなかったね。' },
       { from: 1, text: '千日手も、立派な結果だよ。' },
+    ]),
+    cover: Object.freeze([
+      { from: 1, text: '表紙の{scene}、いい形だね。' },
+      { from: 1, text: '表紙の一局、私も並べてみたよ。' },
     ]),
     'time-morning': Object.freeze([
       { from: 1, text: 'おはよう。朝は読みが澄んでる。' },
@@ -382,6 +390,10 @@ export const PARTNER_HOME_LINES = Object.freeze({
     'recent-draw': Object.freeze([
       { from: 1, text: '千日手って、ドキドキしたね！' },
       { from: 1, text: '引き分けも、いい勝負だった！' },
+    ]),
+    cover: Object.freeze([
+      { from: 1, text: 'あの{scene}、飾ったんだね！' },
+      { from: 1, text: 'ノートの表紙、見るたび元気出る！' },
     ]),
     'time-morning': Object.freeze([
       { from: 1, text: 'おはよう！ 今日もがんばろう！' },

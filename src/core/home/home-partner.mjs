@@ -19,7 +19,7 @@ export const RECENT_DAYS = 3;
 /** これ以上の詰みを、最近の対局の話題にする(mate-finish.mjsのmateTierの「長い」)。 */
 export const LONG_MATE_PLIES = 9;
 /** 押したときの話題の順番(22-3)。話せない話題は飛ばす。 */
-export const HOME_TOPICS = Object.freeze(['next', 'recent', 'time', 'talk', 'season', 'bond']);
+export const HOME_TOPICS = Object.freeze(['next', 'recent', 'cover', 'time', 'talk', 'season', 'bond']);
 /** やりとりの2行目に自動で替わるまで(押せばすぐ。U:6)。 */
 export const HOME_TALK_REPLY_MS = 2200;
 /** 押して替わった表情が、いつもの顔に戻るまで(docs/design/home-roadmap-design.mdの9-22の5)。 */
@@ -113,16 +113,18 @@ export function recentTopic(last, now) {
 /**
  * 一言の{…}を埋める。百花の呼び方で20字を越えるときは「あなた」で呼ぶ(22-5)。収まらなければ空。
  * @param {string} text
- * @param {{ call?: string, opponent?: string, feat?: string, mate?: number }} words
+ * @param {{ call?: string, opponent?: string, feat?: string, mate?: number, scene?: string }} words
  * @param {number} [max]
  */
-export function fillLine(text, { call = 'あなた', opponent = '', feat = '', mate = 0 } = {}, max = HOME_LINE_MAX) {
+export function fillLine(text, { call = 'あなた', opponent = '', feat = '', mate = 0, scene = '' } = {}, max = HOME_LINE_MAX) {
   if (text.includes('{opponent}') && !opponent) return '';
   if (text.includes('{feat}') && !feat) return '';
   if (text.includes('{mate}') && !mate) return '';
+  if (text.includes('{scene}') && !scene) return '';
   const base = text
     .replaceAll('{opponent}', opponent)
     .replaceAll('{feat}', feat)
+    .replaceAll('{scene}', scene)
     .replaceAll('{mate}', String(mate));
   const named = base.replaceAll('{call}', call || 'あなた');
   if (lineLength(named) <= max) return named;
@@ -158,6 +160,7 @@ export function homeLine(partner, key, { level = 1, seed = 0, avoid = '', words 
  *   away?: number | null,
  *   next?: { key: string, opponent: string },
  *   recent?: { key: string, feat?: string, mate?: number } | null,
+ *   cover?: { scene: string } | null,
  *   call?: string,
  *   day?: number,
  * }} HomeTalkContext
@@ -177,6 +180,8 @@ function levelOf(ctx) {
 function topicKey(ctx, topic) {
   if (topic === 'next') return ctx.next?.key ?? '';
   if (topic === 'recent') return ctx.recent?.key ?? '';
+  // ノートの表紙に選んだ名場面(docs/design/highlight-card-design.mdの4-4)。
+  if (topic === 'cover') return ctx.cover ? 'cover' : '';
   if (topic === 'time') return `time-${timeOfDay(ctx.hour)}`;
   if (topic === 'season') return `season-${seasonOf(ctx.month, ctx.date)}`;
   return ['away', 'bond', 'talk'].includes(topic) ? topic : '';
@@ -185,7 +190,7 @@ function topicKey(ctx, topic) {
 /** 1行の話題の一言。 */
 function topicLine(ctx, topic, seed, avoid) {
   const level = levelOf(ctx);
-  const words = { call: ctx.call, opponent: ctx.next?.opponent ?? '', feat: ctx.recent?.feat ?? '', mate: ctx.recent?.mate ?? 0 };
+  const words = { call: ctx.call, opponent: ctx.next?.opponent ?? '', feat: ctx.recent?.feat ?? '', mate: ctx.recent?.mate ?? 0, scene: ctx.cover?.scene ?? '' };
   const key = topicKey(ctx, topic);
   if (!key) return '';
   const text = homeLine(ctx.partner, key, { level, seed, avoid, words });

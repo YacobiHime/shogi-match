@@ -46,6 +46,15 @@
         >
           <div class="shogi-note__coach">
             <YakobiSays :lines="messages" size="xl" merged name-tag :asset-base-url="assetBaseUrl" />
+            <!-- 表紙に選んだ名場面(docs/design/highlight-card-design.mdの4-4)。選んでいなければ出さない。 -->
+            <button v-if="highlights.cover.value" type="button" class="shogi-note__cover-card" data-note-cover @click="highlights.open(highlights.cover.value.id)">
+              <HighlightBoard :game="highlights.cover.value.game" :ply="highlights.cover.value.ply" :asset-base-url="assetBaseUrl" />
+              <span>
+                <small>表紙の名場面</small>
+                <b>{{ highlights.cover.value.title }}</b>
+                <span>{{ highlights.cover.value.vs ? `対 ${highlights.cover.value.vs}・` : "" }}{{ highlights.cover.value.ply }}手目</span>
+              </span>
+            </button>
           </div>
 
           <div class="shogi-note__rank">
@@ -681,6 +690,7 @@
             </div>
             <div class="shogi-note__album-switch" role="tablist" aria-label="コレクションの切り替え">
               <button type="button" role="tab" :aria-selected="albumView === 'album'" data-album-view="album" @click="albumView = 'album'">印のアルバム</button>
+              <button type="button" role="tab" :aria-selected="albumView === 'highlights'" :class="{ 'shogi-note__album-dot': highlights.hasFresh.value }" data-album-view="highlights" @click="albumView = 'highlights'">名場面</button>
               <button type="button" role="tab" :aria-selected="albumView === 'themes'" data-album-view="themes" @click="albumView = 'themes'">着せ替え</button>
               <button type="button" role="tab" :aria-selected="albumView === 'partners'" data-album-view="partners" @click="albumView = 'partners'">相棒</button>
             </div>
@@ -841,6 +851,16 @@
               </template>
             </section>
           </template>
+
+          <!-- 名場面(docs/design/highlight-card-design.md)。 -->
+          <HighlightAlbum
+            v-else-if="albumView === 'highlights'"
+            :views="highlights.views.value"
+            :almost-full="highlights.almostFull.value"
+            :asset-base-url="assetBaseUrl"
+            @open="highlights.open"
+            @start-match="emit('start-match')"
+          />
 
           <section v-else-if="albumView === 'themes'" v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-themes" data-album-themes>
             <h2 id="shogi-note-themes">着せ替え</h2>
@@ -1066,6 +1086,20 @@
           </div>
         </div>
       </div>
+      <!-- 名場面の札を押したとき(まとめの表紙からも開く)。 -->
+      <HighlightSheet
+        v-if="highlights.opened.value"
+        :key="highlights.opened.value.id"
+        :view="highlights.opened.value"
+        :pin-full="highlights.pinFull.value"
+        :asset-base-url="assetBaseUrl"
+        @close="highlights.close"
+        @play="emit('play-highlight', $event)"
+        @research="emit('research', $event)"
+        @cover="highlights.setCover"
+        @pin="highlights.setPinned"
+        @remove="highlights.remove"
+      />
       <!-- 研究ノートの局面(24-5)。盤と、中継で開く・消す。 -->
       <div v-if="studyShown" class="shogi-note__sheet" role="dialog" aria-modal="true" aria-label="研究ノートの局面" data-note-study-sheet @click.self="studyShown = null">
         <div class="shogi-note__sheet-panel shogi-note__study">
@@ -1104,6 +1138,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type PropType } from "vue";
 import { vScrollMore } from "../../composables/vScrollMore";
+import { useNoteHighlights } from "../../composables/useNoteHighlights";
+import HighlightAlbum from "./HighlightAlbum.vue";
+import HighlightBoard from "./HighlightBoard.vue";
 import { battleSplit, repertoireTable, rookSplit, usageTable } from "../../core/progress/style-usage.mjs";
 import { usageRows as openingUsageRows } from "../../core/opening/opening-usage.mjs";
 import RyuoLadder from "../events/RyuoLadder.vue";
@@ -1289,6 +1326,9 @@ const emit = defineEmits<{
   "open-dex": [target: { kind: string; id: string }];
   /** 代表の称号を選んだ(39章)。 */
   "feature-title": [id: string];
+  /** 名場面の札の場面から指す・1局全部を研究モードで開く(docs/design/highlight-card-design.mdの4-3)。 */
+  "play-highlight": [scene: { sfen: string; color: "black" | "white"; level: number | null; title: string }];
+  research: [request: { sfen: string; moves: string[]; ply: number; name: string }];
 }>();
 
 /** ノートの項目。最後に開いた項目を、この端末で覚えておく。 */
@@ -1299,7 +1339,7 @@ const TABS = [
   { id: "style", label: "戦型", short: "戦型", description: "得意な戦法・囲いと使用率" },
   { id: "tournament", label: "大会", short: "大会", description: "棋戦の歩み・賞状・観戦記" },
   { id: "book", label: "棋士名鑑", short: "名鑑", description: "棋士と、あなたとの対戦" },
-  { id: "collection", label: "コレクション", short: "コレクション", description: "集めた印・着せ替え・ホーム" },
+  { id: "collection", label: "コレクション", short: "コレクション", description: "名場面・集めた印・着せ替え" },
   { id: "settings", label: "設定", short: "設定", description: "ホームの形・段級位の申告" },
 ] as const;
 type TabId = typeof TABS[number]["id"];
@@ -1345,7 +1385,13 @@ const formationFanRows = computed(() => PLAN_COLLECTION_CATALOG
 
 // ---- アルバム(docs/design/player-world-note-design.mdの4章)
 /** 印のアルバムか、着せ替えか。 */
-const albumView = ref<"album" | "themes" | "partners">(props.initialAlbum === "partners" || props.initialAlbum === "themes" ? props.initialAlbum : "album");
+const albumView = ref<"album" | "highlights" | "themes" | "partners">(
+  props.initialAlbum === "partners" || props.initialAlbum === "themes" || props.initialAlbum === "highlights" ? props.initialAlbum : "album",
+);
+/** 名場面の札(docs/design/highlight-card-design.md)。ページを開いたら、NEWの点を消す。 */
+const highlights = useNoteHighlights(safeStorage);
+const HighlightSheet = defineAsyncComponent(() => import("./HighlightSheet.vue"));
+watch(() => tab.value === "collection" && albumView.value === "highlights", (shown) => { if (shown) highlights.markSeen(); }, { immediate: true });
 const ALBUM_PAGE_KEY = "yacobihime:shogi-match:note-album-page";
 const albumPage = ref((() => {
   try {
@@ -1614,6 +1660,7 @@ function removeStudy(id: string) {
 // ---- 戻る操作(ブラウザの戻る)。重ねて開いたもの(賞状・名鑑のくわしい情報)から閉じる。閉じたら真。
 const bookEl = ref<{ goBack: () => boolean } | null>(null);
 function goBack() {
+  if (highlights.close()) return true;
   if (titleSheetOpen.value) {
     titleSheetOpen.value = false;
     return true;
@@ -2314,7 +2361,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__album-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 0.4rem 0.8rem; padding: 0.6rem 0.8rem; }
   .shogi-game .shogi-note__album-head .shogi-note__gauge-text { font-size: 0.8em; }
   .shogi-game .shogi-note__album-head .shogi-note__gauge-text img { width: 1.6rem; height: 1.6rem; }
-  .shogi-game .shogi-note__album-switch { grid-template-columns: auto auto auto; }
+  .shogi-game .shogi-note__album-switch { grid-template-columns: auto auto auto auto; }
   .shogi-game .shogi-note__album-switch button { min-height: 44px; padding: 0 0.2em; font-size: 0.88em; }
   /* 着せ替え: 見出しは上の切り替えと同じ名前なので省き、ホームの形の見本を低くして、1画面目で押せるようにする。 */
   .shogi-game #shogi-note-themes { display: none; }
@@ -2430,6 +2477,19 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   .shogi-game .shogi-note__highlight span { font-size: 0.68em; }
 }
 .shogi-game .shogi-note__coach { min-width: 0; }
+/* まとめに飾る表紙の名場面。額に入れた絵のように、盤の絵と題を1枚の札にする(ベタ塗り)。 */
+.shogi-game .shogi-note__cover-card {
+  display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; gap: 0.8rem; width: 100%; max-width: 24rem; margin: 0.8rem 0 0; padding: 0.45rem;
+  border: 0.14rem solid var(--note-gold); border-radius: 0.6rem; color: #fffcf4; background: var(--note-deep); box-shadow: none; font: inherit; text-align: left; cursor: pointer;
+}
+.shogi-game .shogi-note__cover-card:focus-visible { outline: 0.2rem solid #fffcf4; outline-offset: 0.1rem; }
+.shogi-game .shogi-note__cover-card > span:last-child { display: grid; gap: 0.1rem; min-width: 0; }
+.shogi-game .shogi-note__cover-card small { color: var(--note-gold); font-size: 0.75em; font-weight: 800; }
+.shogi-game .shogi-note__cover-card b { overflow: hidden; font-size: 1.1em; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.shogi-game .shogi-note__cover-card span span { overflow: hidden; color: var(--note-muted); font-size: 0.8em; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 599px), (max-height: 480px) {
+  .shogi-game .shogi-note__cover-card { grid-template-columns: 4.6rem minmax(0, 1fr); margin-top: 0.4rem; }
+}
 .shogi-game .shogi-note__rank { display: grid; gap: 0.6rem; min-width: 0; }
 .shogi-game .shogi-note__eyebrow {
   margin: 0;
@@ -2744,7 +2804,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__gauge-text { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.9em; font-weight: 700; }
 .shogi-game .shogi-note__gauge-text img { width: 2.2rem; height: 2.2rem; object-fit: cover; border-radius: 0.25rem; }
 .shogi-game .shogi-note__gauge-text b { margin: 0 0.15em; color: var(--note-gold); font-size: 1.2em; }
-.shogi-game .shogi-note__album-switch { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0; padding: 0.2rem; border-radius: 999px; background: var(--note-deep); }
+.shogi-game .shogi-note__album-switch { display: grid; grid-template-columns: 1.3fr 1fr 1fr 0.8fr; gap: 0; padding: 0.2rem; border-radius: 999px; background: var(--note-deep); }
 .shogi-game .shogi-note__album-switch button,
 .shogi-game .shogi-note__album-pages button {
   min-height: var(--note-control);
@@ -2757,10 +2817,15 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
   font-weight: 800;
   cursor: pointer;
 }
-/* 切り替えは3つ(印のアルバム・着せ替え・相棒)。狭い画面でも1行に収める(docs/design/jantama-reference-design.mdの11章)。 */
+/* 切り替えは4つ(印のアルバム・名場面・着せ替え・相棒)。狭い画面でも1行に収める(docs/design/jantama-reference-design.mdの11章)。 */
 .shogi-game .shogi-note__album-switch button { padding: 0 0.35em; white-space: nowrap; }
 .shogi-game .shogi-note__album-switch button[aria-selected="true"],
 .shogi-game .shogi-note__album-pages button[aria-selected="true"] { color: #172632; background: var(--note-gold); }
+/* まだ見ていない名場面があるときの点。 */
+.shogi-game .shogi-note__album-switch .shogi-note__album-dot::after {
+  content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.2em; border-radius: 50%; background: var(--note-gold); vertical-align: 0.55em;
+}
+.shogi-game .shogi-note__album-switch .shogi-note__album-dot[aria-selected="true"]::after { background: #172632; }
 /* 相棒の札(docs/design/jantama-reference-design.mdの11章)。顔・名前・見ているところ・絆の段と次までのゲージ。 */
 .shogi-game .shogi-note__partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
 .shogi-game .shogi-note__partner {

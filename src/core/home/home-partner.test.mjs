@@ -24,7 +24,7 @@ import { RARE_FEATS } from '../effects/rare-feats.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 /** 長めの名前で埋めても、一言が字数に収まるかを見る。 */
-const LONG_WORDS = { call: 'あなた', opponent: '天鷺羽音', feat: '桂馬で詰み', mate: 15 };
+const LONG_WORDS = { call: 'あなた', opponent: '天鷺羽音', feat: '桂馬で詰み', mate: 15, scene: '逆転の一手' };
 
 /** @param {Partial<import('./home-partner.mjs').HomeTalkContext>} over */
 function context(over = {}) {
@@ -130,10 +130,22 @@ describe('ホームの相棒(docs/design/jantama-reference-design.mdの22章)', 
     expect(rival?.lines[0].text).toMatch(/私|君/);
   });
 
+  it('表紙に選んだ名場面を話題にする。表紙がなければ飛ばし、題が長ければ題を言わない一言にする', () => {
+    for (const partner of ['yakobihime', 'hanane', 'momoka']) {
+      expect(homeTopics(context({ partner }))).not.toContain('cover');
+      const ctx = context({ partner, cover: { scene: '11手詰め' } });
+      expect(homeTopics(ctx)).toContain('cover');
+      const said = Array.from({ length: homeTopics(ctx).length * 2 }, (_, index) => homeTapTalk(ctx, index + 1)).filter(({ topic }) => topic === 'cover').map(({ lines }) => lines[0].text);
+      expect(said.some((text) => text.includes('11手詰め')), partner).toBe(true);
+      expect(homeLine(partner, 'cover', { words: { scene: '連続王手の千日手で勝つ' } })).not.toContain('千日手');
+      expect(homeLine(partner, 'cover', { words: { scene: '連続王手の千日手で勝つ' } })).not.toBe('');
+    }
+  });
+
   it('押すたびに話題が進み、同じ一言を続けない', () => {
     const ctx = context({
       partner: 'momoka', bond: 50, met: { hanane: true, momoka: true }, call: 'りんさん',
-      recent: recentTopic({ at: 10 * DAY, outcome: 'win', mate: 11, god: 0, feat: '' }, 10 * DAY),
+      recent: recentTopic({ at: 10 * DAY, outcome: 'win', mate: 11, god: 0, feat: '' }, 10 * DAY), cover: { scene: '神の一手' },
     });
     expect(homeTopics(ctx)).toEqual([...HOME_TOPICS]);
     let current = homeGreetingTalk(ctx)?.lines[0].text ?? '';
