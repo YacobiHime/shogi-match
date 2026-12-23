@@ -9,12 +9,13 @@ import { TOURNAMENT_EVENTS } from './shared.mjs';
 import { shoreikaiPart } from './shoreikai.mjs';
 import { teamPart } from './team.mjs';
 import { todayPart } from './today.mjs';
+import { weeklyPart } from './weekly.mjs';
 
 export { TOURNAMENT_EVENTS };
 
-/** @type {Readonly<Record<'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair', import('./shared.mjs').TournamentPart>>} */
+/** @type {Readonly<Record<'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly', import('./shared.mjs').TournamentPart>>} */
 export const EVENT_PARTS = Object.freeze({
-  ryuo: ryuoPart, meijin: meijinPart, shoreikai: shoreikaiPart, kenshukai: kenshukaiPart, team: teamPart, 'pro-year': proYearPart, today: todayPart, pair: pairPart,
+  ryuo: ryuoPart, meijin: meijinPart, shoreikai: shoreikaiPart, kenshukai: kenshukaiPart, team: teamPart, 'pro-year': proYearPart, today: todayPart, pair: pairPart, weekly: weeklyPart,
 });
 
 /** 途中で変えられる大会の、いまの難易度の番号(終わった期・挑戦のない大会はnull。札を出さない)。 @param {string} event @param {any} state */

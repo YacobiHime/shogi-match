@@ -13,6 +13,7 @@ defineProps<{ name: string; line?: boolean }>();
 /** class="f"は薄い塗り、"s"は濃い塗り。 */
 const SHAPES: Record<string, string> = {
   tournament: '<path class="f" d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.4 5M17 6h3c0 3-1 5-3.4 5M12 15v4M8 20h8"/>',
+  weekly: '<path class="f" d="M8 6.500h8c3.500 3 3.500 7 0 10H8c-3.500-3-3.500-7 0-10z"/><path d="M9 4h6v2.500H9zM8 6.500h8c3.500 3 3.500 7 0 10H8c-3.500-3-3.500-7 0-10zM9 16.500h6V18H9zM6 9.500h12M6 13.500h12M12 18v4M12 2v2"/>',
   story: '<path class="f" d="M12 7c2-2 5-2 8-1.500v12c-3-.5-6-.5-8 1.500z"/><path d="M12 7C10 5 7 5 4 5.500v12c3-.5 6-.5 8 1.500 2-2 5-2 8-1.500v-12C17 5 14 5 12 7zM12 7v12"/>',
   match: '<path class="f" d="M5 5h14v14H5z"/><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
   endgame: '<path class="f" d="m12 3 5.5 3L20 21H4L6.5 6z"/><path d="m12 3 5.500 3L20 21H4L6.500 6zM9 10h6M9.500 13.500h5M9 17h6M12 10v7"/>',

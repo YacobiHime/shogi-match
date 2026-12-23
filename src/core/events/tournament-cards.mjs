@@ -77,3 +77,10 @@ export function pairCardNote(state, nameOf) {
   if (!partner || !top) return '';
   return top.cups ? `${nameOf(partner)}と優勝${top.cups}回` : `${nameOf(partner)}と${top.wins}勝${top.games - top.wins}敗`;
 }
+
+/**
+ * 今週のお祭りの札の記録(docs/design/weekly-festival-design.md)。今週の決まりと、集めた判子の数。
+ * @param {string} name 今週の決まりの名前
+ * @param {{ count: number, all: number }} stamps
+ */
+export const weeklyCardNote = (name, { count, all }) => (count ? `${name}・判子${count}/${all}` : name);

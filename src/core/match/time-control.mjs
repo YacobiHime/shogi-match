@@ -68,6 +68,8 @@ export function tournamentTimeControl({ event = '', season = null } = {}) {
   if (event === 'shoreikai') return withName('m90');
   if (event === 'kenshukai') return withName('m30');
   if (event === 'team') return withName(season?.format === 'pro' ? 'fischer' : 'm30');
+  // 今週のお祭り(docs/design/weekly-festival-design.md)は、早指しの週だけ。
+  if (event === 'weekly') return withName(pending.time ?? '');
   if (event === 'pro-year') {
     if (kind === 'study' || kind === 'shidou') return null;
     // 棋戦と段階は、対局の写し(pending.eventId・stageId)から。前の版の保存にはないので、5時間にする。
