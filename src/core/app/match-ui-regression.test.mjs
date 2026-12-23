@@ -1530,6 +1530,10 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     // 札を選ぶ画面が出す3つの入口: 「つぎはこれ」・お知らせの札・あそぶのタブ(と大会の選択)。
     expect(source).toMatch(/homeNext\.value\.id === "today"\) todayMatch\.open\(\)/);
     expect(source).toMatch(/if \(id === "today"\) todayMatch\.open\(\);/);
+    // ほかの棋士の結果は、どの色のホームの札からも、日程と道のりからも開ける(同じ文書の10章)。
+    expect(source.match(/\], todayMatch\.news\.value\)\.slice\(0, 3\)/g)).toHaveLength(2);
+    expect(source).toMatch(/id === "today-news"\) todayMatch\.openNews\(\);/);
+    expect(source).toMatch(/@news="todayMatch\.openNews\(\)"/);
     expect(source).toMatch(/data-tournament="today" @click="todayMatch\.open\(\)"/);
     const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/data-tournament="today" @click="emit\('today'\)"/);

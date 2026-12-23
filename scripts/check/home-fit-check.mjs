@@ -101,9 +101,10 @@ function stress(long) {
   document.querySelectorAll('.l-news, .l-today, .u-event').forEach((el) => el.remove());
   const lobby = document.querySelector('.lobby');
   // スマホの横には、おしらせの札がない(9-22の1)。
+  // いちばん長いのは、ほかの棋士の結果(docs/design/today-match-design.mdの10-4)。
   if (lobby?.classList.contains('lobby--low')) { /* 足さない */ }
-  else if (lobby?.classList.contains('lobby--uma')) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="u-event"><span class="u-event__body"><b class="u-event__lead">途中の大会</b><b class="u-event__big is-long">決勝トーナメント1回戦</b><span class="u-event__note">次は金剛寺源一郎 八段</span></span></button>');
-  else if (lobby) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="l-news l-g"><span class="l-news__body"><span class="l-news__pic"></span><span class="l-news__text"><b>物語の新しい話</b><small>前に間違えた問題をもう一度</small></span></span></button>');
+  else if (lobby?.classList.contains('lobby--uma')) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="u-event"><span class="u-event__body"><b class="u-event__lead">挑戦者決定戦 第3局</b><b class="u-event__big is-long">決勝トーナメント1回戦</b><span class="u-event__note">次は金剛寺源一郎 八段</span></span></button>');
+  else if (lobby) lobby.insertAdjacentHTML('beforeend', '<button type="button" class="l-news l-g" data-home-banner="today-news"><span class="l-news__body"><span class="l-news__pic"></span><span class="l-news__text"><b>挑戦者決定戦 第3局</b><small>天鷺善彦九段が佐々木八段に勝ち</small></span></span></button>');
   // 今までの形(9-20)。
   set('.shogi-stage__talk p', 'おかえり、今日もいっしょに指そうね。続きから指そう');
   set('.shogi-stage__callout', '得意の四間飛車（42%）を、本番と同じ後手で試そう。記録には残らないよ');

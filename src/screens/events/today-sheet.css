@@ -70,6 +70,32 @@
 .today-sheet__dates span { padding: 6px 2px; background: #2b465b; font-size: 13px; line-height: 1.4; text-align: center; }
 .today-sheet__dates b { display: block; font-size: 16px; }
 
+/* ほかの棋士の結果(10-5)。 */
+.today-sheet__duel { display: grid; gap: 4px; }
+.today-sheet__duel p { font-size: 14px; }
+.today-sheet__duel p b { margin-left: 0.8em; }
+.today-sheet__duel > div { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 12px; color: #b9c7d2; background: #2b465b; }
+.today-sheet__duel i { font-size: 20px; font-style: normal; font-weight: 900; line-height: 1; text-align: center; }
+.today-sheet__duel > div > b { font-size: 17px; line-height: 1.3; }
+.today-sheet__duel small { margin-left: 0.6em; font-size: 13px; }
+.today-sheet__duel span { font-size: 14px; font-weight: 700; }
+.today-sheet__duel .is-win { color: #1d303f; background: #f1a54d; }
+.today-sheet__duel .is-win > b { font-size: 20px; }
+.today-sheet__link { display: grid; gap: 4px; }
+.today-sheet__field { display: grid; gap: 6px; }
+.today-sheet__field h3 { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: 14px; }
+.today-sheet__field h3 b { color: #f1a54d; }
+.today-sheet__field ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; }
+.today-sheet__field li { display: grid; align-content: center; min-height: 34px; padding: 3px 6px; background: #2b465b; font-size: 14px; font-weight: 700; line-height: 1.3; text-align: center; }
+.today-sheet__field li small { color: #d8d0ff; font-size: 12px; }
+.today-sheet__field .is-out { outline: 1px dashed #6d8496; outline-offset: -1px; color: #b9c7d2; background: none; }
+.today-sheet__field .is-out span { text-decoration: line-through; }
+.today-sheet__field .is-decided { outline: 2px solid #f1a54d; outline-offset: -2px; }
+.today-sheet__list { display: grid; gap: 2px; }
+.today-sheet__list li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #45596a; font-size: 14px; line-height: 1.35; }
+.today-sheet__list small { display: block; color: #d8d0ff; font-size: 12px; }
+.today-sheet__list time { font-size: 13px; }
+
 /* 紺と橙: ドットの角を落とした橙の縁(背景の札と同じベタ塗り)。 */
 .today-veil--dot .today-sheet { border-top: 4px solid #f1a54d; }
 .today-veil--dot:is(.today-veil--wide, .today-veil--low) .today-sheet { border: 0; padding: 4px; background: #f1a54d; clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
@@ -103,6 +129,11 @@
 /* 日程は背が足りず縦に送る。「戻る」はいつも下に見せる。 */
 .today-veil--low .today-sheet__body--road .today-sheet__btns { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 6px 14px 10px; background: #1d303f; }
 .today-veil--low .today-sheet__go { word-break: auto-phrase; text-wrap: balance; }
+/* 結果とつながりを左、残っている棋士を右に。「戻る」はいつも下に見せる。 */
+.today-veil--low .today-sheet__body--news { grid-template-columns: 1fr 1fr; align-items: start; gap: 6px 16px; }
+.today-veil--low .today-sheet__field { grid-row: 1 / span 2; grid-column: 2; }
+.today-veil--low .today-sheet__body--news > :is(.today-sheet__list, .today-sheet__btns) { grid-column: 1 / -1; }
+.today-veil--low .today-sheet__body--news .today-sheet__btns { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 6px 14px 10px; background: #1d303f; }
 
 .today-sheet__picker :deep(.pregame-picker) { position: fixed; z-index: 200; }
 @media (prefers-reduced-motion: reduce) {

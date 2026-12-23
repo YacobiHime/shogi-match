@@ -3,11 +3,14 @@ import {
   createTodayMatch, describeToday, isPlayable, loadTodayMatch, pauseToday, resumeToday, saveTodayMatch, seeTodayProxy, seeTodayScene, setTodaySettings,
   setTodayWeekday, syncToday, todayStatus,
 } from "../../core/events/today/today-match.mjs";
+import { publishedNews, seeTodayNews } from "../../core/events/today/today-news.mjs";
+import { todayNewsBanner } from "../../core/events/today/today-news-view.mjs";
+import { loadOshi } from "../../core/events/ryuo/ryuo-oshi.mjs";
 import { localDay } from "../../core/events/today/today-schedule.mjs";
 import { todayBanner, todayCardNote, todayNext } from "../../core/events/today/today-words.mjs";
 
 /** シートの種類。閉じていれば空。 */
-export type TodayView = "" | "start" | "prep" | "detail" | "proxy";
+export type TodayView = "" | "start" | "prep" | "detail" | "news" | "proxy";
 
 type TodayMatchInput = {
   storage: () => Storage | null;
@@ -36,8 +39,10 @@ export function useTodayMatch(input: TodayMatchInput) {
   const state = shallowRef<any>(loadTodayMatch(input.storage()));
   const today = ref(localDay());
   const view = ref<TodayView>("");
-  /** 準備のシートから日程を開いたか(戻ると準備へ)。 */
-  let fromPrep = false;
+  /** 推しの棋士(知らせに出たら一言添える)。 */
+  const oshiId = ref("");
+  /** シートの中で開いてきた順(戻ると1つ前へ)。 */
+  let trail: TodayView[] = [];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function save(next: any) {
@@ -61,28 +66,44 @@ export function useTodayMatch(input: TodayMatchInput) {
   const status = computed(() => todayStatus(state.value, today.value));
   const described = computed(() => describeToday(state.value));
   const banner = computed(() => (state.value || input.invite() ? todayBanner(state.value, today.value) : null));
+  /** ほかの棋士の結果の札(10章)。 */
+  const news = computed(() => todayNewsBanner(state.value, today.value));
   const next = computed(() => todayNext(state.value, today.value));
   const note = computed(() => todayCardNote(state.value, today.value));
 
   /** 札・「つぎはこれ」・大会の選択から開く。指せる日は準備、分身が指していれば結果、ほかの日は日程。 */
   function open() {
     sync();
-    fromPrep = false;
+    trail = [];
     const { kind } = status.value;
     view.value = kind === "none" ? "start" : kind === "proxy" ? "proxy" : isPlayable(kind) ? "prep" : "detail";
   }
   function close() {
     // 結果を見て閉じたら、ホームの札を次の対局へ進める。
     if (view.value === "proxy") save(seeTodayProxy(state.value));
+    trail = [];
     view.value = "";
   }
-  function openDetail() {
-    fromPrep = view.value === "prep";
-    view.value = "detail";
+  /** シートの中で次の画面へ。1つ前の画面を開くときは、戻るのと同じ。 */
+  function turnTo(to: TodayView) {
+    if (trail.at(-1) === to) trail.pop();
+    else if (view.value) trail.push(view.value);
+    view.value = to;
   }
-  /** 戻る操作。準備から開いた日程は準備へ、ほかはホームへ。 */
+  const openDetail = () => turnTo("detail");
+  /** ほかの棋士の結果を開く。ホームの札からと、日程と道のりから。開いたら、札は次の知らせまで出さない。 */
+  function openNews() {
+    if (!view.value) sync();
+    if (!publishedNews(state.value, today.value).length) return open();
+    oshiId.value = loadOshi(input.storage());
+    turnTo("news");
+    const seen = seeTodayNews(state.value, today.value);
+    if (seen !== state.value) save(seen);
+  }
+  /** 戻る操作。開いてきた順に戻り、最初の画面ならホームへ。日付が変わって指せなくなった準備へは戻らない。 */
   function goBack() {
-    if (view.value === "detail" && fromPrep && isPlayable(status.value.kind)) view.value = "prep";
+    const before = trail.pop();
+    if (before && (before !== "prep" || isPlayable(status.value.kind))) view.value = before;
     else close();
   }
 
@@ -90,21 +111,28 @@ export function useTodayMatch(input: TodayMatchInput) {
   function begin({ weekday, now }: { weekday: number; now: boolean }) {
     today.value = localDay();
     save(createTodayMatch({ weekday, today: today.value, startNow: now, roster: input.roster(), world: input.world(), userLevel: input.userLevel(), seed: Date.now() }));
-    fromPrep = false;
+    trail = [];
     view.value = isPlayable(status.value.kind) ? "prep" : "detail";
   }
   /** 分身の結果を見て、次へ進む。 */
   function leaveProxy(to: "prep" | "detail") {
     save(seeTodayProxy(state.value));
-    fromPrep = false;
+    trail = [];
     view.value = to;
   }
 
   return {
-    state, today, view, status, described, banner, next, note, save, sync, open, close, openDetail, goBack, begin, leaveProxy,
-    setWeekday: (weekday: number) => save(setTodayWeekday(state.value, { weekday, today: today.value })),
+    state, today, view, status, described, banner, news, oshiId, next, note, save, sync, open, close, openDetail, openNews, goBack, begin, leaveProxy,
+    // 曜日を変えたとき・再開したときは、ほかの棋士の結果を出す日も決め直す。
+    setWeekday(weekday: number) {
+      save(setTodayWeekday(state.value, { weekday, today: today.value }));
+      sync();
+    },
     pause: () => save(pauseToday(state.value)),
-    resume: () => save(resumeToday(state.value, today.value)),
+    resume() {
+      save(resumeToday(state.value, today.value));
+      sync();
+    },
     setSettings: (change: { coachLevel?: string; hintLimit?: number; undoLimit?: number }) => save(setTodaySettings(state.value, change)),
     sceneSeen: (id: string) => save(seeTodayScene(state.value, id)),
   };

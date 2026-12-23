@@ -2,12 +2,13 @@
 // 相手の強さは、今の竜王戦と同じ世界の物差しで決める。記録は今の竜王戦と分ける(名簿は読むだけで、書き換えない)。画面に依存しない。
 
 import { USER_ID, createSeries, recordSeriesGame, seasonLevelFor, seasonPlayerOf } from '../ryuo/ryuo.mjs';
-import { createRng, pick } from '../ryuo/ryuo-random.mjs';
+import { createRng } from '../ryuo/ryuo-random.mjs';
 import { pickGameStyle } from '../ryuo/ryuo-repertoire.mjs';
 import { gameRecordOf, simulateMemberGame } from '../ryuo/ryuo-simulation.mjs';
 import { HANANE, YOSHIHIKO, storyMemberId } from '../ryuo/ryuo-story.mjs';
 import { MAX_CPU_LEVEL, isRealWorld } from '../ryuo/ryuo-strength.mjs';
 import { levelRating } from '../../skill/player-rating.mjs';
+import { HANANE_MAIN_RATE, createNews, holdTodayNews, pickMember, planTodayNews, repairNews, usableAhead } from './today-news.mjs';
 import { addDays, advanceSchedule, changeWeekday, createSchedule, effectiveDay, isDay, restartSchedule, scheduleState } from './today-schedule.mjs';
 
 export const TODAY_MATCH_KEY = 'yacobihime:shogi-match:today-match:v1';
@@ -22,8 +23,7 @@ export const TODAY_WORLD_SPREAD = 0.35;
 export const RANKING_NEED = 2;
 export const PLAYOFF_NEED = 2;
 export const FINALS_NEED = 4;
-/** 決勝トーナメントで羽音に当たる割合と、防衛戦に前の竜王の善彦が挑戦してくる割合。 */
-const HANANE_MAIN_RATE = 0.2;
+/** 防衛戦に前の竜王の善彦が挑戦してくる割合。 */
 const YOSHIHIKO_RETURN_RATE = 0.5;
 /** 終わった期の記録を残す数。 */
 const HISTORY_LIMIT = 30;
@@ -42,33 +42,21 @@ const flip = (color) => (color === 'black' ? 'white' : 'black');
 // ---- 相手
 
 /**
- * 組の棋士から1人。usedの棋士は選ばない(同じ期で同じ人に2度当たらない)。いなければ、ほかの棋士から。
- * @param {any} roster @param {{ next(): number }} rng @param {number[]} groups @param {Set<string>} used
- */
-function pickMember(roster, rng, groups, used) {
-  /** @type {any[]} */
-  const all = Object.values(roster.players);
-  const free = all.filter((member) => !used.has(member.id) && !member.story).sort((a, b) => (a.id < b.id ? -1 : 1));
-  const pool = free.filter((member) => groups.includes(member.group) && member.kind === 'pro');
-  const id = pick(rng, pool.length ? pool : free).id;
-  used.add(id);
-  return id;
-}
-
-/**
  * 期の相手。段が進むほど上の組から選ぶ。羽音はランキング戦の2局目に必ず出る(プレイヤーのライバルなので)。
- * @param {any} roster @param {{ next(): number }} rng @param {{ mode: string, passed: boolean, holderId: string | null }} options
+ * aheadは、前の期のあいだに知らせで決まった来期の相手(today-news.mjs)。あれば、その相手をそのまま使う。
+ * @param {any} roster @param {{ next(): number }} rng @param {{ mode: string, passed: boolean, holderId: string | null, ahead?: any }} options
  */
-function seasonOpponents(roster, rng, { mode, passed, holderId }) {
+function seasonOpponents(roster, rng, { mode, passed, holderId, ahead = null }) {
   const used = new Set();
   const yoshihiko = storyMemberId(roster, YOSHIHIKO);
   const hanane = storyMemberId(roster, HANANE);
   if (mode === 'defense') {
-    const back = yoshihiko && rng.next() < YOSHIHIKO_RETURN_RATE ? yoshihiko : pickMember(roster, rng, [1], used);
+    const back = yoshihiko && rng.next() < YOSHIHIKO_RETURN_RATE ? yoshihiko : ahead?.opponents.playoff ?? pickMember(roster, rng, [1], used);
     return { ranking: [], main: null, playoff: null, finals: back };
   }
   const finals = holderId && roster.players[holderId] ? holderId : yoshihiko ?? pickMember(roster, rng, [1], used);
   used.add(finals);
+  if (ahead) return { ranking: [], ...ahead.opponents, finals };
   const ranking = passed ? [] : [pickMember(roster, rng, [6], used), hanane ?? pickMember(roster, rng, [5], used), pickMember(roster, rng, [5], used)];
   const main = passed && hanane && !used.has(hanane) && rng.next() < HANANE_MAIN_RATE ? hanane : pickMember(roster, rng, [2, 3], used);
   return { ranking, main, playoff: pickMember(roster, rng, [1], used), finals };
@@ -157,10 +145,14 @@ function phaseMarks(run, phase) {
  * @param {any} state
  * @param {{ roster: any, world: { difficulty: number, world: number | undefined }, userLevel: number, seed?: number }} options worldは今の大会の世界の物差し
  */
-export function beginTodaySeason(state, { roster, world, userLevel, seed = Date.now() }) {
+export function beginTodaySeason(state, { roster: list, world, userLevel, seed = Date.now() }) {
   const rng = createRng(seed);
   const mode = state.champion ? 'defense' : 'challenge';
-  const opponents = seasonOpponents(roster, rng, { mode, passed: state.passed, holderId: state.holderId });
+  const holder = mode === 'defense' ? null : list.players[state.holderId] ? state.holderId : storyMemberId(list, YOSHIHIKO);
+  const ahead = usableAhead(state, holder);
+  // 知らせに出た来期の相手は、名簿が変わっていても、出たときの写しで指す。
+  const roster = ahead ? { ...list, players: { ...list.players, ...ahead.members } } : list;
+  const opponents = seasonOpponents(roster, rng, { mode, passed: state.passed, holderId: state.holderId, ahead });
   const settings = { ...DEFAULT_TODAY_SETTINGS, ...state.settings, difficulty: world.difficulty, world: world.world, worldSpread: TODAY_WORLD_SPREAD, byoyomi: 0 };
   const players = Object.fromEntries([...opponents.ranking, opponents.main, opponents.playoff, opponents.finals].filter(Boolean)
     // 相手の肩書は、今の竜王戦の竜王でなく、この棋戦の竜王に付ける。
@@ -178,7 +170,8 @@ export function beginTodaySeason(state, { roster, world, userLevel, seed = Date.
   };
   setPending(run, rng);
   run.rng = rng.state;
-  return { ...state, no: run.no, run };
+  const news = createNews(roster, run, { ahead, before: state.run });
+  return { ...state, no: run.no, run: { ...run, news }, ahead: null };
 }
 
 /**
@@ -186,10 +179,11 @@ export function beginTodaySeason(state, { roster, world, userLevel, seed = Date.
  * @param {{ weekday: number, today: string, startNow?: boolean, settings?: any, roster: any, world: { difficulty: number, world: number | undefined }, userLevel: number, seed?: number }} options
  */
 export function createTodayMatch({ weekday, today, startNow = false, settings = {}, ...season }) {
-  return beginTodaySeason({
+  const state = beginTodaySeason({
     version: TODAY_MATCH_VERSION, no: 0, champion: false, passed: false, reigns: 0, holderId: null, settings: { ...DEFAULT_TODAY_SETTINGS, ...settings },
     schedule: createSchedule({ weekday, today, startNow }), previousDate: null, last: null, proxy: null, run: null, history: [],
   }, season);
+  return planTodayNews(state, { roster: season.roster, today, since: today });
 }
 
 const finishRun = (state, run, outcome) => {
@@ -299,6 +293,7 @@ export function playTodayProxy(state, { day, userLevel, userName = 'あなた', 
 
 /**
  * ホームを開いたときに、日付に合わせる。期が終わっていれば次の期を始め、期限を過ぎていれば分身が1局だけ指して、日程を今日から引き直す。
+ * 対局が1つ終わるごとに、次の対局までに出すほかの棋士の結果も決める(today-news.mjs)。
  * 指しかけの対局があるうち(suspended)は、期限を過ぎても分身は指さない。分身の結果をまだ見ていないうちは、もう1局は指さず、日程だけを引き直す。
  * 変わらなければ同じものを返す。
  * @param {any} state
@@ -315,7 +310,8 @@ export function syncToday(state, { today, suspended = false, roster, world, user
     if (next.run.phase === 'done') next = beginTodaySeason(next, { ...season, seed: seed + 1 });
     next = { ...next, schedule: restartSchedule(next.schedule, day) };
   }
-  return next.schedule.lastSeen === day ? next : { ...next, schedule: { ...next.schedule, lastSeen: day } };
+  if (next.schedule.lastSeen !== day) next = { ...next, schedule: { ...next.schedule, lastSeen: day } };
+  return planTodayNews(next, { roster, today: day });
 }
 
 /**
@@ -340,7 +336,7 @@ export const isPlayable = (kind) => kind === 'day' || kind === 'late' || kind ==
 export const seeTodayProxy = (state) => (state?.proxy && !state.proxy.seen ? { ...state, proxy: { ...state.proxy, seen: true } } : state);
 
 /** しばらく休む。 @param {any} state */
-export const pauseToday = (state) => ({ ...state, schedule: { ...state.schedule, paused: true } });
+export const pauseToday = (state) => holdTodayNews({ ...state, schedule: { ...state.schedule, paused: true } });
 /**
  * 休みをやめて、今日から日程を引き直す。時計を進めたまま戻していたときも、ここで今の日付に合わせ直す(D:4-5)。
  * @param {any} state @param {string} today
@@ -351,7 +347,7 @@ export const resumeToday = (state, today) => {
 };
 
 /** 対局の曜日を変える。 @param {any} state @param {{ weekday: number, today: string }} options */
-export const setTodayWeekday = (state, { weekday, today }) => ({
+export const setTodayWeekday = (state, { weekday, today }) => holdTodayNews({
   ...state, schedule: changeWeekday(state.schedule, { weekday, today, previous: state.previousDate, playedOn: state.last?.day ?? null }),
 });
 
@@ -439,7 +435,7 @@ export function loadTodayMatch(storage) {
     const parsed = JSON.parse(storage?.getItem(TODAY_MATCH_KEY) ?? 'null');
     if (parsed?.version !== TODAY_MATCH_VERSION || !isDay(parsed.schedule?.date) || !isDay(parsed.schedule?.following) || !isDay(parsed.schedule?.lastSeen)) return null;
     if (parsed.run && parsed.run.phase !== 'done' && !parsed.run.players?.[parsed.run.pending?.opponentId]) return { ...parsed, run: null };
-    return parsed;
+    return repairNews(parsed);
   } catch {
     return null;
   }
