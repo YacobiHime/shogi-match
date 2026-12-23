@@ -3,6 +3,7 @@
 // 時期を持ち、日付の順に進める。プレイヤーの対局の日が来たら止まり、記録を待つ。画面・保存の仕組みに依存しない。
 // 名簿(棋士の世界)は読むだけで書き戻さない(竜王戦・名人戦の期とは別の暦。docs/design/meijin-design.mdの13章の案B)。
 
+import { PLAY_TRAITS } from '../events/play-traits.mjs';
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';
 import { simulateMemberGame } from '../events/ryuo/ryuo-simulation.mjs';
 import { proAutoChance, simulateProAutoGame } from './pro-auto-game.mjs';
@@ -148,7 +149,7 @@ export const proEvent = (id) => PRO_EVENTS.find((event) => event.id === id) ?? n
 
 /** 画面の言葉(U:4。羽音は敬語と「！」なし)。 */
 export const PRO_YEAR_TEXT = Object.freeze({
-  entrySub: '新四段として、4月1日から',
+  entrySub: PLAY_TRAITS['pro-year'],
   lead: '新四段として、4月1日から1年を過ごすよ。カレンダーの対局日に、12の棋戦を指していこう。',
   goal: '予選を勝ち抜き、タイトル戦の舞台へ',
   hananeEntry: '私も今年から四段。同じ予選から始まるよ。上の舞台で会おう。',

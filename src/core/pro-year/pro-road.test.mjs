@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { A2, createKenshukaiCareer } from '../events/kenshukai.mjs';
 import { createShoreikaiCareer } from '../events/shoreikai.mjs';
 import { DISCIPLE_RUN_KEY } from '../disciple/disciple-run.mjs';
+import { PLAY_TRAITS } from '../events/play-traits.mjs';
 import { ROAD_DISCIPLE_KEY, ROAD_STATIONS, peekDisciple, proRoad } from './pro-road.mjs';
 
 const states = (road) => Object.fromEntries(road.stations.map(({ id, state }) => [id, state]));
@@ -11,8 +12,8 @@ describe('棋士の道の地図(docs/design/pro-road-design.md)', () => {
     const road = proRoad({ kenshukai: { career: createKenshukaiCareer() }, shoreikai: { career: createShoreikaiCareer() } });
     expect(road.stations.map(({ id }) => id)).toEqual(['kenshukai', 'shoreikai', 'pro-year', 'disciple']);
     expect(states(road)).toEqual({ kenshukai: 'next', shoreikai: 'open', 'pro-year': 'open', disciple: 'open' });
-    // 記録がないときは0を並べず、何をするところかを言う。
-    for (const [index, station] of road.stations.entries()) expect(station.note).toBe(ROAD_STATIONS[index].lead);
+    // 記録がないときは0を並べず、何をするところかだけを言う。
+    for (const [index, station] of road.stations.entries()) expect(station).toMatchObject({ lead: ROAD_STATIONS[index].lead, note: '' });
     expect(road.stations.some(({ linked }) => linked)).toBe(false);
     expect(proRoad().stations).toHaveLength(4);
     expect(road.here).toBe('kenshukai');
@@ -22,7 +23,8 @@ describe('棋士の道の地図(docs/design/pro-road-design.md)', () => {
     const road = proRoad({ kenshukai: { view: { phase: 'reikai', classLabel: 'D2' }, career: { best: 4 } }, proYear: { head: '2026年度・四段・C級2組' } });
     expect(states(road)).toEqual({ kenshukai: 'going', shoreikai: 'open', 'pro-year': 'going', disciple: 'open' });
     expect(road.stations[0]).toMatchObject({ tag: 'つづき', note: 'D2クラス・挑戦中' });
-    expect(road.stations[2].note).toBe('2026年度・四段・C級2組');
+    // 記録ができても、何をするところかは残す。
+    expect(road.stations[2]).toMatchObject({ lead: PLAY_TRAITS['pro-year'], note: '2026年度・四段・C級2組' });
     expect(road.stations.filter(({ state }) => state === 'next')).toEqual([]);
     expect(road.here).toBe('kenshukai');
   });

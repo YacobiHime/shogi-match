@@ -3,11 +3,14 @@ import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, tea
 
 describe('大会の札の一言', () => {
   it('竜王戦は組・参加期数・竜王の期数・進行中', () => {
-    expect(ryuoCardNote({ group: 6, seasons: 0, titles: 0 }, false)).toBe('6組・参加0期');
+    // 記録がなければ0を並べない(持ち味の1行だけを出す)。
+    expect(ryuoCardNote({ group: 6, seasons: 0, titles: 0 }, false)).toBe('');
+    expect(ryuoCardNote({ group: 6, seasons: 0, titles: 0 }, true)).toBe('6組・進行中');
+    expect(ryuoCardNote({ group: 5, seasons: 2, titles: 0 }, false)).toBe('5組・参加2期');
     expect(ryuoCardNote({ champion: true, group: 1, seasons: 5, titles: 2 }, true)).toBe('竜王・参加5期・竜王2期・進行中');
   });
   it('名人戦はまだ出ていなければ何ができるか', () => {
-    expect(meijinCardNote({ entryClass: 'C2', view: null, careerNo: 0 })).toBe('順位戦から名人へ');
+    expect(meijinCardNote({ entryClass: 'C2', view: null, careerNo: 0 })).toBe('');
     expect(meijinCardNote({ entryClass: 'B1', view: {}, careerNo: 0 })).toBe('B級1組・進行中');
     expect(meijinCardNote({ entryClass: 'meijin', view: { result: {} }, careerNo: 3 })).toBe('名人');
   });

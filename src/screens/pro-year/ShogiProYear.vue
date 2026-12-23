@@ -1842,7 +1842,7 @@ defineExpose({ goBack });
 /* 棋士の1年: 研修会・団体戦の画面の部品(ShogiShoreikai.vue・ShogiTeamBattle.vue・ShogiTournament.vue)を使い、カレンダーと棋戦の表を足す。 */
 .shogi-game .pro-year__mapwrap { display: grid; place-items: center; padding: 0.6rem; overflow-y: auto; }
 .shogi-game .pro-year__intro { display: grid; gap: 0.6rem; width: min(100%, 40rem); }
-.shogi-game .pro-year__lead { margin: 0; color: #fffcf4; font-weight: 800; text-align: center; }
+.shogi-game .pro-year__lead { margin: 0; color: #fffcf4; font-weight: 800; text-align: center; word-break: auto-phrase; text-wrap: balance; }
 /* 奨励会からのデビュー(18章)。四段の免状と同じ金の縁。 */
 .shogi-game .pro-year__origin {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.2rem 0.6rem; margin: 0;

@@ -122,11 +122,11 @@ export function scheduleLine(state, today) {
   }
 }
 
-/** 大会の選択の札の一言。 @param {any} state @param {string} today */
+/** 大会の選択の札の記録。始めていなければ空(持ち味だけを出す)。 @param {any} state @param {string} today */
 export function todayCardNote(state, today) {
   const { kind, days } = todayStatus(state, today);
   switch (kind) {
-    case 'none': return '現実の日付で、週に1局';
+    case 'none': return '';
     case 'paused': return 'お休み中';
     case 'proxy': return '分身の結果を見る';
     case 'day': return `今日が対局日・${gameShort(state.run.pending)}`;

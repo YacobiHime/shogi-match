@@ -14,7 +14,7 @@
       <button type="button" class="pro-road__card" :data-road-station="station.id" :data-road-state="station.state" @click="$emit('open', station.id)">
         <span class="pro-road__piece"><img :src="pieceUrl(station.piece)" alt="" draggable="false"></span>
         <span class="pro-road__name">{{ station.label }}</span>
-        <small class="pro-road__note">{{ station.note }}</small>
+        <small class="pro-road__note"><PlayNote :trait="station.lead" :record="station.note" /></small>
         <span v-if="station.tag" class="pro-road__tag">{{ station.tag }}</span>
       </button>
       <img v-if="map && station.id === road.here" class="pro-road__walker" :src="`${assetBaseUrl}/characters/yakobihime-mini.webp?v=4`" alt="" draggable="false">
@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import type { RoadStation } from "../../core/pro-year/pro-road.mjs";
+import PlayNote from "../parts/PlayNote.vue";
 
 const props = defineProps<{ road: { stations: RoadStation[]; here: string }; assetBaseUrl: string; map?: boolean }>();
 defineEmits<{ open: [id: string] }>();
@@ -57,10 +58,10 @@ const pieceUrl = (piece: string) => `${props.assetBaseUrl}/piece/hitomoji_wood/b
 /* 帯(あそぶのタブ・大会の選択)。駒を1本の道でつなぐ。手にしたつながりは橙の道になる。 */
 .pro-road--strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6em; }
 .pro-road--strip .pro-road__stop { container-type: inline-size; }
-.shogi-game .pro-road--strip .pro-road__card { display: grid; justify-items: center; align-content: center; gap: 0.2em; height: 100%; padding: 0.5em 0.25em; text-align: center; }
+.shogi-game .pro-road--strip .pro-road__card { display: grid; justify-items: center; align-content: center; gap: 0.2em; height: 100%; padding: 0.5em 0.1em; text-align: center; }
 .pro-road--strip { --piece-h: clamp(26px, 2.9em, 52px); }
 .pro-road--strip .pro-road__name { font-size: min(1em, 15cqi); }
-.pro-road--strip .pro-road__note { font-size: min(0.78em, 11cqi); }
+.pro-road--strip .pro-road__note { font-size: max(10.5px, min(0.78em, 11cqi)); letter-spacing: -0.03em; }
 .pro-road--strip .pro-road__stop:not(:last-child)::after {
   content: "";
   position: absolute;

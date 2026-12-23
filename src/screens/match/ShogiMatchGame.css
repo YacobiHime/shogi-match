@@ -5893,8 +5893,8 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "icon name" "icon note";
   justify-items: start;
-  column-gap: 0.7em;
-  padding: 0.6em 0.8em;
+  column-gap: 0.6em;
+  padding: 0.6em;
   border: 2px solid var(--amber);
   background: rgba(43, 70, 91, 0.97);
   box-shadow: 0 4px 0 var(--amber-shadow, #a8652a);
@@ -5902,7 +5902,7 @@
 }
 .shogi-play__card--big .home-icon { grid-area: icon; width: 2.9em; height: 2.9em; }
 .shogi-play__card--big .shogi-play__name { grid-area: name; font-size: 1.35em; }
-.shogi-play__card--big small { grid-area: note; }
+.shogi-play__card--big small { grid-area: note; font-size: max(12px, 0.86em); }
 /* 今日の対局(週に1局の竜王戦): タイトル戦の2枚の下に、横1列で。 */
 .shogi-game .shogi-play__card--today { grid-column: 1 / -1; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; justify-items: start; column-gap: 0.7em; padding: 0.2em 0.8em; border-color: var(--amber); text-align: left; }
 .shogi-play__card--today .home-icon { width: 1.8em; height: 1.8em; }
@@ -5935,9 +5935,18 @@
 .shogi-game .shogi-play__danger button:disabled { color: rgba(207, 216, 222, 0.45); background: none; }
 .shogi-play__danger small { flex-basis: 100%; color: #fffcf4; font-size: 0.82em; text-align: center; }
 
-/* 背の低い縦の画面(小さいスマホ): 小さな札の一言を出さない(9-9)。 */
+/*
+ * 背の低い縦の画面(小さいスマホ): 小さな札の一言を出さない(9-9)。棋士の道の駅は、入る高さがあれば1つだけ出す
+ * (記録があれば記録、なければ持ち味。docs/design/tournament-design.mdの案E)。
+ */
 @media (orientation: portrait) and (max-height: 700px) {
-  .shogi-home--stage :is(.shogi-play__pair .shogi-play__card small, .pro-road--strip .pro-road__note) { display: none; }
+  .shogi-home--stage .shogi-play__pair .shogi-play__card small { display: none; }
+  .shogi-home--stage .shogi-play { --play-trait: none; }
+  /* 下に「やめる」の行が出ているときは、駅の高さが足りない。 */
+  .shogi-home--stage .shogi-play:has(.shogi-play__danger) .pro-road--strip .pro-road__note { display: none; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .shogi-home--stage .pro-road--strip .pro-road__note { display: none; }
 }
 /* 横向き(9-19): メニューは幅を決めて中央に出す。 */
 :is(.shogi-home--wide, .shogi-home--rail) .shogi-stage__sheet { right: 50%; bottom: 50%; left: auto; width: min(480px, 90%); border: 2px solid var(--amber); border-radius: 1.5em; translate: 50% 50%; }
@@ -5952,9 +5961,11 @@
 :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-close { grid-column: 1 / -1; }
 :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-logo { margin: 0; font-size: 1.4em; }
 .shogi-game :is(.shogi-home--low, .shogi-home--rail-low) .shogi-stage__sheet-row { min-height: 46px; padding-block: 0.2em; }
-.shogi-home--low .shogi-play { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1.2fr) auto minmax(min-content, 1fr) auto; gap: 0.4em 1.2em; }
+.shogi-home--low .shogi-play { --play-trait: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1.2fr) auto minmax(min-content, 1fr) auto; gap: 0.4em 1.2em; }
 /* 左の列は、タイトル戦の2枚と今日の対局に、右の見出しの行の高さまで使う(背の低い画面でも溢れない)。 */
 .shogi-home--low .shogi-play__titles { grid-row: 2 / 4; }
+.shogi-game .shogi-home--low .shogi-play__card--big { row-gap: 0; padding-block: 0.3em; }
+.shogi-home--low .shogi-play__card--big small { line-height: 1.25; }
 .shogi-home--low .shogi-play__pair { grid-row: 4; }
 .shogi-home--low .shogi-play__head:nth-of-type(n + 2),
 .shogi-home--low .shogi-play__road,
@@ -5978,6 +5989,7 @@
 /* 駅の印は、すぐ上の見出しに触れないように少し下げる。 */
 .shogi-home--low .pro-road--strip .pro-road__tag { top: -0.45em; line-height: 1.2; }
 .shogi-home--low .shogi-play__tag { line-height: 1.2; }
+.shogi-home--low .shogi-title__tile-badge { font-size: max(12px, 0.68em); }
 .shogi-home--low .shogi-title__tiles--dex .shogi-title__card-info { word-break: auto-phrase; text-wrap: balance; }
 .shogi-game .shogi-home--low .pro-road--strip .pro-road__name { font-size: max(12px, min(1em, 15cqi)); }
 .shogi-game .shogi-home--low .pro-road--strip .pro-road__card { padding-inline: 0.1em; }

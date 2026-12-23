@@ -4,16 +4,17 @@
  * 画面に依存しない。
  */
 import { A2 } from '../events/kenshukai.mjs';
+import { PLAY_TRAITS } from '../events/play-traits.mjs';
 import { kenshukaiCardNote, shoreikaiCardNote } from '../events/tournament-cards.mjs';
 
 /** 師匠の1年の育成の保存の名前(disciple-run.mjsのDISCIPLE_RUN_KEYと同じ。地図のために育成の処理を全部読まないよう、名前だけ持つ)。 */
 export const ROAD_DISCIPLE_KEY = 'yacobihime:shogi-match:disciple:v1';
 
-/** 駅。pieceは目印の駒(歩から始めて王まで。対局の駒の絵を使う)、leadはまだ歩いていないときの1行、linkは次の駅へのつながり(道に添える)。 */
+/** 駅。pieceは目印の駒(歩から始めて王まで。対局の駒の絵を使う)、leadは何をするところかの1行、linkは次の駅へのつながり(道に添える)。 */
 export const ROAD_STATIONS = Object.freeze([
   Object.freeze({ id: 'kenshukai', label: '研修会', piece: 'pawn', lead: 'F2クラスから、A2を目指す', link: 'A2に上がると、奨励会6級へ' }),
   Object.freeze({ id: 'shoreikai', label: '奨励会', piece: 'silver', lead: '入会試験から、四段（プロ）へ', link: '四段になると、そのままデビュー' }),
-  Object.freeze({ id: 'pro-year', label: '棋士の1年', piece: 'rook', lead: '新四段の1年を、対局と暮らしで', link: '弟子がプロになると、対局で会える' }),
+  Object.freeze({ id: 'pro-year', label: '棋士の1年', piece: 'rook', lead: PLAY_TRAITS['pro-year'], link: '弟子がプロになると、対局で会える' }),
   Object.freeze({ id: 'disciple', label: '師匠の1年', piece: 'king', lead: '弟子を育てる。指すのが苦手でも遊べる', link: '' }),
 ]);
 
@@ -35,8 +36,8 @@ export function peekDisciple(storage) {
 }
 
 /**
- * @typedef {{ id: string, label: string, piece: string, note: string, state: 'going' | 'next' | 'done' | 'open', tag: string, link: string, linked: boolean }} RoadStation
- *   linkedは、次の駅へのつながりをもう手にしたか(道を明るくする)。
+ * @typedef {{ id: string, label: string, piece: string, lead: string, note: string, state: 'going' | 'next' | 'done' | 'open', tag: string, link: string, linked: boolean }} RoadStation
+ *   leadは持ち味、noteは記録(なければ空)。linkedは、次の駅へのつながりをもう手にしたか(道を明るくする)。
  */
 
 /**
@@ -86,7 +87,7 @@ export function proRoad({ kenshukai = {}, shoreikai = {}, proYear = null, discip
   const stations = ROAD_STATIONS.map(({ id, label, piece, lead, link }) => {
     const fact = facts[id];
     const state = /** @type {RoadStation['state']} */ (fact.going ? 'going' : next?.id === id ? 'next' : fact.done ? 'done' : 'open');
-    return { id, label, piece, note: fact.note || lead, state, tag: state === 'open' ? '' : ROAD_TAGS[state], link, linked: fact.linked };
+    return { id, label, piece, lead, note: fact.note, state, tag: state === 'open' ? '' : ROAD_TAGS[state], link, linked: fact.linked };
   });
   return { stations, here: (going[0] ?? next)?.id ?? ROAD_STATIONS[ROAD_STATIONS.length - 1].id, says: roadSays({ going, next, last }) };
 }

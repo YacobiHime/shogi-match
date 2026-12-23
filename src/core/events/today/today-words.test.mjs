@@ -75,7 +75,7 @@ describe('今日の対局の札の言葉', () => {
 
   it('大会の選択の札の一言', () => {
     const state = start();
-    expect(todayCardNote(null, '2026-12-22')).toBe('現実の日付で、週に1局');
+    expect(todayCardNote(null, '2026-12-22')).toBe('');
     expect(todayCardNote(state, '2026-12-22')).toBe('次は12月26日');
     expect(todayCardNote(state, '2026-12-26')).toBe('今日が対局日・ランキング戦 1回戦');
     expect(todayCardNote(state, '2026-12-29')).toBe('延期中・あと3日');

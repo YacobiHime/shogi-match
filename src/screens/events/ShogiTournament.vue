@@ -36,7 +36,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">竜王戦</span>
-                <small class="shogi-title__desc">{{ ryuoCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.ryuo" :record="ryuoCardNote" /></small>
               </button>
               <button type="button" class="shogi-title__tile" data-tournament="meijin" @click="chooseMeijin">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -52,7 +52,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">名人戦</span>
-                <small class="shogi-title__desc">{{ meijinCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.meijin" :record="meijinCardNote" /></small>
               </button>
               <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦。ホームの上のシートで開く。 -->
               <button type="button" class="shogi-title__tile shogi-tournament__today-tile" data-tournament="today" @click="emit('today')">
@@ -69,7 +69,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">今日の対局</span>
-                <small class="shogi-title__desc">{{ todayNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.today" :record="todayNote" /></small>
               </button>
             </div>
           </section>
@@ -417,7 +417,7 @@
             <div class="shogi-tournament__logo" data-entry-logo>
               <span class="shogi-tournament__seal" aria-hidden="true">竜</span>
               <strong>竜王戦</strong>
-              <span class="shogi-tournament__logo-no">第{{ inProgress && !reEntry ? seasonNo : entry.no }}期</span>
+              <span class="shogi-tournament__logo-no">第{{ inProgress && !reEntry ? seasonNo : entry.no }}期 {{ PLAY_TRAITS.ryuo }}</span>
             </div>
             <ol class="shogi-tournament__banzuke" aria-label="番付">
               <li v-for="row in banzuke(career.champion ? 0 : career.group)" :key="row.key" :class="{ 'shogi-tournament__banzuke--you': row.you }">
@@ -1107,6 +1107,7 @@ import ShogiShoreikai, { type ShoreikaiView } from "./ShogiShoreikai.vue";
 import ShogiKenshukai, { type KenshukaiView } from "./ShogiKenshukai.vue";
 import ShogiTeamBattle from "./ShogiTeamBattle.vue";
 import { champCardNote, loadChampRecord } from "../../core/problems/tsume-champ-record.mjs";
+import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { meijinCardNote as meijinNote, ryuoCardNote as ryuoNote, teamCardNote as teamNote } from "../../core/events/tournament-cards.mjs";
 import RelayGameList from "../relay/RelayGameList.vue";
 import RelayViewer from "../relay/RelayViewer.vue";
@@ -1133,6 +1134,7 @@ import { nextGoalLine } from "../../core/events/tournament-goals.mjs";
 import { awardLine } from "../../core/events/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
+import PlayNote from "../parts/PlayNote.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "../parts/PowerScouter.vue";
 import { MEASURE_PICKER_ACTION } from "../../core/skill/skill-estimate.mjs";
@@ -1263,7 +1265,7 @@ const props = defineProps({
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
-  /** 今日の対局の札の一言(core/events/today/today-words.mjs)。 */
+  /** 今日の対局の札の記録(core/events/today/today-words.mjs)。始めていなければ空。 */
   todayNote: { type: String, default: "" },
   /** 棋士の道の4つの駅(core/pro-year/pro-road.mjs)。大会の選択に帯で出す。 */
   proRoad: { type: Object as PropType<ReturnType<typeof import("../../core/pro-year/pro-road.mjs").proRoad> | null>, default: null },
@@ -3735,6 +3737,16 @@ onMounted(() => {
   .shogi-game .shogi-tournament__tabs button { min-width: 0; flex: 1 1 calc(50% - var(--tr-gap)); }
 }
 
+/*
+ * 大会の選択。記録が増えて画面より高くなったら、上から並べて送れるようにする(中央ぞろえのままだと、上の見出しが切れて届かない)。
+ * 横向きの画面では、どのタイルも今日の対局と同じ1行(絵・名前・持ち味と記録)にして、高さを抑える。
+ */
+.shogi-game .shogi-home.shogi-home--title.shogi-tournament-home { align-content: safe center; overflow-y: auto; }
+.shogi-game .shogi-tournament-home .shogi-title__desc { font-size: max(10.5px, 0.75em); line-height: 1.25; text-align: right; word-break: auto-phrase; text-wrap: balance; }
+@media (orientation: landscape) {
+  .shogi-game .shogi-tournament-home :is(.shogi-tournament__title-tiles, .shogi-tournament__soon-tiles) .shogi-title__tile { grid-template-areas: "icon label desc"; grid-template-columns: auto auto minmax(0, 1fr); min-height: max(3.6em, 44px); padding-block: 0.3em; }
+  .shogi-game .shogi-tournament-home .shogi-title__desc { justify-self: end; }
+}
 /* 大会の選択。タイトル戦の2枚は同じ大きさで横並びにする。記録と準備中の大会は別の段。 */
 .shogi-game .shogi-tournament-home .shogi-tournament__title-tiles,
 .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3760,6 +3772,11 @@ onMounted(() => {
 .shogi-game .shogi-tournament__world-reset small { color: #c9d6e2; font-size: 0.8em; text-align: center; }
 /* 左上の戻るボタンと、タイトルが重ならないよう、上を空ける。 */
 .shogi-game .shogi-home.shogi-home--title.shogi-tournament-home { padding-top: max(4rem, env(safe-area-inset-top)); }
+/* 横向きは、戻るボタンの下に来るのが左の列だけなので、右の札は上から使う(空けるのは左の列)。 */
+@media (orientation: landscape) {
+  .shogi-game .shogi-home.shogi-home--title.shogi-tournament-home { padding-top: max(0.9rem, env(safe-area-inset-top)); }
+  .shogi-game .shogi-tournament-home .shogi-title__hero { padding-top: 3.1rem; }
+}
 .shogi-game .shogi-tournament-home .shogi-title__logo {
   font-family: var(--tr-mincho, "Yu Mincho", "Hiragino Mincho ProN", serif);
   letter-spacing: 0.12em;
@@ -4557,6 +4574,9 @@ onMounted(() => {
   line-height: 1.1;
   text-shadow: 0 4px 0 var(--tr-red), 0 8px 0 var(--tr-shadow);
 }
+/* 竜王戦は、山の道の上に題字が重なるので、下の1行だけ地を敷く。 */
+.shogi-game .shogi-tournament__logo[data-entry-logo]::after { content: ""; order: 1; flex-basis: 100%; }
+.shogi-game .shogi-tournament__logo[data-entry-logo] .shogi-tournament__logo-no { order: 2; flex-basis: auto; margin-inline: 1rem; padding: 0.1em 0.9em; border-radius: 0.3em; background: rgba(20, 32, 46, 0.86); }
 .shogi-game .shogi-tournament__logo-no { flex-basis: 100%; text-align: center; color: var(--tr-gold); font-size: 1.05em; font-weight: 900; text-shadow: 0 2px 0 var(--tr-shadow); }
 /* 番付(竜王・1組〜6組)。山の左に、木の札のように縦に並べる。 */
 .shogi-game .shogi-tournament__banzuke {

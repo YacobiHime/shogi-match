@@ -1,5 +1,5 @@
 /**
- * 大会の札の一言(いまどこまでか)。大会の選択の画面(ShogiTournament.vue)と、
+ * 大会の札の記録(いまどこまでか)。竜王戦と名人戦は、まだ出ていなければ空(持ち味の1行だけを出す。play-traits.mjs)。大会の選択の画面(ShogiTournament.vue)と、
  * スマホのホームの「あそぶ」のタブ(docs/design/home-roadmap-design.mdの9章)で同じ言葉を出す。
  * 画面・保存に依存しない。渡す値は、どちらも対局画面が持っている大会の記録と画面の形。
  */
@@ -8,24 +8,25 @@ import { CLASSES as KENSHUKAI_CLASSES } from './kenshukai.mjs';
 const MEIJIN_CLASS_LABELS = { C2: 'C級2組', C1: 'C級1組', B2: 'B級2組', B1: 'B級1組', A: 'A級' };
 
 /**
- * 竜王戦の札。組か竜王、参加した期の数、竜王の期数、期の途中か。
+ * 竜王戦の札。組か竜王、参加した期の数、竜王の期数、期の途中か。まだ出ていなければ空。
  * @param {{ champion?: boolean, group?: number, seasons?: number, titles?: number }} career
  * @param {boolean} inProgress
  */
 export function ryuoCardNote(career, inProgress) {
   const status = career.champion ? '竜王' : `${career.group}組`;
-  const progress = inProgress ? '・進行中' : '';
-  return `${status}・参加${career.seasons ?? 0}期${career.titles ? `・竜王${career.titles}期` : ''}${progress}`;
+  const seasons = career.seasons ?? 0;
+  if (!seasons && !inProgress) return '';
+  return `${status}${seasons ? `・参加${seasons}期` : ''}${career.titles ? `・竜王${career.titles}期` : ''}${inProgress ? '・進行中' : ''}`;
 }
 
 /**
- * 名人戦の札。順位戦のクラスか名人と、期の途中か。まだ出ていなければ何ができるか。
+ * 名人戦の札。順位戦のクラスか名人と、期の途中か。まだ出ていなければ空。
  * @param {{ entryClass: string, view?: { result?: unknown } | null, careerNo?: number }} input
  */
 export function meijinCardNote({ entryClass, view = null, careerNo = 0 }) {
   const cls = entryClass === 'meijin' ? '名人' : MEIJIN_CLASS_LABELS[entryClass] ?? '';
   const progress = view && !view.result ? '・進行中' : '';
-  return careerNo || progress ? `${cls}${progress}` : '順位戦から名人へ';
+  return careerNo || progress ? `${cls}${progress}` : '';
 }
 
 /**

@@ -319,11 +319,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-23: 大会と棋士の1年の持ち味を、入口に1行ずつ書いた（言葉は`src/core/events/play-traits.mjs`の1か所。`docs/design/tournament-design.md`の案E）。
 - 2026-12-23: 「今日の対局」（現実の日付で週に1局ずつ進む竜王戦）を作った（`docs/design/today-match-design.md`の9章）。8章の5（ほかの棋士の結果のおしらせ）と名人戦などは、ユーザーが遊んでから。節目の場面はユーザーの台本待ち（置き場所は9-3）。
 - 2026-12-22: 今までの形のホームから戻す道（左の列の「メニュー」・コレクションの着せ替え・設定の大きなボタン）と、「意見を送る」の大きなボタン（`docs/design/home-roadmap-design.md`の9-23）。
 - 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）、大きな相棒のホームの残り（スマホの横・おしらせを指で送る・まなぶの「強くなる道」・相棒の顔。`home-roadmap-design.md`の9-22）。
 - 2026-12-22: `src/core`・画面・`scripts`・`docs`を分野のフォルダに分けた（中身は変えず移しただけ。`docs/structure-review.md`の7-4）。
-- 2026-12-22: 6つの大会を同じ形の部品にし、戻る操作の画面の一覧を1つにした（`docs/design/tournament-parts-design.md`。団体戦に難易度の札が出ない不具合なども直した）。
 
 ### 次の候補
 

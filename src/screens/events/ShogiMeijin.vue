@@ -21,7 +21,7 @@
         <div class="shogi-tournament__logo" data-meijin-logo>
           <span class="shogi-tournament__seal" aria-hidden="true">名</span>
           <strong>名人戦</strong>
-          <span class="shogi-tournament__logo-no">第{{ inProgress ? view?.no : entryNo }}期 順位戦から名人へ</span>
+          <span class="shogi-tournament__logo-no">第{{ inProgress ? view?.no : entryNo }}期 {{ PLAY_TRAITS.meijin }}</span>
         </div>
       </div>
       <section class="shogi-tournament__hud" aria-label="エントリー">
@@ -364,6 +364,7 @@ import PowerScouter from "../parts/PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import { MEASURE_PICKER_ACTION } from "../../core/skill/skill-estimate.mjs";
 import { CLASS_LABELS, CLASS_RULES, MEIJIN_OUTCOME_TEXT, MEIJIN_SCALES, meijinGoalLine, meijinScale } from "../../core/events/meijin.mjs";
+import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { meijinClimb } from "../../core/events/meijin-climb.mjs";
 import { meijinFinalDay } from "../../core/events/meijin-final-day.mjs";
 import { meijinMilestone } from "../../core/events/meijin-milestone.mjs";
@@ -594,7 +595,7 @@ const entryTalk = computed(() => {
   // 羽音が本当に同じクラスにいるときだけ、一言添える(羽音が昇級したあとも「同じクラス」と言わない)。
   const rival = props.rivalClass && props.rivalClass === props.entryClass ? "。羽音さんも同じクラスだよ" : "";
   switch (props.entryClass) {
-    case "C2": return `新四段は、C級2組から。同じ勝ち数なら順位が上の人が上になるから、1局も落とせないね${rival}`;
+    case "C2": return `新四段は、C級2組から。同じ勝ち数なら順位が上の人が上になるから、1つでも多く勝とうね${rival}`;
     case "A": return `A級は10人の総当たり。1位になれば名人への挑戦！ 将棋界でいちばん長い1年だよ${rival}`;
     case "meijin": return props.rivalClass === "A" ? "名人として、A級を勝ち抜いた挑戦者を迎え撃とう。A級には羽音さんもいるよ" : "名人として、A級を勝ち抜いた挑戦者を迎え撃とう";
     default: return `${CLASS_LABELS[props.entryClass]}。1つずつ上がっていけば、いつか名人に届くよ${rival}`;

@@ -460,17 +460,17 @@
                 <span v-if="playRyuoGoing" class="shogi-play__tag">つづき</span>
                 <HomeIcon name="tournament" />
                 <span class="shogi-play__name">竜王戦</span>
-                <small>{{ playCardNotes.ryuo }}</small>
+                <small><PlayNote :trait="PLAY_TRAITS.ryuo" :record="playCardNotes.ryuo" /></small>
               </button>
               <button type="button" class="shogi-play__card shogi-play__card--big" data-tournament="meijin" @click="openTournamentFromPlay('meijin')">
                 <span v-if="playMeijinGoing" class="shogi-play__tag">つづき</span>
                 <HomeIcon name="meijin" />
                 <span class="shogi-play__name">名人戦</span>
-                <small>{{ playCardNotes.meijin }}</small>
+                <small><PlayNote :trait="PLAY_TRAITS.meijin" :record="playCardNotes.meijin" /></small>
               </button>
               <!-- 今日の対局(docs/design/today-match-design.md)。札の出ないスマホの横や、しばらく休んだあとも、ここから開ける。 -->
               <button type="button" class="shogi-play__card shogi-play__card--today" data-tournament="today" @click="todayMatch.open()">
-                <HomeIcon name="tournament" /><span class="shogi-play__name">今日の対局</span><small>{{ todayMatch.note.value }}</small>
+                <HomeIcon name="tournament" /><span class="shogi-play__name">今日の対局</span><small><PlayNote :trait="PLAY_TRAITS.today" :record="todayMatch.note.value" /></small>
               </button>
             </div>
             <div class="shogi-play__pair">
@@ -3546,6 +3546,8 @@ import HomeClassic from "../home/HomeClassic.vue";
 import HomeLobby from "../home/HomeLobby.vue";
 import PowerScouter from "../parts/PowerScouter.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
+import PlayNote from "../parts/PlayNote.vue";
+import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { kenshukaiCardNote, meijinCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "../../core/events/tournament-cards.mjs";
 import { champCardNote, champTitle, loadChampRecord, longMateWins } from "../../core/problems/tsume-champ-record.mjs";
 import { peekDisciple, proRoad } from "../../core/pro-year/pro-road.mjs";
