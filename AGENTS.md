@@ -94,7 +94,7 @@
 | 大会の部品（どの大会も同じ流れで始め・記録し・やめる。足し方は3章） | `src/core/events/parts/`、対局画面の`tournamentHosts` | `tournament-parts-design.md` |
 | 竜王戦・名人戦・棋士の世界 | `src/core/events/ryuo/ryuo*.mjs`・`src/core/events/meijin.mjs`・`src/core/world/tournament-world.mjs`・`src/core/match/time-control.mjs`・`match-stage.mjs`・`match-presence.mjs`、`src/screens/events/ShogiTournament.vue`・`ShogiMeijin.vue` | `tournament-design.md`・`meijin-design.md`・`tournament-strength-spread-design.md`・`tournament-match-presence-design.md`・`player-abilities-design.md`・`player-world-note-design.md` |
 | 中継（観戦）・本局 | `src/core/relay/relay-*.mjs`・`src/core/ai/engine-game.mjs`、`src/screens/relay/RelayViewer.vue`・`RelayLivePanel.vue` | `tournament-relay-design.md` |
-| 今日の対局（現実の日付で週に1局の竜王戦） | `src/core/events/today/today-*.mjs`・`src/composables/match/useTodayMatch.ts`、`src/screens/events/TodayMatchSheet.vue`・`src/screens/home/TodayBanner.vue`（ドットの字`src/data/dot-letters.mjs`は`scripts/build/build-dot-letters.mjs`で作る） | `today-match-design.md` |
+| 今日の対局（現実の日付で週に1局の竜王戦・ほかの棋士の結果） | `src/core/events/today/today-*.mjs`・`src/data/today-news-lines.mjs`・`src/composables/match/useTodayMatch.ts`、`src/screens/events/TodayMatchSheet.vue`・`src/screens/home/TodayBanner.vue`（ドットの字`src/data/dot-letters.mjs`は`scripts/build/build-dot-letters.mjs`で作る） | `today-match-design.md` |
 | ペア将棋（相棒と1手ずつ交代で指す2対2） | `src/core/events/pair/pair-*.mjs`・`src/data/pair-lines.mjs`・`src/composables/match/usePairMatch.ts`、`src/screens/events/PairSheet.vue`・`PairTurns.vue` | `pair-shogi-design.md` |
 | 寄せの記録・観戦記・自分の対局の中継 | `src/core/match/mate-finish.mjs`・`src/core/relay/game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
 | タイトル戦の二日制・封じ手 | `src/core/match/title-day.mjs`、`src/screens/match/TitleDaySheet.vue`・`SealBreak.vue` | `title-match-day-design.md`・`seal-break-design.md` |
@@ -323,7 +323,7 @@ git diff --check
 
 - 2026-12-23: 相棒と1手ずつ交代で指す「ペア将棋」を作った（1局だけと、4組の勝ち抜きのペア杯。`docs/design/pair-shogi-design.md`の8章）。強さは自動対局で合わせただけなので、ユーザーが遊んでから直す（`pair-choice.mjs`の`PAIR_MATE_OFFSETS`と`pair-cup.mjs`の`pairRivalExtra`）。
 - 2026-12-23: 大会と棋士の1年の持ち味を、入口に1行ずつ書いた（言葉は`src/core/events/play-traits.mjs`の1か所。`docs/design/tournament-design.md`の案E）。
-- 2026-12-23: 「今日の対局」（現実の日付で週に1局ずつ進む竜王戦）を作った（`docs/design/today-match-design.md`の9章）。8章の5（ほかの棋士の結果のおしらせ）と名人戦などは、ユーザーが遊んでから。節目の場面はユーザーの台本待ち（置き場所は9-3）。
+- 2026-12-23: 「今日の対局」（現実の日付で週に1局ずつ進む竜王戦）を作った（`docs/design/today-match-design.md`の9章）。名人戦などは、ユーザーが遊んでから。節目の場面はユーザーの台本待ち（置き場所は9-3）。
 - 2026-12-22: 今までの形のホームから戻す道（左の列の「メニュー」・コレクションの着せ替え・設定の大きなボタン）と、「意見を送る」の大きなボタン（`docs/design/home-roadmap-design.md`の9-23）。
 - 2026-12-22: やりたいことリストから順に作る（続き）。名人戦の足場・判子・最終局の一斉対局・五重塔を登る演出と、「つぎはこれ」の名人戦（`docs/design/meijin-design.md`の17章）、ホームの時刻の色（`home-roadmap-design.md`の9-21）、対局中のスカウター（`power-scouter-design.md`の4章）、弟子が定跡の分かれを覚える（`custom-opening-design.md`の14章）、大きな相棒のホームの残り（スマホの横・おしらせを指で送る・まなぶの「強くなる道」・相棒の顔。`home-roadmap-design.md`の9-22）。
 
