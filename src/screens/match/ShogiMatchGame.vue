@@ -7311,7 +7311,7 @@ const highlights = useHighlightCards({ storage: browserStorage, homeShown: () =>
  */
 const greeting = useGreeting({
   enabled: () => normalizedMode.value === "cpu" && matchStarted.value && !tutorialMatch.value && !researchMatch.value && !measureMode.value && !measureSession.value
-    && ![RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL].includes(learningStartLabel.value),
+    && !practiceStart(),
   live: () => active.value && !reviewMode.value && !result.value,
   ply: () => moveCount.value,
   rivalMove: () => lastRivalMove(record.value.current, reverseColor(humanColor.value)),
@@ -7344,9 +7344,8 @@ const greeting = useGreeting({
 /** 終局した対局の名場面を札に残す。大会の節目が決まったあとに呼ぶ(相手と回戦は、対局を始めたときの舞台から取る)。 */
 function recordHighlights(matchResult: MatchResult, won: boolean) {
   const stage = matchStage.value;
-  const fromScene = [RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL].includes(learningStartLabel.value);
   highlights.finish({
-    own: normalizedMode.value === "cpu" && !researchMatch.value && !tutorialMatch.value && !measureMode.value && !fromScene
+    own: normalizedMode.value === "cpu" && !researchMatch.value && !tutorialMatch.value && !measureMode.value && !practiceStart()
       && (matchKind.value !== "normal" || matchInitialSfen.value === STANDARD_SFEN),
     won, checkmate: matchResult.reason === "checkmate",
     opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
@@ -10562,6 +10561,8 @@ const RETRY_START_LABEL = "敗着の前から";
 const ENDGAME_START_LABEL = "終盤戦";
 /** 名場面の札から指した対局の開始局面の名前。「もう一局」で同じ場面から始め直す目印にもする(docs/design/highlight-card-design.mdの4-3)。 */
 const HIGHLIGHT_START_LABEL = "名場面から";
+/** 途中の局面から何度でも指せる練習か。大会の1局は、札が同じ「終盤戦」でも(今週のお祭りの終盤戦の週)練習にしない。 */
+const practiceStart = () => matchKind.value !== "tournament" && [RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL].includes(learningStartLabel.value);
 
 /**
  * タイトル画面の「終盤戦」。名局の終盤の局面から、おすすめの強さのCPUとすぐ1局指す(core/match/endgame-start.mjs)。

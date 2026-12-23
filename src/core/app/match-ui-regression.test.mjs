@@ -1229,8 +1229,10 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/highlights: highlights\.snapshot\(\),/);
     expect(source).toMatch(/highlights\.restore\(snapshot\.highlights, moves\.length\);/);
     // 測る・習う・調べる対局と、同じ局面を何度でも指せる対局(敗着の前・終盤戦・札から)は残さない。
-    expect(source).toMatch(/\[RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL\]\.includes\(learningStartLabel\.value\)/);
-    expect(source).toMatch(/!researchMatch\.value && !tutorialMatch\.value && !measureMode\.value && !fromScene/);
+    // 今週のお祭りの「終盤戦の週」は大会の1局なので、札の名前が同じでも残し、礼もできる。
+    expect(source).toMatch(/practiceStart = \(\) => matchKind\.value !== "tournament" && \[RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL\]\.includes\(learningStartLabel\.value\)/);
+    expect(source).toMatch(/!researchMatch\.value && !tutorialMatch\.value && !measureMode\.value && !practiceStart\(\)/);
+    expect(source).toMatch(/useGreeting\(\{\s*enabled: [\s\S]{0,260}?&& !practiceStart\(\),/);
     // 結果の窓は、どちらの窓でも1行。
     expect(source.match(/data-result-highlight/g)).toHaveLength(2);
   });

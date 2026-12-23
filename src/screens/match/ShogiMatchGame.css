@@ -5360,6 +5360,12 @@
     grid-row: 1 / span 20;
     align-content: start;
   }
+  /* 大会の結果の窓は「次にすること」のまとまりを持たないので、ボタンの列をそのまま右へ。言葉が増えても、ボタンが下へ押し出されない。 */
+  .shogi-game__result[data-tournament-result] .shogi-game__result-actions {
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    align-content: start;
+  }
   .shogi-game__result-panel > p { margin-top: 0.35em; margin-bottom: 0; }
   .shogi-game__result h2 { font-size: 2em; }
   .shogi-game__result-panel > .shogi-game__rematch--primary,
