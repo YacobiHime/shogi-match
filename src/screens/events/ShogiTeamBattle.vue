@@ -172,6 +172,7 @@
           <p class="team-battle__result-label" :class="{ 'team-battle__result-label--win': view.result?.place === 1 }">{{ view.result?.label }}</p>
           <p class="team-battle__result-team">{{ view.team?.name }}</p>
           <p v-if="view.champion && view.result?.place !== 1" class="team-battle__result-note">優勝は{{ view.champion.name }}</p>
+          <button v-if="hallGames.length && engineFactory" type="button" class="team-battle__hall-open" data-team-hall-open @click="hallOpen = true">最後の試合の大盤解説会</button>
         </div>
 
         <!-- 高校の3つの段階の道(地区大会 → 県大会 → 全国大会。15章の9) -->
@@ -237,8 +238,10 @@
             </li>
           </ul>
           <!-- 棋力スカウター(docs/design/power-scouter-design.md)。自分の次の相手の戦闘力を測る。 -->
-          <p v-if="pendingOpponent" class="team-battle__scout">
-            <PowerScouter ref="scouter" :opponent-name="pendingOpponent.name" :opponent-level="pendingOpponent.level" :user-level="userLevel" :user-name="playerName || 'あなた'" />
+          <!-- 左は、直前の試合の仲間の局を見る入口(docs/design/board-commentary-event-design.mdの9-3)。行を増やさないよう、スカウターと同じ行に置く。 -->
+          <p v-if="pendingOpponent || hallGames.length" class="team-battle__scout">
+            <button v-if="hallGames.length && engineFactory" type="button" class="team-battle__hall-open" data-team-hall-open @click="hallOpen = true">前の試合の大盤解説会</button>
+            <PowerScouter v-if="pendingOpponent" ref="scouter" :opponent-name="pendingOpponent.name" :opponent-level="pendingOpponent.level" :user-level="userLevel" :user-name="playerName || 'あなた'" />
           </p>
         </div>
 
@@ -359,6 +362,16 @@
       </div>
     </div>
 
+    <!-- 直前の試合の仲間の局を、大盤解説会(中継の画面)で見る。結果発表で見ないで閉じた人のため。中継を閉じると、ここへ戻る。 -->
+    <div v-if="hallOpen && hallGames.length" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="大盤解説会" data-team-hall-sheet @click.self="hallOpen = false">
+      <div class="shogi-tournament__sheet-panel shogi-tournament__detail team-battle__hall-sheet">
+        <h2>大盤解説会<small>{{ career.current?.finale?.label }}</small></h2>
+        <p>仲間の局を、会場のお客さんと次の一手を当て合いながら見られます。</p>
+        <TeamHallLinks ref="hallLinks" :games="hallGames" named @watch="emit('watch', $event)" />
+        <button ref="hallCloseEl" type="button" class="shogi-tournament__sub shogi-tournament__sheet-close" data-team-hall-close @click="hallOpen = false">閉じる</button>
+      </div>
+    </div>
+
     <!-- 試合の結果発表(19章)。自分が先に終わったら仲間の盤を見守り、3局がそろったら1席ずつ明かす。節目の場面はそのあと。 -->
     <TeamFinale
       v-if="finaleView && !scene"
@@ -366,10 +379,13 @@
       ref="finaleEl"
       :view="finaleView"
       :boards="finaleBoardList"
+      :halls="hallGames"
+      :covered="covered"
       :engine-factory="engineFactory"
       :momoka-call="momokaCall"
       :player-name="playerName === 'あなた' ? '' : playerName"
       :asset-base-url="assetBaseUrl"
+      @watch="emit('watch', $event)"
       @done="emit('finale-seen')"
     />
     <!-- 表彰式(20章)。段階の終わりに、試合の結果発表のあと、節目の場面の前。 -->
@@ -440,6 +456,7 @@ import PickFrame from "../parts/PickFrame.vue";
 import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
 import TeamMemberSheet from "./TeamMemberSheet.vue";
 import TeamFinale from "./TeamFinale.vue";
+import TeamHallLinks from "./TeamHallLinks.vue";
 import TeamCeremony from "./TeamCeremony.vue";
 import TeamNewspaper from "./TeamNewspaper.vue";
 import RyuoBracket, { type BracketView } from "./RyuoBracket.vue";
@@ -458,7 +475,7 @@ import {
   teamEntryMembers, teamPlayerStatus,
 } from "../../core/events/team/team-battle.mjs";
 import { portraitUrl, teamMomentFor, teamScene } from "../../core/events/team/team-story.mjs";
-import { finaleBoards, teamFinaleView } from "../../core/events/team/team-finale.mjs";
+import { finaleBoards, teamFinaleView, teamHallGames } from "../../core/events/team/team-finale.mjs";
 import { teamCeremonyView } from "../../core/events/team/team-ceremony.mjs";
 import { championNewspaper, interviewScene, pendingCelebration, teamStreak, trophyShelf } from "../../core/events/team/team-celebration.mjs";
 import type { EngineFactory } from "../../composables/match/analysisEngines";
@@ -501,6 +518,8 @@ const props = defineProps({
   backLabel: { type: String, default: "戻る" },
   /** 結果発表で仲間の盤を見守るときに棋譜を作るエンジン(中継と同じ)。なければ見守らずに結果発表。 */
   engineFactory: { type: Function as PropType<(() => Promise<EngineFactory>) | null>, default: null },
+  /** 上に中継の画面を重ねているか。 */
+  covered: { type: Boolean, default: false },
   /** 賞状帳(表彰式で渡す賞状を開く。20章)。 */
   awards: { type: Array as PropType<SeasonAwardData[]>, default: () => [] },
 });
@@ -529,6 +548,9 @@ const emit = defineEmits<{
   "scene-seen": [id: string];
   /** 試合の結果発表を見た(19章)。 */
   "finale-seen": [];
+  /** 仲間の局を大盤解説会(中継の画面)で見る。specは中継の項目。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  watch: [spec: any];
   /** 表彰式を見た(20章)。 */
   "ceremony-seen": [];
   /** 優勝インタビューと号外を終えた(21章)。答えのidを渡す。 */
@@ -562,6 +584,13 @@ if (!props.view && !props.career.invited?.school) sceneId.value = "invite-school
 const finaleEl = ref<{ goBack: () => boolean } | null>(null);
 const finaleView = computed(() => teamFinaleView(props.career.current, { playerName: props.playerName === "あなた" ? "" : props.playerName, momokaCall: props.momokaCall }));
 const finaleBoardList = computed(() => finaleBoards(props.career.current));
+/** 直前の試合の、大盤解説会で見られる仲間の局(docs/design/board-commentary-event-design.mdの9-3)。 */
+const hallGames = computed(() => teamHallGames(props.career.current));
+const hallOpen = ref(false);
+const hallCloseEl = ref<HTMLButtonElement | null>(null);
+const hallLinks = ref<{ focusLast: () => void } | null>(null);
+watch(hallOpen, (open) => { if (open) void nextTick(() => hallCloseEl.value?.focus()); });
+watch(() => props.covered, (covered) => { if (!covered) void nextTick(() => hallLinks.value?.focusLast()); });
 
 // ---- 表彰式(20章)。結果発表を見てから、節目の場面の前に。
 const ceremonyEl = ref<{ goBack: () => boolean } | null>(null);
@@ -927,6 +956,7 @@ function goBack() {
   }
   else if ((newPaper.value || readPaper.value) && paperEl.value) paperEl.value.goBack();
   else if (shelfOpen.value) closeShelf();
+  else if (hallOpen.value) hallOpen.value = false;
   else if (statusId.value) statusId.value = "";
   else if (schoolId.value) schoolId.value = "";
   else if (picker.value) picker.value = "";
@@ -940,6 +970,12 @@ defineExpose({ goBack });
 
 // 入口のキー(↑↓で形式を選ぶ・Enterで決定・Escで戻る。ストーリー選択と同じ。docs/design/story-mode-design.mdの3章の4)。
 function onEntryKeydown(event: KeyboardEvent) {
+  if (props.covered) return;
+  if (hallOpen.value && event.key === "Escape" && !event.defaultPrevented) {
+    event.preventDefault();
+    hallOpen.value = false;
+    return;
+  }
   // 仲間のステータスは、大会中でもEscで閉じる。
   if (statusId.value && event.key === "Escape" && !event.defaultPrevented) {
     event.preventDefault();
@@ -1074,7 +1110,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onEntryKeydown));
 .shogi-game .team-battle__board b { text-align: center; }
 .shogi-game .team-battle__board--you { background: rgba(241, 165, 76, 0.18); }
 /* 相手の名前と表の学校名は押してステータス・学校のシートを開く(20章)。見た目は文字のまま、下線で押せると分かる */
-.shogi-game .team-battle__scout { display: flex; justify-content: flex-end; margin: 0.4rem 0 0; }
+.shogi-game .team-battle__scout { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0; }
+.shogi-game .team-battle__hall-open {
+  min-height: 44px; padding: 0.2rem 0.9rem; border: 0.1rem solid rgba(255, 252, 244, 0.45); border-radius: 999px; color: #fffcf4; background: transparent;
+  font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+}
+.shogi-game .team-battle__scout .team-battle__hall-open { margin-right: auto; }
+.shogi-game .team-battle__hall-sheet h2 { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; font-size: 1.15rem; }
+.shogi-game .team-battle__hall-sheet h2 small { color: #cfd8de; font-size: 0.78rem; }
+.shogi-game .team-battle__hall-sheet p { margin: 0; line-height: 1.6; word-break: auto-phrase; }
 .shogi-game .team-battle__opponent, .shogi-game .team-battle__school-link {
   min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; color: inherit; background: transparent; box-shadow: none;
   font: inherit; text-align: left; text-decoration: underline dotted rgba(255, 252, 244, 0.55); text-underline-offset: 0.2em; cursor: pointer;

@@ -452,7 +452,7 @@ const saved = loadView();
 const players = computed<Record<Side, any>>(() => ({ black: props.spec.black, white: props.spec.white }));
 const cast = relayCast({ spec: props.spec, pool: props.pool, oshiId: props.oshiId || null });
 const script = createRelayScript({ spec: { ...props.spec, news: props.news }, cast, oshiId: props.oshiId || null, nextId: props.nextId || null });
-const control = relayTimeControl({ event: props.spec.event, kind: props.spec.kind });
+const control = props.spec.control ?? relayTimeControl({ event: props.spec.event, kind: props.spec.kind });
 
 // ---- 棋譜(作られた分)と、台本に足した分
 const entries = shallowRef<RelayMoveEntry[]>([]);
@@ -937,7 +937,7 @@ const currentTimeText = computed(() => {
   return `考慮${thinkTimeText(entry.time)}・${day}${clockText(point.clock)}`;
 });
 const startClockText = computed(() => `${control.days > 1 ? "1日目 " : ""}${clockText(control.start)} 開始`);
-const timeControlText = computed(() => `持ち時間 各${control.main / 3600}時間${control.days > 1 ? "・2日制" : ""}`);
+const timeControlText = computed(() => `持ち時間 各${thinkTimeText(control.main)}${control.days > 1 ? "・2日制" : ""}`);
 
 /** 指し手の表記の控え(棋譜の欄と手の行で共通)。 */
 const textCache = new Map<number, string>();

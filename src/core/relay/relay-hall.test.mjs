@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HALL_GUESTS, HALL_LIMIT, HALL_ROUNDS, YOU, addHallRound, drawText, endHall, hallAnswers, hallDraw, hallGuests, hallMarks, hallOf, hallOpens,
+  HALL_GUESTS, HALL_LIMIT, HALL_ROUNDS, YOU, addHallRound, drawText, endHall, hallAnswers, hallDraw, hallGameLabel, hallGuests, hallMarks, hallOf, hallOpens,
   hallQuote, hallRoundIndex, readHalls,
 } from './relay-hall.mjs';
 import { QUIZ_KEY, loadQuiz, quizChoices, quizSpots, saveQuiz, scoreQuiz } from './relay-fun.mjs';
@@ -40,14 +40,32 @@ function realRounds() {
 }
 
 describe('会を開く中継', () => {
-  it('竜王戦と名人戦だけ。自分の対局と解説の仕事では開かず、分身の対局では開く', () => {
+  it('竜王戦・名人戦・棋士の1年・高校の団体戦。自分の対局と解説の仕事では開かず、分身の対局では開く', () => {
     expect(hallOpens({ key: 'a', event: 'ryuo' })).toBe(true);
     expect(hallOpens({ key: 'a', event: 'meijin', tags: { self: true } })).toBe(true);
     expect(hallOpens({ key: 'a', event: 'ryuo', tags: { mine: true } })).toBe(false);
     expect(hallOpens({ key: 'a', event: 'ryuo' }, { job: { quizzes: 6 } })).toBe(false);
-    expect(hallOpens({ key: 'a', event: 'team' })).toBe(false);
-    expect(hallOpens({ key: 'a', event: 'pro-year' })).toBe(false);
+    expect(hallOpens({ key: 'a', event: 'team' })).toBe(true);
+    expect(hallOpens({ key: 'a', event: 'team', tags: { mine: true } })).toBe(false);
+    expect(hallOpens({ key: 'a', event: 'pro-year', kind: 'finals' })).toBe(true);
+    // 大盤解説の仕事・勝負どころから指す局の下ごしらえ・自分の対局。
+    expect(hallOpens({ key: 'a', event: 'pro-year' }, { job: { quizzes: 5 } })).toBe(false);
+    expect(hallOpens({ key: 'a', event: 'pro-year', kind: 'cut' })).toBe(false);
+    expect(hallOpens({ key: 'a', event: 'pro-year', tags: { mine: true } })).toBe(false);
+    // 師匠の1年(弟子を見守る場)など、ほかの中継。
+    for (const event of ['disciple', 'kenshukai', 'shoreikai', 'toString', '', undefined]) expect(hallOpens({ key: 'a', event }), event).toBe(false);
+    expect(hallOpens({ key: '', event: 'ryuo' })).toBe(false);
     expect(hallOpens(null)).toBe(false);
+  });
+});
+
+describe('色紙に書く対局の名前', () => {
+  it('棋戦の名前を付け、もう入っていれば重ねない', () => {
+    expect(hallGameLabel({ event: 'ryuo', label: '6組 決勝' })).toBe('竜王戦 6組 決勝');
+    expect(hallGameLabel({ event: 'meijin', label: '名人戦七番勝負 第3局' })).toBe('名人戦七番勝負 第3局');
+    expect(hallGameLabel({ event: 'pro-year', label: '名人戦第3局' })).toBe('棋士の1年 名人戦第3局');
+    expect(hallGameLabel({ event: 'team', label: '県大会 決勝 主将戦' })).toBe('団体戦 県大会 決勝 主将戦');
+    expect(hallGameLabel({ event: 'ryuo' })).toBe('竜王戦');
   });
 });
 

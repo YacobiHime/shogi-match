@@ -132,6 +132,27 @@ export function finaleBoards(run) {
   return peekBoardsOf(run, boards, finale.id);
 }
 
+/** 解説で名前に添える学年(「2年・研修会員」は「2年生」。「天鷺羽音2年生と…の一局」と読む)。 */
+const gradeOf = (player) => ({ ...player, dan: String(player.dan ?? '').replace(/^(\d+年)(?:・.*)?$/, '$1生') });
+
+/**
+ * 大盤解説会で見られる、直前の試合の仲間の局(docs/design/board-commentary-event-design.mdの9-3)。結果発表と、そのあとの団体戦の画面で使う。
+ * 高校の団体戦だけ(プロの早指しの仲間の局は、棋譜を作る設定がない)。自分の局は「中継で振り返る」があるので入れない。
+ * 盤はチラ見・見守ると同じ鍵なので、作った棋譜を使い回す。
+ * @param {any} run 団体戦の大会
+ * @returns {{ seat: number, seatName: string, name: string, spec: any }[]}
+ */
+export function teamHallGames(run) {
+  const finale = run?.finale;
+  if (!finale || finale.format !== 'school') return [];
+  const boards = finale.rows
+    .filter((row) => !row.user && run.players?.[row.us] && run.players?.[row.them])
+    .map((row) => ({ seat: row.seat, seatName: SCHOOL_SEATS[row.seat], us: row.us, them: row.them, won: row.won, reveal: row.reveal }));
+  return peekBoardsOf(run, boards, finale.id).map(({ seat, seatName, usName, spec }) => ({
+    seat, seatName, name: shortName(usName), spec: { ...spec, label: `${finale.label} ${spec.label}`, black: gradeOf(spec.black), white: gradeOf(spec.white) },
+  }));
+}
+
 /**
  * 見守る盤の時計(自分の手数の代わり)。終局の手数から、経った時間で進む。
  * @param {{ userPly: number, elapsedMs: number, tickMs?: number }} options

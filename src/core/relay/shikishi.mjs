@@ -93,6 +93,16 @@ export function saveShikishi(storage, book) {
   }
 }
 
+/** 棋士の鍵(物語の人物はその名、ほかは名前)。色紙帳と名鑑で、同じ棋士かどうかをこれで見る。 */
+const kishiKey = (person) => person?.story || person?.name || '';
+
+/**
+ * その棋士からもらった色紙(新しい順。1人3枚まで)。持っていなければ空。
+ * @param {ShikishiBook} book
+ * @param {{ name: string, story?: string | null }} member 名簿の棋士
+ */
+export const shikishiOf = (book, member) => book.items.filter((item) => item.kishi === kishiKey(member));
+
 /**
  * 色紙を1枚もらう。まだ持っていない言葉から渡し、全部持っていれば、もらった回数がいちばん少ない色紙の回数を増やす。
  * @param {ShikishiBook} book
@@ -100,7 +110,7 @@ export function saveShikishi(storage, book) {
  * @returns {{ book: ShikishiBook, item: Shikishi, first: boolean }}
  */
 export function giveShikishi(book, { cast, player = null, label = '', at = Date.now() }) {
-  const kishi = cast.story || cast.name;
+  const kishi = kishiKey(cast);
   const words = shikishiWords(cast, player);
   const idOf = (word) => `${kishi}:${word}`;
   const held = (word) => book.items.find((item) => item.id === idOf(word));

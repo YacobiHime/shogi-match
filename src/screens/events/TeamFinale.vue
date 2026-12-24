@@ -4,6 +4,8 @@
     1. 自分が先に終わって、仲間の局がまだ対局中なら、「仲間の対局」で盤を見守る(チラ見と同じ盤。時計は1.2秒で1つ進む)。
     2. 3局がそろったら「結果発表」。席(局)の行を1つずつ明かし、最後にチームの結果と判子、羽音と百花の一言。
     押すと最後まで一度に出る。「団体戦へ」で閉じる(見た印を保存する)。
+    3. 高校の団体戦では、その下の小さなボタンから、仲間の局を大盤解説会(中継の画面)で見られる。閉じるとここへ戻る
+       (docs/design/board-commentary-event-design.mdの9-3)。
   -->
   <TeamPeekSheet
     v-if="phase === 'watch' && boards.length"
@@ -76,7 +78,7 @@
       <div v-if="resultShown" class="team-finale__result" :class="view.teamWon ? 'team-finale__result--win' : 'team-finale__result--loss'" role="status" data-team-finale-result>
         <p class="team-finale__score"><strong>{{ view.scoreText }}</strong><span>{{ view.verdict }}</span></p>
         <span v-if="view.teamWon" class="team-finale__stamp" :class="{ 'team-finale__stamp--champion': view.champion }" aria-hidden="true">{{ view.champion ? "優" : "勝" }}</span>
-        <p v-if="view.decisiveText" class="team-finale__decisive-text">{{ view.decisiveText }}</p>
+        <p v-if="view.decisiveText" class="team-finale__decisive-text" :class="{ 'team-finale__decisive-text--won': view.teamWon }">{{ view.decisiveText }}</p>
         <p v-if="view.after" class="team-finale__after" data-team-finale-after>{{ view.after }}</p>
       </div>
       <ul v-if="resultShown" class="team-finale__lines" aria-label="仲間の一言">
@@ -86,7 +88,8 @@
         </li>
       </ul>
       <button v-if="resultShown" ref="doneButton" type="button" class="team-finale__done" data-team-finale-done @click.stop="emit('done')">団体戦へ</button>
-      <p v-else class="team-finale__skip-hint">押すと、すぐに結果を出します</p>
+      <TeamHallLinks v-if="resultShown && engineFactory" ref="hallLinks" :games="halls" @watch="emit('watch', $event)" />
+      <p v-if="!resultShown" class="team-finale__skip-hint">押すと、すぐに結果を出します</p>
       </div>
     </div>
   </div>
@@ -95,6 +98,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type PropType } from "vue";
 import TeamPeekSheet from "../match/TeamPeekSheet.vue";
+import TeamHallLinks, { type TeamHallGame } from "./TeamHallLinks.vue";
 import { createMoveSoundPlayer } from "../../core/effects/move-sound";
 import {
   FINALE_ANNOUNCE_DELAY_MS, FINALE_FAST, FINALE_ROW_MS, FINALE_SWITCH_MS, FINALE_TICK_MS, finaleBoardSettled,
@@ -113,13 +117,17 @@ const props = defineProps({
   view: { type: Object as PropType<View>, required: true },
   /** 見守る仲間の盤(core/events/team/team-finale.mjsのfinaleBoards)。 */
   boards: { type: Array as PropType<Board[]>, default: () => [] },
+  /** 大盤解説会で見られる仲間の局(core/events/team/team-finale.mjsのteamHallGames)。 */
+  halls: { type: Array as PropType<TeamHallGame[]>, default: () => [] },
+  /** 上に中継の画面を重ねているか(キーを受け取らない)。 */
+  covered: { type: Boolean, default: false },
   engineFactory: { type: Function as PropType<(() => Promise<EngineFactory>) | null>, default: null },
   playerName: { type: String, default: "" },
   /** 百花の呼び方(player-name.mjsのmomokaCallName。空なら名前に「さん」)。 */
   momokaCall: { type: String, default: "" },
   assetBaseUrl: { type: String, default: "." },
 });
-const emit = defineEmits<{ done: [] }>();
+const emit = defineEmits<{ done: []; watch: [spec: TeamHallGame["spec"]] }>();
 
 const sounds = createMoveSoundPlayer(() => props.assetBaseUrl);
 const storage = (): Storage | null => {
@@ -212,6 +220,9 @@ function skipWatch() {
 const revealed = ref(0);
 const resultShown = ref(false);
 const doneButton = ref<HTMLButtonElement | null>(null);
+// 中継を閉じて戻ったら、押したボタンへ(キーボードで続けられるように)。
+const hallLinks = ref<{ focusLast: () => void } | null>(null);
+watch(() => props.covered, (covered) => { if (!covered) void nextTick(() => hallLinks.value?.focusLast()); });
 let revealTimers: ReturnType<typeof setTimeout>[] = [];
 const stepMs = computed(() => FINALE_ROW_MS[props.view.format === "pro" ? "pro" : "school"]);
 
@@ -282,7 +293,7 @@ function goBack() {
 defineExpose({ goBack });
 
 function onKeydown(event: KeyboardEvent) {
-  if (phase.value !== "announce" || event.defaultPrevented) return;
+  if (props.covered || phase.value !== "announce" || event.defaultPrevented) return;
   if (event.key === "Escape" || ((event.key === "Enter" || event.key === " ") && !resultShown.value)) {
     event.preventDefault();
     goBack();
@@ -423,6 +434,13 @@ const lineFace = (who: string) => portraitUrl(props.assetBaseUrl, who, props.vie
   font: inherit; font-weight: 800; cursor: pointer;
 }
 .shogi-game .team-finale__fast[aria-pressed="true"] { color: #172632; background: #cfd8de; }
+/* 背の低い縦の画面(ブラウザの帯があるスマホ)は、間を詰めて、大盤解説会のボタンまで1画面に収める。勝ったときの決勝点は、席の行の札だけにする(負けたときは札がないので残す) */
+@media (orientation: portrait) and (max-height: 700px) {
+  .shogi-game .team-finale__panel { gap: 0.35rem; padding: 0.6rem 0.8rem; }
+  .shogi-game .team-finale__main, .shogi-game .team-finale__side { gap: 0.35rem; }
+  .shogi-game .team-finale__result { padding: 0.4rem; }
+  .shogi-game .team-finale__decisive-text--won { display: none; }
+}
 /* 横向きの低い画面は、席の行を左、チームの結果と一言を右に並べる。見守る画面は「早送り」と「結果まで進める」を横に並べる */
 @media (orientation: landscape) and (max-height: 560px) {
   .shogi-game .team-peek--finale .team-peek__info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

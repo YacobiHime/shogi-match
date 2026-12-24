@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hallGameLabel, hallOpens } from '../relay/relay-hall.mjs';
 import {
   PRO_EVENTS, PRO_USER_ID, PRO_YEAR_KEY, TITLE_EVENTS, addDays, advanceToNextGame, buyGear, createProYear, dateLabel, dayView, earningsRanking, eventView, joinStudy, leaveStudy, recordStudyGame, studyOffer,
   festivalOffer, joinFestival, startShidou, recordShidou, cancelShidou, recordFestivalEvent, finishFestival,
@@ -364,6 +365,12 @@ describe('棋戦の表と観戦(10章)', () => {
     expect(entry.black.name && entry.white.name).toBeTruthy();
     expect(['black', 'white']).toContain(entry.winner);
     expect(entry.story).toHaveLength(3);
+    // 観戦でも大盤解説会が開く。鍵は対局ごとに別で、色紙には棋戦の名前が書かれる(docs/design/board-commentary-event-design.mdの9-2)。
+    expect(hallOpens(entry)).toBe(true);
+    expect(hallOpens(entry, { job: { quizzes: 5 } })).toBe(false);
+    expect(hallGameLabel(entry)).toBe(`棋士の1年 ${entry.label}`);
+    const keys = games.map((game) => proYearRelayGame(state, game.id)?.key).filter(Boolean);
+    expect(new Set(keys).size).toBe(keys.length);
     const own = games.find((game) => game.user && game.winner);
     expect(proYearRelayGame(state, own.id)).toBeNull();
     // 保存しても、観戦の記録は残る。

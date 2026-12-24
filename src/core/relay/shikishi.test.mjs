@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SHIKISHI_KEY, WORDS_PER_KISHI, giveShikishi, loadShikishi, mottoWord, saveShikishi, setMotto, shikishiNote, shikishiWords } from './shikishi.mjs';
+import { SHIKISHI_KEY, WORDS_PER_KISHI, giveShikishi, loadShikishi, mottoWord, saveShikishi, setMotto, shikishiNote, shikishiOf, shikishiWords } from './shikishi.mjs';
 import { SHIKISHI_WORDS, STORY_SHIKISHI_WORDS } from '../../data/shikishi-words.mjs';
 import { TRAITS } from '../world/player-character.mjs';
 import { createRoster } from '../events/ryuo/ryuo-roster.mjs';
@@ -58,6 +59,27 @@ describe('色紙の言葉', () => {
     }
     expect(count.size).toBeGreaterThan(20);
     expect(Math.max(...count.values())).toBeLessThan(list.length * 0.4);
+  });
+});
+
+describe('名鑑の欄の色紙(9-4)', () => {
+  it('その棋士の色紙だけを新しい順に返す。持っていなければ空', () => {
+    let book = loadShikishi(memory());
+    expect(shikishiOf(book, { name: '山田太郎' })).toEqual([]);
+    const casts = [kishi, { name: '佐藤花子', dan: '六段', story: null }, { name: '天鷺羽音', dan: '四段', story: 'hanane' }, kishi];
+    casts.forEach((cast, at) => { book = giveShikishi(book, { cast, label: `第${at}局`, at }).book; });
+    expect(shikishiOf(book, { name: '山田太郎', story: null }).map(({ label }) => label)).toEqual(['第3局', '第0局']);
+    // 物語の人物は、名簿での名前の書き方が違っても、その人として合わせる。
+    expect(shikishiOf(book, { name: '羽音', story: 'hanane' })).toHaveLength(1);
+    expect(shikishiOf(book, { name: '天鷺羽音', story: null })).toEqual([]);
+    expect(shikishiOf(book, { name: '鈴木一郎' })).toEqual([]);
+  });
+
+  it('名鑑では、持っているときだけ出し、足りない数は書かない', () => {
+    const detail = readFileSync(new URL('../../screens/events/RosterMemberDetail.vue', import.meta.url), 'utf8');
+    const section = detail.slice(detail.indexOf('<section v-if="shikishi.length"'), detail.indexOf('</section>'));
+    expect(section).toContain('<ShikishiCard');
+    expect(section).not.toMatch(/<button|あと|まだ|\/ ?3/);
   });
 });
 

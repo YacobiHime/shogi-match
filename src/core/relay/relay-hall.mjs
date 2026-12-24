@@ -1,4 +1,4 @@
-// 大盤解説会(docs/design/board-commentary-event-design.md)。竜王戦・名人戦の中継の「次の一手」に、会場のお客さん4人も答える。
+// 大盤解説会(docs/design/board-commentary-event-design.md)。竜王戦・名人戦・棋士の1年・高校の団体戦の中継の「次の一手」に、会場のお客さん4人も答える。
 // 解説者が選んだ次の一手を3問で1つの会にし、3問目を当てた人の中から1人に、解説の棋士の色紙が当たる(3問とも当てた人は抽選なし)。
 // お客さんの選び・答え・抽選は、対局の鍵と手数から決まる(いつ開いても同じ)。画面に依存しない。
 // 会の途中は、当てものの記録(relay-fun.mjsのrelay-quiz:v1)のhallに入れる(記録を2つにしない)。
@@ -43,14 +43,24 @@ const STYLES = Object.freeze({
 const chance = (text) => (relaySeed(text) % 100003) / 100003;
 const pickOf = (list, text) => list[Math.min(list.length - 1, Math.floor(chance(text) * list.length))];
 
+/** 会を開く中継と、色紙に書く棋戦の名前(9章)。師匠の1年は、弟子を見守る場なので入れない。 */
+const HALL_EVENTS = Object.freeze({ ryuo: '竜王戦', meijin: '名人戦', 'pro-year': '棋士の1年', team: '団体戦' });
+
 /**
- * この中継で会を開くか。竜王戦・名人戦だけ。自分の対局(手を知っている)と、大盤解説の仕事(自分が解説する側)では開かない。
- * 分身の対局は開く(何を指すかは自分にも分からない)。
+ * この中継で会を開くか。自分の対局(手を知っている)と、大盤解説の仕事(自分が解説する側)、
+ * 勝負どころから指す局の下ごしらえ(cut。これから自分が指す)では開かない。分身の対局は開く(何を指すかは自分にも分からない)。
  * @param {any} spec 中継の項目
  * @param {{ job?: any }} [options]
  */
 export function hallOpens(spec, { job = null } = {}) {
-  return Boolean(spec?.key) && ['ryuo', 'meijin'].includes(spec.event) && !spec.tags?.mine && !job;
+  return Boolean(spec?.key) && Object.hasOwn(HALL_EVENTS, spec.event ?? '') && spec.kind !== 'cut' && !spec.tags?.mine && !job;
+}
+
+/** 色紙の「どの対局でもらったか」。対局の名前にもう棋戦の名前があれば、重ねない。 */
+export function hallGameLabel(spec) {
+  const event = HALL_EVENTS[spec?.event] ?? '';
+  const label = String(spec?.label ?? '').trim();
+  return label.includes(event) ? label : `${event} ${label}`.trim();
 }
 
 /** その対局の会場に来るお客さん4人(対局ごとに決まる)。 */

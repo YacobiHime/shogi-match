@@ -4,7 +4,7 @@
 
 import { computed, onBeforeUnmount, ref, shallowRef, type Ref } from "vue";
 import {
-  HALL_ROUNDS, YOU, addHallRound, drawText, endHall, hallAnswers, hallGuests, hallMarks, hallOf, hallOpens, hallQuote, hallRoundIndex,
+  HALL_ROUNDS, YOU, addHallRound, drawText, endHall, hallAnswers, hallGameLabel, hallGuests, hallMarks, hallOf, hallOpens, hallQuote, hallRoundIndex,
   type hallDraw,
 } from "../../core/relay/relay-hall.mjs";
 import { giveShikishi, loadShikishi, mottoWord, saveShikishi, type Shikishi } from "../../core/relay/shikishi.mjs";
@@ -113,7 +113,7 @@ export function useRelayHall({ spec, cast, pool, job, quizStore, save, storage, 
   function takeGift(draw: Draw, winners: string[], resumeAfter: boolean) {
     if (!winners.includes(YOU)) return;
     const player = pool.find((member) => member?.id === cast.id) ?? null;
-    const given = giveShikishi(loadShikishi(storage()), { cast, player, label: `${spec.event === "meijin" ? "名人戦" : "竜王戦"} ${spec.label ?? ""}`.trim() });
+    const given = giveShikishi(loadShikishi(storage()), { cast, player, label: hallGameLabel(spec) });
     saveShikishi(storage(), given.book);
     const how = draw.perfect.includes(YOU) ? "perfect" : draw.entrants.length === 1 ? "only" : "draw";
     waitingGift = { item: given.item, how, first: given.first, resume: resumeAfter };

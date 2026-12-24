@@ -5,9 +5,13 @@
 
 import { HANANE } from '../ryuo/ryuo-story.mjs';
 import { attackStyleLabel } from '../../world/player-character.mjs';
+import { watchTimeControl } from '../../match/time-control.mjs';
 
 /** 仲間の局の長さの見込み(作り終わる前に、盤の進み方を決めるため)。 */
 export const PEEK_EXPECTED_PLIES = 110;
+
+/** 高校の団体戦の持ち時間(中継の時計に出す。1局の中に休憩が入らない長さ。プロの中継の5時間・昼食休憩を出さない)。 */
+const SCHOOL_CONTROL = Object.freeze(watchTimeControl({ main: 30 * 60, byoyomi: 60 }));
 
 /** 文字列から決まる数。 */
 function textSeed(text) {
@@ -58,7 +62,8 @@ export function peekBoardsOf(run, boards, matchId) {
       usColor,
       spec: {
         key, event: 'team', kind: 'game', label: `${board.seatName}戦`, section: 'team', order: board.seat, round: 0, weight: 'plain', venue: '', gameNo: 0,
-        seed, series: null, quality: '', titleName: '',
+        // lightは、チラ見と同じ少ない読みで作る印。大盤解説会(中継の画面)が続きから作っても、見守った手と食い違わない。
+        seed, series: null, quality: 'light', control: SCHOOL_CONTROL, titleName: '',
         black: usColor === 'black' ? us : them,
         white: usColor === 'black' ? them : us,
         winner: winnerColor,
