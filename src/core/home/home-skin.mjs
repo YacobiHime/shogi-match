@@ -67,13 +67,13 @@ export const DEFAULT_SKIN = 'navy';
 export const DEFAULT_BACKGROUND = 'star';
 
 /**
- * ホームの形(9-20)。classicは2026-12-22より前のホーム。どちらもはじめから選べる(きせかえのように開くものにしない)。
+ * ホームの形(9-20)。classicは2026-12-22より前のホームで、はじめの形(9-24)。どちらもはじめから選べる(きせかえのように開くものにしない)。
  */
 export const HOME_LAYOUTS = Object.freeze([
-  Object.freeze({ id: 'lobby', label: '新しい形' }),
   Object.freeze({ id: 'classic', label: '今までの形' }),
+  Object.freeze({ id: 'lobby', label: '新しい形' }),
 ]);
-export const DEFAULT_LAYOUT = 'lobby';
+export const DEFAULT_LAYOUT = 'classic';
 /** 部屋の時刻(朝・昼・夕方・夜)。今までの形の部屋と、背景の時刻の色(9-21)で使う。 @param {number} hour */
 export function dayPart(hour) {
   if (hour >= 5 && hour <= 10) return 'morning';
@@ -100,13 +100,13 @@ const LOCKABLE = new Set(ITEMS.filter(({ rule }) => rule).map(({ key }) => key))
 
 /**
  * bgPicked: 背景を自分で選んだか。unlocked: 開いたもの。fresh: 開いてから、まだきせかえを見ていないもの(入口の印)。
- * layout: ホームの形。
- * @typedef {{ layout: string, skin: string, bg: string, bgPicked: boolean, unlocked: string[], fresh: string[] }} HomeSkinState
+ * layout: ホームの形。layoutPicked: 形を自分で選んだか(選んでいない保存は、はじめの形にする)。
+ * @typedef {{ layout: string, layoutPicked: boolean, skin: string, bg: string, bgPicked: boolean, unlocked: string[], fresh: string[] }} HomeSkinState
  */
 
 /** @returns {HomeSkinState} */
 export function emptyHomeSkin() {
-  return { layout: DEFAULT_LAYOUT, skin: DEFAULT_SKIN, bg: DEFAULT_BACKGROUND, bgPicked: false, unlocked: [], fresh: [] };
+  return { layout: DEFAULT_LAYOUT, layoutPicked: false, skin: DEFAULT_SKIN, bg: DEFAULT_BACKGROUND, bgPicked: false, unlocked: [], fresh: [] };
 }
 
 /** 使えるか(はじめからあるものか、開いたもの)。 @param {HomeSkinState} state @param {'skin' | 'bg'} kind @param {string} id */
@@ -181,7 +181,7 @@ export function chooseHomeBackground(state, id) {
 
 /** ホームの形を替える。知らない名前なら替えない。 @param {HomeSkinState} state @param {string} id @returns {HomeSkinState} */
 export function chooseHomeLayout(state, id) {
-  return state.layout !== id && HOME_LAYOUTS.some((layout) => layout.id === id) ? { ...state, layout: id } : state;
+  return state.layout !== id && HOME_LAYOUTS.some((layout) => layout.id === id) ? { ...state, layout: id, layoutPicked: true } : state;
 }
 /** もう1つの形(切り替えのボタンの行き先)。 @param {string} id */
 export const otherHomeLayout = (id) => HOME_LAYOUTS.find((layout) => layout.id !== id) ?? HOME_LAYOUTS[0];
@@ -213,7 +213,9 @@ export function loadHomeSkin(storage) {
     if (!parsed || typeof parsed !== 'object') return emptyHomeSkin();
     const known = (list) => [...new Set(Array.isArray(list) ? list.filter((key) => LOCKABLE.has(key)) : [])];
     const unlocked = known(parsed.unlocked);
-    const state = { ...chooseHomeLayout(emptyHomeSkin(), parsed.layout), unlocked, fresh: known(parsed.fresh).filter((key) => unlocked.includes(key)) };
+    // 前の版(はじめが新しい形)は、選んでいなくても'lobby'を保存していた。自分で選んだ印のない保存は、はじめの形にする(9-24)。
+    const picked = parsed.layoutPicked === true && HOME_LAYOUTS.some(({ id }) => id === parsed.layout);
+    const state = { ...emptyHomeSkin(), ...(picked ? { layout: parsed.layout, layoutPicked: true } : {}), unlocked, fresh: known(parsed.fresh).filter((key) => unlocked.includes(key)) };
     if (homeItemUnlocked(state, 'skin', parsed.skin)) state.skin = parsed.skin;
     if (homeItemUnlocked(state, 'bg', parsed.bg)) {
       state.bg = parsed.bg;

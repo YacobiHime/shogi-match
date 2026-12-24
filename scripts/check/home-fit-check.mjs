@@ -263,7 +263,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
     const prefix = 'yacobihime:shogi-match:';
     localStorage.setItem(`${prefix}welcome:v1`, JSON.stringify({ choice: 'player', at: 1 }));
     localStorage.setItem(`${prefix}player-name:v1`, JSON.stringify({ name: 'やこび' }));
-    localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ layout: look.skin === 'classic' ? 'classic' : 'lobby', skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
+    localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ layoutPicked: true, layout: look.skin === 'classic' ? 'classic' : 'lobby', skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
     localStorage.setItem(`${prefix}partner:v1`, JSON.stringify({ selected: look.partner, met: { hanane: true, momoka: true }, bonds: {} }));
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
   }, [seed, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);

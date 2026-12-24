@@ -73,7 +73,7 @@
 | --- | --- | --- |
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`src/core/skill/play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
-| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。いまの形は9-19・9-22、今までの形は9-20・9-23） |
+| ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。はじめの形は今までの形で9-20・9-23・9-24、新しい形は9-19・9-22） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
@@ -316,7 +316,8 @@ git diff --check
 
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
-- ホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
+- ホームのはじめの形は「今までの形」（2026-12-24。新しい形はまだ見づらいので、選んだ人だけ。9-24）。新しい形の見づらい所は、ユーザーに聞いてから直す。
+- 新しい形のホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
 - 効果音は、手元のGPUでStable Audio Open 1.0を動かして作る（2026-12-21）。生成の道具`scripts/sfx-gen/generate.py`はクラウドから家のマシンに届かないので、Museかユーザーが流す。作った音を配ってよいか（モデルの利用規約）はユーザーが決める（`docs/design/sound-design.md`の6章、指示書`docs/guide/stable-audio-brief.md`）。zipを受け取ったら、指示書の8章のとおり聞き比べのページから組み込む。
 - 雀魂とアワーノーツを参考にした案（D・E・H・J・K）は、2026-12-23にユーザーが全部作ると決めた（`docs/design/jantama-reference-design.md`の3章・16章）。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
@@ -324,11 +325,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-24: ホームのはじめの形を「今までの形」に戻した（`docs/design/home-roadmap-design.md`の9-24）。
 - 2026-12-23: 名人戦・棋士の1年・研修会・奨励会・団体戦・番勝負の対局を始めから終局まで点検し、見つけた不具合を直した（リロードのあとに相棒が消える、スマホの盤の段の字が切れる、など。`docs/design/greeting-design.md`の最後の節）。
 - 2026-12-23: 残っていた案をまとめて5つ作った。名場面の札（`docs/design/highlight-card-design.md`）、今日の対局のほかの棋士の結果（`today-match-design.md`の10章）、大盤解説会と色紙帳（`board-commentary-event-design.md`）、今週のお祭り（`weekly-festival-design.md`の9章）、礼とひとこと（`greeting-design.md`の7章）。言葉は仮で、1か所ずつのファイルにある（`src/data/highlight-text.mjs`・`today-news-lines.mjs`・`hall-lines.mjs`・`shikishi-words.mjs`・`weekly-lines.mjs`・`greeting-lines.mjs`）。手応えとお祭りの強さは、ユーザーが遊んでから直す。
 - 2026-12-23: 相棒と1手ずつ交代で指す「ペア将棋」を作った（1局だけと、4組の勝ち抜きのペア杯。`docs/design/pair-shogi-design.md`の8章）。強さは自動対局で合わせただけなので、ユーザーが遊んでから直す（`pair-choice.mjs`の`PAIR_MATE_OFFSETS`と`pair-cup.mjs`の`pairRivalExtra`）。
 - 2026-12-23: 大会と棋士の1年の持ち味を、入口に1行ずつ書いた（言葉は`src/core/events/play-traits.mjs`の1か所。`docs/design/tournament-design.md`の案E）。
-- 2026-12-23: 「今日の対局」（現実の日付で週に1局ずつ進む竜王戦）を作った（`docs/design/today-match-design.md`の9章）。名人戦などは、ユーザーが遊んでから。節目の場面はユーザーの台本待ち（置き場所は9-3）。
 
 ### 次の候補
 

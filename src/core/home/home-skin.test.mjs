@@ -30,19 +30,31 @@ describe('ホームのきせかえ(docs/design/home-roadmap-design.mdの9-19)', 
   it('ホームの形は、はじめから両方選べて、色と背景を変えずに行き来できる(9-20)', () => {
     const store = memory();
     const first = emptyHomeSkin();
-    expect(first.layout).toBe('lobby');
+    // はじめは今までの形(9-24)。
+    expect(first.layout).toBe('classic');
     const opened = announceHomeUnlocks(first, { games: 1 }).state;
     const roomed = chooseHomeBackground(opened, 'room');
-    const classic = chooseHomeLayout(roomed, otherHomeLayout(roomed.layout).id);
-    expect(classic).toEqual({ ...roomed, layout: 'classic' });
-    saveHomeSkin(store, classic);
-    expect(loadHomeSkin(store)).toEqual(classic);
-    expect(chooseHomeLayout(classic, otherHomeLayout(classic.layout).id)).toEqual(roomed);
-    // 知らない名前なら替えない。前からの保存(layoutなし)は新しい形。
-    expect(chooseHomeLayout(classic, 'nazo')).toBe(classic);
-    store.setItem(HOME_SKIN_KEY, JSON.stringify({ skin: 'navy', bg: 'star' }));
-    expect(loadHomeSkin(store).layout).toBe('lobby');
+    const lobby = chooseHomeLayout(roomed, otherHomeLayout(roomed.layout).id);
+    expect(lobby).toEqual({ ...roomed, layout: 'lobby', layoutPicked: true });
+    saveHomeSkin(store, lobby);
+    expect(loadHomeSkin(store)).toEqual(lobby);
+    const back = chooseHomeLayout(lobby, otherHomeLayout(lobby.layout).id);
+    expect(back).toEqual({ ...roomed, layoutPicked: true });
+    saveHomeSkin(store, back);
+    expect(loadHomeSkin(store)).toEqual(back);
+    // 知らない名前なら替えない。
+    expect(chooseHomeLayout(back, 'nazo')).toBe(back);
     expect([5, 10, 11, 16, 17, 19, 20, 4].map(dayPart)).toEqual(['morning', 'morning', 'day', 'day', 'evening', 'evening', 'night', 'night']);
+  });
+
+  it('自分で選んだ印のない前の保存は、新しい形でも今までの形に戻し、色と開いたものは残す(9-24)', () => {
+    const old = { layout: 'lobby', skin: 'warm', bg: 'room', bgPicked: true, unlocked: ['skin:warm', 'bg:room'], fresh: [] };
+    const store = memory({ [HOME_SKIN_KEY]: JSON.stringify(old) });
+    expect(loadHomeSkin(store)).toEqual({ ...old, layout: 'classic', layoutPicked: false });
+    store.setItem(HOME_SKIN_KEY, JSON.stringify({ skin: 'navy', bg: 'star' }));
+    expect(loadHomeSkin(store).layout).toBe('classic');
+    store.setItem(HOME_SKIN_KEY, JSON.stringify({ layout: 'nazo', layoutPicked: true }));
+    expect(loadHomeSkin(store)).toMatchObject({ layout: 'classic', layoutPicked: false });
   });
 
   it('背景の時刻の色(9-21): 朝・夕方・夜だけ重ね、昼と星空の山・今までの形の部屋には重ねない', () => {
@@ -109,7 +121,7 @@ describe('ホームのきせかえ(docs/design/home-roadmap-design.mdの9-19)', 
       expect(loadHomeSkin(memory({ [HOME_SKIN_KEY]: raw }))).toEqual(emptyHomeSkin());
     }
     const store = memory({ [HOME_SKIN_KEY]: JSON.stringify({ skin: 'green', bg: 'hall', bgPicked: true, unlocked: ['skin:blue', 'skin:zzz', 'skin:navy'], fresh: ['bg:sky', 'skin:blue'] }) });
-    expect(loadHomeSkin(store)).toEqual({ layout: 'lobby', skin: 'navy', bg: 'star', bgPicked: false, unlocked: ['skin:blue'], fresh: ['skin:blue'] });
+    expect(loadHomeSkin(store)).toEqual({ layout: 'classic', layoutPicked: false, skin: 'navy', bg: 'star', bgPicked: false, unlocked: ['skin:blue'], fresh: ['skin:blue'] });
     expect(loadHomeSkin(null)).toEqual(emptyHomeSkin());
   });
 
