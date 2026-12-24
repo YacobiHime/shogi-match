@@ -47,11 +47,11 @@ export function saveChampRecord(storage, record) {
   }
 }
 
-/** 大会の選択の札の一言(いちばん上の部門の記録)。 */
+/** 札の記録(いちばん上の部門)。まだ出ていなければ空(持ち味はplay-traits.mjs)。 */
 export function champCardNote(record) {
   const labels = { beginner: '初級戦', general: '一般戦', champion: 'チャンピオン戦' };
   const top = [...CHAMP_DIVISION_IDS].reverse().find((id) => record.divisions[id]);
-  if (!top) return '5人で同時に解く';
+  if (!top) return '';
   const item = record.divisions[top];
   return item.wins ? `${labels[top]} 優勝${item.wins}回` : `${labels[top]} 最高${item.best}点`;
 }

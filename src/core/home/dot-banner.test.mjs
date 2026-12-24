@@ -14,10 +14,10 @@ function everyBanner() {
   const titles = new Set();
   let states = [createTodayMatch({ weekday: 6, today: '2026-12-22', seed: 7, ...season })];
   const seen = new Set();
-  for (let turn = 0; turn < 16 && states.length; turn += 1) {
+  for (let turn = 0; turn < 60 && states.length; turn += 1) {
     const next = [];
     for (const state of states) {
-      const key = `${state.run.phase}:${state.run.pending?.label}:${state.run.mode}`;
+      const key = `${state.run.event}:${state.run.phase}:${state.run.pending?.label}:${state.run.mode}`;
       if (seen.has(key)) continue;
       seen.add(key);
       for (let offset = -7; offset <= 6; offset += 1) banners.push(todayBanner({ ...state, last: null, schedule: { ...state.schedule, lastSeen: '2000-01-01' } }, addDays(state.schedule.date, offset)));
@@ -56,6 +56,18 @@ describe('紺と橙の札のドット絵', () => {
       expect(picture.height).toBe(94);
       for (const color of new Set(picture.grid.flat())) if (color) expect(colors.has(color)).toBe(true);
     }
+  });
+
+  it('対局の日の札は、竜王戦なら橙に竜の駒、名人戦なら藤色に王の駒', () => {
+    const days = banners.filter(({ kind }) => kind === 'day');
+    expect(new Set(days.map(({ koma }) => koma))).toEqual(new Set(['dragon', 'king']));
+    for (const banner of days) {
+      const colors = new Set(dotBanner(banner).grid.flat());
+      expect(colors.has(DOT_COLORS.orange)).toBe(banner.koma === 'dragon');
+      expect(colors.has(DOT_COLORS.wisteria)).toBe(banner.koma === 'king');
+      expect(colors.has(DOT_COLORS.wood)).toBe(true);
+    }
+    expect(banners.filter(({ kind }) => kind !== 'day').every(({ koma }) => !koma)).toBe(true);
   });
 
   it('シートの見出しは、橙の字に紺の縁', () => {

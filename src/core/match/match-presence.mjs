@@ -178,7 +178,7 @@ function sameRoundGames(event, season) {
  */
 export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {}) {
   if (event === 'team') return teamNews(season);
-  // 今日の対局は、自分の対局だけの短い竜王戦(同じ日のほかの対局はない)。
+  // 今日の対局は、自分の対局だけの短い大会(順位戦のほかの2局は、終局のあとの表と知らせで伝える)。
   if (event === 'today') return [];
   const { games, nextFrom, nextOpponent } = sameRoundGames(event, season);
   const players = season?.players ?? {};

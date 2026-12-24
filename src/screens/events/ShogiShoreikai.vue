@@ -23,7 +23,7 @@
           <div class="shogi-tournament__logo shoreikai__logo">
             <span class="shogi-tournament__seal" aria-hidden="true">奨</span>
             <strong>奨励会</strong>
-            <span class="shogi-tournament__logo-no">入会試験から、四段（プロ）へ</span>
+            <span class="shogi-tournament__logo-no">{{ PLAY_TRAITS.shoreikai }}</span>
           </div>
         </div>
       </div>
@@ -373,6 +373,7 @@ import PowerScouter from "../parts/PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import { MEASURE_PICKER_ACTION } from "../../core/skill/skill-estimate.mjs";
 import { DEFAULT_SETTINGS, EXAM_RANKS, RANKS, RANK_RATINGS, SHOREIKAI_SCALES, describeShoreikai, shoreikaiScale } from "../../core/events/shoreikai.mjs";
+import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { HANANE_SHOREIKAI_LINES, entryTalk, eventStamp, examRankTalk, mentorLine, mentorMoment, pendingTip } from "../../core/events/shoreikai-speech.mjs";
 import { DEBUT_SEASONS, seasonOfTerm } from "../../core/pro-year/pro-year-origin.mjs";
 import { HANANE_SPRITE } from "../../core/events/ryuo/ryuo-story.mjs";
@@ -474,7 +475,7 @@ const settingTopic = ref("intro");
 const careerText = computed(() => {
   if (props.career.pro) return `棋士番号${props.career.pro.kishiNumber}号の棋士`;
   const tries = props.career.history.length;
-  return tries ? `これまでの挑戦 ${tries}回` : "入会試験から、四段（プロ）へ";
+  return tries ? `これまでの挑戦 ${tries}回` : PLAY_TRAITS.shoreikai;
 });
 /** 研修会からの編入の資格(あれば、入口は受験ではなく編入の形)。 */
 const transfer = computed(() => props.career.transfer ?? null);

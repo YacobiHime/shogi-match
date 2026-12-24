@@ -62,6 +62,8 @@ const pieceUrl = (piece: string) => `${props.assetBaseUrl}/piece/hitomoji_wood/b
 .pro-road--strip { --piece-h: clamp(26px, 2.9em, 52px); }
 .pro-road--strip .pro-road__name { font-size: min(1em, 15cqi); }
 .pro-road--strip .pro-road__note { font-size: max(10.5px, min(0.78em, 11cqi)); letter-spacing: -0.03em; }
+/* 細い帯では、2つの文を言う持ち味(師匠の1年)は、選ぶ手がかりになる後の文だけにする(2行に収める)。 */
+@container (max-width: 140px) { .pro-road--strip .play-note__first { display: none; } }
 .pro-road--strip .pro-road__stop:not(:last-child)::after {
   content: "";
   position: absolute;

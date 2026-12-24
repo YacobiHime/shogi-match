@@ -1170,7 +1170,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
   let resumeAt = -1;
   /** 決着が見えたあとの一言を最後に言った手数。 */
   let settledAt = -99;
-  const lunchAt = relayTimeControl({ event: spec.event, kind: spec.kind }).breaks.find(({ kind }) => kind === 'lunch')?.at ?? 12 * 60;
+  const lunchAt = (spec.control ?? relayTimeControl({ event: spec.event, kind: spec.kind })).breaks.find(({ kind }) => kind === 'lunch')?.at ?? 12 * 60;
   /** 名前(苗字を除いた部分)。苗字が分からなければ名前全部。 */
   const givenName = (side) => {
     const name = players[side]?.name ?? '';

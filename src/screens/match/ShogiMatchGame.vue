@@ -496,10 +496,10 @@
             </div>
             <div class="shogi-play__pair">
               <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
-                <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small>{{ playCardNotes.team }}</small>
+                <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small><PlayNote :trait="PLAY_TRAITS.team" :record="playCardNotes.team" /></small>
               </button>
               <button type="button" class="shogi-play__card" data-tournament="tsume" @click="openTournamentFromPlay('tsume')">
-                <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small>{{ playCardNotes.tsume }}</small>
+                <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small><PlayNote :trait="PLAY_TRAITS.tsume" :record="playCardNotes.tsume" /></small>
               </button>
             </div>
             <!-- 棋士の道(docs/design/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
@@ -510,11 +510,11 @@
               <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory()">
                 <HomeIcon name="story" />
                 <span class="shogi-play__name">物語</span>
-                <small>羽音や百花たちの話を読む</small>
+                <small><PlayNote :trait="PLAY_TRAITS.story" /></small>
               </button>
               <button type="button" class="shogi-play__card" :class="homeTileClass('match')" data-play-match @click="openMatchSetup('normal')">
                 <span v-if="nearPlay.tag('match')" class="shogi-play__tag">{{ nearPlay.tag("match") }}</span>
-                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small>相手と持ち時間を選んで指す</small>
+                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small><PlayNote :trait="PLAY_TRAITS.match" /></small>
               </button>
             </div>
             </template>
@@ -846,6 +846,7 @@
       @begin="todayMatch.begin($event)"
       @play="startTournamentGame('today')"
       @resume-game="todayMatch.close(); resumeSuspendedMatch()"
+      @event="todayMatch.switchEvent()"
       @weekday="todayMatch.setWeekday($event)"
       @pause="todayMatch.pause()"
       @unpause="todayMatch.resume()"
@@ -3339,6 +3340,8 @@
         </p>
         <!-- この1局で決まったことの1行。団体戦はチームの試合の結果(docs/design/team-battle-design.mdの3章)、棋士の1年は予選突破・敗退・タイトル獲得など(docs/design/pro-year-design.md)。 -->
         <p v-if="!ryuoGame.replay && tournamentLine" class="shogi-game__tournament-title" data-result-line>{{ tournamentLine }}</p>
+        <!-- 今日の対局の順位戦の最終局は一斉に終わるので、最後の表をここで見せる(docs/design/today-match-design.mdの11-4)。 -->
+        <JunniTable v-if="!ryuoGame.replay && tournamentResult.table" :rows="tournamentResult.table" class="shogi-game__result-junni" />
         <!-- 相手が師匠の1年で育てた弟子なら、恩返しか師匠の壁(docs/design/disciple-mode-design.mdの31章)。 -->
         <p v-if="!ryuoGame.replay && ongaeshiText" class="shogi-game__tournament-title" data-result-ongaeshi>{{ ongaeshiText }}</p>
         <p v-if="ryuoGame.replay" class="shogi-game__tournament-title">千日手になりました。先後を入れ替えて、指し直します。</p>
@@ -4117,6 +4120,7 @@ const lazyScreen = (loader: () => Promise<any>) => defineAsyncComponent({
 const PairSheet = lazyScreen(() => import("../events/PairSheet.vue"));
 const WeeklySheet = lazyScreen(() => import("../events/WeeklySheet.vue"));
 const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
+const JunniTable = lazyScreen(() => import("../events/JunniTable.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
 const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
@@ -6472,8 +6476,9 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
   const marks = [...(stage?.marks ?? []), win ? "win" : "loss"];
   const wins = marks.filter((mark) => mark === "win").length;
   // 名人戦の節目(meijin-milestone.mjs)は、竜王戦と同じ種類の名前を使うので、大会で言い分ける。
-  const meijin = tournamentEventOf(game.event) === "meijin";
-  const decided = !meijin && finishMilestone?.kind === "crown" ? (finishMilestone.seal === "防衛" ? "竜王防衛" : "竜王獲得")
+  const todayMeijin = todayGame.value && todayMatch.state.value?.last?.event === "meijin";
+  const meijin = todayMeijin || tournamentEventOf(game.event) === "meijin";
+  const decided = (!meijin || todayMeijin) && finishMilestone?.kind === "crown" ? `${meijin ? "名人" : "竜王"}${finishMilestone.seal === "防衛" ? "防衛" : "獲得"}`
     : finishCrowned ? (stage?.userRole === "名人" ? "名人防衛" : "名人獲得") : "";
   const label = stage?.shortLabel ?? stage?.label ?? game.label;
   const mate = win && finishMate.value ? { plies: finishMate.value.plies, from: finishMate.value.from } : null;
@@ -10019,7 +10024,7 @@ type TournamentHost = {
   /** 分身の期の難易度を変えたとき、分身の強さも決め直す。 */
   avatar?: (season: any, member: any) => any;
 };
-// ---- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む竜王戦。画面はホームの上のシート。
+// ---- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む竜王戦と名人戦。画面はホームの上のシート。
 const todayMatch = useTodayMatch({
   storage: browserStorage,
   roster() {
@@ -11648,8 +11653,7 @@ const nearPlay = useNearPlays({
   notes: () => ({
     ryuo: playCardNotes.value.ryuo, meijin: playCardNotes.value.meijin, pair: playCardNotes.value.pair,
     today: todayMatch.note.value, weekly: weeklyFestival.note.value,
-    ...(teamView.value || Object.keys(teamCareer.value.best ?? {}).length ? { team: playCardNotes.value.team } : {}),
-    ...(playTsumeRecord.value.runs ? { tsume: playCardNotes.value.tsume } : {}),
+    team: playCardNotes.value.team, tsume: playCardNotes.value.tsume,
   }),
   target: () => homeNextTarget.value,
   going: () => ({ ryuo: playRyuoGoing.value, meijin: playMeijinGoing.value }),

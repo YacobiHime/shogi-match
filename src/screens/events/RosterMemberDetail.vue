@@ -1,7 +1,7 @@
 <template>
   <!--
     棋士のくわしい情報の中身(docs/design/player-world-note-design.mdの3-5)。棋士名鑑のくわしい情報と、大会の次の相手の「くわしく」で共通。
-    紹介・竜王戦と順位戦の場所・あなたとの対戦・能力の図・棋風から「あなたも組んだ形」まで。見出しと閉じるボタンは使う側が持つ。
+    紹介・竜王戦と順位戦の場所・あなたとの対戦・もらった色紙・能力の図・棋風から「あなたも組んだ形」まで。見出しと閉じるボタンは使う側が持つ。
   -->
   <div class="roster-member-detail" :data-member-detail="member.id">
     <!-- 物語の人物の紹介。 -->
@@ -14,6 +14,16 @@
     <p v-if="member.vsEvents.length" class="shogi-note__book-vs-events" data-book-vs-events>
       <span v-for="entry in member.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
     </p>
+    <!-- 大盤解説会でもらった色紙(docs/design/board-commentary-event-design.mdの9-4)。持っているときだけ出し、足りない数は書かない。 -->
+    <section v-if="shikishi.length" class="roster-member-detail__shikishi" aria-label="もらった色紙" data-book-shikishi>
+      <h3>もらった色紙</h3>
+      <ul>
+        <li v-for="item in shikishi" :key="item.id">
+          <ShikishiCard :word="item.word" :name="item.name" :dan="item.dan" />
+          <small>{{ item.label }}</small>
+        </li>
+      </ul>
+    </section>
     <!-- 能力値(レーダーチャートとランク)・特殊能力・戦法の使用率。 -->
     <PlayerAbilityPanel v-if="abilityView" class="shogi-note__book-ability" :view="abilityView" />
     <dl class="shogi-note__book-profile">
@@ -40,11 +50,13 @@
 <script setup lang="ts">
 import { computed, type PropType } from "vue";
 import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
+import ShikishiCard from "../relay/ShikishiCard.vue";
+import { loadShikishi, shikishiOf } from "../../core/relay/shikishi.mjs";
 import { loadCollection } from "../../core/progress/collection.mjs";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "../../core/opening/opening-guide.mjs";
 
 type Member = {
-  id: string; kind: string; age: number; group: number; ryuoHolder: boolean; junniText: string;
+  id: string; name: string; story: string | null; kind: string; age: number; group: number; ryuoHolder: boolean; junniText: string;
   titleCounts: string[]; totalTitles: number; repertoire: string; style: string; resign: string;
   formations: { kind: "strategy" | "castle"; id: string }[];
   strengths: string[]; weaknesses: string[]; lastSeason: string; total: string; awards: string[];
@@ -72,6 +84,8 @@ const storage = (() => {
     return null;
   }
 })();
+/** その棋士からもらった色紙(新しい順)。 */
+const shikishi = computed(() => shikishiOf(loadShikishi(storage), props.member));
 /** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
 const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
 const shared = computed(() => props.member.formations
@@ -89,6 +103,11 @@ const shared = computed(() => props.member.formations
 .shogi-game .shogi-note__book-vs-events { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; margin: 0; color: rgba(255, 252, 244, 0.8); font-size: 0.82em; font-weight: 700; }
 .shogi-game .shogi-note__book-intro { display: flex; gap: 0.7rem; align-items: flex-start; margin: 0; line-height: 1.6; }
 .shogi-game .shogi-note__book-intro small { display: block; opacity: 0.75; }
+.shogi-game .roster-member-detail__shikishi { display: grid; gap: 0.35rem; }
+.shogi-game .roster-member-detail__shikishi h3 { margin: 0; color: var(--note-gold, var(--tr-gold, #f1a54c)); font-size: 0.82em; font-weight: 800; }
+.shogi-game .roster-member-detail__shikishi ul { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.shogi-game .roster-member-detail__shikishi li { display: grid; align-content: start; gap: 0.2rem; min-width: 0; }
+.shogi-game .roster-member-detail__shikishi small { color: rgba(255, 252, 244, 0.8); font-size: max(12px, 0.75em); font-weight: 700; line-height: 1.35; word-break: auto-phrase; overflow-wrap: anywhere; }
 .shogi-game .shogi-note__book-ability { padding: 0.6rem; border-radius: 0.3rem; background: rgba(255, 252, 244, 0.05); }
 .shogi-game .shogi-note__book-profile { display: grid; gap: 0.3rem; margin: 0; }
 .shogi-game .shogi-note__book-profile > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5rem; }

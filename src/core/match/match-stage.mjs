@@ -20,13 +20,13 @@ const EVENTS = Object.freeze({
   team: { name: '団体戦', title: '優勝' },
   // 棋士の1年(docs/design/pro-year-design.md)。棋戦ごとに名前とタイトルが変わる(pending.eventText・pending.titleName)。
   'pro-year': { name: '棋士の1年', title: 'タイトル' },
-  // 今日の対局(docs/design/today-match-design.md)。週に1局の竜王戦。
-  today: { name: '竜王戦', title: '竜王' },
   // ペア将棋(docs/design/pair-shogi-design.md)。1局だけか、4組のペア杯(pending.eventText)。
   pair: { name: 'ペア将棋', title: '優勝' },
   // 今週のお祭り(docs/design/weekly-festival-design.md)。週替わりの決まりの1局(pending.eventText)。
   weekly: { name: '今週のお祭り', title: '優勝' },
 });
+/** 今日の対局(docs/design/today-match-design.md)は、いまの期の棋戦の舞台を使う(前の版の保存は竜王戦)。 @param {any} season @returns {'ryuo' | 'meijin'} */
+const todayEvent = (season) => (season?.event === 'meijin' ? 'meijin' : 'ryuo');
 
 /**
  * タイトル戦の対局場。タイトル戦は、全国の旅館・ホテル・お寺をまわって指す(実在の会場の名前は使わず、土地と様子だけ)。
@@ -58,6 +58,8 @@ function hashText(text) {
   return hash >>> 0;
 }
 
+/** 今日の対局の、対局場の種(大会の本体や、もう片方の棋戦と同じ並びにしない)。 @param {{ event?: string } | null} season */
+export const todayVenueEvent = (season) => (todayEvent(season) === 'meijin' ? 'today-meijin' : 'today');
 /** 期と局で決まる対局場。 */
 export function stageVenue(event, no, gameNo) {
   return STAGE_VENUES[hashText(`${event}:${no}:${gameNo}`) % STAGE_VENUES.length];
@@ -95,7 +97,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   if (!pending) return null;
   const info = event === 'pro-year'
     ? { name: pending.eventText ?? EVENTS['pro-year'].name, title: pending.titleName ?? EVENTS['pro-year'].title }
-    : EVENTS[event] ?? EVENTS.ryuo;
+    : EVENTS[event === 'today' ? todayEvent(season) : event] ?? EVENTS.ryuo;
   const opponent = season.players?.[pending.opponentId] ?? null;
   const you = userName || 'あなた';
   const stageLabel = label || pending.label || '';
@@ -146,7 +148,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
     shortLabel: stageLabel.startsWith(info.name) ? stageLabel.slice(info.name.length).trim()
       : EXAM_EVENTS.has(event) && pending.eventText?.includes(EXAM_NAME) && stageLabel.startsWith(EXAM_NAME) ? stageLabel.slice(EXAM_NAME.length).trim()
         : stageLabel,
-    venue: title ? stageVenue(event, season.no, seriesInfo?.gameNo ?? 1) : '',
+    venue: title ? stageVenue(event === 'today' ? todayVenueEvent(season) : event, season.no, seriesInfo?.gameNo ?? 1) : '',
     // 棋士の1年は、五番勝負のタイトル戦は1日で指す(pending.twoDay)。
     twoDay: title && (event !== 'pro-year' || Boolean(pending.twoDay)),
     marks: seriesInfo?.marks ?? [],
@@ -183,7 +185,7 @@ function stageScenery(event, pending, title, season) {
   if (event === 'weekly') return 'sky';
   // 棋士の1年: 予選は将棋会館の対局室(道場)、本戦・リーグ・順位戦は暮れていく空。研究会・将棋まつりの対局も道場。
   if (event === 'pro-year') return /予選/.test(pending.label ?? '') || (pending.kind !== 'game' && pending.kind !== 'finals') ? 'dojo' : 'sky';
-  if (event === 'meijin') return 'sky';
+  if (event === 'meijin' || (event === 'today' && todayEvent(season) === 'meijin')) return 'sky';
   if (pending.kind === 'playoff') return 'snow';
   if (pending.phase === 'main') return 'mid';
   return 'foot';

@@ -15,13 +15,13 @@ describe('大会の札の一言', () => {
     expect(meijinCardNote({ entryClass: 'meijin', view: { result: {} }, careerNo: 3 })).toBe('名人');
   });
   it('奨励会・研修会・団体戦', () => {
-    expect(shoreikaiCardNote(null, {})).toBe('入会試験から四段へ');
+    expect(shoreikaiCardNote(null, {})).toBe('');
     expect(shoreikaiCardNote({ phase: 'league', rankLabel: '三段' }, {})).toBe('三段・挑戦中');
     expect(shoreikaiCardNote(null, { pro: { kishiNumber: 345 } })).toBe('棋士番号345号');
-    expect(kenshukaiCardNote(null, { best: null })).toBe('F2からA2・Sクラスへ');
+    expect(kenshukaiCardNote(null, { best: null })).toBe('');
     expect(kenshukaiCardNote(null, { best: 4 })).toBe('最高 D2クラス');
     expect(kenshukaiCardNote({ phase: 'reikai', classLabel: 'C1' }, {})).toBe('C1クラス・挑戦中');
-    expect(teamCardNote(null, { best: {} })).toBe('羽音と組んで出る');
+    expect(teamCardNote(null, { best: {} })).toBe('');
     expect(teamCardNote(null, { best: { a: { place: 3, label: '県大会3位' }, b: { place: 1, label: '地区優勝' } } })).toBe('最高 地区優勝');
     expect(teamCardNote({ phase: 'run', short: '県大会' }, {})).toBe('県大会・出場中');
   });

@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   REVEAL_MAX_PLY, REVEAL_MIN_PLY, TEAM_HANANE_ID, TEAM_MOMOKA_ID, chooseTeamPlayer, createTeamRun, currentTeamMatch, decisionOrder,
-  draftCandidates, hananeNextPlayer, markTeamFinaleSeen, recordTeamGame, teamRunView,
+  TEAM_USER_ID, draftCandidates, hananeNextPlayer, markTeamFinaleSeen, recordTeamGame, teamRunView,
 } from './team-battle.mjs';
 import {
-  FINALE_GRACE, FINALE_ROW_MS, FINALE_TICK_MS, finaleBoardSettled, finaleBoards, finaleClock, finaleLines, finaleRevealMs, teamFinaleView,
+  FINALE_GRACE, FINALE_ROW_MS, FINALE_TICK_MS, finaleBoardSettled, finaleBoards, finaleClock, finaleLines, finaleRevealMs, teamFinaleView, teamHallGames,
 } from './team-finale.mjs';
 import { peekBoards } from './team-peek.mjs';
+import { hallGameLabel, hallOpens } from '../../relay/relay-hall.mjs';
 import { teamNews } from '../../match/match-presence.mjs';
 import { createRoster } from '../ryuo/ryuo-roster.mjs';
 
@@ -187,5 +189,72 @@ describe('対局中の速報の札(19章の2)', () => {
     expect(news[1].marks.filter((mark) => mark.state === 'playing')).toHaveLength(0);
     expect(news[0]).toMatchObject({ seat: expect.any(Number), seatName: expect.stringMatching(/^(主将|副将|三将)$/), won: expect.any(Boolean) });
     expect(['hanane', 'momoka']).toContain(news[0].who);
+  });
+});
+
+describe('大盤解説会で見られる仲間の局(docs/design/board-commentary-event-design.mdの9-3)', () => {
+  const finished = (seed = 5, ply = 120) => recordTeamGame(school(seed), 'win', { ply }).run;
+
+  it('高校の団体戦の、直前の試合の仲間の席だけに出る。自分の局は出ない', () => {
+    const run = finished();
+    const games = teamHallGames(run);
+    expect(games.map(({ seat, seatName, name }) => [seat, seatName, name])).toEqual([[0, '主将', '羽音'], [2, '三将', '百花']]);
+    for (const { spec } of games) {
+      expect([spec.black.id, spec.white.id]).not.toContain(TEAM_USER_ID);
+      expect(spec).toMatchObject({ event: 'team', kind: 'game' });
+      expect(spec.label).toMatch(/^地区大会 1回戦 [主三]将戦$/);
+      expect(spec.black.dan).toMatch(/^\d年生$/);
+    }
+    expect(teamHallGames(null)).toEqual([]);
+    expect(teamHallGames(school())).toEqual([]);
+    // 見たあとも、次の試合が終わるまでは残る(団体戦の画面の入口)。
+    expect(teamHallGames(markTeamFinaleSeen(run))).toEqual(games);
+  });
+
+  it('チラ見・見守ると同じ鍵・同じ勝ち負け・同じ読む量で、大盤解説会が開く', () => {
+    const before = school();
+    const peeked = peekBoards(before).map(({ spec }) => spec);
+    const halls = teamHallGames(recordTeamGame(before, 'win', { ply: 20 }).run).map(({ spec }) => spec);
+    expect(halls.map(({ key, seed, winner, quality }) => ({ key, seed, winner, quality }))).toEqual(peeked.map(({ key, seed, winner, quality }) => ({ key, seed, winner, quality })));
+    expect(new Set(halls.map(({ key }) => key)).size).toBe(halls.length);
+    for (const spec of halls) {
+      expect(spec.quality).toBe('light');
+      expect(hallOpens(spec)).toBe(true);
+      expect(hallGameLabel(spec)).toBe(`団体戦 ${spec.label}`);
+      // 高校生の1局に、プロの中継の5時間や昼食休憩を出さない。
+      expect(spec.control).toMatchObject({ main: 30 * 60, breaks: [] });
+    }
+  });
+
+  it('プロの早指し団体戦の仲間の局は、棋譜を作る設定がないので出さない', () => {
+    let run = pro();
+    for (let index = 0; index < 40 && !run.finale; index += 1) {
+      const next = hananeNextPlayer(run);
+      run = run.pending ? recordTeamGame(run, 'win').run : chooseTeamPlayer(run, next).run;
+    }
+    expect(run.finale?.format).toBe('pro');
+    expect(teamHallGames(run)).toEqual([]);
+  });
+});
+
+describe('結果発表の下の入口(画面)', () => {
+  const read = (path) => readFileSync(new URL(`../../../screens/events/${path}`, import.meta.url), 'utf8');
+  const finale = read('TeamFinale.vue');
+  const battle = read('ShogiTeamBattle.vue');
+  const tournament = read('ShogiTournament.vue');
+
+  it('「団体戦へ」の下に小さく置き、結果を出し終えてから出す', () => {
+    expect(finale.indexOf('data-team-finale-done')).toBeLessThan(finale.indexOf('<TeamHallLinks'));
+    expect(finale).toContain('<TeamHallLinks v-if="resultShown && engineFactory"');
+  });
+
+  it('中継は大会の画面が重ねて開き、戻る操作は中継から先に閉じる。重ねているあいだ、下の画面はキーを受け取らない', () => {
+    expect(tournament).toMatch(/:covered="Boolean\(relayEntry\)"[\s\S]{0,80}@watch="relayEntry = \$event"/);
+    const back = tournament.slice(tournament.indexOf('function goBack()'));
+    expect(back.indexOf('relayEntry.value = null')).toBeLessThan(back.indexOf('teamEl.value?.goBack()'));
+    expect(finale).toContain('if (props.covered || phase.value');
+    expect(battle).toMatch(/function onEntryKeydown\(event: KeyboardEvent\) \{\s*if \(props\.covered\) return;/);
+    // 中継の画面は重いので、対局画面・団体戦の画面からは読まない。
+    for (const text of [finale, battle, read('../match/ShogiMatchGame.vue')]) expect(text).not.toMatch(/import [^;]*RelayViewer/);
   });
 });

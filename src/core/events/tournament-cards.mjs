@@ -1,5 +1,5 @@
 /**
- * 大会の札の記録(いまどこまでか)。竜王戦と名人戦は、まだ出ていなければ空(持ち味の1行だけを出す。play-traits.mjs)。大会の選択の画面(ShogiTournament.vue)と、
+ * 大会の札の記録(いまどこまでか)。まだ記録がなければ空を返す(持ち味の1行だけを出す。play-traits.mjs)。大会の選択の画面(ShogiTournament.vue)と、
  * スマホのホームの「あそぶ」のタブ(docs/design/home-roadmap-design.mdの9章)で同じ言葉を出す。
  * 画面・保存に依存しない。渡す値は、どちらも対局画面が持っている大会の記録と画面の形。
  */
@@ -30,18 +30,18 @@ export function meijinCardNote({ entryClass, view = null, careerNo = 0 }) {
 }
 
 /**
- * 奨励会の札。
+ * 奨励会の札。まだ挑んでいなければ空。
  * @param {{ phase?: string, rankLabel?: string } | null} view
  * @param {{ pro?: { kishiNumber: number } | null }} career
  */
 export function shoreikaiCardNote(view, career) {
   if (view && (view.phase === 'exam' || view.phase === 'reikai' || view.phase === 'league')) return `${view.rankLabel}・挑戦中`;
   if (career?.pro) return `棋士番号${career.pro.kishiNumber}号`;
-  return '入会試験から四段へ';
+  return '';
 }
 
 /**
- * 研修会の札。
+ * 研修会の札。まだ挑んでいなければ空。
  * @param {{ phase?: string, exam?: { label: string }, classLabel?: string } | null} view
  * @param {{ best?: number | null }} career
  */
@@ -51,18 +51,18 @@ export function kenshukaiCardNote(view, career) {
   if (view) return `${view.classLabel}クラス・挑戦中`;
   const best = career?.best;
   if (best !== null && best !== undefined) return `最高 ${KENSHUKAI_CLASSES[best]}クラス`;
-  return 'F2からA2・Sクラスへ';
+  return '';
 }
 
 /**
- * 団体戦の札。
+ * 団体戦の札。まだ出ていなければ空。
  * @param {{ phase?: string, short?: string } | null} view
  * @param {{ best?: Record<string, { place: number, label: string }> }} career
  */
 export function teamCardNote(view, career) {
   if (view && view.phase !== 'done') return `${view.short}・出場中`;
   const top = Object.values(career?.best ?? {}).sort((a, b) => a.place - b.place)[0];
-  return top ? `最高 ${top.label}` : '羽音と組んで出る';
+  return top ? `最高 ${top.label}` : '';
 }
 
 /**

@@ -177,18 +177,22 @@ export function proYearAward(win, { playerName = 'あなた', at = Date.now() } 
 }
 
 /**
- * 今日の対局(docs/design/today-match-design.md)の賞状。竜王獲得・防衛(金)と、七番勝負の敗退(銀)だけ。ほかの段では出さない。
- * @param {{ no: number, run: any }} state 結果を記録したあとの保存
+ * 今日の対局(docs/design/today-match-design.md)の賞状。竜王・名人の獲得と防衛(金)、七番勝負の敗退(銀)だけ。ほかの段では出さない。
+ * @param {{ run: any }} state 結果を記録したあとの保存
  * @param {string} step その1局で決まったこと(today-match.mjsのTodayStep)
  * @param {{ playerName?: string, at?: number }} [options]
  */
 export function todayAward({ run }, step, { playerName = 'あなた', at = Date.now() } = {}) {
-  const rank = { crown: ['gold', '竜王獲得'], defend: ['gold', '竜王防衛'], 'finals-lost': ['silver', '竜王挑戦'], 'title-lost': ['silver', '竜王戦七番勝負 出場'] }[step];
+  const meijin = run.event === 'meijin';
+  const title = meijin ? '名人' : '竜王';
+  const rank = { crown: ['gold', `${title}獲得`], defend: ['gold', `${title}防衛`], 'finals-lost': ['silver', `${title}挑戦`], 'title-lost': ['silver', `${title}戦七番勝負 出場`] }[step];
   if (!rank) return null;
-  return makeAward({
-    tournament: 'today', name: '竜王戦', seal: '竜', no: run.no, grade: rank[0], prize: rank[1], notes: ['今日の対局'], entry: '七番勝負',
+  const award = makeAward({
+    tournament: 'today', name: `${title}戦`, seal: title[0], no: run.no, grade: rank[0], prize: rank[1], notes: ['今日の対局'], entry: '七番勝負',
     wins: run.result.wins, losses: run.result.losses, playerName, at,
   });
+  // 竜王戦と名人戦は期の番号を別に数えるので、賞状の番号も分ける(前からの竜王戦の賞状は、そのまま)。
+  return meijin ? { ...award, id: `today-meijin-${run.no}` } : award;
 }
 
 /**

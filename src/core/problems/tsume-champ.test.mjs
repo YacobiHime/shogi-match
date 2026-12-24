@@ -225,7 +225,7 @@ describe('記録と賞状', () => {
     saveChampRecord(storage, noted.record);
     expect(loadChampRecord(storage)).toEqual({ runs: 2, divisions: { beginner: { best: 120, wins: 1, played: 2 } } });
     expect(champCardNote(noted.record)).toBe('初級戦 優勝1回');
-    expect(champCardNote({ runs: 0, divisions: {} })).toBe('5人で同時に解く');
+    expect(champCardNote({ runs: 0, divisions: {} })).toBe('');
     expect(CHAMP_DIVISION_IDS).toEqual(CHAMP_DIVISIONS.map(({ id }) => id));
     storage.setItem(TSUME_CHAMP_KEY, '{oops');
     expect(loadChampRecord(storage)).toEqual({ runs: 0, divisions: {} });

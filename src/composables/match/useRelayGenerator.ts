@@ -58,7 +58,7 @@ export function useRelayGenerator({ engineFactory, compact, storage }: RelayGene
       worker.newGame();
       const pro = spec.quality === "pro" && !spec.kifu;
       const table = pro ? PRO_NODES : RELAY_NODES;
-      const nodes = compact() ? table.compact : table.wide;
+      const nodes = compact() || spec.quality === "light" ? table.compact : table.wide;
       const maxTimeMs = pro ? PRO_MAX_TIME_MS : RELAY_MAX_TIME_MS;
       const search = async ({ moves, multiPv, searchMoves }: { moves: string[]; multiPv: number; searchMoves?: string[] }) => {
         worker.applyStrengthOptions({ multiPv: Math.max(1, multiPv) });

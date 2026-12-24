@@ -3,7 +3,7 @@ import { createRng } from '../ryuo/ryuo-random.mjs';
 import { createRoster } from '../ryuo/ryuo-roster.mjs';
 import { HANANE, YOSHIHIKO } from '../ryuo/ryuo-story.mjs';
 import { recommendedDifficulty, recommendedWorldLevel } from '../ryuo/ryuo-strength.mjs';
-import { createTodayMatch, loadTodayMatch, pauseToday, recordTodayGame, resumeToday, saveTodayMatch, seeTodayProxy, setTodayWeekday, syncToday, todayStatus, TODAY_MATCH_KEY } from './today-match.mjs';
+import { beginTodaySeason, createTodayMatch, loadTodayMatch, pauseToday, recordTodayGame, resumeToday, saveTodayMatch, seeTodayProxy, setTodayWeekday, syncToday, todayStatus, TODAY_MATCH_KEY } from './today-match.mjs';
 import { freshNews, publishedNews, seeTodayNews, tableWinner, yourTable } from './today-news.mjs';
 import { describeNews, newsLineKey, newsName, newsText, todayNewsBanner } from './today-news-view.mjs';
 import { addDays, daysBetween } from './today-schedule.mjs';
@@ -12,7 +12,19 @@ const roster = createRoster({ seed: 11, userGroup: 6 });
 const world = { difficulty: recommendedDifficulty(20), world: recommendedWorldLevel(20) };
 const season = { roster, world, userLevel: 20 };
 const start = (options = {}) => createTodayMatch({ weekday: 6, today: '2026-12-22', seed: 7, ...season, ...options });
-const sync = (state, today, options = {}) => syncToday(state, { today, seed: 1000 + (state.no ?? 0) * 17, ...season, ...options });
+const seedOf = (state) => 1000 + (state.no ?? 0) * 17;
+/** 竜王戦だけを続けて確かめる: 期が終わったら、名人戦をはさまずに次の竜王戦を始める(名人戦との行き来は、today-meijin.test.mjs)。 */
+const ryuoNext = (state, options = {}) => (state.run?.phase === 'done' ? beginTodaySeason(state, { event: 'ryuo', seed: seedOf(state), ...season, ...options }) : state);
+const sync = (state, today, options = {}) => syncToday(ryuoNext(state, options), { today, seed: seedOf(state), ...season, ...options });
+/** 竜王になり、間の名人戦の順位戦で5敗して、竜王の防衛戦の前まで。 */
+const defending = (state = start()) => {
+  let current = state;
+  for (const outcome of [...Array(9).fill('win'), ...Array(5).fill('loss')]) {
+    const { date } = current.schedule;
+    current = syncToday(recordTodayGame(syncToday(current, { today: date, seed: seedOf(current), ...season }), outcome, { day: date }).state, { today: date, seed: seedOf(current), ...season });
+  }
+  return current;
+};
 /** 対局の日に勝ち負けを付け、その日のうちにホームを開く。 */
 const play = (state, outcomes) => outcomes.reduce((current, outcome) => {
   const { date } = current.schedule;
@@ -216,8 +228,8 @@ describe('来期と、前の期のその後', () => {
     for (const name of names(before)) expect(after).toContain(name);
   });
 
-  it('竜王になると、休みの2週間で挑戦者が決まる。前の竜王の善彦も出る', () => {
-    const state = play(start(), WINS(9));
+  it('竜王の防衛戦の前は、休みの2週間で挑戦者が決まる。前の竜王の善彦も出る', () => {
+    const state = defending();
     expect(state).toMatchObject({ champion: true, run: { mode: 'defense' } });
     const { date } = state.schedule;
     expect(daysBetween(state.last.day, date)).toBe(14);
@@ -299,7 +311,7 @@ describe('知らせの言葉', () => {
     expect(banner.big).toBe('天鷺羽音四段が勝ち');
     expect(banner.note).toMatch(/^相手は/);
     // 番勝負が決まったら、何が決まったかを大きく出す。
-    const crowned = play(start(), WINS(9));
+    const crowned = defending();
     const eve = addDays(crowned.schedule.date, -1);
     expect(todayNewsBanner(sync(crowned, eve), eve)).toMatchObject({ big: '挑戦者が決定', note: expect.stringMatching(/段$/) });
   });

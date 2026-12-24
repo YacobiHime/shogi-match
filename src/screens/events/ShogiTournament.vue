@@ -64,7 +64,7 @@
                 <span class="shogi-title__label">名人戦</span>
                 <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.meijin" :record="meijinCardNote" /></small>
               </button>
-              <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦。ホームの上のシートで開く。 -->
+              <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦と名人戦。ホームの上のシートで開く。 -->
               <button type="button" class="shogi-title__tile shogi-tournament__today-tile" data-tournament="today" @click="emit('today')">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
@@ -138,7 +138,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">団体戦</span>
-                <small class="shogi-title__desc">{{ teamCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.team" :record="teamCardNote" /></small>
               </button>
               <!-- ペア将棋(docs/design/pair-shogi-design.md)。ホームの上のシートで開く。 -->
               <button type="button" class="shogi-title__tile" data-tournament="pair" @click="emit('pair')">
@@ -166,7 +166,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">詰将棋選手権</span>
-                <small class="shogi-title__desc">{{ tsumeCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.tsume" :record="tsumeCardNote" /></small>
               </button>
             </div>
           </section>
@@ -292,7 +292,9 @@
           :suspended-moves="teamSuspendedMoves"
           :news="teamNews"
           :engine-factory="relayEngineFactory"
+          :covered="Boolean(relayEntry)"
           :awards="awards"
+          @watch="relayEntry = $event"
           @enter="emit('team-enter', $event)"
           @play="emit('team-play')"
           @resume="emit('team-resume')"
@@ -1855,7 +1857,7 @@ const opponentRelayCount = computed(() => {
 const relayPool = computed(() => {
   const key = relayEntry.value?.key ?? "";
   // 自分の対局は、その大会のいまの期の棋士から解説者を選ぶ(奨励会・研修会は竜王戦の棋士)。
-  // 棋士の1年の観戦(docs/design/pro-year-design.mdの10-2の2)は、その1年の棋士から解説者を選ぶ。
+  // 棋士の1年の観戦(docs/design/pro-year-design.mdの10-2の2)は、その1年の棋士から解説者を選ぶ。団体戦の仲間の局は、プロの名簿から。
   if (key.startsWith("pro-year:")) return [...Object.values(props.proYearState?.players ?? {}), ...Object.values(props.teamRoster?.players ?? {})];
   const season = key.startsWith("mine:")
     ? (relayEntry.value?.event === "meijin" ? props.meijinSeason : props.ryuoSeason) ?? props.ryuoSeason ?? props.meijinSeason

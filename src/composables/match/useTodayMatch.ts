@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from "vue";
 import {
   createTodayMatch, describeToday, isPlayable, loadTodayMatch, pauseToday, resumeToday, saveTodayMatch, seeTodayProxy, seeTodayScene, setTodaySettings,
-  setTodayWeekday, syncToday, todayStatus,
+  setTodayWeekday, switchTodayEvent, syncToday, todayStatus,
 } from "../../core/events/today/today-match.mjs";
 import { publishedNews, seeTodayNews } from "../../core/events/today/today-news.mjs";
 import { todayNewsBanner } from "../../core/events/today/today-news-view.mjs";
@@ -31,7 +31,7 @@ type TodayMatchInput = {
 };
 
 /**
- * 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む竜王戦の、保存・札・シートの開け閉め。
+ * 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む竜王戦と名人戦の、保存・札・シートの開け閉め。
  * 日付は、ホームを開いたときと画面に戻ってきたときに読み直す(対局中は動かさない)。
  */
 export function useTodayMatch(input: TodayMatchInput) {
@@ -127,6 +127,10 @@ export function useTodayMatch(input: TodayMatchInput) {
     setWeekday(weekday: number) {
       save(setTodayWeekday(state.value, { weekday, today: today.value }));
       sync();
+    },
+    /** この期の棋戦を選び直す(1局目を指すまで)。 */
+    switchEvent() {
+      save(switchTodayEvent(state.value, { today: today.value, roster: input.roster(), world: input.world(), userLevel: input.userLevel() }));
     },
     pause: () => save(pauseToday(state.value)),
     resume() {
