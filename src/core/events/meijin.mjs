@@ -232,15 +232,27 @@ function meanRating(season, ids) {
   return ratings.length ? ratings.reduce((sum, value) => sum + value, 0) / ratings.length : 0;
 }
 
+/**
+ * 自動対局で使う棋士。写しのない棋士(2026-10-28より前に始めた期のA級など)は、レーティングだけの仮の棋士を期に足す。
+ * ここで止まると、最終局の結果が記録されず、同じ対局がくり返される(docs/design/meijin-design.mdの18章)。
+ */
+function memberOf(season, id) {
+  season.players[id] ??= {
+    id, name: '引退した棋士', dan: '', kind: 'pro', level: 0, style: null, repertoire: null, character: null,
+    rating: season.ratings?.[id] || meanRating(season, season.order),
+  };
+  return season.players[id];
+}
+
 /** いまの回戦の、プレイヤー以外の対局を自動で指す。 */
 function playOthers(season, rng) {
   const entry = season.schedule[season.round];
   const games = entry.pairs.map(([a, b]) => {
-    const result = simulateMemberGame(rng, season.players[a], season.players[b]);
+    const result = simulateMemberGame(rng, memberOf(season, a), memberOf(season, b));
     return { a, b, winner: result.aWins ? a : b, ...gameRecordOf(result, a, b) };
   });
   const extra = entry.extra
-    ? { id: entry.extra, win: rng.next() < winProbability(season.players[entry.extra].rating, meanRating(season, season.order)) }
+    ? { id: entry.extra, win: rng.next() < winProbability(memberOf(season, entry.extra).rating, meanRating(season, season.order)) }
     : null;
   return { games, extra };
 }
@@ -642,7 +654,7 @@ function drivePlayoff(season, rng, overrides = null) {
       match.game = structuredClone(forced.game);
       continue;
     }
-    const result = simulateMemberGame(rng, season.players[a], season.players[b], { big: true });
+    const result = simulateMemberGame(rng, memberOf(season, a), memberOf(season, b), { big: true });
     match.winner = result.aWins ? a : b;
     match.game = gameRecordOf(result, a, b);
   }
@@ -679,7 +691,7 @@ function driveTitle(season, rng, overrides = null) {
       recordSeriesGame(series, forced.winner, structuredClone(forced.game));
       continue;
     }
-    const result = simulateMemberGame(rng, season.players[series.a], season.players[series.b], { big: true, aColor });
+    const result = simulateMemberGame(rng, memberOf(season, series.a), memberOf(season, series.b), { big: true, aColor });
     recordSeriesGame(series, result.aWins ? series.a : series.b, gameRecordOf(result, series.a, series.b));
   }
   season.titleWinner = series.winner;

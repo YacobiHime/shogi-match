@@ -3565,7 +3565,7 @@ import {
 } from "../../core/home/home-skin.mjs";
 import { HANANE, HANANE_SPRITE, storyMemberId } from "../../core/events/ryuo/ryuo-story.mjs";
 import { writeGameKansenki } from "../../core/relay/game-kansenki.mjs";
-import { myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "../../core/relay/my-games.mjs";
+import { loadMyGames, myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "../../core/relay/my-games.mjs";
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "../../core/match/mate-finish.mjs";
 import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "../../core/effects/rare-feats.mjs";
 import {
@@ -4040,8 +4040,9 @@ import { counterKey, counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonP
 import { meijinNextPlan, meijinNextSeasonPlan, pickEventPlan } from "../../core/events/meijin-next.mjs";
 import {
   CLASS_LABELS, advanceLeague, applyMeijinSeason, asAvatarMeijinSeason, createMeijinSeason, meijinRestOpen, settleMeijinRest, describeMeijinSeason, loadMeijinCareer, loadMeijinSeason, meijinDan,
-  playMeijinSpectatorGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
+  playMeijinSpectatorGame, recordMeijinGame, replayMeijinUserRound, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, userClass,
 } from "../../core/events/meijin.mjs";
+import { fillMeijinPlayers, unrecordedMeijinOutcome } from "../../core/events/meijin-repair.mjs";
 import { applyMeijinSeasonToRoster, autoJunniYear, ensureJunniWorld, joinJunni } from "../../core/world/junni-world.mjs";
 import { crossGoals, ensureGoalMarks, nextGoalLine, saveGoalMarks, tournamentGoals } from "../../core/events/tournament-goals.mjs";
 import { loadWorldNews, markNewsSeen, meijinWorldNews, ryuoWorldNews, saveWorldNews, withNews } from "../../core/world/world-news.mjs";
@@ -5089,7 +5090,7 @@ const meijinCareer = ref<any>(loadMeijinCareer(browserStorage()));
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const meijinSeason = shallowRef<any>((() => {
   const saved = loadMeijinSeason(browserStorage());
-  return saved ? resumeMeijinSeason(saved) : null;
+  return saved ? resumeMeijinSeason(fillMeijinPlayers(saved, ryuoRoster.value, ratingLevel(ratingState.value.rating))) : null;
 })());
 const meijinView = computed(() => describeMeijinSeason(meijinSeason.value));
 
@@ -9013,8 +9014,28 @@ function settleRyuoSeason() {
 // 結果の画面を見終えたまま残りの対局が確定していない期(前の版の画面で閉じたときなど)は、開いたときに確定する。
 onMounted(() => {
   if (ryuoSeason.value?.resultSeen) settleRyuoSeason();
+  repairMeijinSeason();
   if (meijinSeason.value?.resultSeen) settleMeijinSeason();
 });
+/**
+ * 指し終えたのに期に記録されていない順位戦の対局があれば、残してある自分の対局から記録し直す(docs/design/meijin-design.mdの18章)。
+ * その対局をいま指しているところなら、終わったときに記録されるので何もしない。
+ */
+function repairMeijinSeason() {
+  const season = meijinSeason.value;
+  if (matchKind.value === "tournament" && ryuoGame.value?.event === "meijin" && matchStarted.value && !suspendedMatch.value) return;
+  const outcome = unrecordedMeijinOutcome(season, loadMyGames(browserStorage()));
+  if (!outcome) return;
+  // 指し直しの途中で中断していた対局は、もう結果が決まっているので消す。
+  if (suspendedMatch.value?.event === "meijin") {
+    suspendedMatch.value = null;
+    discardPersistedMatch();
+  }
+  const next = recordMeijinGame(season, outcome);
+  meijinSeason.value = next;
+  saveMeijinSeason(browserStorage(), next);
+  finalizeMeijinSeason(next);
+}
 /** 敗退後の観戦で回戦を見終えた。本局の結果で残りを指し直した期(大会の画面が作る)に替える。 */
 function applyRyuoWatchRound(next: any) {
   const season = ryuoSeason.value;
@@ -14669,6 +14690,19 @@ function recordRatedGame(matchResult: MatchResult) {
   }
 }
 
+/**
+ * 終局の、勝ち負けの記録のほかの処理を1つ行う。失敗しても、大会の記録(recordTournamentOutcome)までは必ず進める
+ * (止まると、同じ対局がくり返される。docs/design/meijin-design.mdの18章)。
+ */
+function finishStep<T>(step: () => T): T | null {
+  try {
+    return step();
+  } catch (error) {
+    console.error("終局の処理の一部に失敗しました。", error);
+    return null;
+  }
+}
+
 function finish(matchResult: MatchResult) {
   matchGeneration += 1;
   if (cpuTimer) clearTimeout(cpuTimer);
@@ -14718,13 +14752,13 @@ function finish(matchResult: MatchResult) {
       collectionResult.value = null;
       matchFeats.value = [];
     } else {
-      recordRatedGame(matchResult);
-      recordCollection(outcome === "win");
-      if (outcome === "win" && matchResult.reason === "checkmate") noteMateTips();
-      recordRareFeats(matchResult);
+      finishStep(() => recordRatedGame(matchResult));
+      finishStep(() => recordCollection(outcome === "win"));
+      if (outcome === "win" && matchResult.reason === "checkmate") finishStep(() => noteMateTips());
+      finishStep(() => recordRareFeats(matchResult));
     }
-    finishFxMs = playFinishEffect(matchResult, outcome);
-    recordPartnerOutcome(matchResult, outcome);
+    finishFxMs = finishStep(() => playFinishEffect(matchResult, outcome)) ?? 0;
+    finishStep(() => recordPartnerOutcome(matchResult, outcome));
     // 演出を流すあいだ、結果の窓を開くのを待つ(大会は判子の長さに合わせる。盤を触れば、すぐ開く)。
     if (finishFxMs > finishing.stopMs && resultRevealTimer) {
       clearTimeout(resultRevealTimer);
@@ -14739,8 +14773,8 @@ function finish(matchResult: MatchResult) {
   // 相手が師匠の1年の弟子かを見るため、期を記録する前の相手(docs/design/disciple-mode-design.mdの31章)。
   const finishedOpponentId = ryuoGame.value?.opponentId ?? "";
   // 詰ませて勝ったら、最後の寄せを数える(期を記録すると、相手と回戦が次の局に変わるので、その前に)。
-  finishMate.value = tournamentFinish && !pairGame.value && outcome === "win" && matchResult.reason === "checkmate" ? noteMateFinish() : null;
-  lastMyRelayKey.value = tournamentFinish && !pairGame.value ? saveOwnGame(matchResult) : "";
+  finishMate.value = tournamentFinish && !pairGame.value && outcome === "win" && matchResult.reason === "checkmate" ? finishStep(() => noteMateFinish()) : null;
+  lastMyRelayKey.value = tournamentFinish && !pairGame.value ? finishStep(() => saveOwnGame(matchResult)) ?? "" : "";
   pendingPlayed = null;
   recordTournamentOutcome(matchResult);
   if (tournamentFinish && !pairGame.value) {

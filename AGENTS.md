@@ -328,11 +328,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-24: 前に始めた名人戦の期で、順位戦の最終局が記録されず同じ対局をくり返す不具合を直した（`docs/design/meijin-design.md`の18章）。
 - 2026-12-24: 対局の結果の窓に「新しい遊び」の1行と、「つぎはこれ」の隣の寄り道を作った（`docs/design/home-roadmap-design.md`の10-8）。残りは札の1行の書き直し（やりたいことリスト）。
 - 2026-12-24: ゼルダのマップ作りを参考に、ホームの「育つ景色」を作った（はじめは3つの遊びだけ、遊ぶたびに1つずつ現れる。「つぎ」の印は1つだけ、竜王戦まであと何歩か。`docs/design/home-roadmap-design.md`の10章）。
 - 2026-12-24: ホームのはじめの形を「今までの形」に戻した（`docs/design/home-roadmap-design.md`の9-24）。
 - 2026-12-23: 名人戦・棋士の1年・研修会・奨励会・団体戦・番勝負の対局を始めから終局まで点検し、見つけた不具合を直した（リロードのあとに相棒が消える、スマホの盤の段の字が切れる、など。`docs/design/greeting-design.md`の最後の節）。
-- 2026-12-23: 残っていた案をまとめて5つ作った。名場面の札（`docs/design/highlight-card-design.md`）、今日の対局のほかの棋士の結果（`today-match-design.md`の10章）、大盤解説会と色紙帳（`board-commentary-event-design.md`）、今週のお祭り（`weekly-festival-design.md`の9章）、礼とひとこと（`greeting-design.md`の7章）。言葉は仮で、1か所ずつのファイルにある（`src/data/highlight-text.mjs`・`today-news-lines.mjs`・`hall-lines.mjs`・`shikishi-words.mjs`・`weekly-lines.mjs`・`greeting-lines.mjs`）。手応えとお祭りの強さは、ユーザーが遊んでから直す。
 
 ### 次の候補
 

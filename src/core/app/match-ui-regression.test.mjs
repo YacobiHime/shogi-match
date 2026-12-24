@@ -21,7 +21,7 @@ describe("match screen regressions", () => {
     // 札を出した手では、同じ形の手筋のほめ言葉を出さない。
     expect(source).toMatch(/tesuji: flair && flair\.historyLength === tipCalloutHistoryLength \? \[\] : flair\?\.tesuji \?\? \[\],/);
     // 詰ませて勝ったら、詰ませた手のコツを数え、結果の窓(ふつうの対局と大会の両方)に「教室のコツ」の行。
-    expect(source).toMatch(/if \(outcome === "win" && matchResult\.reason === "checkmate"\) noteMateTips\(\);/);
+    expect(source).toMatch(/if \(outcome === "win" && matchResult\.reason === "checkmate"\) finishStep\(\(\) => noteMateTips\(\)\);/);
     expect(source.match(/<p v-if="matchTipsUsed\.length" class="shogi-game__result-tips" data-result-tips>/g)?.length).toBe(2);
     // 対局の始めと、復元した局面で、もうできている形の印を作り直す。
     expect(source).toMatch(/syncPosition\(\);\s*resetTipMoments\(\);\s*emit\("match-ready"/);
@@ -759,7 +759,7 @@ describe("match screen regressions", () => {
     expect(record).toMatch(/const before = loadCollection\(browserStorage\(\)\);[\s\S]*?saveCollection\(browserStorage\(\), recorded\.state\)/);
     // Lvの壁は、レーティングが動いた対局で勝ったときだけ。
     expect(record).toMatch(/wonLevel: won && ratingChange\.value && level !== undefined \? level : null/);
-    expect(source).toMatch(/recordRatedGame\(matchResult\);\s*recordCollection\(outcome === "win"\);/);
+    expect(source).toMatch(/finishStep\(\(\) => recordRatedGame\(matchResult\)\);\s*finishStep\(\(\) => recordCollection\(outcome === "win"\)\);/);
     const dialog = source.split('aria-labelledby="match-result-title"')[1]?.split('aria-labelledby="tournament-result-title"')[0] ?? "";
     expect(dialog).toContain("data-collection-result");
     // 強い相手を選ぶ見返りを、強さの選択肢に出す(レーティングの計算は変えない)。
@@ -1413,7 +1413,7 @@ describe("match screen regressions", () => {
 
   it("大会で詰ませて勝ったら、寄せの手数を判子と結果の窓に出し、棋譜を残して中継で振り返れる(docs/design/mate-finish-design.md)", () => {
     // 期を記録する前(相手と回戦が次の局に変わる前)に、寄せを数えて棋譜を残す。
-    expect(source).toMatch(/finishMate\.value = tournamentFinish && !pairGame\.value && outcome === "win" && matchResult\.reason === "checkmate" \? noteMateFinish\(\) : null;\s*lastMyRelayKey\.value = tournamentFinish && !pairGame\.value \? saveOwnGame\(matchResult\) : "";\s*pendingPlayed = null;\s*recordTournamentOutcome\(matchResult\);/);
+    expect(source).toMatch(/finishMate\.value = tournamentFinish && !pairGame\.value && outcome === "win" && matchResult\.reason === "checkmate" \? finishStep\(\(\) => noteMateFinish\(\)\) : null;\s*lastMyRelayKey\.value = tournamentFinish && !pairGame\.value \? finishStep\(\(\) => saveOwnGame\(matchResult\)\) \?\? "" : "";\s*pendingPlayed = null;\s*recordTournamentOutcome\(matchResult\);/);
     expect(source).toMatch(/mateTier: win \? finishMate\.value\?\.tier \?\? null : null/);
     expect(source).toMatch(/v-if="finishMate"[^>]*data-finish-mate/);
     expect(source).toMatch(/data-result-mate/);
@@ -1455,7 +1455,7 @@ describe('遅れて読み込む部分が読めなかったとき(docs/design/chu
     expect(source).toMatch(/function matchUndoAllowance\(\) \{\s*if \(researchMatch\.value\) return Number\.POSITIVE_INFINITY;/);
     // 終局しても、レーティング・コレクション・最近の対局・続けて遊んだ日に数えない。
     // 珍しい出来事と決め手の演出も、研究の対局では数えず流さない(docs/design/jantama-reference-design.mdの9・10章)。
-    expect(source).toMatch(/if \(researchMatch\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*matchFeats\.value = \[\];\s*finishFx\.value = null;\s*effectUnlocks\.value = \[\];\s*partnerResult\.value = null;\s*\} else \{[\s\S]{0,400}?\} else \{\s*recordRatedGame\(matchResult\);/);
+    expect(source).toMatch(/if \(researchMatch\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*matchFeats\.value = \[\];\s*finishFx\.value = null;\s*effectUnlocks\.value = \[\];\s*partnerResult\.value = null;\s*\} else \{[\s\S]{0,400}?\} else \{\s*finishStep\(\(\) => recordRatedGame\(matchResult\)\);/);
     expect(source).toMatch(/matchResult\.winner && !researchMatch\.value\) \{\s*saveRecentGames/);
     // 研究へ戻ると、指した手を始めた局面からの分岐として研究に渡す。
     expect(source).toMatch(/function returnToResearch\(\) \{[\s\S]{0,400}researchMatchReturn\.value = \{ researchId: match\.researchId, path: match\.path, moves \};/);
@@ -1596,7 +1596,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     }
     // 待ったは、あなたの前の手番まで戻す。記録(レーティング・コレクション)には数えない。
     expect(source).toMatch(/pairGame\.value \? pairMatch\.undoPlies\.value : 2/);
-    expect(source).toMatch(/if \(pairGame\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*matchFeats\.value = \[\];\s*\} else \{\s*recordRatedGame/);
+    expect(source).toMatch(/if \(pairGame\.value\) \{\s*ratingChange\.value = null;\s*collectionResult\.value = null;\s*matchFeats\.value = \[\];\s*\} else \{\s*finishStep\(\(\) => recordRatedGame/);
     // 帯は、相手の行と中継の行の代わり(両方は出さない)。
     expect(source).toMatch(/<PairTurns v-if="pairGame"/);
     expect(source).toMatch(/v-if="!pairGame"\s*type="button"\s*class="shogi-game__stage-opponent"/);
