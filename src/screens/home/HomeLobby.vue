@@ -11,7 +11,7 @@
     data-home-stage
     :data-home-skin="skin"
   >
-    <h1 class="shogi-title__sr">shogi-match</h1>
+    <h1 class="shogi-title__sr">将棋日々</h1>
     <button
       type="button"
       class="lobby__partner"

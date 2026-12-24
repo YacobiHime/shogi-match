@@ -5,7 +5,7 @@
     値と知らせはHomeLobby.vueと同じ形で、対局画面が用意する。横向きでは、前からのタイトル画面を使うのでここは出ない。
   -->
   <div class="shogi-stage" data-home-stage data-home-layout="classic">
-    <h1 class="shogi-title__sr">shogi-match</h1>
+    <h1 class="shogi-title__sr">将棋日々</h1>
     <button
       type="button"
       class="shogi-stage__partner"

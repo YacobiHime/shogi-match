@@ -1,5 +1,6 @@
 # 組み込みガイド
 
+「将棋日々」を組み込むときの名前は`shogi-match`です（Custom Element・ファイル名・メッセージの種類）。
 `game.html`のURLパラメーター、Custom Element、iframe・ノベルゲームからの呼び出し、盤面だけの部品、公開の設定をまとめます。入口の案内は[README](../../README.md)にあります。
 
 ## 自分のサーバーへ置く

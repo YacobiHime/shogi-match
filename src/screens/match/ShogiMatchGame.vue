@@ -46,7 +46,7 @@
         区分は枠で囲まず(囲むとごちゃつく)、行の上の小さな見出しと余白で分ける。
       -->
       <div v-if="!homeStage" class="shogi-title__hero">
-        <h1 class="shogi-title__logo">shogi-match</h1>
+        <h1 class="shogi-title__logo">将棋日々</h1>
         <!-- ホームの相棒(docs/design/jantama-reference-design.mdの22章)。絵と吹き出しを押すと一言話す。吹き出しは1行(一言は20字まで)。 -->
         <p
           class="shogi-title__bubble"
@@ -718,7 +718,7 @@
       <!-- ≡のメニュー(docs/design/home-roadmap-design.mdの9-8)。下から出るシート。名前・引き継ぎ・意見・設定はホームの札からここへ移した。 -->
       <div v-if="homeMenuOpen" class="shogi-stage__veil" data-home-menu @click.self="homeMenuOpen = false">
         <div class="shogi-stage__sheet" role="dialog" aria-modal="true" aria-label="メニュー">
-          <p class="shogi-stage__sheet-logo">shogi-match</p>
+          <p class="shogi-stage__sheet-logo">将棋日々</p>
           <button v-if="homeStage && !homeClassic" type="button" class="shogi-stage__sheet-row" data-home-dress-menu @click="openFromHomeMenu(openHomeDress)">
             <HomeIcon name="dress" /><span>きせかえ<small>相棒・色・背景</small></span>
             <em v-if="homeSkin.fresh.length" class="shogi-stage__sheet-badge">新しい</em>
@@ -10324,7 +10324,7 @@ const HOME_STARS = [
   { id: "s1", style: "left:9%;top:16%;width:12px;height:12px;color:#fffcf4;" },
   { id: "s2", style: "left:16%;top:38%;width:8px;height:8px;color:#f1a54c;" },
   { id: "s3", style: "left:24%;top:10%;width:6px;height:6px;color:#d7d1fd;" },
-  { id: "s4", style: "left:33%;top:26%;width:8px;height:8px;color:#fffcf4;" },
+  { id: "s4", style: "left:38%;top:16%;width:8px;height:8px;color:#fffcf4;" },
   { id: "s5", style: "left:52%;top:12%;width:6px;height:6px;color:#f1a54c;" },
   { id: "s6", style: "left:63%;top:22%;width:12px;height:12px;color:#fffcf4;" },
   { id: "s7", style: "left:72%;top:8%;width:8px;height:8px;color:#d7d1fd;" },
