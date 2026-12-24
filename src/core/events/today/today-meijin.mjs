@@ -102,17 +102,17 @@ function stakes(run) {
   const now = junniOutlook(league, marks, games);
   const name = (/** @type {string} */ id) => newsName(players[id], Object.values(players));
   const after = (/** @type {boolean} */ win) => {
-    const { kind, left, best, worst, wait } = junniOutlook(league, [...marks, win], games);
+    const { kind, best, worst, wait } = junniOutlook(league, [...marks, win], games);
     switch (kind) {
       case 'sure': return '名人への挑戦者';
       case 'next': return 'あと1勝で挑戦';
-      case 'own': return `あと${left}勝で挑戦`;
+      case 'own': return '残り全勝で挑戦';
       case 'wait': return wait ? `${wait.ids.map(name).join(wait.how === 'any' ? 'か' : 'と')}の結果待ち` : 'ほかの結果しだい';
       default: return now.kind !== 'none' ? '挑戦はなし' : best === worst ? `${best}位が決まり` : `${best}位から${worst}位`;
     }
   };
   const goals = {
-    sure: '名人への挑戦は決まり', next: '勝てば名人への挑戦者', own: `あと${now.left}勝で名人への挑戦者`, wait: now.left === 1 ? '勝って、ほかの結果を待つ' : '挑戦はほかの結果しだい', none: '次の期の順位をかけた1局',
+    sure: '名人への挑戦は決まり', next: '勝てば名人への挑戦者', own: marks.length ? '残り全勝で名人への挑戦者' : '1位になれば名人に挑戦', wait: now.left === 1 ? '勝って、ほかの結果を待つ' : '挑戦はほかの結果しだい', none: '次の期の順位をかけた1局',
   };
   return { goal: goals[now.kind], win: after(true), lose: after(false), boss: now.left === 1 && now.kind !== 'none', final: false, crown: false };
 }

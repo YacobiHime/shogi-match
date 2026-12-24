@@ -54,7 +54,7 @@
           <p class="today-sheet__stake"><span>勝てば<b>{{ pending.stakes.win }}</b></span><span>負ければ<b>{{ pending.stakes.lose }}</b></span></p>
           <template v-if="junni && pending.phase === 'junni'">
             <p v-if="shape !== 'low'" class="today-sheet__hope" data-today-outlook>{{ junni.line }}</p>
-            <p class="today-sheet__set"><span>{{ junni.note }}</span><button type="button" :aria-expanded="tableOpen" data-today-table-open @click="tableOpen = !tableOpen">{{ tableOpen ? "順位表を閉じる" : "順位表を見る" }}</button></p>
+            <p class="today-sheet__set"><span>いま{{ junni.rows.find(({ you }) => you)?.place }}位</span><button type="button" :aria-expanded="tableOpen" data-today-table-open @click="tableOpen = !tableOpen">{{ tableOpen ? "順位表を閉じる" : "順位表を見る" }}</button></p>
             <JunniTable v-if="tableOpen" :rows="junni.rows" />
           </template>
           <p class="today-sheet__set"><span>{{ pending.color === "black" ? "先手" : "後手" }}　閃き{{ assistText(match.settings.hintLimit) }}・待った{{ assistText(match.settings.undoLimit) }}</span><button type="button" data-today-settings @click="picker = 'assist'">変える</button></p>
@@ -127,13 +127,13 @@
         </div>
 
         <!-- 分身の結果 -->
-        <div v-else-if="view === 'proxy' && match?.proxy" class="today-sheet__body">
+        <div v-else-if="view === 'proxy' && match?.proxy" class="today-sheet__body" :class="{ 'today-sheet__body--news': match.proxy.closing }">
           <p data-today-proxy>{{ proxyText(match.proxy) }}</p>
           <section v-if="match.proxy.closing" class="today-sheet__field">
             <h3>順位戦の最後の表</h3>
             <JunniTable :rows="match.proxy.closing.rows" />
-            <p>{{ match.proxy.closing.text }}</p>
           </section>
+          <p v-if="match.proxy.closing">{{ match.proxy.closing.text }}</p>
           <div class="today-sheet__btns">
             <button ref="mainButton" type="button" class="today-sheet__go" data-today-next @click="emit('proxy-next', onward.view)">{{ onward.label }}</button>
             <button type="button" data-today-relay @click="relay = todayProxyRelay(match.proxy)">棋譜を見る</button>

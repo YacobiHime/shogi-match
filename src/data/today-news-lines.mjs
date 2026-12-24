@@ -34,7 +34,7 @@ export const TODAY_NEWS_LINES = Object.freeze({
   'junni-wait': '勝って、{rivals}が負けると挑戦だよ！',
   'junni-tie': '{lose}が負けたので、あなたが1位に並んだよ！',
   'junni-top': '{lose}が負けたので、あなたが単独の1位だよ！',
-  'junni-own': 'あと{left}つ全部勝てば、ほかの結果に関係なく挑戦だよ！',
+  'junni-own': '残りの{left}局に全部勝てば、ほかの結果に関係なく挑戦だよ！',
   'junni-lead': 'あなたが1位だよ！ このまま行けば、名人に挑戦だね。',
   'junni-chase': 'いまの1位は{top}。あなたにも、まだ挑戦の道があるよ！',
   'junni-none-up': '挑戦はなくなったけれど、{best}位なら次の期の順位が上がるよ。',

@@ -3489,6 +3489,13 @@
 .shogi-game__tournament-name { margin: 0.2em 0 0.6em; opacity: 0.8; }
 .shogi-game__tournament-title { margin: 0 0 0.8em; font-weight: 700; }
 .shogi-game__result-junni { margin: 0 auto 0.8em; max-width: 26rem; }
+.shogi-game .shogi-game__result-junni :is(td, tbody th) { padding-block: 2px; }
+/* 表のある窓では、余白と見出しを詰めて、6人の行を見せる。 */
+.shogi-game__result-panel:has(.shogi-game__result-junni) { --panel-pad: clamp(0.9em, 3vw, 1.4em); padding: var(--panel-pad); }
+.shogi-game__result-panel:has(.shogi-game__result-junni) :is(h2, p) { margin-block: 0.2em; }
+.shogi-game .shogi-game__result-panel:has(.shogi-game__result-junni) h2 { font-size: 2em; }
+/* 表の分だけ窓が長くなるので、次にすることのボタンは、縦に送るときもいつも下に見せる。 */
+.shogi-game__result-junni ~ .shogi-game__result-actions { position: sticky; bottom: calc(-1 * var(--panel-pad)); margin-bottom: calc(-1 * var(--panel-pad)); padding-block: 0.5em var(--panel-pad); background: var(--night-deep); }
 /* 棋力の測定中の札: 太い棒(CPUの「考えています」と同じ色と流れ方)、段階と割合、やこび姫の話。 */
 .shogi-game .shogi-game__measure-wait h2 { font-size: clamp(1.6em, 6vw, 2.2em); white-space: nowrap; }
 .shogi-game__measure-wait p { margin: 0.4em 0 0.8em; }
@@ -5390,6 +5397,9 @@
     grid-row: 1 / span 20;
     align-content: start;
   }
+  /* 順位戦の最後の表は、右の列のボタンの下に置く。 */
+  .shogi-game__result[data-tournament-result] .shogi-game__result-junni ~ .shogi-game__result-actions { position: static; grid-row: 1 / span 3; margin: 0; padding: 0; }
+  .shogi-game__result-panel > .shogi-game__result-junni { grid-column: 2; grid-row: 4 / span 17; align-self: start; margin-top: 0.6em; }
   .shogi-game__result-panel > p { margin-top: 0.35em; margin-bottom: 0; }
   .shogi-game__result h2 { font-size: 2em; }
   .shogi-game__result-panel > .shogi-game__rematch--primary,

@@ -71,6 +71,8 @@
 .today-sheet__dates { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
 .today-sheet__dates span { padding: 6px 2px; background: #2b465b; font-size: 13px; line-height: 1.4; text-align: center; }
 .today-sheet__dates b { display: block; font-size: 16px; }
+/* 日程は背が足りないと縦に送る(順位戦の表がある期は長い)。「戻る」はいつも下に見せる。 */
+.today-sheet__body--road .today-sheet__btns { position: sticky; bottom: 0; margin: 0 -16px calc(-16px - env(safe-area-inset-bottom, 0px)); padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: #1d303f; }
 
 /* ほかの棋士の結果(10-5)。 */
 .today-sheet__duel { display: grid; gap: 4px; }
@@ -98,6 +100,11 @@
 .today-sheet__list li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #45596a; font-size: 14px; line-height: 1.35; }
 .today-sheet__list small { display: block; color: #d8d0ff; font-size: 12px; }
 .today-sheet__list time { font-size: 13px; }
+/* 背の低い縦のスマホ(ブラウザの帯があるとき)でも、6人の表と「戻る」を1画面に入れる。 */
+@media (max-height: 700px) {
+  .today-veil--tall .today-sheet__body--news { gap: 8px; padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .today-veil--tall .today-sheet__body--news .today-sheet__go { min-height: 48px; }
+}
 
 /* 紺と橙: ドットの角を落とした橙の縁(背景の札と同じベタ塗り)。 */
 .today-veil--dot .today-sheet { border-top: 4px solid #f1a54d; }
@@ -122,21 +129,24 @@
 .today-veil--low .today-sheet__head h2 img { width: calc(var(--w) * 1px); }
 .today-veil--low .today-sheet__body { gap: 8px; padding: 8px 14px 10px; }
 .today-veil--low .today-sheet__body--road { grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-.today-veil--low .today-sheet__body--road > :is(.today-sheet__when, .today-sheet__road, .today-sheet__dates, .today-sheet__days, .today-sheet__btns) { grid-column: 1 / -1; }
+.today-veil--low .today-sheet__body--road > :is(.today-sheet__when, .today-sheet__road, .today-sheet__field, .today-sheet__dates, .today-sheet__days, .today-sheet__btns) { grid-column: 1 / -1; }
 .today-veil--low .today-sheet__road { grid-template-columns: 1fr 1fr; }
 .today-veil--low .today-sheet__road li { padding: 4px 10px; }
 .today-veil--low .today-sheet .today-sheet__go { min-height: 48px; }
 .today-veil--low .today-sheet__body:not(.today-sheet__body--road) .today-sheet__btns { grid-template-columns: 1fr 1fr 2fr; }
 .today-veil--low .today-sheet__body:not(.today-sheet__body--road) .today-sheet__go { grid-column: auto; order: 3; }
 .today-veil--low .today-sheet__wide { grid-column: 1 / 3; }
-/* 日程は背が足りず縦に送る。「戻る」はいつも下に見せる。 */
-.today-veil--low .today-sheet__body--road .today-sheet__btns { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 6px 14px 10px; background: #1d303f; }
 .today-veil--low .today-sheet__go { word-break: auto-phrase; text-wrap: balance; }
-/* 結果とつながりを左、残っている棋士を右に。「戻る」はいつも下に見せる。 */
-.today-veil--low .today-sheet__body--news { grid-template-columns: 1fr 1fr; align-items: start; gap: 6px 16px; }
-.today-veil--low .today-sheet__field { grid-row: 1 / span 2; grid-column: 2; }
+/* 結果とつながりを左、残っている棋士か順位戦の表を右に。 */
+.today-veil--low .today-sheet__body--news { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 6px 16px; }
+.today-veil--low .today-sheet__body--news .today-sheet__field { grid-row: 1 / span 2; grid-column: 2; }
 .today-veil--low .today-sheet__body--news > :is(.today-sheet__list, .today-sheet__btns) { grid-column: 1 / -1; }
-.today-veil--low .today-sheet__body--news .today-sheet__btns { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 6px 14px 10px; background: #1d303f; }
+/* 縦に送るときも、ボタンはいつも下に見せる。 */
+.today-veil--low .today-sheet__btns { position: sticky; bottom: -10px; margin: 0 -14px -10px; padding: 6px 14px 10px; background: #1d303f; }
+/* 6人の表を、縦に送らずに見せる。 */
+.today-veil--low .today-sheet__field :deep(.junni-table) :is(td, tbody th) { padding-block: 2px; }
+.today-veil--low .today-sheet__field :deep(.junni-table) :is(td, th):nth-child(3) { width: 5em; }
+.today-veil--low .today-sheet__field :deep(.junni-table) tbody td:nth-child(3) span { width: 1em; }
 
 .today-sheet__picker :deep(.pregame-picker) { position: fixed; z-index: 200; }
 @media (prefers-reduced-motion: reduce) {
