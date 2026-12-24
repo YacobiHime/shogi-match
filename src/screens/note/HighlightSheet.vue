@@ -233,6 +233,10 @@ onBeforeUnmount(() => {
 .shogi-game .highlight-sheet__tools .shogi-note__button[aria-pressed="true"] { border-color: var(--card-tone, #fffcf4); color: #172632; background: var(--card-tone, #fffcf4); }
 .shogi-game .highlight-sheet__tools--confirm { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; font-size: 0.9rem; font-weight: 800; }
 .shogi-game .highlight-sheet__note { min-height: 1.4em; margin: 0; color: rgba(255, 252, 244, 0.8); font-size: 0.76rem; line-height: 1.4; }
+/* 縦の画面で背が足りないとき: 盤は見て分かる大きさより縮めず、足りない分は札ごと縦に送る。 */
+@media (orientation: portrait) {
+  .shogi-game .highlight-sheet__panel { grid-template-rows: auto minmax(17rem, 1fr) auto; overflow-y: auto; overscroll-behavior: contain; }
+}
 /* 横向きの低い画面と、広い画面は、盤を左、説明とボタンを右に並べる。 */
 @media (orientation: landscape) {
   .shogi-game .highlight-sheet__panel {

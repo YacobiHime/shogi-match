@@ -2129,6 +2129,12 @@ defineExpose({ goBack });
   font-size: 0.92rem; letter-spacing: 0; line-height: 1.2; white-space: normal;
 }
 .shogi-game .pro-year__ways small { font-size: 0.66rem; font-weight: 700; opacity: 0.85; }
+/* 細いスマホ: 3つの指し方の名前を1行に収め、下の一言が2行になっても切れないようにする。 */
+@media (max-width: 480px) {
+  .shogi-game .shogi-tournament__hud .pro-year__ways .shogi-tournament__start,
+  .shogi-game .shogi-tournament__hud .pro-year__ways .shogi-tournament__sub { height: auto; padding: 0.35rem 0.2rem; font-size: clamp(0.7rem, 3.5vw, 0.86rem); letter-spacing: 0; line-height: 1.25; }
+  .shogi-game .pro-year__ways small { line-height: 1.25; word-break: auto-phrase; text-wrap: balance; }
+}
 .shogi-game .pro-year__cut-busy { display: grid; justify-items: center; gap: 0.6rem; text-align: center; }
 .shogi-game .pro-year__cut-spinner { width: 2.2rem; height: 2.2rem; border: 0.25rem solid rgba(255, 255, 255, 0.2); border-top-color: var(--amber, #f1a54c); border-radius: 50%; animation: pro-year-spin 0.9s linear infinite; }
 @keyframes pro-year-spin { to { transform: rotate(360deg); } }
@@ -2552,5 +2558,9 @@ defineExpose({ goBack });
 }
 @media (prefers-reduced-motion: reduce) {
   .shogi-game .pro-year__act-nos i { animation: none; }
+}
+/* 背の低い横: 能力のチャートがシートいっぱいに広がって、下の表が見えなくなるのを抑える。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-tournament__sheet .shogi-radar:not(.shogi-radar--bare) { max-width: min(100%, 15rem); margin-inline: auto; }
 }
 </style>

@@ -26,7 +26,7 @@
       <button v-if="!editing" type="button" class="shogi-research__head-button" data-research-book @click="openSheet('book')">研究帳</button>
     </header>
 
-    <div class="shogi-research__body">
+    <div ref="bodyEl" class="shogi-research__body">
       <!-- 左の列(PC): 棋譜・分岐・グラフ。スマホでは下の欄のタブの中に出す。 -->
       <aside v-if="wide" class="shogi-research__left">
         <template v-if="!editing">
@@ -740,6 +740,9 @@ function scoreCell(score?: Score | null) {
 
 // ---- 局面編集のあいだか(検討を止めるため、ここで先に作る)
 const editing = ref(false);
+/** 背の低いスマホでは盤と欄をまとめて縦に送るので、編集を始めた・終えたときは盤から見せる。 */
+const bodyEl = ref<HTMLElement | null>(null);
+watch(editing, () => { void nextTick(() => { if (bodyEl.value) bodyEl.value.scrollTop = 0; }); });
 const editSfen = ref("");
 
 // ---- 検討(エンジンで読む)
@@ -1748,4 +1751,19 @@ defineExpose({ goBack });
 .shogi-game .shogi-research:not(.shogi-research--wide) .shogi-research__center { grid-template-rows: auto auto auto; gap: 4px; padding-top: 4px; }
 .shogi-game .shogi-research:not(.shogi-research--wide) .shogi-research__rate { min-height: 24px; }
 .shogi-game .shogi-research:not(.shogi-research--wide) .shogi-research__body { grid-template-rows: auto minmax(0, 1fr); }
+/* 背の足りないスマホ: 盤の下の欄(検討・棋譜・グラフ)は読める高さより縮めず、足りない分は画面ごと縦に送る。主役のボタンは下に止める。 */
+.shogi-game .shogi-research:not(.shogi-research--wide, .shogi-research--land) .shogi-research__body {
+  grid-template-rows: max-content minmax(16rem, 1fr);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.shogi-game .shogi-research:not(.shogi-research--wide, .shogi-research--land) .shogi-research__bar { position: sticky; bottom: 0; z-index: 1; background: #172632; }
+/* 局面編集: 道具の枠を小さな送り窓にせず、画面ごと送る。「完了」は下に留める。 */
+.shogi-game .shogi-research--editing:not(.shogi-research--wide, .shogi-research--land) .shogi-research__edit { grid-template-rows: auto auto; }
+.shogi-game .shogi-research--editing:not(.shogi-research--wide, .shogi-research--land) .shogi-research__edit-scroll { overflow: visible; }
+.shogi-game .shogi-research--editing:not(.shogi-research--wide, .shogi-research--land) .shogi-research__edit-foot { position: sticky; bottom: 0; z-index: 1; padding: 6px 0 8px; background: #172632; box-shadow: 0 1rem 0 #172632; }
+@media (max-height: 620px) {
+  .shogi-game .shogi-research:not(.shogi-research--wide, .shogi-research--land) .shogi-research__board { height: min(calc(100vw * 1.18), 44dvh); }
+  .shogi-game .shogi-research--editing:not(.shogi-research--wide, .shogi-research--land) .shogi-research__edit-foot .shogi-research__hime { display: none; }
+}
 </style>

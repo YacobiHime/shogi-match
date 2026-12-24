@@ -32,7 +32,7 @@
         </button>
       </nav>
 
-      <main class="shogi-note__pane">
+      <main ref="paneEl" class="shogi-note__pane">
         <!--
           まとめ。いちばん知りたい「いまの棋力」と「次の目標」を大きく出し、次にすること（対局する）を1つだけ主役にする。
         -->
@@ -1139,7 +1139,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type PropType } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch, type PropType } from "vue";
 import { vScrollMore } from "../../composables/vScrollMore";
 import { useNoteHighlights } from "../../composables/useNoteHighlights";
 import HighlightAlbum from "./HighlightAlbum.vue";
@@ -1406,17 +1406,32 @@ const albumPage = ref((() => {
 })());
 function chooseAlbumPage(id: string) {
   albumPage.value = id;
+  revealAlbumPage();
   try {
     localStorage.setItem(ALBUM_PAGE_KEY, id);
   } catch {
     // 覚えられなくても、ページは切り替わる。
   }
 }
+/** 背の低いスマホではページの切り替えが横に送る1行になるので、選んだページの札を見える所へ寄せる(縦には動かさない)。 */
+function revealAlbumPage() {
+  void nextTick(() => {
+    const current = paneEl.value?.querySelector<HTMLElement>(`[data-album-page="${albumPage.value}"]`);
+    const bar = current?.closest<HTMLElement>(".shogi-note__album-pages");
+    if (!current || !bar || bar.scrollWidth <= bar.clientWidth) return;
+    const gap = (bar.clientWidth - current.offsetWidth) / 2;
+    bar.scrollLeft += current.getBoundingClientRect().left - bar.getBoundingClientRect().left - gap;
+  });
+}
 /** 最後にコレクションを開いた時刻。これより後に初めて取った印に「NEW」を付ける(このノートを開いている間は付けたまま)。 */
 const collectionSeenAt = loadCollectionSeen(safeStorage());
 watch(tab, (id) => {
   if (id === "collection") saveCollectionSeen(safeStorage());
 }, { immediate: true });
+/** 中身の欄。スマホでは項目ごと縦に送るので、別の項目を開いたら上から見せる。 */
+const paneEl = ref<HTMLElement | null>(null);
+watch(tab, () => { void nextTick(() => { if (paneEl.value) paneEl.value.scrollTop = 0; }); });
+watch(() => tab.value === "collection" && albumView.value === "album", (shown) => { if (shown) revealAlbumPage(); }, { immediate: true });
 /** 作戦カードで使える戦法・囲い(「挑戦できる」と、押したときに開く作戦カード)。 */
 const playable = computed(() => planCardsByFormation(ALL_OPENING_PLANS, props.unlockedPlanIds));
 const FORMATION_PAGES = new Set(["static", "ranging", "surprise", "castle-static", "castle-ranging"]);
@@ -2866,7 +2881,7 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__album-pages { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
 .shogi-game .shogi-note__album-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
 .shogi-game .shogi-note__album-group-label { margin-right: 0.15rem; color: var(--note-muted); font-size: 0.75em; font-weight: 800; letter-spacing: 0.08em; }
-.shogi-game .shogi-note__album-pages button { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0 0.85rem; border: 2px solid #3b5570; background: var(--note-deep); }
+.shogi-game .shogi-note__album-pages button { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0 0.85rem; border: 2px solid #3b5570; background: var(--note-deep); }
 .shogi-game .shogi-note__album-pages button small { font-size: 0.78em; opacity: 0.8; }
 .shogi-game .shogi-note__album-pages button[aria-selected="true"] { border-color: var(--note-gold); }
 /* いちばん小さいスマホ(幅380px以下)では、ページの札を詰めて「そのほか」を1行に収め、切り替えの字も折り返さない(中身の欄をスクロールさせない。docs/design/player-world-note-design.mdの8章、docs/design/home-roadmap-design.mdの8-8)。 */
@@ -2974,12 +2989,12 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__wall-swatch--got { background: var(--note-gold); }
 .shogi-game .shogi-note__wall-swatch--next { border: 2px solid #fffcf4; box-sizing: border-box; }
 .shogi-game .shogi-note__wall-swatch--recommended { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--note-lavender); }
-/* スマホ縦: カードは3列。ページの切り替えは小さく。 */
+/* スマホ縦: カードは2列(3列では、小さな盤の駒の字が6pxになって読めない)。ページの切り替えは小さく。 */
 @media (max-width: 599px) {
-  .shogi-game .shogi-note__album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+  .shogi-game .shogi-note__album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
   .shogi-game .shogi-note__album-grid--text { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shogi-game .shogi-note__album-card { padding: 0.35rem 0.2rem 0.4rem; }
-  .shogi-game .shogi-note__album-name { font-size: 0.74em; }
+  .shogi-game .shogi-note__album-card { padding: 0.4rem 0.4rem 0.45rem; }
+  .shogi-game .shogi-note__album-name { font-size: 0.86em; }
   .shogi-game .shogi-note__album-pages button { min-height: 2.75rem; padding: 0 0.65rem; font-size: 0.88em; }
   .shogi-game .shogi-note__wall-row { grid-template-columns: 3.2rem minmax(0, 1fr); gap: 0.3rem; }
   .shogi-game .shogi-note__wall { gap: 0.15rem; }
@@ -3354,4 +3369,49 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__proyear-honor { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.1rem 0.5rem; border: 0.08rem solid rgba(255, 252, 244, 0.3); border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
 .shogi-game .shogi-note__proyear-honor small { color: #e9c46a; font-size: 0.7rem; }
 .shogi-game .shogi-note__proyear-honor--title { border-color: #e9c46a; }
+/* ===== スマホでは1画面に収めず、上から下へ流す(docs/design/player-world-note-design.mdの8-8) =====
+ * スマホのブラウザは上下の帯の分だけ背が低く、残りの高さに収めると、図とカードの枠だけが縮んで見えなくなる
+ * (能力の図が29px、カードの一覧が64pxになっていた)。主役の大きさを先に決め、足りない分は欄ごと縦に送る。
+ * 枠の中の枠は作らない(動かすのは中身の欄1つだけ)。スマホの縦と、背の低い横で同じ。 */
+@media (orientation: portrait) and (max-width: 759px), (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-note__pane > .shogi-note__panel--fit { flex: 1 0 auto; }
+  .shogi-game .shogi-note__pane .shogi-note__scroll,
+  .shogi-game .shogi-note__panel.shogi-note__settings,
+  .shogi-game .shogi-note__events,
+  .shogi-game .shogi-note__records { overflow: visible; }
+  .shogi-game .shogi-note__list-card > .shogi-note__scroll,
+  .shogi-game .shogi-note__album > .shogi-note__album-grid,
+  .shogi-game .shogi-note__event > .shogi-note__event-history,
+  .shogi-game .shogi-note__level-card > .shogi-note__level-lists { flex: none; min-height: 0; contain: none; }
+  .shogi-game .shogi-note__panel--album.shogi-note__panel--fit > :last-child,
+  .shogi-game .shogi-note__settings > .shogi-note__level-card { flex: 1 0 auto; min-height: 0; }
+  .shogi-game .shogi-note__records { grid-auto-rows: auto; }
+  /* 能力の図は、欄の幅いっぱいに描く(高さに合わせて縮めない)。 */
+  .shogi-game .shogi-note__panel.shogi-note__ability,
+  .shogi-game .shogi-note__ability-card { grid-template-rows: auto; }
+  .shogi-game .shogi-note__ability-card { align-content: start; }
+  .shogi-game .shogi-note__ability-chart .player-ability--chart,
+  .shogi-game .shogi-note__ability-chart .player-ability__main { height: auto; }
+  .shogi-game .shogi-note__ability-chart .player-ability--chart .player-ability__radar { width: 100%; max-width: 24rem; height: auto; max-height: none; }
+  /* レーティングの推移の図。 */
+  .shogi-game .shogi-note__record .shogi-note__trend-box { grid-template-rows: auto; align-self: start; height: auto; }
+  .shogi-game .shogi-note__record .shogi-note__trend { height: 11rem; min-height: 0; }
+}
+/* 背の低いスマホ: アルバムのページの切り替えを1行にし(はみ出す分は横に送る)、カードを1画面目に見せる。 */
+@media (orientation: portrait) and (max-width: 759px) and (max-height: 700px), (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-note__album-pages { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .shogi-game .shogi-note__album-group { flex: none; flex-wrap: nowrap; }
+  .shogi-game .shogi-note__album-pages button { white-space: nowrap; }
+}
+/* 背の低い横は、左右に分けたまま、それぞれの列を上から詰める。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-note__panel.shogi-note__ability { grid-template-rows: auto minmax(0, 1fr); }
+  .shogi-game .shogi-note__ability-details { max-height: none; }
+  .shogi-game .shogi-note__panel.shogi-note__record { grid-template-rows: auto minmax(0, 1fr); }
+  .shogi-game .shogi-note__record > .shogi-note__card { align-content: start; }
+  .shogi-game .shogi-note__score .shogi-note__tiles { flex: 1 1 0; min-width: 0; }
+  .shogi-game .shogi-note__score .shogi-note__tiles > div { padding: 0.35rem 0.5rem; }
+  .shogi-game .shogi-note__score .shogi-note__rows li { grid-template-columns: 1fr auto; }
+  .shogi-game .shogi-note__score .shogi-note__rows .shogi-note__bar { grid-column: 1 / -1; grid-row: 2; }
+}
 </style>

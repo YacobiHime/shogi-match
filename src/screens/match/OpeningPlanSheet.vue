@@ -517,7 +517,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   background: var(--plan-sheet-accent);
   text-align: left;
 }
-.plan-sheet__auto-thumb { flex: 0 0 4.2em; width: 4.2em; }
+.plan-sheet__auto-thumb { flex: 0 0 7.4em; width: 7.4em; }
 .plan-sheet__auto-text { display: grid; gap: 0.1em; min-width: 0; }
 .plan-sheet__auto-text span { font-size: 1.15em; font-weight: 800; }
 .plan-sheet__auto-text small { opacity: 0.9; }
@@ -596,7 +596,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .shogi-game .plan-sheet__card {
   display: grid;
-  grid-template-columns: 7.4em minmax(0, 1fr);
+  grid-template-columns: 8.4em minmax(0, 1fr);
   gap: 0.6em;
   align-items: center;
   min-height: 4.4em;

@@ -1080,6 +1080,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onEntryKeydown));
   font: inherit; text-align: left; text-decoration: underline dotted rgba(255, 252, 244, 0.55); text-underline-offset: 0.2em; cursor: pointer;
 }
 .shogi-game .team-battle__opponent { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (pointer: coarse) {
+  /* 指で押せる高さにする(行の見た目の高さは変えない)。 */
+  .shogi-game .shogi-tournament__main .team-battle__opponent, .shogi-game .team-battle__opponent { min-height: 2.4rem; margin-block: -0.5rem; }
+}
 .shogi-game .team-battle__opponent:hover, .shogi-game .team-battle__school-link:hover,
 .shogi-game .team-battle__opponent:focus-visible, .shogi-game .team-battle__school-link:focus-visible { color: var(--amber, #f1a54c); transform: none; }
 .shogi-game .team-battle__school-sheet { display: grid; gap: 0.5rem; }

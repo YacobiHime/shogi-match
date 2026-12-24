@@ -356,4 +356,10 @@ function toggleOshi(id: string) {
 .shogi-game .shogi-note__book.shogi-note__book--side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: stretch; }
 .shogi-game .shogi-note__book--side .shogi-note__book-sheet { position: static; inset: auto; z-index: auto; display: block; min-height: 0; padding: 0; background: none; }
 .shogi-game .shogi-note__book--side .shogi-note__book-detail { width: 100%; height: 100%; max-height: none; border: 2px solid var(--note-lavender); border-radius: 0.5rem; }
+/* スマホの横: 一覧は欄ごと縦に送り(枠の中の枠を作らない)、くわしい情報は右に止めておく(player-world-note-design.mdの8-8)。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .shogi-note__book.shogi-note__book--side { height: auto; align-items: start; }
+  .shogi-game .shogi-note__book--side .shogi-note__book-sheet { position: sticky; top: 0; }
+  .shogi-game .shogi-note__book--side .shogi-note__book-detail { height: auto; max-height: calc(100dvh - 6rem); }
+}
 </style>

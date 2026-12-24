@@ -4331,7 +4331,7 @@ onMounted(() => {
 .shogi-game .shogi-tournament__hud-role { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0; color: var(--tr-gold); font-size: 0.8em; font-weight: 800; }
 .shogi-game .shogi-tournament__hud-name { margin: 0; color: #fffcf4; font-size: 1.45em; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
 .shogi-game .shogi-tournament__hud-name small { font-size: 0.55em; font-weight: 700; }
-.shogi-game .shogi-tournament__hud-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.1rem 0 0; }
+.shogi-game .shogi-tournament__hud-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.1rem 0 0; }
 .shogi-game .shogi-tournament__chip { padding: 0.05rem 0.5rem; border-radius: 999px; color: #fffcf4; background: #55697d; font-size: 0.75em; font-weight: 800; }
 .shogi-game .shogi-tournament__chip--rank-up { color: #fff; background: #c0392b; }
 .shogi-game .shogi-tournament__chip--rank-down { color: #fff; background: #1f8a4c; }
@@ -4554,6 +4554,30 @@ onMounted(() => {
   .shogi-game .shogi-tournament__hud > * { flex-shrink: 0; }
   .shogi-game .shogi-tournament__hud > .shogi-tournament__start:last-child {
     position: sticky; bottom: 0; z-index: 1; margin-top: auto; box-shadow: 0 -0.5rem 0.8rem rgba(11, 19, 32, 0.85);
+  }
+}
+
+/*
+ * 縦長の画面で背が足りないとき(ブラウザの帯が出たスマホなど): 真ん中の地図・表・道のりは、見て分かる高さより縮めない。
+ * 足りない分は画面ごと縦に送り、上の帯と「対局する」は端に止めておく(docs/design/player-world-note-design.mdの8-8)。
+ * 背の足りる画面では、今までどおり1画面に収まる。
+ */
+@media (orientation: portrait) and (max-width: 899.98px) {
+  .shogi-game .shogi-tournament__stage:not(.shogi-tournament__stage--entry):not(.shogi-tournament__stage--result):not(.pro-year__stage--wide) {
+    grid-template-rows: auto minmax(var(--tr-mid-min, 15rem), 1fr) auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .shogi-game .shogi-tournament__stage--table-open { --tr-mid-min: 25rem; }
+  .shogi-game .shogi-tournament__stage--meijin { --tr-mid-min: 20rem; }
+  .shogi-game .shogi-tournament__stage--meijin:has(.meijin__table:not(.meijin__pane--hidden)) { --tr-mid-min: 25rem; }
+  .shogi-game .shogi-tournament__stage--shoreikai { --tr-mid-min: 17rem; }
+  .shogi-game .shogi-tournament__stage--shoreikai.pro-year__stage { --tr-mid-min: 24rem; }
+  .shogi-game .shogi-tournament__stage > .shogi-tournament__topbar { position: sticky; top: 0; z-index: 4; }
+  .shogi-game .shogi-tournament__hud > .shogi-tournament__start:last-child {
+    position: sticky; bottom: max(0.6rem, env(safe-area-inset-bottom)); z-index: 1;
+    /* ボタンの下のすき間に、下を通る中身がのぞかないようにする。 */
+    box-shadow: 0 0.3rem 0 #b06a1c, 0 0.9rem 0 0.35rem var(--tr-deep);
   }
 }
 

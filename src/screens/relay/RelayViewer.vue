@@ -2149,6 +2149,14 @@ onBeforeUnmount(() => {
   .shogi-game .relay__fun--hall .hall-band__note { min-height: 1.2em; font-size: 0.76rem; line-height: 1.2; }
 }
 /*
+ * 背の低い縦の画面(アドレスバーのあるスマホのブラウザなど): 欄と操作が先に場所を取り、残りの盤が帯のように潰れていた。
+ * 盤の大きさを先に決め、入りきらない分は縦に送る(docs/design/player-world-note-design.mdの8-8)。
+ */
+@media (orientation: portrait) and (max-height: 760px) {
+  .shogi-game .relay__body { grid-template-rows: max-content max-content; align-content: space-between; overflow-y: auto; overscroll-behavior: contain; }
+  .shogi-game .relay__stage { grid-template-rows: auto clamp(15rem, calc(100dvh - 26rem), 24rem); }
+}
+/*
  * 横長の画面: 左に勝率と盤、右の列に欄・操作。スマホの横向き(844×390など)も、縦に積むと欄が高さを取って盤が消えるので、
  * 幅が狭くても横長なら2列にする(UD 7-5の「並びを変える」)。
  */
