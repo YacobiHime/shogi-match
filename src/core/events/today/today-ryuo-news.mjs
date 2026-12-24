@@ -234,7 +234,7 @@ function createNews(roster, run, { ahead = null, past = { games: [], cast: {} },
 }
 
 /**
- * 来期の表と、来期に当たる相手。番勝負に入ったら作り、来期のランキング戦を知らせに出す。来期の始めに、この相手をそのまま使う。
+ * 来期の竜王戦の表と、来期に当たる相手。番勝負(名人戦の七番勝負も)に入ったら作り、来期のランキング戦を知らせに出す。来期の始めに、この相手をそのまま使う。
  * membersは、名簿から引退しても・世界を戻しても、知らせに出た人と指せるようにするための写し。
  * @param {any} state @param {any} roster
  */
@@ -243,13 +243,14 @@ export function createAhead(state, roster) {
   const rng = createRng(Number(run.id) ^ 0x2545f491);
   const hanane = storyMemberId(roster, HANANE);
   const former = storyMemberId(roster, YOSHIHIKO);
-  const { finals } = run.opponents;
+  // 竜王戦の期なら今の相手、名人戦の期なら竜王(プレイヤーが竜王ならいない)。
+  const finals = (run.event ?? 'ryuo') === 'ryuo' ? run.opponents.finals : state.champion ? null : roster.players[state.holderId] ? state.holderId : former;
   const used = new Set([finals]);
   const main = hanane && hanane !== finals && rng.next() < HANANE_MAIN_RATE ? hanane : pickMember(roster, rng, [2, 3], used);
   const playoff = pickMember(roster, rng, [1], used);
   const news = drawTables(roster, rng, { main, playoff, exclude: [finals, former], sixth: true });
   const members = Object.fromEntries([main, playoff].filter((id) => !roster.players[id].story).map((id) => [id, structuredClone(roster.players[id])]));
-  return { no: run.no + 1, ...news, opponents: { main, playoff }, members };
+  return { no: (state.no ?? 0) + 1, ...news, opponents: { main, playoff }, members };
 }
 
 /** 用意した来期が、いま始める期に使えるか。 @param {any} state @param {string | null} holder */

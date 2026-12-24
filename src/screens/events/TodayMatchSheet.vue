@@ -27,7 +27,7 @@
 
         <!-- はじめ: 曜日を選ぶだけ。選んだ日が今日なら、そのまま1局目へ(D:3-3 すぐに遊ばせる)。 -->
         <div v-if="view === 'start'" class="today-sheet__body">
-          <p>毎週1局ずつ、カレンダーどおりに進む竜王戦だよ。対局の日にホームを開くと、あなたの対局が待っているよ。</p>
+          <p>毎週1局ずつ、カレンダーどおりに進む大会だよ。はじめは竜王戦、終わったら名人戦。対局の日にホームを開くと、あなたの対局が待っているよ。</p>
           <p id="today-weekday-label" class="today-sheet__ask">毎週 何曜日に指す？</p>
           <div class="today-sheet__days" role="radiogroup" aria-labelledby="today-weekday-label">
             <button v-for="(label, index) in WEEKDAYS" :key="label" type="button" role="radio" :aria-checked="weekday === index" :aria-label="`${label}曜日`" :data-today-weekday="index" @click="weekday = index">{{ label }}</button>
@@ -52,6 +52,11 @@
             <li v-for="cell in cells" :key="cell.label" :class="`is-${cell.state}`">{{ cell.label }}<b>{{ CELL_MARKS[cell.state] }}</b></li>
           </ol>
           <p class="today-sheet__stake"><span>勝てば<b>{{ pending.stakes.win }}</b></span><span>負ければ<b>{{ pending.stakes.lose }}</b></span></p>
+          <template v-if="junni && pending.phase === 'junni'">
+            <p v-if="shape !== 'low'" class="today-sheet__hope" data-today-outlook>{{ junni.line }}</p>
+            <p class="today-sheet__set"><span>{{ junni.note }}</span><button type="button" :aria-expanded="tableOpen" data-today-table-open @click="tableOpen = !tableOpen">{{ tableOpen ? "順位表を閉じる" : "順位表を見る" }}</button></p>
+            <JunniTable v-if="tableOpen" :rows="junni.rows" />
+          </template>
           <p class="today-sheet__set"><span>{{ pending.color === "black" ? "先手" : "後手" }}　閃き{{ assistText(match.settings.hintLimit) }}・待った{{ assistText(match.settings.undoLimit) }}</span><button type="button" data-today-settings @click="picker = 'assist'">変える</button></p>
           <div class="today-sheet__btns">
             <button v-if="suspendedMoves !== null" ref="mainButton" type="button" class="today-sheet__go" data-today-resume @click="emit('resume-game')">対局を再開（{{ suspendedMoves }}手目まで）</button>
@@ -63,12 +68,19 @@
 
         <!-- 日程と道のり -->
         <div v-else-if="view === 'detail' && match" class="today-sheet__body today-sheet__body--road">
-          <p class="today-sheet__when" data-today-when>{{ line }}<small v-if="match.reigns">竜王 通算{{ match.reigns }}期</small></p>
+          <p class="today-sheet__when" data-today-when>{{ line }}<small v-if="honor">{{ honor }}</small></p>
+          <!-- 次の期の棋戦は、1局目を指すまで選び直せる(11-2)。替わるのはこの期だけ。 -->
+          <p v-if="match.other" class="today-sheet__set" data-today-event><span>この期は {{ eventInfo.name }}</span><button type="button" data-today-event-switch @click="emit('event')">{{ match.other }}にする</button></p>
           <ol class="today-sheet__road">
             <li v-for="row in match.road" :key="row.id" :class="`is-${row.state}`">
               <i aria-hidden="true">{{ ROAD_MARKS[row.state] }}</i><span>{{ row.label }}<small>{{ row.note }}</small></span><b>{{ row.text }}</b>
             </li>
           </ol>
+          <section v-if="junni" class="today-sheet__field" data-today-junni>
+            <h3>{{ junni.title }}<b>{{ junni.note }}</b></h3>
+            <JunniTable :rows="junni.rows" />
+            <p v-if="junni.line">{{ junni.line }}</p>
+          </section>
           <div v-if="!paused && dates.length" class="today-sheet__dates" :style="{ '--n': dates.length }">
             <span v-for="cell in dates" :key="cell.day">{{ cell.label }}<b>{{ dayText(cell.day) }}</b></span>
           </div>
@@ -93,13 +105,14 @@
         <div v-else-if="view === 'news' && news" class="today-sheet__body today-sheet__body--news" data-today-news>
           <div class="today-sheet__duel">
             <p>{{ news.day }}<b>{{ news.title }}</b></p>
-            <div class="is-win"><i aria-hidden="true">○</i><b>{{ news.winner.name }}<small>{{ news.winner.dan }}</small></b><span>{{ news.score || "勝ち" }}</span></div>
-            <div><i aria-hidden="true">●</i><b>{{ news.loser.name }}<small>{{ news.loser.dan }}</small></b><span v-if="!news.score">負け</span></div>
+            <div class="is-win"><i aria-hidden="true">{{ news.versus ? "" : "○" }}</i><b>{{ news.winner.name }}<small>{{ news.winner.dan }}</small></b><span>{{ news.versus ? "挑戦者" : news.score || "勝ち" }}</span></div>
+            <div><i aria-hidden="true">{{ news.versus ? "" : "●" }}</i><b>{{ news.loser.name }}<small>{{ news.loser.dan }}</small></b><span v-if="!news.score && !news.versus">負け</span></div>
           </div>
           <div class="today-sheet__link"><p v-for="text in news.lines" :key="text">{{ text }}</p></div>
           <section v-if="news.field" class="today-sheet__field">
             <h3>{{ news.field.title }}<b>{{ news.field.count }}</b></h3>
-            <ul>
+            <JunniTable v-if="news.field.table" :rows="news.field.table" />
+            <ul v-else>
               <li v-for="person in news.field.people" :key="person.id" :class="`is-${person.state}`"><span>{{ person.name }}</span><small v-if="person.note">{{ person.note }}</small></li>
             </ul>
           </section>
@@ -116,6 +129,11 @@
         <!-- 分身の結果 -->
         <div v-else-if="view === 'proxy' && match?.proxy" class="today-sheet__body">
           <p data-today-proxy>{{ proxyText(match.proxy) }}</p>
+          <section v-if="match.proxy.closing" class="today-sheet__field">
+            <h3>順位戦の最後の表</h3>
+            <JunniTable :rows="match.proxy.closing.rows" />
+            <p>{{ match.proxy.closing.text }}</p>
+          </section>
           <div class="today-sheet__btns">
             <button ref="mainButton" type="button" class="today-sheet__go" data-today-next @click="emit('proxy-next', onward.view)">{{ onward.label }}</button>
             <button type="button" data-today-relay @click="relay = todayProxyRelay(match.proxy)">棋譜を見る</button>
@@ -132,19 +150,22 @@
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from "vue";
+import JunniTable from "./JunniTable.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import type { EngineFactory } from "../../composables/match/analysisEngines";
 import type { TodayView } from "../../composables/match/useTodayMatch";
 import { dotHeading } from "../../core/home/dot-banner.mjs";
 import { dotImage } from "../home/dot-image";
 import { describeToday, todaySceneId, todaySceneSeen, todayStatus, TODAY_WORLD_SPREAD } from "../../core/events/today/today-match.mjs";
+import { eventOf } from "../../core/events/today/today-events.mjs";
+import { describeJunni } from "../../core/events/today/today-junni-view.mjs";
 import { describeNews } from "../../core/events/today/today-news-view.mjs";
 import { dayText, dayTextLong, deadlineOf, firstWeekday, WEEKDAYS, weekdayOf } from "../../core/events/today/today-schedule.mjs";
 import { dateCells, gameCells, proxyNext, proxyText, scheduleLine, sheetTitle } from "../../core/events/today/today-words.mjs";
 import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "../../core/events/ryuo/ryuo-strength.mjs";
 import { difficultyName, difficultyOptions, type loadTournamentWorld } from "../../core/world/tournament-world.mjs";
 import { LEARNING_ASSIST_LIMITS } from "../../core/match/learning-setup.mjs";
-import { stageVenue } from "../../core/match/match-stage.mjs";
+import { stageVenue, todayVenueEvent } from "../../core/match/match-stage.mjs";
 import { fillScene } from "../../core/story/novel-direction.mjs";
 import { parseNovelScript } from "../../core/story/novel-script.mjs";
 import { todayProxyRelay } from "../../core/relay/relay-games.mjs";
@@ -178,6 +199,7 @@ const emit = defineEmits<{
   begin: [choice: { weekday: number; now: boolean }];
   play: [];
   "resume-game": [];
+  event: [];
   weekday: [weekday: number];
   pause: [];
   unpause: [];
@@ -205,17 +227,19 @@ const NovelScene = lazy(() => import("../parts/NovelScene.vue"));
 const match = computed(() => describeToday(props.state));
 const pending = computed(() => match.value?.pending ?? null);
 const status = computed(() => todayStatus(props.state, props.today));
+/** いまの期の棋戦(名前・タイトル)。 */
+const eventInfo = computed(() => eventOf(props.state?.run));
 const paused = computed(() => status.value.kind === "paused");
 const title = computed(() => sheetTitle(props.view, props.state));
 const heading = computed(() => dotHeading(title.value));
 const headingSrc = computed(() => (props.green ? "" : dotImage(heading.value)));
 const headNote = computed(() => {
-  if (props.view === "start") return "週に1局の竜王戦";
-  if (props.view === "news") return `第${news.value?.no}期 竜王戦`;
+  if (props.view === "start") return "週に1局の大会";
+  if (props.view === "news") return `第${news.value?.no}期 ${news.value?.event}`;
   const no = props.view === "proxy" ? props.state.proxy.no : match.value?.no;
   if (props.view === "proxy") return `第${no}期 ${props.state.proxy.label}`;
-  const venue = props.view === "prep" && pending.value?.phase === "finals" ? stageVenue("today", no, pending.value.gameNo) : "";
-  return `第${no}期 竜王戦${venue ? `　${venue}` : ""}`;
+  const venue = props.view === "prep" && pending.value?.phase === "finals" ? stageVenue(todayVenueEvent(props.state.run), no, pending.value.gameNo) : "";
+  return `第${no}期 ${eventInfo.value.name}${venue ? `　${venue}` : ""}`;
 });
 
 // ---- ほかの棋士の結果(まだ1つも出ていなければnull)
@@ -230,14 +254,23 @@ const firstDay = computed(() => firstWeekday(weekday.value, props.today));
 // ---- 準備
 const cells = computed(() => gameCells(match.value));
 const wins = computed(() => (match.value?.marks ?? []).filter(Boolean).length);
-const myRole = computed(() => (pending.value?.phase !== "finals" ? "" : match.value?.mode === "defense" ? "竜王" : "挑戦者"));
+const myRole = computed(() => (pending.value?.phase !== "finals" ? "" : match.value?.mode === "defense" ? eventInfo.value.title : "挑戦者"));
 const lateText = computed(() => {
   if (status.value.kind === "last") return "延期中。指せるのは今日まで";
   return status.value.kind === "late" ? `延期中。${dayTextLong(deadlineOf(props.state.schedule))}まで指せる。あと${status.value.days}日` : "";
 });
 const assistText = (value: number) => LEARNING_ASSIST_LIMITS.find((item) => item.value === value)?.label ?? `${value}回`;
 
+// ---- 名人戦の順位戦の表(ほかの棋戦の期はnull)。準備のシートでは、いちばん大きなボタンが下へ押し出されないように、はじめは閉じる
+const junni = computed(() => describeJunni(props.state, props.today));
+const tableOpen = ref(false);
+
 // ---- 日程
+/** 持っているタイトル。竜王と名人の両方なら、並べて出す。 */
+const honor = computed(() => {
+  const { titles = [], reigns = 0 } = match.value ?? {};
+  return titles.length > 1 ? titles.join("・") : reigns ? `${eventInfo.value.title} 通算${reigns}期` : titles[0] ?? "";
+});
 const line = computed(() => (match.value ? scheduleLine(props.state, props.today) : ""));
 const dates = computed(() => dateCells(match.value));
 const weekdayOpen = ref(false);
@@ -261,7 +294,7 @@ const pickerConfig = computed<{ title: string; sections: PickerSection[]; note: 
         key: "difficulty", value: settings.difficulty,
         groups: [{ options: difficultyOptions({
           stored: props.world, playerLevel: props.userLevel, base: WORLD_BASE_RATING, spread: TODAY_WORLD_SPREAD,
-          bottom: { label: "6組", rating: GROUP_MEAN_RATING[6] }, top: { label: "竜王", rating: TOP_RATING }, recommended: props.recommendedDifficulty,
+          bottom: { label: eventInfo.value.floor, rating: GROUP_MEAN_RATING[6] }, top: { label: eventInfo.value.title, rating: TOP_RATING }, recommended: props.recommendedDifficulty,
         }) }],
       }],
     };
@@ -276,7 +309,7 @@ const pickerConfig = computed<{ title: string; sections: PickerSection[]; note: 
     ],
   };
 });
-/** 竜王の強さの目安(竜王戦の入口と同じ)。 */
+/** 竜王・名人の強さの目安(大会の入口と同じ)。 */
 const TOP_RATING = 2130;
 function pick(key: string, value: PickerValue) {
   if (key === "difficulty") {
@@ -286,7 +319,7 @@ function pick(key: string, value: PickerValue) {
 }
 
 /*
- * 節目の場面(8章の4)。七番勝負の第1局・勝てば竜王の局・最終局の前に、台本のファイル(src/story/scenes/today-*.md)があれば出す。
+ * 節目の場面(8章の4)。七番勝負の第1局・勝てばタイトルの局・最終局の前に、台本のファイル(src/story/scenes/today-*.md)があれば出す。
  * 台本はユーザーが書く。ファイルがない局は、そのまま準備を出す。
  */
 const SCENE_FILES = import.meta.glob("../../story/scenes/today-*.md", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
@@ -323,6 +356,7 @@ const mainButton = ref<HTMLButtonElement | null>(null);
 watch([() => props.view, scene, relay, sceneLoading], async () => {
   weekdayOpen.value = false;
   listOpen.value = false;
+  tableOpen.value = false;
   await nextTick();
   if (!panel.value) return;
   panel.value.querySelector(".today-sheet__scroll")?.scrollTo({ top: 0 });

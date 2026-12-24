@@ -1,7 +1,14 @@
 // 今日の対局(docs/design/today-match-design.md)の、ほかの棋士の対局を作るときに棋戦どうしで使うもの。棋士を選ぶ・知らせに出す写し・期の種で決まる結果。
 
 import { createRng, pick } from '../ryuo/ryuo-random.mjs';
+import { SURNAME_WEIGHTS } from '../ryuo/ryuo-names.mjs';
 import { winProbability } from '../ryuo/ryuo-strength.mjs';
+
+/**
+ * 棋士の差を、相手のLvの差に写す倍率。今の竜王戦(0.6)では竜王に約2割しか勝てず、週に1局では七番勝負が4連敗で終わりやすい。
+ * 段が進むほど強くなる並びは残したまま差を縮め、棋力に合った世界で、1局の勝率をランキング戦は約65%、挑戦者決定戦は約54%、竜王には約35%にする(D:4-3。数えた結果はtoday-match-design.mdの9-2)。
+ */
+export const TODAY_WORLD_SPREAD = 0.35;
 
 /** @typedef {{ name: string, dan: string, rating: number, story: string | null }} NewsPerson */
 
@@ -35,3 +42,12 @@ export function seriesLosses(rng, need) {
   const at = weights.findIndex((weight) => (roll -= weight) < 0);
   return at < 0 ? 0 : at;
 }
+
+// ---- 名前
+
+const SURNAMES = SURNAME_WEIGHTS.map(([surname]) => String(surname)).sort((a, b) => b.length - a.length);
+
+/** 苗字。物語の人物(羽音と善彦は同じ苗字)と、苗字の分からない名前は、名前のまま。 @param {NewsPerson} person */
+const surnameOf = ({ name, story }) => (story ? null : SURNAMES.find((surname) => name.startsWith(surname) && name.length > surname.length)) ?? name;
+/** 「石田九段」。並べる相手と苗字が同じなら、名前まで書く。 @param {NewsPerson} person @param {NewsPerson[]} others */
+export const newsName = (person, others = []) => `${others.some((other) => other !== person && other.name !== person.name && surnameOf(other) === surnameOf(person)) ? person.name : surnameOf(person)}${person.dan}`;

@@ -1,6 +1,8 @@
 // 今日の対局(docs/design/today-match-design.mdの11-7)の、棋戦ごとの違いの表。段の名前・札の言葉・判子・期の決まりを、棋戦ごとにここへ置く。
 // today-match.mjs(日程と保存)・today-words.mjs(札とシートの言葉)・today-news.mjs(知らせ)は、棋戦の名前で分けず、この表を読む。画面に依存しない。
 
+import { JUNNI_NEWS, JUNNI_ROUNDS, roundName } from './today-junni.mjs';
+import { MEIJIN_RULES } from './today-meijin.mjs';
 import { RYUO_NEWS } from './today-ryuo-news.mjs';
 import { RYUO_RULES } from './today-ryuo.mjs';
 
@@ -12,7 +14,7 @@ import { RYUO_RULES } from './today-ryuo.mjs';
  * @typedef {{ top: string, short: string, games: number, cell: (no: number) => string, big: (game: GameName) => string, head?: (game: GameName) => string, dated?: boolean, score?: string }} EventPhase
  *
  * 期の決まり。beginは新しい期(保存は書き換えない)、nextは次の一局、recordは1局の結果で次の段を決める(写しを書き換える)、roadは道のりの行。
- * lastは前の局の自分の手番(先後を入れ替える)。keepは、期の始めに直す保存の値。
+ * lastは前の局の自分の手番(先後を入れ替える)。keepは、期の始めに直す保存の値。usableは読み込んだ期が最後まで進められる形か、closingはその局のあとに出す最後の表と1文。
  * @typedef {{
  *   career: (state: any) => { no: number, champion: boolean, reigns: number },
  *   setNo: (state: any, no: number) => any,
@@ -22,10 +24,13 @@ import { RYUO_RULES } from './today-ryuo.mjs';
  *   marks: (run: any, phase: string) => boolean[],
  *   record: (state: any, result: { win: boolean, game: any, finish: (outcome: string) => void }) => TodayStep,
  *   road: (run: any) => { id: string, label: string, note: string, text: string }[],
+ *   usable?: (run: any) => boolean,
+ *   closing?: (run: any, phase: string) => { text: string, rows: any[] } | null,
  * }} EventRules
  *
+ * 棋戦。komaは札に付ける駒(public/piece/hitomoji)、floorは難易度の札でいちばん下の強さを言う組。
  * @typedef {{
- *   id: string, name: string, title: string, koma: string, phases: Record<string, EventPhase>, stepBig: Partial<Record<TodayStep, string>>,
+ *   id: string, name: string, title: string, koma: string, floor: string, phases: Record<string, EventPhase>, stepBig: Partial<Record<TodayStep, string>>,
  *   milestones: Partial<Record<TodayStep, import('../parts/shared.mjs').EventMilestone>>, proxyLines: Partial<Record<TodayStep, string>>,
  *   scenes: { challenge: string, defense: string }, rules: EventRules, news: import('./today-news.mjs').NewsRules,
  * }} TodayEvent
@@ -40,7 +45,7 @@ const ranking = (top, short) => ({ top, short, games: 3, score: 'ランキング
 
 /** @type {TodayEvent} */
 const RYUO = Object.freeze({
-  id: 'ryuo', name: '竜王戦', title: '竜王', koma: 'dragon',
+  id: 'ryuo', name: '竜王戦', title: '竜王', koma: 'dragon', floor: '6組',
   phases: Object.freeze({
     ranking: ranking('竜王戦 ランキング戦', 'ランキング戦'),
     revival: ranking('竜王戦 敗者復活戦', '敗者復活戦'),
@@ -65,9 +70,35 @@ const RYUO = Object.freeze({
   rules: RYUO_RULES, news: RYUO_NEWS,
 });
 
-/** 棋戦の表。 @type {Readonly<Record<string, TodayEvent>>} */
-export const TODAY_EVENTS = Object.freeze({ ryuo: RYUO });
+/** @type {TodayEvent} */
+const MEIJIN = Object.freeze({
+  id: 'meijin', name: '名人戦', title: '名人', koma: 'king', floor: 'C級2組',
+  phases: Object.freeze({
+    junni: { top: '名人戦 順位戦', short: '順位戦', games: JUNNI_ROUNDS, dated: true, score: '順位戦は', cell: roundName, big: ({ round }) => roundName(round) },
+    finals: series({ top: '名人戦七番勝負', short: '名人戦', games: 7, name: '七番勝負' }),
+  }),
+  stepBig: Object.freeze({ challenger: '挑戦者!!', crown: '名人!!', defend: '防衛!!' }),
+  milestones: Object.freeze({
+    challenger: { kind: 'challenger', weight: 'mid', seal: '挑戦', title: '名人への挑戦権を獲得！', sub: '七番勝負へ', line: '順位戦の1位だよ！ 来週から、名人との七番勝負が始まるね。' },
+    crown: { kind: 'crown', weight: 'max', seal: '名人', title: '名人になった！', sub: '七番勝負を制した', line: '名人だよ！ 1週ずつ積み重ねて、ここまで来たね……！' },
+    defend: { kind: 'crown', weight: 'max', seal: '防衛', title: '名人を防衛！', sub: '七番勝負を制した', line: '防衛おめでとう！ 名人の座を守りきったね。' },
+  }),
+  proxyLines: Object.freeze({
+    challenger: '名人への挑戦者になったよ。次は七番勝負！', crown: '名人になったよ！', defend: '名人を防衛したよ！',
+    out: '今期の順位戦はここまで。次の期が、もう始まるよ', 'finals-lost': '今期はここまで。次の名人戦は、1位から始められるよ', 'title-lost': '名人は失ったけれど、次の名人戦は1位から始められるよ',
+  }),
+  scenes: Object.freeze({ challenge: 'today-meijin', defense: 'today-meijin-defense' }),
+  rules: MEIJIN_RULES, news: JUNNI_NEWS,
+});
+
+/** 棋戦の表。期が終わるごとに、この順に回る。 @type {Readonly<Record<string, TodayEvent>>} */
+export const TODAY_EVENTS = Object.freeze({ ryuo: RYUO, meijin: MEIJIN });
 /** 期・次の一局・終わった1局・分身の1局の棋戦(前の版の保存は竜王戦)。 @param {{ event?: string } | null | undefined} item @returns {TodayEvent} */
 export const eventOf = (item) => TODAY_EVENTS[item?.event ?? 'ryuo'] ?? RYUO;
+/** その次の期の棋戦。1つ終わるごとに、別の棋戦になる(D:4-4)。 @param {{ event?: string } | null | undefined} item */
+export const eventAfter = (item) => {
+  const ids = Object.keys(TODAY_EVENTS);
+  return ids[(ids.indexOf(eventOf(item).id) + 1) % ids.length];
+};
 /** その局の段。 @param {GameName} game @returns {EventPhase} */
 export const phaseOf = (game) => eventOf(game).phases[game.phase] ?? eventOf(game).phases.finals;

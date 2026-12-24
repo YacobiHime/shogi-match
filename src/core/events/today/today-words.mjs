@@ -23,8 +23,8 @@ export const gameShort = (game) => (phaseOf(game).games ? `${phaseOf(game).short
  * - soon・day・late・last・done・proxy: 今日の対局だけの大きな札
  *
  * topは上の行、bigは大きな字、footは下の帯、daysは残りの日数(升の数)、marksは勝ち負けの星、ariaは読み上げる文。leadは緑のホームの上の行。
- * titleとtextは、小さな札の2行。
- * @typedef {{ kind: string, top: string, big: string, foot: string, lead: string, title: string, text: string, days: number, marks: boolean[], win: boolean | null, aria: string }} TodayBanner
+ * titleとtextは、小さな札の2行。komaは、棋戦の駒(対局の日の札に付ける)。
+ * @typedef {{ kind: string, top: string, big: string, foot: string, lead: string, title: string, text: string, days: number, marks: boolean[], win: boolean | null, koma: string, aria: string }} TodayBanner
  * @param {any} state @param {string} today
  * @returns {TodayBanner}
  */
@@ -33,9 +33,9 @@ export function todayBanner(state, today) {
   /** @param {string} name @param {Partial<TodayBanner>} fields @returns {TodayBanner} */
   const make = (name, fields) => {
     const { top = '', big = '', foot = '' } = fields;
-    return { kind: name, top, big, foot, lead: top, title: top, text: big, days: 0, marks: [], win: null, aria: `${top} ${big}。${foot}`, ...fields };
+    return { kind: name, top, big, foot, lead: top, title: top, text: big, days: 0, marks: [], win: null, koma: '', aria: `${top} ${big}。${foot}`, ...fields };
   };
-  if (kind === 'none') return make('start', { top: '今日の対局', big: '週に1局', foot: '竜王戦を始める', text: '週に1局の竜王戦', aria: '今日の対局。週に1局の竜王戦を始める' });
+  if (kind === 'none') return make('start', { top: '今日の対局', big: '週に1局', foot: '大会を始める', text: '週に1局の大会', aria: '今日の対局。週に1局の大会を始める' });
   if (kind === 'paused') return make('paused', { top: '今日の対局', big: 'お休み中', foot: '日程を見る', aria: '今日の対局はお休み中。日程を見る' });
   if (kind === 'proxy') {
     const { proxy } = state;
@@ -61,7 +61,7 @@ export function todayBanner(state, today) {
       top: `${short}まで`, big: days === 1 ? 'あした' : `あと${days}日`, foot: `${weekday}に対局`, days,
       aria: `${pending.label}まで、${days === 1 ? 'あした' : `あと${days}日`}。${dayTextLong(date)}に対局。日程を見る`,
     });
-    case 'day': return make('day', { top: phaseOf(pending).top, big: `${gameBig(pending)}!!`, foot: '今日が対局日', aria: `今日は${pending.label}の対局日。対局の準備をする` });
+    case 'day': return make('day', { top: phaseOf(pending).top, big: `${gameBig(pending)}!!`, foot: '今日が対局日', koma: eventOf(pending).koma, aria: `今日は${pending.label}の対局日。対局の準備をする` });
     case 'late': return make('late', {
       top: `${short} 延期中`, lead: `${short}（延期中）`, big: `あと${days}日`, foot: `${until}まで指せる`, days, aria: `${pending.label}を延期中。あと${days}日、${until}まで指せます。対局の準備をする`,
     });
@@ -176,13 +176,16 @@ const gameHead = (/** @type {import('./today-events.mjs').GameName} */ game) => 
 const PHASE_TEXTS = Object.values(TODAY_EVENTS).flatMap(({ phases }) => Object.values(phases)).map(({ top, short }) => ({ top, short }));
 const SHORT_TEXTS = [...new Set(PHASE_TEXTS.map(({ short }) => short))].join('');
 
+/** 局の番号(第1局・1回戦・決勝・最終局)の字。 */
+const GAME_TEXTS = [...new Set(Object.values(TODAY_EVENTS).flatMap(({ id, phases }) => Object.keys(phases).flatMap((phase) => Array.from({ length: phases[phase].games }, (_, index) => gameBig({ event: id, phase, round: index + 1, gameNo: index + 1 })))))].join('');
+
 /**
  * ドットの字で前もって作る字(scripts/build/build-dot-letters.mjs)。smallは札の上の行と帯、big22は5字までの大きな字、big17は6字から、big20はシートの見出し(ペア将棋・今週のお祭りのシートの見出しも)。
  * 札の言葉を変えて足りない字が出たら、today-words.test.mjsが落ちる。
  */
 export const DOT_TEXTS = Object.freeze({
-  small: `${SHORT_TEXTS}${PHASE_TEXTS.map(({ top }) => top).join('')}第局回戦決勝0123456789まで延期中${WEEKDAYS.join('')}曜日に対局今日が対局日月まで指せる指せるのは今日が最後次は次の期は結果を見る`,
-  big22: '第1234567局!!12回戦決勝あと日あした今日まで勝ち負け通過突破挑戦者竜王防衛',
+  small: `${SHORT_TEXTS}${PHASE_TEXTS.map(({ top }) => top).join('')}${GAME_TEXTS}0123456789まで延期中${WEEKDAYS.join('')}曜日に対局今日が対局日月まで指せる指せるのは今日が最後次は次の期は結果を見る`,
+  big22: `${GAME_TEXTS}!!あと日あした今日まで勝ち負け${Object.values(TODAY_EVENTS).flatMap(({ stepBig }) => Object.values(stepBig)).join('')}`,
   big17: '分身が指した一発勝負!!',
-  big20: `七番勝負三番勝負 第1234567局${SHORT_TEXTS}12回戦決勝日程と道のりほかの棋士の結果分身が勝ち負け今日の対局ペア将棋杯今週のお祭り判子帳`,
+  big20: `七番勝負三番勝負 ${GAME_TEXTS}${SHORT_TEXTS}日程と道のりほかの棋士の結果分身が勝ち負け今日の対局ペア将棋杯今週のお祭り判子帳`,
 });

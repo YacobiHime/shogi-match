@@ -14,7 +14,7 @@ const play = (state, outcomes) => outcomes.reduce((current, outcome) => {
 
 describe('今日の対局の札の言葉', () => {
   it('始める前とふだんは小さな札、3日前から大きな札', () => {
-    expect(todayBanner(null, '2026-12-22')).toMatchObject({ kind: 'start', text: '週に1局の竜王戦' });
+    expect(todayBanner(null, '2026-12-22')).toMatchObject({ kind: 'start', text: '週に1局の大会' });
     const state = start();
     const at = (day) => todayBanner(state, day);
     expect(at('2026-12-22')).toMatchObject({ kind: 'far', title: 'ランキング戦 1回戦', text: 'あと4日（土曜日）' });

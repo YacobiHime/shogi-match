@@ -13,12 +13,15 @@ const AHEAD_QUOTA = 4;
 const FRESH_DAYS = 7;
 
 /**
- * 知らせに出る1局。tableは表(own: あなたの組・k: 6組・m: 2組か3組・p: 1組・side: 決勝トーナメント・playoff: 三番勝負・last: 前の期のその後)。
+ * 知らせに出る1局。tableは表(own: あなたの組・k: 6組・m: 2組か3組・p: 1組・side: 決勝トーナメント・playoff: 三番勝負・junni: 順位戦・last: 前の期のその後)。
  * labelは対局の名前(組の表のほか)。atは進む順。slotは、あなたの何局目の前までに決まっていないとおかしいか(own だけ)。metは、前の期にあなたが指した局の名前。
- * @typedef {{ id: string, table: string, round: number, index: number, at: number, win: string, lose: string, slot?: number, label?: string, score?: string, decides?: boolean, met?: Record<string, string> }} NewsGame
+ * champは決まった挑戦者(勝った人と違うことがある)、versusは勝ち負けでなく「挑戦した」という知らせ、fromは前の期のその後の、その期。peopleはそのときの棋士の写し(棋戦で肩書が違うので、castと分ける)。
+ * @typedef {{ id: string, table: string, round: number, index: number, at: number, win: string, lose: string, slot?: number, label?: string, score?: string, decides?: boolean, champ?: string, versus?: boolean, from?: { event: string, no: number }, people?: { win: NewsPerson, lose: NewsPerson }, met?: Record<string, string> }} NewsGame
  * @typedef {import('./today-draw.mjs').NewsPerson} NewsPerson
  * castは知らせに出る棋士の写し(名簿が変わっても、出た名前のまま)。logは出す日を決めた知らせ。slotは、日を決めた区切り(期の中の対局の数)。heldは、区切りの途中から決め直すか。
- * @typedef {{ cast: Record<string, NewsPerson>, groups: Record<string, number>, games: NewsGame[], log: { id: string, day: string }[], slot?: number | null, held?: boolean }} TodayNews
+ * openは、日が来たので全部が表に入ったあとで日程を動かした区切り(順位戦。出た結果を引っこめないため)。
+ * @typedef {{ cast: Record<string, NewsPerson>, groups: Record<string, number>, games: NewsGame[], log: { id: string, day: string }[], slot?: number | null, held?: boolean, open?: number }} TodayNews
+ * @typedef {{ games: NewsGame[], cast: Record<string, NewsPerson>, log: { id: string, day: string }[] }} PastNews 前の期のその後
  *
  * 棋戦ごとの決まり。createは期の始めの表、growはあなたの結果で決まった対局を足す、epilogueは終わった期のその後、timingは次の対局までに
  * 決まっていないとおかしいか、quotaは1つの区切りに出す数、weightは日が足りないときに残す順、seriesTimeは来期のランキング戦を進めるか。
@@ -37,8 +40,33 @@ const FRESH_DAYS = 7;
 const rulesOf = (run) => eventOf(run).news;
 /** その対局は、次のあなたの対局までに決まっていないとおかしいか(due)、もう決まったはずか(past)、まだ先か(later)。 @param {any} run @param {NewsGame} game */
 export const newsTiming = (run, game) => rulesOf(run).timing(run, game);
-/** 終わった期の、そのあと(だれが挑戦して、タイトルがどうなったか)。期がなければ空。 @param {any} run */
-export const seasonEpilogue = (run) => (run?.phase === 'done' ? rulesOf(run).epilogue(run) : { games: [], cast: {} });
+/** 終わった期の、そのあと(だれが挑戦して、タイトルがどうなったか)。期がなければ空。 @param {any} run @returns {{ games: NewsGame[], cast: Record<string, NewsPerson> }} */
+export function seasonEpilogue(run) {
+  if (run?.phase !== 'done') return { games: [], cast: {} };
+  const { games, cast } = rulesOf(run).epilogue(run);
+  return { cast, games: games.map((game) => ({ ...game, from: { event: eventOf(run).id, no: run.no }, people: { win: cast[game.win], lose: cast[game.lose] } })) };
+}
+/**
+ * 次に始める期へ渡す、前の期のその後。いまの期がまだ1局も指していなければ(棋戦の選び直し)、その期が受け継いでいたものを、出した日ごと渡す。
+ * @param {any} run @returns {PastNews}
+ */
+export function epilogueOf(run) {
+  if (run?.phase === 'done' || !run?.news) return { ...seasonEpilogue(run), log: [] };
+  const games = run.news.games.filter((/** @type {NewsGame} */ { table }) => table === 'last');
+  const ids = new Set(games.map((/** @type {NewsGame} */ { id }) => id));
+  const people = games.flatMap((/** @type {NewsGame} */ { win, lose }) => [win, lose]);
+  return {
+    games: games.map((/** @type {NewsGame} */ game) => ({ ...game, from: game.from ?? { event: 'ryuo', no: run.no - 1 }, people: game.people ?? { win: run.news.cast[game.win], lose: run.news.cast[game.lose] } })),
+    cast: Object.fromEntries(people.map((/** @type {string} */ id) => [id, run.news.cast[id]])), log: run.news.log.filter((/** @type {{ id: string }} */ { id }) => ids.has(id)),
+  };
+}
+/** しまっておいた期の知らせの、前の期のその後を入れ替える。 @param {TodayNews | undefined} news @param {PastNews} past @param {boolean} held */
+export function withEpilogue(news, past, held) {
+  if (!news) return news;
+  const games = news.games.filter(({ table }) => table !== 'last');
+  const ids = new Set(games.map(({ id }) => id));
+  return { ...news, cast: { ...past.cast, ...news.cast }, games: [...past.games, ...games], log: [...past.log, ...news.log.filter(({ id }) => ids.has(id))], slot: null, held };
+}
 
 // ---- 出す日を決める
 
@@ -67,7 +95,8 @@ export function planTodayNews(state, { roster, today, since }) {
   if (run.news?.slot === slot) return state;
   const rules = rulesOf(run);
   let next = run.news ? state : { ...state, run: { ...run, news: rules.create(roster, run) } };
-  if (rules.seriesTime(run) && state.ahead?.no !== run.no + 1) next = { ...next, ahead: createAhead(next, roster) };
+  // 来期の竜王戦のランキング戦。通過していて、次の竜王戦の期がまだ始まっていないとき(選び直してしまってある期もない)だけ作れる。
+  if (rules.seriesTime(run) && state.passed && !state.shelf && state.ahead?.no !== (state.no ?? 0) + 1) next = { ...next, ahead: createAhead(next, roster) };
   const yesterday = addDays(today, -1);
   const played = state.last && state.last.day <= today ? state.last.day : null;
   let from = since ?? played ?? yesterday;
@@ -87,7 +116,7 @@ export function planTodayNews(state, { roster, today, since }) {
   picked.push(...free.filter((game) => rules.timing(run, game) === 'later').slice(0, Math.max(0, quota - picked.length)));
   picked.sort((a, b) => a.at - b.at);
   // 番勝負のあいだは、空いた日に来期のランキング戦を進める(決勝の前まで)。
-  const ahead = rules.seriesTime(run) ? unsent(next.ahead).filter(({ round }) => round < 3).slice(0, Math.max(0, Math.min(days, AHEAD_QUOTA) - picked.length)) : [];
+  const ahead = rules.seriesTime(run) && next.ahead ? unsent(next.ahead).filter(({ round }) => round < 3).slice(0, Math.max(0, Math.min(days, AHEAD_QUOTA) - picked.length)) : [];
   const total = picked.length + ahead.length;
   const dated = (/** @type {NewsGame[]} */ games, /** @type {number} */ offset) => games.map(({ id }, index) => ({ id, day: addDays(from, 1 + Math.floor(((index + offset) * days) / total)) }));
   return {
@@ -100,28 +129,37 @@ export function planTodayNews(state, { roster, today, since }) {
 /** 区切りの途中で止める。まだ出していない知らせを戻し、再開したとき・曜日を変えたときに日を決め直す。 @param {any} state */
 export function holdTodayNews(state) {
   if (!state?.run?.news) return state;
-  const next = changeNews(state, (news) => cutLog(news, state.schedule.lastSeen));
+  const { date, lastSeen } = state.schedule;
+  const next = changeNews(lastSeen >= date ? openRound(state) : state, (news) => cutLog(news, lastSeen));
   return { ...next, run: { ...next.run, news: { ...next.run.news, slot: null, held: true } } };
 }
+
+/** 対局の日が来て順位表に全部入ったあとで、日程を動かす。先の日付になっても、出た結果を引っこめない。 @param {any} state */
+export const openRound = (state) => (state.run?.news && state.run.league ? { ...state, run: { ...state.run, news: { ...state.run.news, open: state.run.userGames.length } } } : state);
 
 // ---- 出た知らせ
 
 /**
- * 出た知らせ。古い順。winnerとloserは棋士の写し、groupは組の番号、aheadは来期、keyは見たかどうかの目印。
- * @typedef {NewsGame & { no: number, day: string, ahead: boolean, key: string, group: number, winner: NewsPerson, loser: NewsPerson }} NewsEntry
+ * 出た知らせ。古い順。winnerとloserは棋士の写し、groupは組の番号、aheadは来期の竜王戦、keyは見たかどうかの目印。eventは棋戦、crossはいまの期と違う棋戦か。
+ * @typedef {NewsGame & { event: string, cross: boolean, no: number, day: string, ahead: boolean, key: string, group: number, winner: NewsPerson, loser: NewsPerson }} NewsEntry
  * @param {any} state @param {string} today @returns {NewsEntry[]}
  */
 export function publishedNews(state, today) {
   if (!state?.run?.news) return [];
   const now = effectiveDay(state.schedule, today);
-  /** @param {TodayNews | null | undefined} news @param {number} no @param {boolean} ahead @returns {NewsEntry[]} */
-  const read = (news, no, ahead) => (news?.log ?? []).filter(({ day }) => day <= now).flatMap(({ id, day }) => {
+  const current = eventOf(state.run).id;
+  /** @param {TodayNews | null | undefined} news @param {{ event: string, no: number }} season @param {boolean} ahead @returns {NewsEntry[]} */
+  const read = (news, season, ahead) => (news?.log ?? []).filter(({ day }) => day <= now).flatMap(({ id, day }) => {
     const game = news?.games.find((item) => item.id === id);
-    const winner = game && news?.cast[game.win];
-    const loser = game && news?.cast[game.lose];
-    return game && winner && loser ? [{ ...game, no: game.table === 'last' ? no - 1 : no, day, ahead, key: `${no}:${id}`, group: news?.groups[game.table] ?? 0, winner, loser }] : [];
+    const winner = game?.people?.win ?? news?.cast[game?.win ?? ''];
+    const loser = game?.people?.lose ?? news?.cast[game?.lose ?? ''];
+    if (!game || !winner || !loser) return [];
+    // 前の期のその後は、その期の番号で言う(前の版の保存は、同じ棋戦の1つ前の期)。
+    const { event, no } = game.from ?? (game.table === 'last' ? { event: season.event, no: season.no - 1 } : season);
+    const key = game.from ? `last-${event}-${no}:${id}` : `${season.event === 'ryuo' ? '' : `${season.event}-`}${season.no}:${id}`;
+    return [{ ...game, event, cross: event !== current, no, day, ahead, key, group: news?.groups[game.table] ?? 0, winner, loser }];
   });
-  return [...read(state.run.news, state.run.no, false), ...read(state.ahead, state.run.no + 1, true)].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+  return [...read(state.run.news, { event: current, no: state.run.no }, false), ...read(state.ahead, { event: 'ryuo', no: state.ahead?.no }, true)].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
 }
 
 /** ホームの札に出す知らせ。いちばん新しい1つだけで、見たあと・古いものは出さない(古いものへ戻って出すこともしない)。 @param {any} state @param {string} today @returns {NewsEntry | null} */

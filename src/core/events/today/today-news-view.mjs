@@ -1,33 +1,32 @@
 // 今日の対局の、ほかの棋士の結果の見せ方(docs/design/today-match-design.mdの10-4・10-5)。ホームの札の言葉と、シートの中身を作る。画面に依存しない。
 
-import { TODAY_NEWS_LINES } from '../../../data/today-news-lines.mjs';
-import { SURNAME_WEIGHTS } from '../ryuo/ryuo-names.mjs';
 import { HANANE, YOSHIHIKO } from '../ryuo/ryuo-story.mjs';
+import { newsName } from './today-draw.mjs';
+import { eventOf } from './today-events.mjs';
+import { describeJunni, junniLine, newsLine } from './today-junni-view.mjs';
 import { dayText, dayTextLong } from './today-schedule.mjs';
 import { freshNews, leadsTo, newsTiming, publishedNews, tableWinner, yourTable } from './today-news.mjs';
 
 /** @typedef {import('./today-news.mjs').NewsEntry} NewsEntry */
-/** @typedef {import('./today-news.mjs').NewsPerson} NewsPerson */
+
+export { newsName };
 
 const ROUND_NAMES = Object.freeze({ 1: '準々決勝', 2: '準決勝', 3: '決勝' });
-const SURNAMES = SURNAME_WEIGHTS.map(([surname]) => String(surname)).sort((a, b) => b.length - a.length);
-
-/** 苗字。物語の人物(羽音と善彦は同じ苗字)と、苗字の分からない名前は、名前のまま。 @param {NewsPerson} person */
-const surnameOf = ({ name, story }) => (story ? null : SURNAMES.find((surname) => name.startsWith(surname) && name.length > surname.length)) ?? name;
-/** 「石田九段」。並べる相手と苗字が同じなら、名前まで書く。 @param {NewsPerson} person @param {NewsPerson[]} others */
-export const newsName = (person, others = []) => `${others.some((other) => other !== person && other.name !== person.name && surnameOf(other) === surnameOf(person)) ? person.name : surnameOf(person)}${person.dan}`;
-
 /** 組と段の名前(「1組 準決勝」)。 @param {NewsEntry} entry */
 export function newsTitle(entry) {
-  const { table, round, label, group, ahead } = entry;
+  const { table, round, label, group, ahead, cross } = entry;
   const name = label ?? (table === 'side' ? '決勝トーナメント' : table === 'playoff' ? `挑戦者決定戦 第${round}局` : `${group}組 ${ROUND_NAMES[/** @type {1 | 2 | 3} */ (round)]}`);
-  return ahead ? `来期 ${name}` : name;
+  return ahead ? `${cross ? eventOf(entry).name : '来期'} ${name}` : name;
 }
+/** 決まった挑戦者(順位戦は、その日に負けた人が1位のこともある)。 @param {NewsEntry} entry */
+const challengerOf = ({ champ, win, winner, loser }) => (champ && champ !== win ? newsName(loser, [winner]) : newsName(winner, [loser]));
 /** 結果の1文(「石田九段が中村八段に勝ち」)。番勝負が決まったら、何が決まったかを言う。 @param {NewsEntry} entry */
-export function newsText({ table, decides, winner, loser, id }) {
+export function newsText(entry) {
+  const { table, decides, versus, winner, loser, id } = entry;
   const name = newsName(winner, [loser]);
+  if (versus) return `${name}が${eventOf(entry).title}に挑戦`;
   if (!decides) return `${name}が${newsName(loser, [winner])}に勝ち`;
-  return table === 'last' && id === 'last:finals' ? `${name}が防衛` : `${name}が挑戦者に決定`;
+  return table === 'last' && id === 'last:finals' ? `${name}が防衛` : `${challengerOf(entry)}が挑戦者に決定`;
 }
 
 /** 緑のホームの大きな字に入る長さ。長い名前は段位を省く。 */
@@ -39,25 +38,24 @@ const BIG_LETTERS = 10;
 export function todayNewsBanner(state, today) {
   const entry = freshNews(state, today);
   if (!entry) return null;
-  const { winner, loser, decides, id } = entry;
+  const { winner, loser, decides, versus, id } = entry;
   const title = newsTitle(entry);
   const name = newsName(winner, [loser]);
-  const [big, note] = id === 'last:finals' ? ['竜王が防衛', name] : decides ? ['挑戦者が決定', name] : [`${name}が勝ち`, `相手は${newsName(loser, [winner])}`];
+  const [big, note] = id === 'last:finals' ? [`${eventOf(entry).title}が防衛`, name] : versus ? [`${eventOf(entry).title}に挑戦`, name] : decides ? ['挑戦者が決定', challengerOf(entry)] : [`${name}が勝ち`, `相手は${newsName(loser, [winner])}`];
   return { id: 'today-news', icon: 'news', title, text: newsText(entry), lead: title, big: big.length > BIG_LETTERS ? big.replace(winner.dan, '') : big, note };
 }
 
 // ---- シート
 
-/** @param {string} key @param {Record<string, string>} values */
-const line = (key, values) => TODAY_NEWS_LINES[/** @type {keyof typeof TODAY_NEWS_LINES} */ (key)].replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
-
-/** その結果が、自分の道にどう関わるか(言葉の名前)。aheadは来期の用意。 @param {any} run @param {NewsEntry} entry @param {any} [ahead] */
-export function newsLineKey(run, entry, ahead = null) {
-  const { table, round, decides, id } = entry;
+/** その結果が、自分の道にどう関わるか(言葉の名前)。aheadは来期の用意、championは竜王か。 @param {any} run @param {NewsEntry} entry @param {any} [ahead] @param {boolean} [champion] */
+export function newsLineKey(run, entry, ahead = null, champion = false) {
+  const { table, round, decides, id, cross } = entry;
+  if (entry.ahead && cross) return champion ? 'ahead-champion' : 'ahead-other-event';
   if (entry.ahead) return ahead && table === yourTable(ahead, ahead) ? 'ahead-mine' : 'ahead-other';
-  if (table === 'last') return run.userGames.length ? 'past' : id.replace(':', '-');
+  if (table === 'last') return run.userGames.length ? 'past' : `${id.replace(':', '-')}${id === 'last:finals' && cross ? '-other' : ''}`;
   if (newsTiming(run, entry) === 'past') return 'past';
   const final = round === 3 ? '-final' : '';
+  if (table === 'junni') return run.mode !== 'defense' ? 'junni' : decides ? 'defense-decided' : 'junni-defense';
   if (run.mode === 'defense') {
     if (table === 'playoff') return decides ? 'defense-decided' : 'defense-playoff';
     return table === 'side' ? 'defense-side' : `defense${final}`;
@@ -80,12 +78,17 @@ function settledGames(news, entries, table) {
 
 /**
  * 残っている棋士。stateはin: 残っている、out: ここで終わった、decided: 決まった。noteはあなたの組の星。
- * @typedef {{ title: string, count: string, people: { id: string, name: string, state: 'in' | 'out' | 'decided', note: string }[] }} NewsField
- * @param {any} state @param {NewsEntry} entry @param {NewsEntry[]} entries @returns {NewsField | null}
+ * 順位戦では、残っている棋士の代わりに6人の表(table)。
+ * @typedef {{ title: string, count: string, table?: import('./today-junni-view.mjs').JunniViewRow[], people: { id: string, name: string, state: 'in' | 'out' | 'decided', note: string }[] }} NewsField
+ * @param {any} state @param {string} today @param {NewsEntry} entry @param {NewsEntry[]} entries @returns {NewsField | null}
  */
-function newsField(state, entry, entries) {
+function newsField(state, today, entry, entries) {
   const { run } = state;
   const { table } = entry;
+  if (table === 'junni') {
+    const junni = describeJunni(state, today, entry);
+    return junni && { title: junni.title, count: junni.note, people: [], table: junni.rows };
+  }
   const news = entry.ahead ? state.ahead : run.news;
   const same = entries.filter(({ ahead }) => ahead === entry.ahead);
   /** @param {string[]} ids @param {(id: string) => 'in' | 'out' | 'decided'} stateOf @param {(id: string) => string} [noteOf] */
@@ -141,16 +144,21 @@ export function describeNews(state, today, { oshiId = '' } = {}) {
   if (!entry) return null;
   const { run } = state;
   const { winner, loser } = entry;
-  const values = { win: newsName(winner, [loser]), lose: newsName(loser, [winner]), date: dayTextLong(state.schedule.date) };
-  const lines = [line(newsLineKey(run, entry, state.ahead), values)];
+  const values = { win: newsName(winner, [loser]), lose: newsName(loser, [winner]), date: dayTextLong(state.schedule.date), title: eventOf(run).title, event: eventOf(entry).name };
+  if (entry.champ) values.win = challengerOf(entry);
+  const key = newsLineKey(run, entry, state.ahead, Boolean(state.champion));
+  // 順位戦は、いまの表と残りの全部の場合から決まる見通しを言う。
+  const lines = [key === 'junni' ? junniLine(state, today, entry) : newsLine(key, values)];
   const met = entry.met ?? Object.fromEntries((run.userGames ?? []).map((/** @type {any} */ game) => [game.opponentId, game.label]));
   const known = [entry.win, entry.lose].find((id) => met[id]);
-  if (oshiId && (entry.win === oshiId || entry.lose === oshiId)) lines.push(line(entry.win === oshiId ? 'oshi-win' : 'oshi-lose', { name: entry.win === oshiId ? values.win : values.lose }));
-  else if (known) lines.push(line('met', { name: known === entry.win ? values.win : values.lose, label: met[known] }));
+  const rival = entry.table === 'junni' && [entry.win, entry.lose].find((id) => id === run.pending?.opponentId);
+  if (oshiId && (entry.win === oshiId || entry.lose === oshiId)) lines.push(newsLine(entry.win === oshiId ? 'oshi-win' : 'oshi-lose', { name: entry.win === oshiId ? values.win : values.lose }));
+  else if (rival) lines.push(newsLine('rival', { name: rival === entry.win ? newsName(winner, [loser]) : values.lose }));
+  else if (known) lines.push(newsLine('met', { name: known === entry.win ? values.win : values.lose, label: met[known] }));
   return {
-    key: entry.key, day: dayText(entry.day), title: newsTitle(entry), no: entry.no, ahead: entry.ahead, score: entry.score ?? '',
+    key: entry.key, day: dayText(entry.day), title: newsTitle(entry), event: eventOf(entry).name, no: entry.no, ahead: entry.ahead, score: entry.score ?? '', versus: Boolean(entry.versus),
     winner: { name: winner.name, dan: winner.dan, hanane: winner.story === HANANE }, loser: { name: loser.name, dan: loser.dan, hanane: loser.story === HANANE },
-    lines, field: newsField(state, entry, entries),
+    lines, field: newsField(state, today, entry, entries),
     list: entries.map((item) => ({ key: item.key, day: dayText(item.day), title: item.table === 'last' ? `前の期 ${newsTitle(item)}` : newsTitle(item), text: newsText(item), score: item.score ?? '' })).reverse(),
   };
 }

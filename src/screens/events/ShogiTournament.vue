@@ -64,7 +64,7 @@
                 <span class="shogi-title__label">名人戦</span>
                 <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.meijin" :record="meijinCardNote" /></small>
               </button>
-              <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦。ホームの上のシートで開く。 -->
+              <!-- 今日の対局(docs/design/today-match-design.md)。現実の日付で週に1局ずつ進む、別の記録の竜王戦と名人戦。ホームの上のシートで開く。 -->
               <button type="button" class="shogi-title__tile shogi-tournament__today-tile" data-tournament="today" @click="emit('today')">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">

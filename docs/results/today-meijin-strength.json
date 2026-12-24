@@ -1,0 +1,167 @@
+{
+  "people": 60,
+  "years": 2,
+  "weeks": 6222,
+  "games": {
+    "ryuo ranking": {
+      "wins": 98,
+      "games": 144,
+      "rate": 68.1
+    },
+    "ryuo main": {
+      "wins": 317,
+      "games": 538,
+      "rate": 58.9
+    },
+    "meijin junni": {
+      "wins": 1623,
+      "games": 2564,
+      "rate": 63.3
+    },
+    "ryuo playoff": {
+      "wins": 401,
+      "games": 766,
+      "rate": 52.3
+    },
+    "ryuo finals": {
+      "wins": 273,
+      "games": 858,
+      "rate": 31.8
+    },
+    "meijin finals": {
+      "wins": 303,
+      "games": 911,
+      "rate": 33.3
+    },
+    "ryuo defense": {
+      "wins": 77,
+      "games": 170,
+      "rate": 45.3
+    },
+    "ryuo revival": {
+      "wins": 32,
+      "games": 51,
+      "rate": 62.7
+    },
+    "meijin defense": {
+      "wins": 115,
+      "games": 220,
+      "rate": 52.3
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "wins": 362,
+      "games": 519,
+      "rate": 69.7
+    },
+    {
+      "round": 2,
+      "wins": 334,
+      "games": 517,
+      "rate": 64.6
+    },
+    {
+      "round": 3,
+      "wins": 333,
+      "games": 511,
+      "rate": 65.2
+    },
+    {
+      "round": 4,
+      "wins": 312,
+      "games": 509,
+      "rate": 61.3
+    },
+    {
+      "round": 5,
+      "wins": 282,
+      "games": 508,
+      "rate": 55.5
+    }
+  ],
+  "seasons": {
+    "ryuo challenge": {
+      "main-out": 221,
+      "playoff-lost": 139,
+      "champion": 25,
+      "finals-lost": 131,
+      "ranking-out": 19
+    },
+    "meijin challenge": {
+      "junni-out": 336,
+      "finals-lost": 133,
+      "champion": 29
+    },
+    "ryuo defense": {
+      "title-lost": 19,
+      "defense": 12
+    },
+    "meijin defense": {
+      "title-lost": 18,
+      "defense": 18
+    }
+  },
+  "meijinChallengerRate": 32.5,
+  "places": [
+    172,
+    130,
+    77,
+    63,
+    34,
+    32
+  ],
+  "byRank": [
+    {
+      "seasons": 132,
+      "challenger": 66
+    },
+    {
+      "seasons": 123,
+      "challenger": 47
+    },
+    {
+      "seasons": 72,
+      "challenger": 22
+    },
+    {
+      "seasons": 60,
+      "challenger": 18
+    },
+    {
+      "seasons": 32,
+      "challenger": 3
+    },
+    {
+      "seasons": 89,
+      "challenger": 16
+    }
+  ],
+  "beforeLast": {
+    "次の期の順位をかけた1局": 211,
+    "勝って、ほかの結果を待つ": 83,
+    "勝てば名人への挑戦者": 170,
+    "名人への挑戦は決まり": 44
+  },
+  "firstFinalsWeek": {
+    "ryuo": {
+      "people": 59,
+      "median": 22
+    },
+    "meijin": {
+      "people": 58,
+      "median": 31
+    }
+  },
+  "perPersonYear": {
+    "ryuo": {
+      "finals": 1.56,
+      "crowned": 0.21
+    },
+    "meijin": {
+      "finals": 1.65,
+      "crowned": 0.24
+    }
+  }
+}

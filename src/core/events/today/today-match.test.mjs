@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRoster } from '../ryuo/ryuo-roster.mjs';
 import { recommendedDifficulty, recommendedWorldLevel } from '../ryuo/ryuo-strength.mjs';
 import {
-  TODAY_MATCH_KEY, createTodayMatch, describeToday, isPlayable, loadTodayMatch, pauseToday, recordTodayGame, resumeToday, retuneToday, saveTodayMatch, seeTodayProxy,
+  TODAY_MATCH_KEY, beginTodaySeason, createTodayMatch, describeToday, isPlayable, loadTodayMatch, pauseToday, recordTodayGame, resumeToday, retuneToday, saveTodayMatch, seeTodayProxy,
   setTodaySettings, setTodayWeekday, seeTodayScene, syncToday, todaySceneId, todaySceneSeen, todayStatus,
 } from './today-match.mjs';
 
@@ -16,7 +16,9 @@ const play = (state, outcomes) => outcomes.reduce((current, outcome) => {
   const next = recordTodayGame(current.state, outcome, { day: current.state.schedule.date });
   return { state: next.state, steps: [...current.steps, next.step] };
 }, { state, steps: [] });
-const sync = (state, today, options = {}) => syncToday(state, { today, seed: 3, ...season, ...options });
+/** 竜王戦だけを続けて確かめる: 期が終わったら、名人戦をはさまずに次の竜王戦を始める(名人戦との行き来は、today-meijin.test.mjs)。 */
+const ryuoNext = (state, seed) => (state.run?.phase === 'done' ? beginTodaySeason(state, { event: 'ryuo', seed, ...season }) : state);
+const sync = (state, today, options = {}) => syncToday(ryuoNext(state, 3), { today, seed: 3, ...season, ...options });
 const memory = () => {
   const map = new Map();
   return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key) };
@@ -52,13 +54,13 @@ describe('今日の対局の棋戦', () => {
     expect(describeToday(next).road[0]).toMatchObject({ id: 'ranking', state: 'done', text: '通過済み' });
   });
 
-  it('決勝トーナメント→挑戦者決定三番勝負→七番勝負と勝ち進み、竜王になると1週休んで防衛戦', () => {
+  it('決勝トーナメント→挑戦者決定三番勝負→七番勝負と勝ち進み、竜王になる。次の竜王戦は防衛戦', () => {
     const { state, steps } = play(start(), ['win', 'win', 'win', 'loss', 'win', 'win', 'loss', 'win', 'win', 'win', 'win']);
     expect(steps).toEqual(['', 'pass', 'main', '', '', 'challenger', '', '', '', '', 'crown']);
     expect(state).toMatchObject({ champion: true, reigns: 1, run: { phase: 'done', result: { outcome: 'champion', wins: 9, losses: 2 } } });
-    // 12月26日から数えて11局目は3月6日。次の週を1つ空けて、3月20日から防衛戦。
+    // 12月26日から数えて11局目は3月6日。次は名人戦の順位戦なので休まない。
     expect(state.last.day).toBe('2027-03-06');
-    expect(state.schedule.date).toBe('2027-03-20');
+    expect(state.schedule.date).toBe('2027-03-13');
     const defense = sync(state, '2027-03-07');
     expect(defense.run).toMatchObject({ mode: 'defense', phase: 'finals' });
     expect(defense.run.pending).toMatchObject({ label: '竜王戦七番勝負 第1局', need: 4 });
