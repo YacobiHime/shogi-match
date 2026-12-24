@@ -878,6 +878,16 @@ onBeforeUnmount(() => boardObserver?.disconnect());
   }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__chara { display: none; }
 }
+/* スマホの横向きは順位表を詰め、「飛ばす」まで1画面に入れる(画面の外に出て押せなかった。stable-board-layout-design.mdの12章)。 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) { row-gap: 0.3rem; padding-block: 0.4rem; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__standings { gap: 0.15rem; font-size: 0.85em; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__row { padding: 0.05rem 0.45rem; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__side { gap: 0.1rem; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__panel { gap: 0.3rem; overflow-y: auto; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__problem { font-size: 0.85em; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__speech p { margin: 0; padding: 0.3em 0.6em; font-size: 0.9em; }
+}
 
 /* 区間と大会の結果 */
 .shogi-game .tsume-champ__section-end h3,

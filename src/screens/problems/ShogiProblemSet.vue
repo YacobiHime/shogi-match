@@ -795,7 +795,8 @@ function layoutBoardBox() {
   const innerWidth = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const innerHeight = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
   // 横に並べる画面(スマホの横向き)では、台詞の欄の幅を引いた残りに、縦に並べる画面では高さを引いた残りに収める。
-  const row = style.flexDirection === "row";
+  // 横に並べるかは、教室と同じく--tutorial-sideでも見る(並べ方がgridに変わったとき、縦と見誤って盤が127×139pxに潰れていた)。
+  const row = style.getPropertyValue("--tutorial-side").trim() === "1" || style.flexDirection === "row";
   const panelHeight = panelEl.value?.offsetHeight ?? 0;
   const panelWidth = panelEl.value?.offsetWidth ?? 0;
   const gap = parseFloat(row ? style.columnGap : style.rowGap) || 0;

@@ -2574,10 +2574,10 @@
 .shogi-game__narrow-only {
   display: none;
 }
-.shogi-game--narrow .shogi-game__roomy {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__roomy {
   display: none;
 }
-.shogi-game--narrow .shogi-game__narrow-only {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__narrow-only {
   display: inline;
 }
 .shogi-game--stack.shogi-game--narrow .shogi-game__status {
@@ -2592,7 +2592,7 @@
   color: inherit;
 }
 /* 考え中は棒だけ。局面数は狭い見出しに入らず、手数の字に重なっていた(読み上げには残る)。 */
-.shogi-game--narrow .shogi-game__think:not([data-measuring]) .shogi-game__think-count {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__think:not([data-measuring]) .shogi-game__think-count {
   display: none;
 }
 /* 駒の損得の札が並ぶと手数の字が枠の外へ出ていたので、番の言葉のほうを縮める。 */
@@ -2603,7 +2603,7 @@
   flex: 1 1 1.2em;
 }
 /* 解析中の見出しは手数だけ。言葉は1文字に切れるほど狭い。 */
-.shogi-game--stack.shogi-game--narrow.shogi-game--analysis .shogi-game__status > strong:not(:has(+ .shogi-game__think)) {
+:is(.shogi-game--stack.shogi-game--narrow, .shogi-game--side.shogi-game--short).shogi-game--analysis .shogi-game__status > strong:not(:has(+ .shogi-game__think)) {
   display: none;
 }
 /* 背の低い画面の作戦カード: 案内の文をカードの2行目へまとめ、欄の下で切れないようにする。 */
@@ -2640,25 +2640,25 @@
  * 対局の振り返り。枠の高さは文の長さで変えず(文は3行。長いときは文だけを送る)、ボタンは1行でいつも枠の下に出す。
  * 背の低い画面では、振り返りのあいだ空いているやこび姫の欄と操作列、「やめる」と同じ×をしまい、その高さを盤へ回す。
  */
-.shogi-game--narrow .shogi-game__analysis--compact > .shogi-game__guided {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__analysis--compact > .shogi-game__guided {
   max-height: none;
   overflow: hidden;
 }
-.shogi-game--narrow .shogi-game__guided-move {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__guided-move {
   min-height: 1.5em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.shogi-game--narrow .shogi-game__guided-text {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__guided-text {
   height: 4.5em;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.shogi-game--narrow .shogi-game__guided-actions {
+:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__guided-actions {
   flex-wrap: nowrap;
 }
-.shogi-game.shogi-game--narrow .shogi-game__guided-actions button {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__guided-actions button {
   flex: 1 1 auto;
   min-width: 0;
   padding-inline: 0.4em;
@@ -2744,9 +2744,44 @@
   max-width: 65%;
 }
 /* 対局準備の「おすすめにする」。行の「変更」と違って押せる範囲を広げていないので、ボタンそのものを大きくする。 */
-.shogi-game.shogi-game--narrow .shogi-game__pregame-message .shogi-game__pregame-change {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__pregame-message .shogi-game__pregame-change {
   min-height: 34px;
   font-size: max(11px, 0.92em);
+}
+
+/*
+ * 横向きのスマホ(--side.--short)。右の列は低いので、出したものが画面の上へはみ出したり、欄の下で切れたりしないようにする(12章)。
+ */
+/* 表示補助は2列に並べ、画面の高さに収める(上の1つが画面の外に出て押せなかった)。 */
+.shogi-game--side.shogi-game--short .shogi-game__display-tools--collapsed > .shogi-game__display-tools-buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(26em, 48vw);
+  max-height: calc(100dvh - 5.4em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* 解析中は、盤の名札と同じことを書いた札をしまい、その高さを解析の欄へ回す(「その他」と手の送りが半分切れていた)。 */
+.shogi-game--side.shogi-game--short.shogi-game--analysis {
+  grid-template-rows: auto auto minmax(3.8em, 1fr) auto;
+  grid-template-areas: "board header" "board analysis" "board coach" "board actions";
+}
+.shogi-game--side.shogi-game--short.shogi-game--analysis > .shogi-game__summary {
+  display: none;
+}
+/* 振り返りのあいだは、空いているやこび姫の欄もしまう。文は3行まで見せ、ボタンはいつも出す。 */
+.shogi-game--side.shogi-game--short.shogi-game--analysis:has(.shogi-game__guided) {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "board header" "board analysis";
+}
+.shogi-game--side.shogi-game--short.shogi-game--analysis:has(.shogi-game__guided) :is(.shogi-game__coach, .shogi-game__assist-actions) {
+  display: none;
+}
+.shogi-game--side.shogi-game--short .shogi-game__analysis--compact:has(.shogi-game__analysis-menu) {
+  position: relative;
+  z-index: 40;
+}
+.shogi-game--side.shogi-game--short .shogi-game__analysis--compact .shogi-game__analysis-menu {
+  max-height: 46dvh;
 }
 
 /* ===== レイアウト: 横並び（情報欄1列） ===== */
@@ -5183,7 +5218,7 @@
  */
 @media (orientation: landscape) and (max-height: 600px) and (max-width: 1099px) {
   .shogi-home.shogi-home--title {
-    --title-base: clamp(10px, 2.5vh, 16px);
+    --title-base: clamp(11.5px, 2.5vh, 16px);
     display: grid;
     grid-template-columns: auto minmax(0, 40em);
     align-content: center;
@@ -5200,6 +5235,12 @@
   }
   .shogi-title__chara { height: min(13em, 48vh); }
   .shogi-title__menu { gap: 0.6em; width: 100%; }
+  /* 読む字の下限(stable-board-layout-design.mdの12章)。基準の字を小さくしすぎて、7〜8pxの字が出ていた。 */
+  .shogi-title__bubble, .shogi-title__next-desc, .shogi-title__goal, .shogi-title__record-link, .shogi-title__group-title,
+  .shogi-title__next-eyebrow, .shogi-game .shogi-title__next-sub, .shogi-title__sync-label, .shogi-title__tile-badge { font-size: max(10.5px, 0.85em); }
+  .shogi-title__road i { font-size: max(10.5px, 0.85em); }
+  /* 右下に重ねた2つ目の入口(「すぐ使えるコツ」)に、説明の行の終わりがかからないようにする。 */
+  .shogi-title__next-wrap--sub .shogi-title__next-desc { padding-right: 4em; }
   .shogi-game .shogi-title__next {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:

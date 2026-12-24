@@ -119,7 +119,7 @@ function measure() {
     }
 
     const words = [...el.childNodes].filter((node) => node.nodeType === 3 && node.textContent.trim());
-    if (!words.length || isMark(el) || el.closest('.shogi-game__sr-only, rt')) continue;
+    if (!words.length || isMark(el) || el.closest('.shogi-game__sr-only, [class$="__sr"], rt')) continue;
     const range = document.createRange();
     range.selectNodeContents(el);
     const area = range.getBoundingClientRect();

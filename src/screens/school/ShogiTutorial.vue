@@ -3360,7 +3360,7 @@ const resultMessage = computed(() => {
   border-radius: 999px;
   color: #172632;
   background: #f1a54c;
-  font-size: 0.75em;
+  font-size: max(10.5px, 0.75em);
   font-weight: 800;
 }
 .shogi-game .shogi-tutorial__placement-card:active {
@@ -3880,6 +3880,8 @@ const resultMessage = computed(() => {
     overflow-y: auto;
   }
   .shogi-game .shogi-tutorial__chara { height: clamp(56px, 18vh, 80px); }
+  /* 選択肢は1行に並べる(3つ目が画面の下で切れていた)。 */
+  .shogi-game .shogi-tutorial__options { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
   .shogi-game .shogi-tutorial__speech { font-size: 0.98rem; }
   .shogi-game .shogi-tutorial__track { margin-top: 0.25rem; }
 }

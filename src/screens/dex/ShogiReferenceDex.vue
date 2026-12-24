@@ -1233,6 +1233,13 @@ defineExpose({ goBack });
     height: auto;
   }
 }
+/* スマホの横向き: 題の札をしまい、上下の欄を細くして、残りの高さを盤へ渡す(盤が83×90pxに潰れていた。stable-board-layout-design.mdの12章)。 */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 56rem) {
+  .shogi-game .shogi-dex--catalog:has(.shogi-reference-dex__board-frame) { --dex-board-h: calc(100dvh - 7.4rem); }
+  .shogi-game .shogi-reference-dex__kifu-head { display: none; }
+  .shogi-game .shogi-reference-dex__board-frame { --player-bar: 1.25rem; --move-caption: 1.2rem; }
+  .shogi-game .shogi-reference-dex__player-bar { font-size: 0.72rem; border-width: 1px; }
+}
 /* 解説の欄は3行分（狭い画面では4行分）の高さで固定する。 */
 .shogi-game .shogi-reference-dex__kifu-comment {
   --comment-lines: 3;

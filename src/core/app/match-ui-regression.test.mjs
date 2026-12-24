@@ -1670,8 +1670,8 @@ describe("スマホ縦の対局の札", () => {
     expect(source).toMatch(/\.shogi-game__analysis--compact:has\(\.shogi-game__analysis-menu\) \{\s*overflow: visible;/);
   });
   it("振り返りの枠は、文の長さで高さを変えず、ボタンを1行に並べる", () => {
-    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__guided-text \{\s*height: 4\.5em;\s*overflow-y: auto;/);
-    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__guided-actions \{\s*flex-wrap: nowrap;/);
+    expect(source).toMatch(/ \.shogi-game__guided-text \{\s*height: 4\.5em;\s*overflow-y: auto;/);
+    expect(source).toMatch(/ \.shogi-game__guided-actions \{\s*flex-wrap: nowrap;/);
   });
   it("背の低い画面では、案内の文を作戦カードの2行目へまとめる(タブレットとPCには出さない)", () => {
     expect(source).toMatch(/<span v-if="openingGuideStatus" class="shogi-game__tight" aria-hidden="true">/);
