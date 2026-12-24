@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
-import { type HomeNearState, NEAR_ORDER, farCount, loadHomeNear, nearPlays, saveHomeNear, seeNear } from "../../core/home/home-near.mjs";
+import { type HomeNearState, NEAR_ORDER, farCount, loadHomeNear, nearNews, nearPlays, saveHomeNear, seeNear, sideTrip } from "../../core/home/home-near.mjs";
 import type { NearItem } from "../../screens/home/PlayNearby.vue";
 
 /** 遊びの札の名前と絵。持ち味の1行は、全部の一覧(あそぶのタブ・大会の選択)と同じ言葉。 */
@@ -15,6 +15,8 @@ const CARDS: { [id: string]: { label: string; icon: string; trait: string } } = 
   meijin: { label: "名人戦", icon: "meijin", trait: PLAY_TRAITS.meijin },
   tsume: { label: "詰将棋選手権", icon: "tsume", trait: "5人で同時に解く" },
 };
+/** 棋士の道は札ではなく帯なので、名前だけ。 */
+const nameOf = (id: string) => (id === "road" ? "棋士の道" : CARDS[id].label);
 /** 大会の選択にはないもの(ホームに札がある)。 */
 const HOME_ONLY = ["match", "story"];
 
@@ -23,7 +25,7 @@ const HOME_ONLY = ["match", "story"];
  */
 export function useNearPlays(input: {
   storage: () => Storage | null;
-  records: () => Parameters<typeof nearPlays>[0];
+  records: () => { touched: string[] } & Omit<NonNullable<Parameters<typeof nearPlays>[0]>, "touched">;
   /** 札の記録の1行(まだなければ空)。 */
   notes: () => { [id: string]: string };
   /** 「つぎはこれ」の行き先の札と、期の途中の札。 */
@@ -31,6 +33,8 @@ export function useNearPlays(input: {
   going: () => { [id: string]: boolean };
   /** 遊びの札が並んだ画面を見ているか。離れたら、NEWの印を消す。 */
   shown: () => boolean;
+  /** 対局の結果の窓が開いているか(教室・棋力測定・研究の対局は除く)。 */
+  result: () => boolean;
 }) {
   const view = computed(() => nearPlays(input.records()));
   const saved = loadHomeNear(input.storage());
@@ -43,6 +47,28 @@ export function useNearPlays(input: {
     saveHomeNear(input.storage(), next);
   }
   watch(input.shown, (shown, before) => { if (before && !shown) save(seeNear(state.value, view.value.near)); });
+  /** 新しく見えて、まだ見ても遊んでもいない遊び。 */
+  const fresh = computed(() => {
+    const { touched } = input.records();
+    return all.value && !view.value.open ? [] : view.value.near.filter((id) => !state.value.seen.includes(id) && !touched.includes(id));
+  });
+  /** 結果の窓の1行(10-4の4)。1つの遊びは1回だけ知らせ、同じ窓を開き直しても残す。 */
+  const news = ref<{ label: string; note: string } | null>(null);
+  watch(() => (input.result() ? fresh.value.filter((id) => !state.value.told?.includes(id)).join() : ""), (ids) => {
+    if (!ids) return;
+    news.value = nearNews(ids.split(",").map(nameOf), view.value.open);
+    save({ ...state.value, told: [...(state.value.told ?? []), ...ids.split(",")] });
+  });
+  /** 「つぎはこれ」の隣の寄り道(10-4の5)。 */
+  const side = computed(() => {
+    const now = new Date();
+    const trip = sideTrip({
+      near: view.value.near, fresh: fresh.value, touched: input.records().touched, target: input.target(),
+      day: Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000),
+    });
+    if (!trip) return null;
+    return { ...trip, label: trip.id === "match" ? "もう指せる人は、対局へ" : `${trip.fresh ? "新しい遊び" : "寄り道"}：${nameOf(trip.id)}` };
+  });
   /** 全部を並べるか(期を終えたか、自分で選んだか)。 */
   const all = computed(() => view.value.open || state.value.all);
   const has = (id: string) => all.value || view.value.near.includes(id);
@@ -50,7 +76,7 @@ export function useNearPlays(input: {
   function tag(id: string) {
     if (input.target() === id) return "つぎ";
     if (input.going()[id]) return "つづき";
-    return !all.value && view.value.near.includes(id) && !state.value.seen.includes(id) ? "NEW" : "";
+    return !all.value && fresh.value.includes(id) ? "NEW" : "";
   }
   function cards(skip: string[]) {
     const items: NearItem[] = view.value.near.filter((id) => CARDS[id] && !skip.includes(id)).map((id) => ({
@@ -70,5 +96,5 @@ export function useNearPlays(input: {
   const select = computed(() => (all.value ? null : cards(HOME_ONLY)));
   /** 自分で全部見る形にした人だけに、戻す道を出す。 */
   const canFold = computed(() => state.value.all && !view.value.open);
-  return { all, has, tag, play, select, canFold, setAll: (on: boolean) => save({ ...state.value, all: on }) };
+  return { all, has, side, news, clearNews: () => { news.value = null; }, see: (id: string) => save(seeNear(state.value, [id])), tag, play, select, canFold, setAll: (on: boolean) => save({ ...state.value, all: on }) };
 }

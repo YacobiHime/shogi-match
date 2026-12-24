@@ -30,7 +30,11 @@ describe("match screen regressions", () => {
   it("offers the tips course as the one small entry under the home's next step (21-14-4)", () => {
     // 駒の段を終えてコツに触れていない人だけ。ほかの小さな入口(竜王戦の対策・続き、立て直しの駒落ち)があれば出さない。
     expect(source).toMatch(/const homeTipsInvite = computed\(\(\) => Boolean\(homeRoadmapState\.value\.steps\[0\]\?\.done\) && !tipsTouched\(homeTutorialProgress\.value\)\);/);
-    expect(source).toMatch(/if \(main\.id === "resume" \|\| main\.sub \|\| \(main\.handicapLevel !== undefined && main\.handicapLevel !== null\) \|\| !homeTipsInvite\.value\) return main;/);
+    expect(source).toMatch(/if \(main\.id === "resume" \|\| main\.sub \|\| \(main\.handicapLevel !== undefined && main\.handicapLevel !== null\)\) return main;/);
+    // 新しく見えた遊びだけはコツより先に出し、ほかの寄り道はコツのあと(docs/design/home-roadmap-design.mdの10-4の5)。
+    expect(source).toMatch(/if \(homeTipsInvite\.value && !side\?\.fresh\) return \{ \.\.\.main, sub: \{ id: "tips"/);
+    // 近くに見えた遊びは、どちらの結果の窓でも1行で知らせる。
+    expect(source.match(/<p v-if="nearPlay\.news\.value"[^>]*data-result-near>/g)?.length).toBe(2);
     expect(source).toMatch(/if \(sub\?\.id === "tips"\) openTutorialTips\(\);/);
     expect(source).toMatch(/else if \(id === "tips"\) openTutorialTips\(\);/);
     // 開くときは、コツのコースを記録に残してから(教室は開いたときに記録を読む)。

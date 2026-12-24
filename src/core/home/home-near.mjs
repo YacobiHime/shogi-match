@@ -73,10 +73,41 @@ export function homeGoal({ current, ready = false, ryuoPlayed = false, group = 6
   return { label: '竜王戦まで', note: `あと${4 - current}歩`, done: current - 1, total: 3 };
 }
 
-/** ホームの遊びの見せ方の鍵。allは「ほかの遊びを全部見る」を選んだか、seenは近くで見たことのある遊び(NEWの印に使う)。 */
+/**
+ * 対局の結果の窓に出す「新しい遊び」の1行(10-4の4)。増えたときだけ。
+ * @param {readonly string[]} names 新しく近くに見えた遊びの名前
+ * @param {boolean} open 全部が見えるようになったか
+ * @returns {{ label: string, note: string } | null}
+ */
+export function nearNews(names, open = false) {
+  if (!names.length) return null;
+  return open && names.length > 1
+    ? { label: '全部の遊び', note: 'ホームに戻ると、ぜんぶ見えるよ' }
+    : { label: names.join('・'), note: 'ホームに戻ると遊べるよ' };
+}
+
+/** 寄り道に出す遊び。竜王戦は「つぎはこれ」とめざす先に、自由対局と物語はホームにいつもあるので入れない。 */
+const SIDE_TRIPS = NEAR_ORDER.filter((id) => !NEAR_START.includes(id));
+
+/**
+ * 「つぎはこれ」の隣の小さな入口(10-4の5)。まだ遊んでいない近くの遊びから1つ。
+ * 新しく見えたものを先に、なければ日ごとに1つずつ替える。駒の動きを覚える段の人には、もう指せる人のための対局を出す。
+ * @param {{ near: readonly string[], fresh?: readonly string[], touched?: readonly string[], target?: string, day?: number }} input
+ *   freshは新しく見えてまだ開いていない遊び、targetは「つぎはこれ」の行き先の札、dayは日の通し番号
+ * @returns {{ id: string, fresh: boolean } | null}
+ */
+export function sideTrip({ near, fresh = [], touched = [], target = '', day = 0 }) {
+  const choices = SIDE_TRIPS.filter((id) => near.includes(id) && id !== target && !touched.includes(id));
+  const first = choices.find((id) => fresh.includes(id));
+  if (first) return { id: first, fresh: true };
+  if (choices.length) return { id: choices[day % choices.length], fresh: false };
+  return target === 'tutorial' ? { id: 'match', fresh: false } : null;
+}
+
+/** ホームの遊びの見せ方の鍵。allは「ほかの遊びを全部見る」を選んだか、seenは近くで見たことのある遊び(NEWの印に使う)、toldは結果の窓で知らせた遊び。 */
 export const HOME_NEAR_KEY = 'yacobihime:shogi-match:home-near:v1';
 
-/** @typedef {{ all: boolean, seen: string[] }} HomeNearState */
+/** @typedef {{ all: boolean, seen: string[], told?: string[] }} HomeNearState */
 
 /**
  * 保存を読む。まだなければnull(はじめて開いたときは、いま近くにあるものを全部見たことにする。続けている人にNEWを並べない)。
@@ -86,7 +117,8 @@ export function loadHomeNear(storage) {
   try {
     const parsed = JSON.parse(storage?.getItem(HOME_NEAR_KEY) ?? 'null');
     if (!parsed || !Array.isArray(parsed.seen)) return null;
-    return { all: parsed.all === true, seen: NEAR_ORDER.filter((id) => parsed.seen.includes(id)) };
+    const told = Array.isArray(parsed.told) ? NEAR_ORDER.filter((id) => parsed.told.includes(id)) : [];
+    return { all: parsed.all === true, seen: NEAR_ORDER.filter((id) => parsed.seen.includes(id)), told };
   } catch {
     return null;
   }

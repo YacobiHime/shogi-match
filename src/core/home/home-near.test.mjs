@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HOME_NEAR_KEY, NEAR_ORDER, NEAR_START, farCount, homeGoal, loadHomeNear, nearPlays, nextTarget, saveHomeNear, seeNear,
+  HOME_NEAR_KEY, NEAR_ORDER, NEAR_START, farCount, homeGoal, loadHomeNear, nearNews, nearPlays, nextTarget, saveHomeNear, seeNear, sideTrip,
 } from './home-near.mjs';
 
 const memory = (initial = {}) => {
@@ -63,8 +63,25 @@ describe('育つ景色', () => {
     expect(seeNear(first, NEAR_START)).toBe(first);
     const next = seeNear({ ...first, all: true }, ['pair']);
     saveHomeNear(store, next);
-    expect(loadHomeNear(store)).toEqual({ all: true, seen: ['ryuo', 'match', 'story', 'pair'] });
+    expect(loadHomeNear(store)).toEqual({ all: true, seen: ['ryuo', 'match', 'story', 'pair'], told: [] });
     expect(loadHomeNear(memory({ [HOME_NEAR_KEY]: '{bad' }))).toBeNull();
-    expect(loadHomeNear(memory({ [HOME_NEAR_KEY]: JSON.stringify({ seen: ['nazo', 'pair'] }) }))).toEqual({ all: false, seen: ['pair'] });
+    expect(loadHomeNear(memory({ [HOME_NEAR_KEY]: JSON.stringify({ seen: ['nazo', 'pair'] }) }))).toEqual({ all: false, seen: ['pair'], told: [] });
+    saveHomeNear(store, { all: false, seen: ['ryuo'], told: ['pair', 'nazo'] });
+    expect(loadHomeNear(store)).toEqual({ all: false, seen: ['ryuo'], told: ['pair'] });
+  });
+
+  it('結果の窓の1行は、新しく見えた遊びがあるときだけ', () => {
+    expect(nearNews([])).toBeNull();
+    expect(nearNews(['ペア将棋'])).toEqual({ label: 'ペア将棋', note: 'ホームに戻ると遊べるよ' });
+    expect(nearNews(['名人戦', '棋士の道'], true).label).toBe('全部の遊び');
+  });
+
+  it('寄り道は、新しく見えたものを先に、なければ日ごとに替え、遊んだものとつぎの行き先は出さない', () => {
+    const near = ['ryuo', 'match', 'story', 'pair', 'weekly', 'today'];
+    expect(sideTrip({ near, fresh: ['weekly'] })).toEqual({ id: 'weekly', fresh: true });
+    expect([0, 1, 2, 3].map((day) => sideTrip({ near, day }).id)).toEqual(['pair', 'weekly', 'today', 'pair']);
+    expect(sideTrip({ near, touched: ['pair', 'weekly'], target: 'today' })).toBeNull();
+    expect(sideTrip({ near: NEAR_START, target: 'tutorial' })).toEqual({ id: 'match', fresh: false });
+    expect(sideTrip({ near: NEAR_START, target: 'match' })).toBeNull();
   });
 });

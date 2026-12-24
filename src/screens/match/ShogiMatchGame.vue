@@ -3122,6 +3122,10 @@
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
         </p>
+        <!-- この対局で近くに見えた遊び(育つ景色。docs/design/home-roadmap-design.mdの10-4の4)。増えたときだけ。 -->
+        <p v-if="nearPlay.news.value" class="shogi-game__result-feat shogi-game__result-feat--near" data-result-near>
+          <b>新しい遊び</b>{{ nearPlay.news.value.label }}<small>{{ nearPlay.news.value.note }}</small>
+        </p>
         <!-- 相手の終局の一言と、終わりの礼(docs/design/greeting-design.mdの4-2)。 -->
         <GreetingResult v-if="greeting.ending.value" :ending="greeting.ending.value" @thank="greeting.giveThanks" />
         <!-- 相棒のひとことと絆(docs/design/jantama-reference-design.mdの11章)。負けても一緒に指した分だけ絆は深まる。 -->
@@ -3298,6 +3302,10 @@
         <!-- この対局で使えるようになった決め手の演出(docs/design/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
         <p v-if="effectUnlocks.length" class="shogi-game__result-feat shogi-game__result-feat--effect" data-result-effect>
           <b>決め手の演出</b>「{{ effectUnlocks.join("」「") }}」が使えるようになったよ！<small>やこびノートの着せ替えで選べるよ</small>
+        </p>
+        <!-- この対局で近くに見えた遊び(育つ景色。docs/design/home-roadmap-design.mdの10-4の4)。増えたときだけ。 -->
+        <p v-if="nearPlay.news.value" class="shogi-game__result-feat shogi-game__result-feat--near" data-result-near>
+          <b>新しい遊び</b>{{ nearPlay.news.value.label }}<small>{{ nearPlay.news.value.note }}</small>
         </p>
         <!-- 相手の終局の一言と、終わりの礼(docs/design/greeting-design.mdの4-2)。 -->
         <GreetingResult v-if="greeting.ending.value" :ending="greeting.ending.value" @thank="greeting.giveThanks" />
@@ -11395,7 +11403,7 @@ type HomeNext = {
   /** 立て直しの駒落ち(いちばん下の24級は飛車落ち、ほかは香落ち)。 */
   handicapId?: { id: string; label: string } | null;
   /** 主役でない方の小さな入口。竜王戦の期の途中の対策か続き、またはすぐ使えるコツ(21-14-4)。 */
-  sub?: { id: "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "tips" | "today-detail"; label: string } | null;
+  sub?: { id: "ryuo-season" | "ryuo-counter" | "meijin-season" | "meijin-counter" | "tips" | "today-detail" | "side"; label: string } | null;
 };
 /** 竜王戦の期の途中の「つぎはこれ」(対策か続き。docs/design/home-next-adaptive-design.mdの13-3)。 */
 const homeRyuoPlan = computed(() => {
@@ -11455,8 +11463,11 @@ const homeSyncMark = computed(() => {
 const homeTipsInvite = computed(() => Boolean(homeRoadmapState.value.steps[0]?.done) && !tipsTouched(homeTutorialProgress.value));
 const homeNext = computed<HomeNext>(() => {
   const main = homeNextMain.value;
-  if (main.id === "resume" || main.sub || (main.handicapLevel !== undefined && main.handicapLevel !== null) || !homeTipsInvite.value) return main;
-  return { ...main, sub: { id: "tips", label: "すぐ使えるコツ（1枚1分）" } };
+  if (main.id === "resume" || main.sub || (main.handicapLevel !== undefined && main.handicapLevel !== null)) return main;
+  // 新しく見えた遊び → すぐ使えるコツ → 近くの、まだ遊んでいない遊び(寄り道。docs/design/home-roadmap-design.mdの10-4の5)。
+  const side = nearPlay.side.value;
+  if (homeTipsInvite.value && !side?.fresh) return { ...main, sub: { id: "tips", label: "すぐ使えるコツ（1枚1分）" } };
+  return side ? { ...main, sub: { id: "side", label: side.label } } : main;
 });
 /**
  * タイトル画面の「つぎはこれ」。中断した対局があれば再開を最優先にし、それ以外は強くなる道のいまの段の行き先にする。
@@ -11579,7 +11590,7 @@ const homeNextIcon = computed(() => {
   return id;
 });
 /** 「つぎはこれ」の行き先の札(10章)。 */
-const homeNextTarget = computed(() => nextTarget({ id: homeNext.value.id, via: playPlan.value.practice?.via, discover: homeDiscovery.value?.id }));
+const homeNextTarget = computed(() => nextTarget({ id: homeNextMain.value.id, via: playPlan.value.practice?.via, discover: homeDiscovery.value?.id }));
 /** めざす先(10章)。竜王戦まであと何歩か、出たあとはいまの組。 */
 const homeGoalView = computed(() => homeGoal({
   current: homeRoadmapState.value.current,
@@ -11617,6 +11628,7 @@ const nearPlay = useNearPlays({
   target: () => homeNextTarget.value,
   going: () => ({ ryuo: playRyuoGoing.value, meijin: playMeijinGoing.value }),
   shown: () => (homeStage.value ? homeOpen.value && homeTab.value === "play" : tournamentOpen.value),
+  result: () => props.showHome && resultDialogOpen.value && Boolean(result.value) && !tutorialMatch.value && !measureSession.value && !researchMatch.value,
 });
 /** 横向きの今までの形の「終盤戦」。1局指したか、開いたことがあれば出す。 */
 const homeEndgameNear = computed(() => nearPlay.has("road") || ratingState.value.games > 0 || seenFeatures.value.includes("endgame"));
@@ -11627,6 +11639,7 @@ function openNearPlay(id: string) {
   else if (id === "today") todayMatch.open();
   else if (id === "weekly") weeklyFestival.open();
   else if (id === "pair") pairMatch.open();
+  else if (id === "road") proRoadOpen.value = true;
   else if (id === "ryuo" || id === "meijin" || id === "team" || id === "tsume") openTournamentFromPlay(id);
 }
 /** 大会への誘い(docs/design/first-play-design.mdの6-2)。 */
@@ -11670,6 +11683,11 @@ function startHomeNextSub() {
   const sub = homeNext.value.sub;
   if (sub?.id === "tips") openTutorialTips();
   else if (sub?.id === "today-detail") todayMatch.openDetail();
+  else if (sub?.id === "side" && nearPlay.side.value) {
+    const { id } = nearPlay.side.value;
+    openNearPlay(id);
+    nearPlay.see(id);
+  }
   else if (sub) startEventNext(sub.id);
 }
 /**
@@ -16334,6 +16352,7 @@ function restart() {
   matchGodMoves = 0;
   highlights.reset();
   greeting.reset();
+  nearPlay.clearNews();
   collectionResult.value = null;
   matchFeats.value = [];
   finishFx.value = null;

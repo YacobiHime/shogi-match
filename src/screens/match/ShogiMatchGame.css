@@ -5684,6 +5684,9 @@
   background: #e7b3f2;
   font-size: 0.8em;
 }
+/* 新しく見えた遊び。珍しい出来事の紫と見分ける、ベタ塗りの橙。 */
+.shogi-game__result-feat.shogi-game__result-feat--near b { color: #172632; background: #f1a54c; }
+.shogi-game__result-feat.shogi-game__result-feat--near small { color: #ffc27a; }
 .shogi-game__result-feat-stars {
   color: #f1a54c;
   letter-spacing: 0.05em;
