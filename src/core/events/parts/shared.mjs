@@ -21,12 +21,12 @@ export const TOURNAMENT_EVENTS = Object.freeze(['ryuo', 'meijin', 'shoreikai', '
  *   season: (state: any) => any,
  *   holder: (state: any) => any,
  *   record: (state: any, outcome: 'win' | 'loss' | 'draw', context?: EventContext) => EventRecord,
- *   ending: (view: any, state: any) => { done: boolean, doneText: string, next: string, back?: string },
+ *   ending: (view: any, state: any) => { done: boolean, doneText: string, next: string, back?: string, table?: any[] | null },
  *   retune: (state: any, change: { difficulty: number, world: any, userLevel?: number }) => any,
  *   withdraw: (state: any) => any,
  * }} TournamentPart
  *   season: 相手の表(players)・設定・次の一局(pending)を持つもの。holder: 難易度を途中で変えられるもの(終わっていればnull)。
- *   practice: 公式戦でない対局か(なければ、いつも公式戦)。ending: 終局の窓の文(viewはその大会の画面が読む形)。
+ *   practice: 公式戦でない対局か(なければ、いつも公式戦)。ending: 終局の窓の文(viewはその大会の画面が読む形)。tableは、今日の対局の順位戦の最後の表。
  */
 
 /**

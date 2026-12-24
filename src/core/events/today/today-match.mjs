@@ -1,30 +1,22 @@
-// 今日の対局(docs/design/today-match-design.md)。現実の日付で、週に1局ずつ進む短い竜王戦。棋戦の形・記録・分身の代わりの1局・保存。
+// 今日の対局(docs/design/today-match-design.md)。現実の日付で、週に1局ずつ進む短い竜王戦と名人戦。1つの期が終わると、次は別の棋戦。棋戦の形・記録・分身の代わりの1局・保存。
 // 相手の強さは、今の竜王戦と同じ世界の物差しで決める。記録は今の竜王戦と分ける(名簿は読むだけで、書き換えない)。画面に依存しない。
 
-import { USER_ID, createSeries, recordSeriesGame, seasonLevelFor, seasonPlayerOf } from '../ryuo/ryuo.mjs';
+import { USER_ID, seasonLevelFor, seasonPlayerOf } from '../ryuo/ryuo.mjs';
 import { createRng } from '../ryuo/ryuo-random.mjs';
 import { pickGameStyle } from '../ryuo/ryuo-repertoire.mjs';
 import { gameRecordOf, simulateMemberGame } from '../ryuo/ryuo-simulation.mjs';
-import { HANANE, YOSHIHIKO, storyMemberId } from '../ryuo/ryuo-story.mjs';
+import { YOSHIHIKO } from '../ryuo/ryuo-story.mjs';
 import { MAX_CPU_LEVEL, isRealWorld } from '../ryuo/ryuo-strength.mjs';
 import { levelRating } from '../../skill/player-rating.mjs';
-import { HANANE_MAIN_RATE, createNews, holdTodayNews, pickMember, planTodayNews, repairNews, usableAhead } from './today-news.mjs';
+import { TODAY_WORLD_SPREAD } from './today-draw.mjs';
+import { TODAY_EVENTS, eventAfter, eventOf } from './today-events.mjs';
+import { epilogueOf, holdTodayNews, openRound, planTodayNews, repairNews, seasonEpilogue, withEpilogue } from './today-news.mjs';
 import { addDays, advanceSchedule, changeWeekday, createSchedule, effectiveDay, isDay, restartSchedule, scheduleState } from './today-schedule.mjs';
 
+export { TODAY_WORLD_SPREAD };
 export const TODAY_MATCH_KEY = 'yacobihime:shogi-match:today-match:v1';
 export const TODAY_MATCH_VERSION = 1;
 
-/**
- * 棋士の差を、相手のLvの差に写す倍率。今の竜王戦(0.6)では竜王に約2割しか勝てず、週に1局では七番勝負が4連敗で終わりやすい。
- * 段が進むほど強くなる並びは残したまま差を縮め、棋力に合った世界で、1局の勝率をランキング戦は約65%、挑戦者決定戦は約54%、竜王には約35%にする(D:4-3。数えた結果はtoday-match-design.mdの9-2)。
- */
-export const TODAY_WORLD_SPREAD = 0.35;
-/** ランキング戦: 2勝で通過、2敗で敗退。 */
-export const RANKING_NEED = 2;
-export const PLAYOFF_NEED = 2;
-export const FINALS_NEED = 4;
-/** 防衛戦に前の竜王の善彦が挑戦してくる割合。 */
-const YOSHIHIKO_RETURN_RATE = 0.5;
 /** 終わった期の記録を残す数。 */
 const HISTORY_LIMIT = 30;
 
@@ -36,142 +28,82 @@ const flip = (color) => (color === 'black' ? 'white' : 'black');
 /**
  * 1局の結果で決まったこと。pass: ランキング戦の通過、main: 決勝トーナメントの勝ち、challenger: 挑戦者、crown: 竜王、defend: 防衛、
  * out: 敗退、finals-lost: 七番勝負の負け、title-lost: 竜王を失った。どれでもなければ空。
+ * 名人戦では、challengerは順位戦の1位、crownは名人。
  * @typedef {'' | 'pass' | 'main' | 'challenger' | 'crown' | 'defend' | 'out' | 'finals-lost' | 'title-lost'} TodayStep
  */
-
-// ---- 相手
-
-/**
- * 期の相手。段が進むほど上の組から選ぶ。羽音はランキング戦の2局目に必ず出る(プレイヤーのライバルなので)。
- * aheadは、前の期のあいだに知らせで決まった来期の相手(today-news.mjs)。あれば、その相手をそのまま使う。
- * @param {any} roster @param {{ next(): number }} rng @param {{ mode: string, passed: boolean, holderId: string | null, ahead?: any }} options
- */
-function seasonOpponents(roster, rng, { mode, passed, holderId, ahead = null }) {
-  const used = new Set();
-  const yoshihiko = storyMemberId(roster, YOSHIHIKO);
-  const hanane = storyMemberId(roster, HANANE);
-  if (mode === 'defense') {
-    const back = yoshihiko && rng.next() < YOSHIHIKO_RETURN_RATE ? yoshihiko : ahead?.opponents.playoff ?? pickMember(roster, rng, [1], used);
-    return { ranking: [], main: null, playoff: null, finals: back };
-  }
-  const finals = holderId && roster.players[holderId] ? holderId : yoshihiko ?? pickMember(roster, rng, [1], used);
-  used.add(finals);
-  if (ahead) return { ranking: [], ...ahead.opponents, finals };
-  const ranking = passed ? [] : [pickMember(roster, rng, [6], used), hanane ?? pickMember(roster, rng, [5], used), pickMember(roster, rng, [5], used)];
-  const main = passed && hanane && !used.has(hanane) && rng.next() < HANANE_MAIN_RATE ? hanane : pickMember(roster, rng, [2, 3], used);
-  return { ranking, main, playoff: pickMember(roster, rng, [1], used), finals };
-}
 
 // ---- 期
 
 /** 次の一局。 @param {any} run @param {{ next(): number }} rng */
 function setPending(run, rng) {
-  const { phase, ranking, opponents } = run;
-  let kind = 'game';
-  let round = 0;
-  let opponentId = '';
-  let label = '';
-  let pendingPhase = phase;
-  let gameNo = 1;
+  const { rules } = eventOf(run);
+  const { last, ...game } = rules.next(run);
   let color = rng.next() < 0.5 ? 'black' : 'white';
-  if (phase === 'ranking') {
-    const played = ranking.wins + ranking.losses;
-    opponentId = opponents.ranking[played];
-    // 1敗すると敗者復活戦へ回る。どちらの表も、あと1勝で通過する局が決勝。
-    pendingPhase = ranking.losses ? 'revival' : 'ranking';
-    round = ranking.wins ? 2 : 1;
-    label = `${ranking.losses ? '敗者復活戦' : 'ランキング戦'} ${round === 2 ? '決勝' : '1回戦'}`;
-    const last = run.userGames.at(-1);
-    if (last) color = flip(last.color);
-  } else if (phase === 'main') {
-    opponentId = opponents.main;
-    label = '決勝トーナメント';
-  } else {
-    kind = phase;
-    const series = run[phase];
-    opponentId = series.a === USER_ID ? series.b : series.a;
-    gameNo = series.games.length + 1;
-    const last = series.games.at(-1);
-    if (last) color = last.black === USER_ID ? 'white' : 'black';
-    label = `${phase === 'finals' ? '竜王戦七番勝負' : '挑戦者決定三番勝負'} 第${gameNo}局`;
-  }
-  const opponent = run.players[opponentId];
+  if (last) color = flip(last);
+  const opponent = run.players[game.opponentId];
   const style = opponent.repertoire ? pickGameStyle(rng, opponent.repertoire, { color: flip(color) }) : opponent.style;
-  run.pending = { kind, phase: pendingPhase, round, gameNo, opponentId, color, style, label, need: kind === 'game' ? 0 : run[phase].need };
-  run.pending.stakes = pendingStakes(run);
+  run.pending = { ...game, event: run.event, color, style, need: game.kind === 'game' ? 0 : run[run.phase].need };
+  // 賭けているもの。winとloseは準備のシート、goalとbossは対局の舞台(match-stage.mjs)が使う。finalは最終局、crownは勝てばタイトル(節目の場面)。
+  run.pending.stakes = rules.stakes(run);
 }
+
+/** 期が終わったあと(まだ始めていないとき)の、次の期の棋戦と形。 @param {any} state @returns {{ event: string, mode: 'challenge' | 'defense' }} */
+export function nextTodaySeason(state) {
+  const before = state.run ?? state.history?.at(-1);
+  const event = before ? eventAfter(before) : 'ryuo';
+  return { event, mode: TODAY_EVENTS[event].rules.career(state).champion ? 'defense' : 'challenge' };
+}
+
+/** @typedef {{ roster: any, world: { difficulty: number, world: number | undefined }, userLevel: number, seed?: number }} SeasonOptions worldは今の大会の世界の物差し */
 
 /**
- * この1局に賭けているもの。winとloseは準備のシート、goalとbossは対局の舞台(match-stage.mjs)が使う。
- * finalは最終局、crownは勝てば竜王(節目の場面)。
- * @param {any} run
+ * 次の期を始める。竜王・名人なら防衛戦の七番勝負から。前の期とは別の棋戦になる。選び直してしまっておいた期(shelf)があれば、その続きから。
+ * @param {any} state @param {SeasonOptions & { event?: string }} options
  */
-function pendingStakes(run) {
-  const { pending, mode } = run;
-  if (pending.phase === 'ranking' || pending.phase === 'revival') {
-    const { wins, losses } = run.ranking;
-    const win = wins === RANKING_NEED - 1 ? '決勝トーナメントへ' : losses ? '敗者復活戦の決勝へ' : 'あと1勝で通過';
-    const lose = losses ? '次の期にやり直し' : wins ? '敗者復活戦の決勝へ' : '敗者復活戦へ';
-    return { goal: `通過まであと${RANKING_NEED - wins}勝`, win, lose, boss: false, final: false, crown: false };
-  }
-  if (pending.phase === 'main') {
-    return { goal: '勝てば挑戦者決定三番勝負へ', win: '挑戦者決定三番勝負へ', lose: '次の期もここから', boss: true, final: false, crown: false };
-  }
-  const series = run[pending.phase];
-  const mine = series.need - series.wins[USER_ID];
-  const theirs = series.need - series.wins[pending.opponentId];
-  const finals = pending.phase === 'finals';
-  const defense = mode === 'defense';
-  const goal = finals ? (defense ? '防衛' : '竜王') : '挑戦者';
-  return {
-    goal: `${goal}まであと${mine}勝`,
-    win: mine === 1 ? (finals ? (defense ? '竜王を防衛' : '竜王') : '竜王への挑戦者') : `${goal}まであと${mine - 1}勝`,
-    lose: theirs === 1 ? (finals ? (defense ? '竜王を失う' : '七番勝負はここまで') : '次の期は決勝トーナメントから') : `相手はあと${theirs - 1}勝`,
-    boss: true,
-    final: mine === 1 && theirs === 1,
-    crown: finals && mine === 1,
-  };
+export function beginTodaySeason(state, { event = nextTodaySeason(state).event, ...season }) {
+  const past = epilogueOf(state.run);
+  return state.shelf?.event === event ? unshelve(state, past, season, !state.run) : createSeason(state, event, past, season, !state.run);
 }
 
-/** いまの段の勝ち負けの並び。 @param {any} run @param {string} phase @returns {boolean[]} */
-function phaseMarks(run, phase) {
-  if (phase === 'ranking' || phase === 'revival') return [...(run.ranking?.marks ?? [])];
-  if (phase === 'main') return run.main ? [run.main.win] : [];
-  return (run[phase]?.games ?? []).map(({ winner }) => winner === USER_ID);
-}
-
-/**
- * 次の期を始める。竜王なら防衛戦の七番勝負、ランキング戦を通過していれば決勝トーナメントから。
- * @param {any} state
- * @param {{ roster: any, world: { difficulty: number, world: number | undefined }, userLevel: number, seed?: number }} options worldは今の大会の世界の物差し
- */
-export function beginTodaySeason(state, { roster: list, world, userLevel, seed = Date.now() }) {
+/** @param {any} state @param {string} event @param {import('./today-news.mjs').PastNews} past @param {SeasonOptions} season @param {boolean} held 区切りの途中から始めるか */
+function createSeason(state, event, past, { roster: list, world, userLevel, seed = Date.now() }, held) {
+  const { rules, news, title } = TODAY_EVENTS[event];
   const rng = createRng(seed);
-  const mode = state.champion ? 'defense' : 'challenge';
-  const holder = mode === 'defense' ? null : list.players[state.holderId] ? state.holderId : storyMemberId(list, YOSHIHIKO);
-  const ahead = usableAhead(state, holder);
-  // 知らせに出た来期の相手は、名簿が変わっていても、出たときの写しで指す。
-  const roster = ahead ? { ...list, players: { ...list.players, ...ahead.members } } : list;
-  const opponents = seasonOpponents(roster, rng, { mode, passed: state.passed, holderId: state.holderId, ahead });
+  const { mode, roster, opponents, members, holder, ahead = null, stage, keep } = rules.begin(state, { roster: list, rng, seed });
   const settings = { ...DEFAULT_TODAY_SETTINGS, ...state.settings, difficulty: world.difficulty, world: world.world, worldSpread: TODAY_WORLD_SPREAD, byoyomi: 0 };
-  const players = Object.fromEntries([...opponents.ranking, opponents.main, opponents.playoff, opponents.finals].filter(Boolean)
-    // 相手の肩書は、今の竜王戦の竜王でなく、この棋戦の竜王に付ける。
-    .map((id) => {
-      const player = seasonPlayerOf(roster, id, settings, userLevel);
-      return [id, { ...player, dan: mode !== 'defense' && id === opponents.finals ? '竜王' : roster.players[id].dan }];
-    }));
-  const run = {
-    id: seed, no: (state.no ?? 0) + 1, mode, settings, players, opponents,
-    phase: mode === 'defense' ? 'finals' : state.passed ? 'main' : 'ranking',
-    ranking: mode === 'defense' || state.passed ? null : { wins: 0, losses: 0, marks: [] },
-    main: null, playoff: null,
-    finals: mode === 'defense' ? createSeries('竜王戦七番勝負', USER_ID, opponents.finals, FINALS_NEED) : null,
-    userGames: [], result: null, pending: null, rng: 0,
-  };
+  // 相手の肩書は、今の竜王戦などのタイトルでなく、この棋戦のタイトルに付ける。
+  const players = Object.fromEntries(members.map((id) => [id, { ...seasonPlayerOf(roster, id, settings, userLevel), dan: id === holder ? title : roster.players[id].dan }]));
+  const no = rules.career(state).no + 1;
+  const run = { id: seed, event, no, mode, settings, players, opponents, ...stage, userGames: [], result: null, pending: null, rng: 0 };
   setPending(run, rng);
   run.rng = rng.state;
-  const news = createNews(roster, run, { ahead, before: state.run });
-  return { ...state, no: run.no, run: { ...run, news }, ahead: null };
+  const created = news.create(roster, run, { ahead, past, held });
+  return { ...rules.setNo({ ...state, ...keep }, no), run: { ...run, news: past.log.length ? { ...created, log: [...past.log, ...created.log] } : created } };
+}
+
+/** しまっておいた期の続き。相手と番号はそのままで、強さと助言の設定だけを今に合わせる。 @param {any} state @param {import('./today-news.mjs').PastNews} past @param {SeasonOptions} season @param {boolean} held */
+function unshelve(state, past, { world, userLevel }, held) {
+  const { shelf, ...rest } = state;
+  const { run } = retuneToday({ run: { ...shelf.run, settings: { ...shelf.run.settings, ...state.settings } } }, { difficulty: world.difficulty, world: world.world, userLevel });
+  return { ...rest, run: { ...run, news: withEpilogue(run.news, past, held) } };
+}
+
+/** 今の期の棋戦を選び直せるか(期の1局目を指すまで)。 @param {any} state */
+export const canSwitchToday = (state) => Boolean(state?.run && state.run.phase !== 'done' && !state.run.userGames.length);
+
+/**
+ * 今の期の棋戦を選び直す。替わるのはこの期だけで、今の期はしまっておき、もう一度選び直すか、次にその棋戦になったときに続きから始める。日程は動かさない。
+ * @param {any} state @param {SeasonOptions & { today: string }} options
+ */
+export function switchTodayEvent(state, { today, ...season }) {
+  if (!canSwitchToday(state)) return state;
+  const { shelf, ...rest } = state;
+  const event = eventAfter(state.run);
+  // 前の期のそのあとの知らせは、棋戦を替えても続ける。
+  const kept = holdTodayNews(rest);
+  const past = epilogueOf(kept.run);
+  const next = shelf?.event === event ? unshelve({ ...kept, shelf }, past, season, true) : createSeason(kept, event, past, season, true);
+  return planTodayNews({ ...next, shelf: { event: eventOf(state.run).id, run: { ...kept.run, news: withEpilogue(kept.run.news, { games: [], cast: {}, log: [] }, true) } } }, { roster: season.roster, today });
 }
 
 /**
@@ -186,14 +118,6 @@ export function createTodayMatch({ weekday, today, startNow = false, settings = 
   return planTodayNews(state, { roster: season.roster, today, since: today });
 }
 
-const finishRun = (state, run, outcome) => {
-  run.phase = 'done';
-  run.pending = null;
-  const wins = run.userGames.filter(({ win }) => win).length;
-  run.result = { outcome, wins, losses: run.userGames.length - wins };
-  state.history = [...(state.history ?? []), { no: run.no, mode: run.mode, ...run.result }].slice(-HISTORY_LIMIT);
-};
-
 /**
  * 1局の結果を記録して、日程を次の対局へ進める。もとの保存は書き換えない。
  * @param {any} state
@@ -205,64 +129,30 @@ export function recordTodayGame(state, outcome, { day = state.schedule.lastSeen,
   const next = clone(state);
   const { run } = next;
   const { pending } = run;
+  const { rules } = eventOf(run);
   const win = outcome === 'win';
   const rng = createRng(run.rng);
-  const winner = win ? USER_ID : pending.opponentId;
   run.userGames.push({ phase: pending.phase, gameNo: pending.gameNo, label: pending.label, opponentId: pending.opponentId, color: pending.color, win, day, ...(proxy ? { proxy } : {}) });
-  /** @type {TodayStep} */
-  let step = '';
-  if (run.phase === 'ranking') {
-    run.ranking.marks.push(win);
-    run.ranking[win ? 'wins' : 'losses'] += 1;
-    if (run.ranking.wins >= RANKING_NEED) {
-      // 通過したことは、次の期にも残る(D:7-3)。
-      next.passed = true;
-      run.phase = 'main';
-      step = 'pass';
-    } else if (run.ranking.losses >= RANKING_NEED) {
-      finishRun(next, run, 'ranking-out');
-      step = 'out';
-    }
-  } else if (run.phase === 'main') {
-    run.main = { win };
-    if (win) {
-      run.phase = 'playoff';
-      run.playoff = createSeries('挑戦者決定三番勝負', run.opponents.playoff, USER_ID, PLAYOFF_NEED);
-      step = 'main';
-    } else {
-      finishRun(next, run, 'main-out');
-      step = 'out';
-    }
-  } else {
-    const series = run[run.phase];
-    recordSeriesGame(series, winner, game ?? { black: pending.color === 'black' ? USER_ID : pending.opponentId });
-    if (series.winner !== null && run.phase === 'playoff') {
-      if (win) {
-        run.phase = 'finals';
-        run.finals = createSeries('竜王戦七番勝負', run.opponents.finals, USER_ID, FINALS_NEED);
-        step = 'challenger';
-      } else {
-        finishRun(next, run, 'playoff-lost');
-        step = 'out';
-      }
-    } else if (series.winner !== null) {
-      const defense = run.mode === 'defense';
-      next.champion = win;
-      if (win) next.reigns = (next.reigns ?? 0) + 1;
-      else next.holderId = pending.opponentId;
-      step = win ? (defense ? 'defend' : 'crown') : defense ? 'title-lost' : 'finals-lost';
-      finishRun(next, run, win ? (defense ? 'defense' : 'champion') : step);
-    }
-  }
-  if (run.phase !== 'done') setPending(run, rng);
+  const step = rules.record(next, {
+    win, game: game ?? { black: pending.color === 'black' ? USER_ID : pending.opponentId },
+    finish(result) {
+      run.phase = 'done';
+      const wins = run.userGames.filter((/** @type {any} */ item) => item.win).length;
+      run.result = { outcome: result, wins, losses: run.userGames.length - wins };
+      next.history = [...(next.history ?? []), { event: run.event, no: run.no, mode: run.mode, ...run.result }].slice(-HISTORY_LIMIT);
+    },
+  });
+  if (run.phase === 'done') run.pending = null;
+  else setPending(run, rng);
   run.rng = rng.state;
+  const closing = rules.closing?.(run, pending.phase) ?? null;
   next.last = {
-    day, win, step, proxy, no: run.no, mode: run.mode, phase: pending.phase, round: pending.round, gameNo: pending.gameNo, label: pending.label,
-    opponent: run.players[pending.opponentId].name, marks: phaseMarks(run, pending.phase),
+    day, win, step, proxy, event: run.event, no: run.no, mode: run.mode, phase: pending.phase, round: pending.round, gameNo: pending.gameNo, label: pending.label,
+    opponent: run.players[pending.opponentId].name, marks: rules.marks(run, pending.phase), ...(closing ? { closing } : {}),
   };
   next.previousDate = next.schedule.date;
-  // 竜王になった次の週は休み(挑戦者が決まる週)。
-  next.schedule = advanceSchedule(next.schedule, { day, skip: step === 'crown' || step === 'defend' ? 1 : 0 });
+  // 防衛戦の前の週は休み(挑戦者が決まる週)。
+  next.schedule = advanceSchedule(next.schedule, { day, skip: run.phase === 'done' && nextTodaySeason(next).mode === 'defense' ? 1 : 0 });
   return { state: next, step };
 }
 
@@ -286,7 +176,8 @@ export function playTodayProxy(state, { day, userLevel, userName = 'あなた', 
   const { state: next } = recordTodayGame(state, result.aWins ? 'win' : 'loss', { day, proxy: true, game });
   next.proxy = {
     seen: false, key: `today:${run.id}:${run.userGames.length}`, win: result.aWins, label: pending.label, phase: pending.phase, round: pending.round, gameNo: pending.gameNo,
-    no: run.no, marks: next.last.marks, step: next.last.step, kind: pending.kind, game, players: { user, rival },
+    event: run.event, no: run.no, marks: next.last.marks, step: next.last.step, kind: pending.kind, game, players: { user, rival },
+    ...(next.last.closing ? { closing: next.last.closing } : {}),
   };
   return next;
 }
@@ -307,6 +198,7 @@ export function syncToday(state, { today, suspended = false, roster, world, user
   if (next.run?.phase === 'done' || !next.run) next = beginTodaySeason(next, season);
   if (!next.schedule.paused && scheduleState(next.schedule, day).kind === 'over' && !suspended) {
     if (!next.proxy || next.proxy.seen) next = playTodayProxy(next, { day, userLevel, userName, avatar });
+    else next = openRound(next);
     if (next.run.phase === 'done') next = beginTodaySeason(next, { ...season, seed: seed + 1 });
     next = { ...next, schedule: restartSchedule(next.schedule, day) };
   }
@@ -336,7 +228,7 @@ export const isPlayable = (kind) => kind === 'day' || kind === 'late' || kind ==
 export const seeTodayProxy = (state) => (state?.proxy && !state.proxy.seen ? { ...state, proxy: { ...state.proxy, seen: true } } : state);
 
 /** しばらく休む。 @param {any} state */
-export const pauseToday = (state) => holdTodayNews({ ...state, schedule: { ...state.schedule, paused: true } });
+export const pauseToday = (state) => ({ ...holdTodayNews(state), schedule: { ...state.schedule, paused: true } });
 /**
  * 休みをやめて、今日から日程を引き直す。時計を進めたまま戻していたときも、ここで今の日付に合わせ直す(D:4-5)。
  * @param {any} state @param {string} today
@@ -347,8 +239,8 @@ export const resumeToday = (state, today) => {
 };
 
 /** 対局の曜日を変える。 @param {any} state @param {{ weekday: number, today: string }} options */
-export const setTodayWeekday = (state, { weekday, today }) => holdTodayNews({
-  ...state, schedule: changeWeekday(state.schedule, { weekday, today, previous: state.previousDate, playedOn: state.last?.day ?? null }),
+export const setTodayWeekday = (state, { weekday, today }) => ({
+  ...holdTodayNews(state), schedule: changeWeekday(state.schedule, { weekday, today, previous: state.previousDate, playedOn: state.last?.day ?? null }),
 });
 
 /** 助言・閃き・待ったを変える(次の期にも残す)。 @param {any} state @param {{ coachLevel?: string, hintLimit?: number, undoLimit?: number }} change */
@@ -373,23 +265,11 @@ export function retuneToday(state, { difficulty, world, userLevel = 20 }) {
 
 // ---- 画面が読む形
 
-const scoreOf = (marks) => `${marks.filter(Boolean).length}勝${marks.filter((win) => !win).length}敗`;
-
-/** 竜王への道(段ごとの結果と、いまいる段)。 @param {any} state */
-function roadRows(state) {
-  const { run } = state;
-  const now = run.phase === 'ranking' ? 'ranking' : run.phase;
-  const order = ['ranking', 'main', 'playoff', 'finals'];
-  const rows = [
-    { id: 'ranking', label: 'ランキング戦', note: '2勝で通過、2敗で敗退', text: run.ranking ? scoreOf(run.ranking.marks) : '通過済み' },
-    { id: 'main', label: '決勝トーナメント', note: '1局勝負', text: run.main ? (run.main.win ? '1勝' : '1敗') : '' },
-    { id: 'playoff', label: '挑戦者決定三番勝負', note: '先に2勝', text: run.playoff ? scoreOf(phaseMarks(run, 'playoff')) : '' },
-    { id: 'finals', label: '竜王戦七番勝負', note: run.mode === 'defense' ? '先に4勝で防衛' : '先に4勝', text: run.finals ? (run.finals.games.length ? scoreOf(phaseMarks(run, 'finals')) : '開幕') : '' },
-  ];
-  return rows.filter(({ id }) => run.mode !== 'defense' || id === 'finals').map((row) => {
-    const at = order.indexOf(row.id) - order.indexOf(now);
-    return { ...row, state: at < 0 ? 'done' : at === 0 ? 'now' : 'later' };
-  });
+/** タイトルへの道(段ごとの結果と、いまいる段)。防衛戦は七番勝負だけ。 @param {any} run */
+function roadRows(run) {
+  const rows = eventOf(run).rules.road(run);
+  const now = rows.findIndex(({ id }) => id === run.phase);
+  return rows.map((row, index) => ({ ...row, state: index < now ? 'done' : index === now ? 'now' : 'later' })).filter(({ id }) => run.mode !== 'defense' || id === 'finals');
 }
 
 /** @param {any} state */
@@ -397,12 +277,16 @@ export function describeToday(state) {
   if (!state?.run) return null;
   const { run } = state;
   const { pending } = run;
+  const { rules } = eventOf(run);
   const opponent = pending ? run.players[pending.opponentId] : null;
   return {
-    no: run.no, mode: run.mode, phase: run.phase, result: run.result, settings: run.settings, champion: Boolean(state.champion), reigns: state.reigns ?? 0,
+    ...rules.career(state), event: run.event ?? 'ryuo', no: run.no, mode: run.mode, phase: run.phase, result: run.result, settings: run.settings,
     pending: pending ? { ...pending, opponent } : null,
-    marks: pending ? phaseMarks(run, pending.phase) : [],
-    road: roadRows(state),
+    marks: pending ? rules.marks(run, pending.phase) : [],
+    road: roadRows(run),
+    // 持っているタイトルと、この期の棋戦を選び直せるか(名前は、選び直したあとの棋戦)。
+    titles: Object.values(TODAY_EVENTS).filter((item) => item.rules.career(state).champion).map(({ title }) => title),
+    other: canSwitchToday(state) ? TODAY_EVENTS[eventAfter(run)].name : '',
     schedule: state.schedule, last: state.last, proxy: state.proxy,
   };
 }
@@ -417,7 +301,8 @@ export function describeToday(state) {
 export function todaySceneId(run) {
   const pending = run?.pending;
   if (!pending || pending.phase !== 'finals') return '';
-  const head = run.mode === 'defense' ? 'today-defense' : 'today-finals';
+  const { scenes } = eventOf(run);
+  const head = run.mode === 'defense' ? scenes.defense : scenes.challenge;
   if (pending.stakes?.final) return `${head}-last`;
   if (pending.stakes?.crown) return `${head}-reach`;
   return pending.gameNo === 1 ? `${head}-open` : '';
@@ -429,12 +314,16 @@ export const seeTodayScene = (state, id) => (state?.run && !todaySceneSeen(state
 
 // ---- 保存
 
+/** 続きから進められる期か。 @param {any} run */
+const usableRun = (run) => (run.phase === 'done' || Boolean(run.players?.[run.pending?.opponentId])) && (eventOf(run).rules.usable?.(run) ?? true);
+
 /** @param {Storage | null | undefined} storage */
 export function loadTodayMatch(storage) {
   try {
     const parsed = JSON.parse(storage?.getItem(TODAY_MATCH_KEY) ?? 'null');
     if (parsed?.version !== TODAY_MATCH_VERSION || !isDay(parsed.schedule?.date) || !isDay(parsed.schedule?.following) || !isDay(parsed.schedule?.lastSeen)) return null;
-    if (parsed.run && parsed.run.phase !== 'done' && !parsed.run.players?.[parsed.run.pending?.opponentId]) return { ...parsed, run: null };
+    if (parsed.shelf && !(TODAY_EVENTS[parsed.shelf.event] && parsed.shelf.run && usableRun(parsed.shelf.run))) delete parsed.shelf;
+    if (parsed.run && !usableRun(parsed.run)) return { ...parsed, run: null };
     return repairNews(parsed);
   } catch {
     return null;

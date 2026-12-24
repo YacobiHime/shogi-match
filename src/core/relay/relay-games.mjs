@@ -5,7 +5,7 @@ import { USER_ID, resultRoundLabel } from '../events/ryuo/ryuo.mjs';
 import { CLASS_LABELS } from '../events/meijin.mjs';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { isRealWorld } from '../events/ryuo/ryuo-strength.mjs';
-import { stageVenue } from '../match/match-stage.mjs';
+import { stageVenue, todayVenueEvent } from '../match/match-stage.mjs';
 import { relaySeed } from './relay-game.mjs';
 import { bumpScale, relayScale } from './relay-commentary.mjs';
 
@@ -227,12 +227,12 @@ export function meijinRelayGames(season, { oshiId = null } = {}) {
  * 今日の対局で、分身が代わりに指した1局(docs/design/today-match-design.mdの4章)。棋譜は、見るときに作る。
  * @param {any} proxy today-match.mjsのproxy(勝ち負け・自動対局の記録・2人の写し)
  */
-export function todayProxyRelay({ key, phase, gameNo, no, label, win, game, players: { user, rival } }) {
+export function todayProxyRelay({ key, event = 'ryuo', phase, gameNo, no, label, win, game, players: { user, rival } }) {
   const finals = phase === 'finals';
   return entryOf({ players: { [USER_ID]: user, [rival.id]: rival } }, {
-    key, event: 'ryuo', kind: finals ? 'finals' : phase === 'playoff' ? 'playoff' : 'game', label, section: 'mine', order: 0, round: gameNo,
+    key, event, kind: finals ? 'finals' : phase === 'playoff' ? 'playoff' : 'game', label, section: 'mine', order: 0, round: gameNo,
     weight: finals ? 'title' : phase === 'playoff' || phase === 'main' ? 'big' : 'plain', a: USER_ID, b: rival.id, winnerId: win ? USER_ID : rival.id, game,
-    venue: finals ? stageVenue('today', no, gameNo) : '', gameNo: finals || phase === 'playoff' ? gameNo : 0,
+    venue: finals ? stageVenue(todayVenueEvent({ event }), no, gameNo) : '', gameNo: finals || phase === 'playoff' ? gameNo : 0,
   }, { includeUser: true });
 }
 

@@ -65,36 +65,40 @@ function put(picture, rows, x, y, k, color, rim = 1) {
   rows.forEach((row, j) => row.forEach((on, i) => { if (on) rect(picture, x + i * k, y + j * k, k, k, typeof color === 'function' ? color(on) : color); }));
 }
 
-/** 竜王の駒の升(面・字・側面)。 */
-function koma() {
-  const out = shape('komaout') ?? [];
-  const ink = shape('komaink') ?? [];
+/** 駒の升(面・字・側面)。 @param {string} name dragon(竜王戦)・king(名人戦) */
+function koma(name) {
+  const out = shape(`${name}out`) ?? [];
+  const ink = shape(`${name}ink`) ?? [];
   const on = (i, j) => Boolean(out[j]?.[i]);
   return out.map((row, j) => row.map((filled, i) => (!filled ? '' : ink[j][i] ? NAVY : !on(i, j + 1) || !on(i, j + 2) || !on(i + 1, j) ? WOOD : PEACH)));
 }
 
-/** 札の色と、付ける物。橙は今日指す、生成りは待つ・指し終えた、藤色は延期と分身。 @type {Record<string, { color: string, footBack?: string, koma?: boolean }>} */
+/** 札の色。橙は今日指す、生成りは待つ・指し終えた、藤色は延期と分身。 @type {Record<string, { color: string, footBack?: string }>} */
 const LOOKS = Object.freeze({
-  soon: { color: CREAM }, day: { color: ORANGE, koma: true }, late: { color: WISTERIA }, last: { color: ORANGE }, done: { color: CREAM }, proxy: { color: WISTERIA, footBack: CREAM },
+  soon: { color: CREAM }, day: { color: ORANGE }, late: { color: WISTERIA }, last: { color: ORANGE }, done: { color: CREAM }, proxy: { color: WISTERIA, footBack: CREAM },
 });
+/** 対局の日の札の色は、棋戦の駒で変える(11-5)。名人戦は、藤色に王の駒。延期の藤色には駒が付かないので、見分けられる。 @type {Record<string, string>} */
+const KOMA_COLORS = Object.freeze({ dragon: ORANGE, king: WISTERIA });
 
 /**
  * 紺と橙の札。上の行・大きな字・下の帯を右でそろえる。残りの日数は、背景の山道と同じ四角の点を日数の分だけ並べる。
- * @param {{ kind: string, top: string, big: string, foot: string, days: number, marks: readonly boolean[] }} banner today-words.mjsのtodayBanner
+ * @param {{ kind: string, top: string, big: string, foot: string, days: number, marks: readonly boolean[], koma?: string }} banner today-words.mjsのtodayBanner
  * @returns {DotPicture}
  */
-export function dotBanner({ kind, top, big, foot, days, marks }) {
-  const { color, footBack = color, koma: withKoma = false } = LOOKS[kind] ?? LOOKS.soon;
+export function dotBanner({ kind, top, big, foot, days, marks, koma: piece = '' }) {
+  const look = LOOKS[kind] ?? LOOKS.soon;
+  const color = KOMA_COLORS[piece] ?? look.color;
+  const { footBack = color } = look;
   const topRows = letters(top, SMALL);
   const bigRows = letters(big, bigSize(big));
   const footRows = letters(foot, SMALL);
-  const left = withKoma ? 72 : 0;
+  const left = piece ? 72 : 0;
   const bigWidth = bigRows[0].length * 2;
   const footWidth = footRows[0].length + 14;
   const starWidth = marks.length * 15;
   const picture = blank(Math.max(topRows[0].length, bigWidth, footWidth + days * 13 + starWidth) + left + 6, 94);
   const right = picture.width - 3;
-  if (withKoma) put(picture, koma(), 2, 14, 2, (value) => value);
+  if (piece) put(picture, koma(piece), 2, 14, 2, (value) => value);
   put(picture, topRows, right - topRows[0].length, 3, 1, CREAM, 2);
   const bigTop = 24 + (22 - bigRows.length);
   put(picture, bigRows, right - bigWidth, bigTop, 2, color, 1);

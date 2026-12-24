@@ -89,7 +89,7 @@
         @pointerleave="emit('bannerHold', false)"
       >
         <span v-if="green" :key="today.kind" class="u-event__body">
-          <img v-if="today.kind === 'day'" class="u-event__koma" :src="`${assetBaseUrl}/piece/hitomoji/black_dragon.webp`" alt="" draggable="false">
+          <img v-if="today.koma" class="u-event__koma" :src="`${assetBaseUrl}/piece/hitomoji/black_${today.koma}.webp`" alt="" draggable="false">
           <b class="u-event__lead" :class="{ 'is-long': today.lead.length > 12 }">{{ today.lead }}</b>
           <b class="u-event__big">{{ today.big }}</b>
           <span class="u-event__note"><span v-if="today.marks.length" class="u-event__marks"><i v-for="(win, index) in today.marks" :key="index" :class="{ 'is-loss': !win }"></i></span>{{ today.foot }}</span>
