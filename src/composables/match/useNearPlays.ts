@@ -6,14 +6,14 @@ import type { NearItem } from "../../screens/home/PlayNearby.vue";
 /** 遊びの札の名前と絵。持ち味の1行は、全部の一覧(あそぶのタブ・大会の選択)と同じ言葉。 */
 const CARDS: { [id: string]: { label: string; icon: string; trait: string } } = {
   ryuo: { label: "竜王戦", icon: "tournament", trait: PLAY_TRAITS.ryuo },
-  match: { label: "自由対局", icon: "match", trait: "相手と持ち時間を選んで指す" },
-  story: { label: "物語", icon: "story", trait: "羽音や百花たちの話を読む" },
+  match: { label: "自由対局", icon: "match", trait: PLAY_TRAITS.match },
+  story: { label: "物語", icon: "story", trait: PLAY_TRAITS.story },
   pair: { label: "ペア将棋", icon: "pair", trait: PLAY_TRAITS.pair },
   weekly: { label: "今週のお祭り", icon: "weekly", trait: PLAY_TRAITS.weekly },
   today: { label: "今日の対局", icon: "day", trait: PLAY_TRAITS.today },
-  team: { label: "団体戦", icon: "team", trait: "羽音と組んで出る" },
+  team: { label: "団体戦", icon: "team", trait: PLAY_TRAITS.team },
   meijin: { label: "名人戦", icon: "meijin", trait: PLAY_TRAITS.meijin },
-  tsume: { label: "詰将棋選手権", icon: "tsume", trait: "5人で同時に解く" },
+  tsume: { label: "詰将棋選手権", icon: "tsume", trait: PLAY_TRAITS.tsume },
 };
 /** 棋士の道は札ではなく帯なので、名前だけ。 */
 const nameOf = (id: string) => (id === "road" ? "棋士の道" : CARDS[id].label);

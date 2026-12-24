@@ -138,7 +138,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">団体戦</span>
-                <small class="shogi-title__desc">{{ teamCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.team" :record="teamCardNote" /></small>
               </button>
               <!-- ペア将棋(docs/design/pair-shogi-design.md)。ホームの上のシートで開く。 -->
               <button type="button" class="shogi-title__tile" data-tournament="pair" @click="emit('pair')">
@@ -166,7 +166,7 @@
                   </g>
                 </svg>
                 <span class="shogi-title__label">詰将棋選手権</span>
-                <small class="shogi-title__desc">{{ tsumeCardNote }}</small>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.tsume" :record="tsumeCardNote" /></small>
               </button>
             </div>
           </section>

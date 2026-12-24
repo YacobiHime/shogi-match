@@ -10,12 +10,12 @@ import { kenshukaiCardNote, shoreikaiCardNote } from '../events/tournament-cards
 /** 師匠の1年の育成の保存の名前(disciple-run.mjsのDISCIPLE_RUN_KEYと同じ。地図のために育成の処理を全部読まないよう、名前だけ持つ)。 */
 export const ROAD_DISCIPLE_KEY = 'yacobihime:shogi-match:disciple:v1';
 
-/** 駅。pieceは目印の駒(歩から始めて王まで。対局の駒の絵を使う)、leadは何をするところかの1行、linkは次の駅へのつながり(道に添える)。 */
+/** 駅。pieceは目印の駒(歩から始めて王まで。対局の駒の絵を使う)、leadは行くと何ができるかの1行、linkは次の駅へのつながり(道に添える)。 */
 export const ROAD_STATIONS = Object.freeze([
-  Object.freeze({ id: 'kenshukai', label: '研修会', piece: 'pawn', lead: 'F2クラスから、A2を目指す', link: 'A2に上がると、奨励会6級へ' }),
-  Object.freeze({ id: 'shoreikai', label: '奨励会', piece: 'silver', lead: '入会試験から、四段（プロ）へ', link: '四段になると、そのままデビュー' }),
+  Object.freeze({ id: 'kenshukai', label: '研修会', piece: 'pawn', lead: PLAY_TRAITS.kenshukai, link: 'A2に上がると、奨励会6級へ' }),
+  Object.freeze({ id: 'shoreikai', label: '奨励会', piece: 'silver', lead: PLAY_TRAITS.shoreikai, link: '四段になると、そのままデビュー' }),
   Object.freeze({ id: 'pro-year', label: '棋士の1年', piece: 'rook', lead: PLAY_TRAITS['pro-year'], link: '弟子がプロになると、対局で会える' }),
-  Object.freeze({ id: 'disciple', label: '師匠の1年', piece: 'king', lead: '弟子を育てる。指すのが苦手でも遊べる', link: '' }),
+  Object.freeze({ id: 'disciple', label: '師匠の1年', piece: 'king', lead: PLAY_TRAITS.disciple, link: '' }),
 ]);
 
 /** 札の言葉。つづきはホームの札と同じ。 */
@@ -62,13 +62,13 @@ export function proRoad({ kenshukai = {}, shoreikai = {}, proYear = null, discip
     kenshukai: {
       going: Boolean(kenshukai.view),
       done: reachedA2,
-      note: kenshukai.view || kenshukai.career?.best != null ? kenshukaiCardNote(kenshukai.view ?? null, kenshukai.career ?? {}) : '',
+      note: kenshukaiCardNote(kenshukai.view ?? null, kenshukai.career ?? {}),
       linked: reachedA2,
     },
     shoreikai: {
       going: shoreikaiGoing,
       done: Boolean(pro),
-      note: shoreikaiGoing || pro ? shoreikaiCardNote(shoreikai.view ?? null, shoreikai.career ?? {}) : '',
+      note: shoreikaiCardNote(shoreikai.view ?? null, shoreikai.career ?? {}),
       linked: Boolean(pro),
     },
     'pro-year': { going: Boolean(proYear), done: false, note: proYear?.head ?? '', linked: pros > 0 },

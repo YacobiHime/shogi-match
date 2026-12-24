@@ -23,7 +23,7 @@
           <div class="shogi-tournament__logo shoreikai__logo">
             <span class="shogi-tournament__seal" aria-hidden="true">研</span>
             <strong>研修会</strong>
-            <span class="shogi-tournament__logo-no">F2から、A2・Sクラスへ</span>
+            <span class="shogi-tournament__logo-no">{{ PLAY_TRAITS.kenshukai }}</span>
           </div>
         </div>
       </div>
@@ -303,6 +303,7 @@ import PowerScouter from "../parts/PowerScouter.vue";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import { MEASURE_PICKER_ACTION } from "../../core/skill/skill-estimate.mjs";
 import { CLASSES, CLASS_RATINGS, DEFAULT_SETTINGS, ENTRY_CLASSES, KENSHUKAI_SCALES, TOP, describeKenshukai, kenshukaiScale } from "../../core/events/kenshukai.mjs";
+import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { entryClassTalk, entryTalk, eventStamp, pendingTip, transferTalk } from "../../core/events/kenshukai-speech.mjs";
 import { LEARNING_ASSIST_LIMITS } from "../../core/match/learning-setup.mjs";
 import { BYOYOMI_CHOICES, byoyomiLabel, byoyomiSeconds } from "../../core/match/byoyomi.mjs";
@@ -391,7 +392,7 @@ const settingTopic = ref("intro");
 const careerText = computed(() => {
   const best = props.career.best;
   if (best !== null && best !== undefined) return `これまでの最高 ${CLASSES[best]}クラス`;
-  return "F2から、A2・Sクラスへ";
+  return PLAY_TRAITS.kenshukai;
 });
 const entryLine = computed(() => entryTalk({ best: props.career.best ?? null, runs: props.career.history.length, shoreikaiFailed: props.shoreikaiFailed }));
 const settingTalk = computed(() => {

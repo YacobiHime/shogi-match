@@ -496,10 +496,10 @@
             </div>
             <div class="shogi-play__pair">
               <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
-                <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small>{{ playCardNotes.team }}</small>
+                <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small><PlayNote :trait="PLAY_TRAITS.team" :record="playCardNotes.team" /></small>
               </button>
               <button type="button" class="shogi-play__card" data-tournament="tsume" @click="openTournamentFromPlay('tsume')">
-                <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small>{{ playCardNotes.tsume }}</small>
+                <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small><PlayNote :trait="PLAY_TRAITS.tsume" :record="playCardNotes.tsume" /></small>
               </button>
             </div>
             <!-- 棋士の道(docs/design/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
@@ -510,11 +510,11 @@
               <button type="button" class="shogi-play__card shogi-play__card--story" data-play-story @click="openStory()">
                 <HomeIcon name="story" />
                 <span class="shogi-play__name">物語</span>
-                <small>羽音や百花たちの話を読む</small>
+                <small><PlayNote :trait="PLAY_TRAITS.story" /></small>
               </button>
               <button type="button" class="shogi-play__card" :class="homeTileClass('match')" data-play-match @click="openMatchSetup('normal')">
                 <span v-if="nearPlay.tag('match')" class="shogi-play__tag">{{ nearPlay.tag("match") }}</span>
-                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small>相手と持ち時間を選んで指す</small>
+                <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small><PlayNote :trait="PLAY_TRAITS.match" /></small>
               </button>
             </div>
             </template>
@@ -11643,8 +11643,7 @@ const nearPlay = useNearPlays({
   notes: () => ({
     ryuo: playCardNotes.value.ryuo, meijin: playCardNotes.value.meijin, pair: playCardNotes.value.pair,
     today: todayMatch.note.value, weekly: weeklyFestival.note.value,
-    ...(teamView.value || Object.keys(teamCareer.value.best ?? {}).length ? { team: playCardNotes.value.team } : {}),
-    ...(playTsumeRecord.value.runs ? { tsume: playCardNotes.value.tsume } : {}),
+    team: playCardNotes.value.team, tsume: playCardNotes.value.tsume,
   }),
   target: () => homeNextTarget.value,
   going: () => ({ ryuo: playRyuoGoing.value, meijin: playMeijinGoing.value }),
