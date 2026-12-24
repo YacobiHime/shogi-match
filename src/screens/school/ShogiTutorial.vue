@@ -2672,7 +2672,12 @@ const resultMessage = computed(() => {
   align-items: center;
   min-width: 0;
 }
+/*
+ * 盤の中の重なりは盤の中だけで閉じる。閉じないと、盤の名札と押せる升(z-index 30)がレッスンクリアの知らせ(20)より手前に出て、
+ * 「クリア！」の字を隠し、「地図へ」が押せなかった(docs/design/stable-board-layout-design.mdの12章)。
+ */
 .shogi-game .shogi-tutorial .shogi-tutorial__stage .shogi-dex__board {
+  isolation: isolate;
   flex: none;
   max-width: 100%;
   aspect-ratio: auto;
@@ -4360,5 +4365,25 @@ const resultMessage = computed(() => {
   min-height: 1.8rem;
   padding: 0.1rem 0.6rem;
   font-size: 0.78em;
+}
+/* スマホ縦のレッスンの見出しとめあては、右のボタンに押されて切れるので、2行まで折り返して読ませる(同じ12章)。 */
+@media (max-width: 30rem) and (orientation: portrait) {
+  .shogi-game .shogi-tutorial--lesson .shogi-dex__header h1 {
+    display: -webkit-box;
+    font-size: 0.98rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .shogi-game .shogi-tutorial__track-label {
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .shogi-game .shogi-tutorial__placement-badge {
+    font-size: max(10.5px, 0.7rem);
+  }
 }
 </style>

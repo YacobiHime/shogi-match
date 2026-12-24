@@ -19,6 +19,11 @@ const pieceStandBackgroundColorMap = {
   [PieceStandImageType.CUSTOM_IMAGE]: "rgba(0, 0, 0, 0)",
 };
 
+/** 持ち駒の押せる所の、めざす大きさ(px)と、外側へ広げる上限。大きな盤では0(docs/design/stable-board-layout-design.mdの12章)。 */
+const HAND_TOUCH_SIZE = 44;
+const HAND_TOUCH_REACH = 18;
+const outerReach = (size: number) => Math.max(0, Math.min(HAND_TOUCH_SIZE - size, HAND_TOUCH_REACH));
+
 export class HandLayoutBuilder {
   constructor(
     private config: Config,
@@ -223,6 +228,7 @@ export class CompactHandLayoutBuilder {
         width: compactHandParams.squareWidth * this.ratio + "px",
         height: compactHandParams.squareHeight * this.ratio + "px",
       };
+      const reach = outerReach(compactHandParams.squareWidth * this.ratio);
       let backgroundStyle = squareStyle;
       if (pointer && pointer instanceof Piece && pointer.color === color && pointer.type === type) {
         backgroundStyle = {
@@ -233,7 +239,12 @@ export class CompactHandLayoutBuilder {
       pointers.push({
         id,
         type,
-        style: squareStyle,
+        // 押せる所だけを、盤の外側(自分は右・相手は左)へ広げる。見た目(選んだ色)は升のまま。
+        style: {
+          ...squareStyle,
+          left: (displayColor === Color.BLACK ? 0 : -reach) + "px",
+          width: compactHandParams.squareWidth * this.ratio + reach + "px",
+        },
         backgroundStyle,
       });
     }
@@ -342,6 +353,7 @@ export class PortraitHandLayoutBuilder {
         width: portraitHandParams.squareWidth * this.ratio + "px",
         height: portraitHandParams.squareHeight * this.ratio + "px",
       };
+      const reach = outerReach(portraitHandParams.squareHeight * this.ratio);
       let backgroundStyle = squareStyle;
       if (pointer && pointer instanceof Piece && pointer.color === color && pointer.type === type) {
         backgroundStyle = {
@@ -352,7 +364,12 @@ export class PortraitHandLayoutBuilder {
       pointers.push({
         id,
         type,
-        style: squareStyle,
+        // 押せる所だけを、盤の外側(自分は下・相手は上)へ広げる。見た目(選んだ色)は升のまま。
+        style: {
+          ...squareStyle,
+          top: (displayColor === Color.BLACK ? 0 : -reach) + "px",
+          height: portraitHandParams.squareHeight * this.ratio + reach + "px",
+        },
         backgroundStyle,
       });
     });

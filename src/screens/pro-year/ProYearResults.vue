@@ -183,7 +183,8 @@ const confetti = computed(() => {
 .shogi-game .pro-results__stars--them .pro-results__star--on { color: #e7685c; }
 .shogi-game .pro-results__lines, .shogi-game .pro-results__rows { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
 .shogi-game .pro-results__lines li { padding: 0.3rem 0.5rem; border-radius: 0.55rem; background: rgba(43, 70, 91, 0.55); font-size: 0.9rem; font-weight: 700; }
-.shogi-game .pro-results__rows { max-height: 14rem; overflow-y: auto; text-align: left; }
+/* 行の高さは中身で決める。決めないと送り窓の高さに縮められ、2行の札の字が隣の行へはみ出す(stable-board-layout-design.mdの12章)。 */
+.shogi-game .pro-results__rows { grid-auto-rows: max-content; max-height: 14rem; overflow-y: auto; text-align: left; }
 .shogi-game .pro-results__rows li { display: flex; align-items: center; gap: 0.5rem; min-height: 2.4rem; padding: 0.25rem 0.5rem; border-radius: 0.55rem; background: rgba(43, 70, 91, 0.55); }
 .shogi-game .pro-results__rows li > b { flex: none; width: 1.2rem; color: #e7685c; text-align: center; }
 .shogi-game .pro-results__rows .pro-results__row--win > b { color: #fffcf4; }

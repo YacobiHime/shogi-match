@@ -1084,6 +1084,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onEntryKeydown));
   /* 指で押せる高さにする(行の見た目の高さは変えない)。 */
   .shogi-game .shogi-tournament__main .team-battle__opponent, .shogi-game .team-battle__opponent { min-height: 2.4rem; margin-block: -0.5rem; }
 }
+/* 順位表のチーム名も、行の高さを変えずに押せる所だけを上下へ広げる(docs/design/stable-board-layout-design.mdの12章)。 */
+.shogi-game .team-battle__school-link { position: relative; }
+.shogi-game .team-battle__school-link::after { position: absolute; inset: -0.45rem -0.3rem; content: ""; }
 .shogi-game .team-battle__opponent:hover, .shogi-game .team-battle__school-link:hover,
 .shogi-game .team-battle__opponent:focus-visible, .shogi-game .team-battle__school-link:focus-visible { color: var(--amber, #f1a54c); transform: none; }
 .shogi-game .team-battle__school-sheet { display: grid; gap: 0.5rem; }
@@ -1177,5 +1180,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onEntryKeydown));
   .shogi-game .team-battle__entry-member-text { justify-items: center; }
   .shogi-game .team-battle__member { flex-direction: column; text-align: center; }
   .shogi-game .team-battle__member-text strong { font-size: 0.78rem; }
+  /* 「次は誰が指す？」の名前は、残りの局数を下の行にして切らない(docs/design/stable-board-layout-design.mdの12章)。 */
+  .shogi-game .team-battle__choose .team-battle__choose-btn {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
+    padding-inline: 0.2rem; font-size: 0.85rem; line-height: 1.25; white-space: normal;
+  }
 }
 </style>

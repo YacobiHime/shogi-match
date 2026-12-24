@@ -4806,6 +4806,34 @@ onMounted(() => {
 @media (max-width: 600px) {
   .shogi-game .shogi-tournament__banzuke { gap: 0.15rem; padding: 0.25rem; font-size: 0.85em; }
   .shogi-game .shogi-tournament__banzuke li { min-width: 2.9rem; padding: 0.05rem 0.35rem; }
+  /* 結果の見出しは、左の番付に隠れない所へ置く(docs/design/stable-board-layout-design.mdの12章)。 */
+  .shogi-game .shogi-tournament__result-head { left: 5.4rem; right: 0.5rem; }
+  .shogi-game .shogi-tournament__result-head .shogi-tournament__headline { font-size: 1.45rem; }
+  /* 読む字の下限(同じ12章)。入口のやこび姫の1行は、続きを読む所がほかにないので3行まで出す。 */
+  .shogi-game .shogi-tournament__banzuke li,
+  .shogi-game .shogi-tournament__banzuke-you,
+  .shogi-game .shogi-tournament__entry-settings small { font-size: 10.5px; }
+  .shogi-game .shogi-tournament__result-cards dt { font-size: max(10.5px, 0.72em); }
+  .shogi-game .shogi-tournament__tip-line[data-entry-about] .shogi-tournament__tip-text { -webkit-line-clamp: 3; }
+}
+/*
+ * 入口と期の結果も、いちばん小さいスマホ縦では絵の高さを先に取り、足りない分は画面ごと送る(主のボタンは下に止まる)。
+ * 絵が90pxほどに潰れ、大会の名前と番付が重なって切れていた(同じ12章)。
+ */
+@media (orientation: portrait) and (max-width: 600px) {
+  .shogi-game .shogi-tournament__stage--entry,
+  .shogi-game .shogi-tournament__stage--result {
+    grid-template-rows: minmax(12.5rem, 1fr) auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+/* 幅360px前後では、右の3つのボタンに押されて大会の名前が切れるので、ボタンの余白を詰める。 */
+@media (max-width: 379px) {
+  .shogi-game .shogi-tournament__topbar { column-gap: 0.35rem; padding-inline: 0.5rem; }
+  .shogi-game .shogi-tournament__topbar > button { padding-inline: 0.45rem; }
+  .shogi-game .shogi-tournament__topbar-title h1 { font-size: 0.95em; }
+  .shogi-game .shogi-tournament__topbar-title .shogi-tournament__topbar-sub { font-size: max(10.5px, 0.7em); letter-spacing: -0.02em; }
 }
 @media (min-width: 900px), (orientation: landscape) and (max-height: 600px) {
   .shogi-game .shogi-tournament__stage--entry,

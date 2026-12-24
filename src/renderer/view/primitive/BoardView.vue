@@ -2463,6 +2463,15 @@ const whitePlayerTimeSeverity = computed(() => {
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* 小さな盤では、「成る」「成らない」の字を読める大きさに保つ。 */
+@container (max-width: 60px) {
+  .promote::after,
+  .not-promote::after {
+    bottom: -0.4em;
+    padding: 0.05em 0.25em;
+    font-size: 10.5px;
+  }
+}
 .promote::after {
   content: "成る";
   color: var(--turn-label-color);

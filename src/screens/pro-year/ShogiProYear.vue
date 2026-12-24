@@ -136,7 +136,7 @@
     </div>
 
     <!-- 1年 -->
-    <div v-else-if="view" class="shogi-tournament__stage shogi-tournament__stage--shoreikai pro-year__stage" :class="{ 'pro-year__stage--wide': wide }" :data-pro-year-screen="view.yearDone ? 'summary' : 'year'" @click="onOutsideConfirm">
+    <div v-else-if="view" class="shogi-tournament__stage shogi-tournament__stage--shoreikai pro-year__stage" :class="{ 'pro-year__stage--wide': wide, 'pro-year__stage--calendar': !wide && sideTab === 'calendar' && tab !== 'week' }" :data-pro-year-screen="view.yearDone ? 'summary' : 'year'" @click="onOutsideConfirm">
       <header class="shogi-tournament__topbar shoreikai__topbar">
         <button type="button" class="shogi-tournament__topbar-back" :aria-label="backLabel" data-pro-back @click="emit('back')">
           <span aria-hidden="true">←</span><span class="shogi-tournament__topbar-back-text">{{ backLabel }}</span>
@@ -1962,6 +1962,11 @@ defineExpose({ goBack });
 .shogi-game .pro-year__sheet:has(> .pro-year__goal-choices) { display: flex; flex-direction: column; overflow: hidden; }
 .shogi-game .pro-year__sheet:has(> .pro-year__goal-choices) > * { flex: none; }
 .shogi-game .pro-year__sheet > .pro-year__goal-choices { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* スマホ横のブラウザの帯がある高さでは、目標の一覧が1行半しか見えないので、説明をしまって2列に並べる(stable-board-layout-design.mdの12章)。 */
+@media (orientation: landscape) and (max-height: 400px) {
+  .shogi-game .pro-year__sheet:has(> .pro-year__goal-choices) > :is(.shogi-tournament__text, .pro-year__career-line) { display: none; }
+  .shogi-game .pro-year__goal-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 900px) {
   .shogi-game .pro-year__goal-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -2158,7 +2163,12 @@ defineExpose({ goBack });
   .shogi-game .pro-year__tabs button { flex: 1 1 auto; padding-inline: 0.35rem; font-size: 0.8rem; white-space: nowrap; }
 }
 /* カレンダー */
-.shogi-game .pro-year__calendar { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.3rem; min-height: 0; }
+/*
+ * 週の行は、日の升の高さ(--pro-day-min)より縮めない。縮めると升が上下に重なり、押した日と違う週の升が受け取っていた。
+ * 升の中の札の数で週の高さを変えないよう、升の大きさは中身から決めない(contain: size)。
+ * (docs/design/stable-board-layout-design.mdの12章)。
+ */
+.shogi-game .pro-year__calendar { --pro-day-min: 44px; display: grid; grid-template-rows: auto minmax(min-content, 1fr) auto; gap: 0.3rem; min-height: 0; }
 .shogi-game .pro-year__month-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
 .shogi-game .pro-year__month-title { margin: 0; color: #fffcf4; font-size: 1.05rem; text-align: center; }
 .shogi-game .pro-year__month-step {
@@ -2166,13 +2176,13 @@ defineExpose({ goBack });
   color: #fffcf4; background: rgba(43, 70, 91, 0.9); font: inherit; font-size: 1.3rem; font-weight: 900; cursor: pointer;
 }
 .shogi-game .pro-year__month-step:disabled { opacity: 0.35; cursor: default; }
-.shogi-game .pro-year__grid { display: grid; grid-auto-rows: minmax(0, 1fr); grid-template-rows: auto; gap: 0.15rem; min-height: 0; }
+.shogi-game .pro-year__grid { display: grid; grid-auto-rows: minmax(var(--pro-day-min), 1fr); grid-template-rows: auto; gap: 0.15rem; min-height: 0; }
 .shogi-game .pro-year__weekdays, .shogi-game .pro-year__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.15rem; }
 .shogi-game .pro-year__weekdays span { color: #cfd8de; font-size: 0.72rem; font-weight: 800; text-align: center; }
 .shogi-game .pro-year__weekdays .pro-year__weekday--sun { color: #f5a3a3; }
 .shogi-game .pro-year__weekdays .pro-year__weekday--sat { color: #a9c8f0; }
 .shogi-game .pro-year__day {
-  display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 0.1rem; min-width: 0; min-height: 44px; padding: 0.15rem;
+  display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 0.1rem; min-width: 0; min-height: var(--pro-day-min); padding: 0.15rem; contain: size;
   border: 0.08rem solid rgba(255, 252, 244, 0.14); border-radius: 0.4rem; color: #fffcf4; background: rgba(23, 38, 50, 0.7);
   font: inherit; text-align: left; cursor: pointer; overflow: hidden;
 }
@@ -2435,7 +2445,7 @@ defineExpose({ goBack });
 .shogi-game .pro-year__block i { color: #cfd8de; font-style: normal; font-size: 0.72rem; }
 .shogi-game .pro-year__winners { margin: 0.2rem 0 0; color: #cfd8de; font-size: 0.75rem; }
 @media (min-width: 700px) {
-  .shogi-game .pro-year__day { min-height: 3.4rem; }
+  .shogi-game .pro-year__calendar { --pro-day-min: 3.4rem; }
   .shogi-game .pro-year__day-no { font-size: 0.85rem; }
   .shogi-game .pro-year__mark { font-size: 0.7rem; }
 }
@@ -2562,5 +2572,26 @@ defineExpose({ goBack });
 /* 背の低い横: 能力のチャートがシートいっぱいに広がって、下の表が見えなくなるのを抑える。 */
 @media (orientation: landscape) and (max-height: 500px) {
   .shogi-game .shogi-tournament__sheet .shogi-radar:not(.shogi-radar--bare) { max-width: min(100%, 15rem); margin-inline: auto; }
+}
+/*
+ * 縦長の画面でカレンダーを開いているあいだは、6週の升と凡例がすべて入る高さを先に取り、足りない分は画面ごと縦に送る
+ * (「この週を進める」は下に止まる。stable-board-layout-design.mdの12章)。背の足りる画面では1画面に収まる。
+ */
+@media (orientation: portrait) and (max-width: 899.98px) {
+  .shogi-game .shogi-tournament__stage--shoreikai.pro-year__stage.pro-year__stage--calendar { --tr-mid-min: 34rem; }
+  /* 止めた見出しの上のすき間(枠の余白)に、送った中身がのぞかないようにする。 */
+  .shogi-game .pro-year__stage > .shogi-tournament__topbar { top: -0.35rem; }
+}
+/* スマホの横: 左の列は低いので、目標・タブ・中身をまとめて列の中で送る(送れず、カレンダーの下の週が見えなかった)。 */
+@media (orientation: landscape) and (max-height: 600px) {
+  .shogi-game .pro-year__stage:not(.pro-year__stage--wide) .pro-year__main { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+  .shogi-game .pro-year__stage:not(.pro-year__stage--wide) .pro-year__main > * { flex: none; }
+  .shogi-game .pro-year__stage:not(.pro-year__stage--wide) .pro-year__palette-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shogi-game .pro-year__stage:not(.pro-year__stage--wide) .pro-year__palette-label { grid-column: 1 / -1; }
+}
+/* 小さな升に入る札は2枚まで。3枚目からは日付に「＋」を付け、押すと全部見える(3枚を詰めると字が重なって読めなかった)。 */
+@media (max-width: 699.98px) {
+  .shogi-game .pro-year__marks .pro-year__mark:nth-child(n + 3) { display: none; }
+  .shogi-game .pro-year__day:has(.pro-year__mark:nth-child(3)) .pro-year__day-no::after { content: "＋"; }
 }
 </style>

@@ -34,6 +34,9 @@ const rankCharMap: { [n: number]: string } = {
   9: "九",
 };
 
+/** 「成る」「成らない」の札の、いちばん小さい幅(px)。指で押せて、「成らない」の字が入る大きさ。 */
+export const PROMOTION_MIN_WIDTH = 48;
+
 export class BoardLayoutBuilder {
   constructor(
     private config: Config,
@@ -279,17 +282,31 @@ export class BoardLayoutBuilder {
         x2 = x1 + (square.x === 8 ? -width : width);
         break;
     }
+    // 小さな盤(スマホ)では、升と同じ大きさの札だと押しにくいので、押せる大きさまで広げて盤の中に収める
+    // (docs/design/stable-board-layout-design.mdの12章)。升がPROMOTION_MIN_WIDTH以上ある盤では変わらない。
+    const scale = Math.max(1, PROMOTION_MIN_WIDTH / width);
+    const boxWidth = width * scale;
+    const boxHeight = height * scale;
+    const spread = (a: number, b: number, size: number, box: number, limit: number): [number, number] => {
+      if (scale === 1) return [a, b];
+      const span = a === b ? box : box * 2;
+      const start = Math.max(0, Math.min((a + b + size) / 2 - span / 2, limit - span));
+      if (a === b) return [start, start];
+      return a < b ? [start, start + box] : [start + box, start];
+    };
+    const [left1, left2] = spread(x1, x2, width, boxWidth, boardParams.width * this.ratio);
+    const [top1, top2] = spread(y1, y2, height, boxHeight, boardParams.height * this.ratio);
     const promoteStyle = {
-      left: x1 + "px",
-      top: y1 + "px",
-      width: width + "px",
-      height: height + "px",
+      left: left1 + "px",
+      top: top1 + "px",
+      width: boxWidth + "px",
+      height: boxHeight + "px",
     };
     const doNotPromoteStyle = {
-      left: x2 + "px",
-      top: y2 + "px",
-      width: width + "px",
-      height: height + "px",
+      left: left2 + "px",
+      top: top2 + "px",
+      width: boxWidth + "px",
+      height: boxHeight + "px",
     };
     return [
       { imagePath: promoteImagePath, style: promoteStyle },

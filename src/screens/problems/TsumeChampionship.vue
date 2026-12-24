@@ -9,7 +9,7 @@
         <span aria-hidden="true">←</span> 戻る
       </button>
       <h2 id="tsume-champ-title" class="tsume-champ__title">
-        詰将棋解答選手権<small v-if="run && stage !== 'entry'">{{ division.label }}</small>
+        <span :class="{ 'tsume-champ__title-long': run && stage !== 'entry' }">詰将棋解答選手権</span><small v-if="run && stage !== 'entry'">{{ division.label }}</small>
       </h2>
       <p v-if="stage === 'play'" class="tsume-champ__clock" :class="{ 'tsume-champ__clock--low': remainingMs <= 30000 }" data-tsume-clock>
         <small>{{ sectionDef.label }}</small>{{ clockDigits(remainingMs) }}
@@ -972,6 +972,13 @@ onBeforeUnmount(() => boardObserver?.disconnect());
   background: #24384a;
 }
 .shogi-game .tsume-champ__confirm-panel p { margin: 0; line-height: 1.5; }
+/* スマホ縦の見出し: 大会の名前と時計が並びきらず重なっていたので、部門の名前だけを残す(stable-board-layout-design.mdの12章)。 */
+@media (max-width: 30rem) {
+  .shogi-game .tsume-champ__title-long { display: none; }
+  .shogi-game .tsume-champ__title small { margin-left: 0; font-size: 1em; }
+  .shogi-game .tsume-champ__row-name small,
+  .shogi-game .tsume-champ__row-points small { font-size: max(10.5px, 0.7em); }
+}
 @media (prefers-reduced-motion: reduce) {
   .shogi-game .tsume-champ-rank-move { transition: none; }
 }

@@ -1658,3 +1658,45 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     expect(source).toMatch(/withdrawn\(\) \{\s*finalizeMeijinSeason\(meijinSeason\.value\);\s*settleMeijinSeason\(\);/);
   });
 });
+
+// 1局を通した点検で直したこと(docs/design/stable-board-layout-design.mdの12章)。
+describe("スマホ縦の対局の札", () => {
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  it("長い台詞は上の行まで送って読める(縦の中央は余白でそろえる)", () => {
+    expect(source).toMatch(/\.shogi-game__dialogue \{[^}]*align-items: flex-start;[^}]*overflow: auto;/);
+    expect(source).toMatch(/\.shogi-game__dialogue > \* \{\s*margin-block: auto;/);
+  });
+  it("解析の「その他」は、開いているあいだ帯の外まで見せる", () => {
+    expect(source).toMatch(/\.shogi-game__analysis--compact:has\(\.shogi-game__analysis-menu\) \{\s*overflow: visible;/);
+  });
+  it("振り返りの枠は、文の長さで高さを変えず、ボタンを1行に並べる", () => {
+    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__guided-text \{\s*height: 4\.5em;\s*overflow-y: auto;/);
+    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__guided-actions \{\s*flex-wrap: nowrap;/);
+  });
+  it("背の低い画面では、案内の文を作戦カードの2行目へまとめる(タブレットとPCには出さない)", () => {
+    expect(source).toMatch(/<span v-if="openingGuideStatus" class="shogi-game__tight" aria-hidden="true">/);
+    expect(source).toMatch(/\n\.shogi-game__tight,\s*\.shogi-game__narrow-only \{\s*display: none;/);
+    expect(source).toMatch(/\.shogi-game--stack\.shogi-game--narrow\.shogi-game--short \.shogi-game__opening-status \{\s*display: none;/);
+  });
+  it("封じ手の番に札の見出しが長くなっても、札の行を増やさない(盤が小さくなっていた)", () => {
+    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__stage-band \.shogi-game__stage-head \{\s*flex-wrap: nowrap;/);
+  });
+  it("教室の盤の重なりは盤の中で閉じる(「クリア！」の知らせの上に盤が出て「地図へ」が押せなかった)", () => {
+    expect(read("screens/school/ShogiTutorial.vue")).toMatch(/\.shogi-tutorial__stage \.shogi-dex__board \{\s*isolation: isolate;/);
+  });
+  it("問題集は、背の低い画面で判定の札を欄に重ね、盤の大きさを変えない", () => {
+    expect(read("screens/problems/ShogiProblemSet.vue")).toMatch(/@media \(max-width: 34rem\) and \(max-height: 700px\) and \(orientation: portrait\) \{[\s\S]*?\.shogi-tutorial__feedback \{\s*position: absolute;/);
+  });
+  it("竜王戦などの入口と期の結果は、背の低い画面で絵の高さを先に取り、画面ごと送る", () => {
+    expect(read("screens/events/ShogiTournament.vue")).toMatch(/\.shogi-tournament__stage--entry,\s*\.shogi-game \.shogi-tournament__stage--result \{\s*grid-template-rows: minmax\(12\.5rem, 1fr\) auto;\s*overflow-y: auto;/);
+  });
+  it("棋士の1年のカレンダーは、週の行を日の升より縮めない(升が重なって違う週が受け取っていた)", () => {
+    const year = read("screens/pro-year/ShogiProYear.vue");
+    expect(year).toMatch(/\.pro-year__calendar \{ --pro-day-min: 44px;[^}]*minmax\(min-content, 1fr\)/);
+    expect(year).toMatch(/\.pro-year__grid \{[^}]*grid-auto-rows: minmax\(var\(--pro-day-min\), 1fr\);/);
+    expect(year).toMatch(/\.pro-year__stage--calendar \{ --tr-mid-min: 34rem; \}/);
+    // 横のスマホでは、目標・タブ・中身をまとめて送れる。
+    expect(year).toMatch(/\.pro-year__stage:not\(\.pro-year__stage--wide\) \.pro-year__main \{ display: flex;[^}]*overflow-y: auto;/);
+    expect(read("screens/pro-year/ProYearResults.vue")).toMatch(/\.pro-results__rows \{ grid-auto-rows: max-content;/);
+  });
+});

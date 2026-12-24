@@ -153,7 +153,7 @@ const emit = defineEmits<{
 .pregame-picker__group {
   margin: 0.35em 0 0;
   color: #6b5a45;
-  font-size: 0.8em;
+  font-size: max(10.5px, 0.8em);
   font-weight: 700;
 }
 .pregame-picker__options {
@@ -190,12 +190,12 @@ const emit = defineEmits<{
 }
 .shogi-game .pregame-picker__action small {
   color: #6b5a45;
-  font-size: 0.75em;
+  font-size: max(10.5px, 0.75em);
   font-weight: 400;
 }
 .shogi-game .pregame-picker__option small {
   color: #6b5a45;
-  font-size: 0.75em;
+  font-size: max(10.5px, 0.75em);
   font-weight: 400;
 }
 .shogi-game .pregame-picker__option--selected {
@@ -224,7 +224,7 @@ const emit = defineEmits<{
 .pregame-picker__note {
   margin: 0;
   color: #6b5a45;
-  font-size: 0.8em;
+  font-size: max(10.5px, 0.8em);
 }
 .pregame-picker__footer {
   display: grid;

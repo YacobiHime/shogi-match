@@ -989,4 +989,47 @@ onBeforeUnmount(() => boardBoxObserver?.disconnect());
   white-space: nowrap;
   letter-spacing: 0;
 }
+/*
+ * 背の低いスマホ縦では、正解・ヒント・答えで下の欄の高さを変えない(盤が小さくなったり戻ったりしていた。
+ * docs/design/stable-board-layout-design.mdの12章)。判定は欄の上の縁に重ね、ボタンは1行に並べる。
+ */
+@media (max-width: 34rem) and (max-height: 700px) and (orientation: portrait) {
+  .shogi-game .shogi-problems .shogi-tutorial__panel .shogi-dex__explanation {
+    position: relative;
+    overflow: visible;
+  }
+  .shogi-game .shogi-problems .shogi-dex__speech {
+    min-height: 3.4em;
+  }
+  .shogi-game .shogi-problems .shogi-tutorial__feedback {
+    position: absolute;
+    z-index: 1;
+    right: 0.5rem;
+    bottom: calc(100% - 0.7rem);
+    margin: 0;
+    padding: 0.1rem 0.7rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(15, 24, 40, 0.6);
+    pointer-events: none;
+  }
+  .shogi-game .shogi-problems__free-note {
+    display: none;
+  }
+  .shogi-game .shogi-problems .shogi-tutorial__actions {
+    flex-wrap: nowrap;
+  }
+  .shogi-game .shogi-problems .shogi-tutorial__actions button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.3rem;
+    white-space: nowrap;
+  }
+  .shogi-game .shogi-problems .shogi-problems__answer-controls {
+    flex-direction: row;
+  }
+  .shogi-game .shogi-problems__answer-steps {
+    flex: 2 1 0;
+    gap: 0.3rem;
+  }
+}
 </style>

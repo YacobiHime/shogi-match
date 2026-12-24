@@ -22,7 +22,9 @@ const STACK_ANALYSIS_RESERVED_EM = 26;
 const SIDE_COLUMN_MIN_EM = 17;
 const WIDE_COLUMNS_MIN_EM = 33;
 const PHONE_ASPECT_RATIO = 1.5;
-const PHONE_PORTRAIT_TOLERANCE = 0.8;
+// 駒台を上下に置く枠(portrait)を選ぶのは、盤がほかの枠とほぼ同じか大きいときだけ。アドレスバーで背の低いスマホ縦は
+// 高さが足りず横が余るので、駒台を左右に置くcompactのほうが盤も持ち駒も大きい(stable-board-layout-design.mdの12章)。
+const PHONE_PORTRAIT_TOLERANCE = 0.97;
 // 縦長の画面(高さ÷幅がこれ以上)は、盤の右に欄を並べず、いつも縦積みにする。iPadの縦画面のChromeで、
 // 解析を開くと縦積みの盤の見積もりがわずかに小さくなり、横並びに切り替わって欄が詰まったため(stable-board-layout-design.mdの11章)。
 export const PORTRAIT_STACK_RATIO = 1.15;

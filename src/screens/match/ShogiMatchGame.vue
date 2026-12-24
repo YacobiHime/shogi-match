@@ -1110,7 +1110,8 @@
         :class="{ 'shogi-game__status--check': sideToMoveInCheck && !reviewMode }"
         aria-live="polite"
       >
-        <strong>{{ statusText }}</strong>
+        <strong v-if="cpuThinkingShown && statusText.endsWith(THINKING_WORDS)">{{ statusText.slice(0, -THINKING_WORDS.length) }}<span class="shogi-game__roomy">{{ THINKING_WORDS }}</span><span class="shogi-game__narrow-only">考え中</span></strong>
+        <strong v-else>{{ statusText }}</strong>
         <div
           v-if="cpuThinkingShown"
           class="shogi-game__think"
@@ -1159,7 +1160,7 @@
           :class="['shogi-game__material', `shogi-game__material--${materialChip.tone}`]"
           :aria-label="materialChip.aria"
           data-material-chip
-        >{{ materialChip.text }}</span>
+        ><span v-if="materialChip.lead" class="shogi-game__roomy">{{ materialChip.lead }}</span>{{ materialChip.text }}</span>
         <span>{{ moveCount }}手目</span>
       </div>
       <div
@@ -2138,7 +2139,7 @@
             <span class="shogi-game__opening-plan-text">
               <span class="shogi-game__opening-plan-line" data-plan-strategy><em>戦法</em>{{ selectedStrategyLabel || "なし" }}</span>
               <span class="shogi-game__opening-plan-line" data-plan-castle><em>囲い</em><template v-if="castleAuto && selectedCastleLabel">おすすめ：</template>{{ selectedCastleLabel || "なし" }}</span>
-              <small v-if="planProgress && planProgress.total">完成まで、あと{{ planProgress.total - planProgress.filled }}マス。盤の矢印の手を指そう</small>
+              <small v-if="planProgress && planProgress.total"><span class="shogi-game__roomy">完成まで、</span>あと{{ planProgress.total - planProgress.filled }}マス<span class="shogi-game__roomy">。盤の矢印の手を指そう</span><span v-if="openingGuideStatus" class="shogi-game__tight" aria-hidden="true">・{{ openingGuideStatus }}</span></small>
               <small v-else-if="openingPlanComplete">完成！</small>
             </span>
           </button>
@@ -2270,7 +2271,7 @@
             <button type="button" @click="finishAtNearForm">ここで終える</button>
           </div>
         </div>
-        <p v-if="planCardShown && openingGuideStatus">{{ openingGuideStatus }}</p>
+        <p v-if="planCardShown && openingGuideStatus" class="shogi-game__opening-status">{{ openingGuideStatus }}</p>
       </section>
     </div>
 
@@ -4260,8 +4261,10 @@ const materialChip = computed(() => {
   const totals = materialBalance(currentSfen.value, matchInitialSfen.value);
   const diff = totals[side] - totals[side === "black" ? "white" : "black"];
   const label = materialLabel(diff);
-  const text = diff === 0 ? "駒の損得 ±0" : `${local ? "先手 " : ""}${label.text}`;
-  return { text, tone: label.tone, aria: `${local ? "先手から見た" : "あなたから見た"}${text}` };
+  // 狭いスマホ縦では、前置き(「駒の」)をしまって、番と手数の字が切れないようにする(stable-board-layout-design.mdの12章)。
+  const lead = diff === 0 ? "駒の" : "";
+  const text = diff === 0 ? "損得 ±0" : `${local ? "先手 " : ""}${label.text}`;
+  return { lead, text, tone: label.tone, aria: `${local ? "先手から見た" : "あなたから見た"}${lead}${text}` };
 });
 // 学習対局で、選んだ駒の動ける方向を矢印で見せるか。駒を選んだときだけ出るので、学習対局では最初からオンにする。
 const movementArrowsEnabled = ref(true);
@@ -5855,10 +5858,12 @@ const cpuThinkingShown = computed(() => {
   if (result.value) return false;
   return !(normalizedMode.value === "cpu" && !engineReady.value);
 });
+/** 狭いスマホ縦では「CPU考え中」と短く出す(途中で切れていた。stable-board-layout-design.mdの12章)。 */
+const THINKING_WORDS = "が考えています…";
 const statusText = computed(() => {
   if (!matchStarted.value) return "対局条件を選んでください";
   if (reviewMode.value && reviewCpuEnabled.value) {
-    return thinking.value ? `${props.cpuPlayerName}が考えています…` : "感想戦中です";
+    return thinking.value ? `${props.cpuPlayerName}${THINKING_WORDS}` : "感想戦中です";
   }
   if (reviewMode.value && measureAnalyzing.value) return "棋力を測定中です…";
   if (reviewMode.value) return "棋譜解析中です";
@@ -5868,7 +5873,7 @@ const statusText = computed(() => {
   }
   if (normalizedMode.value === "cpu" && !engineReady.value) return "やねうら王を起動中…";
   // ペア将棋は名前が長いので、短い言い方にする(スマホの欄で手数と重ならないように)。
-  if (thinking.value) return pairMatch.seatName.value ? `${pairMatch.seatName.value}の番…` : `${props.cpuPlayerName}が考えています…`;
+  if (thinking.value) return pairMatch.seatName.value ? `${pairMatch.seatName.value}の番…` : `${props.cpuPlayerName}${THINKING_WORDS}`;
   // CPU対局では先手・後手ではなく「あなた」「相手」で手番を示す。
   if (cpuColor.value !== null) {
     if (record.value.position.color !== humanColor.value) return `${cpuDisplayName.value}の番です`;
