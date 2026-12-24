@@ -140,6 +140,7 @@
                 :class="{ 'is-done': step.done, 'is-current': step.current }"
               >{{ step.done ? "✓" : step.number }}</i>
             </span>
+            <span class="shogi-title__goal" data-home-goal>{{ homeGoalView.label }} {{ homeGoalView.note }}</span>
           </span>
           <span class="shogi-title__next-icon" aria-hidden="true">
             <template v-if="homeNext.id === 'resume'">
@@ -385,7 +386,7 @@
                 </svg>
                 <span class="shogi-title__label">自由対局</span>
               </button>
-              <button type="button" class="shogi-title__tile" :class="homeTileClass('endgame')" data-endgame-tile @click="startEndgameMatch">
+              <button v-if="homeEndgameNear" type="button" class="shogi-title__tile" :class="homeTileClass('endgame')" data-endgame-tile @click="startEndgameMatch">
                 <span v-if="homeTile('endgame').recommended" class="shogi-title__tile-badge">おすすめ</span>
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
@@ -402,7 +403,7 @@
                 <span class="shogi-title__label">終盤戦</span>
               </button>
               <!-- 師匠の1年(docs/design/disciple-mode-design.md)。弟子をとって育てる。将棋が得意でなくても遊べる。 -->
-              <button type="button" class="shogi-title__tile" data-disciple-tile @click="openDisciple">
+              <button v-if="nearPlay.has('road')" type="button" class="shogi-title__tile" data-disciple-tile @click="openDisciple">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
                     <rect x="3" y="2" width="4" height="4" />
@@ -416,7 +417,7 @@
                 <span class="shogi-title__label">師匠の1年</span>
               </button>
               <!-- 棋士の1年(docs/design/pro-year-design.md)。大会の選択から出して、師匠の1年の隣に置く(39章)。 -->
-              <button type="button" class="shogi-title__tile" data-pro-year-tile @click="openTournamentAt('pro-year')">
+              <button v-if="nearPlay.has('road')" type="button" class="shogi-title__tile" data-pro-year-tile @click="openTournamentAt('pro-year')">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
                   <g fill="#f1a54c">
                     <rect x="2" y="3" width="12" height="11" />
@@ -437,6 +438,10 @@
                 </svg>
                 <span class="shogi-title__label">棋士の1年</span>
               </button>
+              <!-- まだ近くにない遊びをたたんでいるとき(10章)。押すと4つ並ぶ。 -->
+              <button v-if="!nearPlay.has('road')" type="button" class="shogi-title__tile shogi-title__tile--more" data-play-all @click="nearPlay.setAll(true)">
+                <span class="shogi-title__label">ほかの遊びも見る <span aria-hidden="true">›</span></span>
+              </button>
             </div>
             <p class="shogi-title__live" role="status">{{ loadNotice }}</p>
           </section>
@@ -454,16 +459,24 @@
             aria-labelledby="shogi-play-tournaments"
             data-home-group="play-tab"
           >
+            <!-- はじめのうちは、近くの遊びだけを見せる(docs/design/home-roadmap-design.mdの10章)。期を終えるか「全部見る」を押すと、下の一覧。 -->
+            <template v-if="nearPlay.play.value">
+            <h2 id="shogi-play-tournaments" class="shogi-play__head">いま遊べる道</h2>
+            <PlayNearby :items="nearPlay.play.value.items" :ahead="nearPlay.play.value.ahead" :more="nearPlay.play.value.more" @open="openNearPlay" @all="nearPlay.setAll(true)">
+              <ProRoad v-if="nearPlay.play.value.road" :road="proRoadView" :asset-base-url="assetBaseUrl" @open="openRoadStation" />
+            </PlayNearby>
+            </template>
+            <template v-else>
             <h2 id="shogi-play-tournaments" class="shogi-play__head">大会</h2>
             <div class="shogi-play__titles">
               <button type="button" class="shogi-play__card shogi-play__card--big" data-tournament="ryuo" @click="openTournamentFromPlay('ryuo')">
-                <span v-if="playRyuoGoing" class="shogi-play__tag">つづき</span>
+                <span v-if="nearPlay.tag('ryuo')" class="shogi-play__tag">{{ nearPlay.tag("ryuo") }}</span>
                 <HomeIcon name="tournament" />
                 <span class="shogi-play__name">竜王戦</span>
                 <small><PlayNote :trait="PLAY_TRAITS.ryuo" :record="playCardNotes.ryuo" /></small>
               </button>
               <button type="button" class="shogi-play__card shogi-play__card--big" data-tournament="meijin" @click="openTournamentFromPlay('meijin')">
-                <span v-if="playMeijinGoing" class="shogi-play__tag">つづき</span>
+                <span v-if="nearPlay.tag('meijin')" class="shogi-play__tag">{{ nearPlay.tag("meijin") }}</span>
                 <HomeIcon name="meijin" />
                 <span class="shogi-play__name">名人戦</span>
                 <small><PlayNote :trait="PLAY_TRAITS.meijin" :record="playCardNotes.meijin" /></small>
@@ -500,12 +513,14 @@
                 <small>羽音や百花たちの話を読む</small>
               </button>
               <button type="button" class="shogi-play__card" :class="homeTileClass('match')" data-play-match @click="openMatchSetup('normal')">
-                <span v-if="homeTile('match').recommended" class="shogi-play__tag">おすすめ</span>
+                <span v-if="nearPlay.tag('match')" class="shogi-play__tag">{{ nearPlay.tag("match") }}</span>
                 <HomeIcon name="match" /><span class="shogi-play__name">自由対局</span><small>相手と持ち時間を選んで指す</small>
               </button>
             </div>
+            </template>
             <!-- 取り消せない操作は小さく奥に(UD:5-2)。確認は大会の画面のシートのまま。 -->
-            <p v-if="tournamentWithdraw.length || worldResetState.available || playTabNotice" class="shogi-play__danger" data-withdraw>
+            <p v-if="tournamentWithdraw.length || worldResetState.available || playTabNotice || nearPlay.canFold.value" class="shogi-play__danger" data-withdraw>
+              <button v-if="nearPlay.canFold.value" type="button" data-play-less @click="nearPlay.setAll(false)">近くの遊びだけ見る</button>
               <button
                 v-for="item in tournamentWithdraw"
                 :key="item.id"
@@ -914,6 +929,9 @@
       :start-sheet="tournamentStartSheet"
       @to-select="onTournamentToSelect"
       :weekly-note="weeklyFestival.note.value"
+      :near="nearPlay.select.value"
+      :near-back="nearPlay.canFold.value"
+      @view-all="nearPlay.setAll"
       @weekly="openWeeklyFromSelect"
       :from-game="tournamentFromGame && playedBoard?.event !== 'ryuo'"
       :ryuo-holder="ryuoHolder"
@@ -3642,6 +3660,9 @@ import HomeClassic from "../home/HomeClassic.vue";
 import HomeLobby from "../home/HomeLobby.vue";
 import PowerScouter from "../parts/PowerScouter.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
+import PlayNearby from "../home/PlayNearby.vue";
+import { homeGoal, nextTarget } from "../../core/home/home-near.mjs";
+import { useNearPlays } from "../../composables/match/useNearPlays";
 import PlayNote from "../parts/PlayNote.vue";
 import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
 import { kenshukaiCardNote, meijinCardNote, pairCardNote, ryuoCardNote, shoreikaiCardNote, teamCardNote } from "../../core/events/tournament-cards.mjs";
@@ -11039,7 +11060,7 @@ function acceptExhibitReset() {
 const homeLessonsDone = ref(0);
 /** 強くなる道(core/home/home-roadmap.mjs)を決める記録。タイトル画面を開くたびに読み直す。 */
 const homeTutorialProgress = ref(loadTutorialProgress(browserStorage()));
-const homeProblemsSolved = ref(0);
+const homeProblemsSolved = ref(Object.keys(loadProblemProgress(browserStorage()).solved).length);
 /** あと少しのご褒美(docs/design/home-next-adaptive-design.mdの15章): 勝ったことのあるLvと、次の着せ替えまでの印の残り。 */
 const homeReward = ref<{ wonLevels: number[]; themeRemaining: number | null }>({ wonLevels: [], themeRemaining: null });
 /** 開いたことのある遊び(まだ見ていない遊びの紹介に使う)。 */
@@ -11099,7 +11120,10 @@ const homeRoadmapState = computed(() => {
 });
 const homeRoadmapStep = computed(() => homeRoadmapState.value.steps[homeRoadmapState.value.current - 1]);
 function homeTile(id: string) {
-  return roadmapTile(id, homeRoadmapState.value.current);
+  // 「おすすめ」は、つぎはこれと同じ行き先だけに付ける(勧める先をいつも1つにする。10章)。
+  const target = homeNextTarget.value;
+  const recommended = id === "tournament" ? ["ryuo", "meijin", "today"].includes(target) : id === target;
+  return { ...roadmapTile(id, homeRoadmapState.value.current), recommended };
 }
 /** ホームのタブ(docs/design/home-roadmap-design.mdの6章、案B)。ノートはやこびノートを開くだけで、タブは切り替えない。 */
 type HomeTabId = "play" | "home" | "learn" | "dex" | "note";
@@ -11554,6 +11578,57 @@ const homeNextIcon = computed(() => {
   if (id === "tutorial" || via === "tutorial") return "tutorial";
   return id;
 });
+/** 「つぎはこれ」の行き先の札(10章)。 */
+const homeNextTarget = computed(() => nextTarget({ id: homeNext.value.id, via: playPlan.value.practice?.via, discover: homeDiscovery.value?.id }));
+/** めざす先(10章)。竜王戦まであと何歩か、出たあとはいまの組。 */
+const homeGoalView = computed(() => homeGoal({
+  current: homeRoadmapState.value.current,
+  ready: homeNextTarget.value === "ryuo",
+  ryuoPlayed: homeRyuoPlayed.value,
+  group: ryuoCareer.value.group ?? 6,
+  champion: ryuoCareer.value.champion === true,
+}));
+/** 近くに見せる遊び(育つ景色。10章)。 */
+const nearPlay = useNearPlays({
+  storage: browserStorage,
+  records: () => ({
+    games: ratingState.value.games,
+    ryuoPlayed: homeRyuoPlayed.value,
+    seasonDone: (ryuoCareer.value.seasons ?? 0) > 0 || (meijinCareer.value?.history?.length ?? 0) > 0,
+    problemsSolved: homeProblemsSolved.value,
+    touched: [
+      // つぎはこれの行き先も、いつも近くに出す。
+      homeNextTarget.value,
+      ...(playCardNotes.value.pair ? ["pair"] : []),
+      ...(weeklyFestival.stamps.value.count ? ["weekly"] : []),
+      ...(todayMatch.state.value ? ["today"] : []),
+      ...(teamView.value || Object.keys(teamCareer.value.best ?? {}).length ? ["team"] : []),
+      ...((meijinCareer.value?.no ?? 0) > 0 || meijinSeason.value ? ["meijin"] : []),
+      ...(playTsumeRecord.value.runs ? ["tsume"] : []),
+      ...(proRoadView.value.stations.some(({ state, note }) => note || state === "going" || state === "done") ? ["road"] : []),
+    ],
+  }),
+  notes: () => ({
+    ryuo: playCardNotes.value.ryuo, meijin: playCardNotes.value.meijin, pair: playCardNotes.value.pair,
+    today: todayMatch.note.value, weekly: weeklyFestival.note.value,
+    ...(teamView.value || Object.keys(teamCareer.value.best ?? {}).length ? { team: playCardNotes.value.team } : {}),
+    ...(playTsumeRecord.value.runs ? { tsume: playCardNotes.value.tsume } : {}),
+  }),
+  target: () => homeNextTarget.value,
+  going: () => ({ ryuo: playRyuoGoing.value, meijin: playMeijinGoing.value }),
+  shown: () => (homeStage.value ? homeOpen.value && homeTab.value === "play" : tournamentOpen.value),
+});
+/** 横向きの今までの形の「終盤戦」。1局指したか、開いたことがあれば出す。 */
+const homeEndgameNear = computed(() => nearPlay.has("road") || ratingState.value.games > 0 || seenFeatures.value.includes("endgame"));
+/** 近くの遊びの札(全部の一覧の同じ札を押したのと同じ)。 */
+function openNearPlay(id: string) {
+  if (id === "match") openMatchSetup("normal");
+  else if (id === "story") openStory();
+  else if (id === "today") todayMatch.open();
+  else if (id === "weekly") weeklyFestival.open();
+  else if (id === "pair") pairMatch.open();
+  else if (id === "ryuo" || id === "meijin" || id === "team" || id === "tsume") openTournamentFromPlay(id);
+}
 /** 大会への誘い(docs/design/first-play-design.mdの6-2)。 */
 const homeInvite = computed(() => tournamentInvite({
   ryuoEntered: homeRyuoPlayed.value || Boolean(ryuoSeason.value),
@@ -11752,19 +11827,23 @@ const homeStoryNew = shallowRef(newMainEpisode(loadMainProgress(browserStorage()
 watch(() => homeOpen.value && !storyOpen.value, (shown) => {
   if (shown) homeStoryNew.value = newMainEpisode(loadMainProgress(browserStorage()));
 });
+/** 今日の対局の札。近くに見えてから誘う(10章)。日程が始まっていれば、いつも出す。 */
+const homeTodayBanner = computed(() => (nearPlay.has("today") ? todayMatch.banner.value : null));
 const homeBanners = computed(() => {
   // 物語の新しい話は、ほかのお知らせより先に出す(9-22の3)。
   const story = storyBanners(homeStoryNew.value);
-  const practice = practiceBanners({
+  // 竜王戦に出られるようになるまでは、つぎはこれと別の先を勧めない(10章)。
+  const early = homeRoadmapState.value.current < 4 && homeNextTarget.value !== "ryuo";
+  const practice = early ? [] : practiceBanners({
     brainPick: homeTabStatsValue.value?.brain?.pick ?? null,
     reviewDue: Boolean(homeReviewDueId.value) && homeNext.value.id !== "practice",
   });
   // 今週のお祭りは、空きがあるときだけ最後に出す(docs/design/weekly-festival-design.mdの7章)。
-  if (weeklyFestival.banner.value) practice.push(weeklyFestival.banner.value);
+  if (weeklyFestival.banner.value && nearPlay.has("weekly")) practice.push(weeklyFestival.banner.value);
   // 緑のホームの大きな文字には、途中の大会も出す(9-19)。
-  if (homeSkin.value.skin !== "green") return withTodayBanner(todayMatch.banner.value, [...story, ...practice], todayMatch.news.value).slice(0, 3);
+  if (homeSkin.value.skin !== "green") return withTodayBanner(homeTodayBanner.value, [...story, ...practice], todayMatch.news.value).slice(0, 3);
   const pending = homeRyuoPlan.value ? ryuoView.value?.pending?.opponent : null;
-  return withTodayBanner(todayMatch.banner.value, [
+  return withTodayBanner(homeTodayBanner.value, [
     ...story,
     ...tournamentBanners({
       ryuo: homeRyuoPlan.value ? { title: homeRyuoPlan.value.continue.title, opponent: pending ? `${pending.name} ${pending.dan}` : "" } : null,
@@ -12067,6 +12146,9 @@ const homeLobbyView = computed(() => {
     bannerCount: homeBannerTurn.count.value,
     bannerIndex: homeBannerTurn.index.value,
     bannerFrom: homeBannerTurn.direction.value,
+    goal: homeGoalView.value,
+    calm: ratingState.value.games === 0,
+    awardsAny: seasonAwards.value.length > 0,
     newsAny: homeNewsAny.value,
     newsFresh: homeNewsFresh.value,
     syncChoose: homeSyncMark.value === "choose",

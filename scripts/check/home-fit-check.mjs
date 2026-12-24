@@ -9,6 +9,7 @@
 // 文の窓・下のボタン・下の帯が画面に入り、互いに重ならないか、相棒の顔に掛からないか、文が切れないか、押す所が44px・字が12px以上あるかと、
 // あそぶ・まなぶのタブと「棋士の道」の地図が溢れないかを見る。色ごとに相棒も替え、きせかえのシートも開いて見る。
 // 「今までの形」のホーム(9-20。縦向きはHomeClassic.vue、横向きは前からのタイトル画面)も、同じ大きさで見る(色の欄がclassic)。
+// 「育ち」の段は、あそぶの近くの遊びがいちばん多く並ぶ人(育つ景色。10章)。ほかの段は「全部見る」の形で、「はじめて」は3つだけ。
 // 1度に何枚かのページを並べて開く(--jobs。省くと8)。
 // Playwrightはリポジトリの依存に入れない。入っている環境(require('playwright')か/opt/node-tools)のものを使う。
 
@@ -71,6 +72,8 @@ function stress(long) {
   const set = (selector, text) => { const el = document.querySelector(selector); if (el) el.textContent = text; };
   // 今ある文のうち長いもの(竜王戦の対策。ryuo-next.mjsのcounterReason)。
   set('.shogi-title__next-label', '天鷺羽音対策');
+  set('.shogi-title__goal', '竜王戦 もう出られるよ');
+  set('.shogi-stage__goal b', '竜王戦 もう出られるよ');
   set('.shogi-title__next-desc', '得意の四間飛車（42%）を、本番と同じ後手で試そう。記録には残らないよ');
   set('.shogi-title__bubble', 'おかえり！ 続きから指そう');
   const main = document.querySelector('.shogi-title__record-main');
@@ -162,7 +165,7 @@ function measure() {
     contentBottom: Math.round(bottom - rect.top),
     viewHeight: Math.round(rect.height),
     pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    subOverGo: Boolean(overlap(sub, go)),
+    subOverGo: Boolean(overlap(sub, go) || overlap(box(document.querySelector('.shogi-title__goal')), go)),
     small,
   };
 }
@@ -172,7 +175,7 @@ function measureStage() {
   const box = (el) => el && el.getBoundingClientRect();
   const vis = (el) => { const b = box(el); return b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const parts = ['.l-me', '.u-rank', '.u-gauges', '.u-chips', '.l-tools', '.l-news', '.l-today', '.u-event', '.l-side--left', '.l-side--right', '.u-arrow--prev', '.u-arrow--next', '.l-talk', '.l-why', '.l-cta', '.l-big[data-story-tile]', '.l-big[data-home-pillar]', '.u-story', '.u-squares', '.u-go', '.l-dock', '.shogi-title__tabs', '.dress',
-    '.shogi-stage__me', '.shogi-stage__menu-button', '.shogi-stage__banner', '.shogi-stage__col--left', '.shogi-stage__col--right', '.shogi-stage__talk', '.shogi-stage__cluster'];
+    '.shogi-stage__me', '.shogi-stage__goal', '.shogi-stage__menu-button', '.shogi-stage__banner', '.shogi-stage__col--left', '.shogi-stage__col--right', '.shogi-stage__talk', '.shogi-stage__cluster'];
   const items = parts.map((s) => [s, document.querySelector(s)]).filter(([, el]) => vis(el)).map(([s, el]) => [s, box(el)]);
   // 相棒の顔(絵の中の割合で決めた四角)にも、札とボタンを掛けない。
   const partner = document.querySelector('.lobby__partner, .shogi-stage__partner');
@@ -201,7 +204,7 @@ function measureStage() {
   // 今までの形は、丸いボタンの字が前から小さい(前のまま残す形なので見ない)。
   const tiny = classic ? [] : [...new Set([...document.querySelectorAll('[data-home-stage] *, .shogi-title__tab-label')].filter((el) => vis(el) && !el.closest('.u-rank__shield') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11.99).map((el) => el.className || el.tagName))];
   // 文が、枠の中で切れていないか。
-  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event__body', '.dress__row', '.shogi-stage__talk p', '.shogi-stage__callout', '.shogi-stage__sub', '.shogi-stage__next-text b'].filter((s) => {
+  const clipped = ['.l-talk p', '.l-why p', '.l-why button', '.l-cta strong', '.l-cta', '.u-go__cap', '.l-news__text', '.l-me__to', '.u-gauge', '.u-gauge--week', '.u-event__body', '.dress__row', '.shogi-stage__talk p', '.shogi-stage__callout', '.shogi-stage__goal', '.shogi-stage__sub', '.shogi-stage__next-text b'].filter((s) => {
     const el = document.querySelector(s);
     if (!el || !vis(el)) return false;
     // 吹き出しのしっぽ(::after)は数えず、文の範囲が枠の中にあるかを見る。
@@ -252,7 +255,10 @@ const isStage = (width, height) => height >= width || (width >= 640 && height >=
 /** スマホの横の形か(useHomeShape.tsのHOME_ROOMY_QUERYに足りない横向き)。おしらせの札がない。 */
 const isLow = (width, height) => width > height && !(width >= 960 && height >= 560);
 // 「はじめて」の段は、まだ何も開いていない人のきせかえ(条件の1行と、押したときの一言が増えて、いちばん高くなる)。
-const runs = ['real', 'stress', 'first'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? [...SKINS, CLASSIC] : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
+const runs = ['real', 'stress', 'first', 'grown'].flatMap((mode) => SIZES.filter(([name]) => !only || only.includes(name)).flatMap((size) => (isStage(size[1], size[2]) && mode !== 'first' ? (mode === 'grown' ? [SKINS[0], CLASSIC] : [...SKINS, CLASSIC]) : [SKINS[0]]).map((skin) => ({ mode, size, skin }))));
+/** 遊びの見せ方(10章)。近くの遊びが7つ並ぶのは、竜王戦を含めて7局指した人。 */
+const GROWN = { 'player-rating': { version: 3, rating: 210, games: 7, wins: 3, losses: 4, draws: 0, history: [], events: { ryuo: { wins: 1, losses: 0, draws: 0 } } }, 'home-near:v1': { all: false, seen: [] } };
+const VIEW = { real: { 'home-near:v1': { all: true, seen: [] } }, stress: { 'home-near:v1': { all: true, seen: [] } }, first: {}, grown: GROWN };
 const describeTab = (m) => `${m.overflow > 1 ? ` 溢れ${m.overflow}px` : ''}${m.under ? ` タブに重なる: ${m.under}` : ''}${m.small.length ? ` 44px未満: ${m.small.join(' ')}` : ''}${m.tiny.length ? ` 12px未満: ${m.tiny.join(' ')}` : ''}${m.spill.length ? ` 字が札の外: ${m.spill.join('・')}` : ''}`;
 async function check({ mode, size: [name, width, height], skin: [skin, partner, bg] }) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: width < 900 });
@@ -266,7 +272,7 @@ async function check({ mode, size: [name, width, height], skin: [skin, partner, 
     localStorage.setItem(`${prefix}home-skin:v1`, JSON.stringify({ layoutPicked: true, layout: look.skin === 'classic' ? 'classic' : 'lobby', skin: look.skin, bg: look.bg, bgPicked: true, unlocked: look.unlocked, fresh: [] }));
     localStorage.setItem(`${prefix}partner:v1`, JSON.stringify({ selected: look.partner, met: { hanane: true, momoka: true }, bonds: {} }));
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
-  }, [seed, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);
+  }, [{ ...VIEW[mode], ...seed }, { skin, bg, partner, unlocked: mode === 'first' ? [] : ALL_UNLOCKED }]);
   await page.goto(url);
   await page.waitForSelector('.shogi-home');
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');

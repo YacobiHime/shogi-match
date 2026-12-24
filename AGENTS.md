@@ -74,6 +74,7 @@
 | 対局画面・状態遷移・やこび姫の表示 | `src/screens/match/ShogiMatchGame.vue`・`.css`、切り出した部品は`src/composables/match/` | — |
 | 「つぎはこれ」・大会への誘い・弱点の練習 | `src/core/home/play-coach.mjs`・`home-roadmap.mjs`・`home-extras.mjs`・`src/core/skill/play-insight.mjs` | `first-play-design.md`・`home-next-adaptive-design.md` |
 | ホーム（タブ・大きな相棒のホーム・きせかえ・今までの形） | `src/screens/home/HomeLobby.vue`・`HomeClassic.vue`・`HomeBackdrop.vue`・`HomeDressSheet.vue`、縦・横・スマホの横の判定`src/composables/match/useHomeShape.ts`、対局画面の`home*`、`src/core/home/home-skin.mjs`・`src/core/home/home-tab-cards.mjs`・`home-tab-stats.mjs`・`src/screens/home/HomeIcon.vue`。足したら`node scripts/check/home-fit-check.mjs`で溢れを確かめ、新しい1行にしない | `home-roadmap-design.md`（5〜9章。はじめの形は今までの形で9-20・9-23・9-24、新しい形は9-19・9-22） |
+| 近くの遊び（育つ景色）・「つぎ」の印・めざす先 | `src/core/home/home-near.mjs`・`src/composables/match/useNearPlays.ts`・`src/screens/home/PlayNearby.vue` | `home-roadmap-design.md`（10章） |
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
@@ -325,7 +326,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-24: ゼルダのマップ作りを参考に、何から始めればいいかが見えるホームを検討した（見本まで。作るかはユーザーの返事待ち。`docs/design/home-roadmap-design.md`の10章）。
+- 2026-12-24: ゼルダのマップ作りを参考に、ホームの「育つ景色」を作った（はじめは3つの遊びだけ、遊ぶたびに1つずつ現れる。「つぎ」の印は1つだけ、竜王戦まであと何歩か。`docs/design/home-roadmap-design.md`の10章）。残りは結果の窓の1行と寄り道（やりたいことリスト）。
 - 2026-12-24: ホームのはじめの形を「今までの形」に戻した（`docs/design/home-roadmap-design.md`の9-24）。
 - 2026-12-23: 名人戦・棋士の1年・研修会・奨励会・団体戦・番勝負の対局を始めから終局まで点検し、見つけた不具合を直した（リロードのあとに相棒が消える、スマホの盤の段の字が切れる、など。`docs/design/greeting-design.md`の最後の節）。
 - 2026-12-23: 残っていた案をまとめて5つ作った。名場面の札（`docs/design/highlight-card-design.md`）、今日の対局のほかの棋士の結果（`today-match-design.md`の10章）、大盤解説会と色紙帳（`board-commentary-event-design.md`）、今週のお祭り（`weekly-festival-design.md`の9章）、礼とひとこと（`greeting-design.md`の7章）。言葉は仮で、1か所ずつのファイルにある（`src/data/highlight-text.mjs`・`today-news-lines.mjs`・`hall-lines.mjs`・`shikishi-words.mjs`・`weekly-lines.mjs`・`greeting-lines.mjs`）。手応えとお祭りの強さは、ユーザーが遊んでから直す。

@@ -4557,6 +4557,16 @@
 @media (prefers-reduced-motion: reduce) {
   .shogi-title__road i.is-current { animation: none; }
 }
+/* めざす先(10章)。横向きの画面では折り返さず、「はじめる」の上の空きまで使う。 */
+.shogi-title__goal { letter-spacing: 0; color: #fffcf4; white-space: nowrap; }
+@media (orientation: landscape) {
+  .shogi-title__next-eyebrow { flex-wrap: nowrap; white-space: nowrap; }
+}
+/* いちばん小さい横向きでは、「はじめる」に掛からないよう、番号の丸の代わりに言葉だけを出す。 */
+@media (orientation: landscape) and (max-width: 700px) {
+  .shogi-title__goal { font-size: 1.1em; }
+  .shogi-title__road:has(+ .shogi-title__goal) { display: none; }
+}
 .shogi-title__next-icon {
   grid-area: icon;
   display: grid;
@@ -4731,6 +4741,11 @@
 .shogi-title__tiles--learn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* あそぶの行は、自由対局・終盤戦・師匠の1年・棋士の1年の4つ(大会と物語は上の主役の2枚。docs/design/home-roadmap-design.mdの6章、docs/design/pro-year-design.mdの39章)。 */
 .shogi-title__tiles--play { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* たたんだ遊び(docs/design/home-roadmap-design.mdの10章)。残りの幅いっぱいの、静かな札。 */
+.shogi-game .shogi-title__tiles--play .shogi-title__tile--more { border-style: dashed; background: #22384a; }
+.shogi-title__tiles--play .shogi-title__tile--more:nth-child(2) { grid-column: 2 / -1; }
+.shogi-title__tiles--play .shogi-title__tile--more:nth-child(3) { grid-column: 3 / -1; }
+.shogi-game .shogi-title__tiles--play .shogi-title__tile--more .shogi-title__label { grid-area: auto; grid-column: 1 / -1; }
 /* 読み込めなかったときの一言を読み上げる欄。見た目はやこび姫の吹き出しが受け持つ。 */
 .shogi-title__live {
   position: absolute;
@@ -6036,13 +6051,15 @@
 .shogi-home--low .shogi-play__head:nth-of-type(3) { grid-row: 3; }
 .shogi-home--low .shogi-play__pair--last { grid-row: 4; }
 .shogi-home--low .shogi-play__danger { grid-column: 1 / -1; grid-row: 5; }
+/* 「近くの遊びだけ見る」だけのときは、行を増やさず、見出しの行の右の端に置く(10章)。 */
+.shogi-home--low .shogi-play__danger:has(> [data-play-less]:only-child) { grid-column: 2; grid-row: 1; justify-self: end; margin-block: -0.7em; }
 .shogi-game .shogi-home--low .shogi-play__danger button { font-size: max(12px, 0.85em); }
 /* いちばん背の低い画面で、下に「最初に戻す」の行も出るときは、駅と小さな札の一言をしまう(9-9の小さいスマホと同じ)。 */
 @media (max-height: 360px) {
-  .shogi-home--low .shogi-play:has(.shogi-play__danger) .pro-road--strip .pro-road__note { display: none; }
+  .shogi-home--low .shogi-play:has(.shogi-play__danger > :not([data-play-less])) .pro-road--strip .pro-road__note { display: none; }
 }
 @media (max-height: 335px) {
-  .shogi-home--low .shogi-play:has(.shogi-play__danger) .shogi-play__pair .shogi-play__card small { display: none; }
+  .shogi-home--low .shogi-play:has(.shogi-play__danger > :not([data-play-less])) .shogi-play__pair .shogi-play__card small { display: none; }
   .shogi-game .shogi-home--low .shogi-play__card--today { padding-block: 0.1em; }
   /* 3枚並びの札は細く、一言が3行になって溢れる。 */
   .shogi-game .shogi-home--low .shogi-play__card--today small { display: none; }

@@ -18,7 +18,17 @@
         <img class="shogi-title__chara" :src="charaUrl" alt="" aria-hidden="true">
       </div>
       <nav class="shogi-title__menu" aria-label="大会">
-        <div class="shogi-title__groups">
+        <!-- はじめのうちは、近くの大会だけを見せる(docs/design/home-roadmap-design.mdの10章)。期を終えるか「全部見る」を押すと、下の一覧。 -->
+        <div v-if="near" class="shogi-title__groups">
+          <PlayNearby :items="near.items" :ahead="near.ahead" :more="near.more" @open="chooseNear" @all="emit('view-all', true)">
+            <ProRoad v-if="near.road && proRoad" :road="proRoad" :asset-base-url="assetBaseUrl" @open="chooseRoad" />
+          </PlayNearby>
+          <div v-if="awards.length || newsList.length" class="shogi-title__tiles shogi-tournament__soon-tiles">
+            <button v-if="awards.length" type="button" class="shogi-title__tile" data-award-book @click="bookOpen = true"><HomeIcon class="shogi-title__icon" name="award" /><span class="shogi-title__label">賞状帳</span><small class="shogi-title__desc">{{ awards.length }}枚</small></button>
+            <button v-if="newsList.length" type="button" class="shogi-title__tile" data-world-news-open @click="openNews(latestNewsEvent, false)"><HomeIcon class="shogi-title__icon" name="news" /><span class="shogi-title__label">棋界ニュース</span><small class="shogi-title__desc">{{ newsNote }}</small></button>
+          </div>
+        </div>
+        <div v-else class="shogi-title__groups">
           <section class="shogi-title__group" aria-labelledby="shogi-tournament-titles">
             <h2 id="shogi-tournament-titles" class="shogi-title__group-title">タイトル戦</h2>
             <!-- 名人戦(順位戦から名人へ。docs/design/meijin-design.md)。順位戦と名人戦は1つの大会にまとめた。 -->
@@ -165,7 +175,8 @@
           大会を途中でやめる(docs/design/tournament-withdraw-design.md)。進行中の大会ごとに1つ。竜王戦・名人戦は棄権(残りは不戦敗)、
           奨励会は退会、研修会はやめる。取り消せないので確認を出す(UD:5-2)。ふだんの道(対局する)の邪魔にならない下の端に置く。
         -->
-        <p v-if="withdraw.length || withdrawDone" class="shogi-tournament__world-reset shogi-tournament__withdraw" data-withdraw>
+        <p v-if="withdraw.length || nearBack || withdrawDone" class="shogi-tournament__world-reset shogi-tournament__withdraw" data-withdraw>
+          <button v-if="nearBack" type="button" class="shogi-tournament__sub" data-play-less @click="emit('view-all', false)">近くの遊びだけ見る</button>
           <button
             v-for="item in withdraw"
             :key="item.id"
@@ -1147,6 +1158,7 @@ import { awardLine } from "../../core/events/season-award.mjs";
 import PregamePicker, { type PickerSection, type PickerValue } from "../parts/PregamePicker.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
 import HomeIcon from "../home/HomeIcon.vue";
+import PlayNearby from "../home/PlayNearby.vue";
 import PlayNote from "../parts/PlayNote.vue";
 import WorldDifficultyChip from "./WorldDifficultyChip.vue";
 import PowerScouter from "../parts/PowerScouter.vue";
@@ -1278,6 +1290,10 @@ const props = defineProps({
    * 選択の画面には何も並べず、上に開いたもの(シート・中継・表彰式)がなくなったら to-select を出して閉じる。
    */
   homeSelect: { type: Boolean, default: false },
+  /** 近くの大会だけを見せるときの中身(docs/design/home-roadmap-design.mdの10章)。nullなら全部を並べる。 */
+  near: { type: Object as PropType<{ items: import("../home/PlayNearby.vue").NearItem[]; ahead: { icon: string; hint: string } | null; more: number; road: boolean } | null>, default: null },
+  /** 自分で全部見る形にした人に、「近くの遊びだけ見る」を出すか。 */
+  nearBack: { type: Boolean, default: false },
   /** 今日の対局の札の記録(core/events/today/today-words.mjs)。始めていなければ空。 */
   todayNote: { type: String, default: "" },
   /** ペア将棋の札の記録(core/events/tournament-cards.mjs)。指していなければ空。 */
@@ -1455,6 +1471,8 @@ const emit = defineEmits<{
   today: [];
   pair: [];
   weekly: [];
+  /** 近くの遊びだけ・全部を切り替える。 */
+  "view-all": [all: boolean];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
   "to-select": [notice: string];
   "team-scene-seen": [id: string];
@@ -1554,6 +1572,16 @@ const relayViewerEl = ref<{ goBack: () => boolean } | null>(null);
  */
 const proYearPick = ref(props.startAt === "pro-year" && !props.fromGame);
 const proYearFromSelect = ref(false);
+/** 近くの大会の札。下の一覧の同じ札を押したのと同じ。 */
+function chooseNear(id: string) {
+  if (id === "ryuo") chooseRyuo();
+  else if (id === "meijin") chooseMeijin();
+  else if (id === "team") chooseTeam();
+  else if (id === "tsume") screen.value = "tsume";
+  else if (id === "today") emit("today");
+  else if (id === "pair") emit("pair");
+  else if (id === "weekly") emit("weekly");
+}
 /** 棋士の道の駅。師匠の1年は別の画面なので、対局画面に開いてもらう。 */
 function chooseRoad(id: string) {
   if (id === "kenshukai") chooseKenshukai();

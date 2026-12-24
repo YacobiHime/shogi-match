@@ -47,15 +47,20 @@
         </span>
         <i v-if="bannerCount > 1" aria-hidden="true"><span v-for="n in bannerCount" :key="n" :class="{ 'is-on': n - 1 === bannerIndex }"></span></i>
       </button>
-      <!-- 左の列は大会の記録、右の列は相棒(9-6)。 -->
+      <!-- めざす先(10章)。いつも同じ場所に、竜王戦・竜王まであとどれだけかを見せる。押すと目標のシート。小さいスマホでは、左の列の「目標」にする。 -->
+      <button type="button" class="shogi-stage__goal" :aria-label="`めざす先：${goal.label} ${goal.note}。押すと目標`" data-home-goal @click="emit('sheet', 'goals')">
+        <HomeIcon name="tournament" />
+        <span><b>{{ goal.label }} <em>{{ goal.note }}</em></b><i aria-hidden="true"><span v-for="n in goal.total" :key="n" :class="{ 'is-on': n <= goal.done, 'is-now': n === goal.done + 1 }"></span></i></span>
+      </button>
+      <!-- 左の列は大会の記録、右の列は相棒(9-6)。賞状帳とニュースは、中身ができてから出す(10章)。 -->
       <div class="shogi-stage__col shogi-stage__col--left">
-        <button type="button" class="shogi-stage__rb" data-home-goals @click="emit('sheet', 'goals')"><HomeIcon name="goals" /><span>目標</span></button>
-        <button type="button" class="shogi-stage__rb" data-home-awards @click="emit('sheet', 'book')"><HomeIcon name="award" /><span>賞状帳</span></button>
-        <button type="button" class="shogi-stage__rb" :class="{ 'shogi-stage__rb--new': newsFresh }" :disabled="!newsAny" data-home-news @click="emit('sheet', 'news')"><HomeIcon name="news" /><span>ニュース</span></button>
+        <button type="button" class="shogi-stage__rb shogi-stage__rb--goals" data-home-goals @click="emit('sheet', 'goals')"><HomeIcon name="goals" /><span>目標</span></button>
+        <button v-if="awardsAny" type="button" class="shogi-stage__rb" data-home-awards @click="emit('sheet', 'book')"><HomeIcon name="award" /><span>賞状帳</span></button>
+        <button v-if="newsAny" type="button" class="shogi-stage__rb" :class="{ 'shogi-stage__rb--new': newsFresh }" data-home-news @click="emit('sheet', 'news')"><HomeIcon name="news" /><span>ニュース</span></button>
       </div>
       <div class="shogi-stage__col shogi-stage__col--right">
         <button type="button" class="shogi-stage__rb" data-home-partner-pick @click="emit('partners')"><HomeIcon name="partner" /><span>相棒</span></button>
-        <button type="button" class="shogi-stage__rb" data-home-view @click="emit('view', true)"><HomeIcon name="view" /><span>眺める</span></button>
+        <button v-if="!calm" type="button" class="shogi-stage__rb" data-home-view @click="emit('view', true)"><HomeIcon name="view" /><span>眺める</span></button>
       </div>
     </template>
     <!-- 下に積む: 相棒の話(9-5。押すと相棒を押したのと同じく次の話)と、つぎはこれのまとまり。 -->
@@ -103,6 +108,11 @@ const props = defineProps<{
   bannerIndex: number;
   /** お知らせが出てくる側(1は右から、-1は左から)。 */
   bannerFrom: number;
+  /** めざす先(core/home/home-near.mjsのhomeGoal)。 */
+  goal: { label: string; note: string; done: number; total: number };
+  /** まだ1局も指していない人には、はじめる前に要らないボタンを出さない。 */
+  calm: boolean;
+  awardsAny: boolean;
   newsAny: boolean;
   newsFresh: boolean;
   syncChoose: boolean;

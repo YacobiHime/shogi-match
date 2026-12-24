@@ -88,6 +88,8 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}highlights:v1`,
       // ホームのきせかえ(開いた色と背景。docs/design/home-roadmap-design.mdの9-19)。
       `${Y}home-skin:v1`,
+      // 近くに見える遊び(育つ景色。同じ文書の10章)。
+      `${Y}home-near:v1`,
     ]),
   }),
   // 物語(docs/design/story-mode-design.mdの3章の10)。ノベルの場面の読んだ印(既読)も、ここで消す。

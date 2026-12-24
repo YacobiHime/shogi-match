@@ -1,21 +1,21 @@
 <template>
   <!--
     棋士の道の4つの駅(docs/design/pro-road-design.md)。あそぶのタブと大会の選択では1段の帯(strip)、地図の画面では上っていく道(map)。
-    押すとその駅を開く。鍵はかけない。目印の駒は、対局で使う駒の絵。
+    押すとその駅を開く。鍵はかけない。「つぎ」の印は地図だけに付ける(帯では「つぎはこれ」と別の先を勧めないため。docs/design/home-roadmap-design.mdの10章)。目印の駒は、対局で使う駒の絵。
   -->
   <ol class="pro-road" :class="map ? 'pro-road--map' : 'pro-road--strip'" data-pro-road>
     <li
       v-for="(station, index) in road.stations"
       :key="station.id"
       class="pro-road__stop"
-      :class="[`is-${station.state}`, { 'is-linked': station.linked, 'is-here': map && station.id === road.here }]"
+      :class="[`is-${map || station.state !== 'next' ? station.state : 'open'}`, { 'is-linked': station.linked, 'is-here': map && station.id === road.here }]"
       :style="{ '--step': index }"
     >
       <button type="button" class="pro-road__card" :data-road-station="station.id" :data-road-state="station.state" @click="$emit('open', station.id)">
         <span class="pro-road__piece"><img :src="pieceUrl(station.piece)" alt="" draggable="false"></span>
         <span class="pro-road__name">{{ station.label }}</span>
         <small class="pro-road__note"><PlayNote :trait="station.lead" :record="station.note" /></small>
-        <span v-if="station.tag" class="pro-road__tag">{{ station.tag }}</span>
+        <span v-if="station.tag && (map || station.state !== 'next')" class="pro-road__tag">{{ station.tag }}</span>
       </button>
       <img v-if="map && station.id === road.here" class="pro-road__walker" :src="`${assetBaseUrl}/characters/yakobihime-mini.webp?v=4`" alt="" draggable="false">
       <p v-if="map && station.link" class="pro-road__link">{{ station.link }}</p>

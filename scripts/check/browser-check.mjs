@@ -50,6 +50,8 @@ for (const [width, height] of options.sizes.split(',').map((size) => size.split(
     const prefix = 'yacobihime:shogi-match:';
     localStorage.setItem(`${prefix}welcome:v1`, JSON.stringify({ choice: 'player', at: 1 }));
     localStorage.setItem(`${prefix}player-name:v1`, JSON.stringify({ name: 'やこび' }));
+    // どの大会の札も押せるよう、「ほかの遊びを全部見る」の形で開く(育つ景色。docs/design/home-roadmap-design.mdの10章)。
+    localStorage.setItem(`${prefix}home-near:v1`, JSON.stringify({ all: true, seen: [] }));
     for (const [key, value] of Object.entries(seed)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value));
   }, seed);
   await page.goto(options.url);

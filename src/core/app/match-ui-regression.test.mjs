@@ -1165,6 +1165,15 @@ describe("match screen regressions", () => {
     // 主役の2枚と、あそぶの3つ。
     expect(source).toMatch(/shogi-title__tiles--pillars[\s\S]*?data-home-pillar="tournament"[\s\S]*?data-story-tile[\s\S]*?shogi-title__tiles--play/);
   });
+  it('近くの遊びだけを見せる形でも、全部の一覧へ1回で行け、印はつぎはこれと同じ行き先だけに付く', () => {
+    expect(source).toMatch(/<template v-if="nearPlay\.play\.value">[\s\S]*?@all="nearPlay\.setAll\(true\)"[\s\S]*?<template v-else>/);
+    expect(source).toMatch(/data-play-less @click="nearPlay\.setAll\(false\)"/);
+    expect(source).toMatch(/:near="nearPlay\.select\.value"[\s\S]{0,120}?@view-all="nearPlay\.setAll"/);
+    expect(source).toMatch(/target: \(\) => homeNextTarget\.value/);
+    // 起動のとき、後ろで用意される値を先に読まない(最初の記録は、画面ができてから取る)。
+    expect(source).toMatch(/onMounted\(\(\) => save\(\{ all: false, seen: view\.value\.near \}\)\)/);
+  });
+
   it("縦向きと横向きのホームは相棒が立つ形で、5つのタブの中央がホーム、大会の選択はあそぶのタブにある(docs/design/home-roadmap-design.mdの9章)", () => {
     expect(source).toMatch(/const HOME_STAGE_TABS(?:: [^=]+)? = \[\s*\{ id: "play", label: "あそぶ" \},\s*\{ id: "learn", label: "まなぶ" \},\s*\{ id: "home", label: "ホーム" \},/);
     expect(source).toMatch(/const homeStage = computed\(\(\) => props\.showHome && \(homeShape\.value === "tall" \|\| \(homeWide\.value && !homeClassic\.value\)\)\)/);

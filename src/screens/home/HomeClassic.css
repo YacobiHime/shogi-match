@@ -165,9 +165,38 @@
 .shogi-stage__banner i span { width: 0.45em; height: 0.45em; border-radius: 50%; background: rgba(255, 252, 244, 0.35); }
 .shogi-stage__banner i span.is-on { background: var(--amber); }
 
+/* めざす先(10章)。おしらせの札の左、自分の札の下。ベタ塗り。 */
+.shogi-game .shogi-stage__goal {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--stage-top) + 4.2em);
+  left: 0.9em;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.6em;
+  max-width: 50%;
+  min-height: 46px;
+  padding: 0.4em 0.75em;
+  border: 2px solid var(--amber);
+  border-radius: 0.9em;
+  color: #fffcf4;
+  background: #1d303f;
+  box-shadow: none;
+  text-align: left;
+}
+.shogi-stage__goal .home-icon { width: 1.8em; height: 1.8em; }
+.shogi-stage__goal b { display: block; font-size: max(12px, 0.88em); font-weight: 900; line-height: 1.25; }
+.shogi-stage__goal em { display: inline-block; color: #ffc27a; font-style: normal; }
+.shogi-stage__goal i { display: flex; gap: 0.35em; margin-top: 0.35em; }
+.shogi-stage__goal i span { width: 0.7em; height: 0.7em; background: #5a7183; }
+.shogi-stage__goal i span.is-on { background: var(--amber); }
+.shogi-stage__goal i span.is-now { background: #fffcf4; }
+.shogi-game .shogi-home--classic .shogi-stage__rb--goals { display: none; }
+
 /* 左右の丸いボタンの列(9-6) */
 .shogi-stage__col { position: absolute; z-index: 5; top: var(--p-top); display: grid; gap: 0.75em; }
-.shogi-stage__col--left { left: 0.75em; }
+.shogi-stage__col--left { left: 0.75em; top: calc(var(--p-top) + 0.6em); }
 .shogi-stage__col--right { right: 0.75em; top: calc(var(--p-top) + 0.6em); }
 .shogi-game .shogi-stage__rb {
   position: relative;
@@ -390,6 +419,8 @@
 @media (orientation: portrait) and (max-height: 700px) {
   .shogi-home.shogi-home--title.shogi-home--classic { --p-top: 4.9em; --rb: max(3.7em, 46px); --home-tabbar: max(4.2em, 54px); }
   .shogi-home--classic .shogi-stage__banner { display: none; }
+  .shogi-game .shogi-home--classic .shogi-stage__goal { display: none; }
+  .shogi-game .shogi-home--classic .shogi-stage__rb--goals { display: grid; }
   .shogi-home--classic .shogi-stage__col { top: calc(var(--p-top) + 0.2em); gap: 0.45em; }
   .shogi-home--classic .shogi-stage__bottom { bottom: 1.2em; gap: 1.1em; }
   .shogi-home--classic .shogi-stage__talk { padding: 1em 1em 0.7em; }
