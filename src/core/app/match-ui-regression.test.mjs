@@ -1679,7 +1679,18 @@ describe("スマホ縦の対局の札", () => {
     expect(source).toMatch(/\.shogi-game--stack\.shogi-game--narrow\.shogi-game--short \.shogi-game__opening-status \{\s*display: none;/);
   });
   it("封じ手の番に札の見出しが長くなっても、札の行を増やさない(盤が小さくなっていた)", () => {
-    expect(source).toMatch(/\.shogi-game--narrow \.shogi-game__stage-band \.shogi-game__stage-head \{\s*flex-wrap: nowrap;/);
+    expect(source).toMatch(/:is\(\.shogi-game--narrow, \.shogi-game--side\.shogi-game--short\) \.shogi-game__stage-band \.shogi-game__stage-head \{\s*flex-wrap: nowrap;/);
+  });
+  it("横向きのスマホでは、表示補助を画面の高さに収め、解析と振り返りへ高さを回す", () => {
+    expect(source).toMatch(/\.shogi-game--side\.shogi-game--short \.shogi-game__display-tools--collapsed > \.shogi-game__display-tools-buttons \{[^}]*max-height: calc\(100dvh - 5\.4em\);\s*overflow-y: auto;/);
+    expect(source).toMatch(/\.shogi-game--side\.shogi-game--short\.shogi-game--analysis > \.shogi-game__summary \{\s*display: none;/);
+    expect(source).toMatch(/\.shogi-game--side\.shogi-game--short\.shogi-game--analysis:has\(\.shogi-game__guided\) :is\(\.shogi-game__coach, \.shogi-game__assist-actions\) \{\s*display: none;/);
+  });
+  it("横向きのスマホの札(勝負メシ・飛車の振り先)は、中身の高さを先に取る", () => {
+    expect(source).toMatch(/\.shogi-game--side\.shogi-game--short:has\(\.shogi-game__plan-interrupt, \.shogi-game__rook-choice\) \{\s*grid-template-rows: auto auto max-content minmax\(0, 1fr\) auto;/);
+  });
+  it("問題集の盤は、台詞が横に並ぶ画面を教室と同じ印で見分ける(縦の計算になって盤が潰れていた)", () => {
+    expect(read("screens/problems/ShogiProblemSet.vue")).toMatch(/const row = style\.getPropertyValue\("--tutorial-side"\)\.trim\(\) === "1" \|\| style\.flexDirection === "row";/);
   });
   it("教室の盤の重なりは盤の中で閉じる(「クリア！」の知らせの上に盤が出て「地図へ」が押せなかった)", () => {
     expect(read("screens/school/ShogiTutorial.vue")).toMatch(/\.shogi-tutorial__stage \.shogi-dex__board \{\s*isolation: isolate;/);

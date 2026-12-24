@@ -2723,23 +2723,23 @@
  * 二日制の札の見出しは、「次の手が封じ手・ふりかえり」と長くなっても1行に収める(札が1行増えて、封じ手の番だけ盤が小さくなっていた)。
  * 縮めるのは大会の名前から。次の行は「名人まであと3勝」を先に残し、戦型の名前を縮める。
  */
-.shogi-game.shogi-game--narrow .shogi-game__stage-band .shogi-game__stage-head {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-band .shogi-game__stage-head {
   flex-wrap: nowrap;
 }
-.shogi-game.shogi-game--narrow .shogi-game__stage-head :is(.shogi-game__stage-event, strong) {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-head :is(.shogi-game__stage-event, strong) {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.shogi-game.shogi-game--narrow .shogi-game__stage-head .shogi-game__stage-event {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-head .shogi-game__stage-event {
   flex-shrink: 200;
 }
-.shogi-game.shogi-game--narrow .shogi-game__stage-day {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-day {
   white-space: nowrap;
 }
-.shogi-game.shogi-game--narrow .shogi-game__stage-line .shogi-game__stage-stakes {
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-line .shogi-game__stage-stakes {
   flex-shrink: 0;
   max-width: 65%;
 }
@@ -2759,6 +2759,21 @@
   max-height: calc(100dvh - 5.4em);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* 札(勝負メシ・飛車の振り先)のあいだは、札を先に置き、やこび姫の欄は残りに収める(札のボタンの下が切れていた)。 */
+.shogi-game--side.shogi-game--short:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) {
+  grid-template-rows: auto auto max-content minmax(0, 1fr) auto;
+}
+.shogi-game--side.shogi-game--short:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) .shogi-game__coach {
+  min-height: 0;
+  overflow: hidden;
+}
+.shogi-game--side.shogi-game--short:has(.shogi-game__plan-interrupt, .shogi-game__rook-choice) .shogi-game__dialogue {
+  min-height: 0;
+}
+.shogi-game--side.shogi-game--short .shogi-game__summary-opponent b,
+.shogi-game--side.shogi-game--short .shogi-game__summary-formation b {
+  font-size: max(10.5px, 0.8em);
 }
 /* 解析中は、盤の名札と同じことを書いた札をしまい、その高さを解析の欄へ回す(「その他」と手の送りが半分切れていた)。 */
 .shogi-game--side.shogi-game--short.shogi-game--analysis {
@@ -5246,7 +5261,9 @@
   /* 読む字の下限(stable-board-layout-design.mdの12章)。基準の字を小さくしすぎて、7〜8pxの字が出ていた。 */
   .shogi-title__bubble, .shogi-title__next-desc, .shogi-title__goal, .shogi-title__record-link, .shogi-title__group-title,
   .shogi-title__next-eyebrow, .shogi-game .shogi-title__next-sub, .shogi-title__sync-label, .shogi-title__tile-badge { font-size: max(10.5px, 0.85em); }
-  .shogi-title__road i { font-size: max(10.5px, 0.85em); }
+  .shogi-title__road i { margin-left: 0.4em; font-size: max(10.5px, 0.85em); }
+  .shogi-title__road i + i::before { width: 0.4em; }
+  .shogi-title__next-eyebrow { column-gap: 0.4em; letter-spacing: 0.04em; }
   /* 右下に重ねた2つ目の入口(「すぐ使えるコツ」)に、説明の行の終わりがかからないようにする。 */
   .shogi-title__next-wrap--sub .shogi-title__next-desc { padding-right: 4em; }
   .shogi-game .shogi-title__next {
@@ -5936,7 +5953,7 @@
   border-radius: 0.3em;
   color: #2a1530;
   background: #e7b3f2;
-  font-size: 0.8em;
+  font-size: max(10.5px, 0.8em);
 }
 /* 新しく見えた遊び。珍しい出来事の紫と見分ける、ベタ塗りの橙。 */
 .shogi-game__result-feat.shogi-game__result-feat--near b { color: #172632; background: #f1a54c; }

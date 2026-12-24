@@ -4811,6 +4811,8 @@ onMounted(() => {
   /* 結果の見出しは、左の番付に隠れない所へ置く(docs/design/stable-board-layout-design.mdの12章)。 */
   .shogi-game .shogi-tournament__result-head { left: 5.4rem; right: 0.5rem; }
   .shogi-game .shogi-tournament__result-head .shogi-tournament__headline { font-size: 1.45rem; }
+}
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
   /* 読む字の下限(同じ12章)。入口のやこび姫の1行は、続きを読む所がほかにないので3行まで出す。 */
   .shogi-game .shogi-tournament__banzuke li,
   .shogi-game .shogi-tournament__banzuke-you,

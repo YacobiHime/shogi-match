@@ -344,6 +344,8 @@ class Walk {
     await this.wait(500);
     await this.tap('[data-ladder-notice-ok]');
     await this.tap(`[data-home-tab-button="${tab}"]`);
+    // 横向きの小さい画面では、終盤戦の札が「ホーム」にある。
+    if (!await this.has(target) && !await this.has(tile)) await this.tap('[data-home-tab-button="home"]');
     if (!await this.has(target)) await this.tap(tile, { must: true, wait: 700 });
     if (await this.has(target)) await this.tap(target, { wait: 900 });
   }

@@ -251,6 +251,10 @@ const cursorX = computed(() => ((cursor.value / Math.max(1, review.value?.moves.
 /* 盤でふりかえる。盤は指せない(見るだけ)。着せ替えの選択は出さない。 */
 .shogi-game .title-day__review { display: grid; gap: 0.35rem; }
 .shogi-game .title-day__review-board { min-width: 0; height: min(42vh, 24rem); overflow: hidden; }
+/* スマホの横向きでは、盤だけで1画面を使い、手の送りは下へ送って押す(盤が114×125pxに潰れていた。stable-board-layout-design.mdの12章)。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .title-day__review-board { height: 58vh; }
+}
 .shogi-game .title-day__review-board .shogi-match-theme-controls { display: none; }
 .shogi-game .title-day__review-move { display: flex; gap: 0.4em; align-items: baseline; justify-content: center; margin: 0; font-weight: 800; }
 .shogi-game .title-day__review-move small { color: rgba(255, 252, 244, 0.65); font-weight: 600; }

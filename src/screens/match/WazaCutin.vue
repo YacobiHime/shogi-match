@@ -101,7 +101,7 @@ const lookClass = computed(() => (props.cutin.look ? LOOK_CLASS[props.cutin.look
   border: 1px solid var(--waza-edge);
   border-radius: 999px;
   color: var(--waza-edge);
-  font-size: 0.8em;
+  font-size: max(10.5px, 0.8em);
   font-weight: 900;
   letter-spacing: 0.15em;
 }

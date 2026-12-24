@@ -193,6 +193,12 @@ defineExpose({ finish });
   .shogi-game .ryuo-versus__player--you { top: 30%; left: 8%; }
   .shogi-game .ryuo-versus__player--them { top: 30%; bottom: auto; right: 8%; }
 }
+/* スマホの横向き: 「勝てば」の札が段位と手番の字に重ならないよう、名前を上へ、札を下の端へ寄せる(stable-board-layout-design.mdの12章)。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .shogi-game .ryuo-versus__player.ryuo-versus__player--you,
+  .shogi-game .ryuo-versus__player.ryuo-versus__player--them { top: 21%; bottom: auto; }
+  .shogi-game .ryuo-versus__stakes { bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .shogi-game .ryuo-versus__side,
   .shogi-game .ryuo-versus__player,

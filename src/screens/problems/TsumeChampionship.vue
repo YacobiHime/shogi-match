@@ -883,6 +883,7 @@ onBeforeUnmount(() => boardObserver?.disconnect());
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) { row-gap: 0.3rem; padding-block: 0.4rem; }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__standings { gap: 0.15rem; font-size: 0.85em; }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__row { padding: 0.05rem 0.45rem; }
+  .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__row small { font-size: 10.5px; }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__side { gap: 0.1rem; }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__panel { gap: 0.3rem; overflow-y: auto; }
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) .tsume-champ__problem { font-size: 0.85em; }

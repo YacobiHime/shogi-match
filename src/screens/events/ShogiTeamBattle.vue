@@ -1224,6 +1224,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onEntryKeydown));
   .shogi-game .team-battle__entry-member-text { justify-items: center; }
   .shogi-game .team-battle__member { flex-direction: column; text-align: center; }
   .shogi-game .team-battle__member-text strong { font-size: 0.78rem; }
+}
+@media (max-width: 520px), (orientation: landscape) and (max-height: 500px) {
   /* 「次は誰が指す？」の名前は、残りの局数を下の行にして切らない(docs/design/stable-board-layout-design.mdの12章)。 */
   .shogi-game .team-battle__choose .team-battle__choose-btn {
     display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center;
