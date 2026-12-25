@@ -762,6 +762,7 @@
             :opponent="versusOpponent"
             :win="view.pending.stakes?.win ?? ''"
             :boss="Boolean(view.pending.stakes?.boss)"
+            :opening="view.pending.kind === 'finals' && view.pending.gameNo === 1"
             @done="startPlay"
           />
 

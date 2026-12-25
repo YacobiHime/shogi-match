@@ -1,11 +1,12 @@
 // 技の演出の音(docs/design/move-waza-design.mdの4-4)。段階ごとの上がる音を、その場で作って鳴らす。
-// どの高さを鳴らすかは core/effects/move-waza.mjs の wazaChime。音のファイルを使わない(読み込みを待たない)。
+// 技の音は選ばれた音のファイル(core/effects/move-waza.mjsのwazaSample。sfx-samples.ts)で鳴らし、まだ読めていなければwazaChimeの高さで作る。
 // 効果音のオン/オフ(対局画面のメニューの「効果音」。core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 
 import { loadSoundEnabled } from "../core/effects/move-sound";
+import { playSfxSample } from "./sfx-samples";
 
 export type WazaNote = { freq: number; at: number; ms: number; gain: number; wave: "sine" | "triangle" };
-export type WazaAudio = { play: (plan: WazaNote[], delayMs?: number) => void; close: () => void; unlock: () => void };
+export type WazaAudio = { play: (plan: WazaNote[], delayMs?: number, sample?: string) => void; close: () => void; unlock: () => void };
 
 function soundOn() {
   try {
@@ -37,9 +38,10 @@ export function createWazaAudio(): WazaAudio {
     unlock() {
       ready();
     },
-    play(plan, delayMs = 0) {
+    play(plan, delayMs = 0, sample = undefined) {
       const ctx = ready();
       if (!ctx) return;
+      if (playSfxSample(ctx, sample, delayMs)) return;
       try {
         for (const note of plan) {
           // 立ち上がりを速く、余韻を短く(G:3-3)。

@@ -2,9 +2,10 @@
   <!--
     竜王戦の対局の直前のVS画面(docs/design/ryuo-ui-renewal-design.mdの5-3)。「対局する」を押すと出て、少しして盤へ。押すとすぐ盤へ。
     画面を斜めに青(自分)と朱(相手)に分け、両側が画面の外から滑り込み、「VS」が落ちる。山場の一局は少し長く、金と朱にする。
+    番勝負の第1局(opening)は、太鼓の連打のあいだ2人の名前だけを見せ、大きな一打で「VS」を落とす(docs/design/sound-design.mdの9章)。
   -->
   <div
-    :class="['ryuo-versus', { 'ryuo-versus--boss': boss }]"
+    :class="['ryuo-versus', { 'ryuo-versus--boss': boss, 'ryuo-versus--opening': opening }]"
     role="dialog"
     aria-modal="true"
     :aria-label="`${label}。${youName} 対 ${opponent.name}`"
@@ -34,6 +35,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, type PropType } from "vue";
 import { createMoveSoundPlayer } from "../../core/effects/move-sound";
+import { TAIKO_ROLL_HIT_AT } from "../../core/effects/sfx-files.mjs";
+import { createSfxAudio } from "../../audio/sfx-audio";
 
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },
@@ -52,6 +55,8 @@ const props = defineProps({
   win: { type: String, default: "" },
   /** 山場の一局(組の決勝・番勝負・ライバル)。 */
   boss: { type: Boolean, default: false },
+  /** 七番勝負の第1局。開幕の太鼓を鳴らす。 */
+  opening: { type: Boolean, default: false },
 });
 const emit = defineEmits<{ done: [] }>();
 
@@ -60,23 +65,38 @@ const VS_MS = 1200;
 const VS_BOSS_MS = 1600;
 /** 「VS」が落ちて着く時刻(ms)。CSSの`ryuo-versus-drop`(遅れ0.2秒・0.18秒)に合わせて、和太鼓の音を鳴らす。 */
 const VS_SOUND_AT = 360;
+/** 開幕(七番勝負の第1局)の長さ(ms)。太鼓の大きな一打(TAIKO_ROLL_HIT_AT)で「VS」が着き、少し見せてから盤へ。1つの番勝負に1回だけなので長くし、押せばいつでも飛ばせる。 */
+const VS_OPENING_MS = 2500;
+/** CSSの遅れ(ms)。「VS」は0.18秒で落ちるので、その分だけ前に動き始める。 */
+const openingDelay = `${TAIKO_ROLL_HIT_AT - 180}ms`;
+const opener = props.opening ? createSfxAudio() : null;
+let stopTaiko: (() => void) | null = null;
 
 const colorText = (color: string) => (color === "black" ? "先手" : "後手");
 const timers: ReturnType<typeof setTimeout>[] = [];
 let done = false;
+let startedAt = 0;
 function finish() {
   if (done) return;
   done = true;
   timers.splice(0).forEach(clearTimeout);
+  // 一打の前に飛ばしたら、太鼓も止める(盤の上に連打を残さない)。
+  if (performance.now() - startedAt < TAIKO_ROLL_HIT_AT) stopTaiko?.();
   emit("done");
 }
 onMounted(() => {
+  startedAt = performance.now();
+  stopTaiko = opener?.sample("taiko-roll") ?? null;
+  // 太鼓の連打がまだ読めていなければ、「VS」が着くときの一打だけを鳴らす。
+  if (!stopTaiko) timers.push(setTimeout(() => createMoveSoundPlayer(() => props.assetBaseUrl).play("vs"), props.opening ? TAIKO_ROLL_HIT_AT : VS_SOUND_AT));
   timers.push(
-    setTimeout(() => createMoveSoundPlayer(() => props.assetBaseUrl).play("vs"), VS_SOUND_AT),
-    setTimeout(finish, props.boss ? VS_BOSS_MS : VS_MS),
+    setTimeout(finish, props.opening ? VS_OPENING_MS : props.boss ? VS_BOSS_MS : VS_MS),
   );
 });
-onBeforeUnmount(() => timers.splice(0).forEach(clearTimeout));
+onBeforeUnmount(() => {
+  timers.splice(0).forEach(clearTimeout);
+  opener?.close();
+});
 defineExpose({ finish });
 </script>
 
@@ -165,6 +185,7 @@ defineExpose({ finish });
   transform: translateY(-50%);
   animation: ryuo-versus-drop 180ms cubic-bezier(0.3, 1.4, 0.5, 1) 200ms both;
 }
+.shogi-game .ryuo-versus--opening .ryuo-versus__mark { animation-delay: v-bind(openingDelay); }
 .shogi-game .ryuo-versus__stakes {
   position: absolute;
   bottom: max(2.5rem, env(safe-area-inset-bottom));

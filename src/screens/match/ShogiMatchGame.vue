@@ -3532,6 +3532,7 @@ import ShogiMatchBoard from "../parts/ShogiMatchBoard.vue";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
 import { createWazaAudio } from "../../audio/waza-audio";
 import { createSfxAudio } from "../../audio/sfx-audio";
+import { preloadSfxSamples } from "../../audio/sfx-samples";
 import { celebrationPlan, finishStampTier } from "../../core/effects/celebration-sound.mjs";
 import type ShogiReferenceDexComponent from "../dex/ShogiReferenceDex.vue";
 import type ShogiTutorialComponent from "../school/ShogiTutorial.vue";
@@ -4088,7 +4089,7 @@ import { resetRoster, worldResetBlocker } from "../../core/world/world-reset.mjs
 import { withdrawOptions } from "../../core/events/tournament-withdraw.mjs";
 import { detectTesuji } from "../../core/coach/move-tesuji.mjs";
 import {
-  WAZA_EFFECT_KEY, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaPresentation, wazaRepeatKey,
+  WAZA_EFFECT_KEY, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaSample, wazaPresentation, wazaRepeatKey,
 } from "../../core/effects/move-waza.mjs";
 import { addRecentGame, loadRecentGames, saveRecentGames } from "../../core/match/recent-games.mjs";
 import { CHUNK_FAIL_TEXT, claimChunkReload, isChunkLoadError } from "../../core/app/chunk-reload.mjs";
@@ -7849,7 +7850,8 @@ function noteWaza(previous: string, usi: string, before: { player: Set<string>; 
   // 自分の大きな帯のあいだは、CPUの応手を少し待たせる(盤を触れば打ち切る。4-2の7)。
   if (view.holdMs) impactHoldUntil = Math.max(impactHoldUntil, performance.now() + view.holdMs);
   // 駒音のあとに鳴らす(駒音を消さない。4-4)。2回目からの自分の技は★の音にする。
-  wazaAudio.play(wazaChime(view.size === "big" ? waza.tier : "normal", { mine }), 90);
+  const chimeTier = view.size === "big" ? waza.tier : "normal";
+  wazaAudio.play(wazaChime(chimeTier, { mine }), 90, wazaSample(chimeTier, { mine }));
   return true;
 }
 
@@ -16658,6 +16660,7 @@ onMounted(() => {
   preloadCoachPortraits([COACH_EXPRESSION_FILES.neutral]);
   if (matchStarted.value) scheduleDeferredCoachPortraitPreload();
   moveSounds.preload();
+  preloadSfxSamples(props.assetBaseUrl);
   window.addEventListener("keydown", handleGlobalKeydown);
   window.addEventListener("pagehide", handlePageHide);
   notePlay("open");

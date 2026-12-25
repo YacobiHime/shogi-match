@@ -879,7 +879,7 @@ import { useEngineGame } from "../../composables/match/useEngineGame";
 import { paceMs, watchClocks } from "../../core/disciple/watch-pace.mjs";
 import WazaCutin, { type WazaCutinView } from "../match/WazaCutin.vue";
 import { createWatchWaza, planNames, watchAdviceStep, watchMagicStep, watchMemoStep, watchRuleStep, watchWazaStep } from "../../core/disciple/watch-waza.mjs";
-import { WAZA_EFFECT_KEY, wazaChime } from "../../core/effects/move-waza.mjs";
+import { WAZA_EFFECT_KEY, wazaChime, wazaSample } from "../../core/effects/move-waza.mjs";
 import { createWazaAudio } from "../../audio/waza-audio";
 import { createMoveSoundPlayer, moveSoundForUsi } from "../../core/effects/move-sound";
 import { createSfxAudio } from "../../audio/sfx-audio";
@@ -1774,7 +1774,8 @@ function revealMoves(current: Watch, upto: number, { quiet = false }: { quiet?: 
     watchGlow.value = { id: wazaSeq, ...step.glow };
     cutinTimer = setTimeout(() => { watchCutin.value = null; }, step.cutin.ms);
     glowTimer = setTimeout(() => { watchGlow.value = null; }, Math.max(step.cutin.ms, WATCH_GLOW_MIN_MS));
-    wazaAudio.play(wazaChime(step.cutin.size === "big" ? step.cutin.tier : "normal", { mine: step.cutin.mine }), 90);
+    const chimeTier = step.cutin.size === "big" ? step.cutin.tier : "normal";
+    wazaAudio.play(wazaChime(chimeTier, step.cutin), 90, wazaSample(chimeTier, step.cutin));
     // 弟子の大きな帯は読み終わるまで次の手を待たせる(小さな帯は待たせない。D:3-2 間)。
     if (step.cutin.size === "big") hold = Math.max(hold, step.cutin.ms);
   }

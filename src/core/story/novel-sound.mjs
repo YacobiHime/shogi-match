@@ -121,15 +121,16 @@ export function normalizeVoiceStyle(value) {
 }
 
 /**
- * 台本の効果音(docs/design/novel-scene-design.mdの12章)。ファイルを使わず、短い音を数字で作る(src/audio/novel-audio.tsのsfx)。
+ * 台本の効果音(docs/design/novel-scene-design.mdの12章)。短い音を数字で作る(src/audio/novel-audio.tsのsfx)。
+ * sampleがある音は、選ばれた音のファイル(core/effects/sfx-files.mjs)で鳴らし、まだ読めていなければ数字の音で鳴らす。
  * tonesは音の高さ(freqからtoへ滑らせてもよい)、noiseは雑音(filterの高さで音色を変える)。atは鳴り始め、msは長さ(ミリ秒)。
  * 立ち上がりを速く、余韻を短く(G:3-3)。大きさは文字の音より少し大きく、押した音より大きくしない程度。
- * @type {Readonly<Record<string, { label: string, use: string, tones?: { type: OscillatorType, freq: number, to?: number, at: number, ms: number, gain: number }[], noise?: { at: number, ms: number, gain: number, filter: number }[] }>>}
+ * @type {Readonly<Record<string, { label: string, use: string, sample?: string, tones?: { type: OscillatorType, freq: number, to?: number, at: number, ms: number, gain: number }[], noise?: { at: number, ms: number, gain: number, filter: number }[] }>>}
  */
 export const SFX = Object.freeze({
   pop: Object.freeze({ label: 'ぽん', use: '何かが出てくる・軽い驚き', tones: [{ type: 'sine', freq: 620, to: 980, at: 0, ms: 110, gain: 0.16 }] }),
   chime: Object.freeze({
-    label: 'きらり', use: 'ひらめき・うれしい知らせ',
+    label: 'きらり', use: 'ひらめき・うれしい知らせ', sample: 'novel-chime',
     tones: [
       { type: 'triangle', freq: 1320, at: 0, ms: 240, gain: 0.1 },
       { type: 'triangle', freq: 1760, at: 70, ms: 280, gain: 0.09 },
@@ -137,7 +138,7 @@ export const SFX = Object.freeze({
     ],
   }),
   impact: Object.freeze({
-    label: 'どん', use: '衝撃・決意',
+    label: 'どん', use: '衝撃・決意', sample: 'novel-impact',
     tones: [{ type: 'sine', freq: 150, to: 55, at: 0, ms: 280, gain: 0.32 }],
     noise: [{ at: 0, ms: 80, gain: 0.14, filter: 900 }],
   }),

@@ -235,6 +235,15 @@ export function wazaChime(tier, { mine }) {
   return plan;
 }
 
+/**
+ * 技の音のファイルの名前(core/effects/sfx-files.mjs。docs/design/sound-design.mdの9章)。相手の技は段階によらず低い琴の2音。
+ * @param {'normal' | 'rare' | 'legend'} tier
+ * @param {{ mine: boolean }} options
+ */
+export function wazaSample(tier, { mine }) {
+  return mine ? `waza-${tier}` : 'waza-opp';
+}
+
 /** 1つの対局で、側ごとに出した技(2回目からは小さく。4-2の3)。 */
 export function wazaRepeatKey(side, waza) {
   return `${side}:${waza.kind}:${waza.id}`;

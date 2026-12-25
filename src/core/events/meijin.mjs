@@ -772,6 +772,23 @@ function outlookText(season, outlook) {
 }
 
 /**
+ * VS画面の「勝てば ○○」の○○。この1局に勝つと起きることだけを言う(決まっていないときは空で、行を出さない)。
+ * @param {any} season
+ */
+export function meijinWinText(season) {
+  const pending = season?.pending;
+  if (!pending) return '';
+  if (pending.kind === 'finals') {
+    const left = MEIJIN_NEED - season.finals.wins[USER_ID] - 1;
+    if (left > 0) return `${season.mode === 'defense' ? '防衛' : '名人'}まであと${left}勝`;
+    return season.mode === 'defense' ? '名人を防衛' : '名人';
+  }
+  if (pending.kind === 'playoff') return season.playoff.matches.length === season.playoff.ladder.length - 1 ? '名人に挑戦' : 'プレーオフの次の対局へ';
+  if (pending.round === season.rounds - 1 && season.mode === 'challenge' && promotionOutlook(season).status === 'self') return season.cls === 'A' ? '名人挑戦かプレーオフ' : '昇級';
+  return '';
+}
+
+/**
  * 期の画面の形(docs/design/meijin-design.mdの7章)。順位表・自力/他力・次の一局・番勝負・結果。
  * @param {any} season
  */
@@ -798,7 +815,7 @@ export function describeMeijinSeason(season) {
   const pending = season.pending ? {
     ...season.pending,
     opponent: brief(season, season.pending.opponentId),
-    stakes: { outlook: outlook.status, text: outlookText(season, outlook), boss: season.pending.kind !== 'league' || season.pending.round === season.rounds - 1 || brief(season, season.pending.opponentId)?.story === HANANE },
+    stakes: { outlook: outlook.status, text: outlookText(season, outlook), vs: meijinWinText(season), boss: season.pending.kind !== 'league' || season.pending.round === season.rounds - 1 || brief(season, season.pending.opponentId)?.story === HANANE },
   } : null;
   const me = table.find(({ id }) => id === USER_ID) ?? null;
   return {

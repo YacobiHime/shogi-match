@@ -1,13 +1,21 @@
-// 効果音を、音のファイルを使わずにその場で作って鳴らす部品(docs/design/sound-design.md)。
+// 効果音を、その場で作って鳴らす部品(docs/design/sound-design.md)。計画にsampleがあれば、選ばれた音のファイルを鳴らす(sfx-samples.ts)。
 // 音の形(どの高さを、いつ、どれだけ)は core/ の数字の表(celebration-sound.mjs・ui-sound.mjsなど)で決め、ここは鳴らすだけ。
 // 鳴らし方はノベルの場面の効果音(novel-audio.tsのsfx)と同じ。効果音のオン/オフ(core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 
 import { loadSoundEnabled } from "../core/effects/move-sound";
+import { playSfxSample } from "./sfx-samples";
 
 export type SfxTone = { type: OscillatorType; freq: number; to?: number; at: number; ms: number; gain: number };
 export type SfxNoise = { at: number; ms: number; gain: number; filter: number };
-export type SfxPlan = { tones?: readonly SfxTone[]; noise?: readonly SfxNoise[] };
-export type SfxAudio = { play: (plan: SfxPlan | null | undefined, delayMs?: number) => void; unlock: () => void; close: () => void };
+/** sample: 音のファイルの名前(core/effects/sfx-files.mjs)。まだ読めていなければ、tones・noiseの音で鳴らす。 */
+export type SfxPlan = { sample?: string; tones?: readonly SfxTone[]; noise?: readonly SfxNoise[] };
+export type SfxAudio = {
+  play: (plan: SfxPlan | null | undefined, delayMs?: number) => void;
+  /** 音のファイルだけを鳴らし、途中で止める関数を返す。まだ読めていない・効果音がOFFならnull(呼んだ側が別の音を鳴らす)。 */
+  sample: (id: string) => (() => void) | null;
+  unlock: () => void;
+  close: () => void;
+};
 
 function soundOn() {
   try {
@@ -60,11 +68,16 @@ export function createSfxAudio(): SfxAudio {
     unlock() {
       ready();
     },
+    sample(id) {
+      const ctx = ready();
+      return ctx ? playSfxSample(ctx, id) : null;
+    },
     play(plan, delayMs = 0) {
       if (!plan) return;
       const ctx = ready();
       if (!ctx) return;
       try {
+        if (playSfxSample(ctx, plan.sample, delayMs)) return;
         for (const tone of plan.tones ?? []) {
           const { node, start, end } = envelopeAt(ctx, tone.gain, delayMs + tone.at, tone.ms);
           const osc = ctx.createOscillator();

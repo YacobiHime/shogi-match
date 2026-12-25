@@ -1,13 +1,16 @@
 // ノベルの場面の文字の音とクリックの音を、その場で作って鳴らす(docs/design/novel-scene-design.mdの11章)。
-// 音のファイルを使わない(読み込みを待たない・版権の心配がない・話す人ごとに高さを変えられる)。どの音を鳴らすかはcore/story/novel-sound.mjs。
+// 文字と押した音は、音のファイルを使わない(読み込みを待たない・版権の心配がない・話す人ごとに高さを変えられる)。どの音を鳴らすかはcore/story/novel-sound.mjs。
 // 効果音のオン/オフ(対局画面のメニューの「効果音」。core/effects/move-sound.tsのSOUND_ENABLED_KEY)がOFFなら鳴らさない。
 
 import { loadSoundEnabled } from "../core/effects/move-sound";
+import { playSfxSample } from "./sfx-samples";
 
 type BlipPlan = { kind: "signal" | "type"; freq: number; ms: number; gain: number };
 type ClickPlan = { from: number; to: number; ms: number; gain: number };
 /** 台本の効果音(core/story/novel-sound.mjsのSFX。docs/design/novel-scene-design.mdの12-2)。 */
 type SfxPlan = {
+  /** 音のファイルの名前(core/effects/sfx-files.mjs)。まだ読めていなければtones・noiseで鳴らす。 */
+  sample?: string;
   tones?: readonly { type: OscillatorType; freq: number; to?: number; at: number; ms: number; gain: number }[];
   noise?: readonly { at: number; ms: number; gain: number; filter: number }[];
 };
@@ -154,6 +157,7 @@ export function createNovelAudio(): NovelAudio {
   const sfx = (plan: SfxPlan) => {
     const ctx = ready();
     if (!ctx) return;
+    if (playSfxSample(ctx, plan.sample)) return;
     try {
       for (const tone of plan.tones ?? []) {
         const { node, start, end } = envelopeAt(ctx, tone.gain, tone.at, tone.ms);

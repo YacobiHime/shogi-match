@@ -127,7 +127,7 @@
 | 展示とデータリセット | `src/core/save/exhibit-reset.mjs`・`data-reset.mjs`、`scripts/build/build-exhibit.mjs`。**新しい保存の鍵を足したら`RESET_GROUPS`かテストの`SETTING_KEYS`に入れる** | `exhibit-design.md`・`data-reset-design.md` |
 | 引き継ぎとGoogleアカウントの同期 | `src/core/save/save-transfer.mjs`・`save-cloud.mjs`・`cloud-sync.mjs`、`src/composables/useCloudSync.ts`・`auth.html` | `save-transfer-design.md`・`cloud-sync-design.md` |
 | 遊んでいる人の数・開発者への意見 | `src/core/save/play-stats.mjs`・`feedback.mjs`、`firestore.rules`（種類を足したらルールも直す） | `play-stats-design.md`・`feedback-design.md` |
-| 効果音 | `src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`、`src/audio/sfx-audio.ts`、試作は`scripts/sfx-gen/synth.py` | `sound-design.md`・理論は`nintendo-design/Game_Sound.md` |
+| 効果音 | `src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`、`src/audio/sfx-audio.ts`、ファイルの音は`src/core/effects/sfx-files.mjs`・`src/audio/sfx-samples.ts`（作る道具は`scripts/sfx-gen/synth.py`） | `sound-design.md`・理論は`nintendo-design/Game_Sound.md` |
 | iframe・ノベル連携 | `src/embed/novel-bridge.ts`、`integrations/shogi-rpg.js` | — |
 | 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/build/polish-commas.py` | `text-polish-design.md` |
 | 手動検証の記録 | — | `yakobihime-opening-guide-verification.md` |
@@ -325,14 +325,14 @@ git diff --check
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームのはじめの形は「今までの形」（2026-12-24。新しい形はまだ見づらいので、選んだ人だけ。9-24）。新しい形の見づらい所は、ユーザーに聞いてから直す。
 - 新しい形のホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
-- 効果音（2026-12-25にユーザーが聞いて決めた）: お祝い・札を選ぶ・伸びの音は**いまのまま**。決める・うまくいかなかった・技・ノベルの衝撃ときらり・開幕の太鼓は、`scripts/sfx-gen/synth.py`の選ばれた案に替える（まだゲームに入れていない）。扇子と戸はStable Audio Openの音を使う（ファイルを待っている）。お知らせ・拍子木・王手・成るは全部だめだったので3案ずつ作り直し、答えを待っている。`docs/design/sound-design.md`の8章、理論は`docs/nintendo-design/Game_Sound.md`。
+- 効果音（2026-12-25にユーザーが聞いて決めた）: お祝い・お知らせ・札を選ぶ・伸びの音は**いまのまま**。決める・うまくいかなかった・技・ノベルの衝撃ときらり・開幕の太鼓は選ばれた音に替えた。**王手と成りの音は足さない**。開幕の拍子木も入れない。扇子と戸はStable Audio Openの音を使う（ファイルを待っている）。`docs/design/sound-design.md`の8・9章。
 - 雀魂とアワーノーツを参考にした案（D・E・H・J・K）は、2026-12-23にユーザーが全部作ると決めた（`docs/design/jantama-reference-design.md`の3章・16章）。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
 ### 最近の依頼
 
-- 2026-12-25: 効果音の理論を調べてまとめ、だめだった4つの音を作り直した（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の8章）。
+- 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
 - 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
 - 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。

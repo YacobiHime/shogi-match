@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""楽器の鳴り方を計算して効果音を作る（docs/design/sound-design.md の7・8章）。
+"""楽器の鳴り方を計算して効果音を作る（docs/design/sound-design.md の7〜9章）。
 
 弦・木の板・金属の器・太鼓は、いくつかの決まった高さの揺れが、それぞれの速さで消えていく音として書ける。
-その揺れを1つずつ足し、当たった瞬間の雑音と小さな部屋の響きを加える。GPUも学習済みのモデルも使わない。
-駒音に重ねる音だけは、ゲームで鳴っている録音（public/audio/komaoto_*.mp3）を下に敷いて、ゲームと同じ重なり方で聞く。
-    python synth.py --out <置き場所>     # 全部をWAV（44.1kHz・モノラル・16bit）で書き出す。要るのはnumpyと、駒音の録音を読むffmpeg
+その揺れを1つずつ足し、当たった瞬間の雑音と小さな部屋の響きを加える。GPUも学習済みのモデルも録音も使わない。
+    python synth.py --out <置き場所>     # 全部をWAV（44.1kHz・モノラル・16bit）で書き出す。要るのはnumpyだけ
+    python synth.py --picks ../../public/audio/sfx   # ゲームで使う音だけをMP3で書き出す
 同じ版なら、いつ流しても同じ音になる（乱数の種は音の名前から決める）。
 """
 
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import subprocess
+import tempfile
 import wave
 import zlib
 from pathlib import Path
@@ -116,30 +117,6 @@ def kane(rng, f=196, seconds=2.4):
     return modes(f * ratio, [1, 0.7, 0.75, 0.5, 0.35, 0.25, 0.15, 0.1], seconds * np.array([1.1, 0.9, 0.8, 0.6, 0.45, 0.35, 0.22, 0.15]), seconds, rng, attack=0.012)
 
 
-def kirari(f, rng, seconds=0.3, to=None):
-    """いまのゲームの「きらり」と同じ、三角波の澄んだ音（倍音は奇数だけで、高いほど急に小さい）。toで高さを滑らせる。"""
-    t = _t(seconds)
-    line = f * (to / f) ** np.minimum(1, t / (seconds * 0.6)) if to else np.full_like(t, f)
-    phase = 2 * np.pi * np.cumsum(line) / SR
-    x = sum((-1) ** i * np.sin((2 * i + 1) * phase) / (2 * i + 1) ** 2 * (line * (2 * i + 1) < SR * 0.45) for i in range(4))
-    return x * np.minimum(1, t / 0.004) * np.exp(-6.91 * t / (seconds * 1.1))
-
-
-def komaoto(kind):
-    """ゲームで鳴っている駒音の録音。頭の無音を切り、いちばん大きい所を1にそろえる。"""
-    path = Path(__file__).resolve().parents[2] / "public" / "audio" / f"komaoto_{kind}.mp3"
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, "<f4").astype(float)
-    x = x / np.abs(x).max()
-    return x[max(0, np.nonzero(np.abs(x) > 0.05)[0][0] - int(SR * 0.002)):]
-
-
-def ki(rng, f=1500, seconds=0.45):
-    """誇張した拍子木。本物の打音に、少しずれた2本目の木と、胴の低い鳴りを重ねる。"""
-    x = hyoshigi(rng, f, seconds) + 0.7 * hyoshigi(rng, f * 1.07, seconds)
-    return x + 0.8 * modes([f * 0.36, f * 0.55], [1, 0.7], [0.16, 0.11], seconds, rng, attack=0.0006)
-
-
 # ── 組み立て ──────────────────────────────────────────
 
 def mix(length, *parts):
@@ -226,33 +203,6 @@ SOUNDS = {
 }
 
 
-# 1回目の聞き比べで全部だめだった4つの作り直し（docs/nintendo-design/Game_Sound.md の原則に沿う。C・D・E案）。
-C6, C7 = 1046.50, 2093.00
-_BEATS = [0, 0.42, 0.74, 0.97, 1.13, 1.24, 1.32, 1.39]
-REDO = {
-    "cele-notice": (lambda r: mix(0.8, (0, 1, kirari(C6, r, 0.22)), (0.09, 0.9, kirari(G6, r, 0.42))),
-                    lambda r: mix(0.9, (0, 0.8, koma(r, 0.2, 700, 0.8)), (0.12, 0.8, koma(r, 0.2, 700, 0.8)), (0.27, 0.6, furin(G6, r, 0.7))),
-                    lambda r: mix(0.8, *run(mokkin, [G5, D6], 0.09, r), (0.09, 0.35, furin(D7, r, 0.6)))),
-    # 王手と「成る」は、ゲームでは駒音の録音と同時に鳴る。録音に重ねた形で作る。
-    "new-check": (lambda r: mix(0.9, (0, 1, komaoto("strong")), (0.06, 0.7, ki(r, 1900)), (0.06, 0.35, rin(D6, r, 0.6))),
-                  lambda r: mix(0.9, (0, 1, komaoto("strong")), (0.05, 0.6, kirari(G6, r, 0.14)), (0.13, 0.7, kirari(C7, r, 0.35))),
-                  lambda r: mix(0.9, (0, 1, komaoto("strong")), (0, 0.35, taiko(r, 110, 0.4)), (0.03, 0.6, koto(D5, r, 0.7, 1.3)), (0.03, 0.55, koto(A5, r, 0.7, 1.3)))),
-    "new-promote": (lambda r: mix(0.9, (0, 1, komaoto("normal")), (0.03, 0.45, kirari(G5, r, 0.24, to=G6)), (0.17, 0.5, kirari(C7, r, 0.4))),
-                    lambda r: mix(0.9, (0, 0.6, komaoto("normal")), (0.09, 1, komaoto("normal")), (0.12, 0.45, kirari(G6, r, 0.2)), (0.19, 0.45, kirari(D7, r, 0.4))),
-                    lambda r: mix(1.0, (0, 1, komaoto("normal")), *run(rin, [G5, D6], 0.07, r, at=0.03, gain=0.5, seconds=0.8))),
-    "new-hyoshigi": (lambda r: mix(1.2, (0, 1, ki(r)), (0.5, 1.1, ki(r, 1560))),
-                     lambda r: mix(2.4, *[(a, 0.55 + 0.05 * i, ki(r, 1500 + 12 * i)) for i, a in enumerate(_BEATS)], (1.72, 1.25, ki(r, 1500))),
-                     lambda r: mix(1.5, (0, 0.9, taiko(r, 80, 0.8)), (0, 0.5, ki(r)), (0.45, 1.1, ki(r, 1560)), (0.45, 0.3, rin(G5, r, 0.9)))),
-}
-
-
-def render_redo(sound_id: str, variant: int) -> np.ndarray:
-    rng = np.random.default_rng(zlib.crc32(f"{sound_id}:redo:{variant}".encode()))
-    hall = sound_id == "new-hyoshigi"
-    room = 0.42 if hall else 0.05 if sound_id in ("new-check", "new-promote") else 0.14  # 録音にはもう部屋の響きが入っている
-    return finish(REDO[sound_id][variant](rng), rng, room=room, size=0.9 if hall else 0.35)
-
-
 def render(sound_id: str, variant: int) -> np.ndarray:
     rng = np.random.default_rng(zlib.crc32(f"{sound_id}:{variant}".encode()))
     small = sound_id.startswith("ui-")
@@ -267,18 +217,35 @@ def save(path: Path, x: np.ndarray) -> None:
         w.writeframes((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes())
 
 
+# ユーザーが聞いて選んだ案（docs/design/sound-design.md の8・9章）。左がゲームでの名前（src/core/effects/sfx-files.mjs）。
+PICKS = {
+    "decide": ("ui-decide", "B"), "miss": ("ui-miss", "B"),
+    "waza-opp": ("waza-opp", "A"), "waza-normal": ("waza-normal", "B"), "waza-rare": ("waza-rare", "B"), "waza-legend": ("waza-legend", "B"),
+    "novel-impact": ("novel-impact", "B"), "novel-chime": ("novel-chime", "A"), "taiko-roll": ("new-taiko-roll", "A"),
+}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, required=True)
-    out = ap.parse_args().out
-    out.mkdir(parents=True, exist_ok=True)
-    for sid in SOUNDS:
-        for i, name in enumerate("AB"):
-            save(out / f"{sid}__{name}.wav", render(sid, i))
-    for sid in REDO:
-        for i, name in enumerate("CDE"):
-            save(out / f"{sid}__{name}.wav", render_redo(sid, i))
-    print(f"{len(SOUNDS)}種類 × 2案と、作り直し{len(REDO)}種類 × 3案 → {out}")
+    ap.add_argument("--out", type=Path, help="全部の案をWAVで書き出す場所")
+    ap.add_argument("--picks", type=Path, help="選ばれた案だけをMP3で書き出す場所（ゲームでは public/audio/sfx。ffmpegが要る）")
+    args = ap.parse_args()
+    if not args.out and not args.picks:
+        ap.error("--out か --picks が要る")
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        for sid in SOUNDS:
+            for i, name in enumerate("AB"):
+                save(args.out / f"{sid}__{name}.wav", render(sid, i))
+        print(f"{len(SOUNDS)}種類 × 2案 → {args.out}")
+    if args.picks:
+        args.picks.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, (sid, variant) in PICKS.items():
+                wav = Path(tmp) / f"{name}.wav"
+                save(wav, render(sid, "AB".index(variant)))
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1", str(args.picks / f"{name}.mp3")], check=True)
+        print(f"選ばれた{len(PICKS)}種類 → {args.picks}")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ import { SFX } from '../story/novel-sound.mjs';
 
 /**
  * @typedef {{ type: OscillatorType, freq: number, to?: number, at: number, ms: number, gain: number }} Tone
- * @typedef {{ tones: Tone[], noise?: { at: number, ms: number, gain: number, filter: number }[] }} SoundPlan
+ * @typedef {{ sample?: string, tones: Tone[], noise?: { at: number, ms: number, gain: number, filter: number }[] }} SoundPlan
  */
 
 /** きらり(師匠の1年の昇級の場面の音)。この音をもとに作る。 */

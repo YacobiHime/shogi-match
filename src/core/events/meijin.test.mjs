@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CLASS_RULES, ETERNAL_MEIJIN, MEIJIN_CLASSES, advanceLeague, applyMeijinSeason, asAvatarMeijinSeason, playMeijinSpectatorGame, classOutcome, createLeague, createMeijinCareer,
   createMeijinSeason, higherDan, loadMeijinCareer, loadMeijinSeason, meijinDan, paramasLadder, promotionOutlook, recordMeijinGame,
-  resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, seasonRecords, standings, syncLeague, userClass,
+  meijinWinText, resumeMeijinSeason, saveMeijinCareer, saveMeijinSeason, seasonRecords, standings, syncLeague, userClass,
 } from './meijin.mjs';
 import { USER_ID } from './ryuo/ryuo.mjs';
 import { createRoster } from './ryuo/ryuo-roster.mjs';
@@ -265,5 +265,23 @@ describe('名人戦の分身の期(docs/design/tournament-relay-design.mdの21�
   it('自分で指す期では何もしない', () => {
     const own = createMeijinSeason({ no: 1, league: createLeague(roster), roster, settings, userLevel: 12, seed: 7 });
     expect(playMeijinSpectatorGame(own)).toBe(own);
+  });
+});
+
+describe('VS画面の「勝てば ○○」(その1局に勝つと起きることだけを言う)', () => {
+  it('七番勝負は名人までの残り、リーグの途中は出さない', () => {
+    let season = createMeijinSeason({ no: 1, league: leagueWithUserIn('A'), roster, settings, userLevel: 20, seed: 5 });
+    expect(meijinWinText(season)).toBe('');
+    while (season.pending && season.pending.kind !== 'finals') season = recordMeijinGame(season, 'win');
+    const texts = [];
+    while (season.pending) { texts.push(meijinWinText(season)); season = recordMeijinGame(season, 'win'); }
+    expect(texts).toEqual(['名人まであと3勝', '名人まであと2勝', '名人まであと1勝', '名人']);
+    expect(meijinWinText(season)).toBe('');
+  });
+  it('最終局は、自力のときだけ昇級と言う', () => {
+    let season = createMeijinSeason({ no: 1, league: leagueWithUserIn('C2'), roster, settings, userLevel: 20, seed: 5 });
+    while (season.pending?.kind === 'league' && season.pending.round < season.rounds - 1) season = recordMeijinGame(season, 'win');
+    const { status } = promotionOutlook(season);
+    expect(meijinWinText(season)).toBe(status === 'self' ? '昇級' : '');
   });
 });

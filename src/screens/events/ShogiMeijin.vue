@@ -270,8 +270,9 @@
         :rating-text="ratingText"
         :you-name="playerName"
         :opponent="versusOpponent"
-        :win="view.pending.stakes.text"
+        :win="view.pending.stakes.vs"
         :boss="view.pending.stakes.boss"
+        :opening="view.pending.kind === 'finals' && view.series?.nextNo === 1"
         @done="startPlay"
       />
       <div v-if="detailOpen && view.pending" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="相手のくわしい情報" @click.self="detailOpen = false">
@@ -378,7 +379,7 @@ import { memberAbilityView, memberProfile } from "../../core/events/ryuo/ryuo-bo
 type Brief = { id: string; name: string; dan: string; level: number; story?: string | null; character?: { attack: number } | null; style?: { label?: string } | null; repertoire?: unknown };
 type Pending = {
   kind: string; round: number; opponentId: string; color: string; label: string; style: { label?: string } | null;
-  opponent: Brief; stakes: { outlook: string; text: string; boss: boolean };
+  opponent: Brief; stakes: { outlook: string; text: string; vs: string; boss: boolean };
 };
 export type MeijinView = {
   no: number; title: string; mode: string; cls: string; clsLabel: string; phase: string; round: number; rounds: number;

@@ -32,9 +32,9 @@ function climb(count) {
  * - unselect: 選んだ札を外した(selectより低い)。
  * - open: シートを開いた(上がる2音)。
  * - close: シートを閉じた・戻った(下がる2音、openより小さい)。
- * - decide: 決めた・週を過ごす(上がる3音)。
+ * - decide: 決めた・週を過ごす(木琴の上がる2音。sampleのファイル。読めるまでは上がる3音)。
  * - rest: 休んで体力が戻った(柔らかく下りる和音)。
- * - miss: 稽古に身が入らなかった(低く短い1音。負けを強調しない。D:7-1)。
+ * - miss: 稽古に身が入らなかった(木琴の少し下がる2音。sampleのファイル。読めるまでは低く短い1音。負けを強調しない。D:7-1)。
  * - grow1〜grow3: 能力が伸びた(伸びた量で音の数が増える)。
  * @type {Readonly<Record<string, SoundPlan>>}
  */
@@ -54,6 +54,7 @@ export const UI_SOUNDS = Object.freeze({
     ],
   }),
   decide: Object.freeze({
+    sample: 'decide',
     tones: [
       { type: 'triangle', freq: 1046.5, at: 0, ms: 80, gain: 0.06 },
       { type: 'triangle', freq: 1318.51, at: 55, ms: 80, gain: 0.06 },
@@ -67,7 +68,7 @@ export const UI_SOUNDS = Object.freeze({
       { type: 'sine', freq: 523.25, at: 240, ms: 340, gain: 0.05 },
     ],
   }),
-  miss: Object.freeze({ tones: [{ type: 'sine', freq: 330, to: 262, at: 0, ms: 220, gain: 0.05 }] }),
+  miss: Object.freeze({ sample: 'miss', tones: [{ type: 'sine', freq: 330, to: 262, at: 0, ms: 220, gain: 0.05 }] }),
   grow1: Object.freeze({ tones: climb(2) }),
   grow2: Object.freeze({ tones: climb(4) }),
   grow3: Object.freeze({ tones: climb(6) }),
