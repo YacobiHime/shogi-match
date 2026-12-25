@@ -2,7 +2,7 @@
 
 この文書は、手元のGPUで効果音を作ってもらうための指示書です。読む人はこのゲームを知らない前提で書いています。上から順に進めてください。
 
-背景と決まりは`docs/design/sound-design.md`（1章の決まり・4章の案・5章と6章の決めたこと）にあります。作った音をゲームに入れる作業（切り詰め・変換・組み込み）は、受け取ったあとにこのリポジトリの側で行います。作る人がやるのは「音を作って、決めた名前で保存して、記録を残す」までです。
+背景と決まりは`docs/design/sound-design.md`（1章の決まり・4章の案・5章と6章の決めたこと）にあります。作った音をゲームに入れる作業（切り詰め・変換・組み込み）は、受け取ったあとにこのリポジトリの側で行います。作る人がやるのは「音を作って、決めた名前で保存して、記録を残し、ユーザーが選んだ音をまとめる」までです。
 
 はじめはStable Audioのサイトで作る予定でしたが、無料の回数が少ないので、公開されているモデルStable Audio Open 1.0を手元のGPUで動かします（2026-12-21）。
 
@@ -10,7 +10,7 @@
 
 1. 2章の準備をする（GPUのマシン・Pythonの環境・モデルの利用規約への同意）。
 2. 5章のコマンドで、4章の表の音を作る。表は道具（`scripts/sfx-gen/generate.py`）がこの文書から直接読みます。
-3. できたフォルダ`stable-audio-raw/`を`stable-audio-raw.zip`にまとめ、ユーザーに渡す（6章）。
+3. 聞き比べのページを作り、ユーザーが選んだ音だけを`stable-audio-picks.zip`にまとめて渡す（6章）。
 4. 7章の「止めて聞くこと」に当たったら、作るのを止めてユーザーに聞く。
 
 作るのは全部で53種類（作り直し40・新しい音13）です。回数の上限がないので、1つの音に6テイク（A〜F）作り、良いものを選びます（全部で318個）。時間が足りなければ、4章の「優先」がAの音から作ります。
@@ -18,6 +18,8 @@
 ## 2. 準備
 
 ### マシン
+
+2026-12-25に、VRAM 16GBのRTX 4060 Tiの1台で作ると決めました。下の表は、ほかのマシンも使うときの控えです。
 
 | マシン | GPU | 使い方 |
 |---|---|---|
@@ -29,7 +31,7 @@
 
 - どれもProxmox（PVE）なので、GPUを渡したVMかコンテナの中で動かします。`nvidia-smi`でGPUが見えることを先に確かめます。
 - ほかの人がGPUを使っていたら（`nvidia-smi`でメモリが埋まっていたら）、そのマシンは使いません。
-- VRAMは8GBで足りる見込みです。足りないと言われたら、5章の`--cpu-offload`を付けます。
+- VRAMは8GBで足りる見込みなので、16GBなら`--cpu-offload`は付けません。足りないと言われたときだけ付けます（遅くなります）。
 
 ### Pythonの環境
 
@@ -37,12 +39,13 @@
 git clone https://github.com/YacobiHime/shogi-match.git   # すでにあれば git pull
 cd shogi-match/scripts/sfx-gen
 python3 -m venv .venv && . .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu124   # CUDAの版に合わせる
+pip install torch          # Linux。WindowsはPyTorchのサイトの案内にあるCUDA版を入れる
 pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
 - Pythonは3.11以上です（いまのdiffusersが3.11以上を求めるため）。
-- `torch`は、マシンのドライバが対応するCUDAの版のものを入れます（`nvidia-smi`の右上の「CUDA Version」以下の版）。
+- 最後の行が`True`とGPUの名前を出せば準備ができています。`False`なら、マシンのドライバが対応するCUDAの版の`torch`を入れ直します（`nvidia-smi`の右上の「CUDA Version」以下の版）。
 
 ### モデルの利用規約（ユーザーが行う）
 
@@ -207,8 +210,12 @@ python generate.py                               # 残りの全部
 
 - 名前は`<id>__<テイク>.wav`です（例: `cele-win__A.wav`〜`cele-win__F.wav`）。44.1kHz・ステレオ・24bitのWAVで、道具がこの名前で保存します。
 - 道具は、作った音ごとに`stable-audio-raw/provenance.csv`へ1行書きます（ファイル・id・テイク・プロンプト全文・ネガティブ・長さ・作った長さ・シード・ステップ・cfg・モデル・作った時刻・`local`・GPUの名前）。
-- 終わったら、`stable-audio-raw/`（WAV・`provenance.csv`・`license-notes.txt`）を`stable-audio-raw.zip`にまとめ、ユーザーに渡します。
-- このリポジトリには入れません（`.gitignore`で除いています）。受け取ったあと、こちらで選んで縮めたものだけを`public/audio/sfx/`に置きます。
+- 全部のテイクはWAVで約170MBになり、送りづらいので、**手元で聞き比べて、選んだ音だけを渡します**。
+  1. `stable-audio-raw/listen.html`（聞き比べのページ）を作ります。音ごとにA〜Fを鳴らせて、1つか「全部外れ」を選べ、ひとこと書けるもの。選んだ内容はブラウザに残し、`picks.json`（`{ "<id>": { "take": "A", "memo": "" } }`。全部外れは`take`を`null`）に書き出せるようにします。
+  2. ユーザーが選びます。AIは音を聞けないので、代わりに選びません。
+  3. 選んだ音を`stable-audio-picks/`に`<id>__<テイク>.flac`（24bit。音は劣化せず小さくなる）で置き、`provenance.csv`・`license-notes.txt`・`picks.json`と一緒に`stable-audio-picks.zip`にまとめて、ユーザーに渡します。
+- `stable-audio-raw/`は、組み込みが終わるまで手元に残します（選び直すため）。
+- どちらもこのリポジトリには入れません。受け取ったあと、こちらで縮めたものだけを`public/audio/sfx/`に置きます。
 
 ## 7. 止めて聞くこと
 
@@ -222,8 +229,8 @@ python generate.py                               # 残りの全部
 
 ## 8. 受け取ったあと（こちらで行うこと。作る人はしなくてよい）
 
-- テイクを聞き比べるページを作り、ユーザーが1つずつ選ぶ（選ぶのは耳で聞ける人）。
-- 選んだ音を、頭の無音を切り、長さを表に合わせて切り詰め、大きさをそろえ（お祝い＞技・決め手＞操作の順）、モノラルのMP3（小さく）にして`public/audio/sfx/<id>.mp3`に置く。
+- `picks.json`を見て、選ばれた音と「全部外れ」の音を確かめる。
+- 選ばれた音を、頭の無音を切り、長さを表に合わせて切り詰め、大きさをそろえ（お祝い＞技・決め手＞操作の順）、モノラルのMP3（小さく）にして`public/audio/sfx/<id>.mp3`に置く。
 - 鳴らす部品は、いまの表の名前（`CELEBRATION_SOUNDS`・`UI_SOUNDS`など）からファイルを引き、読めないときはいまの作った音で鳴らす。効果音のオン/オフに従う。
 - モールス信号の音とノベルの文字の音は、作った音のまま残す（押す長さ・話す人ごとの高さに合わせて鳴らすため。`docs/design/sound-design.md`の5章）。
 - 外れが多かった音は、プロンプトを言い換えて、その音だけ作り直してもらう（`--ids`）。

@@ -28,7 +28,7 @@ from pathlib import Path
 
 MODEL_ID = "stabilityai/stable-audio-open-1.0"
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_BRIEF = REPO_ROOT / "docs" / "stable-audio-brief.md"
+DEFAULT_BRIEF = REPO_ROOT / "docs" / "guide" / "stable-audio-brief.md"
 
 # 指示書の3章の共通の文とネガティブプロンプト。指示書と同じ文にしておく（毎回 check_brief_text で照らし合わせる）。
 PROMPT_SUFFIX = (
