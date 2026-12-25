@@ -1,7 +1,8 @@
 /**
  * 相棒（docs/design/jantama-reference-design.mdの11章）。
  *
- * 選んだ相棒が、対局の勝負どころと結果の窓で一言かける。相棒は強さを変えない。
+ * 選んだ相棒が、対局の勝負どころと結果の窓で一言かける。
+ * 相棒は、助けの中身を変える(ここぞ。docs/design/partner-help-design.md)。助けの回数は変えない。絆が深まっても、助けは強くならない。
  * はじめはやこび姫（今のまま。掛け声を足さない）。羽音・百花は出会うと選べる。
  * CPUとの対局を相棒と指し終えるたびに絆が深まり、絆の段（Lv1〜5）で掛け声が増える。
  */
@@ -18,6 +19,7 @@ export const PARTNERS = Object.freeze([
     short: 'やこび姫',
     meet: 'はじめから一緒',
     sees: 'いつもの助言で、一緒に指す',
+    help: '次の1手を見せる',
     voice: null,
   }),
   Object.freeze({
@@ -26,6 +28,7 @@ export const PARTNERS = Object.freeze([
     short: '羽音',
     meet: '高校の団体戦に出るか、大会で羽音と指すと出会える',
     sees: '読み筋を見ている',
+    help: '詰みがあるかを答える',
     voice: 'hanane',
   }),
   Object.freeze({
@@ -34,6 +37,7 @@ export const PARTNERS = Object.freeze([
     short: '百花',
     meet: '高校の団体戦に出ると出会える',
     sees: '気持ちを見ている',
+    help: '相手の狙いを見せる',
     voice: 'momoka',
   }),
 ]);
@@ -210,6 +214,7 @@ export function partnerCards(state) {
       name: p.name,
       short: p.short,
       sees: p.sees,
+      help: p.help,
       meet: p.meet,
       unlocked,
       selected: state.selected === p.id || (!partnerUnlocked(state, state.selected) && p.id === DEFAULT_PARTNER),

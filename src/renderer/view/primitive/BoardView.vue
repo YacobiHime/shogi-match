@@ -239,6 +239,7 @@
           :stroke="arrow.color"
           :stroke-dasharray="arrow.dash"
           class="arrow-shaft"
+          :class="{ 'arrow-shaft--dotted': arrow.dash }"
         />
         <polygon :points="arrow.headPoints" :fill="arrow.color" class="arrow-head" />
       </svg>
@@ -1788,7 +1789,8 @@ const arrows = computed(() => {
         top: middle.y + labelOffsetY + "px",
         color: candidate.guideKind === "unsafe-plan" ? "#d96b00" : arrowColor(candidate.guideKind),
         zIndex: 100 + 2 * n - scoreRank,
-        ...(candidate.rank ? rankLabelStyle(candidate.rank) : {}),
+        // 相手の狙いを何本か出すときは、札の形は1本のときと同じで、2本目から薄くする(相棒のここぞ)。
+        ...(candidate.guideKind?.startsWith("threat-") ? { opacity: String(rankOpacity(candidate.rank)) } : candidate.rank ? rankLabelStyle(candidate.rank) : {}),
       },
     };
   });
@@ -2523,6 +2525,10 @@ const whitePlayerTimeSeverity = computed(() => {
 }
 .arrow-shaft {
   stroke-linecap: round;
+}
+/* 線の端を丸めると、すき間が埋まって点線に見えない。 */
+.arrow-shaft--dotted {
+  stroke-linecap: butt;
 }
 .arrow-label {
   position: absolute;

@@ -2001,7 +2001,7 @@
           <p class="shogi-game__talk-title">さっきの話</p>
           <p v-for="line in recentTalk" :key="`${line.ply}-${line.text}`"><small>{{ line.ply }}手目</small>{{ line.text }}</p>
         </div>
-        <div v-if="hintText || guideText" class="shogi-game__dialogue" :class="{ 'shogi-game__dialogue--partner': partnerSpeaking }">
+        <div v-if="activeCoachText" class="shogi-game__dialogue" :class="{ 'shogi-game__dialogue--partner': partnerSpeaking }">
           <!-- 相棒が話すときは、炎の印の代わりに顔と名前を出す(docs/design/jantama-reference-design.mdの11章)。 -->
           <span v-if="partnerSpeaking" class="shogi-game__dialogue-partner" :data-partner-speaker="partnerSpeaking.id">
             <img
@@ -2030,7 +2030,7 @@
           ><ruby v-if="segment.ruby">{{ segment.text }}<rt>{{ segment.ruby }}</rt></ruby><template
             v-else
           >{{ segment.text }}</template></template><small
-            v-if="reasonShown && adviceReasonText && !hintText"
+            v-if="reasonShown && adviceReasonText && !hintText && !partnerHelp.reply.value"
             class="shogi-game__dialogue-reason"
             data-coach-reason
           >{{ adviceReasonText }}<button
@@ -2044,7 +2044,7 @@
           >？</button></small></span>
           <!-- 「なぜ？」で理由を1行足す(N11)。答えの手は言わない。 -->
           <button
-            v-if="adviceReasonText && !hintText && !reasonShown"
+            v-if="adviceReasonText && !hintText && !partnerHelp.reply.value && !reasonShown"
             type="button"
             class="shogi-game__why"
             data-coach-why
@@ -2054,7 +2054,7 @@
       </section>
 
       <section
-        v-if="openingGuideShown || phaseGuide"
+        v-if="openingGuideShown || phaseGuide || partnerHelp.opened.value"
         class="shogi-game__opening-guide"
         :class="{ 'shogi-game__opening-guide--collapsed': openingGuideCollapsed }"
         :aria-label="openingGuideShown || !phaseGuide ? 'やこび姫補助' : phaseGuide.title"
@@ -2245,6 +2245,16 @@
             <button type="button" data-day-break-dismiss @click="dayBreak = null">このまま指す</button>
           </div>
         </div>
+        <!-- 閃きを押したとき、羽音か百花が相棒なら、だれに聞くかを選ぶ(docs/design/partner-help-design.md)。出ているあいだ、欄のほかの札はしまう。 -->
+        <PartnerAsk
+          v-if="partnerHelp.opened.value && partnerHelp.partner.value"
+          :partner="partnerHelp.partner.value"
+          :face="partnerFace(partnerHelp.partner.value)"
+          :blocked="partnerHelp.blocked.value"
+          @hint="partnerHelp.press"
+          @ask="partnerHelp.ask"
+          @close="partnerHelp.close"
+        />
         <div v-if="rangingRookChoiceRequired" class="shogi-game__rook-choice">
           <span>この囲いでは、先に飛車を振る場所を選んでね</span>
           <div>
@@ -2292,7 +2302,8 @@
         type="button"
         class="shogi-game__awakening"
         :disabled="!canUseHint"
-        @click="showHint"
+        :aria-expanded="partnerHelp.partner.value ? partnerHelp.opened.value : undefined"
+        @click="partnerHelp.press"
       >
         閃き <small>{{ reviewMode ? "×∞" : measureBand ? "お休み" : `×${readOut.spent.value ? 0 : formatAssistCount(hintsRemaining)}` }}</small>
       </button>
@@ -3599,7 +3610,7 @@ import {
 import {
   dayNumber, daysAway, HOME_TALK_REPLY_MS, homeGreetingTalk, homeTalkFace, homeTapTalk, nextTopic, recentTopic, type HomeTalk,
 } from "../../core/home/home-partner.mjs";
-import { PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "../../data/partner-lines.mjs";
+import { PARTNER_HELP_TEXT, PARTNER_PRAISE_EVENTS, partnerLine, partnerResultEvent } from "../../data/partner-lines.mjs";
 import { blipPlan } from "../../core/story/novel-sound.mjs";
 import { createNovelAudio, type NovelAudio } from "../../audio/novel-audio";
 import {
@@ -3709,6 +3720,8 @@ import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
 import { useReadOut } from "../../composables/match/useReadOut";
+import { usePartnerHelp } from "../../composables/match/usePartnerHelp";
+import PartnerAsk from "./PartnerAsk.vue";
 import { useAimView } from "../../composables/match/useAimView";
 import { READ_OUT_TEXT } from "../../data/read-out-lines.mjs";
 import ReadOutFinish from "./ReadOutFinish.vue";
@@ -5386,11 +5399,13 @@ const reviewCpuStartedAtPly = ref(0);
 const hintsRemaining = ref(Math.max(0, Math.trunc(props.hintCount)));
 const undosRemaining = ref(Math.max(0, Math.trunc(props.undoCount)));
 const hintCandidates = ref<{ usi: string; score?: number }[]>([]);
+/** ふつうのCPU対局か(測定・研究・教室・ペア将棋・2人対局・検討でない)。読み切りと相棒のここぞは、ここだけで使える。 */
+const plainCpuMatch = () => normalizedMode.value === "cpu" && !reviewMode.value && !measureMode.value && !measureSession.value
+  && !researchMatch.value && !tutorialMatch.value && !pairGame.value;
 /** 読み切り(docs/design/read-out-design.md)。詰みを読み切ったと合図し、そこからは閃き・待った・助言なしで詰ませる。 */
 const readOut = useReadOut({
   storage: browserStorage,
-  allowed: () => normalizedMode.value === "cpu" && !reviewMode.value && !measureMode.value && !measureSession.value
-    && !researchMatch.value && !tutorialMatch.value && !pairGame.value,
+  allowed: plainCpuMatch,
   mates: () => loadFinishEffects(browserStorage()).mates,
   canMove: () => canMove.value,
   position: () => ({ sfen: currentSfen.value, plies: moveHistory.length, initialSfen: matchInitialSfen.value }),
@@ -5401,10 +5416,29 @@ const readOut = useReadOut({
 const threatArrow = ref<{ usi: string; color: "black" | "white" } | null>(null);
 /** 悪手の理由で「取られちゃう」と言った駒の升(N2)。次の手を指すまで赤い輪を出す。 */
 const mistakeRingSquare = ref("");
-/** 狙いが見える対局(次の1局の用意がpending.sight)で、毎手読む相手の狙い(docs/design/weekly-festival-design.mdの10章)。 */
+/** 相棒のここぞ(docs/design/partner-help-design.md)。閃きの1回を相棒に渡すと、羽音は詰みの有無を、百花は相手の狙いを教える。 */
+const partnerHelp = usePartnerHelp({
+  partner: () => matchPartnerId.value,
+  allowed: plainCpuMatch,
+  canUse: () => canUseHint.value,
+  hints: () => (readOut.spent.value ? 0 : hintsRemaining.value),
+  checked: () => isSideToMoveInCheck(currentSfen.value),
+  position: () => ({ sfen: currentSfen.value, ply: moveCount.value }),
+  think: thinkForPartner,
+  read: searchOpponentAim,
+  readAim: (lines) => aimView.ask(lines),
+  hint: () => { void showHint(); },
+  spend: () => { hintsRemaining.value -= 1; },
+  say: (id, text) => {
+    speakPartner(id, text);
+    recentTalk.value = addRecentTalk(recentTalk.value, { ply: moveCount.value, text: `${partnerEntry(id).short}「${text}」` });
+  },
+  changed: () => persistMatchState(),
+});
+/** 狙いが見える対局(次の1局の用意がpending.sight)で毎手読む、相手の狙い(docs/design/weekly-festival-design.mdの10章)。百花のここぞでも同じ矢印を使う。 */
 const aimView = useAimView({
-  lines: () => (tournamentSeasonOf(ryuoGame.value)?.pending?.sight === true && !readOut.quiet.value ? 1 : 0),
-  ready: () => matchKind.value === "tournament" && engineReady.value && active.value && !reviewMode.value && !result.value && matchStarted.value
+  lines: () => (readOut.quiet.value ? 0 : Math.max(partnerHelp.aimLines.value, matchKind.value === "tournament" && tournamentSeasonOf(ryuoGame.value)?.pending?.sight === true ? 1 : 0)),
+  ready: () => normalizedMode.value === "cpu" && engineReady.value && active.value && !reviewMode.value && !result.value && matchStarted.value
     && record.value.position.color === humanColor.value && !pairMatch.mateTurn.value,
   sfen: () => currentSfen.value,
   player: () => (humanColor.value === Color.WHITE ? "white" : "black"),
@@ -5505,7 +5539,7 @@ watch(guideText, () => {
   }
   reasonShown.value = false;
 }, { flush: "sync" });
-const activeCoachText = computed(() => hintText.value || guideText.value);
+const activeCoachText = computed(() => hintText.value || partnerHelp.reply.value?.text || guideText.value);
 const coachExpression = computed(() => coachExpressionForText(activeCoachText.value));
 const dialogueSegments = computed(() => coachTextSegments(activeCoachText.value));
 const coachPortraitUrl = computed(() => (
@@ -7392,7 +7426,7 @@ function recordRareFeats(matchResult: MatchResult): string[] {
   return ids;
 }
 /*
- * 相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+ * 相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。助けの中身だけが変わり、回数は変わらない。
  * matchPartnerIdは、この対局で話す相棒(やこび姫のとき・相手がその相棒のとき・CPUとの対局でないときはnull)。
  */
 const partnerState = ref(loadPartner(browserStorage()));
@@ -7477,7 +7511,7 @@ function pairFace(id: string) {
   return face ? { src: face.face, kind: face.faceKind } : null;
 }
 const partnerSpeaking = computed(() => {
-  const id = hintText.value ? null : adviceSpeaker.value;
+  const id = hintText.value ? null : partnerHelp.reply.value?.id ?? adviceSpeaker.value;
   const face = id ? partnerFace(id) : null;
   return id && face ? { id, short: partnerEntry(id).short, ...face } : null;
 });
@@ -7519,6 +7553,7 @@ function restoreMatchTally(saved: unknown, plies: number) {
   partnerCheckSaid = tally.partnerCheck;
   ryuoCpuMoves = tally.cpuMoves;
   readOut.restore(tally.readOut, plies);
+  partnerHelp.restore(tally.partnerHelp);
   matchTipsUsed.value = tally.tips;
   for (const { id } of tally.tips) tipMomentsFired.add(id);
 }
@@ -12760,7 +12795,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
-    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot() }),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot() }),
   });
 }
 
@@ -13621,7 +13656,7 @@ async function engineMateCheck(
   }
 }
 
-/** 手番を入れ替えた局面を読み、相手の指したい手を並べる(aimView)。 */
+/** 局面を読み、手番の側の指したい手を並べる(相手の狙いと、相棒のここぞ)。 */
 async function searchOpponentAim(sfen: string, { nodes, maxTimeMs, multiPv }: { nodes: number; maxTimeMs: number; multiPv: number }) {
   if (!engine) return { candidates: [], interrupted: false };
   engine.setPosition(sfen);
@@ -15089,6 +15124,22 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
   return true;
 }
 
+/** 相棒が読むあいだ、閃きと同じように盤を止めて、読んでいることを知らせる。 */
+async function thinkForPartner(id: string, task: () => Promise<boolean>) {
+  if (!engine) return;
+  thinking.value = true;
+  hintText.value = PARTNER_HELP_TEXT.reading(partnerEntry(id).short);
+  try {
+    await dedicatedCoachQueue.catch(() => undefined);
+    hintText.value = await task() ? "" : PARTNER_HELP_TEXT.failed;
+  } catch {
+    hintText.value = PARTNER_HELP_TEXT.failed;
+  } finally {
+    engine?.applyStrengthOptions({ multiPv: 1 });
+    thinking.value = false;
+  }
+}
+
 async function showHint() {
   if (!canUseHint.value || !engine) return;
   thinking.value = true;
@@ -16510,6 +16561,7 @@ function restart() {
   highlights.reset();
   greeting.reset();
   readOut.reset();
+  partnerHelp.reset();
   nearPlay.clearNews();
   collectionResult.value = null;
   matchFeats.value = [];

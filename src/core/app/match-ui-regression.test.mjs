@@ -548,7 +548,7 @@ describe("match screen regressions", () => {
   });
 
   it("「なぜ？」で理由を1行足し、顔を押すとさっきの話(N11)。戻る操作で閉じる", () => {
-    expect(source).toMatch(/v-if="adviceReasonText && !hintText && !reasonShown"[\s\S]{0,120}data-coach-why/);
+    expect(source).toMatch(/v-if="adviceReasonText && !hintText && !partnerHelp\.reply\.value && !reasonShown"[\s\S]{0,120}data-coach-why/);
     expect(source).toMatch(/data-coach-talk\s+@click="talkOpen = !talkOpen"/);
     expect(source).toMatch(/currentAdviceKey\.value = advice\.key;\s*currentAdviceReason\.value = advice\.reason \?\? "";\s*currentAdviceDex\.value = advice\.reasonDex \?\? null;\s*guideText\.value = advice\.text;/);
     // 理由が手筋の名前なら、隣の「？」で図鑑のその項目を対局の上に開く(docs/design/coach-advice-expansion-design.mdの13章)。
@@ -616,7 +616,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/data-plan-strategy><em>戦法<\/em>[\s\S]*?data-plan-castle><em>囲い<\/em>/);
     // 序盤(30手目まで)を過ぎたり、今の局面から組める作戦がなくなったりしたら、作戦の選択と欄を消す。
     // 消えた欄は、中盤・終盤では作戦ボード・寄せの速度計が使う(docs/design/phase-guide-design.md)。
-    expect(source).toMatch(/v-if="openingGuideShown \|\| phaseGuide"[\s\S]{0,80}class="shogi-game__opening-guide"/);
+    expect(source).toMatch(/v-if="openingGuideShown \|\| phaseGuide \|\| partnerHelp\.opened\.value"[\s\S]{0,80}class="shogi-game__opening-guide"/);
     expect(source).toMatch(/v-if="!openingGuideShown && phaseGuide"[\s\S]{0,80}class="shogi-game__phase-guide"/);
     expect(source).toMatch(/const PLAN_CHOICE_MAX_PLY = 30;/);
     expect(source).toMatch(/moveHistory\.length > PLAN_CHOICE_MAX_PLY\) return false;/);
@@ -1286,7 +1286,7 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/activePartner\(met\.state, \{ opponentStory: ryuoOpponent\.value\?\.story \?\? "" \}\)/);
     expect(source).toMatch(/const cpuMatch = normalizedMode\.value === "cpu" && !tutorialMatch\.value && !researchMatch\.value && !measureMode\.value;/);
     // 相棒が話すときは、炎の印の代わりに顔と名前。閃きの答えのあいだは出さない。
-    expect(source).toMatch(/const id = hintText\.value \? null : adviceSpeaker\.value;/);
+    expect(source).toMatch(/const id = hintText\.value \? null : partnerHelp\.reply\.value\?\.id \?\? adviceSpeaker\.value;/);
     expect(source).toMatch(/v-if="partnerSpeaking" class="shogi-game__dialogue-partner"/);
   });
   it("大会の秒読みの演出は、プレイヤーの手番だけ名札に輪を出し、補助のあいだは止める(docs/design/tournament-match-presence-design.mdの7章)", () => {
@@ -1744,11 +1744,24 @@ describe("スマホ縦の対局の札", () => {
   });
 
   it("狙いが見える対局: 決まりの名前でなくpending.sightで出し、読み切りと検討では出さず、閃きの矢印を優先する(docs/design/weekly-festival-design.mdの10章)", () => {
-    expect(source).toMatch(/pending\?\.sight === true && !readOut\.quiet\.value \? 1/);
-    expect(source).toMatch(/ready: \(\) => matchKind\.value === "tournament" && engineReady\.value && active\.value && !reviewMode\.value/);
+    expect(source).toMatch(/lines: \(\) => \(readOut\.quiet\.value \? 0 : Math\.max\(partnerHelp\.aimLines\.value, matchKind\.value === "tournament" && [^;]*pending\?\.sight === true \? 1 : 0\)\)/);
+    expect(source).toMatch(/ready: \(\) => normalizedMode\.value === "cpu" && engineReady\.value && active\.value && !reviewMode\.value/);
     expect(source).toMatch(/boardThreatArrows = computed\(\(\) => \(hintCandidates\.value\.length \? \[\] : aimView\.arrows\.value\.length \? aimView\.arrows\.value/);
     // CPUが指す前に空になる列へ積む。自分が指したら、裏の読みとして止まる。
     expect(source).toMatch(/enqueue: \(task\) => \{ dedicatedCoachQueue = dedicatedCoachQueue/);
     expect(source).toMatch(/async function searchOpponentAim[\s\S]{0,400}assistSearchControl\.run/);
+  });
+
+  it("相棒のここぞ: 閃きのボタンから札を出し、答えは助言「なし」でも出す。使った印は対局の控えに入れる(docs/design/partner-help-design.md)", () => {
+    expect(source).toMatch(/class="shogi-game__awakening"[\s\S]{0,200}@click="partnerHelp\.press"/);
+    expect(source).toMatch(/v-if="partnerHelp\.opened\.value && partnerHelp\.partner\.value"/);
+    expect(source).toMatch(/const partnerHelp = usePartnerHelp\(\{\s*partner: \(\) => matchPartnerId\.value,\s*allowed: plainCpuMatch,/);
+    expect(source).toMatch(/plainCpuMatch = \(\) => normalizedMode\.value === "cpu" && !reviewMode\.value && !measureMode\.value[\s\S]{0,120}!pairGame\.value/);
+    // 助言の順番待ち(助言「なし」では出ない)を通さず、吹き出しに出す。
+    expect(source).toMatch(/const activeCoachText = computed\(\(\) => hintText\.value \|\| partnerHelp\.reply\.value\?\.text \|\| guideText\.value\);/);
+    expect(source).toMatch(/hints: \(\) => \(readOut\.spent\.value \? 0 : hintsRemaining\.value\)/);
+    expect(source).toMatch(/partnerHelp\.restore\(tally\.partnerHelp\);/);
+    expect(source).toMatch(/partnerHelp: partnerHelp\.snapshot\(\)/);
+    expect(source).toMatch(/function restart\(\) \{[\s\S]*?partnerHelp\.reset\(\);/);
   });
 });

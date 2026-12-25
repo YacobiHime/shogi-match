@@ -1220,6 +1220,30 @@
   color: var(--night-deep);
   background: var(--amber);
 }
+/* だれに聞く？(docs/design/partner-help-design.md)。自分で開いた札なので、出ているあいだは欄のほかの中身をしまう。 */
+.shogi-game .shogi-game__opening-guide:has(> .partner-ask) > :not(.partner-ask) {
+  display: none;
+}
+.shogi-game .shogi-game__opening-guide .shogi-game__rook-choice > .partner-ask__title {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+.partner-ask__title .shogi-game__partner-face {
+  width: 1.7em;
+  height: 1.7em;
+}
+.shogi-game .partner-ask button:disabled { opacity: 0.5; }
+.partner-ask__title em {
+  color: var(--ivory);
+  font-style: normal;
+}
+.partner-ask small {
+  display: block;
+  font-size: max(0.78em, 12px);
+  font-weight: 700;
+  line-height: 1.25;
+}
 .shogi-game__opening-guide p {
   margin: 0;
   padding: 0.45em 0.6em;

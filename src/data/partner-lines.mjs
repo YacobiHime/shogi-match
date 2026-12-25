@@ -128,6 +128,37 @@ export function partnerLine(partner, event, { level = 1, seed = 0, call = 'あ�
 }
 
 /**
+ * 相棒のここぞ(docs/design/partner-help-design.mdの5章)の言葉。仮の言葉なので、ここで書き換える。
+ * titleからcheckedまでは札の言葉、answersは相棒の答え(羽音は手も手数も言わない)。
+ */
+export const PARTNER_HELP_TEXT = Object.freeze({
+  title: 'だれに聞く？',
+  hint: '次の1手',
+  /** @type {Readonly<Record<string, string>>} */
+  ask: Object.freeze({ hanane: '詰みがある？', momoka: '相手の狙い' }),
+  checked: 'いまは王手を受けよう',
+  /** 読んでいるあいだの1行。 @param {string} name */
+  reading: (name) => `${name}が盤を見ているよ…`,
+  failed: 'この局面はうまく読めなかったよ。閃きは減っていないよ。',
+  /** @type {Readonly<Record<string, Readonly<Record<string, string>>>>} */
+  answers: Object.freeze({
+    hanane: Object.freeze({
+      mate: '詰みはある。探してみて',
+      threat: '詰みはない。それより、君の玉が詰めろ',
+      safe: '詰みはない。君の玉も、まだ大丈夫',
+      both: '詰みはある。外したら、君の玉が詰む',
+      unknown: 'まだ読み切れない。もう少し進んだら、また聞いて',
+    }),
+    momoka: Object.freeze({
+      aim: '相手はここを狙ってるみたい！ 点線を見て！',
+      quiet: 'いまは、のんびりした手を考えてるみたい！',
+    }),
+  }),
+});
+/** @param {string} partner @param {string} answer @returns {string} */
+export const partnerHelpLine = (partner, answer) => PARTNER_HELP_TEXT.answers[partner]?.[answer] ?? '';
+
+/**
  * 結果の窓の相棒の一言の場面。
  * @param {{ won: boolean, lost: boolean, checkmate: boolean }} result
  */

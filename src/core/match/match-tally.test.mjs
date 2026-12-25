@@ -13,7 +13,8 @@ describe('1局のあいだに数えている物の控え', () => {
     const empty = { formations: [], tesuji: [], godMoves: 0, tips: [], partnerCheck: false, cpuMoves: [] };
     expect(restoreTally(undefined, 10)).toEqual(empty);
     expect(restoreTally({ formations: 'x', tesuji: [1, null, ''], godMoves: -1, tips: [{}, null], partnerCheck: 1, cpuMoves: [{ ply: 40, kind: 'plan' }, null] }, 10)).toEqual(empty);
-    // 読み切りの状態は、そのまま渡す(形の確かめはread-out.mjs)。
+    // 読み切りと相棒のここぞの状態は、そのまま渡す(形の確かめはread-out.mjsとpartner-help.mjs)。
+    expect(restoreTally({ partnerHelp: { used: true } }, 10).partnerHelp).toEqual({ used: true });
     expect(restoreTally({ readOut: { phase: 'broken' } }, 10).readOut).toEqual({ phase: 'broken' });
     expect(restoreTally({ godMoves: 99, formations: ['矢倉', '矢倉'] }, 10)).toMatchObject({ godMoves: 10, formations: ['矢倉'] });
   });

@@ -941,7 +941,7 @@
           </section>
 
           <!--
-            相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。強さは変えない。
+            相棒(docs/design/jantama-reference-design.mdの11章)。選んだ相棒が、対局の勝負どころと結果の窓で一言かける。助けの中身だけが変わり、回数は変わらない。
             まだ出会っていない相棒も、名前と出会い方を見せる(D:5-1)。絆Lv5で絆の場面の場所が開く(中身はあとで)。
           -->
           <section v-else v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-partners" data-album-partners>
@@ -965,6 +965,7 @@
                     <b>{{ card.unlocked ? card.name : "？？？" }}</b>
                     <small v-if="!card.unlocked">{{ card.meet }}</small>
                     <small v-else>{{ card.sees }}<template v-if="card.selected">・使用中</template></small>
+                    <small v-if="card.unlocked" class="shogi-note__partner-help" data-partner-help>ここぞ: {{ card.help }}</small>
                     <span v-if="card.bond" class="shogi-note__partner-bond">
                       <span>絆 Lv{{ card.bond.level }}</span>
                       <span class="shogi-note__gauge" role="progressbar" :aria-valuenow="Math.round(card.bond.progress * 100)" aria-valuemin="0" aria-valuemax="100" :aria-label="`${card.short}との絆`">
