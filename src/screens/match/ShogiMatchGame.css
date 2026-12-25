@@ -6379,6 +6379,11 @@
 .shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__card { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon note"; column-gap: 0.4em; }
 .shogi-game .shogi-home--low .shogi-play__pair--three .home-icon { width: 1.6em; height: 1.6em; }
 .shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__name { font-size: max(12px, min(1em, 11cqi)); }
+/* 小さいスマホの横では札が細く、一言が何行にも折れて下のタブに重なる。一言をしまい、名前が1行で入るようアイコンを上に戻す。 */
+@media (max-width: 760px) and (max-height: 380px) {
+  .shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "name"; justify-items: center; padding: 0.3em 0.2em; }
+  .shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__card small { display: none; }
+}
 .shogi-home--low .shogi-play__head:nth-of-type(n + 2),
 .shogi-home--low .shogi-play__road,
 .shogi-home--low .shogi-play__pair--last { grid-column: 2; }
