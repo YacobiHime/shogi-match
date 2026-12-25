@@ -16,3 +16,6 @@ scripts/sfx-gen/.venv/
 # 確認用の写真(リポジトリの直下には置かない。browser-check.mjsの既定はOSの一時フォルダー)
 /browser-check/
 /*.png
+
+# Pythonの一時ファイル
+__pycache__/
