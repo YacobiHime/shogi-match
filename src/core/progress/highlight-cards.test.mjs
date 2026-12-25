@@ -53,6 +53,20 @@ describe('どの手を札にするか(docs/design/highlight-card-design.mdの2�
     expect(only({ mate: { plies: 17, from: 85 }, feats: [{ id: 'long-mate', stars: 2, fresh: true }] })).toEqual([[101, ['mate']]]);
   });
 
+  it('読み切りの合図をした詰みは、5手から札にし、印が付いて少し重い(docs/design/read-out-design.mdの4章)', () => {
+    const only = (extra) => highlightCardsOf({ game: gameOf(), won: true, ...extra });
+    expect(only({ mate: { plies: 3, from: 99 }, readOut: { plies: 3, from: 99 } })).toEqual([]);
+    const [card] = only({ mate: { plies: 7, from: 95 }, readOut: { plies: 5, from: 97 } });
+    expect(card.reasons).toEqual([{ kind: 'mate', plies: 5, readOut: true }]);
+    expect(reasonView(card.reasons[0])).toMatchObject({ label: '読み切り', title: '5手詰めを読み切り' });
+    expect(cardWeight(card)).toBeGreaterThan(cardWeight(only({ mate: { plies: 9, from: 93 } })[0]));
+    // 長い寄せの途中で合図したときは、寄せの長さのまま印だけ付ける。
+    expect(only({ mate: { plies: 15, from: 87 }, readOut: { plies: 7, from: 95 } })[0].reasons).toEqual([{ kind: 'mate', plies: 15, readOut: true }]);
+    const storage = memoryStorage();
+    saveHighlights(storage, addHighlights(emptyHighlights(), gameOf(), [card]));
+    expect(loadHighlights(storage).cards[0].reasons).toEqual(card.reasons);
+  });
+
   it('大会の節目は、大きいもの(昇級・優勝・挑戦・タイトル)だけ', () => {
     const of = (extra) => highlightCardsOf({ game: gameOf(), won: true, ...extra });
     expect(of({ milestone: { title: '決勝トーナメントを勝ち抜いた！', weight: 'mid' } })).toEqual([]);

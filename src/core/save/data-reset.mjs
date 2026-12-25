@@ -75,10 +75,10 @@ export const RESET_GROUPS = Object.freeze([
     id: "collection",
     label: "コレクションと思い出",
     summary: "印のアルバム・着せ替え・珍しい出来事・名場面の札・賞状・観戦記",
-    erases: "コレクションの印と着せ替えの解放、珍しい出来事の札、名場面の札（表紙と留めた札も）、決め手の演出の解放と選んだ演出、ホームのきせかえの解放と選んだ色・背景、寄せの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、色紙帳、占いで出た作戦、自作の定跡",
+    erases: "コレクションの印と着せ替えの解放、珍しい出来事の札、名場面の札（表紙と留めた札も）、決め手の演出の解放と選んだ演出、ホームのきせかえの解放と選んだ色・背景、寄せの記録と読み切りの記録、賞状帳、観戦記、勝負メシ帳、研究ノート、色紙帳、占いで出た作戦、自作の定跡",
     keeps: "レーティング・大会の進み具合・教室は残ります。",
     keys: Object.freeze([
-      `${Y}collection:v1`, `${Y}collection-seen:v1`, `${Y}mate-finish:v1`, `${Y}awards`, `${Y}kansenki:v1`, `${Y}meal-book:v1`,
+      `${Y}collection:v1`, `${Y}collection-seen:v1`, `${Y}mate-finish:v1`, `${Y}read-out:v1`, `${Y}awards`, `${Y}kansenki:v1`, `${Y}meal-book:v1`,
       `${Y}relay-notes:v1`, `${Y}relay-shikishi:v1`, `${Y}opening-fortune:v1`, `${Y}coach-plans:v1`,
       // 自作の定跡と、送った数(docs/design/custom-opening-design.md)。
       `${Y}my-openings:v1`, `${Y}opening-submit:v1`,

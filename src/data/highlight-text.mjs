@@ -15,6 +15,9 @@ export const HIGHLIGHT_TEXT = Object.freeze({
   crownGood: 'この一局で決まった',
   reversalGood: '苦しい形勢をはね返して、この手ではっきり良くなった',
   mateGood: (plies) => (plies >= 15 ? `${plies}手の長い寄せを、最後まで読み切った` : `${plies}手の王手の連続で、詰ませ切った`),
+  /** 読み切り(docs/design/read-out-design.md)の印。 */
+  readOutLabel: '読み切り',
+  readOutGood: '王手の前に読み切ったと合図して、そのとおりに詰ませた',
   /** 神の一手の、見つけにくさの理由ごとの文。 */
   godGood: Object.freeze({
     sacrifice: '駒を捨てるこの手が、いちばん良い手だった',

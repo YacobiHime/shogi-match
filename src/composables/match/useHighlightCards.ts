@@ -10,6 +10,8 @@ type FinishedGame = {
   own: boolean;
   won: boolean;
   checkmate: boolean;
+  /** 読み切って勝ったときの、合図からの手数(docs/design/read-out-design.md)。 */
+  readOut?: { plies: number; from: number } | null;
   opponent: string;
   event: string;
   eventText: string;
@@ -63,6 +65,7 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
     const game = highlightGame({ ...match, at: Date.now() });
     const cards = highlightCardsOf({
       game, won: match.won, notes, feats: match.feats, milestone: match.milestone, crowned: match.crowned,
+      readOut: match.readOut ?? null,
       mate: match.won && match.checkmate ? finishingMate(match.moves, { initialSfen: match.sfen }) : null,
     });
     if (!cards.length) return;

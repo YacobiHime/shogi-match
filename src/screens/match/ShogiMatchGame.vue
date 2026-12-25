@@ -1930,12 +1930,17 @@
         <b>{{ finishStampShown.seal }}</b>
         <span v-if="finishStampShown.title">{{ finishStampShown.title }}</span>
         <!-- 詰ませて勝ったときの寄せ(docs/design/mate-finish-design.md)。長い寄せほど目立たせ、自己最長なら添える。 -->
-        <em v-if="finishMate" :class="['shogi-game__finish-mate', `shogi-game__finish-mate--${finishMate.tier}`]" data-finish-mate>
+        <em v-if="finishMate && !readOut.win.value" :class="['shogi-game__finish-mate', `shogi-game__finish-mate--${finishMate.tier}`]" data-finish-mate>
           {{ finishMate.text }}<small v-if="finishMate.best">自己最長！</small>
         </em>
+        <ReadOutFinish v-if="readOut.win.value" :win="readOut.win.value" />
         <i v-if="finishStampShown.confetti" class="shogi-game__confetti" aria-hidden="true">
           <i v-for="piece in 14" :key="piece" :style="{ '--piece': piece }"></i>
         </i>
+      </div>
+      <!-- 大会でない対局で読み切ったときの言葉(docs/design/read-out-design.mdの3章)。判子は押さず、同じ場所に言葉だけ。 -->
+      <div v-if="readOut.win.value && !finishStampShown && !resultDialogOpen && !reviewMode" class="shogi-game__finish-stamp" role="status">
+        <ReadOutFinish :win="readOut.win.value" />
       </div>
       <!-- 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法の名前の帯。押せない(盤の操作を止めない)。 -->
       <WazaCutin v-if="wazaCutin && !checkCallout && !stageCard" :key="wazaCutin.id" :cutin="wazaCutin" />
@@ -2282,14 +2287,14 @@
       駒の利きと駒の損得は、学習対局だけでなく、通常対局・竜王戦でも付け外しできる(押すまでは出さない。補助は本人が選ぶ)。
       棋譜解析中も、閃きと読みは、やこび姫のコメントの下の操作列に置く(通常時の閃き・待ったと同じ場所)。
     -->
-    <div ref="assistActions" class="shogi-game__assist-actions">
+    <div ref="assistActions" class="shogi-game__assist-actions" :class="{ 'shogi-game__assist-actions--four': readOut.shown.value }">
       <button
         type="button"
         class="shogi-game__awakening"
         :disabled="!canUseHint"
         @click="showHint"
       >
-        閃き <small>{{ reviewMode ? "×∞" : measureBand ? "お休み" : `×${formatAssistCount(hintsRemaining)}` }}</small>
+        閃き <small>{{ reviewMode ? "×∞" : measureBand ? "お休み" : `×${readOut.spent.value ? 0 : formatAssistCount(hintsRemaining)}` }}</small>
       </button>
       <!-- 感想戦。押すと、盤で指した手に対局相手のCPUが同じ強さで応える。もう一度押すとやめる。 -->
       <button
@@ -2301,8 +2306,20 @@
         @click="toggleKansousen"
       >{{ reviewCpuEnabled ? "感想戦終了" : "感想戦" }}</button>
       <button v-if="!reviewMode || reviewCpuEnabled" type="button" :disabled="!canUndo" @click="undoTurn">
-        待った <small>{{ reviewMode ? "×∞" : measureBand ? "お休み" : `×${formatAssistCount(undosRemaining)}` }}</small>
+        待った <small>{{ reviewMode ? "×∞" : measureBand ? "お休み" : `×${readOut.spent.value ? 0 : formatAssistCount(undosRemaining)}` }}</small>
       </button>
+      <!-- 読み切り(docs/design/read-out-design.md)。押すと構え。次の手が王手なら、閃き・待ったを手放して自分の読みだけで詰ませる。 -->
+      <button
+        v-if="readOut.shown.value"
+        type="button"
+        class="shogi-game__read-out"
+        :disabled="readOut.button.value.disabled"
+        :aria-pressed="readOut.button.value.pressed"
+        :aria-label="`${READ_OUT_TEXT.name} ${readOut.button.value.note}（${readOut.button.value.hint}）`"
+        :title="readOut.button.value.hint"
+        data-read-out
+        @click="readOut.press"
+      >{{ READ_OUT_TEXT.name }} <small>{{ readOut.button.value.note }}</small></button>
       <details
         ref="assistTools"
         class="shogi-game__display-tools"
@@ -2316,7 +2333,7 @@
           class="shogi-game__display-tools-summary"
           :aria-expanded="!assistToolsCollapsed || assistToolsOpen"
           :aria-label="`表示補助${activeDisplayToolCount ? `（${activeDisplayToolCount}項目が有効）` : ''}`"
-        >表示補助<small v-if="activeDisplayToolCount" class="shogi-game__display-tools-count">{{ activeDisplayToolCount }}</small><span aria-hidden="true">{{ assistToolsOpen ? '▾' : '▴' }}</span></summary>
+        >{{ readOut.shown.value ? "補助" : "表示補助" }}<small v-if="activeDisplayToolCount" class="shogi-game__display-tools-count">{{ activeDisplayToolCount }}</small><span aria-hidden="true">{{ assistToolsOpen ? '▾' : '▴' }}</span></summary>
         <div class="shogi-game__display-tools-buttons" aria-label="盤面の表示補助">
           <button
             type="button"
@@ -3108,6 +3125,7 @@
             :aria-label="`${gradeName(resultNextGoal.label)}まで${resultNextGoal.percent}%`"
           ><span :style="{ width: `${resultNextGoal.percent}%` }"></span></div>
         </div>
+        <ReadOutResult :win="readOut.win.value" :news="readOut.news.value" />
         <!-- この対局で使えた教室のコツ(docs/design/nyumon-mode-design.mdの22-3)。 -->
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
@@ -3287,9 +3305,10 @@
           R{{ ratingChange.before }} → <strong>R{{ ratingChange.after }}</strong>
           <span>{{ ratingChange.delta >= 0 ? "+" : "−" }}{{ Math.abs(ratingChange.delta) }}</span>
         </p>
-        <p v-if="finishMate" class="shogi-game__result-mate" data-result-mate>
+        <p v-if="finishMate && !readOut.win.value" class="shogi-game__result-mate" data-result-mate>
           <b>{{ finishMate.label }}</b>で寄せ切り<small v-if="finishMate.best">自己最長</small>
         </p>
+        <ReadOutResult :win="readOut.win.value" :news="readOut.news.value" />
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
         </p>
@@ -3689,6 +3708,10 @@ import { useWeeklyFestival } from "../../composables/match/useWeeklyFestival";
 import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
+import { useReadOut } from "../../composables/match/useReadOut";
+import { READ_OUT_TEXT } from "../../data/read-out-lines.mjs";
+import ReadOutFinish from "./ReadOutFinish.vue";
+import ReadOutResult from "./ReadOutResult.vue";
 import GreetingTalk from "./GreetingTalk.vue";
 import GreetingResult from "./GreetingResult.vue";
 import { useGreeting } from "../../composables/match/useGreeting";
@@ -4089,7 +4112,7 @@ import { resetRoster, worldResetBlocker } from "../../core/world/world-reset.mjs
 import { withdrawOptions } from "../../core/events/tournament-withdraw.mjs";
 import { detectTesuji } from "../../core/coach/move-tesuji.mjs";
 import {
-  WAZA_EFFECT_KEY, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaSample, wazaPresentation, wazaRepeatKey,
+  WAZA_EFFECT_KEY, WAZA_HOLD_MS, WAZA_MS, WAZA_TESUJI_HINTS, WAZA_TESUJI_NAMES, detectWazaTesuji, formationWaza, pickWaza, wazaChime, wazaSample, wazaPresentation, wazaRepeatKey,
 } from "../../core/effects/move-waza.mjs";
 import { addRecentGame, loadRecentGames, saveRecentGames } from "../../core/match/recent-games.mjs";
 import { CHUNK_FAIL_TEXT, claimChunkReload, isChunkLoadError } from "../../core/app/chunk-reload.mjs";
@@ -4989,8 +5012,10 @@ function startPresence({ greet = true }: { greet?: boolean } = {}) {
 /** 助言の読みの評価値が出たら、相手の表情を変え、形勢が傾いた最初に相手が一言いう。 */
 function notePresenceScore(score?: EngineEvaluation | null) {
   if (!tournamentOpponent.value) return;
-  presenceScore.value = score ?? null;
+  // 読み切り中は、形勢の表示も相手の一言も止める(答えを見せない)。観戦記の形勢の線だけは残す。
+  if (!readOut.quiet.value) presenceScore.value = score ?? null;
   noteTitleDayRate(score ?? null);
+  if (readOut.quiet.value) return;
   const moment = midgameMoment(score ?? null, opponentSaid);
   if (moment) {
     opponentSaid = [...opponentSaid, moment];
@@ -5360,6 +5385,17 @@ const reviewCpuStartedAtPly = ref(0);
 const hintsRemaining = ref(Math.max(0, Math.trunc(props.hintCount)));
 const undosRemaining = ref(Math.max(0, Math.trunc(props.undoCount)));
 const hintCandidates = ref<{ usi: string; score?: number }[]>([]);
+/** 読み切り(docs/design/read-out-design.md)。詰みを読み切ったと合図し、そこからは閃き・待った・助言なしで詰ませる。 */
+const readOut = useReadOut({
+  storage: browserStorage,
+  allowed: () => normalizedMode.value === "cpu" && !reviewMode.value && !measureMode.value && !measureSession.value
+    && !researchMatch.value && !tutorialMatch.value && !pairGame.value,
+  mates: () => loadFinishEffects(browserStorage()).mates,
+  canMove: () => canMove.value,
+  position: () => ({ sfen: currentSfen.value, plies: moveHistory.length, initialSfen: matchInitialSfen.value }),
+  sound: () => celebrationAudio.play(UI_SOUNDS.readOut),
+  changed: () => persistMatchState(),
+});
 /** 相手の狙いの点線の矢印(N2)。相手の狙いを言ったときに出し、プレイヤーが指したら消す。 */
 const threatArrow = ref<{ usi: string; color: "black" | "white" } | null>(null);
 /** 悪手の理由で「取られちゃう」と言った駒の升(N2)。次の手を指すまで赤い輪を出す。 */
@@ -5379,7 +5415,7 @@ function clearHintMarks({ keepMistakeRing = false }: { keepMistakeRing?: boolean
  * エンジンの読みを待たず、指された局面ですぐ出る(遅れない)。棋力測定・教室の対局・二人で指すときは出さない。
  */
 function senseDanger(previousSfen: string) {
-  if (!dangerSensorEnabled.value || reviewMode.value || measureMode.value || tutorialMatch.value || normalizedMode.value === "local") return;
+  if (!dangerSensorEnabled.value || reviewMode.value || measureMode.value || tutorialMatch.value || normalizedMode.value === "local" || readOut.quiet.value) return;
   const sensed = dangerSensor({ sfen: currentSfen.value, previousSfen, color: humanColor.value === Color.WHITE ? "white" : "black" });
   if (!sensed) return;
   dangerSquares.value = sensed.squares;
@@ -5511,6 +5547,7 @@ const primaryAssistCount = computed(() => {
   let count = 1; // 閃き
   if (reviewMode.value && !guidedReview.value) count += 1; // 感想戦
   if (!reviewMode.value || reviewCpuEnabled.value) count += 1; // 待った
+  if (readOut.shown.value) count += 1; // 読み切り
   if (reviewMode.value && !analysisOpen.value) {
     count += 1; // 棋譜解析
     if (!reviewCpuEnabled.value) count += 1; // 対局を振り返る
@@ -5836,7 +5873,7 @@ const canMove = computed(() =>
 const canUseHint = computed(() =>
   canMove.value
   && engineReady.value
-  && (reviewMode.value || hintsRemaining.value > 0)
+  && (reviewMode.value || (hintsRemaining.value > 0 && !readOut.spent.value))
   && (!reviewMode.value || enumerateLegalMoves(record.value.position).length > 0)
 );
 const canUndo = computed(() =>
@@ -5844,7 +5881,7 @@ const canUndo = computed(() =>
   && !thinking.value
   // 封じ手を記入したら、封じ手より前に戻す手段はない(docs/design/seal-break-design.mdの2-2)。
   && !sealPending.value
-  && (reviewMode.value || undosRemaining.value > 0)
+  && (reviewMode.value || (undosRemaining.value > 0 && !readOut.spent.value))
   && (reviewMode.value
     ? reviewCpuEnabled.value && moveHistory.length - reviewCpuStartedAtPly.value >= 2
     : normalizedMode.value === "local" ? moveHistory.length > 0 : pairGame.value ? pairMatch.undoPlies.value > 0 : moveHistory.length >= 2)
@@ -5899,6 +5936,8 @@ const checkCallout = ref<{ id: number; checkedIsHuman: boolean; explain: string 
 let checkCalloutTimer: ReturnType<typeof setTimeout> | undefined;
 watch(sideToMoveInCheck, (inCheck) => {
   if (!inCheck || !active.value || reviewMode.value) return;
+  // 読み切りが始まった王手は、「読み切り」の帯が知らせる(2つ重ねない)。
+  if (wazaCutin.value?.readOut) return;
   const checkedIsHuman = cpuColor.value === null || record.value.position.color === humanColor.value;
   let explained = 0;
   try {
@@ -6483,6 +6522,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
     : finishCrowned ? (stage?.userRole === "名人" ? "名人防衛" : "名人獲得") : "";
   const label = stage?.shortLabel ?? stage?.label ?? game.label;
   const mate = win && finishMate.value ? { plies: finishMate.value.plies, from: finishMate.value.from } : null;
+  const readOutFrom = win ? readOut.win.value?.from ?? 0 : 0;
   const moveText = (ply: number) => dayMoveText(ply, moveHistory[ply - 1] ?? "");
   const formations = { black: dayFormation(Color.BLACK), white: dayFormation(Color.WHITE) };
   // 新聞の記事の材料(docs/design/mate-finish-design.mdの6章): 棋譜・終わり方・相手(CPU)が気づかなかったことのある手数・相手の段と得意戦法。
@@ -6500,7 +6540,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
       eventText, label, venue, userName: playerDisplayName(playerName.value),
       opponentName: ryuoOpponent.value?.name ?? "相手", userColor: activePlayerColor.value, formations,
       win, plies, decided: decided || (win ? milestoneText : ""), score: stage?.marks?.length ? `${wins}勝${marks.length - wins}敗` : "",
-      rates: gameRates, moveText, mate, ...story,
+      rates: gameRates, moveText, mate, readOutFrom, ...story,
     });
     const entry = { id: `${eventText}:${label}:${Date.now()}`, at: Date.now(), eventText, label, venue, win, ...text };
     saveKansenki(browserStorage(), entry);
@@ -6515,7 +6555,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
     sealText: day.seal ? dayMoveText(day.seal.ply, day.seal.move) : "",
     predictedText: unsealView.value?.predicted ?? "",
     win, plies, decided, score: `${wins}勝${marks.length - wins}敗`,
-    moveText, mate, ...story,
+    moveText, mate, readOutFrom, ...story,
   });
   const entry = { id: `${eventText}:${label}:${Date.now()}`, at: Date.now(), eventText, label, venue, win, ...text };
   saveKansenki(browserStorage(), entry);
@@ -7389,7 +7429,7 @@ function recordHighlights(matchResult: MatchResult, won: boolean) {
   highlights.finish({
     own: normalizedMode.value === "cpu" && !researchMatch.value && !tutorialMatch.value && !measureMode.value && !practiceStart()
       && (matchKind.value !== "normal" || matchInitialSfen.value === STANDARD_SFEN),
-    won, checkmate: matchResult.reason === "checkmate",
+    won, checkmate: matchResult.reason === "checkmate", readOut: readOut.win.value,
     opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
     event: matchKind.value === "tournament" ? ryuoGame.value?.event ?? "ryuo" : "", eventText: [stage?.eventText, stage?.shortLabel].filter(Boolean).join(" "),
     level: cpuStrengthLevel() ?? null, color: playerColorKey.value, sfen: matchInitialSfen.value, moves: [...moveHistory], partner: pairGame.value?.partner ?? "",
@@ -7466,6 +7506,7 @@ function restoreMatchTally(saved: unknown, plies: number) {
   matchGodMoves = tally.godMoves;
   partnerCheckSaid = tally.partnerCheck;
   ryuoCpuMoves = tally.cpuMoves;
+  readOut.restore(tally.readOut, plies);
   matchTipsUsed.value = tally.tips;
   for (const { id } of tally.tips) tipMomentsFired.add(id);
 }
@@ -7855,6 +7896,22 @@ function noteWaza(previous: string, usi: string, before: { player: Set<string>; 
   return true;
 }
 
+/** 読み切りが始まった(構えのまま王手をかけた)。技の帯で「読み切り」を1回出し、やこび姫が1行だけ言って、あとは黙る。 */
+function startReadOut() {
+  if (wazaEffectEnabled.value) {
+    clearWaza();
+    const simple = wazaEffectChoice.value === "simple";
+    const ms = simple ? WAZA_MS.small : WAZA_MS.rare;
+    wazaSeq += 1;
+    wazaCutin.value = { id: wazaSeq, size: simple ? "small" : "big", mine: true, kindLabel: READ_OUT_TEXT.bandKind, name: READ_OUT_TEXT.name, suffix: "", tier: "rare", stars: 0, badge: "", ms, readOut: true };
+    wazaTimer = setTimeout(() => { wazaCutin.value = null; }, ms);
+    if (!simple) impactHoldUntil = Math.max(impactHoldUntil, performance.now() + WAZA_HOLD_MS.rare);
+  }
+  coachAdviceScheduler.reset();
+  if (coachLevel.value !== "off") showCoachAdvice({ key: READ_OUT_START_KEY, text: READ_OUT_TEXT.start });
+}
+const READ_OUT_START_KEY = "read-out-start";
+
 /*
  * 対局でコツの形ができた瞬間(docs/design/nyumon-mode-design.mdの21-14-2と22章)。教室の「すぐ使えるコツ」でクリアしたコツが
  * プレイヤーの手でできたら数え、囲いの札と同じ場所に「コツどおり！」を出す。同じコツは1局に1回。
@@ -8088,7 +8145,13 @@ watch([currentSfen, moveCount], ([sfen, ply]) => {
   }
   if (phaseEndgameFrom.value === null && isEndgame(sfen, ply)) phaseEndgameFrom.value = ply;
 });
-const phaseGuide = computed((): ReturnType<typeof middleBoard> | ReturnType<typeof endgameGauge> | null => {
+/** 読み切り中は、始まる前の欄のまま止める(詰みがあるかを教えない。docs/design/read-out-design.mdの3章)。 */
+let heldPhaseGuide: ReturnType<typeof middleBoard> | ReturnType<typeof endgameGauge> | null = null;
+const phaseGuide = computed(() => {
+  if (!readOut.quiet.value || !heldPhaseGuide || !phaseGuideAllowed.value) heldPhaseGuide = livePhaseGuide();
+  return heldPhaseGuide;
+});
+function livePhaseGuide(): ReturnType<typeof middleBoard> | ReturnType<typeof endgameGauge> | null {
   if (!phaseGuideAllowed.value) return null;
   const sfen = currentSfen.value;
   const ply = moveHistory.length;
@@ -8098,11 +8161,13 @@ const phaseGuide = computed((): ReturnType<typeof middleBoard> | ReturnType<type
   const color = humanColor.value === Color.WHITE ? "white" : "black";
   const saved = phaseReading.value;
   const reading = saved && saved.sfen === sfen ? saved : null;
-  if (phase === "endgame") return endgameGauge({ sfen, color, reading, ...boardMates(sfen, color) });
+  if (phase === "endgame") {
+    return endgameGauge({ sfen, color, reading, ...(readOut.quiet.value ? { myTurn: true, mateNow: false, threatNow: false } : boardMates(sfen, color)) });
+  }
   const totals = materialBalance(sfen, matchInitialSfen.value);
   const materialDiff = totals[color] - totals[color === "black" ? "white" : "black"];
   return middleBoard({ sfen, color, materialDiff, reading });
-});
+}
 /**
  * 盤から数える1手詰め(docs/design/phase-guide-design.mdの10章)。助言の設定によらず使う。同じ局面は1回だけ数える。
  * プレイヤーの手番: mateNow=1手詰めがある、threatNow=手番を渡すと相手に1手詰め(自玉が詰めろ)。
@@ -12683,7 +12748,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
-    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves }),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot() }),
   });
 }
 
@@ -12992,6 +13057,8 @@ function showCoachAdvice(
 ) {
   // 封じ手のあと(休憩・2日目の朝)は、封じ手の前の局面の助言を出さない(docs/design/seal-break-design.mdの2-2)。
   if (advice && sealPending.value) return;
+  // 読み切り中は、始めの1行のほかは黙る(docs/design/read-out-design.mdの3章)。
+  if (advice && readOut.quiet.value && advice.key !== READ_OUT_START_KEY) return;
   coachAdviceScheduler.present(advice ? {
     ...withPartnerVoice(advice),
     sfen: at?.sfen ?? currentSfen.value,
@@ -13671,6 +13738,11 @@ async function updateDedicatedCoachAdvice(
       bestIsDefensive: Boolean(context.bestMoveIsDefensive),
       playerScore: score ?? null,
     }) : null;
+  }
+  // 読み切り中は、読んだ答えを画面のどこにも出さない(観戦記の形勢の線にだけ残す)。
+  if (readOut.quiet.value) {
+    notePresenceScore(score);
+    return;
   }
   // 作戦ボード・寄せの速度計に、この局面の読みを残す(新しく探索しない。docs/design/phase-guide-design.mdの6章)。
   phaseReading.value = {
@@ -14783,6 +14855,20 @@ function finish(matchResult: MatchResult) {
   finishCrowned = false;
   // 相手が師匠の1年の弟子かを見るため、期を記録する前の相手(docs/design/disciple-mode-design.mdの31章)。
   const finishedOpponentId = ryuoGame.value?.opponentId ?? "";
+  // 読み切って勝ったら記録し、判子の下の言葉・観戦記・名場面の札に使う(docs/design/read-out-design.md)。相手と回戦が変わる前に。
+  finishStep(() => {
+    const stage = matchStage.value;
+    readOut.finish({
+      won: outcome === "win" && matchResult.reason === "checkmate", moves: [...moveHistory], initialSfen: matchInitialSfen.value,
+      eventText: stage?.eventText ?? "", label: stage?.shortLabel ?? stage?.label ?? ryuoGame.value?.label ?? "",
+      opponent: matchKind.value === "tournament" ? ryuoOpponent.value?.name ?? "" : cpuDisplayName.value,
+    });
+    // 大会でない対局でも、「○手詰めを読み切り！」を読めるだけ待ってから結果の窓を開く(盤を触れば、すぐ開く)。
+    if (readOut.win.value && !tournamentFinish && resultRevealTimer) {
+      clearTimeout(resultRevealTimer);
+      resultRevealTimer = setTimeout(revealResult, Math.max(FINISH_STAMP_MS, finishFxMs));
+    }
+  });
   // 詰ませて勝ったら、最後の寄せを数える(期を記録すると、相手と回戦が次の局に変わるので、その前に)。
   finishMate.value = tournamentFinish && !pairGame.value && outcome === "win" && matchResult.reason === "checkmate" ? finishStep(() => noteMateFinish()) : null;
   lastMyRelayKey.value = tournamentFinish && !pairGame.value ? finishStep(() => saveOwnGame(matchResult)) ?? "" : "";
@@ -14972,6 +15058,7 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
       matchTesuji.add(id);
     }
   }
+  if (actor === "player" && !reviewMode.value && readOut.move(moveHistory.length, givesCheck)) startReadOut();
   if (!reviewMode.value) {
     // 組み込む側には、プレイヤーが指していない手として知らせる。
     emit("match-move", { usi, actor: actor === "mate" ? "cpu" : actor, moveCount: moveCount.value, sfen: currentSfen.value });
@@ -15079,6 +15166,7 @@ function undoTurn() {
     pairMatch.trim(moveHistory.length);
     highlights.trim(moveHistory.length);
     greeting.trim(moveHistory.length);
+    readOut.undo();
   }
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
   if (!reviewMode.value) undosRemaining.value -= 1;
@@ -15603,7 +15691,7 @@ async function scheduleCpuMove() {
             showCoachAdvice(moveFeedback);
             shownFeedbackKey = moveFeedback.key;
             // 悪手の理由で「取られちゃう」と言った駒に、次の手を指すまで赤い輪を出す(N2)。
-            if (/^move-(blunder|mistake)/.test(moveFeedback.key)) {
+            if (!readOut.quiet.value && /^move-(blunder|mistake)/.test(moveFeedback.key)) {
               mistakeRingSquare.value = mistakeTarget({
                 sfenAfter: record.value.position.sfen,
                 pv: judged.afterPv,
@@ -15715,10 +15803,13 @@ async function scheduleCpuMove() {
           showCoachAdvice(moveFeedback);
           // ほめ言葉は、何が良かったかを読めるよう、CPUの応手を出す前に止める。神の一手は盤も光らせる。
           const praiseStage = praiseImpactStage(moveFeedback.key);
-          holdForImpact(praiseStage);
-          showBoardImpact(praiseStage);
+          // 読み切り中は、ほめ言葉と同じく光と音も控える(良い手かどうかも答えになる)。
+          if (!readOut.quiet.value) {
+            holdForImpact(praiseStage);
+            showBoardImpact(praiseStage);
+          }
           if (praiseStage === IMPACT_STAGE.GOD) {
-            moveSounds.play("god");
+            if (!readOut.quiet.value) moveSounds.play("god");
             matchGodMoves += 1;
             highlights.note("god", playerMoveHistoryLength, moveFlair);
           }
@@ -16397,6 +16488,7 @@ function restart() {
   matchGodMoves = 0;
   highlights.reset();
   greeting.reset();
+  readOut.reset();
   nearPlay.clearNews();
   collectionResult.value = null;
   matchFeats.value = [];

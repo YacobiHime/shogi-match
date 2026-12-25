@@ -1415,7 +1415,7 @@ describe("match screen regressions", () => {
     // 期を記録する前(相手と回戦が次の局に変わる前)に、寄せを数えて棋譜を残す。
     expect(source).toMatch(/finishMate\.value = tournamentFinish && !pairGame\.value && outcome === "win" && matchResult\.reason === "checkmate" \? finishStep\(\(\) => noteMateFinish\(\)\) : null;\s*lastMyRelayKey\.value = tournamentFinish && !pairGame\.value \? finishStep\(\(\) => saveOwnGame\(matchResult\)\) \?\? "" : "";\s*pendingPlayed = null;\s*recordTournamentOutcome\(matchResult\);/);
     expect(source).toMatch(/mateTier: win \? finishMate\.value\?\.tier \?\? null : null/);
-    expect(source).toMatch(/v-if="finishMate"[^>]*data-finish-mate/);
+    expect(source).toMatch(/v-if="finishMate && !readOut\.win\.value"[^>]*data-finish-mate/);
     expect(source).toMatch(/data-result-mate/);
     expect(source).toMatch(/data-my-relay @click="watchOwnRelay"/);
     expect(source).toMatch(/:relay-key="tournamentRelayKey"/);
@@ -1726,5 +1726,20 @@ describe("スマホ縦の対局の札", () => {
     const school = read("screens/school/ShogiTutorial.vue");
     expect(school).toMatch(/shogi-tutorial__feedback--reserve" aria-hidden="true">\{\{ solvedReserveText\(currentStep\)/);
     expect(school).toMatch(/@media \(max-width: 34rem\) and \(max-height: 700px\) and \(orientation: portrait\) \{[\s\S]*?\.shogi-tutorial__tap-row:not\(:has\(\.shogi-tutorial__dex-link\)\) \{\s*position: absolute;/);
+  });
+
+  it("読み切り: 閃き・待ったの隣にボタンを置き、読み切り中は助けと助言を1か所で止める(docs/design/read-out-design.md)", () => {
+    expect(source).toMatch(/v-if="readOut\.shown\.value"[\s\S]{0,500}data-read-out\s*@click="readOut\.press"/);
+    expect(source).toMatch(/if \(readOut\.shown\.value\) count \+= 1;/);
+    // 手放した閃きと待ったは、検討では関係ない。
+    expect(source).toMatch(/reviewMode\.value \|\| \(hintsRemaining\.value > 0 && !readOut\.spent\.value\)/);
+    expect(source).toMatch(/reviewMode\.value \|\| \(undosRemaining\.value > 0 && !readOut\.spent\.value\)/);
+    expect(source).toMatch(/if \(advice && readOut\.quiet\.value && advice\.key !== READ_OUT_START_KEY\) return;/);
+    // 新しい対局(千日手の指し直しも)ではじめに戻し、保存した対局からは続きから戻す。
+    expect(source).toMatch(/function restart\(\) \{[\s\S]*?readOut\.reset\(\);/);
+    expect(source).toMatch(/readOut\.restore\(tally\.readOut, plies\);/);
+    expect(source).toMatch(/readOut: readOut\.snapshot\(\)/);
+    // 詰ませて勝った回数を数えたあと、相手と回戦が次の局に変わる前に記録する。
+    expect(source).toMatch(/playFinishEffect\(matchResult, outcome\)\)[\s\S]*?readOut\.finish\(\{[\s\S]*?recordTournamentOutcome\(matchResult\);/);
   });
 });

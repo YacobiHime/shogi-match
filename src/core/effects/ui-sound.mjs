@@ -33,6 +33,7 @@ function climb(count) {
  * - open: シートを開いた(上がる2音)。
  * - close: シートを閉じた・戻った(下がる2音、openより小さい)。
  * - decide: 決めた・週を過ごす(木琴の上がる2音。sampleのファイル。読めるまでは上がる3音)。
+ * - readOut: 読み切りの構え(扇子。届くまではdecideの音)。
  * - rest: 休んで体力が戻った(柔らかく下りる和音)。
  * - miss: 稽古に身が入らなかった(木琴の少し下がる2音。sampleのファイル。読めるまでは低く短い1音。負けを強調しない。D:7-1)。
  * - grow1〜grow3: 能力が伸びた(伸びた量で音の数が増える)。
@@ -59,6 +60,14 @@ export const UI_SOUNDS = Object.freeze({
       { type: 'triangle', freq: 1046.5, at: 0, ms: 80, gain: 0.06 },
       { type: 'triangle', freq: 1318.51, at: 55, ms: 80, gain: 0.06 },
       { type: 'triangle', freq: 1567.98, at: 110, ms: 200, gain: 0.065 },
+    ],
+  }),
+  // 読み切りの構え(docs/design/read-out-design.md)。扇子の音が届くまでは、決める音(sfx-files.mjsのSFX_WAITING)。
+  readOut: Object.freeze({
+    sample: 'new-sensu',
+    tones: [
+      { type: 'triangle', freq: 1046.5, at: 0, ms: 80, gain: 0.06 },
+      { type: 'triangle', freq: 1567.98, at: 55, ms: 160, gain: 0.065 },
     ],
   }),
   rest: Object.freeze({

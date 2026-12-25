@@ -182,8 +182,9 @@ const COMMENTS = Object.freeze({
  *   plies: number, reason?: string, decided?: string, score?: string, rates?: Array<[number, number]>,
  *   moves?: string[], initialSfen?: string, seed?: string | number, oversights?: number[],
  *   dayBlocks?: { title: string, paragraphs: string[] }[], winningMeal?: string, moveText?: ((ply: number) => string) | null,
- *   mate?: { plies: number, from: number } | null,
+ *   mate?: { plies: number, from: number } | null, readOutFrom?: number,
  * }} input
+ *   readOutFromは、読み切りの合図をした王手の手数(なければ0。docs/design/read-out-design.md)。
  *   reasonはresignation・checkmate・repetitionなど。oversightsは相手(CPU)が気づかなかったことのある手数。
  *   dayBlocksはタイトル戦(二日制)の1日目の段落(昼食・封じ手。title-day.mjsのwriteKansenkiが作る)。
  */
@@ -191,7 +192,7 @@ export function writeArticle(input) {
   const {
     eventText, label, venue = '', userName, opponentName, opponentDan = '', opponentStyle = '', userColor, formations, win, plies,
     reason = '', decided = '', score = '', rates = [], moves = [], initialSfen = STANDARD_SFEN, seed = '', oversights = [],
-    dayBlocks = [], winningMeal = '', moveText = null,
+    dayBlocks = [], winningMeal = '', moveText = null, readOutFrom = 0,
   } = input;
   const pick = chooser(`${seed}:${eventText}:${label}:${plies}:${win}`);
   const facts = gameFacts(moves, { initialSfen, userColor });
@@ -310,6 +311,7 @@ export function writeArticle(input) {
       '{loser}の投了で、{plies}手の熱戦に幕が下りた。',
     ]), { loser, plies }));
   }
+  if (readOutFrom && win) endParas.push(`${userName}は${readOutFrom}手目に扇子を鳴らし、そこから一手も誤らなかった。`);
   const winnerChecks = checks.filter((move) => move.side === winnerSide).length;
   if (winnerChecks >= 8 && finalChecks < winnerChecks) endParas.push(`${winner}はこの将棋で${winnerChecks}回の王手を重ね、${loser}の玉を追い詰めた。`);
   endParas.push(win

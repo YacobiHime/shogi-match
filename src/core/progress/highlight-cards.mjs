@@ -11,6 +11,7 @@ import { formatHintPrincipalVariation } from '../coach/match-assists.mjs';
 import { rareFeat } from '../effects/rare-feats.mjs';
 import { pairSeat } from '../events/pair/pair-seats.mjs';
 import { loadMateRecords, mateLabel, mateTier } from '../match/mate-finish.mjs';
+import { READ_OUT_CARD_PLIES } from '../match/read-out.mjs';
 import { loadMyGames } from '../relay/my-games.mjs';
 import { GOD_MOVE_NAME } from '../coach/god-move.mjs';
 import { HIGHLIGHT_KIND_LABELS, HIGHLIGHT_TEXT } from '../../data/highlight-text.mjs';
@@ -25,7 +26,7 @@ export const HIGHLIGHT_WARN_LEFT = 5;
 
 /**
  * 場面の理由。題と「何が良かったか」は、ここから作る(文を保存しない)。
- * @typedef {{ kind: 'god', how: 'sacrifice' | 'ugly' | 'deep' } | { kind: 'reversal' } | { kind: 'mate', plies: number }
+ * @typedef {{ kind: 'god', how: 'sacrifice' | 'ugly' | 'deep' } | { kind: 'reversal' } | { kind: 'mate', plies: number, readOut?: boolean }
  *   | { kind: 'feat', id: string } | { kind: 'crown', title: string, sub: string, max: boolean }} HighlightReason
  */
 /**
@@ -59,7 +60,8 @@ export const highlightMoves = (game) => String(game.moves).split(' ');
 export function reasonWeight(reason) {
   if (reason.kind === 'crown') return reason.max ? 5 : 4;
   if (reason.kind === 'feat') return { 3: 5, 2: 3 }[rareFeat(reason.id)?.stars ?? 1] ?? 1;
-  if (reason.kind === 'mate') return mateTier(reason.plies) === 'legend' ? 4 : 3;
+  // 読み切りの合図をしてからの詰みは、同じ長さの詰みより少し重い。
+  if (reason.kind === 'mate') return (mateTier(reason.plies) === 'legend' ? 4 : 3) + (reason.readOut ? 1 : 0);
   return reason.kind === 'god' ? 4 : 3;
 }
 /** 札の重さ。いちばん重い理由で決める。 @param {{ reasons: HighlightReason[] }} card */
@@ -74,13 +76,13 @@ const byWeight = (reasons) => [...reasons].sort((a, b) => reasonWeight(b) - reas
  * - ペア将棋(partnerあり)は、自分が指した手だけ。逆転・詰み・珍しい出来事は半分が相棒の手なので残さない。
  * @param {{
  *   game: HighlightGame, won: boolean, notes?: readonly HighlightNote[],
- *   mate?: { plies: number, from: number } | null,
+ *   mate?: { plies: number, from: number } | null, readOut?: { plies: number, from: number } | null,
  *   feats?: readonly { id: string, stars: number, fresh?: boolean }[],
  *   milestone?: { title: string, sub?: string, weight: string } | null, crowned?: boolean,
  * }} input
  * @returns {HighlightCard[]}
  */
-export function highlightCardsOf({ game, won, notes = [], mate = null, feats = [], milestone = null, crowned = false }) {
+export function highlightCardsOf({ game, won, notes = [], mate = null, readOut = null, feats = [], milestone = null, crowned = false }) {
   const last = highlightMoves(game).length;
   const pair = Boolean(game.partner);
   const mine = (ply) => moverAt(game, ply) === game.color && (!pair || pairSeat(ply - 1, game.color) === 'user');
@@ -103,7 +105,8 @@ export function highlightCardsOf({ game, won, notes = [], mate = null, feats = [
     }
     if (!pair) {
       const long = mate && ['long', 'legend'].includes(mateTier(mate.plies)) ? mate : null;
-      if (long) finish.push({ kind: 'mate', plies: long.plies });
+      const called = readOut && readOut.plies >= READ_OUT_CARD_PLIES ? readOut : null;
+      if (long || called) finish.push({ kind: 'mate', plies: (long ?? called).plies, ...(called ? { readOut: true } : {}) });
       for (const feat of feats) {
         // 千日手は見返す一手がない。「長い寄せ」は、長い詰みと同じこと。★1は、よく起きるので初めてのときだけ。
         if (feat.id === 'sennichite' || (long && feat.id === 'long-mate') || !rareFeat(feat.id)) continue;
@@ -176,6 +179,9 @@ export function reasonView(reason) {
   if (reason.kind === 'feat') {
     const feat = rareFeat(reason.id);
     return { kind: reason.kind, label, title: feat?.label ?? '', good: feat?.note ?? '', short: feat?.label ?? '' };
+  }
+  if (reason.kind === 'mate' && reason.readOut) {
+    return { kind: reason.kind, label: HIGHLIGHT_TEXT.readOutLabel, title: `${mateLabel(reason.plies)}を${HIGHLIGHT_TEXT.readOutLabel}`, good: HIGHLIGHT_TEXT.readOutGood, short: mateLabel(reason.plies) };
   }
   if (reason.kind === 'mate') return { kind: reason.kind, label, title: mateLabel(reason.plies), good: HIGHLIGHT_TEXT.mateGood(reason.plies), short: mateLabel(reason.plies) };
   if (reason.kind === 'god') return { kind: reason.kind, label, title: GOD_MOVE_NAME, good: HIGHLIGHT_TEXT.godGood[reason.how] ?? HIGHLIGHT_TEXT.godGood.deep, short: GOD_MOVE_NAME };
@@ -278,7 +284,7 @@ function readGame(id, raw) {
 function readReason(raw) {
   if (raw?.kind === 'god') return { kind: 'god', how: raw.how === 'sacrifice' || raw.how === 'ugly' ? raw.how : 'deep' };
   if (raw?.kind === 'reversal') return { kind: 'reversal' };
-  if (raw?.kind === 'mate' && Number.isInteger(raw.plies) && raw.plies > 0) return { kind: 'mate', plies: raw.plies };
+  if (raw?.kind === 'mate' && Number.isInteger(raw.plies) && raw.plies > 0) return { kind: 'mate', plies: raw.plies, ...(raw.readOut === true ? { readOut: true } : {}) };
   if (raw?.kind === 'feat' && rareFeat(raw.id)) return { kind: 'feat', id: raw.id };
   if (raw?.kind === 'crown' && text(raw.title)) return { kind: 'crown', title: text(raw.title), sub: text(raw.sub), max: raw.max === true };
   return null;

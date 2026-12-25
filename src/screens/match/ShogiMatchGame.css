@@ -1910,6 +1910,25 @@
   white-space: normal;
   word-break: keep-all;
 }
+/*
+ * 読み切り(docs/design/read-out-design.mdの3章)が並んで4つになったら、いちばん小さい幅を縮めて1行に収める(幅308pxと286pxの列)。
+ * 表示補助を開いて並べるかの測り方(--assist-button-min-em)は変えない。
+ */
+.shogi-game__assist-actions--four > button,
+.shogi-game__assist-actions--four > .shogi-game__display-tools--collapsed,
+.shogi-game__assist-actions--four .shogi-game__display-tools-summary {
+  flex-basis: 4.6em;
+  min-width: 4.6em;
+}
+/* 「読み切り」と小さな字が2段になっても、列の高さを3つのときと同じにして、盤を縮めない。 */
+.shogi-game__assist-actions--four > button { padding-block: 0.15em; }
+/* 構えと読み切り中は、駒の利きの「表示中」と同じ押された色にする(隣の閃きの橙と見分ける。表記も「構え」「王手3回」に変わる)。 */
+.shogi-game .shogi-game__read-out[aria-pressed="true"] {
+  border-color: var(--lavender);
+  color: var(--night-deep);
+  background: var(--lavender);
+  opacity: 1;
+}
 /* 駒の利き（学習対局）は、閃き・待ったと同じ並びの切り替えボタンにする。 */
 .shogi-game .shogi-game__display-tools-buttons > .shogi-game__assist-toggle {
   font-size: 1em;

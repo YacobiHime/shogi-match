@@ -2,7 +2,7 @@
 // 対局画面が開いたときに1回だけ読み、音の形(AudioBuffer)にして、どの画面の音の出口からも使う。
 // 読み終わる前・読めなかったときは偽を返し、呼んだ側がこれまでの音(数字で作る音)を鳴らす。
 
-import { SFX_FILES, soundStart } from "../core/effects/sfx-files.mjs";
+import { SFX_FILES, sfxNameOf, soundStart } from "../core/effects/sfx-files.mjs";
 
 type Sample = { buffer: AudioBuffer; start: number };
 const samples = new Map<string, Sample>();
@@ -31,7 +31,8 @@ export function preloadSfxSamples(assetBaseUrl: string) {
 }
 
 /** 音を鳴らす。鳴らせたら、途中で止めるための関数を返す。まだ読めていなければnull。 */
-export function playSfxSample(ctx: AudioContext, id: string | undefined, delayMs = 0): (() => void) | null {
+export function playSfxSample(ctx: AudioContext, name: string | undefined, delayMs = 0): (() => void) | null {
+  const id = sfxNameOf(name);
   const sample = id ? samples.get(id) : undefined;
   if (!id || !sample) return null;
   try {

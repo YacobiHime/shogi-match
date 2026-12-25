@@ -614,6 +614,8 @@
             <!-- 寄せの記録(docs/design/mate-finish-design.md)。大会で詰ませて勝った局の数、いちばん長い寄せ、最近の寄せ。 -->
             <section class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-mates" data-note-mates>
               <h2 id="shogi-note-mates">寄せの記録<small class="shogi-note__count">{{ mates.count }}局</small></h2>
+              <!-- 読み切りは大会でない対局でも数えるので、寄せの記録がなくても出す(docs/design/read-out-design.mdの4章)。 -->
+              <p v-if="readOuts.best" class="shogi-note__mate-read-out" data-note-read-out>読み切り <b>{{ readOuts.count }}回</b>・自己最長 <b>{{ readOuts.best.plies }}手詰め</b></p>
               <template v-if="mates.best">
                 <p class="shogi-note__mate-best" data-note-mate-best>
                   <b>{{ mates.best.plies }}手詰め</b><span>いちばん長い寄せ</span><small>{{ mateWhere(mates.best) }}</small>
@@ -1212,6 +1214,7 @@ import SeasonAward, { type SeasonAwardData } from "../events/SeasonAward.vue";
 import TitleDaySheet, { type KansenkiView } from "../match/TitleDaySheet.vue";
 import { loadKansenki, loadMealBook, mealBookView } from "../../core/match/title-day.mjs";
 import { loadMateRecords } from "../../core/match/mate-finish.mjs";
+import { loadReadOutRecords } from "../../core/match/read-out.mjs";
 import { TIP_MOMENTS, loadTipUses } from "../../core/school/tip-moments.mjs";
 import { loadRareFeats, rareFeatCards, rareFeatCount } from "../../core/effects/rare-feats.mjs";
 import { chooseEffect, finishEffectCards, loadFinishEffects, saveFinishEffects } from "../../core/effects/finish-effects.mjs";
@@ -1650,6 +1653,8 @@ const kenshukaiGames = computed(() => (kenshukai.value.run?.games?.length ?? 0)
 const kansenki = ref<(KansenkiView & { id: string; win?: boolean })[]>(loadKansenki(typeof localStorage === "undefined" ? null : localStorage));
 /** 寄せの記録(docs/design/mate-finish-design.md)。 */
 const mates = loadMateRecords(typeof localStorage === "undefined" ? null : localStorage);
+/** 読み切りの記録(docs/design/read-out-design.md)。 */
+const readOuts = loadReadOutRecords(typeof localStorage === "undefined" ? null : localStorage);
 /** どの対局の寄せか(「第3期 竜王戦 決勝トーナメント 2回戦・対 中村大輔」)。 */
 function mateWhere(item: { eventText?: string; label?: string; opponent?: string }) {
   return [[item.eventText, item.label].filter(Boolean).join(" "), item.opponent ? `対 ${item.opponent}` : ""].filter(Boolean).join("・");
@@ -2785,6 +2790,8 @@ const levelRows = computed(() => CPU_STRENGTH_PRESETS
 .shogi-game .shogi-note__mate-best { display: flex; flex-wrap: wrap; gap: 0.2em 0.6em; align-items: baseline; margin: 0; }
 .shogi-game .shogi-note__mate-best b { color: #f1a54c; font-size: 1.6em; font-weight: 900; }
 .shogi-game .shogi-note__mate-best span { font-weight: 800; }
+.shogi-game .shogi-note__mate-read-out { margin: 0.3em 0 0; font-weight: 700; }
+.shogi-game .shogi-note__mate-read-out b { color: #f1a54c; }
 .shogi-game .shogi-note__mate-best small,
 .shogi-game .shogi-note__mate-recent small { color: var(--note-muted); font-size: 0.8em; }
 .shogi-game .shogi-note__mate-recent { display: grid; gap: 0.2em; margin: 0.4em 0 0; padding: 0; list-style: none; }

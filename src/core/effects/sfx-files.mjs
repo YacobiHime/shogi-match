@@ -20,6 +20,17 @@ export const SFX_FILES = Object.freeze({
   'taiko-roll': Object.freeze({ file: 'sfx/taiko-roll.mp3', gain: 0.49 }),
 });
 
+/**
+ * ユーザーが作っている、まだ届いていない音。届くまではuntilの音を鳴らす(ファイルは読みに行かない)。
+ * 届いたら、fileの場所に置いてSFX_FILESへ移し(gainは測って決める)、ここから消す。鳴らす側は直さなくてよい。
+ * @type {Readonly<Record<string, { file: string, until: string }>>}
+ */
+export const SFX_WAITING = Object.freeze({
+  'new-sensu': Object.freeze({ file: 'sfx/new-sensu.mp3', until: 'decide' }),
+});
+/** いま鳴らせる音の名前。届いていない音は、代わりの音にする。 @param {string} [id] */
+export const sfxNameOf = (id) => (id && !SFX_FILES[id] ? SFX_WAITING[id]?.until ?? id : id);
+
 /** 開幕の太鼓(taiko-roll)で、連打のあとの大きな一打が鳴る位置(ミリ秒)。VS画面の「VS」は、この瞬間に落とす。 */
 export const TAIKO_ROLL_HIT_AT = 1400;
 

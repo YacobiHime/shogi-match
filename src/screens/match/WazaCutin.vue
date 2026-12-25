@@ -21,7 +21,7 @@
       <span class="waza-cutin__kind">{{ cutin.kindLabel }}</span>
       <WazaMon v-if="cutin.mon" class="waza-cutin__mon" :mon="cutin.mon" data-waza-mon />
       <strong class="waza-cutin__name" data-waza-name>{{ cutin.name }}<small v-if="cutin.suffix">{{ cutin.suffix }}</small></strong>
-      <span class="waza-cutin__stars" :aria-label="`★${cutin.stars}つ`">{{ "★".repeat(cutin.stars) }}</span>
+      <span v-if="cutin.stars" class="waza-cutin__stars" :aria-label="`★${cutin.stars}つ`">{{ "★".repeat(cutin.stars) }}</span>
       <em v-if="cutin.badge" class="waza-cutin__badge" data-waza-badge>{{ cutin.badge }}</em>
     </div>
   </div>
@@ -48,6 +48,8 @@ export type WazaCutinView = {
   stars: number;
   badge: string;
   ms: number;
+  /** 読み切りの合図の帯(docs/design/read-out-design.md)。技ではないので★は出さない。 */
+  readOut?: boolean;
 };
 
 const props = defineProps({

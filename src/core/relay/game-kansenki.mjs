@@ -10,7 +10,7 @@ import { writeArticle } from './kansenki-writer.mjs';
  *   formations: { black: string, white: string }, win: boolean, plies: number, decided?: string, score?: string,
  *   rates?: Array<[number, number]>, moveText: (ply: number) => string, mate?: { plies: number, from: number } | null,
  *   moves?: string[], initialSfen?: string, reason?: string, seed?: string | number, oversights?: number[],
- *   opponentDan?: string, opponentStyle?: string,
+ *   opponentDan?: string, opponentStyle?: string, readOutFrom?: number,
  * }} input
  *   ratesは、プレイヤーの手番ごとの勝率の記録([手数, プレイヤーから見た勝率%])。decidedは、この勝ちで決まったもの(「6組優勝」など)。
  */

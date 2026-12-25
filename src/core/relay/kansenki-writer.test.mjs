@@ -69,6 +69,11 @@ describe('記事', () => {
     const won = writeArticle({ ...base, win: true, plies: 90, rates, oversights: [50] });
     expect(won.paragraphs.join('')).toContain('見落とした');
   });
+  it('読み切って勝った局は、合図した手を終盤に1文書く(docs/design/read-out-design.mdの4章)', () => {
+    const won = writeArticle({ ...base, win: true, mate: { plies: 7, from: 95 }, readOutFrom: 97 });
+    expect(won.paragraphs.join('')).toContain(`${base.userName}は97手目に扇子を鳴らし、そこから一手も誤らなかった。`);
+    expect(writeArticle({ ...base, win: true, mate: { plies: 7, from: 95 } }).paragraphs.join('')).not.toContain('扇子');
+  });
   it('棋譜があれば、大駒を取った手と竜・馬を作った手を書く', () => {
     const moves = ['7g7f', '3c3d', '8h2b+', '3a2b'];
     const article = writeArticle({ ...base, win: true, plies: 4, moves, reason: 'resignation' });
