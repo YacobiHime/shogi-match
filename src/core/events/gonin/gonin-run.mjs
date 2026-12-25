@@ -12,9 +12,9 @@ export const GONIN_VERSION = 1;
 /** 1回の相手の数。最後はいつも大将。 */
 export const GONIN_SIZE = 5;
 /** 1人目から大将までの、おすすめの強さとのLvの差(7章の自己対局で決めた)。 */
-export const GONIN_OFFSETS = Object.freeze([-4, -2, 0, 1, 3]);
+export const GONIN_OFFSETS = Object.freeze([-5, -3, -2, -1, 1]);
 /** くせで弱くなる分・見えにくい分の足し引き(7章)。 @type {Readonly<Record<string, number>>} */
-export const QUIRK_OFFSETS = Object.freeze({});
+export const QUIRK_OFFSETS = Object.freeze({ check: 1, guard: 2, forward: 1 });
 /** 続けて同じ局面を出さない数。 */
 export const RECENT_STARTS = 10;
 /** 破った相手の印の並び(くせの7人と大将)。 */

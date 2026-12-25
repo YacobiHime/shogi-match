@@ -5,7 +5,7 @@
  *   node scripts/build/build-gonin-starts.mjs scan --part 0 --parts 2 --out <一時の置き場所>   # 1つ1〜2分。partごとに動かす
  *   node scripts/build/build-gonin-starts.mjs write --out <一時の置き場所>                      # 集めて書き出す
  *
- * 自己対局(scripts/calibrate/gonin-selfplay.mjs --mode balance)で片方に偏ると分かった局面は、EXCLUDEDに書いて外す。
+ * 自己対局(scripts/calibrate/gonin-selfplay.mjsのstarts)で片方に偏ると分かった局面は、EXCLUDEDに書いて外す。
  */
 import '../lib/ts-register.mjs';
 import fs from 'node:fs';
@@ -22,7 +22,12 @@ const { isKingAttacked, parseSfenState } = await import('../../src/core/rules/pi
 /** 選ぶ条件(5章の3)。 */
 const RULE = Object.freeze({ from: 44, to: 110, leftMin: 20, leftMax: 90, material: 4, cp: 200, perGame: 5, gap: 8, roughNodes: 40000, roughCp: 380, nodes: 300000 });
 /** 自己対局で、手番の側の勝率が3割より低いか7割より高かった局面のID。 @type {readonly string[]} */
-const EXCLUDED = Object.freeze([]);
+const EXCLUDED = Object.freeze([
+  // 手番の側の勝率が3割より低い
+  'd3ccb8c5', '3a42dfc3', 'efd9edf5', '2b92f504', '16f61f15', '01f79080', 'dfc44b5b', 'bbff23e1',
+  // 7割より高い
+  '6cdd35b2', '1f91d891', 'a90fda8e', '391ce4ef', '43df6c00', 'fa081056', 'aaad9bcb', '58dcebcc',
+]);
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);
@@ -97,10 +102,10 @@ function write() {
   const byGame = new Map();
   for (const row of rows) {
     const id = idOf(row.sfen);
-    if (EXCLUDED.includes(id)) continue;
     byGame.set(row.game, [...(byGame.get(row.game) ?? []), { ...row, id }]);
   }
-  const starts = [...byGame.keys()].sort((a, b) => a - b).flatMap((game) => spread(byGame.get(game)).map(({ id, title, ply, sfen }) => ({ id, game: title, ply, sfen: sfen.replace(/^sfen /, '') })));
+  // 外すのは選んだあと。先に外すと、まだ測っていない隣の局面で埋まる。
+  const starts = [...byGame.keys()].sort((a, b) => a - b).flatMap((game) => spread(byGame.get(game)).filter(({ id }) => !EXCLUDED.includes(id)).map(({ id, title, ply, sfen }) => ({ id, game: title, ply, sfen: sfen.replace(/^sfen /, '') })));
   const body = `// 五人抜きの始まりの局面(docs/design/gonin-nuki-design.mdの5章)。scripts/build/build-gonin-starts.mjsが作る。手で書き換えない。\n`
     + `// gameは元の対局の名前、plyはその何手目か。プレイヤーは、その局面で手番の側を持つ。\n`
     + `/** @type {readonly { id: string, game: string, ply: number, sfen: string }[]} */\n`
