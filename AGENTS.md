@@ -53,6 +53,7 @@
 | `UD:章` | `UI_Nintendo_Design.md` | `(UD:4-1 対局画面)` |
 | `U:章` | `UI_Nintendo_Implementation.md` | `(U:7-4 操作しやすさ)` |
 | `N:章` | `UI_Nintendo.md` | `(N:6-1)` |
+| `S:章` | `Game_Sound.md` | `(S:3 アタック強め)` |
 
 本文の最後の箇条は「設計はn章、README・AGENTS.md・検証記録を更新」のように、直した文書を書きます。
 
@@ -126,7 +127,7 @@
 | 展示とデータリセット | `src/core/save/exhibit-reset.mjs`・`data-reset.mjs`、`scripts/build/build-exhibit.mjs`。**新しい保存の鍵を足したら`RESET_GROUPS`かテストの`SETTING_KEYS`に入れる** | `exhibit-design.md`・`data-reset-design.md` |
 | 引き継ぎとGoogleアカウントの同期 | `src/core/save/save-transfer.mjs`・`save-cloud.mjs`・`cloud-sync.mjs`、`src/composables/useCloudSync.ts`・`auth.html` | `save-transfer-design.md`・`cloud-sync-design.md` |
 | 遊んでいる人の数・開発者への意見 | `src/core/save/play-stats.mjs`・`feedback.mjs`、`firestore.rules`（種類を足したらルールも直す） | `play-stats-design.md`・`feedback-design.md` |
-| 効果音 | `src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`、`src/audio/sfx-audio.ts` | `sound-design.md` |
+| 効果音 | `src/core/effects/celebration-sound.mjs`・`ui-sound.mjs`、`src/audio/sfx-audio.ts`、試作は`scripts/sfx-gen/synth.py` | `sound-design.md`・理論は`nintendo-design/Game_Sound.md` |
 | iframe・ノベル連携 | `src/embed/novel-bridge.ts`、`integrations/shogi-rpg.js` | — |
 | 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/build/polish-commas.py` | `text-polish-design.md` |
 | 手動検証の記録 | — | `yakobihime-opening-guide-verification.md` |
@@ -150,10 +151,11 @@
 - ゲームデザインやUIデザインに関わる作業では、**必ず**`docs/nintendo-design/`の文書を読んでから始めます。小さな修正でも省きません。
   - 対象は、遊び・演出・ご褒美・難易度・教え方・やこび姫の台詞と、画面の配置・操作・ボタン・文言・色・アニメーションを、新しく作る・変える・直す作業すべてです。
   - 設計する（何を作るか決める）ときは`*_Design.md`、コードを書くときは`*_Implementation.md`を読みます。両方に当たる作業では両方を読みます。
-  - 文書は次の5つです。
+  - 文書は次の6つです。
     - `Game_Nintendo_Design.md`と`Game_Nintendo_Implementation.md`：遊び・演出・ご褒美・難易度・教え方
     - `UI_Nintendo_Design.md`と`UI_Nintendo_Implementation.md`：画面・操作・文言
     - `UI_Nintendo.md`：UI論の根拠と出典
+    - `Game_Sound.md`：効果音の理論と、このゲームでの作り方（効果音を作る・選ぶ・鳴らす場所を決めるときに読む）
 - 設計を決めたら、どの原則に基づいたかを、設計文書（`docs/design/`）か、コミットの本文に書きます。新しい遊びや画面は、`Game_Nintendo_Design.md`の「機能設計メモのテンプレート」の形で設計文書に残します。
 - 実装したら、`*_Implementation.md`の「実装後のチェックリスト」で確かめます。
 - これらの文書にある時間や段階の数値は初期値です。触って調整したら、文書の表も直します。
@@ -323,18 +325,18 @@ git diff --check
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームのはじめの形は「今までの形」（2026-12-24。新しい形はまだ見づらいので、選んだ人だけ。9-24）。新しい形の見づらい所は、ユーザーに聞いてから直す。
 - 新しい形のホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
-- 効果音: 手元のGPUのStable Audio Openで作った音のうち、使えるのは扇子と戸の2つだけだった（2026-12-25、ユーザーが聞いた結果）。鈴・琴・木・太鼓の音は、楽器の鳴り方を計算する`scripts/sfx-gen/synth.py`で22種類を2案ずつ試作し、ユーザーが選ぶのを待っている（`docs/design/sound-design.md`の7章）。選ばれるまでゲームには入れない。
+- 効果音（2026-12-25にユーザーが聞いて決めた）: お祝い・札を選ぶ・伸びの音は**いまのまま**。決める・うまくいかなかった・技・ノベルの衝撃ときらり・開幕の太鼓は、`scripts/sfx-gen/synth.py`の選ばれた案に替える（まだゲームに入れていない）。扇子と戸はStable Audio Openの音を使う（ファイルを待っている）。お知らせ・拍子木・王手・成るは全部だめだったので3案ずつ作り直し、答えを待っている。`docs/design/sound-design.md`の8章、理論は`docs/nintendo-design/Game_Sound.md`。
 - 雀魂とアワーノーツを参考にした案（D・E・H・J・K）は、2026-12-23にユーザーが全部作ると決めた（`docs/design/jantama-reference-design.md`の3章・16章）。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
 ### 最近の依頼
 
+- 2026-12-25: 効果音の理論を調べてまとめ、だめだった4つの音を作り直した（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の8章）。
 - 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
 - 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。
 - 2026-12-24: 大盤解説会を棋士の1年の観戦と高校の団体戦の仲間の局でも開き、もらった色紙を名鑑の欄に出した（`docs/design/board-commentary-event-design.md`の9章）。
-- 2026-12-24: 遊びの札の1行を「行くと何ができるか」に書き直した（`docs/design/home-roadmap-design.md`の10-9）。
 
 ### 次の候補
 
