@@ -187,5 +187,5 @@ export const DOT_TEXTS = Object.freeze({
   small: `${SHORT_TEXTS}${PHASE_TEXTS.map(({ top }) => top).join('')}${GAME_TEXTS}0123456789まで延期中${WEEKDAYS.join('')}曜日に対局今日が対局日月まで指せる指せるのは今日が最後次は次の期は結果を見る`,
   big22: `${GAME_TEXTS}!!あと日あした今日まで勝ち負け${Object.values(TODAY_EVENTS).flatMap(({ stepBig }) => Object.values(stepBig)).join('')}`,
   big17: '分身が指した一発勝負!!',
-  big20: `七番勝負三番勝負 ${GAME_TEXTS}${SHORT_TEXTS}日程と道のりほかの棋士の結果分身が勝ち負け今日の対局ペア将棋杯今週のお祭り判子帳`,
+  big20: `七番勝負三番勝負 ${GAME_TEXTS}${SHORT_TEXTS}日程と道のりほかの棋士の結果分身が勝ち負け今日の対局ペア将棋杯今週のお祭り判子帳五人抜き`,
 });

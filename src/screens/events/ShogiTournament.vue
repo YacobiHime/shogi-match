@@ -152,6 +152,12 @@
                 <span class="shogi-title__label">今週のお祭り</span>
                 <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.weekly" :record="weeklyNote" /></small>
               </button>
+              <!-- 五人抜き(docs/design/gonin-nuki-design.md)。ホームの上のシートで開く。 -->
+              <button type="button" class="shogi-title__tile" data-tournament="gonin" @click="emit('gonin')">
+                <HomeIcon class="shogi-title__icon" name="gonin" />
+                <span class="shogi-title__label">五人抜き</span>
+                <small class="shogi-title__desc"><PlayNote :trait="PLAY_TRAITS.gonin" :record="goninNote" /></small>
+              </button>
               <!-- 詰将棋解答選手権(docs/design/jantama-reference-design.mdの21章)。 -->
               <button v-if="tsumeComponent" type="button" class="shogi-title__tile" data-tournament="tsume" @click="screen = 'tsume'">
                 <svg class="shogi-title__icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
@@ -1303,6 +1309,8 @@ const props = defineProps({
   pairNote: { type: String, default: "" },
   /** 今週のお祭りの札の記録(今週の決まりと、判子の数)。 */
   weeklyNote: { type: String, default: "" },
+  /** 五人抜きの札の記録。 */
+  goninNote: { type: String, default: "" },
   /** 棋士の道の4つの駅(core/pro-year/pro-road.mjs)。大会の選択に帯で出す。 */
   proRoad: { type: Object as PropType<ReturnType<typeof import("../../core/pro-year/pro-road.mjs").proRoad> | null>, default: null },
   /**
@@ -1474,6 +1482,7 @@ const emit = defineEmits<{
   today: [];
   pair: [];
   weekly: [];
+  gonin: [];
   /** 近くの遊びだけ・全部を切り替える。 */
   "view-all": [all: boolean];
   /** 大会の選択へ戻った(homeSelectのとき)。やめた・戻したときは、その一言を渡す。 */
@@ -1584,6 +1593,7 @@ function chooseNear(id: string) {
   else if (id === "today") emit("today");
   else if (id === "pair") emit("pair");
   else if (id === "weekly") emit("weekly");
+  else if (id === "gonin") emit("gonin");
 }
 /** 棋士の道の駅。師匠の1年は別の画面なので、対局画面に開いてもらう。 */
 function chooseRoad(id: string) {

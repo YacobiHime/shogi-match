@@ -4,7 +4,7 @@
  *   node scripts/calibrate/gonin-selfplay.mjs --quirk check --user 20 --seconds 60 [--level 20] [--cards silver,hint] [--seed 1]
  *
  * --quirk くせのID(bossはくせなし)。--level 相手のLv(省くとあなたと同じ)。--cards 使う札(駒の札だけが盤に効く。CPUは閃きと待ったを使わない)。
- * startsは局面ごとの[対局, 手番の側の勝ち]。結果は1行のJSON。いくつも並べて測るときは、1つずつ別のプロセスで動かす。
+ * --loss くせのために損をしてよい点数(省くと本番と同じ)。startsは局面ごとの[対局, 手番の側の勝ち]。結果は1行のJSON。いくつも並べて測るときは、1つずつ別のプロセスで動かす。
  */
 import '../lib/ts-register.mjs';
 import { Position } from 'tsshogi';
@@ -19,7 +19,7 @@ const { comparableScore } = await import('../../src/core/ai/move-selection.mjs')
 const { strengthValueOfLevel } = await import('../../src/core/events/pair/pair-think.mjs');
 const { GONIN_STARTS } = await import('../../src/data/gonin-starts.mjs');
 const { applyCards } = await import('../../src/core/events/gonin/gonin-cards.mjs');
-const { bendMove, quirkMoves } = await import('../../src/core/events/gonin/gonin-quirks.mjs');
+const { QUIRK_LOSS, bendMove, quirkMoves } = await import('../../src/core/events/gonin/gonin-quirks.mjs');
 
 const option = (name, fallback) => {
   const index = process.argv.indexOf(`--${name}`);
@@ -28,6 +28,7 @@ const option = (name, fallback) => {
 const quirk = option('quirk', 'boss');
 const user = Number(option('user', 20));
 const rival = Number(option('level', user));
+const lossLimit = Number(option('loss', QUIRK_LOSS));
 const cards = option('cards', '').split(',').filter(Boolean);
 const until = Date.now() + Number(option('seconds', 60)) * 1000;
 /** この手数を過ぎたら、差が大きく開いた対局をそこで決める(長い投了待ちを省く)。 */
@@ -46,7 +47,7 @@ async function cpuMove(level, blunders, sfen, moves, history, random, habit) {
     total.turns += 1;
     const fits = quirkMoves(habit, sfen, moves);
     if (fits.length) total.chances += 1;
-    const next = await bendMove({ quirk: habit, sfen, moves, chosen, history, random, candidates: read.candidates, research: (list, { nodes, multiPv }) => search(engine, sfen, { nodes, multiPv, searchMoves: list }) });
+    const next = await bendMove({ quirk: habit, sfen, moves, chosen, history, random, candidates: read.candidates, lossLimit, research: (list, { nodes, multiPv }) => search(engine, sfen, { nodes, multiPv, searchMoves: list }) });
     if (next) total.bent += 1;
     if (fits.includes(next?.move ?? chosen)) total.shown += 1;
     return next?.move ?? chosen;
@@ -112,7 +113,7 @@ while (Date.now() < until) {
 }
 const share = (count, of) => (of ? Math.round(count / of * 100) : 0);
 console.log(JSON.stringify({
-  quirk, user, rival, cards, games: total.games, wins: total.wins, draws: total.draws,
+  quirk, user, rival, cards, lossLimit, games: total.games, wins: total.wins, draws: total.draws,
   winRate: Math.round((total.wins + total.draws / 2) / total.games * 100), averagePlies: Math.round(total.plies / total.games),
   // くせに合う手があった割合・くせで手を替えた割合・合う手を指した割合(合う手があったうち)。
   chance: share(total.chances, total.turns), bent: share(total.bent, total.turns), shown: share(total.shown, total.chances), starts,

@@ -1535,11 +1535,11 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。
       "opening-maker", "tournament", "note", "reference-dex", "opening-dex", "tutorial", "problem-set", "brain-training", "disciple", "story", "research",
-      "today", "pair", "weekly", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
+      "today", "pair", "weekly", "gonin", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab",
       // 対局画面と対局準備。
       "dex-shelf", "team-peek", "suspend-confirm", "resign-confirm", "plan-sheet", "analysis-menu", "settings", "greeting", "pregame-picker", "pregame", "guided-review", "analysis",
     ]);
-    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pair", "weekly", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
+    expect(rows.filter(({ on }) => on === "home").map(({ id }) => id)).toEqual(["today", "pair", "weekly", "gonin", "pro-road", "home-menu", "home-dress", "home-viewing", "home-tab"]);
     // ブラウザの戻るも同じ一覧を読む。
     expect(source).toMatch(/useBackNavigation\(\{ enabled: props\.showHome, canGoBack: screens\.canGoBack, goBack: screens\.back \}\);/);
   });
@@ -1574,7 +1574,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/data-tournament="today" @click="emit\('today'\)"/);
     // 大会の画面を持たないので、終局後はホームへ。日付は対局した日を記録する。
-    expect(source).toMatch(/const backToTournament = [^;]*&& !todayGame\.value && !backToPair && !backToWeekly;/);
+    expect(source).toMatch(/const backToTournament = [^;]*&& !todayGame\.value && !backToPair && !backToWeekly && !backToGonin;/);
     expect(source).toMatch(/today: localDay\(\),\s*pair: pairMatch\.tally\.value,\s*\}\);/);
     // 日付を進めるのは、保存を読み直したあと、ホームが開いているときだけ。
     expect(source).toMatch(/onMounted\(\(\) => \{[\s\S]*?if \(homeOpen\.value\) todayMatch\.sync\(\);/);
@@ -1627,6 +1627,18 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     // お祭りの判子は、名場面の理由にしない。
     expect(source).toMatch(/milestone: weeklyGame\.value \? null : finishMilestone/);
     expect(source).toMatch(/if \(backToWeekly\) weeklyFestival\.open\(\);/);
+  });
+
+  it("五人抜きは、負けたら1人目からすぐやり直し、くせと助けの数は五人抜きだけに効く(docs/design/gonin-nuki-design.md)", () => {
+    expect(source).toMatch(/data-tournament="gonin" @click="gonin\.open\(\)"/);
+    expect(source).toMatch(/else if \(id === "gonin"\) gonin\.open\(\);/);
+    expect(source).toMatch(/if \(backToGonin\) gonin\.open\(\);/);
+    expect(source).toMatch(/goninGame && ryuoGame\.outcome === 'loss'[^>]*@click="replayGonin">もう一度、1人目から/);
+    expect(source).toMatch(/function replayGonin\(\) \{\s*leaveFinishedMatch\(\{ toHome: true \}\);\s*startGonin\(\);/);
+    // くせは、手が決まったあとの1か所だけ。ほかの対局では空で、何もしない。
+    expect(source.match(/bendMove\(/g)).toHaveLength(1);
+    expect(source).toMatch(/const quirk = goninGame\.value && usi \? tournamentSeasonOf\(ryuoGame\.value\)\?\.pending\?\.quirk \?\? "" : "";\s*if \(quirk\) \{/);
+    expect(source.match(/const goninHelp = goninGame\.value \? /g)).toHaveLength(2);
   });
 
   it("どの大会も、確認を挟んで同じ流れで始め、中断した対局は同じ大会の画面から再開する", () => {

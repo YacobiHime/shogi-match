@@ -27,7 +27,7 @@ mkdirSync(options.out, { recursive: true });
 const event = (id) => `[data-tournament="${id}"]`;
 const station = (id) => `[data-road-station="${id}"]`;
 const SCREENS = [
-  ['ノート', 'note', ''], ['竜王戦', 'play', event('ryuo')], ['名人戦', 'play', event('meijin')], ['今日の対局', 'play', event('today')], ['お祭り', 'play', event('weekly')],
+  ['ノート', 'note', ''], ['竜王戦', 'play', event('ryuo')], ['名人戦', 'play', event('meijin')], ['今日の対局', 'play', event('today')], ['お祭り', 'play', event('weekly')], ['五人抜き', 'play', event('gonin')],
   ['ペア将棋', 'play', event('pair')], ['団体戦', 'play', event('team')], ['解答選手権', 'play', event('tsume')], ['研修会', 'play', station('kenshukai')],
   ['奨励会', 'play', station('shoreikai')], ['棋士の1年', 'play', station('pro-year')], ['師匠の1年', 'play', station('disciple')], ['対局準備', 'play', '[data-play-match]'],
   ['教室', 'learn', '=将棋教室'], ['問題集', 'learn', '=問題集'], ['脳トレ', 'learn', '=脳トレ'],

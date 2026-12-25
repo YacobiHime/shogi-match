@@ -12,10 +12,11 @@ describe('育つ景色', () => {
   it('はじめは3つだけで、対局の数で1つずつ増え、次のきっかけを言う', () => {
     expect(nearPlays()).toEqual({ near: [...NEAR_START], open: false, ahead: { id: 'pair', hint: 'あと1局指すと、近くに見えるよ' } });
     expect(nearPlays({ games: 1 })).toMatchObject({ near: ['ryuo', 'match', 'story', 'pair'], ahead: { id: 'weekly', hint: 'あと2局指すと、近くに見えるよ' } });
-    expect(nearPlays({ games: 3 })).toMatchObject({ near: ['ryuo', 'match', 'story', 'pair', 'weekly'], ahead: { id: 'today' } });
-    expect(nearPlays({ games: 4, ryuoPlayed: true }).ahead).toEqual({ id: 'team', hint: 'あと2局指すと、近くに見えるよ' });
+    expect(nearPlays({ games: 3 })).toMatchObject({ near: ['ryuo', 'match', 'story', 'pair', 'weekly'], ahead: { id: 'gonin', hint: 'あと2局指すと、近くに見えるよ' } });
+    expect(nearPlays({ games: 5 })).toMatchObject({ near: ['ryuo', 'match', 'story', 'pair', 'weekly', 'gonin'], ahead: { id: 'today' } });
+    expect(nearPlays({ games: 5, ryuoPlayed: true }).ahead).toEqual({ id: 'team', hint: 'あと1局指すと、近くに見えるよ' });
     const grown = nearPlays({ games: 6, ryuoPlayed: true });
-    expect(grown.near).toHaveLength(7);
+    expect(grown.near).toHaveLength(8);
     expect(grown.ahead).toEqual({ id: 'meijin', hint: '竜王戦の期を終えると、全部見えるよ' });
   });
 
@@ -25,14 +26,14 @@ describe('育つ景色', () => {
     expect(nearPlays({ problemsSolved: 10 }).near).toContain('tsume');
   });
 
-  it('期を終えるか8つ見えたら、全部を見せる', () => {
+  it('期を終えるか9つ見えたら、全部を見せる', () => {
     expect(nearPlays({ seasonDone: true })).toEqual({ near: [...NEAR_ORDER], open: true, ahead: null });
     expect(nearPlays({ games: 6, ryuoPlayed: true, problemsSolved: 10 }).open).toBe(true);
   });
 
   it('近くにない遊びの数は、棋士の道を4つに数える', () => {
-    expect(farCount(NEAR_START)).toBe(10);
-    expect(farCount(NEAR_START, NEAR_ORDER.filter((id) => id !== 'match' && id !== 'story'))).toBe(10);
+    expect(farCount(NEAR_START)).toBe(11);
+    expect(farCount(NEAR_START, NEAR_ORDER.filter((id) => id !== 'match' && id !== 'story'))).toBe(11);
     expect(farCount(NEAR_ORDER)).toBe(0);
   });
 

@@ -12,7 +12,7 @@ export const GONIN_BOSS = 'boss';
 /** くせに合う手に替える割合。はっきり見えるくらい強く出す(D:4-7)。 */
 export const QUIRK_RATE = 0.7;
 /** 選んだ手より、ここまで悪くてもくせを出す(歩=100)。 */
-export const QUIRK_LOSS = 350;
+export const QUIRK_LOSS = 700;
 /** 合う手だけの読み直しの量。長くて0.2秒。 */
 export const QUIRK_SEARCH = Object.freeze({ nodes: 12000, maxTimeMs: 200, multiPv: 4 });
 /** 自分の最近の手と同じ手は、くせでは選ばない(同じ王手をくり返して千日手にしない)。 */
@@ -69,11 +69,12 @@ export function quirkMoves(quirk, sfen, moves) {
  * @param {{
  *   quirk: string | null | undefined, sfen: string, moves: readonly string[], chosen: string,
  *   candidates: readonly QuirkCandidate[], history?: readonly string[], random?: () => number,
+ *   lossLimit?: number,
  *   research: (moves: string[], options: { nodes: number, maxTimeMs: number, multiPv: number }) => Promise<{ candidates?: readonly QuirkCandidate[] } | null>,
- * }} input candidatesはこの手番の読みの候補、historyは対局の手(最後が直前の相手の手)、researchは手を絞った短い読み直し
+ * }} input candidatesはこの手番の読みの候補、historyは対局の手(最後が直前の相手の手)、researchは手を絞った短い読み直し、lossLimitは損をしてよい点数(強さを測るときだけ変える)
  * @returns {Promise<QuirkCandidate | null>}
  */
-export async function bendMove({ quirk, sfen, moves, chosen, candidates, history = [], random = Math.random, research }) {
+export async function bendMove({ quirk, sfen, moves, chosen, candidates, history = [], random = Math.random, research, lossLimit = QUIRK_LOSS }) {
   if (!quirk || !GONIN_QUIRKS.includes(quirk) || !chosen || random() >= QUIRK_RATE) return null;
   const own = history.filter((_, index) => (history.length - index) % 2 === 0).slice(-REPEAT_WINDOW);
   const fits = quirkMoves(quirk, sfen, moves);
@@ -96,9 +97,9 @@ export async function bendMove({ quirk, sfen, moves, chosen, candidates, history
   };
   if (Math.abs(scoreOf(candidates, chosen) ?? 0) > 90000) return null;
   const near = best(candidates);
-  if (near) return near.loss <= QUIRK_LOSS ? near.item : null;
+  if (near) return near.loss <= lossLimit ? near.item : null;
   // 候補に合う手がなければ、選んだ手と合う手だけを短く読み直して、同じ物差しで比べる。
   const again = await research([chosen, ...allowed], { ...QUIRK_SEARCH });
   const next = again?.candidates ? best(again.candidates) : null;
-  return next && next.loss <= QUIRK_LOSS ? next.item : null;
+  return next && next.loss <= lossLimit ? next.item : null;
 }

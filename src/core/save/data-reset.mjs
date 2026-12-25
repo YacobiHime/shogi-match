@@ -27,7 +27,7 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}ryuo-watch:v1`, `${Y}meijin-season`, `${Y}meijin-career`, `${Y}shoreikai:v1`, `${Y}kenshukai:v1`,
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
-      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`, `${Y}hanane-rivalry:v1`, `${Y}today-match:v1`, `${Y}pair:v1`, `${Y}weekly:v1`,
+      `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`, `${Y}hanane-rivalry:v1`, `${Y}today-match:v1`, `${Y}pair:v1`, `${Y}weekly:v1`, `${Y}gonin:v1`,
     ]),
     snapshots: "tournament",
   }),
@@ -182,6 +182,11 @@ export const TOURNAMENT_PARTS = Object.freeze([
     id: "tournament:weekly", label: "今週のお祭り", summary: "今週のお祭りの判子",
     erases: "今週のお祭りの判子と決まりごとの勝ち数、お祭りの中断した対局", keeps: PART_KEEPS,
     keys: Object.freeze([`${Y}weekly:v1`]), snapshots: "tournament", events: Object.freeze(["weekly"]),
+  }),
+  Object.freeze({
+    id: "tournament:gonin", label: "五人抜き", summary: "五人抜きの途中と記録",
+    erases: "五人抜きの途中・最高の人数・破った相手の印、五人抜きの中断した対局", keeps: PART_KEEPS,
+    keys: Object.freeze([`${Y}gonin:v1`]), snapshots: "tournament", events: Object.freeze(["gonin"]),
   }),
   Object.freeze({
     id: "tournament:tsume", label: "詰将棋選手権", summary: "詰将棋解答選手権の自己ベストと優勝の回数",

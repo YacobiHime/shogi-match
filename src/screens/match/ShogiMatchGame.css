@@ -4077,6 +4077,8 @@
   grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
   gap: 0.65em;
 }
+/* 五人抜きのやり直しは字が長いので、1段を使う。 */
+.shogi-game__result-actions [data-gonin-replay] { grid-column: 1 / -1; }
 .shogi-game__result-actions button {
   /* 幅が足りないときは、1字だけ次の行に残さず、言葉の切れ目で折る。 */
   word-break: auto-phrase;
@@ -6278,6 +6280,10 @@
 .shogi-play__pair .shogi-play__card .home-icon { grid-area: icon; width: 2.2em; height: 2.2em; }
 .shogi-play__pair .shogi-play__name { grid-area: name; font-size: min(1.1em, 11cqi); }
 .shogi-play__pair .shogi-play__card small { grid-area: note; }
+/* 3枚の行(団体戦・詰将棋選手権・五人抜き)は、アイコンを上に置く。 */
+.shogi-game .shogi-play__pair--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shogi-game .shogi-play__pair--three .shogi-play__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "name" "note"; justify-items: center; padding: 0.4em 0.3em; text-align: center; }
+.shogi-game .shogi-play__pair--three .shogi-play__name { font-size: min(1.05em, 14.5cqi); }
 .shogi-game .shogi-play__card--big {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "icon name" "icon note";
@@ -6367,6 +6373,10 @@
 .shogi-game .shogi-home--low .shogi-play__card--big { row-gap: 0; padding-block: 0.3em; }
 .shogi-home--low .shogi-play__card--big small { line-height: 1.25; }
 .shogi-home--low .shogi-play__pair { grid-row: 4; }
+/* 背が低いので、3枚の行もアイコンを左に置く。 */
+.shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__card { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon note"; column-gap: 0.4em; }
+.shogi-game .shogi-home--low .shogi-play__pair--three .home-icon { width: 1.6em; height: 1.6em; }
+.shogi-game .shogi-home--low .shogi-play__pair--three .shogi-play__name { font-size: max(12px, min(1em, 11cqi)); }
 .shogi-home--low .shogi-play__head:nth-of-type(n + 2),
 .shogi-home--low .shogi-play__road,
 .shogi-home--low .shogi-play__pair--last { grid-column: 2; }

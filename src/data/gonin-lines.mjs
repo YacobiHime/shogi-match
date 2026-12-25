@@ -10,8 +10,8 @@
 export const GONIN_RIVAL_WORDS = Object.freeze({
   check: { name: '王手が好きな人', short: '王手', habit: '王手ができるなら、かけてくる', tip: '王手に使った駒を、いただこう！' },
   grab: { name: '何でも取る人', short: '取る', habit: '取れる駒は、損でも取る', tip: 'わざと取らせて、その隙に寄せよう！' },
-  major: { name: '大駒を手放さない人', short: '逃げる', habit: '飛車と角が狙われたら、必ず逃げる', tip: '飛車や角を追えば、手がかせげるよ' },
-  swing: { name: '大駒を振り回す人', short: '大駒', habit: '飛車と角ばかり動かす', tip: '相手の金と銀は、遊んでいるかも。そこがねらい目だよ' },
+  major: { name: '大駒が命の人', short: '逃げる', habit: '飛車と角が狙われたら、必ず逃げる', tip: '飛車や角を追えば、手がかせげるよ' },
+  swing: { name: '大駒好きの人', short: '大駒', habit: '飛車と角ばかり動かす', tip: '相手の金と銀は、遊んでいるかも。そこがねらい目だよ' },
   drop: { name: 'すぐ打つ人', short: '打つ', habit: '持ち駒を、すぐ使ってしまう', tip: '相手の持ち駒が切れるのを待とう' },
   guard: { name: '受けばかりの人', short: '受け', habit: '玉のまわりを固める', tip: '攻めてこないよ。ゆっくり準備しよう' },
   forward: { name: '下がらない人', short: '前へ', habit: '駒を後ろへ引かず、前へ出てくる', tip: '前に出た駒の、後ろが空くよ' },
@@ -43,6 +43,8 @@ export const GONIN_TEXT = Object.freeze({
   rule: ['終盤だけの5連戦。相手には、1人ずつくせがあるよ。', '勝つと札を1枚。どの相手に使うかは、あなたしだい。負けたら1人目からだよ。'],
   /** @param {number} wins */
   count: (wins) => `${wins}人抜き`,
+  /** 1人目に負けたとき。0人とは言わない。 */
+  first: '1人目が手ごわかった',
   cleared: '五人抜き！',
   clearedSub: '大将を破った',
   clean: '札を1枚も使わずに、五人抜き！',

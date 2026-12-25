@@ -65,7 +65,7 @@ function pendingOf(run) {
     start: { sfen: start.sfen, base: start.sfen, color: start.sfen.split(' ')[1] === 'w' ? 'white' : 'black', label: GONIN_TITLE, from: GONIN_TEXT.from(start) },
     cards: [], locked: false, help: { ...GONIN_BASE_HELP }, sight: false,
     label: `${GONIN_TITLE}　${quirk === GONIN_BOSS ? GONIN_RIVAL_WORDS.boss.name : `${no + 1}人目`}`, eventText: GONIN_TITLE,
-    stakes: { goal: '', boss: quirk === GONIN_BOSS, final: false }, coachLine: words.tip,
+    stakes: { goal: words.habit, boss: quirk === GONIN_BOSS, final: false }, coachLine: words.tip,
   };
 }
 

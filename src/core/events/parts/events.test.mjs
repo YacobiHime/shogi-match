@@ -10,6 +10,7 @@ import { createTeamRun, emptyTeamCareer, teamRunView } from '../team/team-battle
 import { createTodayMatch, describeToday } from '../today/today-match.mjs';
 import { beginPair, describePair, emptyPairState } from '../pair/pair-cup.mjs';
 import { beginWeekly, emptyWeekly, syncWeek } from '../weekly/weekly-match.mjs';
+import { beginGonin, emptyGonin, takeCards } from '../gonin/gonin-run.mjs';
 import { advanceToNextGame, createProYear, proYearView } from '../../pro-year/pro-year.mjs';
 
 const roster = createRoster({ seed: 11, userGroup: 6 });
@@ -26,10 +27,11 @@ const STATES = {
   today: () => createTodayMatch({ weekday: 6, today: '2026-12-26', roster, world: { difficulty: 9, world: 20 }, userLevel: 20, seed: 7 }),
   pair: () => beginPair(emptyPairState(), { kind: 'cup', partner: 'yakobihime', roster, world: { difficulty: 9, world: 20 }, userLevel: 20, seed: 7 }),
   weekly: () => beginWeekly(syncWeek(emptyWeekly(), { today: '2026-12-23', roster }), { slot: 'even', roster, base: 9, seed: 7 }),
+  gonin: () => beginGonin(emptyGonin(), { base: 9, seed: 7 }),
 };
 const VIEWS = {
   ryuo: describeSeason, meijin: describeMeijinSeason, shoreikai: (state) => describeShoreikai(state.run), kenshukai: (state) => describeKenshukai(state.run),
-  team: (state) => teamRunView(state.current), 'pro-year': proYearView, today: describeToday, pair: describePair, weekly: (state) => state,
+  team: (state) => teamRunView(state.current), 'pro-year': proYearView, today: describeToday, pair: describePair, weekly: (state) => state, gonin: (state) => state.run,
 };
 const context = { playerName: 'やこび', userLevel: 20, ply: 80, today: '2026-12-26' };
 
@@ -75,8 +77,8 @@ describe('大会の部品(docs/design/tournament-parts-design.md)', () => {
     expect(result.replay).toBe(true);
     const after = part.season(result.state).pending;
     expect(after.opponentId).toBe(before.opponentId);
-    // 研修会の駒落ちは、手合いが変わらないので先後もそのまま。
-    if (before.handicap) expect(after.color).toBe(before.color);
+    // 研修会の駒落ちと、途中の局面から始める五人抜きは、手合いが変わらないので先後もそのまま。
+    if (before.handicap || event === 'gonin') expect(after.color).toBe(before.color);
     else expect(after.color).not.toBe(before.color);
   });
 
@@ -123,6 +125,28 @@ describe('大会の部品(docs/design/tournament-parts-design.md)', () => {
 });
 
 describe('大会ごとの結果', () => {
+  it('五人抜き: 勝てば札を選ぶ番、大将に勝つと判子、負けたら何人抜いたかだけを言う', () => {
+    const { gonin } = EVENT_PARTS;
+    const start = STATES.gonin();
+    const won = gonin.record(start, 'win', context);
+    expect(won).toMatchObject({ line: '1人抜き！', milestone: null });
+    expect(gonin.ending(won.state.run, won.state)).toMatchObject({ back: '札を選ぶ', done: false });
+    const lost = gonin.record(start, 'loss', context);
+    expect(lost.line).toBe('1人目が手ごわかった');
+    expect(gonin.ending(lost.state.run, lost.state)).toMatchObject({ back: '五人抜きへ戻る', done: true });
+    // 千日手は、同じ局面・同じ札のまま。札は選び直せない。
+    const again = gonin.record(start, 'draw', context).state.run.pending;
+    expect(again).toEqual({ ...start.run.pending, locked: true });
+    let state = start;
+    let last = won;
+    for (let no = 0; no < 5; no += 1) {
+      last = gonin.record(state, 'win', context);
+      state = last.state.run.phase === 'card' ? takeCards(last.state, last.state.run.offer.cards.filter((id) => id !== 'stake').slice(0, 1)) : last.state;
+    }
+    expect(last).toMatchObject({ line: '札を1枚も使わずに、五人抜き！', milestone: { weight: 'big', title: '五人抜き！' } });
+    expect(gonin.season(state).pending).toBeNull();
+  });
+
   /** 同じ結果で、次の一局がなくなるまで指す。 */
   const playOut = (event, outcome) => {
     const part = EVENT_PARTS[event];
