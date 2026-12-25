@@ -84,15 +84,16 @@ async function scanDrops(turns, scan, stopped) {
     const spots = [...new Set(Array.from({ length: count }, (_, index) => span[Math.round(index * (span.length - 1) / Math.max(1, count - 1))]))];
     for (const ply of spots) await readAt(ply);
     const windows = spots.slice(1).map((to, index) => ({ from: spots[index], to }))
-      .filter(({ from, to }) => rates.has(from) && rates.has(to))
+      .filter(({ from, to }) => (rates.get(from) ?? 0) >= LESSON_MIN_RATE && rates.has(to))
       .map(({ from, to }) => ({ from, to, drop: /** @type {number} */ (rates.get(from)) - /** @type {number} */ (rates.get(to)) }))
       .sort((a, b) => b.drop - a.drop).slice(0, SCAN_WINDOWS);
     for (const { from, to } of windows) for (let ply = from + 2; ply < to; ply += 2) await readAt(ply);
   };
   const start = Math.floor(turns.length * (1 - LESSON_SCAN_SHARE));
-  await scanSpan(turns.slice(start), LESSON_SCAN_POINTS);
   // 後ろ6割の始まりで、もう苦しかったら、分かれ目はその前にある。
+  await readAt(turns[start]);
   if ((rates.get(turns[start]) ?? 50) < LESSON_MIN_RATE) await scanSpan(turns.slice(0, start + 1), LESSON_SCAN_POINTS / 2);
+  else await scanSpan(turns.slice(start), LESSON_SCAN_POINTS);
   return dropsOf([...rates].sort((a, b) => a[0] - b[0]));
 }
 
@@ -144,7 +145,8 @@ export async function findLessonPoint({ moves, first, rates, compact = false, sf
   for (const { ply } of drops.slice(0, LESSON_CANDIDATES)) {
     if (stopped()) break;
     const played = moves[ply];
-    const before = await read(ply, '', { nodes: nodes.deep, maxTimeMs: left() });
+    // 残りの時間を、指す前と指したあとで分ける(遅い端末でも、1か所は必ず読み終える)。
+    const before = await read(ply, '', { nodes: nodes.deep, maxTimeMs: left() / 2 });
     const best = before?.pv?.[0] ?? '';
     if (!best || best === played || stopped()) continue;
     const after = await read(ply, played, { nodes: nodes.deep, maxTimeMs: left() });

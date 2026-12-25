@@ -125,6 +125,12 @@ onBeforeUnmount(() => observer?.disconnect());
 .shogi-game .lesson__play { min-height: 52px !important; border: 0; color: #172632; background: #f1a54c; font-size: 1.05rem !important; }
 .shogi-game .lesson__close { border: 2px solid rgba(255, 252, 244, 0.45); color: #fffcf4; background: transparent; }
 .shogi-game .lesson__buttons button:focus-visible { outline: 3px solid #fffcf4; outline-offset: 2px; }
+/* 背の低いスマホは、ボタンを1列に並べて盤を広げる。それでも入りきらない高さなら、ボタンを下に残して送る。 */
+@media (orientation: portrait) and (max-height: 720px) {
+  .shogi-game .lesson__panel--board .lesson__buttons {
+    position: sticky; bottom: -0.8rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-bottom: -0.8rem; padding: 0.2rem 0 0.8rem; background: #1d303f;
+  }
+}
 /* 横向きのスマホは、盤の横に文とボタンを並べる。 */
 @media (orientation: landscape) and (max-height: 560px) {
   .shogi-game .lesson__panel--board {

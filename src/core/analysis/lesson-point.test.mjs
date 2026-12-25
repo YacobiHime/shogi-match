@@ -75,6 +75,10 @@ describe('感想戦の1か所', () => {
     // 1か所を読み終えたところで時間切れ。読めた分で答える
     expect((await findLessonPoint({ ...base, now: () => clock, rates: ratesWith({ 20: 15, 40: 30 }), read }))?.ply).toBe(41);
     expect(read).toHaveBeenCalledTimes(2);
+    // 遅い端末で、渡した時間を使い切っても、1か所は読み終える
+    let slow = 0;
+    const slowly = async (_, played, { maxTimeMs }) => { slow += maxTimeMs; return played ? cp(900) : cp(300, ['2g2f']); };
+    expect((await findLessonPoint({ ...base, now: () => slow, rates: ratesWith({ 20: 15, 40: 30 }), read: slowly }))?.ply).toBe(41);
     let stop = false;
     const stopping = vi.fn(async (_, played) => { stop = true; return played ? cp(900) : cp(300, ['2g2f']); });
     expect(await findLessonPoint({ ...base, cancelled: () => stop, rates: ratesWith({ 40: 30 }), read: stopping })).toBeNull();

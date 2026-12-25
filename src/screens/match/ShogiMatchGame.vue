@@ -5807,7 +5807,7 @@ const cpuDisplayName = computed(() => {
     const level = ryuoOpponent.value.level ?? cpuStrengthLevel();
     return level === undefined || level === null ? `${ryuoOpponent.value.name} ${rank}` : `${ryuoOpponent.value.name} ${rank} Lv.${level}`;
   }
-  if (lesson.practice.value) return `${lesson.practice.value.name} ${lesson.practice.value.dan}（感想戦） Lv.${lesson.practice.value.level ?? ""}`;
+  if (lesson.practice.value) return `${lesson.practice.value.name}（感想戦） Lv.${lesson.practice.value.level ?? ""}`;
   if (ryuoCounterOpponent.value) {
     return `${ryuoCounterOpponent.value.name} ${ryuoCounterOpponent.value.dan}（対策） Lv.${ryuoCounterOpponent.value.level}`;
   }
@@ -10234,7 +10234,7 @@ const lesson = useLessonPoint({
     if (!game || (event !== "ryuo" && event !== "meijin" && event !== "today")) return null;
     return { event, opponentId: game.opponentId, label: gameLabel({ event, label: game.label }), opponent: ryuoOpponent.value, color: playerColorKey.value, moves: [...moveHistory], rates: gameRates };
   },
-  compact: () => props.mobile || boardLayout.value === "portrait",
+  compact: () => props.mobile || uiLayout.value !== "wide",
   sfenAt: (ply) => recordAndFormationsFromMoves(matchInitialSfen.value, moveHistory.slice(0, ply), hiraganaFormationMaster).nextRecord.position.sfen,
   async read(ply, played, { nodes, maxTimeMs }) {
     await initializeEngine();
