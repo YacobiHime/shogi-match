@@ -39,6 +39,14 @@ describe('竜王戦のつぎはこれ(docs/design/home-next-adaptive-design.md�
     expect(counterStyle({ style: { label: '四間飛車' } }, 'black').label).toBe('四間飛車');
   });
 
+  it('あなたの前の対局を研究してくる一局なら、対策の練習も、用意してきた作戦になる', () => {
+    const style = { id: 'ibisha:left-mino', label: '対抗形の居飛車（左美濃）' };
+    const studied = pending({ style, research: { rook: 'ranging', form: '四間飛車' } });
+    expect(counterStyle(opponent(), 'black', studied)).toMatchObject({ style, prepared: true, share: null });
+    expect(counterStyle(opponent(), 'white', pending({ style, research: null })).label).toBe('相掛かり');
+    expect(ryuoNextPlan({ pending: studied, seasonId: 's1', gamesPlayed: 3 }).counter.reason).toContain('用意してきた対抗形の居飛車');
+  });
+
   it('山場の一局と、番勝負で前の局を落としたときは、対策が主役', () => {
     const boss = ryuoNextPlan({ pending: pending({ stakes: { win: '6組優勝・昇級！', boss: true } }), seasonId: 's1', gamesPlayed: 3 });
     expect(boss.main).toBe('counter');
