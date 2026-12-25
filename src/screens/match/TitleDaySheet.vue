@@ -282,7 +282,7 @@ const cursorX = computed(() => ((cursor.value / Math.max(1, review.value?.moves.
 .shogi-game .title-day__facts dd { margin: 0; }
 .shogi-game .title-day__voices { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
 .shogi-game .title-day__voices li { padding: 0.45rem 0.6rem; border-radius: 0.4rem; background: rgba(255, 252, 244, 0.08); }
-.shogi-game .title-day__voices b { margin-right: 0.4em; padding: 0.05em 0.4em; border-radius: 0.3em; background: #e6c15c; color: #172632; font-size: max(10.5px, 0.78em); }
+.shogi-game .title-day__voices b { margin-right: 0.4em; padding: 0.05em 0.4em; border-radius: 0.3em; background: #e6c15c; color: #172632; font-size: max(var(--read-min, 0px), 0.78em); }
 .shogi-game .title-day__voice-name { font-weight: 700; }
 .shogi-game .title-day__voices p { margin: 0.2rem 0 0; line-height: 1.5; }
 .shogi-game .title-day__seal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0; padding: 0.5rem 0.6rem; border: 1px dashed rgba(230, 193, 92, 0.7); border-radius: 0.4rem; }

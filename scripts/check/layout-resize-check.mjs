@@ -37,7 +37,7 @@ async function openMatch(width, height) {
     localStorage.setItem('yacobihime:shogi-match:player-name:v1', JSON.stringify({ name: 'やこび' }));
   });
   await page.goto(URL);
-  await page.waitForSelector('[data-home-stage], .shogi-title__tile');
+  await page.waitForSelector('[data-home-stage], .shogi-title__tile', { state: 'attached' });
   if (await page.locator('[data-ladder-notice-ok]').count()) await page.click('[data-ladder-notice-ok]');
   // 大きな相棒のホームは「自由対局」の入口が下の帯か「あそぶ」のタブにある(docs/design/home-roadmap-design.mdの9-19)。
   if (await page.locator('.l-dock [data-lobby-mode="match"]').count()) await page.click('.l-dock [data-lobby-mode="match"]');

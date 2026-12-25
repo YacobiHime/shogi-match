@@ -1692,6 +1692,10 @@ describe("スマホ縦の対局の札", () => {
   it("問題集の盤は、台詞が横に並ぶ画面を教室と同じ印で見分ける(縦の計算になって盤が潰れていた)", () => {
     expect(read("screens/problems/ShogiProblemSet.vue")).toMatch(/const row = style\.getPropertyValue\("--tutorial-side"\)\.trim\(\) === "1" \|\| style\.flexDirection === "row";/);
   });
+  it("読む字の下限は、スマホの縦と横だけで効かせる(タブレットとPCの字は変えない)", () => {
+    expect(source).toMatch(/@media \(max-width: 600px\), \(orientation: landscape\) and \(max-height: 560px\) \{\s*\.shogi-game \{ --read-min: 10\.5px; \}/);
+    expect(source).not.toMatch(/\n\.shogi-game \{[^}]*--read-min/);
+  });
   it("教室の盤の重なりは盤の中で閉じる(「クリア！」の知らせの上に盤が出て「地図へ」が押せなかった)", () => {
     expect(read("screens/school/ShogiTutorial.vue")).toMatch(/\.shogi-tutorial__stage \.shogi-dex__board \{\s*isolation: isolate;/);
   });

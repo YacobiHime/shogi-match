@@ -110,11 +110,11 @@ onBeforeUnmount(() => clearTimeout(timer));
 }
 .shogi-game .meijin-final__board--in { border-color: #f1a54c; animation: meijin-final-in 220ms ease-out; }
 @keyframes meijin-final-in { from { background: #f1a54c; } }
-.shogi-game .meijin-final__board em { color: #9fb3c8; font-size: max(10.5px, 0.72em); font-style: normal; font-weight: 800; }
+.shogi-game .meijin-final__board em { color: #9fb3c8; font-size: max(var(--read-min, 0px), 0.72em); font-style: normal; font-weight: 800; }
 .shogi-game .meijin-final__side { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
 .shogi-game .meijin-final__side--right { justify-content: flex-end; }
 .shogi-game .meijin-final__side b { overflow: hidden; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
-.shogi-game .meijin-final__side small { flex: none; color: #9fb3c8; font-size: max(10.5px, 0.72em); font-weight: 700; }
+.shogi-game .meijin-final__side small { flex: none; color: #9fb3c8; font-size: max(var(--read-min, 0px), 0.72em); font-weight: 700; }
 .shogi-game .meijin-final__side i { flex: none; width: 1.1em; font-style: normal; font-weight: 900; text-align: center; }
 .shogi-game .meijin-final__side.is-win { color: #fffcf4; }
 .shogi-game .meijin-final__side.is-win i { color: #f1a54c; }

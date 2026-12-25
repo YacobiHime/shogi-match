@@ -131,7 +131,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
   padding: 0.35rem 0.4rem;
   color: #9fb3c8;
   background: #0f1828;
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
   font-weight: 900;
   text-align: left;
 }
@@ -140,7 +140,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
 .shogi-game .meijin-table__place { width: 2.2em; color: #9fb3c8; text-align: right !important; font-variant-numeric: tabular-nums; }
 .shogi-game .meijin-table__name { min-width: 0; }
 .shogi-game .meijin-table__name-text { font-weight: 900; }
-.shogi-game .meijin-table__name small { margin-left: 0.3rem; color: #9fb3c8; font-size: max(10.5px, 0.8em); }
+.shogi-game .meijin-table__name small { margin-left: 0.3rem; color: #9fb3c8; font-size: max(var(--read-min, 0px), 0.8em); }
 .shogi-game .meijin-table__score { width: 3.6em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shogi-game .meijin-table__score b { color: #f1a54c; font-size: 1.1em; }
 .shogi-game .meijin-table__marks-head,
@@ -157,7 +157,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
 .shogi-game .meijin-table__row--promote .meijin-table__place { color: #f1a54c; }
 .shogi-game .meijin-table__row--point .meijin-table__place,
 .shogi-game .meijin-table__row--demote .meijin-table__place { color: #e0745e; }
-.shogi-game .meijin-table__tag { display: inline-block; margin-left: 0.3rem; padding: 0 0.35rem; border-radius: 999px; font-size: max(10.5px, 0.72em); font-weight: 900; vertical-align: 1px; }
+.shogi-game .meijin-table__tag { display: inline-block; margin-left: 0.3rem; padding: 0 0.35rem; border-radius: 999px; font-size: max(var(--read-min, 0px), 0.72em); font-weight: 900; vertical-align: 1px; }
 .shogi-game .meijin-table__tag--you { color: #172632; background: #f1a54c; }
 .shogi-game .meijin-table__tag--next { color: #fffcf4; background: #c4604c; }
 .shogi-game .meijin-table__tag--rival { color: #1e2d3d; background: #d4a93a; }
@@ -165,7 +165,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
 /* 回戦の中継ボード(22章)。名前の下に、何手目・この棋士の側の勝率(先手は青、後手は赤。表の札と同じ)・▶。 */
 .shogi-game .meijin-table__live {
   display: flex; align-items: center; gap: 0.35rem; width: 100%; min-height: 28px; margin-top: 0.15rem; padding: 0.1rem 0.3rem;
-  position: relative; border: 1px solid rgba(159, 179, 200, 0.3); border-radius: 0.35rem; color: #fffcf4; background: rgba(15, 24, 40, 0.6); font: inherit; font-size: max(10.5px, 0.8em); cursor: pointer;
+  position: relative; border: 1px solid rgba(159, 179, 200, 0.3); border-radius: 0.35rem; color: #fffcf4; background: rgba(15, 24, 40, 0.6); font: inherit; font-size: max(var(--read-min, 0px), 0.8em); cursor: pointer;
 }
 /* 見た目の高さは28pxのまま、押せる範囲を上(名前の行)と下に広げて44px以上にする(UI 7-4)。 */
 .shogi-game .meijin-table__live::before { content: ""; position: absolute; inset: -1.1rem 0 -0.3rem; }
@@ -183,7 +183,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
   display: block;
   padding: 0.1rem 0.5rem;
   border-top: 2px dashed currentColor;
-  font-size: max(10.5px, 0.72em);
+  font-size: max(var(--read-min, 0px), 0.72em);
   font-weight: 900;
 }
 .shogi-game .meijin-table__line--promote { color: #f1a54c; }

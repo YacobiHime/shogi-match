@@ -560,13 +560,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__cpu-heading small {
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.78em);
+  font-size: max(var(--read-min, 0px), 0.78em);
   font-weight: 600;
 }
 .plan-sheet__note {
   margin: 0;
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.85em);
+  font-size: max(var(--read-min, 0px), 0.85em);
 }
 .plan-sheet__group {
   display: grid;
@@ -586,7 +586,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__group h4 small {
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.78em);
+  font-size: max(var(--read-min, 0px), 0.78em);
   font-weight: 600;
 }
 .plan-sheet__cards {
@@ -623,7 +623,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   display: -webkit-box;
   overflow: hidden;
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.78em);
+  font-size: max(var(--read-min, 0px), 0.78em);
   line-height: 1.35;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -634,7 +634,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   border-radius: 0.3em;
   color: #fff;
   background: #c0392b;
-  font-size: max(10.5px, 0.7em);
+  font-size: max(var(--read-min, 0px), 0.7em);
   font-style: normal;
   vertical-align: 0.15em;
 }
@@ -643,7 +643,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   flex-wrap: wrap;
   gap: 0.3em;
   align-items: center;
-  font-size: max(10.5px, 0.78em);
+  font-size: max(var(--read-min, 0px), 0.78em);
 }
 .plan-sheet__tag {
   padding: 0.05em 0.45em;
@@ -668,7 +668,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__locked p {
   margin: 0;
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
 }
 .plan-sheet__locked-shapes {
   display: flex;
@@ -679,18 +679,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   display: grid;
   gap: 0.1em;
   width: 4.6em;
-  font-size: max(10.5px, 0.85em);
+  font-size: max(var(--read-min, 0px), 0.85em);
   text-align: center;
 }
 .plan-sheet__locked-shape small {
   overflow: hidden;
-  font-size: max(10.5px, 0.75em);
+  font-size: max(var(--read-min, 0px), 0.75em);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .plan-sheet__locked-rest {
   align-self: center;
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
   font-weight: 700;
 }
 .plan-sheet__switch-row {
@@ -707,7 +707,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__switch-row small {
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.78em);
+  font-size: max(var(--read-min, 0px), 0.78em);
   font-weight: 500;
 }
 .plan-sheet__detail-head {
@@ -738,14 +738,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__replay small {
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
 }
 .plan-sheet__replay-phase {
   padding: 0 0.35em;
   border-radius: 0.25em;
   color: var(--plan-sheet-muted);
   background: #efe6d2;
-  font-size: max(10.5px, 0.75em);
+  font-size: max(var(--read-min, 0px), 0.75em);
   font-weight: 700;
 }
 .shogi-game .plan-sheet__replay button {
@@ -772,7 +772,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   align-items: center;
   margin: 0;
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
 }
 .plan-sheet__legend-swatch {
   width: 0.9em;
@@ -787,7 +787,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__castles p {
   margin: 0;
-  font-size: max(10.5px, 0.85em);
+  font-size: max(var(--read-min, 0px), 0.85em);
   font-weight: 700;
 }
 .plan-sheet__castles > div {
@@ -808,7 +808,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 }
 .plan-sheet__castle small {
   color: var(--plan-sheet-muted);
-  font-size: max(10.5px, 0.75em);
+  font-size: max(var(--read-min, 0px), 0.75em);
 }
 .shogi-game .plan-sheet__castle--selected {
   border-color: var(--plan-sheet-selected);

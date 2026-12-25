@@ -4819,6 +4819,12 @@ onMounted(() => {
   .shogi-game .shogi-tournament__entry-settings small { font-size: 10.5px; }
   .shogi-game .shogi-tournament__result-cards dt { font-size: max(10.5px, 0.72em); }
   .shogi-game .shogi-tournament__tip-line[data-entry-about] .shogi-tournament__tip-text { -webkit-line-clamp: 3; }
+  /* 押して続きを開けない一言は、切らずに全部出す。 */
+  .shogi-game p.shogi-tournament__tip-line .shogi-tournament__tip-text { -webkit-line-clamp: 4; }
+}
+/* いちばん小さいスマホ縦では、大会名の下の帯が左の番付に隠れないよう、番付の右に置く。 */
+@media (orientation: portrait) and (max-width: 600px) and (max-height: 620px) {
+  .shogi-game .shogi-tournament__logo[data-entry-logo] .shogi-tournament__logo-no { margin-inline: 5.6rem 0.4rem; padding-inline: 0.5em; }
 }
 /*
  * 入口と期の結果も、いちばん小さいスマホ縦では絵の高さを先に取り、足りない分は画面ごと送る(主のボタンは下に止まる)。

@@ -3360,7 +3360,7 @@ const resultMessage = computed(() => {
   border-radius: 999px;
   color: #172632;
   background: #f1a54c;
-  font-size: max(10.5px, 0.75em);
+  font-size: max(var(--read-min, 0px), 0.75em);
   font-weight: 800;
 }
 .shogi-game .shogi-tutorial__placement-card:active {
@@ -3880,10 +3880,12 @@ const resultMessage = computed(() => {
     overflow-y: auto;
   }
   .shogi-game .shogi-tutorial__chara { height: clamp(56px, 18vh, 80px); }
-  /* 選択肢は1行に並べる(3つ目が画面の下で切れていた)。 */
-  .shogi-game .shogi-tutorial__options { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
   .shogi-game .shogi-tutorial__speech { font-size: 0.98rem; }
   .shogi-game .shogi-tutorial__track { margin-top: 0.25rem; }
+}
+/* 背の低いスマホでは、選択肢を1行に並べる(3つ目が画面の下で切れていた。stable-board-layout-design.mdの12章)。 */
+@media (orientation: landscape) and (max-height: 560px), (orientation: portrait) and (max-width: 600px) and (max-height: 620px) {
+  .shogi-game .shogi-tutorial__options { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 }
 /*
  * 章クリアのレッスンの一覧。11レッスンある章でもスクロールせずに見られるよう、

@@ -2567,6 +2567,13 @@
 }
 
 /*
+ * 読む字の下限(docs/design/stable-board-layout-design.mdの12-3)。スマホの縦と横だけで効かせ、タブレットとデスクトップの字は変えない。
+ * 使う側は font-size: max(var(--read-min, 0px), 元の大きさ) と書く。
+ */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 560px) {
+  .shogi-game { --read-min: 10.5px; }
+}
+/*
  * スマホ縦の手当て(docs/design/stable-board-layout-design.mdの12章)。--narrowは幅600px未満、--shortは高さ700px未満。
  * タブレットとPCは変えない。長い言い回し(roomy)をしまい、背の低い画面だけ短い形(tight)を出す。
  */
@@ -2600,7 +2607,8 @@
   flex: 0 1 auto;
 }
 .shogi-game--narrow .shogi-game__think:not([data-measuring]) {
-  flex: 1 1 1.2em;
+  flex: 1 30 1.2em;
+  min-width: 0.6em;
 }
 /* 解析中の見出しは手数だけ。言葉は1文字に切れるほど狭い。 */
 :is(.shogi-game--stack.shogi-game--narrow, .shogi-game--side.shogi-game--short).shogi-game--analysis .shogi-game__status > strong:not(:has(+ .shogi-game__think)) {
@@ -5313,7 +5321,7 @@
   color: #9fb1bd;
   background: transparent;
   box-shadow: none;
-  font-size: max(0.8em, 10.5px);
+  font-size: max(0.8em, var(--read-min, 0px));
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -5953,7 +5961,7 @@
   border-radius: 0.3em;
   color: #2a1530;
   background: #e7b3f2;
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
 }
 /* 新しく見えた遊び。珍しい出来事の紫と見分ける、ベタ塗りの橙。 */
 .shogi-game__result-feat.shogi-game__result-feat--near b { color: #172632; background: #f1a54c; }
@@ -6069,7 +6077,7 @@
 }
 .shogi-game__result-meal small {
   color: var(--muted);
-  font-size: max(10.5px, 0.8em);
+  font-size: max(var(--read-min, 0px), 0.8em);
   font-weight: 600;
 }
 /* 封じ手のあとの「2日目・まとめ」。押せると分かるよう、下線と枠を付ける(タップ領域は札の行の高さ)。 */

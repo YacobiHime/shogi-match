@@ -869,6 +869,16 @@ onBeforeUnmount(() => boardObserver?.disconnect());
 .shogi-game .tsume-champ__play--narrow .tsume-champ__speech p { font-size: 0.9em; padding: 0.35em 0.6em; }
 .shogi-game .tsume-champ__play--narrow .tsume-champ__problem { font-size: 0.85em; }
 .shogi-game .tsume-champ__play--narrow .tsume-champ__actions button { min-height: 40px; padding: 0.3em 0.8em; }
+/* いちばん小さいスマホ縦: 問題の名前・話・ボタンを2行にまとめ、空いた高さを盤へ渡す(盤が139×152pxだった。stable-board-layout-design.mdの12章)。 */
+@media (orientation: portrait) and (max-height: 620px) {
+  .shogi-game .tsume-champ__play--narrow { gap: 0.25rem; padding-block: 0.25rem; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__standings { gap: 0.1rem; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__row { padding-block: 0; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.5rem; align-items: center; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__problem { grid-column: 1 / -1; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__chara { display: none; }
+  .shogi-game .tsume-champ__play--narrow .tsume-champ__actions { flex-wrap: nowrap; }
+}
 /* 横長だが狭い画面(スマホの横向き・小さいノート): 帯と話を右の1列にまとめる */
 @media (max-width: 64rem) and (orientation: landscape) {
   .shogi-game .tsume-champ__play:not(.tsume-champ__play--narrow) {
