@@ -2565,6 +2565,44 @@
   width: 1.6em;
   height: 1.6em;
 }
+/*
+ * 背の低いスマホ縦の大会の札は3行(stable-board-layout-design.mdの13章)。数秒で消える「相手の一言・速報」と「礼」の返事は、
+ * 相手と中継の行に重ねて出し、相手の顔だけは残す。「礼」はペア将棋の札と同じ、1行目の右の端に置く。行は増減しないので盤は動かない。
+ */
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__stage-band .shogi-game__presence-line {
+  z-index: 1;
+  grid-row: 3;
+  align-self: stretch;
+  min-height: 0;
+  margin: 0 0 0 2em;
+  pointer-events: none;
+}
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__presence-line > span {
+  line-height: 1.6em;
+  pointer-events: auto;
+}
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__stage-band:has(> .shogi-game__presence-line > span) > .shogi-game__broadcast,
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__stage-band:has(> .shogi-game__presence-line > span) .shogi-game__stage-opponent > :not(.shogi-game__opponent-face),
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__summary:has(> .greeting--band > .greeting__line) :is(.shogi-game__broadcast, .shogi-game__stage-opponent > :not(.shogi-game__opponent-face)) {
+  visibility: hidden;
+}
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__stage-band > .shogi-game__stage-opponent {
+  grid-row: 3;
+}
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__summary:has(> .greeting--band) .shogi-game__stage-head {
+  padding-right: 40px;
+}
+.shogi-game.shogi-game--stack.shogi-game--narrow.shogi-game--short .shogi-game__summary .greeting--band > .greeting__chip {
+  top: 0.35em;
+  bottom: auto;
+  visibility: visible;
+}
+.shogi-game--stack.shogi-game--narrow.shogi-game--short .greeting--band > .greeting__chip::after {
+  inset: -13px -8px;
+}
+.shogi-game.shogi-game--stack.shogi-game--narrow.shogi-game--short .greeting--band > .greeting__line {
+  left: 3em;
+}
 
 /*
  * 読む字の下限(docs/design/stable-board-layout-design.mdの12-3)。スマホの縦と横だけで効かせ、タブレットとデスクトップの字は変えない。
@@ -2746,6 +2784,10 @@
 }
 .shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-day {
   white-space: nowrap;
+}
+/* 休憩のあとに「ふりかえり」のボタンへ替わっても、行の高さと盤を変えない(13章)。 */
+.shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-day--button {
+  margin-block: -0.3em;
 }
 .shogi-game:is(.shogi-game--narrow, .shogi-game--side.shogi-game--short) .shogi-game__stage-line .shogi-game__stage-stakes {
   flex-shrink: 0;

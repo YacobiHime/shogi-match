@@ -5,9 +5,11 @@ import {
   coveredSquares,
   placeCallout,
   shortHeadline,
+  solvedReserveText,
   speechSegments,
   splitLeadPhrase,
   stepCallout,
+  tutorialPraise,
 } from "./tutorial-callout.mjs";
 import { tutorialStepMarks, tutorialStepSfen } from "./tutorial-runner.mjs";
 import { parseSfenState } from "../rules/piece-movement.mjs";
@@ -23,6 +25,24 @@ function boardSteps() {
     return [{ id: `${lesson.id}#${index}`, step, sfen, marks: tutorialStepMarks(step, sfen) }];
   }));
 }
+
+// できたあとも盤を縮めない(docs/design/stable-board-layout-design.mdの13章)。
+describe("課題のあいだに空けておく、できたあとの一言", () => {
+  const steps = TUTORIAL_LESSONS.flatMap((lesson) => lesson.steps);
+  it("どの課題でも、吹き出しに出るほめ言葉より短くしない", () => {
+    for (const step of steps) {
+      if (["problem", "explain", "replay", "play", "castle-compare"].includes(step.type)) continue;
+      const shown = step.type === "choose"
+        ? `正解！ ${step.explanation ?? ""}`
+        : step.proverb || step.type === "capture" || step.type === "build" ? tutorialPraise(step) : splitLeadPhrase(tutorialPraise(step)).rest;
+      expect(solvedReserveText(step).length).toBeGreaterThanOrEqual(shown.length);
+    }
+  });
+  it("問題集の問題と、課題のないときは空ける言葉を決めない(1行だけ空ける)", () => {
+    expect(solvedReserveText({ type: "problem" })).toBe("");
+    expect(solvedReserveText(null)).toBe("");
+  });
+});
 
 describe("盤の上のひとこと", () => {
   it("きまりの順に、見るマスと短い文を自動で作る", () => {

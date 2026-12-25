@@ -1,6 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 
-export type BoardLayout = "standard" | "compact" | "portrait";
+export type BoardLayout = "standard" | "compact" | "portrait" | "slim";
 export type UiLayout = "wide" | "side" | "stack";
 
 type ResponsiveLayoutOptions = {
@@ -9,10 +9,12 @@ type ResponsiveLayoutOptions = {
 
 // 盤描画の外枠寸法（src/renderer/view/primitive/board/params.ts）。どれも9x9の盤は878x960。
 // compactは、自分の名札と手番を盤の下の行に置くため、盤の上下に1行ずつある。
+// slimは、名札と時計を駒台の列に入れて、盤の上下に行を置かない(スマホ縦だけ。stable-board-layout-design.mdの13章)。
 const BOARD_FRAMES = {
   standard: { width: 1471, height: 959 },
   compact: { width: 1088, height: 1071 },
   portrait: { width: 878, height: 1128 },
+  slim: { width: 1258, height: 966 },
 } as const;
 type BoardFrameName = keyof typeof BOARD_FRAMES;
 
@@ -31,6 +33,10 @@ export const PORTRAIT_STACK_RATIO = 1.15;
 // タブレットの縦積み(幅600px以上)では、解析のグラフを盤の下に大きく出す分、盤以外の高さを多めに見積もる。
 const STACK_ANALYSIS_WIDE_EXTRA_EM = 5;
 const STACK_WIDE_MIN_PX = 600;
+// slimの枠は名札が狭く、長い名前が切れる。盤がほかの枠よりこれ以上大きくなるときだけ使う(13章)。
+const SLIM_MIN_GAIN = 1.04;
+// 駒台の広い枠(standard)と比べるときは、盤がほぼ同じなら持ち駒の大きいslimを選ぶ。
+const SLIM_OVER_STANDARD = 0.97;
 
 export function fitBoardFrame(
   names: BoardFrameName[],
@@ -46,6 +52,17 @@ export function fitBoardFrame(
   const best = fits.reduce((a, b) => (b.scale > a.scale ? b : a));
   const favored = fits.find(({ name }) => name === preferred.name);
   return favored && favored.scale >= best.scale * preferred.tolerance ? favored : best;
+}
+
+/**
+ * 縦積みの盤の枠を選ぶ。根の大きさ(rootWidth・rootHeight)で候補と優先を決め、width・heightに収める。
+ * スマホの縦長の画面だけ、slimの枠も候補に入れる。
+ */
+export function fitStackFrame(rootWidth: number, rootHeight: number, width: number, height: number) {
+  const usual = fitBoardFrame(["portrait", "compact", "standard"], width, height, stackPreferredFrame(rootWidth, rootHeight));
+  if (rootWidth >= STACK_WIDE_MIN_PX || rootHeight / rootWidth < PORTRAIT_STACK_RATIO) return usual;
+  const slim = fitBoardFrame(["slim"], width, height);
+  return slim.scale >= usual.scale * (usual.name === "standard" ? SLIM_OVER_STANDARD : SLIM_MIN_GAIN) ? slim : usual;
 }
 
 /** 縦積みで優先する駒台配置。スマホの縦長画面では上下、それ以外はcompact。 */
@@ -74,12 +91,7 @@ export function layoutPlan(width: number, height: number, analysis: boolean) {
   const reserved = analysis
     ? STACK_ANALYSIS_RESERVED_EM + (width >= STACK_WIDE_MIN_PX ? STACK_ANALYSIS_WIDE_EXTRA_EM : 0)
     : STACK_RESERVED_EM;
-  const stackBoard = fitBoardFrame(
-    ["portrait", "compact", "standard"],
-    width - stackPad * 2,
-    height - stackPad * 2 - stackFont * reserved,
-    stackPreferredFrame(width, height),
-  );
+  const stackBoard = fitStackFrame(width, height, width - stackPad * 2, height - stackPad * 2 - stackFont * reserved);
   const portrait = height / width >= PORTRAIT_STACK_RATIO;
   const side = !portrait && sideBoard.scale > stackBoard.scale;
   return { side, sideFont, sidePad, sideBoard, stackFont, stackPad, stackBoard };
@@ -116,12 +128,7 @@ export function useResponsiveLayout({ analysisVisible }: ResponsiveLayoutOptions
     const { clientWidth, clientHeight } = shell;
     const root = gameRoot.value;
     if (!clientWidth || !clientHeight || !root) return;
-    boardLayout.value = fitBoardFrame(
-      ["portrait", "compact", "standard"],
-      clientWidth,
-      clientHeight,
-      stackPreferredFrame(root.clientWidth, root.clientHeight),
-    ).name;
+    boardLayout.value = fitStackFrame(root.clientWidth, root.clientHeight, clientWidth, clientHeight).name;
   }
 
   function updateUiLayout() {

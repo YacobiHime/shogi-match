@@ -42,6 +42,34 @@ export function splitLeadPhrase(text) {
   return { lead, rest };
 }
 
+/**
+ * 正解のほめ言葉(何が良かったか)。課題に書いたpraiseがなければ、種類ごとの一言にする。
+ * @param {{ type?: string, praise?: string, name?: string }} step
+ */
+export function tutorialPraise(step) {
+  if (step.praise) return step.praise;
+  if (step.type === "mate") return "詰み！ 玉の逃げ道を全部ふさげたね。";
+  if (step.type === "build") return `${step.name}、完成！`;
+  if (step.type === "move-piece") return "着いたね！ 駒の動き、ばっちり。";
+  return "正解！ いい手を見つけたね。";
+}
+
+/**
+ * 課題のあいだに空けておく行に、見えない形で入れておく言葉。できたあとの一言とほぼ同じ長さにして、
+ * 正解しても吹き出しの高さ(と盤の大きさ)を変えない(docs/design/stable-board-layout-design.mdの13章)。
+ * 問題集から出す課題の解説は長く、先に空けると盤が小さくなりすぎるので、1行だけにする。
+ * @param {{ type?: string, praise?: string, name?: string, explanation?: string, par?: number, proverb?: unknown } | null | undefined} step
+ */
+export function solvedReserveText(step) {
+  if (!step || step.type === "problem") return "";
+  if (step.type === "choose") return `正解！ ${step.explanation ?? ""}`;
+  const praise = tutorialPraise(step);
+  if (step.type === "capture") return `最短の${step.par ?? 1}手！ 全部で＋00！ ${praise}`;
+  if (step.type === "build") return `最短の${step.par ?? 1}手！ ${praise}`;
+  // 盤の上に最初の一句を出す課題では、吹き出しには続きだけが出る。
+  return step.proverb ? praise : splitLeadPhrase(praise).rest;
+}
+
 /** 見出しを14字までにする。長ければ「、」の前まで(「飛車先の歩交換三つの得あり」は「、」がないのでそのまま切らない)。 */
 export function shortHeadline(text) {
   const source = String(text ?? "").trim();

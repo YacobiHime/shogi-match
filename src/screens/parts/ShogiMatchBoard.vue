@@ -267,7 +267,7 @@ function measure() {
   const width = Math.max(1, Math.round(root.value.clientWidth || 900));
   const heightRatio = layoutType.value === BoardLayoutType.PORTRAIT
     ? 1.34
-    : layoutType.value === BoardLayoutType.COMPACT ? 0.94 : 0.66;
+    : layoutType.value === BoardLayoutType.COMPACT ? 0.94 : layoutType.value === BoardLayoutType.SLIM ? 0.77 : 0.66;
   const height = Math.max(1, Math.round(root.value.clientHeight || width * heightRatio));
   if (maxSize.value.width === width && maxSize.value.height === height) return;
   maxSize.value = new RectSize(width, height);

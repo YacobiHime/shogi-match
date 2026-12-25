@@ -241,6 +241,74 @@ export const compactViewParams = {
 };
 
 /**
+ * 背の低いスマホ縦の、大会の対局の枠(slim。docs/design/stable-board-layout-design.mdの13章)。
+ * 盤の上下に行を置かず、名札と時計(時計がなければ手番)を、駒台の列の空いた所へ入れて、高さを全部盤に使う。
+ * 列の幅は、時計の「04:59:56」が10.5pxで入る、いちばん狭い幅。駒台は盤のすぐ横に付ける。
+ */
+export const SLIM_SIDE = 190;
+const SLIM_BOARD_Y = 3;
+const SLIM_HAND_Y = SLIM_BOARD_Y + 960 - compactHandParams.height;
+export const slimViewParams: typeof compactViewParams = {
+  frame: {
+    width: 878 + SLIM_SIDE * 2,
+    height: 966,
+  },
+  board: {
+    x: SLIM_SIDE,
+    y: SLIM_BOARD_Y,
+  },
+  hand: {
+    black: {
+      x: SLIM_SIDE + 878 + 4,
+      y: SLIM_HAND_Y,
+    },
+    white: {
+      x: SLIM_SIDE - compactHandParams.width - 4,
+      y: SLIM_BOARD_Y,
+    },
+  },
+  turn: {
+    black: {
+      x: SLIM_SIDE + 878 + 8,
+      y: SLIM_HAND_Y - 70,
+    },
+    white: {
+      x: 4,
+      y: SLIM_BOARD_Y + compactHandParams.height + 78,
+    },
+    width: SLIM_SIDE - 12,
+    height: 58,
+    fontSize: 34,
+  },
+  playerName: {
+    black: {
+      x: SLIM_SIDE + 878 + 8,
+      y: SLIM_HAND_Y - 142,
+    },
+    white: {
+      x: 4,
+      y: SLIM_BOARD_Y + compactHandParams.height + 8,
+    },
+    width: SLIM_SIDE - 12,
+    height: 64,
+    fontSize: 34,
+  },
+  clock: {
+    black: {
+      x: SLIM_SIDE + 878 + 8,
+      y: SLIM_HAND_Y - 70,
+    },
+    white: {
+      x: 4,
+      y: SLIM_BOARD_Y + compactHandParams.height + 78,
+    },
+    width: SLIM_SIDE - 12,
+    height: 60,
+    fontSize: 38,
+  },
+};
+
+/**
  * スマホ縦の盤の枠(portrait)の持ち駒の台の高さ。盤の目(104)より低くして、そのぶん盤を大きく出す
  * (docs/design/stable-board-layout-design.mdの8-2)。台の駒は盤の駒のPORTRAIT_HAND_PIECE_SCALE倍。
  */

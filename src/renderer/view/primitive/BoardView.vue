@@ -310,7 +310,7 @@
       <!-- 先手の対局者名 -->
       <div
         class="player-name"
-        :class="{ active: position.color == 'black', 'player-name--detail': blackPlayerDetail, 'player-name--countdown': playerCountdown?.color === 'black' }"
+        :class="{ active: position.color == 'black', 'player-name--slim': layoutType === BoardLayoutType.SLIM, 'player-name--detail': blackPlayerDetail, 'player-name--countdown': playerCountdown?.color === 'black' }"
         :style="main.blackPlayerName.style"
         :title="blackPlayerDetail ? `${blackPlayerName} ${blackPlayerDetail}` : undefined"
       >
@@ -341,7 +341,7 @@
       <!-- 後手の対局者名 -->
       <div
         class="player-name"
-        :class="{ active: position.color == 'white', 'player-name--detail': whitePlayerDetail, 'player-name--countdown': playerCountdown?.color === 'white' }"
+        :class="{ active: position.color == 'white', 'player-name--slim': layoutType === BoardLayoutType.SLIM, 'player-name--detail': whitePlayerDetail, 'player-name--countdown': playerCountdown?.color === 'white' }"
         :style="main.whitePlayerName.style"
         :title="whitePlayerDetail ? `${whitePlayerName} ${whitePlayerDetail}` : undefined"
       >
@@ -462,6 +462,7 @@ import {
   handParams,
   compactHandParams,
   portraitHandParams,
+  slimViewParams,
 } from "./board/params";
 
 type CandidateMove = {
@@ -923,6 +924,7 @@ const getHandColorFromClientPoint = (clientX: number, clientY: number): Color | 
   let handW: number, handH: number;
   switch (props.layoutType) {
     case BoardLayoutType.COMPACT:
+    case BoardLayoutType.SLIM:
       handW = compactHandParams.width * ratio;
       handH = compactHandParams.height * ratio;
       break;
@@ -1215,6 +1217,8 @@ const layoutBuilder = computed(() => {
       return new StandardLayoutBuilder(config.value);
     case BoardLayoutType.COMPACT:
       return new CompactLayoutBuilder(config.value);
+    case BoardLayoutType.SLIM:
+      return new CompactLayoutBuilder(config.value, slimViewParams);
     case BoardLayoutType.PORTRAIT:
       return new PortraitLayoutBuilder(config.value);
   }
@@ -1251,6 +1255,7 @@ const opponentThoughtView = computed(() => {
       return { thought, wide: false, style: box(left, 1, 1082 - left, 54, 22) };
     }
     case BoardLayoutType.PORTRAIT:
+    case BoardLayoutType.SLIM:
       return null;
     default: {
       // 左の列: 名札・時計・手番の下。
@@ -1542,6 +1547,7 @@ const handLayoutBuilder = computed(() => {
     default:
       return new HandLayoutBuilder(config.value, main.value.ratio);
     case BoardLayoutType.COMPACT:
+    case BoardLayoutType.SLIM:
       return new CompactHandLayoutBuilder(config.value, main.value.ratio);
     case BoardLayoutType.PORTRAIT:
       return new PortraitHandLayoutBuilder(config.value, main.value.ratio);
@@ -2293,6 +2299,9 @@ const whitePlayerTimeSeverity = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* 駒台の列に入れる狭い名札(slim)。手番は縁と光で分かるので、印と余白を省いて名前に幅を回す。 */
+.player-name--slim .player-name-text { margin-left: 2px; }
+.player-name--slim.active .player-name-text::before { content: none; }
 /* 補足があるときは2行にし、名前欄の幅が狭い縦画面でも省略されないようにする。 */
 .player-name--detail {
   flex-direction: column;

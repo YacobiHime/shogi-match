@@ -1714,4 +1714,17 @@ describe("スマホ縦の対局の札", () => {
     expect(year).toMatch(/\.pro-year__stage:not\(\.pro-year__stage--wide\) \.pro-year__main \{ display: flex;[^}]*overflow-y: auto;/);
     expect(read("screens/pro-year/ProYearResults.vue")).toMatch(/\.pro-results__rows \{ grid-auto-rows: max-content;/);
   });
+  // いちばん小さいスマホの盤を広げる(同じ文書の13章)。
+  it("背の低いスマホ縦の大会の札は3行。一言・速報は相手の行に重ね、行を増減しない", () => {
+    const small = String.raw`\.shogi-game--stack\.shogi-game--narrow\.shogi-game--short`;
+    expect(source).toMatch(new RegExp(`${small} \\.shogi-game__stage-band \\.shogi-game__presence-line \\{[^}]*grid-row: 3;[^}]*min-height: 0;`));
+    // 出ているあいだは、相手の顔だけを残して、同じ行の中継と名前を隠す。
+    expect(source).toMatch(new RegExp(`${small} \\.shogi-game__stage-band:has\\(> \\.shogi-game__presence-line > span\\) > \\.shogi-game__broadcast,`));
+    expect(source).toMatch(/\.shogi-game__stage-opponent > :not\(\.shogi-game__opponent-face\)/);
+  });
+  it("教室は、できたあとの一言の分を課題のあいだに空けておく(正解で盤が縮んでいた)", () => {
+    const school = read("screens/school/ShogiTutorial.vue");
+    expect(school).toMatch(/shogi-tutorial__feedback--reserve" aria-hidden="true">\{\{ solvedReserveText\(currentStep\)/);
+    expect(school).toMatch(/@media \(max-width: 34rem\) and \(max-height: 700px\) and \(orientation: portrait\) \{[\s\S]*?\.shogi-tutorial__tap-row:not\(:has\(\.shogi-tutorial__dex-link\)\) \{\s*position: absolute;/);
+  });
 });

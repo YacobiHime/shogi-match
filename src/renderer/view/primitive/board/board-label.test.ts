@@ -5,7 +5,8 @@ import { RectSize } from "@/common/assets/geometry.js";
 import { BoardLayoutBuilder, PROMOTION_MIN_WIDTH } from "./board.js";
 import { newConfig } from "./config.js";
 import { CompactHandLayoutBuilder, PortraitHandLayoutBuilder } from "./hand.js";
-import { boardParams, compactHandParams, portraitHandParams } from "./params.js";
+import { CompactLayoutBuilder } from "./compact.js";
+import { boardParams, compactHandParams, portraitHandParams, slimViewParams } from "./params.js";
 
 // 盤の設定は駒の写真を先に読み込むので、画面のないテストでは読み込みだけ空にする。
 vi.mock("@/renderer/assets/preload.js", () => ({ default: () => {} }));
@@ -77,5 +78,32 @@ describe("小さな盤の押せる大きさ", () => {
       expect(px(portrait(0.33).style.height)).toBeGreaterThan(portraitHandParams.squareHeight * 0.33 + 5);
       expect(px(portrait(1).style.height)).toBeCloseTo(portraitHandParams.squareHeight);
     }
+  });
+});
+
+// いちばん小さいスマホの枠(docs/design/stable-board-layout-design.mdの13章)。
+describe("名札と時計を駒台の列に入れる枠(slim)", () => {
+  it.each([false, true])("反転%sでも、盤・駒台・名札・時計が枠に収まり、重ならない", (flip) => {
+    const config = boardConfig(flip);
+    const layout = new CompactLayoutBuilder(config, slimViewParams).build(new Position());
+    const { ratio, frame } = layout;
+    const box = (style: Record<string, string>, width?: number, height?: number) => ({
+      left: px(style.left), top: px(style.top), right: px(style.left) + (width ?? px(style.width)), bottom: px(style.top) + (height ?? px(style.height)),
+    });
+    const hand = [compactHandParams.width * ratio, compactHandParams.height * ratio] as const;
+    const boxes = [
+      box(layout.boardStyle, boardParams.width * ratio, boardParams.height * ratio),
+      box(layout.blackHandStyle, ...hand), box(layout.whiteHandStyle, ...hand),
+      box(layout.blackPlayerName.style), box(layout.whitePlayerName.style), box(layout.blackClock!.style), box(layout.whiteClock!.style),
+    ];
+    boxes.forEach((a, i) => {
+      expect(a.left).toBeGreaterThanOrEqual(0);
+      expect(a.top).toBeGreaterThanOrEqual(0);
+      expect(a.right).toBeLessThanOrEqual(frame.size.width + 0.01);
+      expect(a.bottom).toBeLessThanOrEqual(frame.size.height + 0.01);
+      for (const b of boxes.slice(i + 1)) {
+        expect(a.right <= b.left + 0.01 || b.right <= a.left + 0.01 || a.bottom <= b.top + 0.01 || b.bottom <= a.top + 0.01).toBe(true);
+      }
+    });
   });
 });

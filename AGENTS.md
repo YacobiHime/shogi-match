@@ -330,11 +330,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
 - 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。
 - 2026-12-24: 大盤解説会を棋士の1年の観戦と高校の団体戦の仲間の局でも開き、もらった色紙を名鑑の欄に出した（`docs/design/board-commentary-event-design.md`の9章）。
 - 2026-12-24: 遊びの札の1行を「行くと何ができるか」に書き直した（`docs/design/home-roadmap-design.md`の10-9）。
-- 2026-12-24: スマホのブラウザで、能力のチャート・コレクションのカード・大会の表・中継の盤などが小さく潰れる不具合を直し、点検の道具を作った（`docs/design/player-world-note-design.md`の8-8）。
 
 ### 次の候補
 

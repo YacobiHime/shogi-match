@@ -5,27 +5,31 @@ import { compactViewParams } from "./params.js";
 import { Point, RectSize } from "@/common/assets/geometry.js";
 
 export class CompactLayoutBuilder {
-  constructor(private config: Config) {}
+  // 枠の寸法。背の低いスマホ縦では、同じ作りで寸法だけ違うslimViewParamsを渡す。
+  constructor(
+    private config: Config,
+    private params: typeof compactViewParams = compactViewParams,
+  ) {}
 
   get ratio(): number {
-    let ratio = this.config.upperSizeLimit.width / compactViewParams.frame.width;
-    if (compactViewParams.frame.height * ratio > this.config.upperSizeLimit.height) {
-      ratio = this.config.upperSizeLimit.height / compactViewParams.frame.height;
+    let ratio = this.config.upperSizeLimit.width / this.params.frame.width;
+    if (this.params.frame.height * ratio > this.config.upperSizeLimit.height) {
+      ratio = this.config.upperSizeLimit.height / this.params.frame.height;
     }
     return ratio;
   }
 
   get boardBasePoint(): Point {
-    return new Point(compactViewParams.board.x, compactViewParams.board.y).multiply(this.ratio);
+    return new Point(this.params.board.x, this.params.board.y).multiply(this.ratio);
   }
 
   get blackHandBasePoint(): Point {
-    const params = this.config.flip ? compactViewParams.hand.white : compactViewParams.hand.black;
+    const params = this.config.flip ? this.params.hand.white : this.params.hand.black;
     return new Point(params.x, params.y).multiply(this.ratio);
   }
 
   get whiteHandBasePoint(): Point {
-    const params = this.config.flip ? compactViewParams.hand.black : compactViewParams.hand.white;
+    const params = this.config.flip ? this.params.hand.black : this.params.hand.white;
     return new Point(params.x, params.y).multiply(this.ratio);
   }
 
@@ -33,8 +37,8 @@ export class CompactLayoutBuilder {
     const ratio = this.ratio;
 
     const buildFrameLayout = (): Frame => {
-      const height = compactViewParams.frame.height * ratio;
-      const width = compactViewParams.frame.width * ratio;
+      const height = this.params.frame.height * ratio;
+      const width = this.params.frame.width * ratio;
       return {
         style: {
           height: height + "px",
@@ -48,15 +52,15 @@ export class CompactLayoutBuilder {
       const color = position.color;
       const displayColor = this.config.flip ? reverseColor(color) : color;
       const borderWidth = 2;
-      const params = compactViewParams.turn[displayColor];
+      const params = this.params.turn[displayColor];
       return {
         style: {
           left: params.x * ratio - borderWidth + "px",
           top: params.y * ratio - borderWidth + "px",
-          width: compactViewParams.turn.width * ratio - borderWidth + "px",
-          height: compactViewParams.turn.height * ratio - borderWidth + "px",
-          "font-size": compactViewParams.turn.fontSize * ratio + "px",
-          "border-radius": compactViewParams.turn.height * ratio * 0.4 + "px",
+          width: this.params.turn.width * ratio - borderWidth + "px",
+          height: this.params.turn.height * ratio - borderWidth + "px",
+          "font-size": this.params.turn.fontSize * ratio + "px",
+          "border-radius": this.params.turn.height * ratio * 0.4 + "px",
           "border-width": borderWidth + "px",
           "border-style": "solid",
         },
@@ -65,28 +69,28 @@ export class CompactLayoutBuilder {
 
     const buildPlayerNameLayout = (color: Color): PlayerName => {
       const displayColor = this.config.flip ? reverseColor(color) : color;
-      const params = compactViewParams.playerName[displayColor];
+      const params = this.params.playerName[displayColor];
       return {
         style: {
           left: params.x * ratio + "px",
           top: params.y * ratio + "px",
-          width: compactViewParams.playerName.width * ratio + "px",
-          height: compactViewParams.playerName.height * ratio + "px",
-          "font-size": compactViewParams.playerName.fontSize * ratio + "px",
+          width: this.params.playerName.width * ratio + "px",
+          height: this.params.playerName.height * ratio + "px",
+          "font-size": this.params.playerName.fontSize * ratio + "px",
         },
       };
     };
 
     const buildClockLayout = (color: Color): PlayerName => {
       const displayColor = this.config.flip ? reverseColor(color) : color;
-      const params = compactViewParams.clock[displayColor];
+      const params = this.params.clock[displayColor];
       return {
         style: {
           left: params.x * ratio + "px",
           top: params.y * ratio + "px",
-          width: compactViewParams.clock.width * ratio + "px",
-          height: compactViewParams.clock.height * ratio + "px",
-          "font-size": compactViewParams.clock.fontSize * ratio + "px",
+          width: this.params.clock.width * ratio + "px",
+          height: this.params.clock.height * ratio + "px",
+          "font-size": this.params.clock.fontSize * ratio + "px",
         },
       };
     };

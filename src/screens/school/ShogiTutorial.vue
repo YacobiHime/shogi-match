@@ -334,8 +334,8 @@
                   <i v-if="segment.tone" class="shogi-tutorial__swatch" :class="`shogi-tutorial__swatch--${segment.tone}`" aria-hidden="true"></i>{{ segment.text }}
                 </template>
               </p>
-              <!-- 課題の間は一言の行を空けておき、正解・不正解が出ても吹き出しの高さ(と盤の位置)を変えない。 -->
-              <p v-else-if="isTaskStep && !stepSolved" class="shogi-tutorial__feedback shogi-tutorial__feedback--reserve" aria-hidden="true">&nbsp;</p>
+              <!-- 課題の間は、できたあとの一言の分の行を空けておき、正解・不正解が出ても吹き出しの高さ(と盤の大きさ)を変えない。 -->
+              <p v-else-if="isTaskStep && !stepSolved" class="shogi-tutorial__feedback shogi-tutorial__feedback--reserve" aria-hidden="true">{{ solvedReserveText(currentStep) || "&nbsp;" }}</p>
               <!-- 駒の価値の札。値段を1行に並べる(成った駒は色を変える)。 -->
               <p v-if="currentStep.values" class="shogi-tutorial__values" data-dex-values>
                 <span
@@ -746,7 +746,7 @@ import {
 } from "../../core/school/tutorial-problem.mjs";
 import FormationThumb from "../parts/FormationThumb.vue";
 import { openingFormationSteps } from "../../core/opening/opening-formation.mjs";
-import { placeCallout, speechSegments, splitLeadPhrase, stepCallout } from "../../core/school/tutorial-callout.mjs";
+import { placeCallout, solvedReserveText, speechSegments, splitLeadPhrase, stepCallout, tutorialPraise } from "../../core/school/tutorial-callout.mjs";
 import { loadTutorialVoiceOn, pickJapaneseVoice, saveTutorialVoiceOn, voiceText } from "../../core/school/tutorial-voice.mjs";
 import { loadTipUses } from "../../core/school/tip-moments.mjs";
 import { nextSiegeGoal, siegeCastle, siegeStars, siegeStartSfen } from "../../core/school/castle-siege.mjs";
@@ -1881,14 +1881,6 @@ function countMiss() {
   streak.value = 0;
   hintLevel.value = Math.min(2, hintLevel.value + 1);
 }
-/** 正解のほめ言葉(何が良かったか)。課題に書いたpraiseがなければ、種類ごとの一言にする。 */
-function praiseFor(step: any) {
-  if (step.praise) return step.praise;
-  if (step.type === "mate") return "詰み！ 玉の逃げ道を全部ふさげたね。";
-  if (step.type === "build") return `${step.name}、完成！`;
-  if (step.type === "move-piece") return "着いたね！ 駒の動き、ばっちり。";
-  return "正解！ いい手を見つけたね。";
-}
 /**
  * 課題に正解したとき。ほめ言葉・はなまる・れんぞくを出し、読む時間をとってから自動で次へ進む。
  * delayを省くと、盤の課題の標準の時間で進む。nullなら自動では進まず、画面を押して進む(長い解説を読ませるとき)。
@@ -2024,7 +2016,7 @@ function onBoardMove(usi: string) {
     // 取った駒の値段の合計を、点数を集める遊びとして伝える(値段の説明は第2巻でする)。
     const score = `全部で＋${materialTotal.value}！ `;
     const text = best
-      ? `最短の${result.movesUsed}手！ ${score}${praiseFor(step)}`
+      ? `最短の${result.movesUsed}手！ ${score}${tutorialPraise(step)}`
       : `全部取れたね！ ${score}${result.movesUsed}手かかったけど、最短は${result.par}手。もう一度やると、近道が見つかるかも。`;
     solveStep(text, { stampText: best ? "最短！" : "正解", big: best, delay: best ? 1600 : 2600, at: usiDestination(usi), lead: false });
     return;
@@ -2037,15 +2029,15 @@ function onBoardMove(usi: string) {
       stepMisses.value += 1;
     }
     const text = best
-      ? `最短の${result.movesUsed}手！ ${praiseFor(step)}`
-      : `${result.movesUsed}手で組めたね。最短は${result.par}手だよ。${praiseFor(step)}`;
+      ? `最短の${result.movesUsed}手！ ${tutorialPraise(step)}`
+      : `${result.movesUsed}手で組めたね。最短は${result.par}手だよ。${tutorialPraise(step)}`;
     solveStep(text, { stampText: "完成！", big: true, delay: Math.max(1800, choiceAdvanceDelay(text)), at: usiDestination(usi), lead: false });
     return;
   }
   if (step.type === "mate") mateShown.value = true;
   // 駒得するまで指す課題は、最後に合計の損得を言う(何が良かったかを数字で伝える)。
   const gainNote = step.untilGain ? `合計${materialLabel(result.swing ?? 0).text.replace(/^駒得 /, "")}の駒得！ ` : "";
-  const text = `${gainNote}${praiseFor(step)}${sacrificeNote()}`;
+  const text = `${gainNote}${tutorialPraise(step)}${sacrificeNote()}`;
   solveStep(text, {
     stampText: step.type === "mate" ? "詰み！" : "正解",
     big: step.type === "mate",
@@ -2145,7 +2137,7 @@ function onAttackMove(step: any, usi: string) {
   if (result.mated) {
     attackOutcome.value = attackResultLabel({ mated: true, checks: result.state.checks });
     mateShown.value = true;
-    solveStep(praiseFor(step), { stampText: "詰み！", big: true, delay: null, at: usiDestination(usi), lead: false });
+    solveStep(tutorialPraise(step), { stampText: "詰み！", big: true, delay: null, at: usiDestination(usi), lead: false });
     return;
   }
   attackOutcome.value = attackResultLabel({ mated: false, checks: result.state.checks });
@@ -2954,6 +2946,24 @@ const resultMessage = computed(() => {
 }
 .shogi-game .shogi-tutorial--lesson .shogi-tutorial__stage:has(.shogi-tutorial__tap) {
   cursor: pointer;
+}
+/*
+ * 背の低いスマホ縦では、「タップで次へ」を吹き出しの下の縁に重ねる(問題集の「正解！」と同じ形)。行が増えないので、
+ * できたあとも盤が縮まない(docs/design/stable-board-layout-design.mdの13章)。図鑑へのリンクがある行は、押せるように今までどおり。
+ */
+@media (max-width: 34rem) and (max-height: 700px) and (orientation: portrait) {
+  .shogi-game .shogi-tutorial--lesson .shogi-tutorial__bubble { position: relative; }
+  .shogi-game .shogi-tutorial--lesson .shogi-tutorial__tap-row:not(:has(.shogi-tutorial__dex-link)) {
+    position: absolute;
+    z-index: 2;
+    right: 0.6rem;
+    bottom: -0.75rem;
+    padding: 0.05rem 0.7rem;
+    border: 1px solid rgba(255, 252, 244, 0.45);
+    border-radius: 999px;
+    background: #172632;
+    pointer-events: none;
+  }
 }
 /* やこび姫の吹き出し。立ち絵を大きくし、文字も大きく読みやすくする。 */
 .shogi-game .shogi-tutorial__bubble {
