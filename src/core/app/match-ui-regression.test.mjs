@@ -1139,7 +1139,9 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/threatAdvice\(\{\s*threatSfen,\s*threatMove: mateThreatResult\.best\.move,/);
   });
   it("大会の1局の始めに、相手の棋風と特殊能力から戦い方を一言いう(大一番は開幕の一言を優先)", () => {
-    expect(source).toMatch(/const opponentLine = discipleMatchAdvice\(opponent\) \?\? opponentMemory\.opening\(opponentStyleAdvice\(opponent\.character, opponent\.name\)\);[\s\S]{0,500}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,200}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
+    expect(source).toMatch(/const opponentLine = discipleMatchAdvice\(opponent\) \?\? opponentMemory\.opening\(opponentStyleAdvice\(opponent\.character, opponent\.name\)\);[\s\S]{0,500}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,500}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
+    // 研究の一言は局面を付けずに出す(相手の初手のすぐあとに、形勢の一言で消えない)。
+    expect(source).toMatch(/opponentLine\.key\.startsWith\("strategy-research"\)\) coachAdviceScheduler\.present\(opponentLine\);/);
   });
   it("前に当たった相手の研究は、始める前に用意し、相手の手番に当たり外れを見て、期を記録する前に形を残す(docs/design/opponent-memory-design.md)", () => {
     expect(source).toMatch(/opponentMemory\.begin\(\);[\s\S]{0,300}?restart\(\);/);

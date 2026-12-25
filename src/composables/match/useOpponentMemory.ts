@@ -115,7 +115,7 @@ export function useOpponentMemory(input: MemoryInput) {
       const research = study.value?.research;
       if (!research) return advice;
       const text = researchOpening(research);
-      return advice ? { ...advice, text: `${text}${advice.text.match(/^[^。]+。/)?.[0] ?? advice.text}` } : { key: "strategy-research-start", text };
+      return { key: "strategy-research-start", text: advice ? `${text}${advice.text.match(/^[^。]+。/)?.[0] ?? advice.text}` : text };
     },
     /** 観戦記の1文(なければ空)。 */
     article: (win: boolean, names: { user: string; opponent: string }) => researchArticle(study.value?.research ?? null, study.value?.verdict ?? null, { win, ...names }),

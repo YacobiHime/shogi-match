@@ -9193,6 +9193,8 @@ function startRyuoMatch() {
   else if (cutStart && coachLevel.value !== "off") guideText.value = PRO_YEAR_CUT_LINE;
   else if (stage?.coachLine && coachLevel.value !== "off") guideText.value = stage.coachLine;
   // 最初の形勢の一言に上書きされないよう、助言の順番待ちを通して6秒は見せる。
+  // 研究の一言は局面の話ではないので、局面を付けない(後手番で、相手の初手のすぐあとに消えないように)。
+  else if (opponentLine && coachLevel.value !== "off" && opponentLine.key.startsWith("strategy-research")) coachAdviceScheduler.present(opponentLine);
   else if (opponentLine && coachLevel.value !== "off") showCoachAdvice(opponentLine);
   // 相棒の一言は、相手の棋風の一言のあとに出す(開幕の札の一言・勝負どころから指す一言は押しのけない)。
   if (event !== "pair" && !cutStart && !stage?.coachLine) greetPartner(true);
