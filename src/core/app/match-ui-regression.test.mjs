@@ -1139,7 +1139,19 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/threatAdvice\(\{\s*threatSfen,\s*threatMove: mateThreatResult\.best\.move,/);
   });
   it("大会の1局の始めに、相手の棋風と特殊能力から戦い方を一言いう(大一番は開幕の一言を優先)", () => {
-    expect(source).toMatch(/const opponentLine = (?:discipleMatchAdvice\(opponent\) \?\? )?opponentStyleAdvice\(opponent\.character, opponent\.name\);[\s\S]{0,500}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,200}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
+    expect(source).toMatch(/const opponentLine = discipleMatchAdvice\(opponent\) \?\? opponentMemory\.opening\(opponentStyleAdvice\(opponent\.character, opponent\.name\)\);[\s\S]{0,500}?if \(stage\?\.coachLine && coachLevel\.value !== "off"\) guideText\.value = stage\.coachLine;[\s\S]{0,200}?else if \(opponentLine && coachLevel\.value !== "off"\) showCoachAdvice\(opponentLine\);/);
+  });
+  it("前に当たった相手の研究は、始める前に用意し、相手の手番に当たり外れを見て、期を記録する前に形を残す(docs/design/opponent-memory-design.md)", () => {
+    expect(source).toMatch(/opponentMemory\.begin\(\);[\s\S]{0,300}?restart\(\);/);
+    expect(source).toMatch(/opponentMemory\.observe\(\);\s*const cpuCharacter = opponentMemory\.tune\(/);
+    expect(source).toMatch(/opponentMemory\.noteFinish\(outcome === "win"\)\);[\s\S]*?recordTournamentOutcome\(matchResult\);/);
+    expect(source).toMatch(/opponentMemory\.trim\(moveHistory\.length\);/);
+    expect(source).toMatch(/study: opponentMemory\.snapshot\(\)/);
+    expect(source).toMatch(/opponentMemory\.restore\(tally\.study, plies\);/);
+    // 研究は1局に1回だけ決める。観戦の期(分身の対局)には付けない。
+    expect(source).toMatch(/if \(!pending \|\| now\.spectator \|\| pending\.research !== undefined\) return;/);
+    // 世界を最初に戻したら、名簿のIDが別の人になるので忘れる。
+    expect(source).toMatch(/function resetTournamentWorld\(\)[\s\S]*?opponentMemory\.forget\(\);/);
   });
   it("形勢の一言には駒の損得を、好手のほめ言葉には指した手の手筋を渡す", () => {
     expect(source).toMatch(/advisedTopics: advisedCoachTopics,\s*materialBalance: playerMaterialBalance\(\),/);

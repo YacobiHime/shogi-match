@@ -385,6 +385,7 @@
           @world-change="emit('world-change', { event: 'meijin', difficulty: $event })"
           ref="meijinEl"
           :view="meijinView"
+          :memory-tip="memoryTip"
           :season="meijinSeason"
           :waiting="playedBoard?.event === 'meijin'"
           :career="meijinCareer"
@@ -1121,6 +1122,7 @@
 </template>
 
 <script setup lang="ts">
+import { researchChip } from "../../core/events/opponent-memory.mjs";
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
 import RyuoBracket, { type BracketView, type LiveCard } from "./RyuoBracket.vue";
 import RyuoSeries, { type SeriesView } from "./RyuoSeries.vue";
@@ -1282,6 +1284,9 @@ const props = defineProps({
   backLabel: { type: String, default: "戻る" },
   career: { type: Object as PropType<Career>, required: true },
   view: { type: Object as PropType<View | null>, default: null },
+  /** 次の相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  memoryTip: { type: Function as PropType<(pending: any) => string>, default: () => "" },
   defaultDifficulty: { type: Number, default: 7 },
   /** プレイヤーの棋力の目安(CPUのLv)。やこび姫が、相手の強さを話すのに使う。 */
   userLevel: { type: Number, default: 20 },
@@ -2786,6 +2791,8 @@ const tipLine = computed(() => {
   const firstSeason = !props.career.seasons;
   // 対局から戻った直後の節目は、やこび姫がまず喜ぶ(4-5)。
   return (arrivedFromGame.value ? props.view?.milestone?.line : "")
+    // 前の対局を研究してきたことと、前の感想戦の覚え書きは、作戦を決める材料なので先に。
+    || props.memoryTip(props.view?.pending)
     || props.view?.pending?.rival?.coach
     || (firstSeason ? phaseLines.value[0] : ability)
     || ability
@@ -2822,6 +2829,9 @@ const hudChips = computed(() => {
   const tag = props.view?.pending ? rankTag(props.view.pending.opponent.level, props.userLevel) : null;
   if (tag) chips.push({ text: tag, kind: tag === "格上" ? "rank-up" : "rank-down" });
   if (opponentProfile.value.style) chips.push({ text: opponentProfile.value.style, kind: opponentStyleTone.value });
+  // 前の対局を研究してきた相手。やこび姫の1行をたたむ小さい画面でだけ、得意戦法の札の代わりに出る(CSS)。
+  const study = researchChip(props.view?.pending);
+  if (study) chips.push({ text: study, kind: "study" });
   const top = opponentAbility.value?.openings?.[0];
   if (top) chips.push({ text: `${top.label} ${top.share}%`, kind: "opening" });
   return chips;
@@ -4488,6 +4498,7 @@ onMounted(() => {
 .shogi-game .shogi-tournament__mini-specials .player-ability__chip { font-size: 0.75em; }
 .shogi-game .shogi-tournament__mini-more { margin-left: auto; color: var(--tr-gold); font-size: 0.8em; font-weight: 800; white-space: nowrap; }
 .shogi-game .shogi-tournament__chip--opening { color: #172632; background: #c9d6e6; }
+.shogi-game .shogi-tournament__chip--study { display: none; color: #172632; background: #f1a54c; }
 /* 相手の得意戦法(使用率)。狭い画面では出さない(地図の高さを残す)。 */
 .shogi-game .shogi-tournament__hud-openings { display: none; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
 .shogi-game .shogi-tournament__hud-openings li { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(3rem, 1fr) 2.6em; align-items: center; gap: 0.5rem; color: #fffcf4; font-size: 0.8em; }
@@ -4514,7 +4525,9 @@ onMounted(() => {
  */
 @media (max-width: 1199px) and (orientation: portrait) {
   .shogi-game .shogi-tournament__stage--table-open .shogi-tournament__hud-ability,
-  .shogi-game .shogi-tournament__stage--table-open .shogi-tournament__hud[data-pending] .shogi-tournament__tip-line { display: none; }
+  .shogi-game .shogi-tournament__stage--table-open .shogi-tournament__hud[data-pending] .shogi-tournament__tip-line,
+  .shogi-game .shogi-tournament__stage--table-open .shogi-tournament__chip--study ~ .shogi-tournament__chip--opening { display: none; }
+  .shogi-game .shogi-tournament__stage--table-open .shogi-tournament__chip--study { display: inline-block; }
 }
 /*
  * 背の低い画面(スマホ横、小さいスマホの縦): 能力のランクを4列にし、レーダーチャートの横に札を並べて低くする。
@@ -4524,7 +4537,9 @@ onMounted(() => {
   .shogi-game .shogi-tournament__hud-ability { grid-template-columns: 3.4rem minmax(0, 1fr); grid-template-areas: "radar ranks" "radar specials"; padding: 0.3rem 0.5rem; }
   .shogi-game .shogi-tournament__mini-ranks { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 0.4rem; }
   .shogi-game .shogi-tournament__mini-ranks span { font-size: 0.7em; }
-  .shogi-game .shogi-tournament__hud[data-pending] .shogi-tournament__tip-line { display: none; }
+  .shogi-game .shogi-tournament__hud[data-pending] .shogi-tournament__tip-line,
+  .shogi-game .shogi-tournament__chip--study ~ .shogi-tournament__chip--opening { display: none; }
+  .shogi-game .shogi-tournament__chip--study { display: inline-block; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .shogi-game .shogi-tournament__hud[data-pending] .shogi-tournament__hud-face { width: 3.6rem; height: 3.6rem; }

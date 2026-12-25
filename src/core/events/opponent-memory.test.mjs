@@ -6,7 +6,7 @@ import { createRng } from './ryuo/ryuo-random.mjs';
 import { createRepertoire } from './ryuo/ryuo-repertoire.mjs';
 import {
   MEMORY_EVENTS, MEMORY_GAMES, MEMORY_PEOPLE, OPPONENT_MEMORY_KEY, clearOpponentMemory, gameForm, gameLabel, judgeResearch, loadOpponentMemory, markLessonUsed, memoryGame, memoryRows, memoryTip,
-  rememberGame, rememberLesson, repairStudy, researchArticle, researchOpening, researchResult, researchStyle, researchedCharacter, saveOpponentMemory, seriesOf, verdictAdvice, withResearch,
+  rememberGame, rememberLesson, repairStudy, researchArticle, researchChip, researchOpening, researchResult, researchStyle, researchedCharacter, saveOpponentMemory, seriesOf, verdictAdvice, withResearch,
 } from './opponent-memory.mjs';
 
 const memoryStorage = (initial = {}) => {
@@ -167,10 +167,10 @@ describe('当たりと外れ', () => {
   });
 
   it('対局の控えから戻す。戻した手数より後の判定は捨てる', () => {
-    const study = { research: { ...SHIKEN, gameNo: 2, sameSeries: true }, verdict: { kind: 'hit', ply: 8, form: '四間飛車' }, said: 'hit' };
+    const study = { research: { ...SHIKEN, gameNo: 2, sameSeries: true }, verdict: { kind: 'hit', ply: 8, form: '四間飛車' }, said: 'hit', lesson: true };
     expect(repairStudy(JSON.parse(JSON.stringify(study)), 20)).toEqual(study);
     expect(repairStudy(study, 6)).toEqual({ ...study, verdict: null });
-    expect(repairStudy({ research: 3, verdict: { kind: 'x' } }, 6)).toEqual({ research: null, verdict: null, said: '' });
+    expect(repairStudy({ research: 3, verdict: { kind: 'x' } }, 6)).toEqual({ research: null, verdict: null, said: '', lesson: false });
     expect(repairStudy(null, 6)).toBeNull();
   });
 });
@@ -182,7 +182,7 @@ describe('言葉', () => {
 
   it('始め・対局中・結果・観戦記', () => {
     expect(researchOpening(research)).toBe('前の四間飛車を研究してきたみたい。');
-    expect(verdictAdvice(research, hit).text).toContain('四間飛車を研究してきてる');
+    expect(verdictAdvice(research, hit).text).toContain('四間飛車を研究してきた');
     expect(verdictAdvice(research, miss).text).toContain('外したね');
     expect(researchResult(research, hit, true)?.title).toBe('研究を破った');
     expect(researchResult(research, hit, false)?.title).toBe('相手の用意');
@@ -202,6 +202,8 @@ describe('言葉', () => {
     expect(memoryTip(pendingOf(), memory)).toBe('前の感想戦: 動かす前に、離れる駒を見る');
     expect(memoryTip(pendingOf({ research }), memory)).toBe('前の四間飛車を研究してきたらしい');
     expect(memoryTip(pendingOf(), {})).toBe('');
+    expect(researchChip(pendingOf({ research }))).toBe('四間飛車を研究');
+    expect(researchChip(pendingOf())).toBe('');
     const used = markLessonUsed(memory, 'p1');
     expect(used?.p1.lesson?.used).toBe(true);
     expect(markLessonUsed(/** @type {any} */ (used), 'p1')).toBeNull();

@@ -26,6 +26,12 @@ describe('ふつうの大会の対局の観戦記(記事の形は kansenki-write
     expect(text.paragraphs.at(-1)).toBe('やこびは、次の局へ静かに闘志を燃やしていた。');
   });
 
+  it('相手があなたの作戦を研究してきた対局は、序盤の終わりに1文を足す(docs/design/opponent-memory-design.mdの5章)', () => {
+    const studyText = '中村大輔は前の四間飛車を研究してきた。';
+    expect(writeGameKansenki({ ...base, win: true, plies: 120, studyText }).sections[0].paragraphs.at(-1)).toBe(studyText);
+    expect(writeGameKansenki({ ...base, win: true, plies: 120 }).sections[0].paragraphs).toHaveLength(2);
+  });
+
   it('この勝ちで決まったものがあれば、見出しとリードに書く', () => {
     const text = writeGameKansenki({ ...base, win: true, plies: 120, decided: '6組優勝', mate: { plies: 3, from: 118 } });
     expect(text.headline).toBe('やこび、6組優勝');

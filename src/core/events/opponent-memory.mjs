@@ -254,13 +254,13 @@ export function repairResearch(value) {
  * 対局の控え(match-tally.mjs)から戻す研究。壊れた値はnull。判定は、残っている手数より後のものを捨てる。
  * @param {any} value
  * @param {number} plies
- * @returns {{ research: Research | null, verdict: Verdict | null, said: string } | null}
+ * @returns {{ research: Research | null, verdict: Verdict | null, said: string, lesson: boolean } | null}
  */
 export function repairStudy(value, plies) {
   if (!value || typeof value !== 'object') return null;
   const verdict = value.verdict;
   const good = ['hit', 'miss'].includes(verdict?.kind) && Number.isInteger(verdict.ply) && verdict.ply <= plies && text(verdict.form);
-  return { research: repairResearch(value.research), verdict: good ? { kind: verdict.kind, ply: verdict.ply, form: text(verdict.form) } : null, said: text(value.said, 10) };
+  return { research: repairResearch(value.research), verdict: good ? { kind: verdict.kind, ply: verdict.ply, form: text(verdict.form) } : null, said: text(value.said, 10), lesson: value.lesson === true };
 }
 
 // ---- 当たりと外れ
@@ -327,13 +327,19 @@ export function memoryTip(pending, memory) {
   return lesson ? `前の感想戦: ${lesson.text}` : '';
 }
 
+/** やこび姫の1行をたたむ小さい画面で、得意戦法の札の代わりに出す札(研究がなければ空)。 @param {any} pending */
+export const researchChip = (pending) => {
+  const research = repairResearch(pending?.research);
+  return research ? `${research.form}を研究` : '';
+};
+
 /** 対局の始めの一言の頭。 @param {Research} research */
-export const researchOpening = (research) => `${formText(research)}を研究してきたみたい。`;
+export const researchOpening = (/** @type {Research} */ research) => `${formText(research)}を研究してきたみたい。`;
 
 /** 判定が決まったときの、対局中の一言。鍵は助言の順番待ちの「作戦の話」の重さ。 @param {Research} research @param {Verdict} verdict */
 export const verdictAdvice = (research, verdict) => (verdict.kind === 'hit'
-  ? { key: 'strategy-research-hit', text: `やっぱり、${verdict.form}を研究してきてるね。序盤は用意があるみたい。あわてずいこう` }
-  : { key: 'strategy-research-miss', text: `${research.form}の研究、外したね！ 相手は考え直してるみたいだよ` });
+  ? { key: 'strategy-research-hit', text: `やっぱり、${verdict.form}を研究してきたね。序盤はあわてずいこう` }
+  : { key: 'strategy-research-miss', text: `${research.form}の研究、外したね！ 相手は考え直してるみたい` });
 
 /** 結果の窓の1行。出すことがなければnull。 @param {Research | null} research @param {Verdict | null} verdict @param {boolean} win */
 export function researchResult(research, verdict, win) {

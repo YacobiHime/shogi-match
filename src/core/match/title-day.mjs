@@ -515,7 +515,7 @@ export function turningPoint(rates, sealPly) {
 export function writeKansenki({
   eventText, label, venue, userName, opponentName, userColor, formations, day, opponentMeal: theirMeal,
   sealText = '', predictedText = '', win, plies, decided = '', score = '', moveText, mate = null,
-  moves = [], initialSfen, reason = '', seed = '', oversights = [], opponentDan = '', opponentStyle = '',
+  moves = [], initialSfen, reason = '', seed = '', oversights = [], opponentDan = '', opponentStyle = '', studyText = '',
 }) {
   const sealed = Boolean(day.seal) && plies >= day.seal.ply;
   const sealRate = sealed ? daySummary({ day, untilPly: day.seal.ply }).rate : null;
@@ -538,7 +538,7 @@ export function writeKansenki({
   const takes = decided ? `${userName}が${decided.replace(/(獲得|防衛)$/, '')}の座${decided.endsWith('防衛') ? 'を守った' : 'についた'}。` : '';
   return writeArticle({
     eventText, label, venue: venue || '対局場', userName, opponentName, userColor, formations, win, plies, decided, score,
-    rates: day.rates ?? [], moves, initialSfen, reason, seed, oversights, opponentDan, opponentStyle, moveText, mate,
+    rates: day.rates ?? [], moves, initialSfen, reason, seed, oversights, opponentDan, opponentStyle, moveText, mate, studyText,
     dayBlocks: [{ title: '1日目', paragraphs: dayOne }], winningMeal: `${takes}${winningMeal}`,
   });
 }
