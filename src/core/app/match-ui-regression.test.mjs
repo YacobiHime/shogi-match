@@ -1742,4 +1742,13 @@ describe("スマホ縦の対局の札", () => {
     // 詰ませて勝った回数を数えたあと、相手と回戦が次の局に変わる前に記録する。
     expect(source).toMatch(/playFinishEffect\(matchResult, outcome\)\)[\s\S]*?readOut\.finish\(\{[\s\S]*?recordTournamentOutcome\(matchResult\);/);
   });
+
+  it("狙いが見える対局: 決まりの名前でなくpending.sightで出し、読み切りと検討では出さず、閃きの矢印を優先する(docs/design/weekly-festival-design.mdの10章)", () => {
+    expect(source).toMatch(/pending\?\.sight === true && !readOut\.quiet\.value \? 1/);
+    expect(source).toMatch(/ready: \(\) => matchKind\.value === "tournament" && engineReady\.value && active\.value && !reviewMode\.value/);
+    expect(source).toMatch(/boardThreatArrows = computed\(\(\) => \(hintCandidates\.value\.length \? \[\] : aimView\.arrows\.value\.length \? aimView\.arrows\.value/);
+    // CPUが指す前に空になる列へ積む。自分が指したら、裏の読みとして止まる。
+    expect(source).toMatch(/enqueue: \(task\) => \{ dedicatedCoachQueue = dedicatedCoachQueue/);
+    expect(source).toMatch(/async function searchOpponentAim[\s\S]{0,400}assistSearchControl\.run/);
+  });
 });

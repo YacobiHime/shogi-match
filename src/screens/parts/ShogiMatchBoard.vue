@@ -140,7 +140,7 @@ const props = defineProps({
   // 決め手の演出(docs/design/jantama-reference-design.mdの10章)。
   finishEffect: { type: Object as PropType<{ id: number; kind: string; tier: string; square: string; ms: number; lite?: boolean } | null>, default: null },
   // 相手の狙い(N2)。相手の手を、その側の色の点線の矢印で出す。手番は相手でないので、手番を入れ替えた局面で手を作る。
-  threatArrows: { type: Array as PropType<{ usi: string; color: "black" | "white" }[]>, default: () => [] },
+  threatArrows: { type: Array as PropType<{ usi: string; color: "black" | "white"; rank?: number }[]>, default: () => [] },
   lastMove: { type: String, default: "" },
   allowMove: { type: Boolean, default: true },
   // 研究モードの局面編集(docs/design/research-mode-design.mdの3-5)。盤と持ち駒の駒を自由に動かす(editのイベント)。
@@ -239,12 +239,12 @@ const lastMoveObject = computed(() =>
 const candidateMoves = computed(() => {
   if (!position.value) return [];
   const moves = candidateMovesFromUsi(position.value, props.candidates);
-  for (const { usi, color } of props.threatArrows) {
+  for (const { usi, color, rank } of props.threatArrows) {
     try {
       const parts = props.sfen.trim().split(/\s+/);
       parts[1] = color === "white" ? "w" : "b";
       const flipped = positionFromSfen(parts.join(" "));
-      moves.push(...candidateMovesFromUsi(flipped, [{ usi, guideKind: color === "white" ? "threat-white" : "threat-black" }]));
+      moves.push(...candidateMovesFromUsi(flipped, [{ usi, guideKind: color === "white" ? "threat-white" : "threat-black", rank }]));
     } catch {
       // 作れない手は出さない。
     }

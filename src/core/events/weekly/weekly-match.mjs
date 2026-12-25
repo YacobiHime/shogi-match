@@ -86,7 +86,7 @@ export function beginWeekly(state, { slot, roster, base, seed = Date.now(), star
   next.run = {
     id: seed, week: next.week.no, rule: rule.id, slot: slotId, settings, players: { [opponentId]: player }, phase: 'play', result: null,
     pending: {
-      kind: 'game', opponentId, color, style, handicap, start, time: rule.time ?? '',
+      kind: 'game', opponentId, color, style, handicap, start, time: rule.time ?? '', sight: rule.sight === true,
       label: `${rule.name}　${label}`, eventText: '今週のお祭り', stakes: { goal: '', boss: false, final: false },
       // 始めの一言(局面から始める週は、どんな局面か。ほかの週は、その決まりのコツ)。
       coachLine: [start?.intro, WEEKLY_WORDS[rule.id]?.tip].filter(Boolean).join(' '),

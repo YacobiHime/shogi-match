@@ -3709,6 +3709,7 @@ import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
 import { useReadOut } from "../../composables/match/useReadOut";
+import { useAimView } from "../../composables/match/useAimView";
 import { READ_OUT_TEXT } from "../../data/read-out-lines.mjs";
 import ReadOutFinish from "./ReadOutFinish.vue";
 import ReadOutResult from "./ReadOutResult.vue";
@@ -5400,7 +5401,18 @@ const readOut = useReadOut({
 const threatArrow = ref<{ usi: string; color: "black" | "white" } | null>(null);
 /** 悪手の理由で「取られちゃう」と言った駒の升(N2)。次の手を指すまで赤い輪を出す。 */
 const mistakeRingSquare = ref("");
-const boardThreatArrows = computed(() => (threatArrow.value && !hintCandidates.value.length ? [threatArrow.value] : []));
+/** 狙いが見える対局(次の1局の用意がpending.sight)で、毎手読む相手の狙い(docs/design/weekly-festival-design.mdの10章)。 */
+const aimView = useAimView({
+  lines: () => (tournamentSeasonOf(ryuoGame.value)?.pending?.sight === true && !readOut.quiet.value ? 1 : 0),
+  ready: () => matchKind.value === "tournament" && engineReady.value && active.value && !reviewMode.value && !result.value && matchStarted.value
+    && record.value.position.color === humanColor.value && !pairMatch.mateTurn.value,
+  sfen: () => currentSfen.value,
+  player: () => (humanColor.value === Color.WHITE ? "white" : "black"),
+  mobile: () => props.mobile || boardLayout.value === "portrait",
+  enqueue: (task) => { dedicatedCoachQueue = dedicatedCoachQueue.catch(() => undefined).then(task).catch(() => undefined); },
+  search: searchOpponentAim,
+});
+const boardThreatArrows = computed(() => (hintCandidates.value.length ? [] : aimView.arrows.value.length ? aimView.arrows.value : threatArrow.value ? [threatArrow.value] : []));
 const boardRiskSquares = computed(() => [...new Set([...(mistakeRingSquare.value ? [mistakeRingSquare.value] : []), ...dangerSquares.value])]);
 /** 閃きの矢印と、盤で指し示した印(相手の狙い・取られる駒・センサー)を消す。CPUが指した手では、取られる駒の輪を残す。 */
 function clearHintMarks({ keepMistakeRing = false }: { keepMistakeRing?: boolean } = {}) {
@@ -10146,7 +10158,7 @@ function openWeeklyFromSelect() {
   tournamentOpen.value = false;
   weeklyFestival.open();
 }
-/** 判子の種類で開いた決め手の演出を知らせ、8種類そろったら称号を渡す。 */
+/** 判子の種類で開いた決め手の演出を知らせ、9種類そろったら称号を渡す。 */
 function noteWeeklyStamps() {
   const { count, gold, all } = weeklyFestival.stamps.value;
   const { state, fresh } = announceUnlocks(loadFinishEffects(browserStorage()), finishEffectCtx());
@@ -13607,6 +13619,15 @@ async function engineMateCheck(
   } catch {
     return { status: "unknown" };
   }
+}
+
+/** 手番を入れ替えた局面を読み、相手の指したい手を並べる(aimView)。 */
+async function searchOpponentAim(sfen: string, { nodes, maxTimeMs, multiPv }: { nodes: number; maxTimeMs: number; multiPv: number }) {
+  if (!engine) return { candidates: [], interrupted: false };
+  engine.setPosition(sfen);
+  engine.applyStrengthOptions({ multiPv });
+  const { value, interrupted } = await assistSearchControl.run(() => engine!.go({ nodes, maxTimeMs }));
+  return { candidates: value.candidates, interrupted };
 }
 
 /**

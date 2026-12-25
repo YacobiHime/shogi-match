@@ -7,7 +7,7 @@
     <section ref="panel" class="today-sheet" role="dialog" aria-modal="true" aria-labelledby="weekly-sheet-title">
       <div class="today-sheet__scroll">
         <header class="today-sheet__head">
-          <small>{{ book ? "決まりは、8週でひと回り" : `${dayText(week.from)}〜${dayText(week.to)}は、この決まりで` }}</small>
+          <small>{{ book ? `決まりは、${WEEKLY_RULES.length}週でひと回り` : `${dayText(week.from)}〜${dayText(week.to)}は、この決まりで` }}</small>
           <h2 id="weekly-sheet-title" :aria-label="title">
             <template v-if="green">{{ title }}</template>
             <img v-else :src="headingSrc" :style="{ '--w': heading.width }" alt="" draggable="false">

@@ -17,13 +17,15 @@ export const WEEKLY_SLOTS = Object.freeze([
 ]);
 
 /**
- * 決まり。並びは隣の週で変わる所が違うようにする(D:4-4)。足すときは後ろへ足す(一回りの長さが変わるので、番号がずれる)。
+ * 決まり。並びは隣の週で変わる所が違うようにする(D:4-4)。足すときは、公開済みの週より後ろなら間に入れてよい
+ * (判子と記録は番号でなく決まりのidで残す。公開済みの週より前に入れると、その週の決まりが変わる)。
  * partyは相手に選ばない党。stylesは相手の戦法(OPPONENT_STYLESのid。目録にない組はそのまま書く)、handicapsは上手が落とす駒、timeは持ち時間の決まり(TIME_RULES)、
- * startは始まりの局面の作り方、noHelpは閃きと待ったを使わない週。extraはLvの足し引き(4章)。
+ * startは始まりの局面の作り方、noHelpは閃きと待ったを使わない週、
+ * sightは相手の次に指したい手を毎手見せる週(10章)。extraはLvの足し引き(4章)。
  * @typedef {{ id: string, label: string, strategy: string, castle: string, rook: 'static' | 'ranging' }} WeeklyStyle
  * @typedef {{
  *   id: string, name: string, seal: string, party?: 'static' | 'ranging', styles?: Readonly<Record<WeeklySlot, string | WeeklyStyle>>,
- *   handicaps?: Readonly<Record<WeeklySlot, string>>, time?: string, start?: 'endgame' | 'anaguma', noHelp?: boolean,
+ *   handicaps?: Readonly<Record<WeeklySlot, string>>, time?: string, start?: 'endgame' | 'anaguma', noHelp?: boolean, sight?: boolean,
  *   extra?: Readonly<Record<WeeklySlot, number>>,
  * }} WeeklyRule
  */
@@ -37,6 +39,7 @@ const NAKABISHA = Object.freeze({
 export const WEEKLY_RULES = Object.freeze([
   { id: 'shiken', name: '四間飛車の週', seal: '四', party: 'static', styles: { soft: 'shiken-mino', even: 'shiken-silver-crown', hard: 'shiken-anaguma' } },
   { id: 'quick', name: '早指しの週', seal: '早', time: 'fischer' },
+  { id: 'sight', name: '狙いが見える週', seal: '狙', sight: true, extra: { soft: 1, even: 1, hard: 1 } },
   { id: 'handicap', name: '駒落ちの週', seal: '駒', handicaps: { soft: '2pieces', even: 'rook', hard: 'bishop' }, extra: { soft: 5, even: 2, hard: 1 } },
   { id: 'attack', name: '速攻の週', seal: '攻', party: 'ranging', styles: { soft: 'bougin', even: 'hayaguri', hard: 'right-shiken' } },
   { id: 'endgame', name: '終盤戦の週', seal: '終', start: 'endgame', extra: { soft: 0, even: 0, hard: -3 } },

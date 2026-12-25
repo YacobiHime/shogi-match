@@ -20,15 +20,23 @@ const weekState = (rule, state = emptyWeekly()) => syncWeek(state, { today: week
 const begin = (state, slot = 'even', more = {}) => beginWeekly(state, { slot, roster, base: 20, seed: 7, ...more });
 
 describe('週と決まり', () => {
-  it('月曜から日曜までが同じ週で、8週で一回りする', () => {
+  it('月曜から日曜までが同じ週で、9週で一回りする', () => {
     expect(mondayOf('2026-12-23')).toBe('2026-12-21');
     expect(weekOf('2026-12-21')).toMatchObject({ no: 0, from: '2026-12-21', to: '2026-12-27' });
     expect(weekOf('2026-12-27').no).toBe(0);
     expect(weekOf('2026-12-28')).toMatchObject({ no: 1, rule: { id: WEEKLY_RULES[1].id } });
-    expect(weekOf('2027-02-15')).toMatchObject({ no: 8, rule: { id: WEEKLY_RULES[0].id } });
+    expect(weekOf('2027-02-22')).toMatchObject({ no: 9, rule: { id: WEEKLY_RULES[0].id } });
     // 日付を戻しても、その週の決まりに戻るだけ。
     expect(weekOf('2026-12-20')).toMatchObject({ no: -1, rule: { id: WEEKLY_RULES.at(-1).id } });
-    expect(ruleOfWeek(-9)).toBe(WEEKLY_RULES.at(-1));
+    expect(ruleOfWeek(-10)).toBe(WEEKLY_RULES.at(-1));
+  });
+
+  it('狙いが見える週は3番目。公開済みの2つの週は変わらない(10-2)', () => {
+    expect(weekOf('2026-12-21').rule.id).toBe('shiken');
+    expect(weekOf('2026-12-28').rule.id).toBe('quick');
+    expect(weekOf('2027-01-04')).toMatchObject({ no: 2, rule: { id: 'sight', seal: '狙' } });
+    expect(weekOf('2027-01-11').rule.id).toBe('handicap');
+    expect(WEEKLY_SLOTS.map(({ id }) => weeklyLevel(weeklyRule('sight'), id, 20, 49))).toEqual([18, 21, 24]);
   });
 
   it('これから来る順の先頭は今週で、すべての決まりが1回ずつ並ぶ', () => {
@@ -145,9 +153,21 @@ describe('判子', () => {
     const lost = recordWeekly(begin(gold.state, 'hard'), 'loss');
     expect(lost.step).toBe('');
     expect(weeklyRecord(lost.state, 'shiken')).toEqual({ games: 3, wins: 2, stamp: GOLD_STAMP });
-    expect(weeklyStamps(lost.state)).toEqual({ count: 1, gold: 1, all: 8 });
+    expect(weeklyStamps(lost.state)).toEqual({ count: 1, gold: 1, all: 9 });
     // いきなり手ごわい相手に勝てば、はじめから金。
     expect(recordWeekly(begin(weekState('quick'), 'hard'), 'win').step).toBe('gold');
+  });
+
+  it('相手の狙いを見せるかは、次の1局の用意に書く。保存から読んでも残る(10-3)', () => {
+    const data = new Map();
+    const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+    const state = begin(weekState('sight'));
+    expect(state.run.pending.sight).toBe(true);
+    saveWeekly(storage, state);
+    expect(loadWeekly(storage).run.pending.sight).toBe(true);
+    // 千日手の指し直しでも見える。ほかの週では見えない。
+    expect(weeklyPart.record(state, 'draw').state.run.pending.sight).toBe(true);
+    expect(begin(weekState('quick')).run.pending.sight).toBe(false);
   });
 
   it('週の変わり目をまたいでも、始めた週の判子になる', () => {
@@ -161,10 +181,10 @@ describe('判子', () => {
     expect(state.week.beaten).toEqual([]);
   });
 
-  it('終局の窓: 判子の札と1行。8つそろうと称号を言う', () => {
+  it('終局の窓: 判子の札と1行。9つそろうと称号を言う', () => {
     const first = weeklyPart.record(begin(weekState('shiken'), 'soft'), 'win');
     expect(first.milestone).toMatchObject({ seal: '四', title: WEEKLY_TEXT.first, weight: 'mid' });
-    expect(first.line).toBe('「四間飛車の週」の判子をもらったよ（1/8）');
+    expect(first.line).toBe('「四間飛車の週」の判子をもらったよ（1/9）');
     const gold = weeklyPart.record(begin(first.state, 'hard'), 'win');
     expect(gold.line).toContain('金になったよ');
     expect(weeklyPart.record(begin(gold.state, 'hard'), 'win')).toMatchObject({ milestone: null, line: '' });
@@ -172,7 +192,8 @@ describe('判子', () => {
     let line = '';
     for (const { id } of WEEKLY_RULES) ({ state, line } = weeklyPart.record(begin(weekState(id, state)), 'win'));
     expect(line).toBe(WEEKLY_TEXT.title);
-    expect(weeklyStamps(state).count).toBe(8);
+    expect(weeklyStamps(state).count).toBe(WEEKLY_RULES.length);
+    expect(line).toContain(`${WEEKLY_RULES.length}つ`);
   });
 
   it('千日手は、駒落ちと局面から始める週では同じ形で指し直す', () => {
@@ -189,7 +210,7 @@ describe('判子', () => {
     expect([...unlockedEffects(none, { weekly: 1 })]).toEqual(['plain']);
     expect(unlockedEffects(none, { weekly: WEEKLY_EFFECTS.sakura }).has('sakura')).toBe(true);
     expect(unlockedEffects(none, { weekly: WEEKLY_EFFECTS.sakura }).has('momiji')).toBe(false);
-    const all = unlockedEffects(none, { weekly: 8 });
+    const all = unlockedEffects(none, { weekly: 9 });
     expect(['sakura', 'momiji', 'kaminari'].every((id) => all.has(id))).toBe(true);
     // 金の光は竜王か名人の証し。
     expect(all.has('kin')).toBe(false);
