@@ -24,6 +24,8 @@ const EVENTS = Object.freeze({
   pair: { name: 'ペア将棋', title: '優勝' },
   // 今週のお祭り(docs/design/weekly-festival-design.md)。週替わりの決まりの1局(pending.eventText)。
   weekly: { name: '今週のお祭り', title: '優勝' },
+  // 五人抜き(docs/design/gonin-nuki-design.md)。終盤だけの5連戦。
+  gonin: { name: '五人抜き', title: '五人抜き' },
 });
 /** 今日の対局(docs/design/today-match-design.md)は、いまの期の棋戦の舞台を使う(前の版の保存は竜王戦)。 @param {any} season @returns {'ryuo' | 'meijin'} */
 const todayEvent = (season) => (season?.event === 'meijin' ? 'meijin' : 'ryuo');
@@ -88,7 +90,7 @@ const EXAM_NAME = '入会試験';
  * 対局を始めるときの舞台。期の保存形式から、対局の札・開幕の札・名札・やこび姫の一言を作る。
  * stakesは、期の画面と同じ「この1局に賭けているもの」(竜王戦はpendingStakes、名人戦はdescribeMeijinSeasonのstakes)。
  * @param {{
- *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly', season: any, label?: string, userName?: string,
+ *   event: 'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly' | 'gonin', season: any, label?: string, userName?: string,
  *   stakes?: { goal?: string, win?: string, text?: string, boss?: boolean } | null,
  * }} input
  */
@@ -141,7 +143,7 @@ export function describeMatchStage({ event, season, label = '', userName = '', s
   return {
     event,
     weight,
-    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' || event === 'weekly' ? pending.eventText ?? info.name
+    eventText: event === 'shoreikai' || event === 'kenshukai' || event === 'team' || event === 'pair' || event === 'weekly' || event === 'gonin' ? pending.eventText ?? info.name
       : event === 'pro-year' ? `${season.no}年度 ${info.name}` : `第${season.no}期 ${info.name}`,
     label: stageLabel,
     // 札では、大会の名前と重ねない(「第7期 竜王戦」の下の「七番勝負 第3局」、「研修会 入会試験（D2受験）」の下の「1局目」)。
@@ -183,6 +185,8 @@ function stageScenery(event, pending, title, season) {
   if (event === 'pair') return season.kind === 'cup' ? 'sky' : 'dojo';
   // 今週のお祭り: 人の集まる会場。
   if (event === 'weekly') return 'sky';
+  // 五人抜き: 道場。
+  if (event === 'gonin') return 'dojo';
   // 棋士の1年: 予選は将棋会館の対局室(道場)、本戦・リーグ・順位戦は暮れていく空。研究会・将棋まつりの対局も道場。
   if (event === 'pro-year') return /予選/.test(pending.label ?? '') || (pending.kind !== 'game' && pending.kind !== 'finals') ? 'dojo' : 'sky';
   if (event === 'meijin' || (event === 'today' && todayEvent(season) === 'meijin')) return 'sky';

@@ -5,15 +5,15 @@
  */
 
 /** 近くに出す順。竜王戦は、いつもいちばん上(場所を覚えられるように)。roadは棋士の道の4つの駅。 */
-export const NEAR_ORDER = Object.freeze(['ryuo', 'match', 'story', 'pair', 'weekly', 'today', 'team', 'meijin', 'tsume', 'road']);
+export const NEAR_ORDER = Object.freeze(['ryuo', 'match', 'story', 'pair', 'weekly', 'gonin', 'today', 'team', 'meijin', 'tsume', 'road']);
 /** はじめから近くにある遊び。 */
 export const NEAR_START = Object.freeze(['ryuo', 'match', 'story']);
 /** 対局の数で現れる遊び。 */
-export const NEAR_GAMES = Object.freeze({ pair: 1, weekly: 3, team: 6 });
+export const NEAR_GAMES = Object.freeze({ pair: 1, weekly: 3, gonin: 5, team: 6 });
 /** 詰将棋選手権が現れる、解いた問題の数。 */
 export const NEAR_TSUME_PROBLEMS = 10;
 /** 近くの遊びがこの数になったら、たたまずに全部を見せる。 */
-export const NEAR_OPEN_COUNT = 8;
+export const NEAR_OPEN_COUNT = 9;
 /** 1つの札がまとめている遊びの数(棋士の道は4つの駅)。「ほかの遊び」の数に使う。 */
 const entries = (id) => (id === 'road' ? 4 : 1);
 
@@ -36,7 +36,7 @@ export function nearPlays({ games = 0, ryuoPlayed = false, seasonDone = false, p
   const near = NEAR_ORDER.filter(reached);
   const open = seasonDone || near.length >= NEAR_OPEN_COUNT;
   if (open) return { near: [...NEAR_ORDER], open, ahead: null };
-  const next = ['pair', 'weekly', 'today', 'team'].find((id) => !reached(id)) ?? 'meijin';
+  const next = ['pair', 'weekly', 'gonin', 'today', 'team'].find((id) => !reached(id)) ?? 'meijin';
   const hint = next in NEAR_GAMES ? `あと${NEAR_GAMES[next] - games}局指すと、近くに見えるよ`
     : next === 'today' ? '竜王戦で1局指すと、近くに見えるよ'
     : '竜王戦の期を終えると、全部見えるよ';

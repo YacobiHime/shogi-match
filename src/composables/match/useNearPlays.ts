@@ -10,6 +10,7 @@ const CARDS: { [id: string]: { label: string; icon: string; trait: string } } = 
   story: { label: "物語", icon: "story", trait: PLAY_TRAITS.story },
   pair: { label: "ペア将棋", icon: "pair", trait: PLAY_TRAITS.pair },
   weekly: { label: "今週のお祭り", icon: "weekly", trait: PLAY_TRAITS.weekly },
+  gonin: { label: "五人抜き", icon: "gonin", trait: PLAY_TRAITS.gonin },
   today: { label: "今日の対局", icon: "day", trait: PLAY_TRAITS.today },
   team: { label: "団体戦", icon: "team", trait: PLAY_TRAITS.team },
   meijin: { label: "名人戦", icon: "meijin", trait: PLAY_TRAITS.meijin },

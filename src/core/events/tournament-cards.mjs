@@ -84,3 +84,12 @@ export function pairCardNote(state, nameOf) {
  * @param {{ count: number, all: number }} stamps
  */
 export const weeklyCardNote = (name, { count, all }) => (count ? `${name}・判子${count}/${all}` : name);
+
+/**
+ * 五人抜きの札の記録(docs/design/gonin-nuki-design.md)。途中なら何人抜いたか、終わっていれば最高の人数。まだなら空。
+ * @param {{ best: number, clears: number, run?: any }} state
+ */
+export function goninCardNote({ best, clears, run = null }) {
+  if (run && run.phase !== 'done' && (run.wins || best)) return `${run.wins}人抜き・挑戦中`;
+  return clears ? `五人抜き${clears}回` : best ? `最高 ${best}人抜き` : '';
+}

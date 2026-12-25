@@ -1,5 +1,6 @@
 // 大会の部品の一覧(docs/design/tournament-parts-design.md)。新しい大会は、部品を1つ書いてここへ足し、shared.mjsのTOURNAMENT_EVENTSに名前を足す。
 import { currentDifficulty } from '../../world/world-change.mjs';
+import { goninPart } from './gonin.mjs';
 import { kenshukaiPart } from './kenshukai.mjs';
 import { meijinPart } from './meijin.mjs';
 import { pairPart } from './pair.mjs';
@@ -13,9 +14,9 @@ import { weeklyPart } from './weekly.mjs';
 
 export { TOURNAMENT_EVENTS };
 
-/** @type {Readonly<Record<'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly', import('./shared.mjs').TournamentPart>>} */
+/** @type {Readonly<Record<'ryuo' | 'meijin' | 'shoreikai' | 'kenshukai' | 'team' | 'pro-year' | 'today' | 'pair' | 'weekly' | 'gonin', import('./shared.mjs').TournamentPart>>} */
 export const EVENT_PARTS = Object.freeze({
-  ryuo: ryuoPart, meijin: meijinPart, shoreikai: shoreikaiPart, kenshukai: kenshukaiPart, team: teamPart, 'pro-year': proYearPart, today: todayPart, pair: pairPart, weekly: weeklyPart,
+  ryuo: ryuoPart, meijin: meijinPart, shoreikai: shoreikaiPart, kenshukai: kenshukaiPart, team: teamPart, 'pro-year': proYearPart, today: todayPart, pair: pairPart, weekly: weeklyPart, gonin: goninPart,
 });
 
 /** 途中で変えられる大会の、いまの難易度の番号(終わった期・挑戦のない大会はnull。札を出さない)。 @param {string} event @param {any} state */

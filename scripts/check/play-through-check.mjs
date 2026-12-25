@@ -893,6 +893,41 @@ const ROUTES = {
     await seeTournamentResult(walk);
   },
 
+  async 五人抜き(walk) {
+    await walk.enter('play', '[data-tournament="gonin"]', '~大会');
+    await seeScroll(walk, 'はじめ', '[data-gonin-sheet]');
+    await walk.tap('[data-gonin-start]', { must: true, wait: 900 });
+    for (let no = 1; no <= 5; no += 1) {
+      await startEventGame(walk);
+      if (no === 1 || no === 5) await walk.see(`${no}人目の始め`, { match: true });
+      await winNow(walk);
+      if (no === 5) break;
+      await seeTournamentResult(walk, `${no}人目に勝った結果`);
+      // 札を選ぶ(背水のあとは2枚)。
+      await seeScroll(walk, `${no}人抜きの札`, '[data-gonin-sheet]');
+      for (let i = 0; i < 3 && !await walk.has('[data-gonin-take]'); i += 1) await walk.tap(`[data-gonin-offer-card]:nth-child(${i + 1})`, { must: true });
+      await walk.see(`${no}人抜きの札を選んだ`);
+      await walk.tap('[data-gonin-take]', { must: true, wait: 900 });
+      // 手持ちの札を使って、戻す。
+      await seeScroll(walk, `次の${no + 1}人目`, '[data-gonin-sheet]');
+      if (await walk.tap('[data-gonin-hand-card]:first-child:not(:disabled)', { wait: 600 })) {
+        await walk.see(`次の${no + 1}人目に札を使う`);
+        await walk.tap('[data-gonin-hand-card][aria-pressed="true"]', { must: true });
+      }
+      await walk.tap('[data-gonin-play]', { must: true, wait: 900 });
+    }
+    await seeTournamentResult(walk, '大将に勝った結果');
+    await seeScroll(walk, '終わり', '[data-gonin-sheet]');
+    // 負けたら、結果の窓からすぐ1人目へ。
+    await walk.tap('[data-gonin-start]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    await resign(walk);
+    if (!await walk.waitFor('[data-gonin-replay]', 12000)) throw new Error('やり直すボタンが出ない');
+    await seeTournamentResult(walk, '負けた結果');
+    await startEventGame(walk);
+    await walk.see('やり直した1人目', { match: true });
+  },
+
   async 今日の対局(walk) {
     await walk.enter('play', '[data-tournament="today"]', '~大会');
     await seeScroll(walk, 'シート', '[data-today-sheet]');

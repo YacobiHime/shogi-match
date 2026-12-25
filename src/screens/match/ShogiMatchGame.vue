@@ -494,12 +494,16 @@
                 <HomeIcon name="pair" /><span class="shogi-play__name">ペア将棋</span><small><PlayNote :trait="PLAY_TRAITS.pair" :record="playCardNotes.pair" /></small>
               </button>
             </div>
-            <div class="shogi-play__pair">
+            <div class="shogi-play__pair shogi-play__pair--three">
               <button type="button" class="shogi-play__card" data-tournament="team" @click="openTournamentFromPlay('team')">
                 <HomeIcon name="team" /><span class="shogi-play__name">団体戦</span><small><PlayNote :trait="PLAY_TRAITS.team" :record="playCardNotes.team" /></small>
               </button>
               <button type="button" class="shogi-play__card" data-tournament="tsume" @click="openTournamentFromPlay('tsume')">
                 <HomeIcon name="tsume" /><span class="shogi-play__name">詰将棋選手権</span><small><PlayNote :trait="PLAY_TRAITS.tsume" :record="playCardNotes.tsume" /></small>
+              </button>
+              <!-- 五人抜き(docs/design/gonin-nuki-design.md)。終盤だけの5連戦。 -->
+              <button type="button" class="shogi-play__card" data-tournament="gonin" @click="gonin.open()">
+                <HomeIcon name="gonin" /><span class="shogi-play__name">五人抜き</span><small><PlayNote :trait="PLAY_TRAITS.gonin" :record="gonin.note.value" /></small>
               </button>
             </div>
             <!-- 棋士の道(docs/design/pro-road-design.md)。研修会・奨励会・棋士の1年・師匠の1年を、1本の道の4つの駅に並べる。 -->
@@ -895,6 +899,23 @@
       @resume-game="weeklyFestival.close(); resumeSuspendedMatch()"
       @settings="weeklyFestival.setSettings($event)"
     />
+    <!-- 五人抜きのシート(docs/design/gonin-nuki-design.mdの6章)。ホームの上に重ねる。 -->
+    <GoninSheet
+      v-if="homeOpen && gonin.opened.value"
+      ref="goninSheetView"
+      :state="gonin.state.value"
+      :green="homeStage && !homeClassic && homeSkin.skin === 'green'"
+      :shape="homeShape || 'low'"
+      :suspended-moves="suspendedMoves.gonin"
+      :asset-base-url="assetBaseUrl"
+      @close="gonin.close()"
+      @start="startGonin"
+      @play="startTournamentGame('gonin')"
+      @resume-game="gonin.close(); resumeSuspendedMatch()"
+      @choose="gonin.choose($event)"
+      @take="gonin.take($event)"
+      @tournaments="gonin.close(); openTournamentScreen()"
+    />
     <OpeningMaker
       v-if="openingMakerOpen"
       ref="openingMakerView"
@@ -934,6 +955,8 @@
       :near-back="nearPlay.canFold.value"
       @view-all="nearPlay.setAll"
       @weekly="openWeeklyFromSelect"
+      :gonin-note="gonin.note.value"
+      @gonin="tournamentOpen = false; gonin.open()"
       :from-game="tournamentFromGame && playedBoard?.event !== 'ryuo'"
       :ryuo-holder="ryuoHolder"
       :player-name="playerDisplayName(playerName)"
@@ -3374,7 +3397,7 @@
         <JunniTable v-if="!ryuoGame.replay && tournamentResult.table" :rows="tournamentResult.table" class="shogi-game__result-junni" />
         <!-- 相手が師匠の1年で育てた弟子なら、恩返しか師匠の壁(docs/design/disciple-mode-design.mdの31章)。 -->
         <p v-if="!ryuoGame.replay && ongaeshiText" class="shogi-game__tournament-title" data-result-ongaeshi>{{ ongaeshiText }}</p>
-        <p v-if="ryuoGame.replay" class="shogi-game__tournament-title">千日手になりました。先後を入れ替えて、指し直します。</p>
+        <p v-if="ryuoGame.replay" class="shogi-game__tournament-title">千日手になりました。{{ goninGame ? "同じ局面から" : "先後を入れ替えて" }}、指し直します。</p>
         <p v-else-if="tournamentResult.done" class="shogi-game__tournament-title">{{ tournamentResult.doneText }}</p>
         <p v-else-if="tournamentResult.next" class="shogi-game__tournament-title">次の対局: {{ tournamentResult.next }}</p>
         <div class="shogi-game__result-actions">
@@ -3382,6 +3405,8 @@
           <!-- 1局だけのペア将棋は、同じ相棒ともう一度がいちばん大きなボタン。 -->
           <button v-else-if="pairGame && !pairMatch.cup.value" type="button" class="shogi-game__rematch" data-pair-replay @click="replayPair">もう一度{{ pairMatch.mateName.value }}と指す</button>
           <button v-else-if="weeklyGame && weeklyFestival.canReplay.value" type="button" class="shogi-game__rematch" data-weekly-replay @click="replayWeekly">もう一局</button>
+          <!-- 五人抜きで負けたら、すぐ1人目からやり直せる。 -->
+          <button v-else-if="goninGame && ryuoGame.outcome === 'loss'" type="button" class="shogi-game__rematch" data-gonin-replay @click="replayGonin">もう一度、1人目から</button>
           <button v-else type="button" class="shogi-game__rematch" @click="leaveToTournamentScreen">
             {{ tournamentResult.done && !todayGame && !pairGame && !weeklyGame ? "結果を見る" : tournamentResult.back }}
           </button>
@@ -3716,6 +3741,8 @@ import { dexLines, learnCards } from "../../core/home/home-tab-cards.mjs";
 import PairTurns from "../events/PairTurns.vue";
 import { usePairMatch, type PairGame } from "../../composables/match/usePairMatch";
 import { useWeeklyFestival } from "../../composables/match/useWeeklyFestival";
+import { useGonin } from "../../composables/match/useGonin";
+import { bendMove } from "../../core/events/gonin/gonin-quirks.mjs";
 import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
@@ -4157,6 +4184,7 @@ const lazyScreen = (loader: () => Promise<any>) => defineAsyncComponent({
 });
 const PairSheet = lazyScreen(() => import("../events/PairSheet.vue"));
 const WeeklySheet = lazyScreen(() => import("../events/WeeklySheet.vue"));
+const GoninSheet = lazyScreen(() => import("../events/GoninSheet.vue"));
 const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
 const JunniTable = lazyScreen(() => import("../events/JunniTable.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
@@ -4322,6 +4350,8 @@ function matchHintAllowance() {
   if (researchMatch.value) return Number.POSITIVE_INFINITY;
   // 棋力測定では、閃き(最善手を教える)を使えない。使うと、その手の損が測れなくなる。
   if (measureMode.value) return 0;
+  const goninHelp = goninGame.value ? tournamentSeasonOf(ryuoGame.value)?.pending?.help : null;
+  if (goninHelp) return goninHelp.hints;
   // 棋士の1年の公式戦は、調子と対策の当たりで閃きが増減する(docs/design/pro-year-design.mdの13-3の3)。
   const proYearBonus = matchKind.value === "tournament" && ryuoGame.value?.event === "pro-year" ? Number(proYearState.value?.pending?.hintBonus ?? 0) : 0;
   if (proYearBonus) {
@@ -4338,6 +4368,8 @@ function matchUndoAllowance() {
   if (researchMatch.value) return Number.POSITIVE_INFINITY;
   // 棋力測定では、待ったを使えない(指し直した手の損は、本当の読みの損ではない)。
   if (measureMode.value) return 0;
+  const goninHelp = goninGame.value ? tournamentSeasonOf(ryuoGame.value)?.pending?.help : null;
+  if (goninHelp) return goninHelp.undos;
   if (matchKind.value === "tournament") return assistAllowance(Number(tournamentSeasonOf(ryuoGame.value)?.settings?.undoLimit ?? 3));
   return matchKind.value === "learning"
     ? assistAllowance(learningUndoLimit.value)
@@ -4669,7 +4701,7 @@ const profileState = ref(loadProfile(browserStorage()));
 // 大会の設定と、進行中の大会。
 // 竜王戦(大会)。キャリア(いま何組か、竜王の期数)と、進行中の期は、1局ごとに端末へ保存する。
 /** 大会の対局。eventは大会(竜王戦・名人戦・奨励会・研修会)。省くと竜王戦。 */
-type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today" | "pair" | "weekly";
+type TournamentEvent = "ryuo" | "meijin" | "shoreikai" | "kenshukai" | "team" | "pro-year" | "today" | "pair" | "weekly" | "gonin";
 
 /** 保存や対局から読んだ大会の名前を確かめる(知らない名前は竜王戦)。 */
 const tournamentEventOf = (value: unknown): TournamentEvent => (TOURNAMENT_EVENTS.includes(value as TournamentEvent) ? value as TournamentEvent : "ryuo");
@@ -6546,7 +6578,7 @@ const dayBreakOffer = computed(() => (
   dayBreak.value && titleDay.value && active.value && !result.value && !reviewMode.value && !lunchOffer.value ? dayBreak.value : null
 ));
 /** 舞台の札がない局の観戦記に書く大会の名前。 */
-const TOURNAMENT_EVENT_TEXT: { [event in TournamentEvent]: string } = { ryuo: "竜王戦", meijin: "名人戦", shoreikai: "奨励会", kenshukai: "研修会", team: "団体戦", "pro-year": "棋士の1年", today: "竜王戦", pair: "ペア将棋", weekly: "今週のお祭り" };
+const TOURNAMENT_EVENT_TEXT: { [event in TournamentEvent]: string } = { ryuo: "竜王戦", meijin: "名人戦", shoreikai: "奨励会", kenshukai: "研修会", team: "団体戦", "pro-year": "棋士の1年", today: "竜王戦", pair: "ペア将棋", weekly: "今週のお祭り", gonin: "五人抜き" };
 /**
  * 大会の対局の観戦記を書く(やこびノートの「大会」で読み返せる)。タイトル戦(二日制)は1日目のまとめと封じ手つきの観戦記、ほかの対局は短い観戦記
  * (docs/design/mate-finish-design.md)。詰ませて勝ったら、最後の寄せを書く。
@@ -7360,7 +7392,7 @@ const effectUnlocks = ref<string[]>([]);
 let finishFxTimer: ReturnType<typeof setTimeout> | undefined;
 /** 解放に使う、この記録の外の数(珍しい出来事の種類の数と、大会の目標の判子)。 */
 function finishEffectCtx() {
-  return { feats: rareFeatCount(loadRareFeats(browserStorage())), goalMarks: goalMarks.value, tsumeWins: longMateWins(loadChampRecord(browserStorage())), weekly: weeklyFestival.stamps.value.count };
+  return { feats: rareFeatCount(loadRareFeats(browserStorage())), goalMarks: goalMarks.value, tsumeWins: longMateWins(loadChampRecord(browserStorage())), weekly: weeklyFestival.stamps.value.count, gonin: gonin.state.value.clears };
 }
 /**
  * 終局したら、詰ませて勝った数を数え、新しく使えるようになった演出を控える。詰ませて勝った一手なら演出を流し、長さを返す(流さなければ0)。
@@ -9279,8 +9311,8 @@ function startRyuoMatch() {
   // 相手が育てた弟子なら、棋風より先に弟子だと言う(docs/design/disciple-mode-design.mdの32章)。
   const opponentLine = discipleMatchAdvice(opponent) ?? opponentStyleAdvice(opponent.character, opponent.name);
   if (event === "pair") greetPair();
-  // 今週のお祭りは、週の決まりのコツ。局面を付けずに順番待ちへ渡し、相手が先に指しても6秒は見せる。
-  else if (event === "weekly" && stage?.coachLine && coachLevel.value !== "off") coachAdviceScheduler.present({ key: "weekly-start", text: stage.coachLine });
+  // 今週のお祭りは週の決まりのコツ、五人抜きはくせの利用の仕方。局面を付けずに順番待ちへ渡し、相手が先に指しても6秒は見せる。
+  else if ((event === "weekly" || event === "gonin") && stage?.coachLine && coachLevel.value !== "off") coachAdviceScheduler.present({ key: `${event}-start`, text: stage.coachLine });
   else if (cutStart && coachLevel.value !== "off") guideText.value = PRO_YEAR_CUT_LINE;
   else if (stage?.coachLine && coachLevel.value !== "off") guideText.value = stage.coachLine;
   // 最初の形勢の一言に上書きされないよう、助言の順番待ちを通して6秒は見せる。
@@ -10193,16 +10225,48 @@ function openWeeklyFromSelect() {
   tournamentOpen.value = false;
   weeklyFestival.open();
 }
-/** 判子の種類で開いた決め手の演出を知らせ、9種類そろったら称号を渡す。 */
-function noteWeeklyStamps() {
-  const { count, gold, all } = weeklyFestival.stamps.value;
+/** 大会の結果で開いた決め手の演出を、結果の窓で知らせる。 */
+function noteEffectUnlocks() {
   const { state, fresh } = announceUnlocks(loadFinishEffects(browserStorage()), finishEffectCtx());
   if (fresh.length) {
     saveFinishEffects(browserStorage(), state);
     effectUnlocks.value = [...effectUnlocks.value, ...fresh.map((id) => finishEffectEntry(id)?.label ?? "").filter(Boolean)];
   }
+}
+/** 判子の種類で開いた決め手の演出を知らせ、9種類そろったら称号を渡す。 */
+function noteWeeklyStamps() {
+  noteEffectUnlocks();
+  const { count, gold, all } = weeklyFestival.stamps.value;
   if (count < all) return;
   profileState.value = grantTitle(profileState.value, { id: "weekly-festival", label: WEEKLY_TITLE, detail: `今週のお祭りの判子を${all}種類集めた${gold ? `（金${gold}つ）` : ""}`, rank: 2 });
+  saveProfile(browserStorage(), profileState.value);
+}
+// ---- 五人抜き(docs/design/gonin-nuki-design.md)。終盤だけの5連戦。画面はホームの上のシート。
+const gonin = useGonin({ storage: browserStorage, level: () => Math.min(playPlan.value.base, playPlan.value.cap) });
+const goninSheetView = ref<{ goBack: () => boolean } | null>(null);
+const goninGame = computed(() => matchKind.value === "tournament" && ryuoGame.value?.event === "gonin");
+/** 1人目から始める。やり直しはシートで確かめてあるので、中断した五人抜きの対局は聞かずに消す。 */
+function startGonin() {
+  if (suspendedMatch.value?.event === "gonin") {
+    suspendedMatch.value = null;
+    discardPersistedMatch();
+  }
+  confirmDiscardSuspended(() => {
+    gonin.begin();
+    startTournamentGameNow("gonin");
+  });
+}
+function replayGonin() {
+  leaveFinishedMatch({ toHome: true });
+  startGonin();
+}
+/** 1局を記録したあと。助言の詳しさを次の相手へ引き継ぎ、大将を破ったら称号と決め手の演出を渡す。 */
+function noteGonin() {
+  const { run, clears } = gonin.state.value;
+  gonin.save({ ...gonin.state.value, run: { ...run, settings: { ...run.settings, coachLevel: coachLevel.value } } });
+  if (!run.result?.cleared) return;
+  noteEffectUnlocks();
+  profileState.value = grantTitle(profileState.value, { id: "gonin", label: "五人抜き", detail: `終盤の5連戦で、大将まで${clears}回破った`, rank: 2 });
   saveProfile(browserStorage(), profileState.value);
 }
 /** いまの対局が今日の対局か(終わったら、大会の画面ではなくホームへ戻る)。 */
@@ -10290,6 +10354,7 @@ const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
   today: { state: () => todayMatch.state.value, view: () => todayMatch.described.value, save: todayMatch.save },
   pair: { state: () => pairMatch.state.value, view: () => pairMatch.described.value, save: pairMatch.save },
   weekly: { state: () => weeklyFestival.state.value, view: () => weeklyFestival.state.value.run, save: weeklyFestival.save, recorded: noteWeeklyStamps },
+  gonin: { state: () => gonin.state.value, view: () => gonin.state.value.run, save: gonin.save, recorded: noteGonin },
 };
 
 /** ペア将棋を始める(シートの「1局指す」「ペア杯に出る」)。中断した対局があれば、先に確かめる。 */
@@ -10339,6 +10404,7 @@ function startTournamentGameNow(event: TournamentEvent) {
   if (event === "today") todayMatch.close();
   if (event === "pair") pairMatch.close();
   if (event === "weekly") weeklyFestival.close();
+  if (event === "gonin") gonin.close();
   const host = tournamentHosts[event];
   const part = EVENT_PARTS[event];
   const season = part.season(host.state());
@@ -11620,7 +11686,7 @@ const homeNext = computed<HomeNext>(() => {
 const homeNextMain = computed<HomeNext>(() => {
   if (suspendedMatch.value) {
     const what = suspendedMatch.value.ryuoOpponentId
-      ? ({ meijin: "名人戦の対局", shoreikai: "奨励会の対局", kenshukai: "研修会の対局", team: "団体戦の対局", "pro-year": "棋士の1年の対局", today: "今日の対局", pair: "ペア将棋の対局", weekly: "今週のお祭りの対局" } as { [key: string]: string })[suspendedMatch.value.event ?? ""] ?? "竜王戦の対局"
+      ? ({ meijin: "名人戦の対局", shoreikai: "奨励会の対局", kenshukai: "研修会の対局", team: "団体戦の対局", "pro-year": "棋士の1年の対局", today: "今日の対局", pair: "ペア将棋の対局", weekly: "今週のお祭りの対局", gonin: "五人抜きの対局" } as { [key: string]: string })[suspendedMatch.value.event ?? ""] ?? "竜王戦の対局"
       : "対局";
     return { id: "resume", label: "対局を再開", description: `中断した${what}（${suspendedMatch.value.moves}手目まで）` };
   }
@@ -11757,6 +11823,7 @@ const nearPlay = useNearPlays({
       homeNextTarget.value,
       ...(playCardNotes.value.pair ? ["pair"] : []),
       ...(weeklyFestival.stamps.value.count ? ["weekly"] : []),
+      ...(gonin.state.value.run || gonin.state.value.runs ? ["gonin"] : []),
       ...(todayMatch.state.value ? ["today"] : []),
       ...(teamView.value || Object.keys(teamCareer.value.best ?? {}).length ? ["team"] : []),
       ...((meijinCareer.value?.no ?? 0) > 0 || meijinSeason.value ? ["meijin"] : []),
@@ -11766,7 +11833,7 @@ const nearPlay = useNearPlays({
   }),
   notes: () => ({
     ryuo: playCardNotes.value.ryuo, meijin: playCardNotes.value.meijin, pair: playCardNotes.value.pair,
-    today: todayMatch.note.value, weekly: weeklyFestival.note.value,
+    today: todayMatch.note.value, weekly: weeklyFestival.note.value, gonin: gonin.note.value,
     team: playCardNotes.value.team, tsume: playCardNotes.value.tsume,
   }),
   target: () => homeNextTarget.value,
@@ -11782,6 +11849,7 @@ function openNearPlay(id: string) {
   else if (id === "story") openStory();
   else if (id === "today") todayMatch.open();
   else if (id === "weekly") weeklyFestival.open();
+  else if (id === "gonin") gonin.open();
   else if (id === "pair") pairMatch.open();
   else if (id === "road") proRoadOpen.value = true;
   else if (id === "ryuo" || id === "meijin" || id === "team" || id === "tsume") openTournamentFromPlay(id);
@@ -12416,6 +12484,7 @@ const screens = createScreenStack([
   { id: "today", on: "home", open: () => Boolean(todayMatch.view.value), back: () => { if (!todaySheetView.value?.goBack()) todayMatch.goBack(); } },
   { id: "pair", on: "home", open: () => pairMatch.opened.value, back: () => { if (!pairSheetView.value?.goBack()) pairMatch.close(); } },
   { id: "weekly", on: "home", open: () => weeklyFestival.opened.value, back: () => { if (!weeklySheetView.value?.goBack()) weeklyFestival.close(); } },
+  { id: "gonin", on: "home", open: () => gonin.opened.value, back: () => { if (!goninSheetView.value?.goBack()) gonin.close(); } },
   { id: "pro-road", on: "home", open: () => proRoadOpen.value, back: () => { proRoadOpen.value = false; } },
   { id: "home-menu", on: "home", open: () => homeMenuOpen.value, back: () => { homeMenuOpen.value = false; } },
   { id: "home-dress", on: "home", open: () => homeDressOpen.value, back: () => { homeDressOpen.value = false; } },
@@ -15988,6 +16057,30 @@ async function scheduleCpuMove() {
           sfen: record.value.position.sfen, legalMoves: allowedCpuMoveList, level: 10, moveHistory, planMove: allowedOpeningMove ?? null,
         });
         usi = selection?.move ?? "";
+        // 五人抜きの相手のくせ(docs/design/gonin-nuki-design.mdの4章)。ほかの対局では何もしない。
+        const quirk = goninGame.value && usi ? tournamentSeasonOf(ryuoGame.value)?.pending?.quirk ?? "" : "";
+        if (quirk) {
+          const bent = await bendMove({
+            quirk, sfen: record.value.position.sfen, moves: allowedCpuMoveList, chosen: usi, candidates: searchedCandidates, history: moveHistory,
+            research: async (searchMoves, limits) => {
+              if (!engine || generation !== matchGeneration) return undefined;
+              cpuSearchRunning = true;
+              cpuSearchGeneration = generation;
+              try {
+                engine.setPosition(enginePosition);
+                engine.applyStrengthOptions({ multiPv: limits.multiPv });
+                return await engine.go({ nodes: limits.nodes, maxTimeMs: limits.maxTimeMs, searchMoves });
+              } finally {
+                if (cpuSearchGeneration === generation) cpuSearchRunning = false;
+              }
+            },
+          });
+          if (generation !== matchGeneration) return;
+          if (bent) {
+            usi = bent.move;
+            selection = { move: usi };
+          }
+        }
         if (cpuCharacter && usi) {
           const kind = (selection as { kind?: string } | null)?.kind ?? "opening";
           const cpuMoveRecord = { ply: moveHistory.length, kind, traits: selectionStrength.activeTraits ?? [] };
@@ -16259,7 +16352,7 @@ function resign() {
 /** 検討を終えるボタンの文字。押すと行く先を書く(completeReview・leaveFinishedMatchと同じ分かれ方)。 */
 const reviewCompleteLabel = computed(() => {
   if (tutorialMatch.value?.report) return "完了して教室へ";
-  if (props.showHome && ryuoGame.value) return ({ meijin: "完了して名人戦へ", shoreikai: "完了して奨励会へ", kenshukai: "完了して研修会へ", team: "完了して団体戦へ", "pro-year": "完了して棋士の1年へ", today: "完了してホームへ", pair: "完了してペア将棋へ", weekly: "完了してお祭りへ" } as { [key: string]: string })[ryuoGame.value.event ?? ""] ?? "完了して竜王戦へ";
+  if (props.showHome && ryuoGame.value) return ({ meijin: "完了して名人戦へ", shoreikai: "完了して奨励会へ", kenshukai: "完了して研修会へ", team: "完了して団体戦へ", "pro-year": "完了して棋士の1年へ", today: "完了してホームへ", pair: "完了してペア将棋へ", weekly: "完了してお祭りへ", gonin: "完了して五人抜きへ" } as { [key: string]: string })[ryuoGame.value.event ?? ""] ?? "完了して竜王戦へ";
   return props.showHome ? "完了してホームへ" : "完了して対局準備へ";
 });
 
@@ -16285,7 +16378,8 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   // ペア将棋と今週のお祭りは、ホームの上のシート(相棒を選ぶ・ペア杯の表・今週の決まり)へ戻る。
   const backToPair = !toHome && props.showHome && ryuoGame.value?.event === "pair";
   const backToWeekly = !toHome && props.showHome && weeklyGame.value;
-  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value) && !todayGame.value && !backToPair && !backToWeekly;
+  const backToGonin = !toHome && props.showHome && goninGame.value;
+  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value) && !todayGame.value && !backToPair && !backToWeekly && !backToGonin;
   const backEvent = ryuoGame.value?.event;
   // あそぶのタブから始めていても、札の見えるホームのタブへ。
   if (todayGame.value) homeTab.value = "home";
@@ -16294,6 +16388,7 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   if (props.showHome) openHome();
   if (backToPair) pairMatch.open();
   if (backToWeekly) weeklyFestival.open();
+  if (backToGonin) gonin.open();
   // 大会の画面へ戻るときだけ、同じ回戦の中継ボードを開く(ほかへ行くなら、回戦は先に決まった結果のまま)。
   playedBoard.value = backToTournament ? pendingPlayed : null;
   pendingPlayed = null;
@@ -16741,6 +16836,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
   if (homeOpen.value && todayMatch.view.value && !discardSuspendedPending.value && !todaySheetView.value?.goBack()) todayMatch.goBack();
   if (homeOpen.value && pairMatch.opened.value && !discardSuspendedPending.value && !pairSheetView.value?.goBack()) pairMatch.close();
   if (homeOpen.value && weeklyFestival.opened.value && !discardSuspendedPending.value && !weeklySheetView.value?.goBack()) weeklyFestival.close();
+  if (homeOpen.value && gonin.opened.value && !discardSuspendedPending.value && !goninSheetView.value?.goBack()) gonin.close();
   // 引き継ぎは段を1つ戻し、はじめの段なら閉じる(UI_Nintendo_Implementation.mdの3-1。Escは「戻る」)。
   if (saveTransferOpen.value && !saveTransferView.value?.goBack()) saveTransferOpen.value = false;
   if (feedbackOpen.value) closeFeedback();

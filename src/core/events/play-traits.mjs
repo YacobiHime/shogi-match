@@ -9,6 +9,7 @@ export const PLAY_TRAITS = Object.freeze({
   today: '週に1局が、特別になる',
   pair: '相棒の一手に助けられる',
   weekly: 'いつもと違う戦いに出会う',
+  gonin: '変わり者を、次々に破る',
   team: '羽音たちと3人で勝つ',
   tsume: '早解きで、いちばんを取る',
   story: '羽音や百花をもっと知る',
