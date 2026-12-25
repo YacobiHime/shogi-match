@@ -70,6 +70,7 @@
 | 文章の推敲 | yomiyasuを`.claude/skills/yomiyasu/`に写して使う（出どころ`VENDOR.md`、決まりは下の「文章の推敲（yomiyasu）」、直さない語は`.yomiyasu-words/`）。lintが1行に3か所までしか出さない読点の候補を全部出すのは`scripts/build/polish-commas.py`（直さない。決め方は`docs/design/text-polish-design.md`の5章）。道具の比べと見本の結果は`docs/design/text-polish-design.md` |
 | 手動検証履歴 | `docs/yakobihime-opening-guide-verification.md` |
 | いずれ作る案（やりたいことリスト） | `docs/wishlist.md`（各設計文書で出して、まだ作っていない案の目次。くわしい中身は各行の文書と章） |
+| もっと面白くする案（2026-12-25） | `docs/design/fun-ideas-design.md`（まだ作っていない6つの案と、見送った案の理由）。もとの考えと出典は`docs/nintendo-design/Game_Theory_World.md`（`W:章`） |
 | 遊び・演出・ご褒美・難易度・教え方の設計 | 設計するときは`docs/nintendo-design/Game_Nintendo_Design.md`、実装するときは`docs/nintendo-design/Game_Nintendo_Implementation.md` |
 | 画面・操作・文言の設計 | 設計するときは`docs/nintendo-design/UI_Nintendo_Design.md`、実装するときは`docs/nintendo-design/UI_Nintendo_Implementation.md`、根拠は`docs/nintendo-design/UI_Nintendo.md` |
 

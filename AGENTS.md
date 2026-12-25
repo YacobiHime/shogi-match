@@ -54,6 +54,7 @@
 | `U:章` | `UI_Nintendo_Implementation.md` | `(U:7-4 操作しやすさ)` |
 | `N:章` | `UI_Nintendo.md` | `(N:6-1)` |
 | `S:章` | `Game_Sound.md` | `(S:3 アタック強め)` |
+| `W:章` | `Game_Theory_World.md` | `(W:3 負けを進みに変える)` |
 
 本文の最後の箇条は「設計はn章、README・AGENTS.md・検証記録を更新」のように、直した文書を書きます。
 
@@ -151,11 +152,12 @@
 - ゲームデザインやUIデザインに関わる作業では、**必ず**`docs/nintendo-design/`の文書を読んでから始めます。小さな修正でも省きません。
   - 対象は、遊び・演出・ご褒美・難易度・教え方・やこび姫の台詞と、画面の配置・操作・ボタン・文言・色・アニメーションを、新しく作る・変える・直す作業すべてです。
   - 設計する（何を作るか決める）ときは`*_Design.md`、コードを書くときは`*_Implementation.md`を読みます。両方に当たる作業では両方を読みます。
-  - 文書は次の6つです。
+  - 文書は次の7つです。
     - `Game_Nintendo_Design.md`と`Game_Nintendo_Implementation.md`：遊び・演出・ご褒美・難易度・教え方
     - `UI_Nintendo_Design.md`と`UI_Nintendo_Implementation.md`：画面・操作・文言
     - `UI_Nintendo.md`：UI論の根拠と出典
     - `Game_Sound.md`：効果音の理論と、このゲームでの作り方（効果音を作る・選ぶ・鳴らす場所を決めるときに読む）
+    - `Game_Theory_World.md`：任天堂と桜井政博氏のほかの会社と作り手の考え（新しい遊びを考えるときに読む）
 - 設計を決めたら、どの原則に基づいたかを、設計文書（`docs/design/`）か、コミットの本文に書きます。新しい遊びや画面は、`Game_Nintendo_Design.md`の「機能設計メモのテンプレート」の形で設計文書に残します。
 - 実装したら、`*_Implementation.md`の「実装後のチェックリスト」で確かめます。
 - これらの文書にある時間や段階の数値は初期値です。触って調整したら、文書の表も直します。
@@ -332,13 +334,13 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-25: ほかの会社のゲーム論を調べてまとめ、もっと面白くする案を6つ出した。ユーザーが選ぶのを待っている（`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`）。
 - 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
 - 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
 - 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。
-- 2026-12-24: 大盤解説会を棋士の1年の観戦と高校の団体戦の仲間の局でも開き、もらった色紙を名鑑の欄に出した（`docs/design/board-commentary-event-design.md`の9章）。
 
 ### 次の候補
 
-- 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
+- 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。おすすめは「覚えている棋士」と「読み切り」（`docs/design/fun-ideas-design.md`の2章）。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。
