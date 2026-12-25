@@ -75,7 +75,7 @@
                 <span><b>{{ card.name }}</b><small>{{ card.used ? "使う" : card.no || card.short }}</small></span>
               </button>
             </div>
-            <p class="gonin__help" role="status" data-gonin-help>この局は、閃き{{ pending.help.hints }}回・待った{{ pending.help.undos }}回{{ pending.sight ? "・狙いが見える" : "" }}</p>
+            <p class="gonin__help" role="status" data-gonin-help>この局は、{{ pending.help.hints || pending.help.undos ? `閃き${pending.help.hints}回・待った${pending.help.undos}回` : "閃きと待ったなし" }}{{ pending.sight ? "・狙いが見える" : "" }}</p>
             <p class="gonin__from">{{ pending.start.from }}</p>
           </div>
           <div v-if="asking" class="today-sheet__btns gonin__ask" role="alertdialog" aria-label="はじめから" data-gonin-ask>

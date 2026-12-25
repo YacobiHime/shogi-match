@@ -3810,6 +3810,13 @@ onMounted(() => {
 /* 大会の選択。タイトル戦の2枚は同じ大きさで横並びにする。記録と準備中の大会は別の段。 */
 .shogi-game .shogi-tournament-home .shogi-tournament__title-tiles,
 .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* 広い横向きでは、ほかの大会を3列にして2段に収める(大会が増えても、上の竜王戦・名人戦の場所を動かさない)。一言は名前の下。 */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles[data-more-tournaments] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shogi-game .shogi-tournament-home .shogi-tournament__soon-tiles[data-more-tournaments] .shogi-title__tile { grid-template-areas: "icon label" "icon desc"; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 0.4em; padding: 0.15em 0.4em; }
+  .shogi-game .shogi-tournament-home [data-more-tournaments] .shogi-title__icon { width: 2em; height: 2em; }
+  .shogi-game .shogi-tournament-home [data-more-tournaments] .shogi-title__desc { justify-self: start; font-size: 12px; text-align: left; text-wrap: wrap; }
+}
 /* 今日の対局は、2枚の下に1行で(名前の右に次の日)。 */
 .shogi-game .shogi-tournament-home .shogi-tournament__today-tile { grid-column: 1 / -1; grid-template-areas: "icon label desc"; grid-template-columns: auto auto minmax(0, 1fr); min-height: 3.2em; padding-block: 0.3em; }
 .shogi-tournament__today-tile .shogi-title__icon { width: 2em; height: 2em; }

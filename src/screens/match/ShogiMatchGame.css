@@ -6280,10 +6280,12 @@
 .shogi-play__pair .shogi-play__card .home-icon { grid-area: icon; width: 2.2em; height: 2.2em; }
 .shogi-play__pair .shogi-play__name { grid-area: name; font-size: min(1.1em, 11cqi); }
 .shogi-play__pair .shogi-play__card small { grid-area: note; }
-/* 3枚の行(団体戦・詰将棋選手権・五人抜き)は、アイコンを上に置く。 */
+/* 3枚の行(団体戦・詰将棋選手権・五人抜き)。縦の画面では札が狭いので、アイコンを上に置く。横の画面では、背が低いので左のまま。 */
 .shogi-game .shogi-play__pair--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.shogi-game .shogi-play__pair--three .shogi-play__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "name" "note"; justify-items: center; padding: 0.4em 0.3em; text-align: center; }
-.shogi-game .shogi-play__pair--three .shogi-play__name { font-size: min(1.05em, 14.5cqi); }
+@media (orientation: portrait) {
+  .shogi-game .shogi-play__pair--three .shogi-play__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "icon" "name" "note"; justify-items: center; padding: 0.4em 0.3em; text-align: center; }
+  .shogi-game .shogi-play__pair--three .shogi-play__name { font-size: min(1.05em, 14.5cqi); }
+}
 .shogi-game .shogi-play__card--big {
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "icon name" "icon note";
