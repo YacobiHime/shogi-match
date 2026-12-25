@@ -79,7 +79,7 @@
 | 対局中の棋譜の書き出し | `src/core/rules/kifu-export.mjs` | `kifu-export-design.md` |
 | 対局準備の画面 | 対局画面の`pregameSides`・`pregameCommonRows`、`src/composables/match/pregameOptions.ts`・`src/screens/parts/PregamePicker.vue` | `local-two-player-design.md` |
 | 戻る操作と来た場所へ戻る | `src/core/app/screen-stack.mjs`、対局画面の画面の一覧`screens`、`src/composables/useBackNavigation.ts` | `return-path-design.md`・`tournament-parts-design.md`（4章） |
-| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`src/screens/match/ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/check/layout-resize-check.mjs` | `stable-board-layout-design.md` |
+| 画面の大きさによる配置 | `src/composables/useResponsiveLayout.ts`、`src/screens/match/ShogiMatchGame.css`の「レイアウト: 縦積み」、`node scripts/check/layout-resize-check.mjs`・`play-through-check.mjs` | `stable-board-layout-design.md` |
 | 戦法・囲いの手順・完成条件・分類 | `src/core/opening/opening-guide.mjs`・`opening-audit.mjs`、`scripts/check/opening-guide-audit.mjs` | `opening-guide-integrity-design.md` |
 | 作戦カード・囲いのおすすめ | `src/core/opening/opening-catalog.mjs`・`opening-unlocks.mjs`・`opening-formation.mjs`・`castle-advice.mjs`、`src/screens/match/OpeningPlanSheet.vue` | `opening-guide-ux-design.md` |
 | 自作の定跡 | `src/core/opening/my-openings.mjs`・`my-opening-branches.mjs`・`opening-submit.mjs`、`src/screens/match/OpeningMaker.vue` | `custom-opening-design.md` |
@@ -269,6 +269,7 @@ git diff --check
 - 画面の操作を変更したら、可能なら実際のブラウザで、デスクトップ、スマホ縦、タブレット縦の3つを確認します。
   - 大きさは390×844（スマホ縦）・820×1180（タブレット縦）・1366×768（デスクトップ）です。どれでも横にはみ出さない（`scrollWidth`が`clientWidth`以下）ことと、写真で重なり・切れがないことを見ます。
   - スマホのブラウザはアドレスバーの分だけ背が低いので（390×664など）、`node scripts/check/phone-size-check.mjs`も通して、図・盤・一覧が小さく潰れていないかを見ます。主役の図や一覧に残りの高さだけを渡さず、最低の大きさを先に取ります（`docs/design/player-world-note-design.md`の8-8）。
+  - 対局・大会・練習の途中や終わりに出るものを変えたら、`node scripts/check/play-through-check.mjs --sizes 390x664,360x560,844x330 --only <道>`で、始めから終わりまで通します（道の一覧は`--list`）。出たものは「見に行く所」なので、写真と合わせて判断します（`docs/design/stable-board-layout-design.md`の12章）。
   - `game.html`は`src/`ではなく`dist/`を読み込みます。確認の前に`npm run build`を実行してください。
   - Viteの開発サーバーを起動したままビルドし直すと、古い`dist/`のJSが配信され続けることがあります。ビルドし直したら、開発サーバーを起動し直すか、キャッシュしない静的サーバーを使ってください。
   - WASMエンジンを動かすには、サーバーがCOOP/COEPヘッダーを返す必要があります。
@@ -329,11 +330,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
+- 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。
+- 2026-12-24: 大盤解説会を棋士の1年の観戦と高校の団体戦の仲間の局でも開き、もらった色紙を名鑑の欄に出した（`docs/design/board-commentary-event-design.md`の9章）。
+- 2026-12-24: 遊びの札の1行を「行くと何ができるか」に書き直した（`docs/design/home-roadmap-design.md`の10-9）。
 - 2026-12-24: スマホのブラウザで、能力のチャート・コレクションのカード・大会の表・中継の盤などが小さく潰れる不具合を直し、点検の道具を作った（`docs/design/player-world-note-design.md`の8-8）。
-- 2026-12-24: 前に始めた名人戦の期で、順位戦の最終局が記録されず同じ対局をくり返す不具合を直した（`docs/design/meijin-design.md`の18章）。
-- 2026-12-24: 対局の結果の窓に「新しい遊び」の1行と、「つぎはこれ」の隣の寄り道を作った（`docs/design/home-roadmap-design.md`の10-8）。残りは札の1行の書き直し（やりたいことリスト）。
-- 2026-12-24: ゼルダのマップ作りを参考に、ホームの「育つ景色」を作った（はじめは3つの遊びだけ、遊ぶたびに1つずつ現れる。「つぎ」の印は1つだけ、竜王戦まであと何歩か。`docs/design/home-roadmap-design.md`の10章）。
-- 2026-12-24: ホームのはじめの形を「今までの形」に戻した（`docs/design/home-roadmap-design.md`の9-24）。
 
 ### 次の候補
 
