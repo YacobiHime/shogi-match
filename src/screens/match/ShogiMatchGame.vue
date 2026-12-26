@@ -3147,7 +3147,7 @@
         <h2 id="match-result-title">{{ resultPresentation.title }}</h2>
         <!-- 勝ち負けの次に知りたい、決まり手とレーティングの増減だけを大きく出す。対局の記録は折りたたむ。 -->
         <p class="shogi-game__result-lead">{{ resultPresentation.detail }}</p>
-        <GameNameLine v-if="climax.name.value" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
+        <GameNameLine v-if="climax.name.value && !quietResult" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <p v-if="resultPresentation.cheer" class="shogi-game__result-cheer">{{ resultPresentation.cheer }}</p>
         <p
           v-if="ratingChange"
@@ -3353,7 +3353,7 @@
         <h2 id="tournament-result-title">{{ resultPresentation.title }}</h2>
         <p class="shogi-game__tournament-name">{{ ryuoGame.label }}</p>
         <p class="shogi-game__tournament-name">{{ pairGame ? `${stageUserName} 対 ${cpuDisplayName}` : ryuoOpponent ? `対 ${ryuoOpponent.name} ${ryuoOpponent.dan}` : "" }}</p>
-        <GameNameLine v-if="climax.name.value && !ryuoGame.replay" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
+        <GameNameLine v-if="climax.name.value && !ryuoGame.replay && !quietResult" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <!-- ペア将棋の連携の数(docs/design/pair-shogi-design.mdの5-3)。 -->
         <p v-if="pairGame && !ryuoGame.replay && pairMatch.tally.value.links" class="shogi-game__result-tips" data-result-pair>
           <b>連携</b>{{ pairMatch.tally.value.links }}回<small v-if="pairMatch.tally.value.minds">読みが合った {{ pairMatch.tally.value.minds }}回</small><small v-if="pairBestLinks">{{ pairMatch.mateName.value }}と自己最多！</small>
@@ -6805,7 +6805,7 @@ const resultPresentation = computed(() => {
   const retried = [RETRY_START_LABEL, LESSON_START_LABEL].includes(learningStartLabel.value);
   return playerWon
     ? { tone: "victory", title: "勝利", cheer: retried ? "さっきの分かれ道、今度は越えたね！" : finishInsightLine, ...common }
-    : { tone: "defeat", title: "敗北", cheer: climax.name.value ? "" : "どこで分かれたか、いっしょに見てみよう。", ...common };
+    : { tone: "defeat", title: "敗北", cheer: climax.name.value && !quietResult.value ? "" : "どこで分かれたか、いっしょに見てみよう。", ...common };
 });
 
 /** 終局画面の「次の目標」。レーティングが動いた対局(平手の自由対局と竜王戦)だけ出す。 */

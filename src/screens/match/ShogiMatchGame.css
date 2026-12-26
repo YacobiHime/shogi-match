@@ -6042,7 +6042,7 @@
 }
 /* 結果の窓の「珍しい出来事 都詰め ★★★ 盤の真ん中、5五で詰ませた はじめて」(docs/design/jantama-reference-design.mdの9章)。 */
 /* はじめの2局(docs/design/first-play-design.mdの14章)。勝ち負け・レーティング・相手の一言・次にすることだけを残す。隠した記録はノートで見られる。 */
-.shogi-game__result--quiet :is(.shogi-game__result-feat, .shogi-game__result-gauge, .shogi-game__result-collection, .shogi-game__result-record, .shogi-game__analysis-level) { display: none; }
+.shogi-game__result--quiet :is(.shogi-game__result-feat, .shogi-game__result-mate, .shogi-game__result-gauge, .shogi-game__result-collection, .shogi-game__result-record, .shogi-game__analysis-level) { display: none; }
 .shogi-game__result-feat {
   display: flex;
   flex-wrap: wrap;

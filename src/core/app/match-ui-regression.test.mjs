@@ -1319,6 +1319,9 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/if \(!quietResult\.value\) state = announced\.state;/);
     expect(source).toMatch(/quiet: quietResult\.value,/);
     expect(source.match(/'shogi-game__result--quiet': quietResult/g)).toHaveLength(2);
+    // 1局の名前と画像の行も、静かな窓では出さない。負けたときのひとことは、代わりに残す。
+    expect(source.match(/<GameNameLine v-if="climax\.name\.value[^"]* && !quietResult"/g)).toHaveLength(2);
+    expect(source).toMatch(/cheer: climax\.name\.value && !quietResult\.value \? "" :/);
     // 教室の巻の終わりと、初めて勝った結果の窓から、対局か竜王戦へ。
     expect(source).toMatch(/:exit="tutorialExit"\s*@exit="leaveTutorialTo"/);
     expect(source).toMatch(/v-else-if="resultTournamentInvite"[\s\S]{0,400}?data-result-tournament @click="goToTournamentFromResult"/);
