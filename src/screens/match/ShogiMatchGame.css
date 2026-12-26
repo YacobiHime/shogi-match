@@ -6030,6 +6030,9 @@
   font-size: 0.8em;
 }
 /* 覚えている棋士の行の見出しは、小さい画面でも読める大きさにする(docs/design/opponent-memory-design.md)。 */
+/* 好敵手の行(押すと名鑑へ)。行の高さは変えず、押せる広さだけを上下に足す。 */
+.shogi-game .shogi-game__result-tips--go { position: relative; width: 100%; min-height: 0; padding: 0; border: 0; color: inherit; background: none; box-shadow: none; font-family: inherit; cursor: pointer; }
+.shogi-game .shogi-game__result-tips--go::after { content: ""; position: absolute; inset: -10px 0; }
 .shogi-game__result-tips[data-result-memory] b { font-size: max(12px, 0.8em); }
 .shogi-game__result-tips small {
   color: #8fdcaa;
