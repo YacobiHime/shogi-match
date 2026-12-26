@@ -101,7 +101,7 @@ document.querySelector("shogi-match-game").addEventListener("match-end", (event)
 
 ## ノベルゲームから呼ぶ（iframe・ティラノスクリプト）
 
-`game.html`を同一オリジンのiframeで開きます。終局すると、親ウィンドウへ次のメッセージを送ります。
+`game.html`を同一オリジンのiframeで開きます。別のオリジンから開くときは、iframeに`allow="web-share"`を付けると、結果の窓の「画像にする」から共有できます（付けなくても画像の保存はできます。`sandbox`を使うなら`allow-downloads`も要ります）。終局すると、親ウィンドウへ次のメッセージを送ります。
 
 ```js
 {

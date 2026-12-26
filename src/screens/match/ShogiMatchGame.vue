@@ -1968,7 +1968,9 @@
         <ReadOutFinish :win="readOut.win.value" />
       </div>
       <!-- 技の演出(docs/design/move-waza-design.md)。手筋・囲い・戦法の名前の帯。押せない(盤の操作を止めない)。 -->
-      <WazaCutin v-if="wazaCutin && !checkCallout && !stageCard" :key="wazaCutin.id" :cutin="wazaCutin" />
+      <WazaCutin v-if="wazaCutin && !checkCallout && !stageCard && !climax.band.value" :key="wazaCutin.id" :cutin="wazaCutin" />
+      <!-- 逆転・しのいだ・間に合った(docs/design/game-climax-design.md)。 -->
+      <ClimaxBand v-if="climax.band.value && !checkCallout && !stageCard" :key="`climax-${climax.band.value.id}`" :band="climax.band.value" />
       <!-- 囲い完成の知らせ。教室の「囲いを組もう」と同じく、組み上げた瞬間をほめる(技の演出を消しているとき)。 -->
       <Transition name="shogi-game__callout">
         <div
@@ -3135,6 +3137,7 @@
         <h2 id="match-result-title">{{ resultPresentation.title }}</h2>
         <!-- 勝ち負けの次に知りたい、決まり手とレーティングの増減だけを大きく出す。対局の記録は折りたたむ。 -->
         <p class="shogi-game__result-lead">{{ resultPresentation.detail }}</p>
+        <GameNameLine v-if="climax.name.value" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <p v-if="resultPresentation.cheer" class="shogi-game__result-cheer">{{ resultPresentation.cheer }}</p>
         <p
           v-if="ratingChange"
@@ -3170,8 +3173,8 @@
         <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
           <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
         </p>
-        <!-- 名場面の札に残した場面(docs/design/highlight-card-design.mdの4-1)。2枚でも1行に。 -->
-        <p v-if="highlights.saved.value.length" class="shogi-game__result-feat" data-result-highlight>
+        <!-- 名前の付かない対局(10手未満など)で、名場面の札に残した場面(docs/design/highlight-card-design.mdの4-1)。2枚でも1行に。 -->
+        <p v-if="highlights.saved.value.length && !climax.name.value" class="shogi-game__result-feat" data-result-highlight>
           <b>名場面</b>{{ highlights.saved.value.join("・") }}<small>{{ HIGHLIGHT_TEXT.resultNote }}</small>
         </p>
         <!-- この対局で使えるようになった決め手の演出(docs/design/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
@@ -3334,6 +3337,7 @@
         <h2 id="tournament-result-title">{{ resultPresentation.title }}</h2>
         <p class="shogi-game__tournament-name">{{ ryuoGame.label }}</p>
         <p class="shogi-game__tournament-name">{{ pairGame ? `${stageUserName} 対 ${cpuDisplayName}` : ryuoOpponent ? `対 ${ryuoOpponent.name} ${ryuoOpponent.dan}` : "" }}</p>
+        <GameNameLine v-if="climax.name.value && !ryuoGame.replay" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <!-- ペア将棋の連携の数(docs/design/pair-shogi-design.mdの5-3)。 -->
         <p v-if="pairGame && !ryuoGame.replay && pairMatch.tally.value.links" class="shogi-game__result-tips" data-result-pair>
           <b>連携</b>{{ pairMatch.tally.value.links }}回<small v-if="pairMatch.tally.value.minds">読みが合った {{ pairMatch.tally.value.minds }}回</small><small v-if="pairBestLinks">{{ pairMatch.mateName.value }}と自己最多！</small>
@@ -3360,8 +3364,8 @@
         <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
           <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
         </p>
-        <!-- 名場面の札に残した場面(docs/design/highlight-card-design.mdの4-1)。2枚でも1行に。 -->
-        <p v-if="highlights.saved.value.length" class="shogi-game__result-feat" data-result-highlight>
+        <!-- 名前の付かない対局(10手未満など)で、名場面の札に残した場面(docs/design/highlight-card-design.mdの4-1)。2枚でも1行に。 -->
+        <p v-if="highlights.saved.value.length && !climax.name.value" class="shogi-game__result-feat" data-result-highlight>
           <b>名場面</b>{{ highlights.saved.value.join("・") }}<small>{{ HIGHLIGHT_TEXT.resultNote }}</small>
         </p>
         <!-- この対局で使えるようになった決め手の演出(docs/design/jantama-reference-design.mdの10章)。選ぶ場所も添える(ご褒美の使い道。D:5-1)。 -->
@@ -3441,6 +3445,8 @@
     />
     <LessonSheet v-if="lesson.view.value" :view="lesson.view.value" :face="opponentFace" :asset-base-url="assetBaseUrl" @close="lesson.open.value = false" @play="lesson.start" />
     <TitleDaySheet v-if="kansenkiShown" mode="kansenki" :article="kansenkiShown" @close="kansenkiShown = null" />
+    <!-- 1局を画像にする(docs/design/highlight-card-design.mdの8章)。 -->
+    <ShareCardSheet v-if="shareCard && resultDialogOpen" :card="shareCard" :player-name="playerName" :asset-base-url="assetBaseUrl" @close="shareCard = null" />
 
     <!--
       棋力の測定中(終局から結果が出るまで)。結果は少し遅れて出るので、測定中だと分かる大きな札を盤の上に出す。
@@ -3596,6 +3602,8 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import { Color, Move, PieceType, Position, Record, Square, promotedPieceType, reverseColor } from "tsshogi";
 import { currentKifuFile, KIFU_EXPORT_TEXT } from "../../core/rules/kifu-export.mjs";
 import ShogiMatchBoard from "../parts/ShogiMatchBoard.vue";
+import GameNameLine from "./GameNameLine.vue";
+import ClimaxBand from "./ClimaxBand.vue";
 import WazaCutin, { type WazaCutinView } from "./WazaCutin.vue";
 import { createWazaAudio } from "../../audio/waza-audio";
 import { createSfxAudio } from "../../audio/sfx-audio";
@@ -3757,7 +3765,10 @@ import { useGonin } from "../../composables/match/useGonin";
 import { bendMove } from "../../core/events/gonin/gonin-quirks.mjs";
 import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
+import { useGameClimax } from "../../composables/match/useGameClimax";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
+import { highlightGame } from "../../core/progress/highlight-cards.mjs";
+import { shareFromMatch, type ShareCard } from "../../core/progress/share-card.mjs";
 import { useReadOut } from "../../composables/match/useReadOut";
 import { usePartnerHelp } from "../../composables/match/usePartnerHelp";
 import PartnerAsk from "./PartnerAsk.vue";
@@ -4203,6 +4214,7 @@ const GoninSheet = lazyScreen(() => import("../events/GoninSheet.vue"));
 const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
 const JunniTable = lazyScreen(() => import("../events/JunniTable.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
+const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));
 const LessonSheet = lazyScreen(() => import("../events/LessonSheet.vue"));
 const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
@@ -5071,8 +5083,9 @@ function startPresence({ greet = true }: { greet?: boolean } = {}) {
     }, PRESENCE_LINE_MS.speech);
   }
 }
-/** 助言の読みの評価値が出たら、相手の表情を変え、形勢が傾いた最初に相手が一言いう。 */
+/** 助言の読みの評価値が出たら、勝率の線に残す。大会では相手の表情も変え、形勢が傾いた最初に相手が一言いう。 */
 function notePresenceScore(score?: EngineEvaluation | null) {
+  climax.read(moveHistory.length, score);
   if (!tournamentOpponent.value) return;
   // 読み切り中は、形勢の表示も相手の一言も止める(答えを見せない)。観戦記の形勢の線だけは残す。
   if (!readOut.quiet.value) presenceScore.value = score ?? null;
@@ -6230,7 +6243,6 @@ function updateTitleDay(change: (day: ReturnType<typeof emptyDay>) => ReturnType
 }
 function resetTitleDay() {
   roomPick = null;
-  gameRates = [];
   moveSeconds = [];
   lastMoveAt = Date.now();
   lastMyRelayKey.value = "";
@@ -6267,19 +6279,11 @@ if (typeof document !== "undefined") document.addEventListener("visibilitychange
 onBeforeUnmount(() => {
   if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onThinkVisibility);
 });
-/**
- * 大会の対局の、手番ごとの勝率の記録([手数, プレイヤーから見た勝率%])。やこび姫の読みがあったときだけ残る。
- * ふつうの対局の観戦記の「勝負を分けた一手」に使う(docs/design/mate-finish-design.md)。タイトル戦は1日目のまとめにも残す。
- */
-let gameRates: Array<[number, number]> = [];
-/** 手番ごとの勝率(中継と同じ式)を残す。待ったで戻したときは、戻した手数より後の記録を消す。 */
+/** タイトル戦の1日目のまとめに、手番ごとの勝率(中継と同じ式)を残す。 */
 function noteTitleDayRate(score: EngineEvaluation | null) {
-  if (!score) return;
   const rate = playerWinRate(score);
-  if (rate === null) return;
-  const ply = moveHistory.length;
-  gameRates = [...gameRates.filter(([at]) => at < ply), [ply, rate * 100]];
-  if (titleDay.value) updateTitleDay((day) => noteDayRate(day, ply, rate * 100));
+  if (rate === null || !titleDay.value) return;
+  updateTitleDay((day) => noteDayRate(day, moveHistory.length, rate * 100));
 }
 /** ply手目の手の言葉(▲4五歩)。usiは、その手数で指した手(か、指さなかった予想の手)。 */
 function dayMoveText(ply: number, usi: string) {
@@ -6626,6 +6630,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
     moves: [...moveHistory], initialSfen: matchInitialSfen.value, reason, seed: `${game.opponentId}:${Date.now()}`,
     oversights: Object.entries(cpuNotes).filter(([, notes]) => notes?.length).map(([ply]) => Number(ply)),
     opponentDan: opponent?.dan ?? "", opponentStyle: opponent?.style?.label ?? "",
+    rates: climax.rates(), reversal: climax.reversal(), name: climax.name.value,
     studyText: opponentMemory.article(win, { user: playerDisplayName(playerName.value), opponent: ryuoOpponent.value?.name ?? "相手" }),
   };
   if (!stage?.twoDay || !day) {
@@ -6636,7 +6641,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
       eventText, label, venue, userName: playerDisplayName(playerName.value),
       opponentName: ryuoOpponent.value?.name ?? "相手", userColor: activePlayerColor.value, formations,
       win, plies, decided: decided || (win ? milestoneText : ""), score: stage?.marks?.length ? `${wins}勝${marks.length - wins}敗` : "",
-      rates: gameRates, moveText, mate, readOutFrom, ...story,
+      moveText, mate, readOutFrom, ...story,
     });
     const entry = { id: `${eventText}:${label}:${Date.now()}`, at: Date.now(), eventText, label, venue, win, ...text };
     saveKansenki(browserStorage(), entry);
@@ -6763,7 +6768,7 @@ const resultPresentation = computed(() => {
   const retried = [RETRY_START_LABEL, LESSON_START_LABEL].includes(learningStartLabel.value);
   return playerWon
     ? { tone: "victory", title: "勝利", cheer: retried ? "さっきの分かれ道、今度は越えたね！" : finishInsightLine, ...common }
-    : { tone: "defeat", title: "敗北", cheer: "どこで分かれたか、いっしょに見てみよう。", ...common };
+    : { tone: "defeat", title: "敗北", cheer: climax.name.value ? "" : "どこで分かれたか、いっしょに見てみよう。", ...common };
 });
 
 /** 終局画面の「次の目標」。レーティングが動いた対局(平手の自由対局と竜王戦)だけ出す。 */
@@ -7523,18 +7528,36 @@ const greeting = useGreeting({
   sound: () => celebrationAudio.play(UI_SOUNDS.select),
   changed: persistMatchState,
 });
+/** 自分の1局として、名前を付けて札に残す対局か(測る・習う・調べる対局と、途中の局面から指した対局は残さない)。 */
+const ownMatch = () => normalizedMode.value === "cpu" && !researchMatch.value && !tutorialMatch.value && !measureMode.value && !practiceStart()
+  && (matchKind.value !== "normal" || matchInitialSfen.value === STANDARD_SFEN);
 /** 終局した対局の名場面を札に残す。大会の節目が決まったあとに呼ぶ(相手と回戦は、対局を始めたときの舞台から取る)。 */
 function recordHighlights(matchResult: MatchResult, won: boolean) {
-  const stage = matchStage.value;
   highlights.finish({
-    own: normalizedMode.value === "cpu" && !researchMatch.value && !tutorialMatch.value && !measureMode.value && !practiceStart()
-      && (matchKind.value !== "normal" || matchInitialSfen.value === STANDARD_SFEN),
+    ...finishedGame(), own: ownMatch(), siege: climax.siege(),
     won, checkmate: matchResult.reason === "checkmate", readOut: readOut.win.value,
-    opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
-    event: matchKind.value === "tournament" ? ryuoGame.value?.event ?? "ryuo" : "", eventText: [stage?.eventText, stage?.shortLabel].filter(Boolean).join(" "),
-    level: cpuStrengthLevel() ?? null, color: playerColorKey.value, sfen: matchInitialSfen.value, moves: [...moveHistory], partner: pairGame.value?.partner ?? "",
     // 今週のお祭りの判子は大会の節目ではないので、名場面の理由にしない。
     feats: matchFeats.value, milestone: weeklyGame.value ? null : finishMilestone, crowned: finishCrowned,
+  });
+}
+/** 終わった1局の、相手・大会・棋譜・名前(名場面の札と、人に見せる画像で同じもの)。 */
+function finishedGame() {
+  const stage = matchStage.value;
+  return {
+    name: climax.name.value?.id ?? "",
+    opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
+    event: matchKind.value === "tournament" ? ryuoGame.value?.event ?? "ryuo" : "", eventText: [stage?.eventText, stage?.shortLabel].filter(Boolean).join(" "),
+    level: cpuStrengthLevel() ?? null, color: playerColorKey.value as "black" | "white", sfen: matchInitialSfen.value, moves: [...moveHistory], partner: pairGame.value?.partner ?? "",
+  };
+}
+/** 人に見せる画像。押したときに中身を決め、窓を開く。 */
+const shareCard = shallowRef<ShareCard | null>(null);
+function openShareCard() {
+  const name = climax.name.value;
+  if (!name || !result.value) return;
+  shareCard.value = shareFromMatch({
+    game: highlightGame({ ...finishedGame(), at: Date.now() }), name, win: result.value.winner ? result.value.winner === humanColor.value : null,
+    highlights: highlights.state.value, rates: climax.rates(), reason: result.value.reason, reversal: climax.reversal(),
   });
 }
 /** 吹き出しで話している相棒(やこび姫の助言のときはnull)。 */
@@ -7607,6 +7630,7 @@ function restoreMatchTally(saved: unknown, plies: number) {
   partnerCheckSaid = tally.partnerCheck;
   ryuoCpuMoves = tally.cpuMoves;
   readOut.restore(tally.readOut, plies);
+  climax.restore(tally.climax, plies);
   partnerHelp.restore(tally.partnerHelp);
   opponentMemory.restore(tally.study, plies);
   matchTipsUsed.value = tally.tips;
@@ -8014,6 +8038,26 @@ function startReadOut() {
   if (coachLevel.value !== "off") showCoachAdvice({ key: READ_OUT_START_KEY, text: READ_OUT_TEXT.start });
 }
 const READ_OUT_START_KEY = "read-out-start";
+
+/**
+ * 1局の山場と名前(docs/design/game-climax-design.md)。手番ごとの勝率の線もここに残し、観戦記・感想戦・1局の名前が同じ線を使う。
+ */
+const climax = useGameClimax({
+  live: () => plainCpuMatch() && active.value && matchStarted.value,
+  effect: () => wazaEffectChoice.value,
+  tellsRate: () => coachLevel.value !== "off",
+  quiet: () => readOut.quiet.value,
+  busy: () => Boolean(checkCallout.value || furigomaCallout.value || stageCard.value || wazaCutin.value),
+  game: () => ({ moves: [...moveHistory], initialSfen: matchInitialSfen.value, color: playerColorKey.value, flip: flipBoard.value }),
+  noteReversal: (ply) => highlights.note("reversal", ply),
+  hold: (ms) => { impactHoldUntil = Math.max(impactHoldUntil, performance.now() + ms); },
+  glow: () => showBoardImpact(IMPACT_STAGE.FINISH),
+  // いまある技の鈴を使う(音は足さない)。
+  chime: (kind) => {
+    const tier = kind === "reversal" ? "rare" : "normal";
+    wazaAudio.play(wazaChime(tier, { mine: true }), 0, wazaSample(tier, { mine: true }));
+  },
+});
 
 /*
  * 対局でコツの形ができた瞬間(docs/design/nyumon-mode-design.mdの21-14-2と22章)。教室の「すぐ使えるコツ」でクリアしたコツが
@@ -10415,7 +10459,7 @@ const lesson = useLessonPoint({
     const lost = game && !game.practice && Boolean(result.value?.winner) && result.value?.winner !== humanColor.value;
     const event = lost ? tournamentEventOf(game.event) : null;
     if (!game || (event !== "ryuo" && event !== "meijin" && event !== "today")) return null;
-    return { event, opponentId: game.opponentId, label: gameLabel({ event, label: game.label }), opponent: ryuoOpponent.value, color: playerColorKey.value, moves: [...moveHistory], rates: gameRates };
+    return { event, opponentId: game.opponentId, label: gameLabel({ event, label: game.label }), opponent: ryuoOpponent.value, color: playerColorKey.value, moves: [...moveHistory], rates: climax.rates() };
   },
   compact: () => props.mobile || uiLayout.value !== "wide",
   sfenAt: (ply) => recordAndFormationsFromMoves(matchInitialSfen.value, moveHistory.slice(0, ply), hiraganaFormationMaster).nextRecord.position.sfen,
@@ -12518,6 +12562,7 @@ const screens = createScreenStack([
   // 休憩の画面は、段を進める(対局から離れない。docs/design/seal-break-design.mdの2-3)。
   { id: "seal-break", on: "match", open: () => sealBreakShown.value, back: () => { sealBreakView.value?.goBack(); } },
   { id: "lesson", on: "match", open: () => lesson.open.value, back: () => { lesson.open.value = false; } },
+  { id: "share-card", on: "match", open: () => Boolean(shareCard.value) && resultDialogOpen.value, back: () => { shareCard.value = null; } },
   { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
   { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
   { id: "day-summary", on: "match", open: () => daySummaryOpen.value, back: () => { daySummaryOpen.value = false; } },
@@ -12961,7 +13006,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
-    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot(), study: opponentMemory.snapshot() }),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot(), study: opponentMemory.snapshot(), climax: climax.snapshot() }),
   });
 }
 
@@ -14318,7 +14363,7 @@ async function playerMovePraise(options: {
     beforeScore,
   });
   turningPointState = turning.state;
-  if (turning.advice?.key === "praise-reversal") highlights.note("reversal", historyLength);
+  climax.after(historyLength, afterScore, turning.advice?.key === "praise-reversal");
   if (coachLevel.value === "off") return null;
   const baseline = playerMoveBaseline?.historyLength === historyLength - 1
     ? playerMoveBaseline
@@ -15092,6 +15137,10 @@ function finish(matchResult: MatchResult) {
       resultRevealTimer = setTimeout(revealResult, Math.max(FINISH_STAMP_MS, finishFxMs));
     }
   });
+  // 1局の名前を決める。観戦記・名場面の札・結果の窓が、この名前を使う(docs/design/game-climax-design.md)。
+  finishStep(() => climax.finish({
+    own: ownMatch(), win: outcome === "draw" ? null : outcome === "win", reason: matchResult.reason, readOut: Boolean(readOut.win.value),
+  }));
   // 相手が覚える記録も、期を記録する前に(覚えている棋士。docs/design/opponent-memory-design.md)。
   if (tournamentFinish) finishStep(() => opponentMemory.noteFinish(outcome === "win"));
   // 詰ませて勝ったら、最後の寄せを数える(期を記録すると、相手と回戦が次の局に変わるので、その前に)。
@@ -15169,6 +15218,8 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
   // 人の目に悪く見える手か(手損・利きの悪い駒打ち・悪形。神の一手の見つけにくさ。docs/design/magic-move-design.mdの4章)。
   const uglyBefore = contextBefore ? uglyMove(currentSfen.value, usi, { history: moveHistory, context: contextBefore }).kinds : [];
   const sfenBeforeMove = currentSfen.value;
+  // 持ち時間を使い切ったあとの、この手の残り秒(指すと輪が消えるので、先に取る)。
+  const clockLeft = actor === "player" && matchClock.playerByoyomi.value ? byoyomiState.value?.left ?? null : null;
   const move = active.value ? record.value.position.createMoveByUSI(usi) : null;
   if (!move || !record.value.append(move)) return false;
   syncPosition(usi);
@@ -15283,6 +15334,7 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
       matchTesuji.add(id);
     }
   }
+  if (!reviewMode.value && !terminalResult) climax.move(moveHistory.length, { mine: actor !== "cpu", check: givesCheck, clockLeft });
   if (actor === "player" && !reviewMode.value && readOut.move(moveHistory.length, givesCheck)) startReadOut();
   if (!reviewMode.value) {
     // 組み込む側には、プレイヤーが指していない手として知らせる。
@@ -15408,6 +15460,7 @@ function undoTurn() {
     highlights.trim(moveHistory.length);
     greeting.trim(moveHistory.length);
     readOut.undo();
+    climax.trim(moveHistory.length);
     opponentMemory.trim(moveHistory.length);
   }
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
@@ -16059,6 +16112,7 @@ async function scheduleCpuMove() {
           await nextTick();
           if (generation !== matchGeneration) return;
         }
+        climax.showReversal(playerMoveHistoryLength, moveFeedback?.key === "praise-god-move");
         // MultiPVの候補数は合法手より少ないため、作戦の定跡手が候補に入っていない
         // 局面でも専用探索で評価してから、AI最善手との比較を行う。
         let searchedCandidates = search.candidates;
@@ -16764,6 +16818,7 @@ function restart() {
   highlights.reset();
   greeting.reset();
   readOut.reset();
+  climax.reset();
   partnerHelp.reset();
   nearPlay.clearNews();
   collectionResult.value = null;

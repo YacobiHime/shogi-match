@@ -1253,7 +1253,7 @@ describe("match screen regressions", () => {
   });
 
   it("名場面の札は、ほめたときに手数を控え、大会の記録のあと・測定の印を消す前に残す(docs/design/highlight-card-design.md)", () => {
-    expect(source).toMatch(/if \(turning\.advice\?\.key === "praise-reversal"\) highlights\.note\("reversal", historyLength\);\s*if \(coachLevel\.value === "off"\) return null;/);
+    expect(source).toMatch(/climax\.after\(historyLength, afterScore, turning\.advice\?\.key === "praise-reversal"\);\s*if \(coachLevel\.value === "off"\) return null;/);
     expect(source).toMatch(/matchGodMoves \+= 1;\s*highlights\.note\("god", playerMoveHistoryLength, moveFlair\);/);
     expect(source).toMatch(/recordTournamentOutcome\(matchResult\);[\s\S]*?recordHighlights\(matchResult, outcome === "win"\);\s*const measuring = [^;]*;\s*measureMode\.value = false;/);
     // 待った・始め直し・中断とリロードで、控えがずれない。
@@ -1266,8 +1266,32 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/practiceStart = \(\) => matchKind\.value !== "tournament" && \[RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL, LESSON_START_LABEL\]\.includes\(learningStartLabel\.value\)/);
     expect(source).toMatch(/!researchMatch\.value && !tutorialMatch\.value && !measureMode\.value && !practiceStart\(\)/);
     expect(source).toMatch(/useGreeting\(\{\s*enabled: [\s\S]{0,260}?&& !practiceStart\(\),/);
-    // 結果の窓は、どちらの窓でも1行。
+    // 結果の窓は、どちらの窓でも1行。名前が付いた対局では、名前の行にまとめる。
     expect(source.match(/data-result-highlight/g)).toHaveLength(2);
+    expect(source.match(/v-if="highlights\.saved\.value\.length && !climax\.name\.value"/g)).toHaveLength(2);
+  });
+  it("1局を画像にする窓は、押したときだけ読み込み、結果の窓の名前の行から開く(docs/design/highlight-card-design.mdの8章)", () => {
+    expect(source).toContain('const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));');
+    expect(source.match(/<GameNameLine [^>]*@share="openShareCard" \/>/g)).toHaveLength(2);
+    expect(source).toMatch(/shareFromMatch\(\{\s*game: highlightGame\(\{ \.\.\.finishedGame\(\)/);
+  });
+
+  it("1局の名前は、読み切りの記録のあとに1回だけ決め、観戦記・名場面の札・結果の窓が同じ名前を使う(docs/design/game-climax-design.md)", () => {
+    expect(source).toMatch(/noteReversal: \(ply\) => highlights\.note\("reversal", ply\)/);
+    expect(source.match(/climax\.finish\(\{/g)).toHaveLength(1);
+    expect(source).toMatch(/readOut\.finish\(\{[\s\S]*?climax\.finish\(\{[\s\S]*?writeTournamentKansenki\(outcome === "win"[\s\S]*?recordHighlights\(matchResult/);
+    expect(source).toMatch(/rates: climax\.rates\(\), reversal: climax\.reversal\(\), name: climax\.name\.value,/);
+    expect(source).toMatch(/highlights\.finish\(\{\s*\.\.\.finishedGame\(\), own: ownMatch\(\), siege: climax\.siege\(\)/);
+    expect(source).toMatch(/function finishedGame\(\) \{[\s\S]{0,120}?name: climax\.name\.value\?\.id \?\? ""/);
+    expect(source.match(/<GameNameLine /g)).toHaveLength(2);
+    // 待った・始め直し・中断とリロードで、控えがずれない。
+    expect(source).toMatch(/climax\.trim\(moveHistory\.length\);/);
+    expect(source).toMatch(/readOut\.reset\(\);\s*climax\.reset\(\);/);
+    expect(source).toMatch(/climax: climax\.snapshot\(\) \}\)/);
+    expect(source).toMatch(/climax\.restore\(tally\.climax, plies\);/);
+    // 神の一手には譲り、技の帯とは重ねない。
+    expect(source).toMatch(/climax\.showReversal\(playerMoveHistoryLength, moveFeedback\?\.key === "praise-god-move"\);/);
+    expect(source).toMatch(/<WazaCutin v-if="wazaCutin && !checkCallout && !stageCard && !climax\.band\.value"/);
   });
   it("大会の1局の背景(竜王戦は山、名人戦は暮れる空)と、勝った終局の判子(docs/design/tournament-match-presence-design.mdの5・6章)", () => {
     expect(source).toMatch(/matchStage\?\.scenery && !homeOpen \? `shogi-game--scenery-\$\{matchStage\.scenery\}`/);
@@ -1557,7 +1581,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   it("戻る操作は、手前に重なる順の1つの一覧から閉じる", () => {
     expect(rows.map(({ id }) => id)).toEqual([
       // 対局の上の札(手前ほど先)。
-      "seal-confirm", "seal-break", "lesson", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
+      "seal-confirm", "seal-break", "lesson", "share-card", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
       // どの画面の上にも重なる窓。
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。
