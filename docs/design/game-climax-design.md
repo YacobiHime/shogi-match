@@ -170,5 +170,5 @@
 - つなぎ: `src/composables/match/useGameClimax.ts`。控えは`match-tally.mjs`の`climax`に入れるので、中断・リロードのあとも続く。待ったでは、戻した手より後の控えを消す。
 - 画面: `src/screens/match/ClimaxBand.vue`（帯）・`GameNameLine.vue`（結果の窓の行）。言葉は`src/data/game-name-lines.mjs`（仮の言葉）。
 - 案から変えた所: 数えて決まりを直した（6章）。帯が待つ上限は1.6秒から2秒にした（技の演出と王手の知らせが続くと、1.6秒では間に合わず消えるため）。
-- 確かめ方: `node scripts/check/play-through-check.mjs --only 山場`。自己対局の棋譜で、しのいだ・逆転の帯、結果の窓の名前、画像、リロードのあとの名前を通す。
+- 確かめ方: `node scripts/check/play-through-check.mjs --only 山場,大会の山場`。自己対局の棋譜で、しのいだ・逆転の帯、結果の窓の名前、画像、リロードのあとの名前と、竜王戦の結果の窓・観戦記・画像の名前がそろうことを通す。
 - まだ確かめていないこと: 人が指して、帯が気持ちよいか・多すぎないか。時間の帯を本物の秒読みで見ること。

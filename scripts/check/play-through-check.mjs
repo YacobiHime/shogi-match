@@ -888,6 +888,25 @@ const ROUTES = {
     if (await nameOf() !== name) walk.note('リロードした結果', `道 名前が変わった「${name}」→「${await nameOf()}」`);
   },
 
+  /** 大会の結果の窓でも、逆転の1局の名前・観戦記・画像が同じ名前になるか(竜王戦の1局目)。 */
+  async 大会の山場(walk) {
+    await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
+    await seeEntry(walk, 'ryuo');
+    await walk.tap('[data-tournament-play]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    const move = await jumpToComeback(walk, 1, () => ({ reversals: [51] }));
+    await playUsi(walk, move);
+    if (!await walk.waitFor('[data-result-name]', 20000)) throw new Error('結果の窓に1局の名前が出ない');
+    const name = await walk.page.evaluate(() => document.querySelector('[data-result-name] strong').textContent);
+    await seeResult(walk);
+    await walk.tap('[data-kansenki-open]', { must: true, wait: 700 });
+    await seeScroll(walk, '観戦記', '[data-kansenki]');
+    const written = await walk.page.evaluate(() => document.querySelector('[data-kansenki-name]')?.textContent.trim() ?? '');
+    if (!written.includes(name)) walk.note('観戦記', `道 名前が違う「${name}」と「${written}」`);
+    await walk.tap('[data-kansenki-close]', { must: true });
+    await seeShare(walk, '画像');
+  },
+
   /** 学習対局: 作戦カード・飛車の振り先・危機センサー・長い台詞・投了・解析レベル。 */
   async 学習対局(walk) {
     await walk.enter('play', '[data-play-match]', '~自由対局');
