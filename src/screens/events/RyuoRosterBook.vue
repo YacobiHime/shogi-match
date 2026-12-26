@@ -85,7 +85,7 @@
           </div>
           <button v-if="!side" type="button" class="shogi-note__book-close" aria-label="閉じる" data-book-close @click="closeMember"><span aria-hidden="true">×</span></button>
         </header>
-        <RosterMemberDetail :member="selected" />
+        <RosterMemberDetail :member="selected" inviting :resume-moves="friendlySuspended?.id === selected.id ? friendlySuspended.moves : null" @invite="emit('invite', $event)" @resume-game="emit('resume-game')" />
         <template v-for="member in [selected]" :key="member.id">
           <button
             type="button"
@@ -116,7 +116,7 @@ type Profile = {
   strengths: string[]; weaknesses: string[]; lastSeason: string; total: string; awards: string[]; vsUser: string; played: boolean;
   story: string | null; reading: string; intro: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  disciple: any; rivalDisciple: any; character: any;
+  disciple: any; rivalDisciple: any; character: any; usage: any;
   face: string; tone: string; junniClass: string | null; junniPlace: number | null; junniText: string;
   record: { wins: number; losses: number } | null; ahead: boolean; vsEvents: { event: string; label: string; wins: number; losses: number }[];
   rating: number;
@@ -137,7 +137,12 @@ const props = defineProps({
   /** プレイヤーの竜王戦の組(あなたのまわり・竜王戦の最初の組)。 */
   initialGroup: { type: Number, default: 6 },
   assetBaseUrl: { type: String, default: "." },
+  /** 開いたときに、くわしい情報を出しておく棋士(申し込んだ対局・好敵手の知らせから来たとき)。 */
+  initialMember: { type: String, default: "" },
+  /** 中断している、申し込んだ1局(docs/design/rival-design.mdの9章)。 */
+  friendlySuspended: { type: Object as PropType<{ id: string; moves: number } | null>, default: null },
 });
+const emit = defineEmits<{ invite: [request: { id: string; form: string }]; "resume-game": [] }>();
 const hananeUrl = computed(() => `${props.assetBaseUrl}/characters/${HANANE_SPRITE.file}?v=${HANANE_SPRITE.version}`);
 
 /** 好敵手と、名鑑を離れた好敵手(docs/design/rival-design.md)。名鑑を開いたときの記録。 */
@@ -152,7 +157,7 @@ const rivals = loadRivals(storage);
 const rivalIds = rivals.rivals.map((rival) => rival.id);
 
 const book = computed(() => (props.roster ? rosterBook(props.roster) as Book : null));
-const filter = ref("around");
+const filter = ref(props.initialMember ? "watch" : "around");
 const group = ref(props.initialGroup);
 /** プレイヤーの順位戦のクラス(名人戦に出ていなければnull)。順位戦の切り替えの最初のクラスにも使う。 */
 const userJunni = computed(() => {
@@ -179,7 +184,7 @@ sideMedia?.addEventListener("change", onSideChange);
 onBeforeUnmount(() => sideMedia?.removeEventListener("change", onSideChange));
 
 /** くわしい情報を開いている棋士。閉じたら、一覧の同じ位置に戻る(一覧のスクロールは動かさない)。横に並べる画面では、選ぶ前は一覧の先頭。 */
-const selectedId = ref("");
+const selectedId = ref(props.initialMember);
 const selected = computed(() => {
   const all = book.value?.groups.flatMap((entry) => entry.members) ?? [];
   const id = selectedId.value || (side.value ? members.value[0]?.id ?? "" : "");

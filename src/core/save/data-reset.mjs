@@ -28,7 +28,7 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
       `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`, `${Y}hanane-rivalry:v1`, `${Y}today-match:v1`, `${Y}pair:v1`, `${Y}weekly:v1`, `${Y}gonin:v1`,
-      `${Y}opponent-memory:v1`, `${Y}rivals:v1`,
+      `${Y}opponent-memory:v1`, `${Y}rivals:v1`, `${Y}friendly:v1`,
     ]),
     snapshots: "tournament",
   }),

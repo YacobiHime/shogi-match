@@ -188,6 +188,7 @@ export function memberProfile(roster, member) {
     vsEvents: vsUserBreakdown(vsUser),
     rating: member.rating,
     ability: memberAbilityView(member),
+    usage: member.repertoire?.usage ?? null,
     stats: memberStats(member),
   };
 }

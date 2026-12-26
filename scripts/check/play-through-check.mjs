@@ -12,6 +12,8 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { friendlyForms, friendlyPerson, emptyFriendly } from '../../src/core/events/friendly.mjs';
+import { createRoster } from '../../src/core/events/ryuo/ryuo-roster.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -1039,6 +1041,65 @@ const ROUTES = {
     await winNow(walk);
     await seeTournamentResult(walk);
     await walk.see('対局のあと');
+  },
+
+  /** 好敵手に申し込む1局(名鑑のくわしい情報から)。形を選ぶ・手の内がそろう・中断して名鑑から再開・リロード・もう一局・名鑑のその人へ戻る。 */
+  async 好敵手(walk) {
+    const roster = createRoster({ seed: 4242, userGroup: 6 });
+    const rival = Object.values(roster.players).find((member) => !member.story && member.repertoire?.usage && member.group === 6);
+    const forms = friendlyForms(rival, friendlyPerson(emptyFriendly(), rival.id));
+    roster.vsUser = { [rival.id]: { wins: 1, losses: 3, streak: -3, lastNo: 0, lastEvent: 'ryuo', lastWin: false, byEvent: { ryuo: { wins: 1, losses: 3 } } } };
+    await walk.page.evaluate(([prefix, values]) => { for (const [key, value] of Object.entries(values)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value)); }, [PREFIX, {
+      'ryuo-roster': roster, 'rivals:v1': { seeded: true, people: {}, rivals: [{ id: rival.id, name: rival.name, dan: rival.dan }], past: [], note: null },
+      // 2つは受けた形にしておき、この1局に勝つと手の内が全部そろう(結果の窓の文がいちばん長い)。
+      'friendly:v1': { people: { [rival.id]: { ...friendlyPerson(emptyFriendly(), rival.id), forms: Object.fromEntries(forms.slice(1).map(({ id }) => [id, 'met'])) } }, run: null },
+    }]);
+    await walk.page.evaluate((key) => localStorage.setItem(key, 'book'), `${PREFIX}note-tab`);
+    await walk.page.reload();
+    const read = (key) => walk.page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), `${PREFIX}${key}`);
+    const officialText = async () => JSON.stringify([(await read('ryuo-roster')).vsUser, (await read('rivals:v1')).people, (await read('player-rating'))?.games ?? 0]);
+    const official = await officialText();
+    /** 名鑑のその人のくわしい情報が開いているか。 */
+    const seeMember = async (place) => {
+      if (!await walk.waitFor(`[data-member-detail="${rival.id}"]`, 8000)) throw new Error(`${place}: 名鑑のその人が開かない`);
+      await walk.wait(500);
+      await seeScroll(walk, place, '[data-book-detail]');
+    };
+    await walk.enter('note', '[data-book-filter="watch"]', '~やこびノート');
+    if (!await walk.has(`[data-member-detail="${rival.id}"]`)) await walk.tap(`[data-book-member="${rival.id}"]`, { must: true });
+    await seeMember('くわしい情報');
+    await walk.tap('[data-invite-form]:nth-child(2)', { must: true });
+    await walk.see('形を選んだ');
+    await walk.tap('[data-book-invite]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    await walk.see('始め', { match: true });
+    await playTurn(walk);
+    if (!await walk.tap('=中断')) await openMenuItem(walk, '対局を中断する');
+    await walk.tap('=中断する', { must: true, wait: 1000 });
+    await walk.see('中断したホーム');
+    await walk.enter('note', '[data-book-filter="watch"]', '~やこびノート');
+    if (!await walk.has(`[data-member-detail="${rival.id}"]`)) await walk.tap(`[data-book-member="${rival.id}"]`, { must: true });
+    await seeMember('中断のある名鑑');
+    await walk.tap('[data-book-resume]', { must: true, wait: 1500 });
+    await walk.see('再開', { match: true });
+    await winNow(walk);
+    await seeResult(walk);
+    await walk.page.reload();
+    if (!await walk.waitFor('[data-friendly-replay]', 15000)) throw new Error('リロードのあと、結果の窓が戻らない');
+    await walk.see('リロードした結果');
+    await walk.tap('[data-friendly-replay]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    walk.board = null;
+    await walk.see('もう一局', { match: true });
+    await resign(walk);
+    await seeResult(walk, '負けた結果');
+    await walk.tap('[data-friendly-back]', { must: true, wait: 1200 });
+    await seeMember('名鑑へ戻った');
+    const { people } = await read('friendly:v1');
+    const { wins, losses } = people[rival.id];
+    if (wins !== 1 || losses !== 1) walk.note('名鑑へ戻った', `道 非公式の記録が合わない ${wins}勝${losses}敗`);
+    if (!people[rival.id].known) walk.note('名鑑へ戻った', '道 手の内を全部受けたのに、この人のことが増えない');
+    if (await officialText() !== official) walk.note('名鑑へ戻った', '道 公式の成績かレーティングが動いた');
   },
 
   async 団体戦(walk) {

@@ -667,7 +667,7 @@
 
         <!-- 棋士名鑑(docs/design/player-world-note-design.mdの3-3)。 -->
         <section v-if="tab === 'book'" id="shogi-note-pane-book" class="shogi-note__panel shogi-note__panel--fit shogi-note__panel--book" role="tabpanel" aria-label="棋士名鑑">
-          <RyuoRosterBook ref="bookEl" :roster="roster" :initial-group="career.champion ? 1 : career.group" :asset-base-url="assetBaseUrl" />
+          <RyuoRosterBook ref="bookEl" :roster="roster" :initial-group="career.champion ? 1 : career.group" :asset-base-url="assetBaseUrl" :initial-member="bookMember" :friendly-suspended="friendlySuspended" @invite="emit('invite', $event)" @resume-game="emit('resume-game')" />
         </section>
 
         <!--
@@ -1286,6 +1286,10 @@ const props = defineProps({
   initialTab: { type: String, default: "" },
   /** コレクションを開いたときの見出し(ホームの「相棒」のボタンからは相棒)。 */
   initialAlbum: { type: String, default: "" },
+  /** 棋士名鑑を開いたときに、くわしい情報を出しておく棋士。 */
+  bookMember: { type: String, default: "" },
+  /** 中断している、好敵手に申し込んだ1局。 */
+  friendlySuspended: { type: Object as PropType<{ id: string; moves: number } | null>, default: null },
   state: { type: Object as PropType<RatingState>, required: true },
   /** 並べる称号(棋士の1年のもの。39章)と、代表の候補・選んだ代表のid。 */
   titles: { type: Array as PropType<NoteTitle[]>, default: () => [] },
@@ -1341,6 +1345,9 @@ const emit = defineEmits<{
   "feature-title": [id: string];
   /** 名場面の札の場面から指す・1局全部を研究モードで開く(docs/design/highlight-card-design.mdの4-3)。 */
   "play-highlight": [scene: { sfen: string; color: "black" | "white"; level: number | null; title: string }];
+  /** 好敵手に1局申し込む・中断したその1局を続ける(docs/design/rival-design.mdの9章)。 */
+  invite: [request: { id: string; form: string }];
+  "resume-game": [];
   research: [request: { sfen: string; moves: string[]; ply: number; name: string }];
 }>();
 

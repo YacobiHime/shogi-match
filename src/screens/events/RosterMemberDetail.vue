@@ -15,6 +15,24 @@
       <span v-for="entry in member.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
     </p>
     <!--
+      好敵手に1局申し込む(docs/design/rival-design.mdの9章)。名鑑のくわしい情報にだけ出す。形を選ばなければおまかせ(公式戦と同じ選び方)。
+      ○は勝った形、●は負けたが受けて立った形。
+    -->
+    <section v-if="inviting && bond.rival" class="roster-member-detail__games roster-member-detail__invite" aria-label="1局申し込む" data-book-invite-box>
+      <button v-if="resumeMoves !== null" type="button" class="roster-member-detail__invite-go" data-book-resume @click="emit('resume-game')">対局を再開（{{ resumeMoves }}手目まで）</button>
+      <button v-else type="button" class="roster-member-detail__invite-go" data-book-invite @click="emit('invite', { id: member.id, form })">1局申し込む</button>
+      <p data-book-friendly>非公式戦{{ friendly.wins + friendly.losses ? ` ${friendly.wins}勝${friendly.losses}敗` : "" }}<small>成績やレーティングには数えない</small></p>
+      <template v-if="resumeMoves === null && forms.length">
+        <h3 :id="`invite-forms-${member.id}`">手の内 {{ forms.filter(({ mark }) => mark).length }}/{{ forms.length }}<small>指してほしい形を選べる</small></h3>
+        <div class="roster-member-detail__forms" role="radiogroup" :aria-labelledby="`invite-forms-${member.id}`">
+          <button type="button" role="radio" :aria-checked="!form" data-invite-form="" @click="form = ''">おまかせ</button>
+          <button v-for="row in forms" :key="row.id" type="button" role="radio" :aria-checked="form === row.id" :data-invite-form="row.id" @click="form = row.id">
+            {{ row.label }}<b v-if="row.mark" :aria-label="row.mark === 'won' ? '勝った' : '受けて立った'">{{ row.mark === "won" ? "○" : "●" }}</b>
+          </button>
+        </div>
+      </template>
+    </section>
+    <!--
       好敵手とこの人のこと(docs/design/rival-design.mdの4・5章)。好敵手なら札、まだなら「あと何局か」。
       人となりは、指した数に合わせて1つずつ分かる。まだの行は「あと1局」とだけ書く(1局も指していない棋士には出さない)。
     -->
@@ -22,7 +40,8 @@
       <h3>この人のこと<em v-if="bond.rival" data-book-bond>好敵手</em></h3>
       <p v-if="!bond.rival && bond.left > 0" data-book-bond-left>あと{{ bond.left }}局で好敵手（接戦や番勝負なら、もっと早い）</p>
       <ul>
-        <li v-for="fact in facts" :key="fact.at" :class="{ 'is-later': !fact.text }">{{ fact.text || `あと${fact.at - played}局指すと分かる` }}</li>
+        <li v-for="fact in facts" :key="fact.at" :class="{ 'is-later': !fact.text }">{{ fact.text || `公式戦であと${fact.at - played}局指すと分かる` }}</li>
+        <li v-if="talk || bond.rival" :class="{ 'is-later': !talk }" data-book-talk>{{ talk || "手の内を全部受けると分かる" }}</li>
       </ul>
     </section>
     <!-- 覚えている棋士(docs/design/opponent-memory-design.mdの5章): あなたとの新しい5局と、感想戦の覚え書き。 -->
@@ -67,12 +86,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, type PropType } from "vue";
+import { computed, ref, watch, type PropType } from "vue";
 import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
 import ShikishiCard from "../relay/ShikishiCard.vue";
 import { loadShikishi, shikishiOf } from "../../core/relay/shikishi.mjs";
 import { loadOpponentMemory, memoryRows } from "../../core/events/opponent-memory.mjs";
 import { RIVAL_LIMIT, RIVAL_MARKS, isRival, loadRivals, marksOf, rivalFacts } from "../../core/events/rival.mjs";
+import { friendlyFact, friendlyForms, friendlyPerson, loadFriendly } from "../../core/events/friendly.mjs";
 import { loadCollection } from "../../core/progress/collection.mjs";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "../../core/opening/opening-guide.mjs";
 
@@ -85,6 +105,9 @@ type Member = {
   record: { wins: number; losses: number } | null; vsEvents: { event: string; label: string; wins: number; losses: number }[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ability: any;
+  /** 戦法の使用率(core/opening/opening-usage.mjs)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  usage?: any;
   stats: { blackTotal: string; whiteTotal: string; howsTotal: string[]; bestOpening: string };
 };
 
@@ -94,7 +117,12 @@ const props = defineProps({
   /** 能力の図を差し替える(大会では、その期の相手の能力)。なければ名簿の能力。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ability: { type: Object as PropType<any>, default: null },
+  /** 1局申し込むボタンを出すか(名鑑のくわしい情報だけ。大会の「くわしく」では、その相手とこれから指すので出さない)。 */
+  inviting: { type: Boolean, default: false },
+  /** この人に申し込んだ1局を中断していれば、その手数。 */
+  resumeMoves: { type: Number as PropType<number | null>, default: null },
 });
+const emit = defineEmits<{ invite: [request: { id: string; form: string }]; "resume-game": [] }>();
 
 const abilityView = computed(() => props.ability ?? props.member.ability ?? null);
 
@@ -120,6 +148,13 @@ const bond = computed(() => ({
   rival: isRival(rivals, props.member.id),
   left: rivals.rivals.length < RIVAL_LIMIT ? RIVAL_MARKS - marksOf(rivals, props.member.id, props.member.record) : 0,
 }));
+/** 申し込んだ1局の記録と、手の内(その人の得意な形)。 */
+const friendlyState = loadFriendly(storage);
+const friendly = computed(() => friendlyPerson(friendlyState, props.member.id));
+const forms = computed(() => friendlyForms({ repertoire: { usage: props.member.usage } }, friendly.value));
+const talk = computed(() => friendlyFact(props.member, friendly.value));
+const form = ref("");
+watch(() => props.member.id, () => { form.value = ""; });
 /** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
 const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
 const shared = computed(() => props.member.formations
@@ -158,4 +193,11 @@ const shared = computed(() => props.member.formations
 .shogi-game .shogi-note__book-profile > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5rem; }
 .shogi-game .shogi-note__book-profile dt { color: rgba(255, 252, 244, 0.65); font-size: 0.82em; font-weight: 700; }
 .shogi-game .shogi-note__book-profile dd { margin: 0; font-size: 0.9em; overflow-wrap: anywhere; }
+.shogi-game .roster-member-detail__invite { gap: 0.45rem; }
+.shogi-game .roster-member-detail__invite-go { min-height: 52px; padding: 0.4rem 1rem; border: 0; border-radius: 0.4rem; color: #172632; background: var(--note-gold, var(--tr-gold, #f1a54c)); box-shadow: none; font: inherit; font-size: 1.1em; font-weight: 900; cursor: pointer; }
+.shogi-game .roster-member-detail__invite small { margin-left: 0.7em; color: rgba(255, 252, 244, 0.75); font-size: max(12px, 0.8em); font-weight: 700; }
+.shogi-game .roster-member-detail__forms { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.shogi-game .roster-member-detail__forms button { min-height: 44px; padding: 0.2rem 0.7rem; border: 2px solid rgba(255, 252, 244, 0.35); border-radius: 0.3rem; color: inherit; background: transparent; box-shadow: none; font: inherit; font-size: 0.88em; font-weight: 800; cursor: pointer; }
+.shogi-game .roster-member-detail__forms button[aria-checked="true"] { border-color: var(--note-gold, var(--tr-gold, #f1a54c)); color: var(--note-gold, var(--tr-gold, #f1a54c)); }
+.shogi-game .roster-member-detail__forms b { margin-left: 0.35em; }
 </style>
