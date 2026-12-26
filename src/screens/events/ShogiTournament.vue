@@ -487,7 +487,7 @@
                 <button type="button" class="shogi-tournament__sub" data-entry-change @click="settingsOpen = true">変える</button>
               </div>
               <!-- 自分の代わりに分身を出場させる(18章)。期はふつうの期と同じで、「対局する」が「観戦する」(回戦の中継ボード)になる。 -->
-              <button type="button" class="shogi-tournament__sub shogi-tournament__avatar-enter" data-avatar-enter @click="enter(true)">
+              <button v-if="!firstVisit" type="button" class="shogi-tournament__sub shogi-tournament__avatar-enter" data-avatar-enter @click="enter(true)">
                 分身を出場させる<small>あなたの能力の分身が指し、中継で観戦する</small>
               </button>
               <button type="button" class="shogi-tournament__start" data-tournament-enter @click="enter()">出場する</button>
@@ -594,9 +594,9 @@
                 </button>
               </template>
             </nav>
-            <button v-if="predictionOptions" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-prediction-open @click="sheet = 'predict'">予想</button>
+            <button v-if="predictionOptions && !firstVisit" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-prediction-open @click="sheet = 'predict'">予想</button>
             <!-- ほかの棋士の対局の中継(docs/design/tournament-relay-design.mdの7章)。 -->
-            <button v-if="relayEngineFactory" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-relay-open @click="openRelayList('ryuo')">中継</button>
+            <button v-if="relayEngineFactory && !firstVisit" type="button" class="shogi-tournament__icon-btn shogi-tournament__icon-btn--wide" data-relay-open @click="openRelayList('ryuo')">中継</button>
             <!-- 途中で難易度を変える(docs/design/tournament-strength-spread-design.mdの11章)。観戦のあとの見届けでは出さない。 -->
             <WorldDifficultyChip v-if="!afterWatch && (worldDifficulty?.ryuo ?? null) !== null" ref="worldChip" :difficulty="worldDifficulty?.ryuo ?? null" :choices="difficultyChoices" @change="emit('world-change', { event: 'ryuo', difficulty: $event })" />
           </header>
@@ -696,7 +696,7 @@
               押すと、使用率・棋風・経歴までのくわしい情報を開く。
             -->
             <button
-              v-if="opponentAbility"
+              v-if="opponentAbility && !firstVisit"
               type="button"
               class="shogi-tournament__hud-ability"
               :aria-label="`${view.pending.opponent.name}の能力。押すとくわしく`"
@@ -1416,6 +1416,8 @@ const props = defineProps({
   avatarProfile: { type: Object as PropType<any>, default: null },
   /** いまの期が、エントリーの「対局: 観戦」で始めた期(分身が指す。17章)。「対局する」が「観戦する」になる。 */
   spectating: { type: Boolean, default: false },
+  /** 竜王戦に初めて出る人か(core/home/first-steps.mjs)。分身の出場・予想・中継・能力の表は、1局指してから出す。 */
+  firstVisit: { type: Boolean, default: false },
   meijinSeason: { type: Object as PropType<any>, default: null },
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
   /** スマホ・タブレット縦(中継の棋譜を作る読みの量を減らす)。 */

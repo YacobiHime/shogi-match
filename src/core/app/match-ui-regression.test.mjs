@@ -1283,6 +1283,23 @@ describe("match screen regressions", () => {
     // 大一番の朱の明かりは、景色の上に重ねる(景色の規則は大一番の背景より後ろに置く)。
     expect(source).toMatch(/\.shogi-game\.shogi-game--stage-big \{[\s\S]*?\.shogi-game\.shogi-game--scenery-foot,/);
   });
+  it("はじめの数局は見せるものを減らし、次の1つを勧める(docs/design/first-play-design.mdの14章)", () => {
+    // 対局準備の強さは、組み込む側の指定か自分の選択がなければ、おすすめ。
+    expect(source).toMatch(/engineNodes: \{ type: Number, default: undefined \}/);
+    expect(source).toMatch(/if \(props\.engineNodes === undefined && !strengthPicked\) searchNodes\.value = playPreset\.value\.value;/);
+    expect(source).toMatch(/key === "strength"\) \{\s*strengthPicked = true;/);
+    // 「もう指せる人は、対局へ」は、準備を通さずに始める。
+    expect(source).toMatch(/if \(id === "match"\) startQuickMatch\(\);\s*else openNearPlay\(id\);/);
+    // 静かな結果の窓では、1回しか言わない知らせを使い切らない。
+    expect(source).toMatch(/!quietResult\.value && Boolean\(result\.value\)/);
+    expect(source).toMatch(/if \(!quietResult\.value\) state = announced\.state;/);
+    expect(source).toMatch(/quiet: quietResult\.value,/);
+    expect(source.match(/'shogi-game__result--quiet': quietResult/g)).toHaveLength(2);
+    // 教室の巻の終わりと、初めて勝った結果の窓から、対局か竜王戦へ。
+    expect(source).toMatch(/:exit="tutorialExit"\s*@exit="leaveTutorialTo"/);
+    expect(source).toMatch(/v-else-if="resultTournamentInvite"[\s\S]{0,400}?data-result-tournament @click="goToTournamentFromResult"/);
+    expect(source).toMatch(/:first-visit="isFirstTournament\(ryuoFirstSteps\)"/);
+  });
   it("珍しい出来事・決め手の演出・相棒(docs/design/jantama-reference-design.mdの9〜11章)", () => {
     // 決め手の演出は盤に渡し、結果の窓が開いたら消す。技の演出が「なし」なら流さない。
     expect(source).toMatch(/:finish-effect="finishFx"/);
@@ -1688,7 +1705,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     // 自分の局の手数で、団体戦の仲間の局が先に終わったかを決める。勝負どころから指した対局は、分身の育ち方が違う。
     expect(record).toMatch(/ply: teamNewsPly\(\),\s*way: learningStartLabel\.value === PRO_YEAR_CUT_LABEL \? "cut" : "full",/);
     // 期が続くときだけ、記録する前の期と勝ち負けを控える(分身の期・敗退・順位戦の最終回戦は対象にしない)。
-    expect(source).toMatch(/if \(!before\.spectator && before\.pending\.kind === "game" && !next\.result\) notePlayedRound\("ryuo", before,/);
+    expect(source).toMatch(/if \(!before\.spectator && before\.pending\.kind === "game" && !next\.result && !isFirstTournamentGame\(ryuoFirstSteps\.value\)\) notePlayedRound\("ryuo", before,/);
     expect(source).toMatch(/if \(!before\.spectator && before\.pending\.kind === "league" && next\.phase === "league" && next\.pending\?\.kind === "league"\) \{\s*notePlayedRound\("meijin", before,/);
     // 表彰式が決まったら、入賞と個人賞の賞状も入れる。
     expect(source).toMatch(/recorded\(\{ next \}\) \{\s*teamNews\.value = "";\s*issueTeamCeremonyAwards\(next\.current\);/);

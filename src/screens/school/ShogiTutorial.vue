@@ -531,7 +531,7 @@
       章クリア。短いレッスンのたびに結果を挟まず、章の終わりでまとめてほめる。
       できるようになったことを並べ、次の章へすぐ進めるようにする。
     -->
-    <section v-else-if="view === 'chapter' && clearedChapter" class="shogi-tutorial__chapter-clear" aria-label="章クリア" data-chapter-clear>
+    <section v-else-if="view === 'chapter' && clearedChapter" class="shogi-tutorial__chapter-clear" :class="{ 'shogi-tutorial__chapter-clear--exit': volumeExit }" aria-label="章クリア" data-chapter-clear>
       <p class="shogi-tutorial__chapter-clear-eyebrow">{{ clearedChapter.volumeId === "tips" ? "すぐ使えるコツ" : `第${clearedChapter.volumeNumber}巻 第${clearedChapter.number}章` }}</p>
       <h2>「{{ clearedChapter.title }}」クリア！</h2>
       <!-- コツの最後の1枚を終えた瞬間の判子(21-14-3)。腕だめしのメダルと同じ出方。 -->
@@ -588,7 +588,12 @@
           data-weak-review
           @click="startReview(clearedChapter.id)"
         >にがてをもう1回（{{ weakCount(clearedChapter.id) }}問）</button>
-        <button v-if="nextChapterLesson" ref="nextChapterButton" type="button" class="shogi-tutorial__primary" data-next-chapter @click="startLesson(nextChapterLesson.id)">
+        <!-- 巻を終えたら、その場から対局か竜王戦へ(docs/design/first-play-design.mdの14章)。次の章は、小さい方のボタンに残す。 -->
+        <button v-if="volumeExit" ref="nextChapterButton" type="button" class="shogi-tutorial__primary" data-tutorial-exit @click="emit('exit', volumeExit)">
+          {{ volumeExit === "ryuo" ? "竜王戦に出よう" : "はじめての対局へ" }}
+        </button>
+        <button v-if="nextChapterLesson && volumeExit" type="button" data-next-chapter @click="startLesson(nextChapterLesson.id)">次の章へ</button>
+        <button v-else-if="nextChapterLesson" ref="nextChapterButton" type="button" class="shogi-tutorial__primary" data-next-chapter @click="startLesson(nextChapterLesson.id)">
           次の章へ：{{ nextChapterLesson.title }}
         </button>
         <button type="button" @click="openMap">地図へ</button>
@@ -777,8 +782,10 @@ const props = defineProps({
    * まだクリアしていない最初のレッスンをすぐ始める(鍵はかけない)。
    */
   startChapter: { type: Object as PropType<{ chapterId: string; fromLessonId?: string } | null>, default: null },
+  /** 巻を終えたときに勧める行き先(core/home/first-steps.mjsのschoolExit)。空なら、次の章だけを勧める。 */
+  exit: { type: String as PropType<"match" | "ryuo" | "">, default: "" },
 });
-const emit = defineEmits(["close", "open-dex", "start-match", "grant-title"]);
+const emit = defineEmits(["close", "open-dex", "start-match", "grant-title", "exit"]);
 
 const volumes = TUTORIAL_VOLUMES as unknown as Volume[];
 const lessons = TUTORIAL_LESSONS as unknown as Lesson[];
@@ -1183,6 +1190,12 @@ const clearedChapter = computed(() => (clearedChapterId.value ? chapterSummary(a
 const nextChapterLesson = computed(() => {
   const last = clearedChapter.value?.lessons.at(-1);
   return last ? firstLessonOfNextChapter(courseLessonsOf(last.id), last.id) as Lesson | null : null;
+});
+/** 巻の最後の章を終えたときだけ、教室の外の行き先を出す。すぐ使えるコツ・囲いで凌ぐは、巻ではないので出さない。 */
+const volumeExit = computed(() => {
+  const chapter = clearedChapter.value;
+  const volume = chapter && volumes.find(({ id }) => id === chapter.volumeId);
+  return volume?.chapters.at(-1)?.id === chapter?.id ? props.exit : "";
 });
 /** 腕だめしで飛び級・修了にした結果。章クリアの画面で知らせる。jumpedは、順に進まずに挑んだ飛び級か。 */
 const skipAheadResult = ref<{ tested: number; jumped: boolean } | null>(null);
@@ -3775,6 +3788,8 @@ const resultMessage = computed(() => {
 .shogi-game .shogi-tutorial__chapter-clear > * {
   width: min(100%, 36rem);
 }
+/* 対局か竜王戦へ送り出すときは、レッスンの札より上に次のボタンを置く(札が多い章でも、最初の画面に見える)。 */
+.shogi-game .shogi-tutorial__chapter-clear--exit .shogi-tutorial__learned-list { order: 1; }
 .shogi-game .shogi-tutorial__chapter-clear-eyebrow {
   margin: 0.6rem 0 0;
   color: rgba(255, 252, 244, 0.7);

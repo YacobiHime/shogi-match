@@ -100,6 +100,7 @@ export function losingStreakAt(state, level) {
 
 /**
  * 同じLvに続けて負けたときの、選べる提案。自動では下げず、挑戦を続ける道と並べて見せる。
+ * いちばん下の相手(Lv1)でまだ1勝もしていない人には、1敗で出す(docs/design/first-play-design.mdの14章)。
  * lowerLevelはLv0の相手ではnull。いちばん下の24級(Lv1)の下は、Lv0(練習相手)。駒落ちは、24級なら飛車落ち、ほかは香落ち。
  * @param {ReturnType<typeof createRatingState>} state
  * @param {number} level
@@ -108,7 +109,8 @@ export function losingStreakAt(state, level) {
 export function retrySuggestion(state, level) {
   if (!Number.isFinite(level)) return null;
   const losses = losingStreakAt(state, level);
-  if (losses < RETRY_SUGGESTION_LOSSES) return null;
+  const first = level === 1 && (state?.wins ?? 0) === 0;
+  if (losses < (first ? 1 : RETRY_SUGGESTION_LOSSES)) return null;
   // 腕ならしは2つ下(つぎはこれの立て直しと同じ。docs/design/home-next-adaptive-design.mdの3-3)。
   const lowerLevel = level <= 0 ? null : level === 1 ? 0 : Math.max(1, level - 2);
   const rook = level <= 1;

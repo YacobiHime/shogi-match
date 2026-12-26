@@ -764,6 +764,8 @@
       :match-report="tutorialReport"
       :welcome-choice="tutorialWelcomeChoice"
       :start-chapter="tutorialStartChapter"
+      :exit="tutorialExit"
+      @exit="leaveTutorialTo"
       @close="tutorialOpen = false; tutorialReport = null; tutorialAutoStart = false; tutorialStartChapter = null"
       @open-dex="openDexFromTutorial"
       @start-match="startMatchFromTutorial"
@@ -1058,6 +1060,7 @@
       :ryuo-watch="ryuoWatch"
       :avatar-profile="avatarProfile"
       :spectating="Boolean(ryuoSeason?.spectator)"
+      :first-visit="isFirstTournament(ryuoFirstSteps)"
       @watch-play="playRyuoWatchGame"
       @watch-progress="noteRyuoWatch"
       @watch-round="applyRyuoWatchRound"
@@ -3123,7 +3126,7 @@
     <div
       v-if="resultDialogOpen && result && resultPresentation && !ryuoGame"
       class="shogi-game__result"
-      :class="`shogi-game__result--${resultPresentation.tone}`"
+      :class="[`shogi-game__result--${resultPresentation.tone}`, { 'shogi-game__result--quiet': quietResult }]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-result-title"
@@ -3279,6 +3282,12 @@
               <button type="button" @click="rematch({ handicapId: resultRetrySuggestion.handicapId })">{{ resultRetrySuggestion.handicapLabel }}で挑む</button>
             </div>
           </div>
+          <!-- 初めて勝ったら、次は大会へ(docs/design/first-play-design.mdの14章)。もう一局は小さく残す。 -->
+          <div v-else-if="resultTournamentInvite" class="shogi-game__result-step" data-next-step>
+            <p>初めて勝てたね！次は大会で、竜王をめざそう</p>
+            <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-result-tournament @click="goToTournamentFromResult">竜王戦に出る</button>
+            <button type="button" class="shogi-game__result-step-same" data-rematch @click="rematch()">もう一局</button>
+          </div>
           <!-- 勝ったら、次のLvへ(香落ちで勝ったら平手へ)。同じ相手ともう一局は、小さく残す(docs/design/home-next-adaptive-design.mdの4-2)。 -->
           <div v-else-if="!tutorialMatch && !measureSession && resultNextStep" class="shogi-game__result-step" data-next-step>
             <p>{{ resultNextStep.reason }}</p>
@@ -3321,7 +3330,7 @@
     <div
       v-if="resultDialogOpen && result && resultPresentation && ryuoGame"
       class="shogi-game__result"
-      :class="`shogi-game__result--${resultPresentation.tone}`"
+      :class="[`shogi-game__result--${resultPresentation.tone}`, { 'shogi-game__result--quiet': quietResult }]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="tournament-result-title"
@@ -3742,6 +3751,7 @@ import PowerScouter from "../parts/PowerScouter.vue";
 import ProRoad from "../pro-year/ProRoad.vue";
 import PlayNearby from "../home/PlayNearby.vue";
 import { homeGoal, nextTarget } from "../../core/home/home-near.mjs";
+import { firstWorldLevel, isFirstTournament, isFirstTournamentGame, isFirstWinInvite, isQuietResult, schoolExit } from "../../core/home/first-steps.mjs";
 import { useNearPlays } from "../../composables/match/useNearPlays";
 import PlayNote from "../parts/PlayNote.vue";
 import { PLAY_TRAITS } from "../../core/events/play-traits.mjs";
@@ -4248,7 +4258,8 @@ const props = defineProps({
   cpuPlayerName: { type: String, default: "CPU" },
   cpuDelayMs: { type: Number, default: 350 },
   engineBaseUrl: { type: String, default: "." },
-  engineNodes: { type: Number, default: 30000 },
+  /** CPUの強さの初期値。渡さなければ30000(Lv19)。ホームのある表示では、おすすめの強さで対局準備を開く。 */
+  engineNodes: { type: Number, default: undefined },
   handicapName: { type: String, default: "" },
   hintCount: { type: Number, default: 3 },
   undoCount: { type: Number, default: 3 },
@@ -5285,14 +5296,21 @@ const ryuoHolder = computed(() => {
 const tournamentFromGame = ref(false);
 /** 大会の画面を開いたら、すぐ見る自分の対局の中継の鍵(終局の「中継で振り返る」。docs/design/mate-finish-design.md)。 */
 const tournamentRelayKey = ref("");
-/** 大会の難易度のおすすめ。1局あたり勝率7割を目安にする難易度。 */
-const ryuoDefaultDifficulty = computed(() => recommendedDifficulty(ratingLevel(ratingState.value.rating)));
 /**
  * 世界の物差し(core/world/tournament-world.mjs。docs/design/tournament-strength-spread-design.md)。大会の棋士を何Lvで指させるかの基準を、
  * 竜王戦・名人戦・奨励会・研修会で共有し、期をまたいで使い続ける。入口では「いつもの世界」の番号を選んでおく。
  */
 const tournamentWorld = ref(loadTournamentWorld(browserStorage()));
-const tournamentEntryDifficulty = computed(() => defaultWorldDifficulty(tournamentWorld.value, ratingLevel(ratingState.value.rating)));
+/** 大会の世界を決めるときの棋力。初めて決めるときだけ、数局の粗い見立てで初戦が強くなりすぎないようにする(docs/design/first-play-design.mdの14章)。 */
+const tournamentPlayerLevel = computed(() => {
+  const level = ratingLevel(ratingState.value.rating);
+  if (tournamentWorld.value) return level;
+  const measured = skillProfile.value.tests.length > 0 || Boolean(skillProfile.value.band || ratingState.value.declared);
+  return firstWorldLevel({ level, history: ratingState.value.history, measured });
+});
+/** 大会の難易度のおすすめ。1局あたり勝率7割を目安にする難易度。 */
+const ryuoDefaultDifficulty = computed(() => recommendedDifficulty(tournamentPlayerLevel.value));
+const tournamentEntryDifficulty = computed(() => defaultWorldDifficulty(tournamentWorld.value, tournamentPlayerLevel.value));
 /** 入口で知らせる、世界と棋力のずれ(強くなった・弱くなった・2期続けて降級した)。 */
 const tournamentWorldReview = computed(() => worldReview({
   stored: tournamentWorld.value, playerLevel: ratingLevel(ratingState.value.rating), history: ryuoCareer.value.history ?? [],
@@ -5305,7 +5323,7 @@ const tournamentWorldReview = computed(() => worldReview({
 function commitTournamentWorld(difficulty: number, { keep = true }: { keep?: boolean } = {}) {
   // 番号がない(研修会からの編入など)ときは、いつもの世界のまま(なければ前の換算)。
   if (!Number.isInteger(difficulty)) return tournamentWorld.value?.level;
-  const world = resolveWorld({ stored: tournamentWorld.value, playerLevel: ratingLevel(ratingState.value.rating), difficulty });
+  const world = resolveWorld({ stored: tournamentWorld.value, playerLevel: tournamentPlayerLevel.value, difficulty });
   if (keep && world !== tournamentWorld.value) {
     tournamentWorld.value = world;
     saveTournamentWorld(browserStorage(), world);
@@ -5610,7 +5628,9 @@ const castleAuto = ref(false);
 const castleAdviceAsked = ref<string[]>([]);
 watch(selectedCastle, (value) => { if (!value) castleAuto.value = false; });
 const formationState = ref(createFormationState());
-const searchNodes = ref(normalizeNodes(props.engineNodes));
+const searchNodes = ref(normalizeNodes(props.engineNodes ?? DEFAULT_STRENGTH_VALUE));
+/** 対局準備で、強さを自分で選んだか。選ぶまでは、対局準備を開くたびにおすすめの強さにする(first-play-design.mdの14章)。 */
+let strengthPicked = false;
 const cpuStrategy = ref("random");
 const cpuDetailedStrategy = ref("ibisha");
 const cpuDetailedCastle = ref("funagakoi");
@@ -6794,6 +6814,15 @@ const resultNextStep = computed(() => {
     won: true, rated, level, handicapLabel: retryHandicap, firstWin: rated && level !== undefined && (ratingState.value.levels?.[level]?.wins ?? 0) === 1,
   });
 });
+/** 初めて勝った自由対局のあとは、1つ上の相手より先に竜王戦を勧める(core/home/first-steps.mjs)。 */
+const resultTournamentInvite = computed(() => props.showHome && !ryuoGame.value && isFirstWinInvite({
+  won: Boolean(result.value?.winner) && result.value?.winner === humanColor.value, rated: Boolean(ratingChange.value),
+  wins: ratingState.value.wins, invite: homeInvite.value?.id ?? "",
+}));
+function goToTournamentFromResult() {
+  leaveFinishedMatch({ toHome: true });
+  openTournamentAt("ryuo");
+}
 /** 同じLvに続けて負けたときの、選べる提案(強さを2つ下げる・香落ち)。自動では変えない。 */
 const resultRetrySuggestion = computed(() => {
   if (!ratingChange.value || !result.value?.winner || result.value.winner === humanColor.value) return null;
@@ -7431,9 +7460,10 @@ function playFinishEffect(matchResult: MatchResult, outcome: string): number {
   if (mateWin) state = recordMateWin(state, plies);
   const ctx = finishEffectCtx();
   const announced = announceUnlocks(state, ctx);
-  state = announced.state;
+  // 静かな結果の窓では知らせず、次の窓まで取っておく。
+  if (!quietResult.value) state = announced.state;
   saveFinishEffects(store, state);
-  effectUnlocks.value = announced.fresh.map((id) => finishEffectEntry(id)?.label ?? "").filter(Boolean);
+  if (!quietResult.value) effectUnlocks.value = announced.fresh.map((id) => finishEffectEntry(id)?.label ?? "").filter(Boolean);
   if (!mateWin || wazaEffectChoice.value === "off") return 0;
   const kind = selectedEffect(state, ctx);
   if (kind === "plain") return 0;
@@ -9030,7 +9060,10 @@ function onPregamePick(key: string, value: PickerValue) {
     if (freeOpponent.value === "cpu") void initializeEngine();
   }
   else if (key === "reasonStrength") reasonLevel.value = normalizeReasonLevel(value);
-  else if (key === "strength") searchNodes.value = Number(value);
+  else if (key === "strength") {
+    strengthPicked = true;
+    searchNodes.value = Number(value);
+  }
   else if (key === "cpuFirstMove") cpuFirstMove.value = text;
   else if (key === "bishop") cpuBishopPreference.value = text;
   else if (key === "rook") cpuRookPreference.value = text;
@@ -10336,7 +10369,7 @@ const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
     },
     recorded({ before, next, outcome }) {
       // 期が続くなら、大会の画面に戻ったときに、同じ回戦のほかの対局を中継ボードで見る(35章)。
-      if (!before.spectator && before.pending.kind === "game" && !next.result) notePlayedRound("ryuo", before, outcome === "win" ? "win" : "loss");
+      if (!before.spectator && before.pending.kind === "game" && !next.result && !isFirstTournamentGame(ryuoFirstSteps.value)) notePlayedRound("ryuo", before, outcome === "win" ? "win" : "loss");
       finalizeRyuoSeason();
       void ryuoStats.processQueue();
     },
@@ -11050,6 +11083,7 @@ function retryFromPly(ply: number) {
 function openMatchSetup(kind: MatchKind) {
   confirmDiscardSuspended(() => {
     matchKind.value = kind;
+    if (props.engineNodes === undefined && !strengthPicked) searchNodes.value = playPreset.value.value;
     closeHome();
   });
 }
@@ -11415,11 +11449,14 @@ watch([homeOpen, tutorialOpen, problemSetOpen], ([home, tutorial, problems]) => 
  * つぎはこれ・入口のおすすめ・薄くする入口・やこび姫の一言は、いまの段から決める。
  */
 /** 竜王戦で指したことがあるか(竜王戦のレーティングの対局か、終えた期がある)。 */
-const homeRyuoPlayed = computed(() => {
+const ryuoFirstSteps = computed(() => {
   const ryuoTally = (ratingState.value.events as { [event: string]: { wins: number; losses: number; draws: number } } | undefined)?.ryuo;
   const ryuoGames = ryuoTally ? ryuoTally.wins + ryuoTally.losses + ryuoTally.draws : 0;
-  return ryuoGames > 0 || ryuoCareer.value.seasons > 0;
+  return { games: ratingState.value.games, ryuoGames, seasons: ryuoCareer.value.seasons ?? 0 };
 });
+const homeRyuoPlayed = computed(() => ryuoFirstSteps.value.ryuoGames > 0 || ryuoFirstSteps.value.seasons > 0);
+/** はじめの2局の結果の窓は、勝ち負け・レーティング・次にすることだけにする(docs/design/first-play-design.mdの14章)。 */
+const quietResult = computed(() => props.showHome && isQuietResult({ rated: Boolean(ratingChange.value), games: ratingState.value.games }));
 const homeRoadmapState = computed(() => {
   return homeRoadmap({
     tutorialProgress: homeTutorialProgress.value,
@@ -11862,6 +11899,15 @@ const tutorialWelcomeChoice = ref("");
 watch(tutorialOpen, (open) => {
   if (open) tutorialWelcomeChoice.value = welcomeChoiceFrom(browserStorage(), WELCOME_SEEN_KEY);
 }, { immediate: true });
+/** 教室の巻を終えたときに勧める行き先(core/home/first-steps.mjs)。終えたその場から、対局か竜王戦へ進める。 */
+const tutorialExit = computed(() => (props.showHome ? schoolExit({ games: ratingState.value.games, invite: homeInvite.value?.id ?? "" }) : ""));
+function leaveTutorialTo(target: "match" | "ryuo") {
+  tutorialOpen.value = false;
+  tutorialAutoStart.value = false;
+  tutorialStartChapter.value = null;
+  if (target === "ryuo") openTournamentAt("ryuo");
+  else startQuickMatch();
+}
 function openTutorialLesson() {
   tutorialAutoStart.value = true;
   tutorialOpen.value = true;
@@ -11932,7 +11978,7 @@ const nearPlay = useNearPlays({
   target: () => homeNextTarget.value,
   going: () => ({ ryuo: playRyuoGoing.value, meijin: playMeijinGoing.value }),
   shown: () => (homeStage.value ? homeOpen.value && homeTab.value === "play" : tournamentOpen.value),
-  result: () => props.showHome && resultDialogOpen.value && Boolean(result.value) && !tutorialMatch.value && !measureSession.value && !researchMatch.value,
+  result: () => props.showHome && resultDialogOpen.value && !quietResult.value && Boolean(result.value) && !tutorialMatch.value && !measureSession.value && !researchMatch.value,
 });
 /** 横向きの今までの形の「終盤戦」。1局指したか、開いたことがあれば出す。 */
 const homeEndgameNear = computed(() => nearPlay.has("road") || ratingState.value.games > 0 || seenFeatures.value.includes("endgame"));
@@ -11954,6 +12000,7 @@ const homeInvite = computed(() => tournamentInvite({
   meijinEntered: (meijinCareer.value?.no ?? 0) > 0 || Boolean(meijinSeason.value),
   measured: Boolean(ratingState.value.measured),
   ratedGames: ratingState.value.games,
+  ratedWins: ratingState.value.wins,
   lastPractice: playInsight.value.practice,
   grade: recommendedStrengthPreset.value.label,
   difficulty: ryuoDefaultDifficulty.value,
@@ -11990,7 +12037,9 @@ function startHomeNextSub() {
   else if (sub?.id === "today-detail") todayMatch.openDetail();
   else if (sub?.id === "side" && nearPlay.side.value) {
     const { id } = nearPlay.side.value;
-    openNearPlay(id);
+    // 「もう指せる人は、対局へ」は、対局準備を通さず、おすすめの強さですぐ始める(first-play-design.mdの14章)。
+    if (id === "match") startQuickMatch();
+    else openNearPlay(id);
     nearPlay.see(id);
   }
   else if (sub) startEventNext(sub.id);
@@ -15085,6 +15134,7 @@ function finish(matchResult: MatchResult) {
       won: outcome === "win" && matchResult.reason === "checkmate", moves: [...moveHistory], initialSfen: matchInitialSfen.value,
       eventText: stage?.eventText ?? "", label: stage?.shortLabel ?? stage?.label ?? ryuoGame.value?.label ?? "",
       opponent: matchKind.value === "tournament" ? ryuoOpponent.value?.name ?? "" : cpuDisplayName.value,
+      quiet: quietResult.value,
     });
     // 大会でない対局でも、「○手詰めを読み切り！」を読めるだけ待ってから結果の窓を開く(盤を触れば、すぐ開く)。
     if (readOut.win.value && !tournamentFinish && resultRevealTimer) {
@@ -16849,7 +16899,7 @@ watch(() => props.playerColor, (value) => {
   }
 });
 watch(() => props.engineNodes, (value) => {
-  searchNodes.value = normalizeNodes(value);
+  searchNodes.value = normalizeNodes(value ?? DEFAULT_STRENGTH_VALUE);
 });
 watch([
   cpuStrategy,

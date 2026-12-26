@@ -481,18 +481,19 @@ export const INVITE_MIN_GAMES = 3;
 
 /**
  * 大会への誘い(docs/design/first-play-design.mdの6-2)。大会は主役なので、強くなる道の4段目を待たずに勧める。
- * - ryuo: 竜王戦に出たことがなく、棋力が分かっていて(測定を終えたか、レーティングの対局が3局以上)、直前の2局で練習を勧めていない
+ * - ryuo: 竜王戦に出たことがなく、1勝したか棋力が分かっていて(測定を終えたか、レーティングの対局が3局以上)、直前の2局で練習を勧めていない
  * - meijin: 竜王戦の期を1つ終え、名人戦に出たことがない
  * gradeは棋力の段級位の名前、difficultyは竜王戦のおすすめの難易度。
  * @param {{
- *   ryuoEntered: boolean, ryuoSeasons: number, meijinEntered: boolean, measured: boolean, ratedGames: number,
+ *   ryuoEntered: boolean, ryuoSeasons: number, meijinEntered: boolean, measured: boolean, ratedGames: number, ratedWins?: number,
  *   lastPractice?: { games: number } | null, grade?: string, difficulty?: number,
  * }} input
  * @returns {{ id: 'ryuo' | 'meijin', title: string, reason: string } | null}
  */
-export function tournamentInvite({ ryuoEntered, ryuoSeasons, meijinEntered, measured, ratedGames, lastPractice = null, grade = '', difficulty }) {
+export function tournamentInvite({ ryuoEntered, ryuoSeasons, meijinEntered, measured, ratedGames, ratedWins = 0, lastPractice = null, grade = '', difficulty }) {
   if (!ryuoEntered) {
-    const known = measured || ratedGames >= INVITE_MIN_GAMES;
+    // 初めて勝ったら、次は大会(first-play-design.mdの14章)。6組の相手は、いま勝った相手と同じくらいの強さから始まる。
+    const known = measured || ratedWins >= 1 || ratedGames >= INVITE_MIN_GAMES;
     const afterPractice = lastPractice && ratedGames - lastPractice.games < PRACTICE_EVERY;
     if (!known || afterPractice) return null;
     const level = Number.isFinite(difficulty) ? `難易度${difficulty}の` : '';

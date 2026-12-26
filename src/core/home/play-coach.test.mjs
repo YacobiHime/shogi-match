@@ -314,6 +314,8 @@ describe('大会への誘い(docs/design/first-play-design.mdの6-2)', () => {
   it('竜王戦: 出たことがなく、測定を終えたかレーティングの対局が3局以上', () => {
     expect(tournamentInvite(base)).toBeNull();
     expect(tournamentInvite({ ...base, ratedGames: 2 })).toBeNull();
+    // 初めて勝ったら、3局を待たずに誘う。
+    expect(tournamentInvite({ ...base, ratedGames: 1, ratedWins: 1 })?.id).toBe('ryuo');
     expect(tournamentInvite({ ...base, ratedGames: 3 })).toMatchObject({ id: 'ryuo', title: '竜王戦に出よう' });
     expect(tournamentInvite({ ...base, measured: true, grade: '8級程度', difficulty: 3 })).toEqual({
       id: 'ryuo', title: '竜王戦に出よう', reason: 'あなたは8級くらい。難易度3の6組なら、勝ち上がれるよ',
