@@ -1477,6 +1477,10 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/data-result-mate/);
     expect(source).toMatch(/data-my-relay @click="watchOwnRelay"/);
     expect(source).toMatch(/:relay-key="tournamentRelayKey"/);
+    // 1手も指さずに終わった対局は残さない(ボタンだけ出て、中継が開かない)。
+    expect(source).toMatch(/if \(!game \|\| [^\n]*!moveHistory\.length\) return "";/);
+    // 名鑑や今週のお祭りのシートへ戻る対局は、それを開かない(中継の手前に重なって、中継が見えなくなる)。
+    expect(source).toContain("leaveFinishedMatch({ toHome: friendlyGame.value || weeklyGame.value });");
     // 観戦記は、タイトル戦でなくても書く(寄せの一文つき)。
     expect(source).toMatch(/if \(!stage\?\.twoDay \|\| !day\) \{[\s\S]{0,600}?writeGameKansenki\(\{/);
   });

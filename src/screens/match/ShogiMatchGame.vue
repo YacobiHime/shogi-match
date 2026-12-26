@@ -4979,7 +4979,8 @@ const lastMyRelayKey = ref("");
 /** 大会の対局の棋譜を、あとで中継で振り返れるように残す(my-games:v1)。期を記録する前に呼ぶ。鍵を返す。 */
 function saveOwnGame(matchResult: MatchResult) {
   const game = ryuoGame.value;
-  if (!game || matchInitialSfen.value !== STANDARD_SFEN || !matchResult.winner) return "";
+  // 1手も指さずに終わった対局は、見せる手がないので残さない(「中継で振り返る」も出さない)。
+  if (!game || matchInitialSfen.value !== STANDARD_SFEN || !matchResult.winner || !moveHistory.length) return "";
   const stage = matchStage.value;
   const season = tournamentSeasonOf(game);
   const userColor = humanColor.value === Color.BLACK ? "black" : "white";
@@ -5046,7 +5047,8 @@ function watchOwnRelay() {
   // 自分の対局の中継を見るので、同じ回戦の中継ボードは開かない(回戦は、先に決まった結果のまま)。
   pendingPlayed = null;
   tournamentRelayKey.value = key;
-  leaveFinishedMatch();
+  // 名鑑や今週のお祭りのシートへ戻る対局は、それが中継の手前に重なるので、開かずに中継だけを見せる。
+  leaveFinishedMatch({ toHome: friendlyGame.value || weeklyGame.value });
   if (!tournamentOpen.value) {
     tournamentStartAt.value = "select";
     tournamentFromGame.value = false;

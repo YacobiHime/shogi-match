@@ -743,6 +743,27 @@ async function seeTournamentResult(walk, place = '結果') {
   await leaveResult(walk);
 }
 
+/** 1手だけ指す(playTurnは最後に待ったをして0手に戻る。0手の対局は中継に残らない)。 */
+async function playMove(walk) {
+  const { value } = await walk.snapshotOf();
+  const black = value.activePlayerColor !== 'white';
+  await myTurn(walk);
+  await walk.square(black ? 77 : 33);
+  await walk.square(black ? 76 : 34);
+  await walk.wait(900);
+}
+
+/** 結果の窓の「中継で振り返る」。戻り先の名鑑やシートが、中継の手前に重なっていないかも見る。 */
+async function seeMyRelay(walk) {
+  await walk.tap('[data-my-relay]', { must: true, wait: 2500 });
+  if (!await walk.waitFor('[data-relay]', 8000)) throw new Error('中継で振り返る: 中継が開かない');
+  await walk.see('中継で振り返る');
+  const front = await walk.page.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[data-relay]')));
+  if (!front) walk.note('中継で振り返る', '道 中継の手前に、ほかの画面が重なっている');
+  await walk.tap('[data-relay-close]', { must: true, wait: 900 });
+  await walk.see('中継を閉じた');
+}
+
 /** 40手まで反則なく進む手順(同じ局面にならない)。勝負メシ(20手)と封じ手(41手目)の札を出すのに使う。 */
 const QUIET_MOVES = '6g6f 4c4d 9g9f 9c9d 1g1f 1c1d 7g7f 3c3d 5g5f 5c5d 4g4f 6c6d 3g3f 7c7d 7i7h 3a3b 7h6g 3b4c 3i4h 7a6b 4h4g 6b6c 6i7h 4a3b 4i5h 6a5b 5i6h 5a4b 6h6i 4b3a 6i7i 8a7c 2i3g 9a9b 8g8f 2a3c 9i9h 1a1b 1i1h 2c2d 2h2i 8c8d 8h7g'.split(' ');
 const START_SFEN = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
@@ -986,8 +1007,10 @@ const ROUTES = {
     await startEventGame(walk);
     await walk.see('始め', { match: true });
     await playTurn(walk);
+    await playMove(walk);
     await resign(walk);
-    await seeTournamentResult(walk);
+    await seeResult(walk);
+    await seeMyRelay(walk);
   },
 
   async 五人抜き(walk) {
@@ -1100,6 +1123,13 @@ const ROUTES = {
     if (wins !== 1 || losses !== 1) walk.note('名鑑へ戻った', `道 非公式の記録が合わない ${wins}勝${losses}敗`);
     if (!people[rival.id].known) walk.note('名鑑へ戻った', '道 手の内を全部受けたのに、この人のことが増えない');
     if (await officialText() !== official) walk.note('名鑑へ戻った', '道 公式の成績かレーティングが動いた');
+    // もう1局。結果の窓から、名鑑ではなく中継へ。
+    await walk.tap('[data-book-invite]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    await playMove(walk);
+    await resign(walk);
+    await seeResult(walk, '3局目の結果');
+    await seeMyRelay(walk);
   },
 
   async 団体戦(walk) {
