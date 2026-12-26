@@ -42,6 +42,7 @@
               <i v-if="oshiId && match[side].pid === oshiId" class="ryuo-bracket__tag ryuo-bracket__tag--oshi">推し</i>
               <!-- ライバルは文字の札にせず、行の左の紫の帯と名前の色で見せる(札で名前が見切れるため。読み上げには「ライバル」を残す)。 -->
               <i v-if="isRival(match, side)" class="ryuo-bracket__sr">ライバル</i>
+              <i v-else-if="isFoe(match, side)" class="ryuo-bracket__sr">好敵手</i>
               <span v-if="match[side].pid || !match[side].placeholder" class="ryuo-bracket__text">{{ match[side].name }}</span>
               <span v-else class="ryuo-bracket__wait">{{ match[side].placeholder }}</span>
             </span>
@@ -105,6 +106,8 @@ const props = defineProps({
   view: { type: Object as PropType<BracketView>, required: true },
   oshiId: { type: String, default: "" },
   rivalId: { type: String, default: "" },
+  /** 好敵手(docs/design/rival-design.md)。行の左の朱の帯。 */
+  foeIds: { type: Array as PropType<string[]>, default: () => [] },
   /** 師匠の1年で育てた弟子(31章)。行の左の緑の帯。 */
   discipleIds: { type: Array as PropType<string[]>, default: () => [] },
   /** 決着した棋士どうしの試合を押すと、中継を開く(watchを出す)。 */
@@ -183,6 +186,7 @@ const lines = computed(() => {
 });
 
 const isRival = (match: Match, side: "top" | "bottom") => Boolean(match[side].pid && match[side].pid === props.rivalId);
+const isFoe = (match: Match, side: "top" | "bottom") => Boolean(match[side].pid && props.foeIds.includes(match[side].pid));
 function rowClass(match: Match, side: "top" | "bottom") {
   const slot = match[side];
   return [
@@ -194,6 +198,7 @@ function rowClass(match: Match, side: "top" | "bottom") {
       "ryuo-bracket__row--opponent": match.pending && !slot.you && Boolean(slot.pid),
       "ryuo-bracket__row--hope": slot.hope,
       "ryuo-bracket__row--rival": isRival(match, side),
+      "ryuo-bracket__row--foe": isFoe(match, side),
       "ryuo-bracket__row--disciple": Boolean(slot.pid && props.discipleIds.includes(slot.pid)),
     },
   ];
@@ -346,6 +351,9 @@ watch(() => `${props.view.userNext}:${props.view.matches.find((entry) => entry.p
 .shogi-game .ryuo-bracket__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* ライバル: 左の紫の帯と名前の色(札の文字で名前を削らない)。 */
 .shogi-game .ryuo-bracket__row--rival { box-shadow: inset 4px 0 0 #8a5ad1; }
+.shogi-game .ryuo-bracket__row--foe { box-shadow: inset 4px 0 0 #d9694f; }
+.shogi-game .ryuo-bracket__row--foe .ryuo-bracket__name { color: #ffc9ba; }
+.shogi-game .ryuo-bracket__row--foe.ryuo-bracket__row--lose .ryuo-bracket__name { color: #b98a7e; }
 .shogi-game .ryuo-bracket__row--disciple { box-shadow: inset 4px 0 0 #4fae7b; }
 .shogi-game .ryuo-bracket__row--disciple .ryuo-bracket__name { color: #bfeccf; }
 .shogi-game .ryuo-bracket__row--rival .ryuo-bracket__name { color: #d9c4ff; }

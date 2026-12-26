@@ -129,7 +129,7 @@ export function rivalryView({ roster, rivalry, userGroup, userChampion, userRyuo
   const wins = vs?.wins ?? 0;
   const losses = vs?.losses ?? 0;
   const games = wins + losses;
-  const byEvent = [['ryuo', '竜王戦'], ['meijin', '名人戦']]
+  const byEvent = [['ryuo', '竜王戦'], ['meijin', '名人戦'], ['today', '今日の対局']]
     .map(([event, label]) => ({ label, ...(vs?.byEvent?.[event] ?? { wins: 0, losses: 0 }) }))
     .filter(({ wins: w, losses: l }) => w + l > 0);
   const streak = vs?.streak ?? 0;

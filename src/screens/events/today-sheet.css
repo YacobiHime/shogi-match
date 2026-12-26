@@ -40,6 +40,7 @@
 .today-sheet__vs > div:last-child { justify-content: flex-end; text-align: right; }
 .today-sheet__vs b { display: block; overflow-wrap: anywhere; font-size: 17px; line-height: 1.25; }
 .today-sheet__vs small { color: #d8d0ff; font-size: 13px; }
+.today-sheet__foe { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: #a8452f; color: #fffcf4; font-style: normal; font-weight: 800; font-size: 12px; white-space: nowrap; }
 .today-sheet__vs strong { font-size: 34px; line-height: 1; }
 .today-sheet__tok { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border: 2px solid #fffcf5; color: #1d303f; background: #f1a54d; font-size: 25px; font-weight: 900; }
 .today-sheet__tok--me { border: 0; background: #fffcf5; clip-path: polygon(50% 0, 88% 18%, 100% 100%, 0 100%, 12% 18%); }

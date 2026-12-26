@@ -392,6 +392,7 @@
           ref="meijinEl"
           :view="meijinView"
           :memory-tip="memoryTip"
+          :rival-view="rivalView"
           :season="meijinSeason"
           :waiting="playedBoard?.event === 'meijin'"
           :career="meijinCareer"
@@ -678,6 +679,7 @@
                 <p class="shogi-tournament__hud-role">
                   <span v-if="view.pending.stakes?.boss" class="shogi-tournament__boss-tag" data-boss>山場</span>
                   <span v-if="view.pending.rival?.story === 'hanane'" class="shogi-tournament__rival-tag" data-rival-tag>ライバル</span>
+                  <span v-else-if="between.rival" class="shogi-tournament__rival-tag shogi-tournament__foe-tag" data-foe-tag>好敵手<small>{{ between.record }}</small></span>
                   {{ hudRole }}
                 </p>
                 <p class="shogi-tournament__hud-name">{{ view.pending.opponent.name }} <small>{{ view.pending.opponent.dan }}</small></p>
@@ -882,6 +884,7 @@
               :view="groupTableView ?? groupTable.view"
               :oshi-id="oshi?.id ?? ''"
               :rival-id="view.rivalId ?? ''"
+              :foe-ids="between.ids"
               :disciple-ids="view.discipleIds ?? []"
               :watchable="Boolean(relayEngineFactory)"
               :live="liveGroupCards"
@@ -895,6 +898,7 @@
               :view="finalTableView ?? stages.final"
               :oshi-id="oshi?.id ?? ''"
               :rival-id="view.rivalId ?? ''"
+              :foe-ids="between.ids"
               :disciple-ids="view.discipleIds ?? []"
               :watchable="Boolean(relayEngineFactory) && !stages.final.preview"
               :live="liveFinalCards"
@@ -1128,6 +1132,7 @@
 </template>
 
 <script setup lang="ts">
+import type { RivalView } from "../../composables/match/useRivals";
 import { researchChip } from "../../core/events/opponent-memory.mjs";
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type PropType } from "vue";
 import RyuoBracket, { type BracketView, type LiveCard } from "./RyuoBracket.vue";
@@ -1293,6 +1298,9 @@ const props = defineProps({
   /** 次の相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   memoryTip: { type: Function as PropType<(pending: any) => string>, default: () => "" },
+  /** 次の相手との間柄(好敵手か・通算成績・札の1行。docs/design/rival-design.md)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rivalView: { type: Function as PropType<(pending: any, event: "ryuo" | "meijin") => RivalView>, default: () => ({ ids: [], rival: false, record: "", tip: "", ahead: "", vsUser: null }) },
   defaultDifficulty: { type: Number, default: 7 },
   /** プレイヤーの棋力の目安(CPUのLv)。やこび姫が、相手の強さを話すのに使う。 */
   userLevel: { type: Number, default: 20 },
@@ -2742,9 +2750,11 @@ const opponentProfile = computed(() => {
     titles,
     junni: career?.junni ?? "",
     lastSeason: career?.season && (career.season.wins || career.season.losses) ? `${career.season.wins}勝${career.season.losses}敗` : "",
-    vsUser: opponent ? vsUserText(opponent.vsUser ?? null) : "",
+    vsUser: opponent ? vsUserText(between.value.vsUser) : "",
   };
 });
+/** 次の相手との間柄(好敵手か・通算成績)。 */
+const between = computed(() => props.rivalView(props.view?.pending, "ryuo"));
 /** 次の相手を名簿(棋士名鑑と同じもの)から引いた、名鑑のくわしい情報の形。名簿にいない相手(研修会・団体戦の仲間など)はnull。 */
 const opponentBookMember = computed(() => {
   const id = props.view?.pending?.opponent?.id;
@@ -2778,7 +2788,7 @@ const opponentSprite = computed(() => (
 ));
 const opponentSays = computed(() => (
   props.view?.pending
-    ? [...(props.view.pending.rival?.coach ? [props.view.pending.rival.coach] : []), ...opponentLines(props.view.pending.opponent, props.userLevel, props.view.pending)]
+    ? [...(props.view.pending.rival?.coach ? [props.view.pending.rival.coach] : []), ...opponentLines({ ...props.view.pending.opponent, vsUser: between.value.vsUser }, props.userLevel, props.view.pending)]
     : []
 ));
 const resultSays = computed(() => [
@@ -2803,8 +2813,11 @@ const tipLine = computed(() => {
   return (arrivedFromGame.value ? props.view?.milestone?.line : "")
     // 前の対局を研究してきたことと、前の感想戦の覚え書きは、作戦を決める材料なので先に。
     || props.memoryTip(props.view?.pending)
+    // 前にも指した相手なら、好敵手か・通算成績。
+    || between.value.tip
     || props.view?.pending?.rival?.coach
-    || (firstSeason ? phaseLines.value[0] : ability)
+    // 同じ組で勝ち残っている好敵手(はじめての期は、段階の説明を先に)。
+    || (firstSeason ? phaseLines.value[0] : between.value.ahead || ability)
     || ability
     || phaseLines.value[0]
     || opponentSays.value[0]
@@ -2865,7 +2878,7 @@ const versusOpponent = computed(() => {
   const opponent = props.view?.pending?.opponent;
   return {
     name: opponent?.name ?? "", char: opponent?.name.slice(0, 1) ?? "", tone: opponentStyleTone.value, sprite: opponentSprite.value,
-    dan: opponent?.dan ?? "", style: opponentProfile.value.style ?? "",
+    dan: opponent?.dan ?? "", style: opponentProfile.value.style ?? "", bond: between.value.rival ? `好敵手・通算${between.value.record}` : between.value.record ? `通算${between.value.record}` : "",
   };
 });
 /** 山の地図に置く、次の相手の顔。 */
@@ -3714,6 +3727,9 @@ onMounted(() => {
 .shogi-game .shogi-tournament__tabs button[aria-selected="true"]:hover,
 .shogi-game .shogi-tournament__chapters button[aria-current="step"]:hover { border-color: #f1a54c; color: #172632; background: #f1a54c; }
 /* ライバル(天鷺羽音)の札と一言。色は羽音の目の黄色(升の強調ではないので、盤の色の決まりの対象外)。 */
+/* 好敵手(docs/design/rival-design.md)。羽音のライバルの札と形をそろえ、色は朱。数字は通算成績。 */
+.shogi-game .shogi-tournament__rival-tag.shogi-tournament__foe-tag { color: #fffcf4; background: #a8452f; }
+.shogi-game .shogi-tournament__foe-tag small { margin-left: 0.35em; font-size: 0.95em; font-weight: 800; }
 .shogi-game .shogi-tournament__rival-tag {
   padding: 0 0.5rem;
   color: #1e2d3d;

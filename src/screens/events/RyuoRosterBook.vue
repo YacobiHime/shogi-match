@@ -44,7 +44,7 @@
               <span v-else :class="['shogi-note__book-seal', `shogi-note__book-seal--${row.tone}`]" aria-hidden="true">{{ row.face }}</span>
               <span class="shogi-note__book-row-main">
                 <span class="shogi-note__book-row-name">
-                  <b v-if="row.id === oshiId" class="shogi-note__book-oshi" aria-label="推し">★</b><b v-if="row.story === 'hanane'" class="shogi-note__book-rival" aria-label="ライバル">◆</b>{{ row.name }}
+                  <b v-if="row.id === oshiId" class="shogi-note__book-oshi" aria-label="推し">★</b><b v-if="row.story === 'hanane'" class="shogi-note__book-rival" aria-label="ライバル">◆</b><b v-else-if="rivalIds.includes(row.id)" class="shogi-note__book-foe" data-book-foe>好敵手</b>{{ row.name }}
                   <small>{{ row.ryuoHolder ? "竜王" : row.dan }}</small>
                   <em v-if="row.held.length" class="shogi-note__book-crowns">{{ row.held.join("・") }}</em>
                 </span>
@@ -57,6 +57,10 @@
           </li>
         </ul>
         <p v-else class="shogi-note__hint" data-book-empty>{{ emptyText }}</p>
+        <!-- 名鑑を離れた好敵手(docs/design/rival-design.mdの7章)。「注目」でだけ、一覧の下に名前と最後の成績を残す。 -->
+        <p v-if="filter === 'watch' && rivals.past.length" class="shogi-note__hint shogi-note__book-past" data-book-past>
+          <b>名鑑を離れた好敵手</b><span v-for="past in [...rivals.past].reverse()" :key="past.id">{{ past.name }}{{ past.dan }} {{ past.wins }}勝{{ past.losses }}敗</span>
+        </p>
       </template>
     </div>
 
@@ -102,6 +106,7 @@ import RosterMemberDetail from "./RosterMemberDetail.vue";
 import { vScrollMore } from "../../composables/vScrollMore";
 import { BOOK_FILTERS, BOOK_JUNNI_TABS, bookMembers, rosterBook } from "../../core/events/ryuo/ryuo-book.mjs";
 import { HANANE_SPRITE } from "../../core/events/ryuo/ryuo-story.mjs";
+import { loadRivals } from "../../core/events/rival.mjs";
 import { loadOshi, saveOshi } from "../../core/events/ryuo/ryuo-oshi.mjs";
 
 type Profile = {
@@ -110,6 +115,8 @@ type Profile = {
   formations: { kind: "strategy" | "castle"; id: string }[];
   strengths: string[]; weaknesses: string[]; lastSeason: string; total: string; awards: string[]; vsUser: string; played: boolean;
   story: string | null; reading: string; intro: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  disciple: any; rivalDisciple: any; character: any;
   face: string; tone: string; junniClass: string | null; junniPlace: number | null; junniText: string;
   record: { wins: number; losses: number } | null; ahead: boolean; vsEvents: { event: string; label: string; wins: number; losses: number }[];
   rating: number;
@@ -133,6 +140,17 @@ const props = defineProps({
 });
 const hananeUrl = computed(() => `${props.assetBaseUrl}/characters/${HANANE_SPRITE.file}?v=${HANANE_SPRITE.version}`);
 
+/** 好敵手と、名鑑を離れた好敵手(docs/design/rival-design.md)。名鑑を開いたときの記録。 */
+const storage = (() => {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+})();
+const rivals = loadRivals(storage);
+const rivalIds = rivals.rivals.map((rival) => rival.id);
+
 const book = computed(() => (props.roster ? rosterBook(props.roster) as Book : null));
 const filter = ref("around");
 const group = ref(props.initialGroup);
@@ -145,11 +163,11 @@ const userJunni = computed(() => {
 });
 const junni = ref(userJunni.value ?? "C2");
 const members = computed<Profile[]>(() => bookMembers(book.value, {
-  filter: filter.value, group: group.value, junni: junni.value, userGroup: props.initialGroup, userJunni: userJunni.value, oshiId: oshiId.value,
+  filter: filter.value, group: group.value, junni: junni.value, userGroup: props.initialGroup, userJunni: userJunni.value, oshiId: oshiId.value, rivalIds,
   userPlace: userJunni.value && userJunni.value !== "meijin" ? (props.roster?.junni?.classes[userJunni.value]?.indexOf("user") ?? -1) + 1 || null : null,
 }) as Profile[]);
 const emptyText = computed(() => (filter.value === "watch"
-  ? "推しにした棋士・ライバル・対戦した棋士が、ここに並ぶよ。"
+  ? "推しにした棋士・ライバル・好敵手・対戦した棋士が、ここに並ぶよ。"
   : "この絞り込みには、まだ棋士がいません。"));
 
 /** 横長の広い画面(くわしい情報を一覧の右に並べる)。やこびノートの2列の画面と同じ境目。 */
@@ -185,13 +203,6 @@ function goBack() {
 defineExpose({ goBack });
 
 /** 推しの棋士(1人)。端末に保存し、竜王戦の画面でやこび姫が様子を知らせる(core/events/ryuo/ryuo-oshi.mjs)。 */
-const storage = (() => {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-})();
 const oshiId = ref(loadOshi(storage));
 const oshiName = computed(() => (oshiId.value ? props.roster?.players?.[oshiId.value]?.name ?? "" : ""));
 function toggleOshi(id: string) {
@@ -276,6 +287,8 @@ function toggleOshi(id: string) {
 .shogi-game .shogi-note__book-record small { color: var(--note-gold); font-size: 0.8em; }
 .shogi-game .shogi-note__book-record--ahead { color: var(--note-gold); }
 .shogi-game .shogi-note__book-crowns { color: var(--note-gold); font-size: 0.85em; font-weight: 800; }
+.shogi-game .shogi-note__book-foe { flex: none; margin-right: 0.35rem; padding: 0 0.35rem; border-radius: 0.2rem; color: #fffcf4; background: #a8452f; font-size: 0.72em; font-weight: 800; }
+.shogi-game .shogi-note__book-past { display: flex; flex-wrap: wrap; gap: 0.1rem 0.8rem; margin: 0; }
 .shogi-game .shogi-note__book-rival { margin-right: 0.15rem; color: #d4a93a; }
 .shogi-game .shogi-note__book-oshi { margin-right: 0.2em; color: var(--note-gold); }
 .shogi-game .shogi-note__book-oshi-name { color: var(--note-gold); }

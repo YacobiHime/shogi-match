@@ -122,11 +122,11 @@ export function junniText(roster, id) {
   return `${JUNNI_LABELS[cls]} ${junniPlaceOf(world, id)}位`;
 }
 
-/** 大会ごとの対戦成績(竜王戦・名人戦)。前の版の記録(内訳なし)は、竜王戦として数える。 */
+/** 大会ごとの対戦成績(竜王戦・名人戦。通算成績を入れた名簿(events/head-to-head.mjs)なら今日の対局も)。前の版の記録(内訳なし)は、竜王戦として数える。 */
 function vsUserBreakdown(vsUser) {
   if (!vsUser) return [];
   const byEvent = vsUser.byEvent ?? { ryuo: { wins: vsUser.wins, losses: vsUser.losses } };
-  return [['ryuo', '竜王戦'], ['meijin', '名人戦']]
+  return [['ryuo', '竜王戦'], ['meijin', '名人戦'], ['today', '今日の対局']]
     .filter(([event]) => byEvent[event] && byEvent[event].wins + byEvent[event].losses > 0)
     .map(([event, label]) => ({ event, label, wins: byEvent[event].wins, losses: byEvent[event].losses }));
 }
@@ -166,6 +166,10 @@ export function memberProfile(roster, member) {
       : member.story === YOSHIHIKO ? yoshihikoIntro({ held: career.held, totalTitles: career.totalTitles })
         : STORY_PEOPLE[member.story]?.intro ?? '',
     formations: memberFormations(member),
+    // 好敵手になれるか(弟子は別の間柄)と、この人のことを選ぶ材料(events/rival.mjs)。
+    disciple: member.disciple ?? null,
+    rivalDisciple: member.rivalDisciple ?? null,
+    character: member.character ?? null,
     strengths: character.strengths,
     weaknesses: character.weaknesses,
     lastSeason: season && season.games ? `${season.wins}勝${season.losses}敗 ${rateText(season)}` : '',
@@ -242,11 +246,11 @@ export const BOOK_JUNNI_TABS = Object.freeze([
  * - titles: タイトルを持つ棋士(持っている数の多い順)
  * - ryuo: その組の棋士(名鑑の並び)
  * - junni: そのクラスの棋士(順位の順。名人はnameで'meijin')
- * - watch: 推し・ライバル・対戦したことのある棋士(対戦の多い順)
+ * - watch: 推し・ライバル・好敵手・対戦したことのある棋士(対戦の多い順)
  * @param {ReturnType<typeof rosterBook>} book
- * @param {{ filter: string, group?: number, junni?: string, userGroup?: number, userJunni?: string | null, userPlace?: number | null, oshiId?: string }} options
+ * @param {{ filter: string, group?: number, junni?: string, userGroup?: number, userJunni?: string | null, userPlace?: number | null, oshiId?: string, rivalIds?: string[] }} options
  */
-export function bookMembers(book, { filter, group = 6, junni = 'C2', userGroup = 6, userJunni = null, userPlace = null, oshiId = '' }) {
+export function bookMembers(book, { filter, group = 6, junni = 'C2', userGroup = 6, userJunni = null, userPlace = null, oshiId = '', rivalIds = [] }) {
   if (!book) return [];
   const all = book.groups.flatMap((entry) => entry.members);
   const byJunni = (a, b) => (a.junniClass === 'meijin' ? -1 : b.junniClass === 'meijin' ? 1 : 0)
@@ -263,7 +267,7 @@ export function bookMembers(book, { filter, group = 6, junni = 'C2', userGroup =
       const played = (member) => (member.record ? member.record.wins + member.record.losses : 0);
       return all
         .filter((member) => member.id === oshiId || member.story === HANANE || member.played)
-        .sort((a, b) => Number(b.id === oshiId) - Number(a.id === oshiId) || Number(b.story === HANANE) - Number(a.story === HANANE) || played(b) - played(a));
+        .sort((a, b) => Number(b.id === oshiId) - Number(a.id === oshiId) || Number(b.story === HANANE) - Number(a.story === HANANE) || Number(rivalIds.includes(b.id)) - Number(rivalIds.includes(a.id)) || played(b) - played(a));
     }
     default: {
       const AROUND_PLACES = 5;
@@ -273,7 +277,7 @@ export function bookMembers(book, { filter, group = 6, junni = 'C2', userGroup =
       const groupTop = new Set(all.filter((member) => member.group === userGroup).sort((a, b) => b.rating - a.rating).slice(0, GROUP_TOP).map(({ id }) => id));
       const mine = all.filter((member) => member.story === HANANE || member.id === oshiId || member.played || neighbor(member) || groupTop.has(member.id));
       return mine.sort((a, b) => Number(b.story === HANANE) - Number(a.story === HANANE) || Number(b.id === oshiId) - Number(a.id === oshiId)
-        || Number(neighbor(b)) - Number(neighbor(a)) || byJunni(a, b) || b.rating - a.rating);
+        || Number(rivalIds.includes(b.id)) - Number(rivalIds.includes(a.id)) || Number(neighbor(b)) - Number(neighbor(a)) || byJunni(a, b) || b.rating - a.rating);
     }
   }
 }

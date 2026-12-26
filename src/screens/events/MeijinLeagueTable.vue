@@ -31,6 +31,7 @@
               <span v-if="row.you" class="meijin-table__tag meijin-table__tag--you">あなた</span>
               <span v-else-if="row.next" class="meijin-table__tag meijin-table__tag--next">次の相手</span>
               <span v-if="row.story === 'hanane'" class="meijin-table__tag meijin-table__tag--rival">ライバル</span>
+              <span v-else-if="foeIds.includes(row.id)" class="meijin-table__tag meijin-table__tag--foe" data-league-foe>好敵手</span>
               <span v-if="row.points" class="meijin-table__tag meijin-table__tag--point" :aria-label="`降級点${row.points}`">{{ "▼".repeat(row.points) }}</span>
               <!-- 回戦の中継ボード(docs/design/tournament-relay-design.mdの22章): いま指している対局の何手目と、この棋士の側の勝率。押すと中継。 -->
               <button
@@ -93,6 +94,8 @@ const props = defineProps({
   jitenText: { type: String, default: "" },
   /** 回戦の中継ボードで、いま指している対局(棋士のidごと。22章)。 */
   live: { type: Object as PropType<Record<string, LiveRow>>, default: () => ({}) },
+  /** 好敵手(docs/design/rival-design.md)。 */
+  foeIds: { type: Array as PropType<string[]>, default: () => [] },
 });
 const emit = defineEmits<{ watch: [key: string] }>();
 /** 回戦の○●。ボードで終局した対局は、いまの回戦の欄に勝ち負けを出す(記録する前でも)。 */
@@ -160,6 +163,7 @@ watch(() => props.currentRound, () => nextTick(showYou));
 .shogi-game .meijin-table__tag { display: inline-block; margin-left: 0.3rem; padding: 0 0.35rem; border-radius: 999px; font-size: max(var(--read-min, 0px), 0.72em); font-weight: 900; vertical-align: 1px; }
 .shogi-game .meijin-table__tag--you { color: #172632; background: #f1a54c; }
 .shogi-game .meijin-table__tag--next { color: #fffcf4; background: #c4604c; }
+.shogi-game .meijin-table__tag--foe { color: #fffcf4; background: #a8452f; }
 .shogi-game .meijin-table__tag--rival { color: #1e2d3d; background: #d4a93a; }
 .shogi-game .meijin-table__tag--point { padding: 0; color: #e0745e; background: none; }
 /* 回戦の中継ボード(22章)。名前の下に、何手目・この棋士の側の勝率(先手は青、後手は赤。表の札と同じ)・▶。 */
