@@ -178,7 +178,10 @@ class Walk {
       const shown = boxes.length === order.length ? order : order.filter((kind) => held.includes(kind));
       if (boxes.length > 1 && boxes.length < order.length && Math.abs(boxes[0].left - boxes[1].left) < 2) shown.reverse();
       const { left, top, width, height } = boxes[shown.indexOf(type)];
-      return { x: left + width / 2, y: top + height / 2 };
+      // 小さい盤では駒の枠が駒台より縦に長いので、駒台に入っている分の真ん中を押す。
+      const tray = area.getBoundingClientRect();
+      const bottom = Math.min(top + height, tray.bottom);
+      return { x: left + width / 2, y: (Math.max(top, tray.top) + bottom) / 2 };
     }, [type, color, held]);
     await this.page.mouse.click(box.x, box.y);
     this.row.taps += 1;
