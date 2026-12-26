@@ -3897,6 +3897,8 @@ const resultMessage = computed(() => {
     width: auto;
     align-self: end;
   }
+  /* 吹き出しに取っておいた高さ(leadReserve)は、盤を動かさないためのもの。横に並べる画面では要らず、答えの札を画面の下へ押し出すので外す。 */
+  .shogi-game .shogi-tutorial .shogi-tutorial__stage:has(.shogi-tutorial__options) > .shogi-tutorial__lead { min-height: 0 !important; }
   .shogi-game .shogi-tutorial .shogi-tutorial__panel {
     grid-area: panel;
     width: auto;
