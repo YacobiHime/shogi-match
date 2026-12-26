@@ -103,6 +103,7 @@
 | ペア将棋（相棒と1手ずつ交代で指す2対2） | `src/core/events/pair/pair-*.mjs`・`src/data/pair-lines.mjs`・`src/composables/match/usePairMatch.ts`、`src/screens/events/PairSheet.vue`・`PairTurns.vue` | `pair-shogi-design.md` |
 | 今週のお祭り（週替わりの決まりで1局） | `src/core/events/weekly/weekly-*.mjs`・`src/data/weekly-lines.mjs`・`src/composables/match/useWeeklyFestival.ts`、`src/screens/events/WeeklySheet.vue` | `weekly-festival-design.md` |
 | 五人抜き（終盤だけの5連戦。勝つと札を1枚） | `src/core/events/gonin/gonin-*.mjs`・`src/data/gonin-lines.mjs`・`src/composables/match/useGonin.ts`、`src/screens/events/GoninSheet.vue`（局面`src/data/gonin-starts.mjs`は`scripts/build/build-gonin-starts.mjs`で作る） | `gonin-nuki-design.md` |
+| 覚えている棋士（前の相手が作戦を研究してくる）・感想戦（負けた相手に1か所教わる） | `src/core/events/opponent-memory.mjs`・`src/composables/match/useOpponentMemory.ts`、`src/core/analysis/lesson-point.mjs`・`src/composables/match/useLessonPoint.ts`・`src/data/lesson-lines.mjs`、`src/screens/events/LessonSheet.vue` | `opponent-memory-design.md` |
 | 読み切り（詰みを読み切ったと合図する） | `src/core/match/read-out.mjs`・`src/composables/match/useReadOut.ts` | `read-out-design.md` |
 | 礼とひとこと（相手に話しかける） | `src/core/match/greeting.mjs`・`src/data/greeting-lines.mjs`・`src/composables/match/useGreeting.ts`、`src/screens/match/GreetingTalk.vue`・`GreetingResult.vue` | `greeting-design.md` |
 | 寄せの記録・観戦記・自分の対局の中継 | `src/core/match/mate-finish.mjs`・`src/core/relay/game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
@@ -336,7 +337,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-25: ほかの会社のゲーム論をまとめ、もっと面白くする案を6つ出した。ユーザーが全部作ると決め、設計を書いて実装中（`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
+- 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
 - 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
 - 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
