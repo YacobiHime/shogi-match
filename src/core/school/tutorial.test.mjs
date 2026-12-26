@@ -602,7 +602,7 @@ describe("やこび姫の将棋教室の進捗", () => {
     expect(isLessonUnlocked(lessons, progress, lessons[1].id)).toBe(true);
     progress = recordLessonSkipped(progress, lessons[1].id);
     expect(isLessonUnlocked(lessons, progress, lessons[2].id)).toBe(true);
-    expect(nextLesson(lessons, progress).id).toBe(lessons[2].id);
+    expect(nextLesson(lessons, progress).id).toBe(lessons.slice(2).find(({ side }) => !side).id);
   });
 
   it("準備中のレッスンは解放の妨げにならない", () => {
@@ -612,10 +612,10 @@ describe("やこび姫の将棋教室の進捗", () => {
   });
 
   it("★は最高記録を残し、スキップでクリア記録を消さない", () => {
-    let progress = recordLessonCleared(emptyTutorialProgress(), "v1-board", 3);
-    progress = recordLessonCleared(progress, "v1-board", 1);
-    progress = recordLessonSkipped(progress, "v1-board");
-    expect(progress.lessons["v1-board"]).toEqual({ status: "cleared", stars: 3 });
+    let progress = recordLessonCleared(emptyTutorialProgress(), "v1-turns", 3);
+    progress = recordLessonCleared(progress, "v1-turns", 1);
+    progress = recordLessonSkipped(progress, "v1-turns");
+    expect(progress.lessons["v1-turns"]).toEqual({ status: "cleared", stars: 3 });
     // 寄り道(21-6)はメーターに数えないので、寄り道でないレッスン2つで確かめる。
     const summary = lessonsProgress(lessons.filter(({ side }) => !side).slice(0, 2), progress);
     expect(summary).toMatchObject({ cleared: 1, total: 2, stars: 3, maxStars: 6 });

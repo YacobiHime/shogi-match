@@ -146,12 +146,7 @@ function bossLesson(id, { title, summary, chapterLabel, steps }) {
 /** 台詞で呼ぶ駒の名前。図鑑の見出し（歩兵・玉将・王将など）より短く、ふだんの呼び方にする。 */
 const PIECE_NAMES = { pawn: "歩", lance: "香車", knight: "桂馬", silver: "銀", gold: "金", bishop: "角", rook: "飛車", king: "玉" };
 
-/** 駒の弱点の台詞。図鑑の文が長い駒(歩)は、前置きを短くして60字に収める。 */
-function weaknessSpeech(name, text) {
-  const speech = `${name}にも弱点があるよ。${text}`;
-  return [...speech].length <= 60 ? speech : `${name}の弱点。${text}`;
-}
-
+/** 駒のレッスン。駒の弱点は、読む説明が続くので図鑑に任せる(docs/design/first-play-design.mdの14章)。 */
 function pieceLesson(id, { entryId, sfen, from, target, maxMoves, targetLabel, capture, quiz, praise, moveProverb }) {
   const entry = PIECES[entryId];
   const name = PIECE_NAMES[entryId];
@@ -170,7 +165,6 @@ function pieceLesson(id, { entryId, sfen, from, target, maxMoves, targetLabel, c
         ...capture,
         speech: `駒取りゲーム！ ${name}だけで、赤いマスの相手の駒を全部取ろう。${capture.par}手で取りきれたら最短だよ。`,
       },
-      { type: "explain", sfen: entry.sfen, pieceSquare: entry.pieceSquare, speech: weaknessSpeech(name, entry.rows[2][1]) },
       { type: "choose", ...quiz },
     ],
   };
@@ -197,14 +191,37 @@ const FORK_SILVER_SFEN = "k8/9/3r1g3/9/3SP4/9/9/8L/7GK b - 1";
 const VOLUME_1 = {
   id: "v1",
   title: "盤と駒をおぼえよう",
-  description: "盤と駒の名前、駒の動きを、やこび姫といっしょにおぼえよう！",
+  description: "指し方と駒の動きを、やこび姫といっしょにおぼえよう！",
   chapters: [
     {
       id: "v1-c1",
       title: "盤と駒にごあいさつ",
       lessons: [
+        // はじめての人は、駒を動かすところから始める。マスの名前と並べ方は、指すのに要らないので寄り道にする
+        // (docs/design/first-play-design.mdの14章)。
         {
-          id: "v1-board",
+          id: "v1-turns",
+          title: "交互に指そう",
+          summary: "1手ずつ交互に指せる",
+          steps: [
+            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋は、2人で1手ずつ交互に指すよ。手前の駒が自分、向こうの駒が相手。先に指すほうを「先手」と呼ぶんだ。" },
+            { type: "find-move", sfen: STANDARD_SFEN, answers: ["7g7f"], marks: [["7f", "key"]], speech: "7七の歩を、1つ前の7六（緑のマス）へ進めてみよう！ 駒を選んでから、動かしたいマスを選ぶよ。", praise: "7六歩は、角の通り道を開ける、いちばん指される最初の一手なんだ！" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋に「パス」はないよ。自分の番では、必ずどれかの駒を動かすか、持ち駒を打つんだ。" },
+            { type: "choose", question: "最初に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "最初は先手から指すよ！" },
+          ],
+        },
+        {
+          id: "v1-win",
+          title: "勝ち負けのルール",
+          summary: "玉を詰ませたら勝ち！",
+          steps: [
+            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "相手の玉が、どこへ逃げても取られてしまう形を「詰み」というよ。詰ませたら勝ち！" },
+            { type: "explain", sfen: STANDARD_SFEN, marks: [["5i", "key"]], speech: "反対に、自分の玉が詰まされたら負け。負けを認めて「投了」することもできるよ。" },
+            { type: "choose", question: "将棋で勝つには？", options: ["相手の駒を全部取る", "相手の玉を詰ませる", "先に敵陣に入る"], answer: 1, explanation: "相手の玉を詰ませたら勝ちだよ！" },
+          ],
+        },
+        {
+          id: "v1-board", side: true,
           title: "将棋盤を見てみよう",
           summary: "マスの名前で駒を動かせる",
           steps: [
@@ -239,40 +256,14 @@ const VOLUME_1 = {
             { type: "choose", sfen: STANDARD_SFEN, question: "自分の飛車はどこにあるかな？", options: ["8八", "5九", "2八"], answer: 2, explanation: "飛車は右側の2八にいるよ。左側の8八にいるのが角だね。" },
           ],
         },
-        {
-          id: "v1-turns",
-          title: "交互に指そう",
-          summary: "1手ずつ交互に指せる",
-          steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋は、先手と後手が1手ずつ交互に指すよ。先に指すのは先手なんだ。" },
-            { type: "find-move", sfen: STANDARD_SFEN, answers: ["7g7f"], marks: [["7f", "key"]], speech: "7七の歩を、1つ前の7六へ進めてみよう！ 駒を選んでから、動かしたいマスを選ぶよ。", praise: "7六歩は、角の通り道を開ける、いちばん指される最初の一手なんだ！" },
-            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋に「パス」はないよ。自分の番では、必ずどれかの駒を動かすか、持ち駒を打つんだ。" },
-            { type: "choose", question: "最初に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "最初は先手から指すよ！" },
-          ],
-        },
-        {
-          id: "v1-win",
-          title: "勝ち負けのルール",
-          summary: "玉を詰ませたら勝ち！",
-          steps: [
-            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "相手の玉が、どこへ逃げても取られてしまう形を「詰み」というよ。詰ませたら勝ち！" },
-            { type: "explain", sfen: STANDARD_SFEN, marks: [["5i", "key"]], speech: "反対に、自分の玉が詰まされたら負け。負けを認めて「投了」することもできるよ。" },
-            { type: "choose", question: "将棋で勝つには？", options: ["相手の駒を全部取る", "相手の玉を詰ませる", "先に敵陣に入る"], answer: 1, explanation: "相手の玉を詰ませたら勝ちだよ！" },
-          ],
-        },
         bossLesson("v1-c1-boss", {
-          title: "盤と駒",
-          summary: "盤のマスと駒の場所がわかる",
+          title: "指し方と勝ち方",
+          summary: "指す順番と勝ち方がわかる",
           chapterLabel: "この章",
           steps: [
-            {
-              type: "move-piece", sfen: KING_CENTER, from: "5e", target: "6d", maxMoves: 1, hideTarget: true,
-              speech: "玉を「6四」へ動かそう！",
-              praise: "6四、正解！ 筋と段の数え方は完ぺきだね。",
-            },
-            { type: "choose", sfen: STANDARD_SFEN, marks: [["8b", "key"]], question: "緑のマスの名前は？", options: ["8二", "2八", "8八"], answer: 0, explanation: "右から8筋目、上から二段目で「8二」。相手の飛車がいるマスだね。" },
-            { type: "choose", sfen: STANDARD_SFEN, question: "相手の玉はどこかな？", options: ["5一", "5九", "1一"], answer: 0, explanation: "相手の玉は、向こう側のまん中の5一だよ。" },
-            { type: "find-move", sfen: STANDARD_SFEN, answers: ["2g2f"], marks: [["2f", "key"]], speech: "飛車の前の歩を、1つ前の2六へ進めよう！", praise: "2六歩は、飛車で攻める準備の一手。これも定番の最初の一手だよ！" },
+            { type: "find-move", sfen: STANDARD_SFEN, answers: ["2g2f"], marks: [["2f", "key"]], speech: "飛車の前の歩を、1つ前の2六（緑のマス）へ進めよう！", praise: "2六歩は、飛車で攻める準備の一手。これも定番の最初の一手だよ！" },
+            { type: "choose", sfen: STANDARD_SFEN, marks: [["5a", "target"]], question: "赤いマスの玉は、だれの玉かな？", options: ["自分", "相手"], answer: 1, explanation: "向こう側の駒は、相手の駒。この玉を詰ませたら勝ちだよ。" },
+            { type: "choose", question: "「詰み」はどんな形？", options: ["相手の駒がなくなった形", "玉がどこへ逃げても取られる形"], answer: 1, explanation: "どこへ逃げても取られてしまう形が「詰み」。詰ませたら勝ち！" },
             { type: "choose", question: "将棋に「パス」はある？", options: ["ない", "ある"], answer: 0, explanation: "自分の番では、必ずどれかの駒を動かすか、持ち駒を打つよ。" },
           ],
         }),
@@ -395,7 +386,7 @@ const VOLUME_1 = {
             { type: "choose", question: "斜めにどこまでも進めるのは？", options: ["飛車", "角", "香車"], answer: 1, explanation: "角は斜めにどこまでも。飛車は縦と横、香車は前にどこまでもだよ。" },
             { type: "find-move", sfen: "k8/9/9/7P1/9/9/9/9/8K b - 1", answers: ["2d2c+"], marks: [["2c", "key"]], speech: "歩を2三へ進めて、成ってみよう！", praise: "と金のできあがり！ 歩が金と同じ強さになったよ。" },
             { type: "choose", sfen: "k8/9/9/9/9/9/2P6/9/8K b P 1", question: "持ち駒の歩を打つと反則になるのは、どの筋？", options: ["5筋", "7筋", "3筋"], answer: 1, explanation: "7筋にはもう7七の歩があるから、7筋に打つと二歩になるよ。" },
-            { type: "choose", sfen: STANDARD_SFEN, marks: [["4i", "key"]], question: "【前の章から】緑のマスの名前は？", options: ["6九", "4九", "4一"], answer: 1, explanation: "右から4筋目、上から九段目で「4九」。金がいるマスだね。" },
+            { type: "choose", question: "【前の章から】将棋で、先に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "先に指すほうが「先手」だよ。" },
           ],
         }),
       ],

@@ -57,7 +57,7 @@ export function earnedVolumeTitles(volumes, lessons, progress) {
  * 段階の名前ではなく「できること」で書き、易しい順に並べる。startは始めるレッスン。
  */
 export const TUTORIAL_PLACEMENTS = Object.freeze([
-  Object.freeze({ id: "beginner", label: "はじめて", description: "駒の動かし方から覚えよう", start: "v1-board" }),
+  Object.freeze({ id: "beginner", label: "はじめて", description: "駒の動かし方から覚えよう", start: "v1-turns" }),
   Object.freeze({ id: "pieces", label: "駒の動きは分かる", description: "成る・持ち駒・反則（二歩など）から", start: "v1-promotion" }),
   Object.freeze({ id: "rules", label: "ルールは分かる", description: "タダの駒・両取り・詰みから", start: "v2-kiki" }),
   Object.freeze({ id: "mate", label: "1手詰めなら解ける", description: "囲いと戦法から", start: "v3-rook-styles" }),
@@ -158,31 +158,32 @@ export function tutorialMap(volumes, lessons, progress) {
   return { rows, currentId: current?.id ?? null, total: lessonsProgress(lessons, progress) };
 }
 
-/** 同じ章の、次に遊べるレッスン(準備中は飛ばす)。章の最後ならnull。 */
+/** 同じ章の、次に遊べるレッスン(準備中と寄り道は飛ばす。寄り道は地図から選んだ人だけが遊ぶ)。章の最後ならnull。 */
 export function nextLessonInChapter(lessons, lessonId) {
   const index = lessons.findIndex(({ id }) => id === lessonId);
   if (index < 0) return null;
   const chapterId = lessons[index].chapterId;
-  return lessons.slice(index + 1).find((lesson) => lesson.chapterId === chapterId && !lesson.comingSoon) ?? null;
+  return lessons.slice(index + 1).find((lesson) => lesson.chapterId === chapterId && !lesson.comingSoon && !lesson.side) ?? null;
 }
 
-/** 次の章の最初に遊べるレッスン。最後の章ならnull。 */
+/** 次の章の最初に遊べるレッスン(寄り道は飛ばす)。最後の章ならnull。 */
 export function firstLessonOfNextChapter(lessons, lessonId) {
   const index = lessons.findIndex(({ id }) => id === lessonId);
   if (index < 0) return null;
   const chapterId = lessons[index].chapterId;
-  return lessons.slice(index + 1).find((lesson) => lesson.chapterId !== chapterId && !lesson.comingSoon) ?? null;
+  return lessons.slice(index + 1).find((lesson) => lesson.chapterId !== chapterId && !lesson.comingSoon && !lesson.side) ?? null;
 }
 
 /**
- * 章のまとめ。章クリアの画面に出す。
+ * 章のまとめ。章クリアの画面に出す。まだ遊んでいない寄り道は、★の数にも「できるようになったこと」にも入れない。
  * @returns {{ id: string, title: string, number: number, volumeNumber: number, volumeId: string, medal: ReturnType<typeof chapterMedal>, lessons: { id: string, title: string, summary: string, stars: number, status: string, tested?: boolean }[], stars: number, maxStars: number }}
  */
 export function chapterSummary(volumes, lessons, progress, chapterId) {
   for (const [volumeIndex, volume] of volumes.entries()) {
     const chapterIndex = volume.chapters.findIndex(({ id }) => id === chapterId);
     if (chapterIndex < 0) continue;
-    const chapterLessons = lessons.filter((lesson) => lesson.chapterId === chapterId && !lesson.comingSoon);
+    const chapterLessons = lessons.filter((lesson) => lesson.chapterId === chapterId && !lesson.comingSoon
+      && (!lesson.side || lessonRecord(progress, lesson.id).status !== 'new'));
     const entries = chapterLessons.map((lesson) => ({
       id: lesson.id, title: lesson.title, summary: lesson.summary ?? '', ...lessonRecord(progress, lesson.id),
     }));
@@ -202,12 +203,12 @@ export function chapterSummary(volumes, lessons, progress, chapterId) {
 }
 
 /**
- * 章の中での、いまのレッスンの位置(見出しの進み具合に使う)。
+ * 章の中での、いまのレッスンの位置(見出しの進み具合に使う)。寄り道は、いま遊んでいるときだけ数える。
  * @returns {{ index: number, count: number, ids: string[] }}
  */
 export function chapterPosition(lessons, lessonId) {
   const lesson = lessons.find(({ id }) => id === lessonId);
   if (!lesson) return { index: 0, count: 0, ids: [] };
-  const ids = lessons.filter((entry) => entry.chapterId === lesson.chapterId && !entry.comingSoon).map(({ id }) => id);
+  const ids = lessons.filter((entry) => entry.chapterId === lesson.chapterId && !entry.comingSoon && (!entry.side || entry.id === lessonId)).map(({ id }) => id);
   return { index: ids.indexOf(lessonId), count: ids.length, ids };
 }
