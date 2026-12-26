@@ -29,7 +29,7 @@ game.html?mode=cpu&player_color=black&match_id=chapter1-boss
 | `player_color` | `black`または`white`。CPU対局で人間が持つ側 |
 | `initial_sfen` | 開始局面のSFEN |
 | `match_id` | 対局を識別するID。保存の識別と、`postMessage`の結果に使う |
-| `engine_nodes` | CPUの強さの識別値（既定値30000＝Lv19、6級程度）。最も近いレベルへ丸める。旧版の値（2000〜480000）や、整理して削った段位の値は同じ段級位のレベルへ引き継ぐ |
+| `engine_nodes` | CPUの強さの識別値（既定値30000＝Lv19、6級程度。ホームのある表示で渡さなければ、対局準備は棋力に合ったおすすめの強さで開く）。最も近いレベルへ丸める。旧版の値（2000〜480000）や、整理して削った段位の値は同じ段級位のレベルへ引き継ぐ |
 | `black_name`、`white_name`、`cpu_name` | 盤や結果画面に表示する対局者名。CPU側の名前には「Lv.15」などのレベルと棋力の目安を添える |
 | `handicap` | 手合割の表示名 |
 | `exhibit` | 公開ページでは既定で有効。`1`も互換用に受け付ける（ホームの「引き継ぎ」のシートのいちばん下に「データリセット」を出す。下の「展示用パッケージ」） |
@@ -69,7 +69,7 @@ Shadow DOMを使わずに描画するため、同梱のCSSを読み込んだペ�
 | `initial-sfen` | 平手 | 開始局面のSFEN |
 | `asset-base-url` | `.` | 盤・駒・キャラクター画像と音声の公開先 |
 | `engine-base-url` | `.` | `vendor/`（やねうら王）を置いた場所 |
-| `engine-nodes` | `30000` | CPUの強さの初期値（`engine_nodes`と同じ） |
+| `engine-nodes` | なし（`30000`として扱う） | CPUの強さの初期値（`engine_nodes`と同じ） |
 | `black-player-name` | `先手` | 先手の表示名 |
 | `white-player-name` | `後手` | 後手の表示名 |
 | `cpu-player-name` | `CPU` | CPUの表示名 |

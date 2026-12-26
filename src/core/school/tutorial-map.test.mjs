@@ -61,7 +61,8 @@ describe('将棋教室の地図', () => {
     const byId = Object.fromEntries(map.rows.filter(({ type }) => type === 'lesson').map((row) => [row.id, row]));
     expect(byId[lessons[0].id]).toMatchObject({ state: 'cleared', stars: 2 });
     expect(byId[lessons[1].id].state).toBe('skipped');
-    expect(byId[lessons[2].id].state).toBe('next');
+    // 寄り道(マスの名前・並べ方)は飛ばして、次の寄り道でないマスを勧める。
+    expect(byId[lessons.slice(2).find(({ side }) => !side).id].state).toBe('next');
     expect(map.total.stars).toBe(2);
   });
 
@@ -72,7 +73,24 @@ describe('将棋教室の地図', () => {
     const nextChapterFirst = firstLessonOfNextChapter(lessons, chapter.at(-1).id);
     expect(nextChapterFirst.chapterId).not.toBe(chapter[0].chapterId);
     expect(firstLessonOfNextChapter(lessons, lessons.at(-1).id)).toBeNull();
-    expect(chapterPosition(lessons, chapter[1].id)).toMatchObject({ index: 1, count: chapter.length });
+    expect(chapterPosition(lessons, chapter[1].id)).toMatchObject({ index: 1, count: chapter.filter(({ side }) => !side).length });
+  });
+
+  it('続けて進む道は寄り道を飛ばし、遊んでいない寄り道は章のまとめと見出しの進み具合に数えない', () => {
+    const chapter = lessons.filter(({ chapterId }) => chapterId === 'v1-c1');
+    const main = chapter.filter(({ side }) => !side);
+    expect(main.map(({ id }) => id)).toEqual(['v1-turns', 'v1-win', 'v1-c1-boss']);
+    expect(nextLessonInChapter(lessons, 'v1-win').id).toBe('v1-c1-boss');
+    // 観戦だけの章(全部が寄り道)は、次の章に選ばない。
+    expect(firstLessonOfNextChapter(lessons, 'v2-c1-boss').chapterId).toBe('v2-c3');
+    let progress = emptyTutorialProgress();
+    for (const { id } of main) progress = recordLessonCleared(progress, id, 3);
+    expect(chapterSummary(volumes, lessons, progress, 'v1-c1')).toMatchObject({ stars: 9, maxStars: 9 });
+    // 前に寄り道を遊んだ人の★は、そのまま残る。
+    progress = recordLessonCleared(progress, 'v1-board', 2);
+    expect(chapterSummary(volumes, lessons, progress, 'v1-c1')).toMatchObject({ stars: 11, maxStars: 12 });
+    expect(chapterPosition(lessons, 'v1-win')).toEqual({ index: 1, count: 3, ids: main.map(({ id }) => id) });
+    expect(chapterPosition(lessons, 'v1-board')).toMatchObject({ index: 2, count: 4 });
   });
 
   it('章のまとめに、レッスンごとの星と、できるようになったことを並べる', () => {
@@ -273,8 +291,9 @@ describe('腕だめしで飛び級(設計20章)', () => {
     expect(result.progress.lessons[lessons[0].id]).toEqual({ status: 'cleared', stars: 3 });
     // 前の章の遊んでいないレッスンは「とばした」に(寄り道はそのまま)。
     const second = lessons.slice(1).find(({ side }) => !side);
+    const side = lessons.find((lesson) => lesson.side);
     expect(result.progress.lessons[second.id]).toEqual({ status: 'skipped', stars: 0 });
-    expect(result.progress.lessons[lessons[1].id]).toBeUndefined();
+    expect(result.progress.lessons[side.id]).toBeUndefined();
     // 次は、腕だめしの次の章から。
     expect(nextLesson(lessons, result.progress).id).toBe(firstLessonOfNextChapter(lessons, boss.id).id);
     const map = tutorialMap(volumes, lessons, result.progress);

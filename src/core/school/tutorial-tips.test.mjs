@@ -153,9 +153,9 @@ describe("じっくり基礎の寄り道(21-6)", async () => {
   const { TUTORIAL_PLACEMENTS, earnedVolumeTitles, tutorialMap: map } = await import("./tutorial-map.mjs");
   const { TUTORIAL_VOLUMES } = await import("./tutorial-curriculum.mjs");
   const { lessonsProgress, recordLessonCleared, skipAheadTargets } = await import("./tutorial-progress.mjs");
-  const SIDE = ["v1-setup", "v2-watch-opening", "v2-watch-endgame", "v2-double-check", "v3-watch-attack", "v5-evaluation"];
+  const SIDE = ["v1-board", "v1-setup", "v2-watch-opening", "v2-watch-endgame", "v2-double-check", "v3-watch-attack", "v5-evaluation"];
 
-  it("寄り道は決めた6つで、はじめての札の始めるレッスンは寄り道でない", () => {
+  it("寄り道は決めた7つで、はじめての札の始めるレッスンは寄り道でない", () => {
     expect(TUTORIAL_LESSONS.filter(({ side }) => side).map(({ id }) => id)).toEqual(SIDE);
     for (const { start } of TUTORIAL_PLACEMENTS) expect(tutorialLesson(start).side).toBeFalsy();
   });

@@ -78,9 +78,9 @@ export function useReadOut(input: {
 
   /**
    * 終局。読み切っていれば記録し、まだ知らせていない人には「使えるようになった」を1回だけ言う。
-   * 詰ませて勝った回数を数えたあとに呼ぶ。
+   * 詰ませて勝った回数を数えたあとに呼ぶ。quietなら知らせず、次の対局の終わりまで取っておく。
    */
-  function finish(match: { won: boolean; moves: string[]; initialSfen: string; eventText: string; label: string; opponent: string }) {
+  function finish(match: { won: boolean; moves: string[]; initialSfen: string; eventText: string; label: string; opponent: string; quiet?: boolean }) {
     if (!input.allowed()) return;
     const store = input.storage();
     let records = loadReadOutRecords(store);
@@ -91,7 +91,7 @@ export function useReadOut(input: {
       state.value = { ...state.value, phase: "done" };
       win.value = { ...done, label: mateLabel(done.plies), text: READ_OUT_TEXT.finish(done.plies), tier: mateTier(done.plies), best: added.isBest };
     }
-    const tell = !records.told && input.mates() > 0;
+    const tell = !match.quiet && !records.told && input.mates() > 0;
     // もう使ってみた人には、使い方を知らせない。
     if (tell && !spent.value) news.value = unlocked.value ? READ_OUT_TEXT.news.known : READ_OUT_TEXT.news.new;
     if (done || tell) saveReadOutRecords(store, { ...records, told: records.told || tell });

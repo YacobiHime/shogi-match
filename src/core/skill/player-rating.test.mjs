@@ -175,6 +175,11 @@ describe('player rating', () => {
     let bottom = createRatingState();
     for (let i = 0; i < 3; i += 1) bottom = applyRatedGame(bottom, { opponentLevel: 1, outcome: 'loss' }).state;
     expect(retrySuggestion(bottom, 1)).toEqual({ level: 1, losses: 3, lowerLevel: 0, handicapId: 'rook', handicapLabel: '飛車落ち' });
+    // まだ1勝もしていない人は、Lv1に1回負けたら、すぐLv0と飛車落ちを選べる。1勝したら、続けて負けたときだけ。
+    const once = applyRatedGame(createRatingState(), { opponentLevel: 1, outcome: 'loss' }).state;
+    expect(retrySuggestion(once, 1)).toMatchObject({ losses: 1, lowerLevel: 0, handicapId: 'rook' });
+    const won = applyRatedGame(createRatingState(), { opponentLevel: 1, outcome: 'win' }).state;
+    expect(retrySuggestion(applyRatedGame(won, { opponentLevel: 1, outcome: 'loss' }).state, 1)).toBeNull();
     let practice = createRatingState();
     for (let i = 0; i < 3; i += 1) practice = applyRatedGame(practice, { opponentLevel: 0, outcome: 'loss' }).state;
     expect(retrySuggestion(practice, 0)).toMatchObject({ level: 0, losses: 3, lowerLevel: null });

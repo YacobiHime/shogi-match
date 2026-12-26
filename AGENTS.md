@@ -339,11 +339,11 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
 - 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
 - 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
 - 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 - 2026-12-24: スマホで1局を始めから終わりまで通す点検をして、押せない・潰れ・切れを直し、通す道具を作った（`docs/design/stable-board-layout-design.md`の12章）。
-- 2026-12-24: 今日の対局に名人戦を足した（竜王戦と交互。6人の順位戦と七番勝負。`docs/design/today-match-design.md`の11章）。
 
 ### 次の候補
 

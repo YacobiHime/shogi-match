@@ -843,7 +843,7 @@ UI_Nintendo_Design.md 10章の形：
 
 実装:
 
-- 札の定義は`tutorial-map.mjs`の`TUTORIAL_PLACEMENTS`（始めるレッスンは`v1-board`・`v1-promotion`・`v2-kiki`・`v3-rook-styles`）。判定は`tutorial-progress.mjs`の`shouldAskPlacement`・`recommendedPlacement`・`applyPlacement`・`firstSkippedLesson`・`shouldOfferReview`・`markReviewOffered`、復習の行き先は`tutorial-map.mjs`の`reviewLessonBefore`。
+- 札の定義は`tutorial-map.mjs`の`TUTORIAL_PLACEMENTS`（始めるレッスンは`v1-turns`（2026-12-26まで`v1-board`）・`v1-promotion`・`v2-kiki`・`v3-rook-styles`）。判定は`tutorial-progress.mjs`の`shouldAskPlacement`・`recommendedPlacement`・`applyPlacement`・`firstSkippedLesson`・`shouldOfferReview`・`markReviewOffered`、復習の行き先は`tutorial-map.mjs`の`reviewLessonBefore`。
 - 画面は`ShogiTutorial.vue`（問いのシート`data-tutorial-placement`、地図の`data-tutorial-from-start`、復習のすすめ`data-review-offer`）。はじめての案内の答えは、`ShogiMatchGame.vue`が教室を開く直前に読み直して`welcome-choice`で渡す（案内で選んだ直後でも反映する）。
 - 「つぎはこれ」から教室を開いた（`autoStart`）ときも、問いに答えるまではレッスンを自動で始めない。
 - 読み上げを付けている人には問いの1文だけを読む（端末の声が後から届いても読む）。
@@ -1016,7 +1016,7 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
   | 第5巻「評価値ってなに？」 | 対局の評価値グラフを使う人だけに要る |
 - 寄り道のレッスンが入っていた章の腕だめしの問題は変えない（寄り道を遊ばなくても解ける問題であることを、テストで確かめる。腕だめしが寄り道のレッスンの`find-move`を出し直していないこと）。
 - **めあてを使い道に**：第2〜5巻のめあて（`summary`）を「〇〇がわかる」から「対局で〇〇できる」の形に書き直す（例：「利きがわかる」→「タダで取られる場所が見える」）。地図の「つづきから」とレッスンの帯に出ている文なので、文を変えるだけで「何のために学ぶか」が伝わる（UD:6-1）。
-- 17章の札の始めるレッスン（`v1-board`・`v1-promotion`・`v2-kiki`・`v3-rook-styles`）は寄り道にしない（テストで確かめる）。
+- 17章の札の始めるレッスン（`v1-turns`・`v1-promotion`・`v2-kiki`・`v3-rook-styles`）は寄り道にしない（テストで確かめる）。
 
 ### 21-7. データと処理の置き場所
 
@@ -1322,3 +1322,12 @@ CPUが「取られる」と判断する場所と、教室で教える場所が�
 - コースのタブが3つになり、スマホ（390×844）で2行に折れたので、狭い画面ではタブの字を小さくして1行にした。
 - ブラウザ（ビルドしたgame.html）で、390×844・820×1180・1366×768の3つの大きさで、地図→ビッグ4の説明→相手の1手目→自分の1手→相手の2手目を確かめた（横のはみ出しなし）。390×844で銀冠を最後まで指し、詰み→結果（7手凌いだ・★1・自己ベスト更新）→記録の保存まで確かめた。
 - 実際に人が遊んでの手ごたえ（攻め手の強さ・目標の手数）は未確認。確認用に適当な合法手を指しただけでも銀冠で7手もったので、銀冠の目標は易しすぎるかもしれない。
+
+## 24. 第1巻を「指し方と勝ち方」から始める（2026-12-26、実装・自動テスト済み）
+
+測定とほかの直しは`docs/design/first-play-design.md`の14章。教室で変えたことだけを書く。
+
+- 第1巻1章は、手番（`v1-turns`）→ 勝ち方（`v1-win`）→ 寄り道の升の名前（`v1-board`）と並べ方（`v1-setup`）→ 腕だめし。「はじめて」の札は`v1-turns`から始まる。
+- 1章の腕だめしは、升の名前を使わない4問にした。寄り道は7つになった。
+- 駒のレッスンから弱点の説明を外した（8ステップ。図鑑で読める）。
+- レッスンのIDは変えていないので、途中まで遊んだ人の記録はそのまま使える。`v1-board`だけをクリアした人は、`v1-turns`から続く。
