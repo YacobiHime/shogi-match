@@ -3137,7 +3137,7 @@
         <h2 id="match-result-title">{{ resultPresentation.title }}</h2>
         <!-- 勝ち負けの次に知りたい、決まり手とレーティングの増減だけを大きく出す。対局の記録は折りたたむ。 -->
         <p class="shogi-game__result-lead">{{ resultPresentation.detail }}</p>
-        <GameNameLine v-if="climax.name.value" :name="climax.name.value.name" :highlights="highlights.saved.value" />
+        <GameNameLine v-if="climax.name.value" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <p v-if="resultPresentation.cheer" class="shogi-game__result-cheer">{{ resultPresentation.cheer }}</p>
         <p
           v-if="ratingChange"
@@ -3337,7 +3337,7 @@
         <h2 id="tournament-result-title">{{ resultPresentation.title }}</h2>
         <p class="shogi-game__tournament-name">{{ ryuoGame.label }}</p>
         <p class="shogi-game__tournament-name">{{ pairGame ? `${stageUserName} 対 ${cpuDisplayName}` : ryuoOpponent ? `対 ${ryuoOpponent.name} ${ryuoOpponent.dan}` : "" }}</p>
-        <GameNameLine v-if="climax.name.value && !ryuoGame.replay" :name="climax.name.value.name" :highlights="highlights.saved.value" />
+        <GameNameLine v-if="climax.name.value && !ryuoGame.replay" :name="climax.name.value.name" :highlights="highlights.saved.value" @share="openShareCard" />
         <!-- ペア将棋の連携の数(docs/design/pair-shogi-design.mdの5-3)。 -->
         <p v-if="pairGame && !ryuoGame.replay && pairMatch.tally.value.links" class="shogi-game__result-tips" data-result-pair>
           <b>連携</b>{{ pairMatch.tally.value.links }}回<small v-if="pairMatch.tally.value.minds">読みが合った {{ pairMatch.tally.value.minds }}回</small><small v-if="pairBestLinks">{{ pairMatch.mateName.value }}と自己最多！</small>
@@ -3445,6 +3445,8 @@
     />
     <LessonSheet v-if="lesson.view.value" :view="lesson.view.value" :face="opponentFace" :asset-base-url="assetBaseUrl" @close="lesson.open.value = false" @play="lesson.start" />
     <TitleDaySheet v-if="kansenkiShown" mode="kansenki" :article="kansenkiShown" @close="kansenkiShown = null" />
+    <!-- 1局を画像にする(docs/design/highlight-card-design.mdの8章)。 -->
+    <ShareCardSheet v-if="shareCard && resultDialogOpen" :card="shareCard" :player-name="playerName" :asset-base-url="assetBaseUrl" @close="shareCard = null" />
 
     <!--
       棋力の測定中(終局から結果が出るまで)。結果は少し遅れて出るので、測定中だと分かる大きな札を盤の上に出す。
@@ -3765,6 +3767,8 @@ import type { WeeklySlot } from "../../core/events/weekly/weekly-rules.mjs";
 import { WEEKLY_TITLE } from "../../data/weekly-lines.mjs";
 import { useGameClimax } from "../../composables/match/useGameClimax";
 import { useHighlightCards } from "../../composables/match/useHighlightCards";
+import { highlightGame } from "../../core/progress/highlight-cards.mjs";
+import { shareFromMatch, type ShareCard } from "../../core/progress/share-card.mjs";
 import { useReadOut } from "../../composables/match/useReadOut";
 import { usePartnerHelp } from "../../composables/match/usePartnerHelp";
 import PartnerAsk from "./PartnerAsk.vue";
@@ -4210,6 +4214,7 @@ const GoninSheet = lazyScreen(() => import("../events/GoninSheet.vue"));
 const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
 const JunniTable = lazyScreen(() => import("../events/JunniTable.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
+const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));
 const LessonSheet = lazyScreen(() => import("../events/LessonSheet.vue"));
 const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
@@ -7528,15 +7533,31 @@ const ownMatch = () => normalizedMode.value === "cpu" && !researchMatch.value &&
   && (matchKind.value !== "normal" || matchInitialSfen.value === STANDARD_SFEN);
 /** 終局した対局の名場面を札に残す。大会の節目が決まったあとに呼ぶ(相手と回戦は、対局を始めたときの舞台から取る)。 */
 function recordHighlights(matchResult: MatchResult, won: boolean) {
-  const stage = matchStage.value;
   highlights.finish({
-    own: ownMatch(), siege: climax.siege(), name: climax.name.value?.id ?? "",
+    ...finishedGame(), own: ownMatch(), siege: climax.siege(),
     won, checkmate: matchResult.reason === "checkmate", readOut: readOut.win.value,
-    opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
-    event: matchKind.value === "tournament" ? ryuoGame.value?.event ?? "ryuo" : "", eventText: [stage?.eventText, stage?.shortLabel].filter(Boolean).join(" "),
-    level: cpuStrengthLevel() ?? null, color: playerColorKey.value, sfen: matchInitialSfen.value, moves: [...moveHistory], partner: pairGame.value?.partner ?? "",
     // 今週のお祭りの判子は大会の節目ではないので、名場面の理由にしない。
     feats: matchFeats.value, milestone: weeklyGame.value ? null : finishMilestone, crowned: finishCrowned,
+  });
+}
+/** 終わった1局の、相手・大会・棋譜・名前(名場面の札と、人に見せる画像で同じもの)。 */
+function finishedGame() {
+  const stage = matchStage.value;
+  return {
+    name: climax.name.value?.id ?? "",
+    opponent: stage?.sides.find(({ you }) => !you)?.name || ryuoCounterOpponent.value?.name || cpuDisplayName.value,
+    event: matchKind.value === "tournament" ? ryuoGame.value?.event ?? "ryuo" : "", eventText: [stage?.eventText, stage?.shortLabel].filter(Boolean).join(" "),
+    level: cpuStrengthLevel() ?? null, color: playerColorKey.value as "black" | "white", sfen: matchInitialSfen.value, moves: [...moveHistory], partner: pairGame.value?.partner ?? "",
+  };
+}
+/** 人に見せる画像。押したときに中身を決め、窓を開く。 */
+const shareCard = shallowRef<ShareCard | null>(null);
+function openShareCard() {
+  const name = climax.name.value;
+  if (!name || !result.value) return;
+  shareCard.value = shareFromMatch({
+    game: highlightGame({ ...finishedGame(), at: Date.now() }), name, win: result.value.winner ? result.value.winner === humanColor.value : null,
+    highlights: highlights.state.value, rates: climax.rates(), reason: result.value.reason, reversal: climax.reversal(),
   });
 }
 /** 吹き出しで話している相棒(やこび姫の助言のときはnull)。 */
@@ -12541,6 +12562,7 @@ const screens = createScreenStack([
   // 休憩の画面は、段を進める(対局から離れない。docs/design/seal-break-design.mdの2-3)。
   { id: "seal-break", on: "match", open: () => sealBreakShown.value, back: () => { sealBreakView.value?.goBack(); } },
   { id: "lesson", on: "match", open: () => lesson.open.value, back: () => { lesson.open.value = false; } },
+  { id: "share-card", on: "match", open: () => Boolean(shareCard.value) && resultDialogOpen.value, back: () => { shareCard.value = null; } },
   { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
   { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
   { id: "day-summary", on: "match", open: () => daySummaryOpen.value, back: () => { daySummaryOpen.value = false; } },

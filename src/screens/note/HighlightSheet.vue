@@ -44,12 +44,15 @@
 
       <div class="highlight-sheet__side">
         <!-- 動かしても高さが変わらないよう、手の行と「何が良かったか」の欄はいつも取っておく。 -->
-        <p class="highlight-sheet__move" aria-live="polite" data-highlight-move>
-          <b>{{ frame?.ply ? `${frame.ply}手目 ${frame.text}` : "はじめの局面" }}</b><em v-if="frame?.ply === view.ply">この一手</em>
-        </p>
-        <ul class="highlight-sheet__good">
-          <li v-for="reason in view.reasons" :key="reason.title"><template v-if="view.reasons.length > 1"><b>{{ reason.title }}</b></template>{{ reason.good }}</li>
-        </ul>
+        <div class="highlight-sheet__said">
+          <p class="highlight-sheet__move" aria-live="polite" data-highlight-move>
+            <b>{{ frame?.ply ? `${frame.ply}手目 ${frame.text}` : "はじめの局面" }}</b><em v-if="frame?.ply === view.ply">この一手</em>
+          </p>
+          <ul class="highlight-sheet__good">
+            <li v-for="reason in view.reasons" :key="reason.title"><template v-if="view.reasons.length > 1"><b>{{ reason.title }}</b></template>{{ reason.good }}</li>
+          </ul>
+          <button type="button" class="highlight-sheet__share" data-share-open @click="share">{{ GAME_NAME_TEXT.share }}</button>
+        </div>
         <div class="highlight-sheet__steps" role="group" aria-label="前後の手順">
           <button type="button" class="shogi-note__button" :disabled="index <= 0" data-highlight-prev @click="step(-1)">前へ</button>
           <button type="button" class="shogi-note__button" data-highlight-play @click="togglePlay">{{ playing ? "止める" : "再生" }}</button>
@@ -78,6 +81,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type PropTy
 import ShogiMatchBoard from "../parts/ShogiMatchBoard.vue";
 import { STANDARD_SFEN } from "../../board/game-state";
 import { HIGHLIGHT_PIN_LIMIT, highlightFrames, highlightMoves, playFrom, replayRange, type highlightView } from "../../core/progress/highlight-cards.mjs";
+import { GAME_NAME_TEXT } from "../../data/game-name-lines.mjs";
 import { HIGHLIGHT_TEXT } from "../../data/highlight-text.mjs";
 import { partnerEntry } from "../../core/progress/partner.mjs";
 
@@ -100,6 +104,8 @@ const emit = defineEmits<{
   cover: [id: string];
   pin: [id: string, on: boolean];
   remove: [id: string];
+  /** この場面を画像にする(docs/design/highlight-card-design.mdの8章)。 */
+  share: [];
 }>();
 
 const range = computed(() => replayRange(props.view.game, props.view.card));
@@ -147,6 +153,10 @@ function fight() {
   stop();
   const start = highlightFrames(props.view.game, startPly.value, startPly.value).at(-1);
   if (start) emit("play", { sfen: start.sfen, color: props.view.game.color, level: props.view.game.level, title: props.view.title });
+}
+function share() {
+  stop();
+  emit("share");
 }
 function research() {
   stop();
@@ -222,6 +232,20 @@ onBeforeUnmount(() => {
 .shogi-game .highlight-sheet__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
 .shogi-game .highlight-sheet__move { display: flex; align-items: center; gap: 0.5rem; min-height: 1.5rem; margin: 0; font-size: 1rem; }
 .shogi-game .highlight-sheet__move em { padding: 0.05rem 0.55rem; border-radius: 999px; color: #172632; background: var(--card-tone, #fffcf4); font-size: 0.75em; font-style: normal; font-weight: 900; }
+/* 画像にするボタンは、手の行と「何が良かったか」の右に置く(行を足すと、下の道具の段が小さなスマホで切れる)。 */
+.shogi-game .highlight-sheet__said { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; align-items: center; }
+.shogi-game .highlight-sheet__said > p, .shogi-game .highlight-sheet__said > ul { grid-column: 1; }
+.shogi-game .highlight-sheet__share {
+  grid-area: 1 / 2 / span 2 / auto; min-height: 44px; padding: 0 0.8rem; border: 0.1rem solid rgba(255, 252, 244, 0.45); border-radius: 0.5rem;
+  color: #fffcf4; background: #2b465b; font: inherit; font-size: 0.8rem; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.shogi-game .highlight-sheet__move b, .shogi-game .highlight-sheet__move em { white-space: nowrap; }
+@media (max-width: 380px) {
+  .shogi-game .highlight-sheet__said { column-gap: 0.3rem; }
+  .shogi-game .highlight-sheet__move { gap: 0.3rem; font-size: 0.88rem; }
+  .shogi-game .highlight-sheet__share { padding: 0 0.5rem; }
+}
+.shogi-game .highlight-sheet__share:focus-visible { outline: 0.2rem solid #fffcf4; outline-offset: 0.1rem; }
 .shogi-game .highlight-sheet__good { display: grid; gap: 0.1rem; margin: 0; padding: 0; list-style: none; font-size: 0.86rem; line-height: 1.5; }
 .shogi-game .highlight-sheet__good b { margin-right: 0.5em; }
 .shogi-game .highlight-sheet__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }

@@ -1270,12 +1270,19 @@ describe("match screen regressions", () => {
     expect(source.match(/data-result-highlight/g)).toHaveLength(2);
     expect(source.match(/v-if="highlights\.saved\.value\.length && !climax\.name\.value"/g)).toHaveLength(2);
   });
+  it("1局を画像にする窓は、押したときだけ読み込み、結果の窓の名前の行から開く(docs/design/highlight-card-design.mdの8章)", () => {
+    expect(source).toContain('const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));');
+    expect(source.match(/<GameNameLine [^>]*@share="openShareCard" \/>/g)).toHaveLength(2);
+    expect(source).toMatch(/shareFromMatch\(\{\s*game: highlightGame\(\{ \.\.\.finishedGame\(\)/);
+  });
+
   it("1局の名前は、読み切りの記録のあとに1回だけ決め、観戦記・名場面の札・結果の窓が同じ名前を使う(docs/design/game-climax-design.md)", () => {
     expect(source).toMatch(/noteReversal: \(ply\) => highlights\.note\("reversal", ply\)/);
     expect(source.match(/climax\.finish\(\{/g)).toHaveLength(1);
     expect(source).toMatch(/readOut\.finish\(\{[\s\S]*?climax\.finish\(\{[\s\S]*?writeTournamentKansenki\(outcome === "win"[\s\S]*?recordHighlights\(matchResult/);
     expect(source).toMatch(/rates: climax\.rates\(\), reversal: climax\.reversal\(\), name: climax\.name\.value,/);
-    expect(source).toMatch(/siege: climax\.siege\(\), name: climax\.name\.value\?\.id \?\? ""/);
+    expect(source).toMatch(/highlights\.finish\(\{\s*\.\.\.finishedGame\(\), own: ownMatch\(\), siege: climax\.siege\(\)/);
+    expect(source).toMatch(/function finishedGame\(\) \{[\s\S]{0,120}?name: climax\.name\.value\?\.id \?\? ""/);
     expect(source.match(/<GameNameLine /g)).toHaveLength(2);
     // 待った・始め直し・中断とリロードで、控えがずれない。
     expect(source).toMatch(/climax\.trim\(moveHistory\.length\);/);
@@ -1574,7 +1581,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   it("戻る操作は、手前に重なる順の1つの一覧から閉じる", () => {
     expect(rows.map(({ id }) => id)).toEqual([
       // 対局の上の札(手前ほど先)。
-      "seal-confirm", "seal-break", "lesson", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
+      "seal-confirm", "seal-break", "lesson", "share-card", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
       // どの画面の上にも重なる窓。
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。

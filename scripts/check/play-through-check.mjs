@@ -818,6 +818,15 @@ async function playUsi(walk, usi) {
   await walk.move(square(usi.slice(0, 2)), square(usi.slice(2, 4)));
   if (usi.endsWith('+')) await walk.tapPromotion('.shogi-game__board-shell .promote');
 }
+/** 「画像にする」を開いて、画像ができるのを待って見て、閉じる(docs/design/highlight-card-design.mdの8章)。 */
+async function seeShare(walk, label) {
+  await walk.tap('[data-share-open]', { must: true });
+  const made = await walk.page.waitForSelector('[data-share-card][data-state="ready"]', { timeout: 20000 }).catch(() => null);
+  if (!made) walk.note(label, '道 画像ができない');
+  await walk.wait(300);
+  await walk.see(label);
+  await walk.tap('[data-share-close]', { must: true });
+}
 /** 山場の帯が出るのを待って見る。 */
 async function seeBand(walk, kind, timeout = 20000) {
   const shown = await walk.page.waitForSelector(`[data-climax-kind="${kind}"]`, { timeout }).catch(() => null);
@@ -872,6 +881,7 @@ const ROUTES = {
     const nameOf = () => walk.page.evaluate(() => document.querySelector('[data-result-name] strong')?.textContent ?? '');
     const name = await nameOf();
     if (!/逆転/.test(name)) walk.note('結果', `道 逆転の名前にならない「${name}」`);
+    await seeShare(walk, '画像');
     await walk.page.reload();
     await walk.wait(2500);
     await walk.see('リロードした結果');

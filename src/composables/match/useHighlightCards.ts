@@ -89,5 +89,5 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
     if (shown) state.value = loadHighlights(input.storage());
   });
 
-  return { note, trim, reset, snapshot, restore, finish, saved, coverTopic };
+  return { state, note, trim, reset, snapshot, restore, finish, saved, coverTopic };
 }

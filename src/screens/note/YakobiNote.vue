@@ -1104,7 +1104,9 @@
         @cover="highlights.setCover"
         @pin="highlights.setPinned"
         @remove="highlights.remove"
+        @share="openShare"
       />
+      <ShareCardSheet v-if="shareCard" :card="shareCard" :player-name="shareName" :asset-base-url="assetBaseUrl" @close="shareCard = null" />
       <!-- 研究ノートの局面(24-5)。盤と、中継で開く・消す。 -->
       <div v-if="studyShown" class="shogi-note__sheet" role="dialog" aria-modal="true" aria-label="研究ノートの局面" data-note-study-sheet @click.self="studyShown = null">
         <div class="shogi-note__sheet-panel shogi-note__study">
@@ -1142,9 +1144,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch, type PropType } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch, type PropType } from "vue";
 import { vScrollMore } from "../../composables/vScrollMore";
 import { useNoteHighlights } from "../../composables/useNoteHighlights";
+import { loadPlayerName } from "../../core/progress/player-name.mjs";
+import { shareFromHighlight, type ShareCard } from "../../core/progress/share-card.mjs";
 import HighlightAlbum from "./HighlightAlbum.vue";
 import HighlightBoard from "./HighlightBoard.vue";
 import { battleSplit, repertoireTable, rookSplit, usageTable } from "../../core/progress/style-usage.mjs";
@@ -1400,6 +1404,13 @@ const albumView = ref<"album" | "highlights" | "themes" | "partners">(
 /** 名場面の札(docs/design/highlight-card-design.md)。ページを開いたら、NEWの点を消す。 */
 const highlights = useNoteHighlights(safeStorage);
 const HighlightSheet = defineAsyncComponent(() => import("./HighlightSheet.vue"));
+/** 名場面の札から作る、人に見せる画像(docs/design/highlight-card-design.mdの8章)。 */
+const ShareCardSheet = defineAsyncComponent(() => import("../parts/ShareCardSheet.vue"));
+const shareCard = shallowRef<ShareCard | null>(null);
+const shareName = loadPlayerName(safeStorage());
+function openShare() {
+  if (highlights.opened.value) shareCard.value = shareFromHighlight(highlights.opened.value);
+}
 watch(() => tab.value === "collection" && albumView.value === "highlights", (shown) => { if (shown) highlights.markSeen(); }, { immediate: true });
 const ALBUM_PAGE_KEY = "yacobihime:shogi-match:note-album-page";
 const albumPage = ref((() => {
@@ -1690,6 +1701,10 @@ function removeStudy(id: string) {
 // ---- 戻る操作(ブラウザの戻る)。重ねて開いたもの(賞状・名鑑のくわしい情報)から閉じる。閉じたら真。
 const bookEl = ref<{ goBack: () => boolean } | null>(null);
 function goBack() {
+  if (shareCard.value) {
+    shareCard.value = null;
+    return true;
+  }
   if (highlights.close()) return true;
   if (shikishiOpen.value) {
     if (!shikishiEl.value?.goBack()) shikishiOpen.value = false;
