@@ -1656,6 +1656,9 @@ function arrowEvaluationLabel(score: number, best: number): string {
   return `${score - best}`;
 }
 
+/** これより短い狙いの矢印(px)は、「狙い」の札を横へずらす。札の高さは約19pxで、これだけあれば矢印の両端が見える。 */
+const SHORT_THREAT_ARROW = 75;
+
 const arrows = computed(() => {
   const arrowWidth = 30 * main.value.ratio;
   const candidates = shownCandidates.value;
@@ -1757,6 +1760,10 @@ const arrows = computed(() => {
     // 矢印が水平より下向き（dy > |dx|）のときは上方向にオフセット
     const horizontalFactor = distance > 0 ? Math.abs(dx) / distance : 0;
     const labelOffsetY = dy > 0 ? -horizontalFactor * 12 : horizontalFactor * 12;
+    // 短い狙いの矢印は、札が矢印と駒を隠す(小さい盤の1マスの動き)。札を矢印の横の、盤の内側へずらす。
+    const beside = Boolean(candidate.guideKind?.startsWith("threat-")) && distance < SHORT_THREAT_ARROW;
+    const labelX = beside ? Math.abs(unitY) * (middle.x > main.value.frame.size.width / 2 ? -1 : 1) * (arrowWidth * 0.5 + 18) : 0;
+    const labelY = beside ? Math.abs(unitX) * (middle.y > main.value.frame.size.height / 2 ? -1 : 1) * (arrowWidth * 0.5 + 11) : labelOffsetY;
     return {
       id: move.usi,
       color: arrowColor(candidate.guideKind),
@@ -1785,8 +1792,8 @@ const arrows = computed(() => {
         opacity: String(rankOpacity(candidate.rank)),
       },
       labelStyle: {
-        left: middle.x + "px",
-        top: middle.y + labelOffsetY + "px",
+        left: middle.x + labelX + "px",
+        top: middle.y + labelY + "px",
         color: candidate.guideKind === "unsafe-plan" ? "#d96b00" : arrowColor(candidate.guideKind),
         zIndex: 100 + 2 * n - scoreRank,
         // 相手の狙いを何本か出すときは、札の形は1本のときと同じで、2本目から薄くする(相棒のここぞ)。

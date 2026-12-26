@@ -6789,8 +6789,12 @@ const summaryFormations = computed(() => [
   { label: "先手", text: blackFormationText.value === UNDETERMINED_FORMATION ? "" : blackFormationText.value },
   { label: "後手", text: whiteFormationText.value === UNDETERMINED_FORMATION ? "" : whiteFormationText.value },
 ]);
-/** 大会の札の戦型(▲居飛車 △四間飛車)。どちらも決まっていなければ出さない(行は取ってある)。 */
+/**
+ * 大会の札の戦型(▲居飛車 △四間飛車)。どちらも決まっていなければ出さない(行は取ってある)。
+ * 五人抜きでは出さない。途中の局面から始まり、この行は相手のくせを最後まで見せるために使う(docs/design/gonin-nuki-design.mdの11章)。
+ */
 const stageFormationText = computed(() => {
+  if (goninGame.value) return "";
   const [black, white] = summaryFormations.value;
   return black.text || white.text ? `▲${black.text || "―"} △${white.text || "―"}` : "";
 });
