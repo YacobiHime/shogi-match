@@ -139,7 +139,8 @@ describe('言葉', () => {
     const who = { name: '石田太郎' };
     expect(rivalTip(who, null, false)).toBe('');
     expect(rivalTip(who, { wins: 1, losses: 0, streak: 1 }, false)).toBe('石田太郎さんとは2度目。通算1勝0敗だよ');
-    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true)).toBe('好敵手の石田太郎さん。通算1勝3敗、3連敗中。今度こそ！');
+    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true)).toBe('好敵手の石田太郎さん。3連敗中、今度こそ！');
+    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true, true)).toBe('通算1勝3敗。3連敗中、今度こそ！');
     expect(rivalTip(who, { wins: 1, losses: 2, streak: 1 }, true)).toContain('勝てば五分');
     expect(rivalTip(who, { wins: 3, losses: 1, streak: 1 }, true)).toContain('燃えている');
   });

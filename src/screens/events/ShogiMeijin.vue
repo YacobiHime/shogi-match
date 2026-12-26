@@ -142,6 +142,7 @@
           :class-id="view.cls"
           :you-name="playerName"
           :live="liveRows"
+          :foe-ids="between.ids"
           @watch="emit('live-open', $event)"
         />
         </template>
@@ -198,6 +199,7 @@
             <p class="shogi-tournament__hud-role">
               <span v-if="view.pending.stakes.boss" class="shogi-tournament__boss-tag">山場</span>
               <span v-if="view.pending.opponent.story === 'hanane'" class="shogi-tournament__rival-tag">ライバル</span>
+              <span v-else-if="between.rival" class="shogi-tournament__rival-tag shogi-tournament__foe-tag" data-foe-tag>好敵手<small>{{ between.record }}</small></span>
               {{ view.pending.label }}
             </p>
             <p class="shogi-tournament__hud-name">{{ view.pending.opponent.name }} <small>{{ view.pending.opponent.dan }}</small></p>
@@ -349,6 +351,7 @@
 </template>
 
 <script setup lang="ts">
+import type { RivalView } from "../../composables/match/useRivals";
 import { researchChip } from "../../core/events/opponent-memory.mjs";
 import { difficultyName, difficultyOptions, rankTag } from "../../core/world/tournament-world.mjs";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
@@ -405,6 +408,9 @@ const props = defineProps({
   /** 次の相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   memoryTip: { type: Function as PropType<(pending: any) => string>, default: () => "" },
+  /** 次の相手との間柄(好敵手か・通算成績・札の1行。docs/design/rival-design.md)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rivalView: { type: Function as PropType<(pending: any, event: "ryuo" | "meijin") => RivalView>, default: () => ({ ids: [], rival: false, record: "", tip: "", ahead: "", vsUser: null }) },
   /** 期の保存の形。今期の足場・節目の判子・最終局の一斉対局(docs/design/meijin-design.mdの17章)を、ここから読む。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   season: { type: Object as PropType<any>, default: null },
@@ -724,6 +730,8 @@ const journeySteps = computed(() => {
   return [{ key: "group", label: "A級順位戦", record: `${view.me?.wins ?? 0}勝${view.me?.losses ?? 0}敗`, note: "1位で挑戦", state: "done" }];
 });
 const ability = computed(() => memberAbilityView(props.view?.pending?.opponent ?? null));
+/** 次の相手との間柄(好敵手か・通算成績)。 */
+const between = computed(() => props.rivalView(props.view?.pending, "meijin"));
 /** 次の相手を名簿から引いた、名鑑のくわしい情報の形。名簿にいなければnull。 */
 const opponentBookMember = computed(() => {
   const id = props.view?.pending?.opponentId ?? props.view?.pending?.opponent?.id;
@@ -750,9 +758,11 @@ const tipLine = computed(() => {
   if (!pending) return "";
   const memory = props.memoryTip(pending);
   if (memory) return memory;
+  if (between.value.tip) return between.value.tip;
   if (pending.opponent.story === "hanane") return "羽音さんとの一局。昇級争いの大事な相手だよ。序盤でリードを取ろう";
   if (pending.kind === "playoff") return "プレーオフは1局勝負。勝てば名人への挑戦だよ";
   if (pending.kind === "finals") return "名人戦七番勝負。1局ずつ、自分の将棋を指そう";
+  if (between.value.ahead) return between.value.ahead;
   const status = props.view?.outlook.status;
   const aim = status === "self" ? "勝ち続ければ、自力で昇級！" : status === "clinched" ? "昇級は決まった。順位を上げて、来期に弾みをつけよう" : status === "out" ? "1局でも多く勝って、来期の順位を上げよう" : "まずは目の前の1勝。ほかの結果は、あとからついてくるよ";
   return `${favorite.value ? `相手の得意は${favorite.value.split(" ")[0]}。` : ""}${aim}`;
@@ -765,7 +775,7 @@ const versusOpponent = computed(() => {
   const opponent = props.view?.pending?.opponent;
   return {
     name: opponent?.name ?? "", char: opponent?.name.slice(0, 1) ?? "", tone: opponentTone.value, sprite: opponentSprite.value,
-    dan: opponent?.dan ?? "", style: favorite.value.split(" ")[0] ?? "",
+    dan: opponent?.dan ?? "", style: favorite.value.split(" ")[0] ?? "", bond: between.value.rival ? `好敵手・通算${between.value.record}` : between.value.record ? `通算${between.value.record}` : "",
   };
 });
 function startPlay() {

@@ -229,15 +229,15 @@ function noteOf({ member, now, streakBefore, win, joined, rival }) {
   return rival ? { id, title: '好敵手', text: `${fullName(member)}と${total}` } : null;
 }
 
-/** 次の相手の札の言葉。 @param {{ name: string }} opponent @param {(Tally & { lastWin?: boolean | null, streak?: number }) | null} record @param {boolean} rival */
-export function rivalTip({ name }, record, rival) {
+/** 次の相手の札の言葉。 @param {{ name: string }} opponent @param {(Tally & { lastWin?: boolean | null, streak?: number }) | null} record @param {boolean} rival @param {boolean} [total] 札に通算の数字がない画面(今日の対局)では、名前の代わりに数字から始める */
+export function rivalTip({ name }, record, rival, total = false) {
   const games = gamesOf(record);
   if (!record || !games) return '';
-  const total = `通算${recordText(record)}`;
   const { wins, losses, streak = 0 } = record;
-  if (!rival) return `${name}さんとは${games + 1}度目。${total}だよ`;
-  const aim = streak <= -2 ? `${-streak}連敗中。今度こそ！` : wins === losses ? '勝てば勝ち越し！' : wins + 1 === losses ? '勝てば五分だよ！' : wins < losses ? '今度こそ！' : streak < 0 ? '前は負けた相手。今度こそ！' : 'むこうも燃えているはずだよ';
-  return `好敵手の${name}さん。${total}、${aim}`;
+  if (!rival) return `${name}さんとは${games + 1}度目。通算${recordText(record)}だよ`;
+  // 通算の数字は、すぐ上の「好敵手」の札に出ている。
+  const aim = streak <= -2 ? `${-streak}連敗中、今度こそ！` : wins === losses ? '勝てば勝ち越し！' : wins + 1 === losses ? '勝てば五分だよ！' : wins < losses ? '今度こそ！' : streak < 0 ? '前は負けた、今度こそ！' : 'むこうも燃えているはずだよ';
+  return total ? `通算${recordText(record)}。${aim}` : `好敵手の${name}さん。${aim}`;
 }
 
 /** 観戦記の1文。winはこの対局、recordはこの対局を足した通算。 @param {{ user: string, opponent: string, win: boolean, rival: boolean }} who @param {Tally | null} record */

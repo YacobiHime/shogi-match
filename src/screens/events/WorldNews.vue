@@ -174,6 +174,7 @@ onBeforeUnmount(() => {
 .shogi-game .world-news__head { font-size: 1.02rem; font-weight: 900; line-height: 1.35; }
 .shogi-game .world-news__item--lead .world-news__head { font-size: clamp(1.25rem, 5.6vw, 1.7rem); line-height: 1.25; }
 .shogi-game .world-news__item--rival .world-news__head { padding-left: 0.45rem; border-left: 0.3rem solid #6b4fb3; }
+.shogi-game .world-news__item--foe .world-news__head { padding-left: 0.45rem; border-left: 0.3rem solid #a8452f; }
 .shogi-game .world-news__item--title .world-news__head { color: #b3261e; }
 .shogi-game .world-news__body { font-size: 0.84rem; line-height: 1.6; }
 .shogi-game .world-news__quiet { margin: 0; font-size: 0.9rem; }

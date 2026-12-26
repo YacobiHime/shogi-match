@@ -14,6 +14,17 @@
     <p v-if="member.vsEvents.length" class="shogi-note__book-vs-events" data-book-vs-events>
       <span v-for="entry in member.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
     </p>
+    <!--
+      好敵手とこの人のこと(docs/design/rival-design.mdの4・5章)。好敵手なら札、まだなら「あと何局か」。
+      人となりは、指した数に合わせて1つずつ分かる。まだの行は「あと1局」とだけ書く(1局も指していない棋士には出さない)。
+    -->
+    <section v-if="facts.some(({ text }) => text)" class="roster-member-detail__games roster-member-detail__facts" aria-label="この人のこと" data-book-facts>
+      <h3>この人のこと<em v-if="bond.rival" data-book-bond>好敵手</em></h3>
+      <p v-if="!bond.rival && bond.left > 0" data-book-bond-left>あと{{ bond.left }}局で好敵手（接戦や番勝負なら、もっと早い）</p>
+      <ul>
+        <li v-for="fact in facts" :key="fact.at" :class="{ 'is-later': !fact.text }">{{ fact.text || `あと${fact.at - played}局指すと分かる` }}</li>
+      </ul>
+    </section>
     <!-- 覚えている棋士(docs/design/opponent-memory-design.mdの5章): あなたとの新しい5局と、感想戦の覚え書き。 -->
     <section v-if="games.length || lesson" class="roster-member-detail__games" aria-label="あなたとの対局" data-book-games>
       <h3>あなたとの対局</h3>
@@ -61,6 +72,7 @@ import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
 import ShikishiCard from "../relay/ShikishiCard.vue";
 import { loadShikishi, shikishiOf } from "../../core/relay/shikishi.mjs";
 import { loadOpponentMemory, memoryRows } from "../../core/events/opponent-memory.mjs";
+import { RIVAL_LIMIT, RIVAL_MARKS, isRival, loadRivals, marksOf, rivalFacts } from "../../core/events/rival.mjs";
 import { loadCollection } from "../../core/progress/collection.mjs";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "../../core/opening/opening-guide.mjs";
 
@@ -99,6 +111,15 @@ const shikishi = computed(() => shikishiOf(loadShikishi(storage), props.member))
 const memory = loadOpponentMemory(storage);
 const games = computed(() => memoryRows(memory, props.member.id).games);
 const lesson = computed(() => memoryRows(memory, props.member.id).lesson);
+/** 好敵手の記録と、この人のこと。 */
+const rivals = loadRivals(storage);
+const played = computed(() => (props.member.record ? props.member.record.wins + props.member.record.losses : 0));
+const facts = computed(() => rivalFacts(props.member, played.value));
+/** leftは、好敵手まであと何局か(3人そろっているあいだは、入れ替わりの条件が複雑になるので言わない)。 */
+const bond = computed(() => ({
+  rival: isRival(rivals, props.member.id),
+  left: rivals.rivals.length < RIVAL_LIMIT ? RIVAL_MARKS - marksOf(rivals, props.member.id, props.member.record) : 0,
+}));
 /** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
 const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
 const shared = computed(() => props.member.formations
@@ -126,6 +147,10 @@ const shared = computed(() => props.member.formations
 .shogi-game .roster-member-detail__games p { margin: 0; font-size: 0.9em; line-height: 1.5; overflow-wrap: anywhere; }
 .shogi-game .roster-member-detail__games p b { margin-right: 0.5em; font-size: 0.9em; }
 .shogi-game .roster-member-detail__games em { margin-left: 0.5em; padding: 0 0.4em; border: 1px solid currentcolor; border-radius: 0.2rem; font-style: normal; font-weight: 800; font-size: max(12px, 0.85em); white-space: nowrap; }
+.shogi-game .roster-member-detail__facts h3 em { border: 0; color: #fffcf4; background: #a8452f; }
+.shogi-game .roster-member-detail__facts ul li { display: block; padding-left: 1em; text-indent: -1em; line-height: 1.5; }
+.shogi-game .roster-member-detail__facts li::before { content: "・"; }
+.shogi-game .roster-member-detail__facts li.is-later { opacity: 0.65; }
 .shogi-game .roster-member-detail__games ul { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
 .shogi-game .roster-member-detail__games li { display: grid; grid-template-columns: minmax(0, 1fr) 1.4em minmax(0, 7.5em); gap: 0.4rem; font-size: max(12px, 0.9em); overflow-wrap: anywhere; }
 .shogi-game .shogi-note__book-ability { padding: 0.6rem; border-radius: 0.3rem; background: rgba(255, 252, 244, 0.05); }
