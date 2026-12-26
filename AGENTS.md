@@ -104,6 +104,7 @@
 | 今週のお祭り（週替わりの決まりで1局） | `src/core/events/weekly/weekly-*.mjs`・`src/data/weekly-lines.mjs`・`src/composables/match/useWeeklyFestival.ts`、`src/screens/events/WeeklySheet.vue` | `weekly-festival-design.md` |
 | 五人抜き（終盤だけの5連戦。勝つと札を1枚） | `src/core/events/gonin/gonin-*.mjs`・`src/data/gonin-lines.mjs`・`src/composables/match/useGonin.ts`、`src/screens/events/GoninSheet.vue`（局面`src/data/gonin-starts.mjs`は`scripts/build/build-gonin-starts.mjs`で作る） | `gonin-nuki-design.md` |
 | 覚えている棋士（前の相手が作戦を研究してくる）・感想戦（負けた相手に1か所教わる） | `src/core/events/opponent-memory.mjs`・`src/composables/match/useOpponentMemory.ts`、`src/core/analysis/lesson-point.mjs`・`src/composables/match/useLessonPoint.ts`・`src/data/lesson-lines.mjs`、`src/screens/events/LessonSheet.vue` | `opponent-memory-design.md` |
+| 好敵手（何度も当たった棋士。名鑑から1局申し込める）・あなたとの通算成績（通算はここを通して出す） | `src/core/events/rival.mjs`・`head-to-head.mjs`・`friendly.mjs`・`src/composables/match/useRivals.ts`・`useFriendly.ts`（仮の言葉は`src/data/rival-words.mjs`） | `rival-design.md` |
 | 読み切り（詰みを読み切ったと合図する） | `src/core/match/read-out.mjs`・`src/composables/match/useReadOut.ts` | `read-out-design.md` |
 | 礼とひとこと（相手に話しかける） | `src/core/match/greeting.mjs`・`src/data/greeting-lines.mjs`・`src/composables/match/useGreeting.ts`、`src/screens/match/GreetingTalk.vue`・`GreetingResult.vue` | `greeting-design.md` |
 | 寄せの記録・観戦記・自分の対局の中継 | `src/core/match/mate-finish.mjs`・`src/core/relay/game-kansenki.mjs`・`kansenki-writer.mjs`・`my-games.mjs` | `mate-finish-design.md` |
@@ -121,6 +122,7 @@
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
 | 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`src/core/progress/partner.mjs`・`partner-help.mjs`（相棒のここぞ）・`src/core/home/home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md`・`partner-help-design.md` |
+| 1局の山場と名前・人に見せる画像 | `src/core/match/game-name.mjs`・`game-climax.mjs`・`src/composables/match/useGameClimax.ts`、`src/core/progress/share-card.mjs`・`src/composables/useShareCard.ts`・`src/screens/parts/ShareCardSheet.vue` | `game-climax-design.md`・`highlight-card-design.md`（8章） |
 | 名場面の札（ノートのコレクション・表紙） | `src/core/progress/highlight-cards.mjs`・`src/composables/match/useHighlightCards.ts`・`src/composables/useNoteHighlights.ts`、`src/screens/note/HighlightAlbum.vue`・`HighlightSheet.vue`、`src/data/highlight-text.mjs` | `highlight-card-design.md` |
 | 盤の見える化（駒の損得・利き） | `src/core/rules/piece-points.mjs`・`src/core/coach/board-insight.mjs`・`src/core/rules/exchange-eval.mjs` | `material-guide-design.md` |
 | 将棋問題集 | `src/screens/problems/ShogiProblemSet.vue`、`src/core/problems/problem-set.mjs`・`review-problems.mjs`・`problem-solver.ts`（`src/data/*tsume*`は外部データ。手で書き換えない） | `missed-mate-problems-design.md`・`problem-set-timing-design.md` |

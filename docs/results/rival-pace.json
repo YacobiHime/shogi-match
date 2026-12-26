@@ -1,0 +1,72 @@
+{
+  "people": 40,
+  "games": 120,
+  "closeShare": 0.3,
+  "rule": {
+    "marks": 3,
+    "limit": 3,
+    "swapMargin": 2
+  },
+  "kinds": {
+    "ryuo": {
+      "secondMeeting": 14,
+      "firstRival": {
+        "fast10": 12,
+        "median": 18,
+        "slow10": 30,
+        "none": 0
+      },
+      "rivalsAt30": 2,
+      "rivalsAt60": 3,
+      "rivalsAtEnd": 3,
+      "swaps": 1.7,
+      "left": 1,
+      "rivalGameShare": 3.2
+    },
+    "meijin": {
+      "secondMeeting": 14,
+      "firstRival": {
+        "fast10": 13,
+        "median": 21,
+        "slow10": 36,
+        "none": 0
+      },
+      "rivalsAt30": 1.9,
+      "rivalsAt60": 3,
+      "rivalsAtEnd": 3,
+      "swaps": 1.7,
+      "left": 0,
+      "rivalGameShare": 2.4
+    },
+    "both": {
+      "secondMeeting": 19,
+      "firstRival": {
+        "fast10": 13,
+        "median": 23,
+        "slow10": 33,
+        "none": 0
+      },
+      "rivalsAt30": 1.7,
+      "rivalsAt60": 3,
+      "rivalsAtEnd": 3,
+      "swaps": 1.5,
+      "left": 0.3,
+      "rivalGameShare": 2.5
+    },
+    "today": {
+      "secondMeeting": 12,
+      "firstRival": {
+        "fast10": 5,
+        "median": 12,
+        "slow10": 18,
+        "none": 0
+      },
+      "rivalsAt30": 2.5,
+      "rivalsAt60": 3,
+      "rivalsAtEnd": 3,
+      "swaps": 2.6,
+      "left": 0,
+      "rivalGameShare": 10.4
+    }
+  }
+}

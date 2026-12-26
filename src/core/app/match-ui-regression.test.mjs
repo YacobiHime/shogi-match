@@ -452,7 +452,7 @@ describe("match screen regressions", () => {
     // 賞状は期が終わったときに対局画面が足す(竜王戦・名人戦とも)。
     expect(source).toMatch(/saveCareer\(browserStorage\(\), career\);\s*awardRyuoSeason\(season\);/);
     expect(source).toMatch(/saveMeijinCareer\(browserStorage\(\), meijinCareer\.value\);\s*awardMeijinSeason\(next\);/);
-    expect(source).toContain('{{ tournamentResult.done && !todayGame && !pairGame && !weeklyGame ? "結果を見る" : tournamentResult.back }}');
+    expect(source).toContain('{{ tournamentResult.done && !todayGame && !pairGame && !weeklyGame && !friendlyGame ? "結果を見る" : tournamentResult.back }}');
     // 節目の判子(段階3): 対局から戻ったときだけ出し、押すと閉じる。判子の音を鳴らすときは、登る音を鳴らさない。
     expect(tournament).toMatch(/const milestoneOpen = ref\(props\.fromGame && Boolean\(props\.view\?\.milestone\)/);
     expect(tournament).toMatch(/data-milestone\s*@click="milestoneOpen = false"/);
@@ -1253,7 +1253,7 @@ describe("match screen regressions", () => {
   });
 
   it("名場面の札は、ほめたときに手数を控え、大会の記録のあと・測定の印を消す前に残す(docs/design/highlight-card-design.md)", () => {
-    expect(source).toMatch(/if \(turning\.advice\?\.key === "praise-reversal"\) highlights\.note\("reversal", historyLength\);\s*if \(coachLevel\.value === "off"\) return null;/);
+    expect(source).toMatch(/climax\.after\(historyLength, afterScore, turning\.advice\?\.key === "praise-reversal"\);\s*if \(coachLevel\.value === "off"\) return null;/);
     expect(source).toMatch(/matchGodMoves \+= 1;\s*highlights\.note\("god", playerMoveHistoryLength, moveFlair\);/);
     expect(source).toMatch(/recordTournamentOutcome\(matchResult\);[\s\S]*?recordHighlights\(matchResult, outcome === "win"\);\s*const measuring = [^;]*;\s*measureMode\.value = false;/);
     // 待った・始め直し・中断とリロードで、控えがずれない。
@@ -1266,8 +1266,32 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/practiceStart = \(\) => matchKind\.value !== "tournament" && \[RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL, LESSON_START_LABEL\]\.includes\(learningStartLabel\.value\)/);
     expect(source).toMatch(/!researchMatch\.value && !tutorialMatch\.value && !measureMode\.value && !practiceStart\(\)/);
     expect(source).toMatch(/useGreeting\(\{\s*enabled: [\s\S]{0,260}?&& !practiceStart\(\),/);
-    // 結果の窓は、どちらの窓でも1行。
+    // 結果の窓は、どちらの窓でも1行。名前が付いた対局では、名前の行にまとめる。
     expect(source.match(/data-result-highlight/g)).toHaveLength(2);
+    expect(source.match(/v-if="highlights\.saved\.value\.length && !climax\.name\.value"/g)).toHaveLength(2);
+  });
+  it("1局を画像にする窓は、押したときだけ読み込み、結果の窓の名前の行から開く(docs/design/highlight-card-design.mdの8章)", () => {
+    expect(source).toContain('const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));');
+    expect(source.match(/<GameNameLine [^>]*@share="openShareCard" \/>/g)).toHaveLength(2);
+    expect(source).toMatch(/shareFromMatch\(\{\s*game: highlightGame\(\{ \.\.\.finishedGame\(\)/);
+  });
+
+  it("1局の名前は、読み切りの記録のあとに1回だけ決め、観戦記・名場面の札・結果の窓が同じ名前を使う(docs/design/game-climax-design.md)", () => {
+    expect(source).toMatch(/noteReversal: \(ply\) => highlights\.note\("reversal", ply\)/);
+    expect(source.match(/climax\.finish\(\{/g)).toHaveLength(1);
+    expect(source).toMatch(/readOut\.finish\(\{[\s\S]*?climax\.finish\(\{[\s\S]*?writeTournamentKansenki\(outcome === "win"[\s\S]*?recordHighlights\(matchResult/);
+    expect(source).toMatch(/rates: climax\.rates\(\), reversal: climax\.reversal\(\), name: climax\.name\.value,/);
+    expect(source).toMatch(/highlights\.finish\(\{\s*\.\.\.finishedGame\(\), own: ownMatch\(\), siege: climax\.siege\(\)/);
+    expect(source).toMatch(/function finishedGame\(\) \{[\s\S]{0,120}?name: climax\.name\.value\?\.id \?\? ""/);
+    expect(source.match(/<GameNameLine /g)).toHaveLength(2);
+    // 待った・始め直し・中断とリロードで、控えがずれない。
+    expect(source).toMatch(/climax\.trim\(moveHistory\.length\);/);
+    expect(source).toMatch(/readOut\.reset\(\);\s*climax\.reset\(\);/);
+    expect(source).toMatch(/climax: climax\.snapshot\(\) \}\)/);
+    expect(source).toMatch(/climax\.restore\(tally\.climax, plies\);/);
+    // 神の一手には譲り、技の帯とは重ねない。
+    expect(source).toMatch(/climax\.showReversal\(playerMoveHistoryLength, moveFeedback\?\.key === "praise-god-move"\);/);
+    expect(source).toMatch(/<WazaCutin v-if="wazaCutin && !checkCallout && !stageCard && !climax\.band\.value"/);
   });
   it("大会の1局の背景(竜王戦は山、名人戦は暮れる空)と、勝った終局の判子(docs/design/tournament-match-presence-design.mdの5・6章)", () => {
     expect(source).toMatch(/matchStage\?\.scenery && !homeOpen \? `shogi-game--scenery-\$\{matchStage\.scenery\}`/);
@@ -1574,7 +1598,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   it("戻る操作は、手前に重なる順の1つの一覧から閉じる", () => {
     expect(rows.map(({ id }) => id)).toEqual([
       // 対局の上の札(手前ほど先)。
-      "seal-confirm", "seal-break", "lesson", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
+      "seal-confirm", "seal-break", "lesson", "share-card", "kansenki", "talk", "day-summary", "match-scouter", "assist-tools",
       // どの画面の上にも重なる窓。
       "ladder-notice", "feedback", "save-transfer", "data-reset", "discard-suspended", "player-name", "skill-report", "skill-test", "measure-start",
       // ホームから開く画面。
@@ -1618,7 +1642,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     const tournament = readFileSync(new URL("../../screens/events/ShogiTournament.vue", import.meta.url), "utf8");
     expect(tournament).toMatch(/data-tournament="today" @click="emit\('today'\)"/);
     // 大会の画面を持たないので、終局後はホームへ。日付は対局した日を記録する。
-    expect(source).toMatch(/const backToTournament = [^;]*&& !today && !backToPair && !backToWeekly && !backToGonin;/);
+    expect(source).toMatch(/const backToTournament = [^;]*&& !today && !backToPair && !backToWeekly && !backToGonin && !backToFriendly;/);
     expect(source).toMatch(/today: localDay\(\),\s*pair: pairMatch\.tally\.value,\s*\}\);/);
     // 日付を進めるのは、保存を読み直したあと、ホームが開いているときだけ。
     expect(source).toMatch(/onMounted\(\(\) => \{[\s\S]*?if \(homeOpen\.value\) todayMatch\.sync\(\);/);
@@ -1696,6 +1720,15 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
     }
     // 観戦の期(17章)は、自分では指さず、期の画面の「観戦する」で分身の対局を見る。
     expect(source).toMatch(/instead\(\) \{[\s\S]{0,120}?if \(!ryuoSeason\.value\?\.spectator\) return false;\s*openRyuoSeasonScreen\(\);\s*return true;/);
+  });
+
+  it("好敵手に申し込んだ1局は、中断を確かめて始め、レーティングと大会の種類には数えず、名鑑のその人へ戻る(docs/design/rival-design.mdの9章)", () => {
+    expect(source).toMatch(/function startFriendly\([^)]*\) \{\s*confirmDiscardSuspended\(/);
+    expect(source).toMatch(/const rated = [^;]*&& !friendlyGame\.value/);
+    expect(source).toContain('notePlay(key.startsWith("friendly:") ? "free"');
+    expect(source).toMatch(/if \(backToFriendly\) openRosterBook\(backToFriendly\);/);
+    // 通算・印・相手の記憶に足すのは、公式戦の3つだけ。
+    expect(source).toMatch(/event === "ryuo" \|\| event === "meijin" \|\| event === "today"\) \? \{ event, opponentId/);
   });
 
   it("記録は、保存してから大会だけの後始末をし、賞状を足す。千日手は指し直しだけを保存する", () => {

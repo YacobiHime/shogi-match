@@ -12,6 +12,7 @@ import { rareFeat } from '../effects/rare-feats.mjs';
 import { pairSeat } from '../events/pair/pair-seats.mjs';
 import { loadMateRecords, mateLabel, mateTier } from '../match/mate-finish.mjs';
 import { READ_OUT_CARD_PLIES } from '../match/read-out.mjs';
+import { gameNameById } from '../match/game-name.mjs';
 import { loadMyGames } from '../relay/my-games.mjs';
 import { GOD_MOVE_NAME } from '../coach/god-move.mjs';
 import { HIGHLIGHT_KIND_LABELS, HIGHLIGHT_TEXT } from '../../data/highlight-text.mjs';
@@ -27,13 +28,13 @@ export const HIGHLIGHT_WARN_LEFT = 5;
 /**
  * 場面の理由。題と「何が良かったか」は、ここから作る(文を保存しない)。
  * @typedef {{ kind: 'god', how: 'sacrifice' | 'ugly' | 'deep' } | { kind: 'reversal' } | { kind: 'mate', plies: number, readOut?: boolean }
- *   | { kind: 'feat', id: string } | { kind: 'crown', title: string, sub: string, max: boolean }} HighlightReason
+ *   | { kind: 'survive', checks: number } | { kind: 'feat', id: string } | { kind: 'crown', title: string, sub: string, max: boolean }} HighlightReason
  */
 /**
- * 札の対局。sfenは、はじめの局面(平手なら空)。movesは空白で区切ったUSI。partnerは、ペア将棋の相棒のid。
+ * 札の対局。sfenは、はじめの局面(平手なら空)。movesは空白で区切ったUSI。partnerは、ペア将棋の相棒のid。nameは1局の名前のid(match/game-name.mjs。前の版の札は空)。
  * @typedef {{
  *   id: string, at: number, opponent: string, event: string, eventText: string, level: number | null,
- *   color: 'black' | 'white', sfen: string, moves: string, partner: string,
+ *   color: 'black' | 'white', sfen: string, moves: string, partner: string, name: string,
  * }} HighlightGame
  */
 /**
@@ -62,6 +63,7 @@ export function reasonWeight(reason) {
   if (reason.kind === 'feat') return { 3: 5, 2: 3 }[rareFeat(reason.id)?.stars ?? 1] ?? 1;
   // 読み切りの合図をしてからの詰みは、同じ長さの詰みより少し重い。
   if (reason.kind === 'mate') return (mateTier(reason.plies) === 'legend' ? 4 : 3) + (reason.readOut ? 1 : 0);
+  if (reason.kind === 'survive') return 2;
   return reason.kind === 'god' ? 4 : 3;
 }
 /** 札の重さ。いちばん重い理由で決める。 @param {{ reasons: HighlightReason[] }} card */
@@ -77,12 +79,13 @@ const byWeight = (reasons) => [...reasons].sort((a, b) => reasonWeight(b) - reas
  * @param {{
  *   game: HighlightGame, won: boolean, notes?: readonly HighlightNote[],
  *   mate?: { plies: number, from: number } | null, readOut?: { plies: number, from: number } | null,
+ *   siege?: { answer: number, checks: number } | null,
  *   feats?: readonly { id: string, stars: number, fresh?: boolean }[],
  *   milestone?: { title: string, sub?: string, weight: string } | null, crowned?: boolean,
  * }} input
  * @returns {HighlightCard[]}
  */
-export function highlightCardsOf({ game, won, notes = [], mate = null, readOut = null, feats = [], milestone = null, crowned = false }) {
+export function highlightCardsOf({ game, won, notes = [], mate = null, readOut = null, siege = null, feats = [], milestone = null, crowned = false }) {
   const last = highlightMoves(game).length;
   const pair = Boolean(game.partner);
   const mine = (ply) => moverAt(game, ply) === game.color && (!pair || pairSeat(ply - 1, game.color) === 'user');
@@ -96,6 +99,8 @@ export function highlightCardsOf({ game, won, notes = [], mate = null, readOut =
     const reasons = middle.get(note.ply) ?? [];
     if (!reasons.some(({ kind }) => kind === reason.kind)) middle.set(note.ply, [...reasons, reason]);
   }
+  // 続いた王手を受けきった手(match/game-climax.mjsのlongestSiege)。
+  if (siege && won && !pair && mine(siege.answer)) middle.set(siege.answer, [...middle.get(siege.answer) ?? [], { kind: 'survive', checks: siege.checks }]);
   /** @type {HighlightReason[]} */
   const finish = [];
   if (won) {
@@ -184,6 +189,7 @@ export function reasonView(reason) {
     return { kind: reason.kind, label: HIGHLIGHT_TEXT.readOutLabel, title: `${mateLabel(reason.plies)}を${HIGHLIGHT_TEXT.readOutLabel}`, good: HIGHLIGHT_TEXT.readOutGood, short: mateLabel(reason.plies) };
   }
   if (reason.kind === 'mate') return { kind: reason.kind, label, title: mateLabel(reason.plies), good: HIGHLIGHT_TEXT.mateGood(reason.plies), short: mateLabel(reason.plies) };
+  if (reason.kind === 'survive') return { kind: reason.kind, label, title: HIGHLIGHT_TEXT.surviveTitle, good: HIGHLIGHT_TEXT.surviveGood(reason.checks), short: HIGHLIGHT_TEXT.surviveTitle };
   if (reason.kind === 'god') return { kind: reason.kind, label, title: GOD_MOVE_NAME, good: HIGHLIGHT_TEXT.godGood[reason.how] ?? HIGHLIGHT_TEXT.godGood.deep, short: GOD_MOVE_NAME };
   return { kind: reason.kind, label, title: HIGHLIGHT_TEXT.reversalTitle, good: HIGHLIGHT_TEXT.reversalGood, short: HIGHLIGHT_TEXT.reversalTitle };
 }
@@ -203,7 +209,7 @@ export function highlightView(state, card) {
   const reasons = card.reasons.map(reasonView);
   return {
     id: card.id, card, game, ply: card.ply, reasons, kind: reasons[0].kind, title: reasons[0].title, good: reasons[0].good, short: reasons[0].short,
-    others: reasons.slice(1), vs: game.opponent, match: game.eventText, date: dateText(game.at), flip: game.color === 'white',
+    others: reasons.slice(1), name: gameNameById(game.name)?.name ?? '', vs: game.opponent, match: game.eventText, date: dateText(game.at), flip: game.color === 'white',
     pinned: card.pinned, cover: state.cover === card.id, fresh: isFreshHighlight(state, card),
   };
 }
@@ -277,13 +283,14 @@ function readGame(id, raw) {
   if (typeof raw.moves !== 'string' || !/^\S{4,5}( \S{4,5})*$/.test(raw.moves)) return null;
   return {
     id, at: raw.at, opponent: text(raw.opponent), event: text(raw.event), eventText: text(raw.eventText), level: Number.isFinite(raw.level) ? raw.level : null,
-    color: raw.color, sfen: text(raw.sfen, 200), moves: raw.moves, partner: text(raw.partner),
+    color: raw.color, sfen: text(raw.sfen, 200), moves: raw.moves, partner: text(raw.partner), name: gameNameById(raw.name)?.id ?? '',
   };
 }
 /** @returns {HighlightReason | null} */
 function readReason(raw) {
   if (raw?.kind === 'god') return { kind: 'god', how: raw.how === 'sacrifice' || raw.how === 'ugly' ? raw.how : 'deep' };
   if (raw?.kind === 'reversal') return { kind: 'reversal' };
+  if (raw?.kind === 'survive' && Number.isInteger(raw.checks) && raw.checks > 0) return { kind: 'survive', checks: raw.checks };
   if (raw?.kind === 'mate' && Number.isInteger(raw.plies) && raw.plies > 0) return { kind: 'mate', plies: raw.plies, ...(raw.readOut === true ? { readOut: true } : {}) };
   if (raw?.kind === 'feat' && rareFeat(raw.id)) return { kind: 'feat', id: raw.id };
   if (raw?.kind === 'crown' && text(raw.title)) return { kind: 'crown', title: text(raw.title), sub: text(raw.sub), max: raw.max === true };
@@ -367,12 +374,12 @@ export function openHighlights(storage, { except = [] } = {}) {
  * 札の対局を作る。
  * @param {{
  *   at: number, opponent?: string, event?: string, eventText?: string, level?: number | null, color: 'black' | 'white',
- *   sfen?: string, moves: readonly string[], partner?: string,
+ *   sfen?: string, moves: readonly string[], partner?: string, name?: string,
  * }} input
  * @returns {HighlightGame}
  */
-export function highlightGame({ at, opponent = '', event = '', eventText = '', level = null, color, sfen = '', moves, partner = '' }) {
+export function highlightGame({ at, opponent = '', event = '', eventText = '', level = null, color, sfen = '', moves, partner = '', name = '' }) {
   return {
-    id: String(at), at, opponent: opponent ?? '', event, eventText, level: level ?? null, color, sfen: sfen === STANDARD_SFEN ? '' : sfen, moves: moves.join(' '), partner,
+    id: String(at), at, opponent: opponent ?? '', event, eventText, level: level ?? null, color, sfen: sfen === STANDARD_SFEN ? '' : sfen, moves: moves.join(' '), partner, name,
   };
 }

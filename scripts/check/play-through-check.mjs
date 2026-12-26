@@ -12,6 +12,8 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { friendlyForms, friendlyPerson, emptyFriendly } from '../../src/core/events/friendly.mjs';
+import { createRoster } from '../../src/core/events/ryuo/ryuo-roster.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -788,6 +790,53 @@ async function seeTitleMatch(walk) {
   await walk.see('開封のあと', { match: true });
 }
 
+/** CPUどうしで指した逆転の1局(docs/design/game-climax-design.md)。最後は詰み。readは、勝った側の手番ごとの勝率。 */
+const COMEBACK = {
+  black: {
+    moves: '5g5f 8c8d 4g4f 3a4b 3g3f 8b5b 2g2f 8d8e 3i4h 5b8b 7i6h 8e8f 8g8f 7a7b 4h4g 8b8f P*8g 8f8e 4i5h 8e8g+ 6h7i 7c7d 5h5g 7b7c 2f2e 6c6d 6i7h 8g8f 7i6h 8f8e 4g5h 3c3d 6h7i P*8g 5h4g 7c6b 2e2d 8g8h+ 7i8h 2c2d 2h2d B*3c 2d3d 6b6c 7h7i 8e2e 3f3e 2e2h 6g6f 2h2i 5i5h 2i1i 5h6h N*8e 6f6e 1i4i 6e6d 4i4h 5g5h 4h2h 6d6c+ 2h1g P*8f 1g2h 3d7d L*8c S*6b 6a6b 7d7a+ 6b6a 6c6b'.split(' '),
+    read: [[20,1],[22,5],[24,4],[26,6],[28,10],[30,13],[32,7],[34,0],[36,0],[38,0],[40,0],[42,1],[44,0],[46,0],[48,0],[50,0],[52,0],[54,0],[56,0],[58,1],[60,15],[62,57],[64,57],[66,100],[68,100],[70,100]],
+  },
+  white: {
+    moves: '2g2f 8c8d 2f2e 4a3b 2e2d 2c2d 2h2d P*2c 2d2h 8d8e 6i7h 7a7b 3i4h 6c6d 7i6h 3c3d 4i5h 7b6c 5g5f 3a4b 5i6i 7c7d 4h5g 5a4a 3g3f 6a5b 5g4f 8a7c 3f3e 7d7e 3e3d 6c5d 4f3e 8e8f 8g8f 5d4e 2h2f 8b8f P*8g 8f8d P*2d 2c2d 2i3g 2d2e 2f1f 4e5d 1f3f 6d6e P*2d 7e7f 3d3c+ 4b3c 7g7f P*3d 3e3d 3c3d P*3c 2b3c 8h3c+ 3b3c P*3e 3d4e B*7e 8d8b 3f1f B*4d 5f5e 4d5e 3g4e 5d4e S*5f 4e5f 1f5f 5e9i+ S*7a 8b9b 5f5c+ 5b5c 7e5c+ R*3i P*5i L*5e 7a6b 5e5h+ 6i5h G*4b 5c6c 4a3a L*3d 3c3d 2d2c+ L*5f 5h6i S*5h 6i7i 5h5i G*2b 9i2b 2c2b 3a2b B*7e S*7g 7e6f 6e6f 6h7g 5i6h+ 7i6h 3i5i+'.split(' '),
+    read: [[21,53],[23,51],[25,50],[27,50],[29,39],[31,35],[33,38],[35,35],[37,24],[39,22],[41,17],[43,14],[45,24],[47,21],[49,27],[51,16],[53,44],[55,43],[57,62],[59,81],[61,72],[63,80],[65,84],[67,68],[69,80],[71,86],[73,95],[75,91],[77,98],[79,97],[81,98],[83,96],[85,95],[87,98],[89,100],[91,100],[93,99],[95,100],[97,99],[99,100],[101,99],[103,100],[105,100],[107,100]],
+  },
+};
+
+/** 逆転の1局の、終わりからback手前へ飛ぶ。climaxは、対局中の山場の控え。 */
+async function jumpToComeback(walk, back, climax = (_plies) => ({})) {
+  const { value } = await walk.snapshotOf();
+  const side = value.activePlayerColor === 'white' ? 'white' : 'black';
+  const moves = COMEBACK[side].moves.slice(0, -back);
+  await walk.jump((saved) => ({
+    ...saved, startSfen: START_SFEN, moves, suspended: false,
+    tally: { ...saved.tally, climax: { read: COMEBACK[side].read.filter(([ply]) => ply <= moves.length), after: [], reversals: [], clock: [], siege: null, shown: [], name: '', ...climax(moves.length) } },
+  }));
+  walk.board = null;
+  return COMEBACK[side].moves[moves.length];
+}
+/** USIの手を盤で指す(打つ手は使わない)。 */
+async function playUsi(walk, usi) {
+  const square = (text) => Number(text[0]) * 10 + text.charCodeAt(1) - 96;
+  await walk.move(square(usi.slice(0, 2)), square(usi.slice(2, 4)));
+  if (usi.endsWith('+')) await walk.tapPromotion('.shogi-game__board-shell .promote');
+}
+/** 「画像にする」を開いて、画像ができるのを待って見て、閉じる(docs/design/highlight-card-design.mdの8章)。 */
+async function seeShare(walk, label) {
+  await walk.tap('[data-share-open]', { must: true });
+  const made = await walk.page.waitForSelector('[data-share-card][data-state="ready"]', { timeout: 20000 }).catch(() => null);
+  if (!made) walk.note(label, '道 画像ができない');
+  await walk.wait(300);
+  await walk.see(label);
+  await walk.tap('[data-share-close]', { must: true });
+}
+/** 山場の帯が出るのを待って見る。 */
+async function seeBand(walk, kind, timeout = 20000) {
+  const shown = await walk.page.waitForSelector(`[data-climax-kind="${kind}"]`, { timeout }).catch(() => null);
+  if (!shown) { walk.note('山場', `道 ${kind}の帯が出ない`); return; }
+  await walk.wait(180);
+  await walk.see(`山場-${kind}`, { match: true });
+}
+
 const ROUTES = {
   /** 対局準備 → 作戦カード → 対局(成る・打つ・待った・中断・リロード) → 詰ませる → 結果 → 振り返り → 棋譜解析 → ホーム。 */
   async 自由対局(walk) {
@@ -810,6 +859,54 @@ const ROUTES = {
     await seeReview(walk);
     await walk.tap('[data-review-complete]', { must: true, wait: 1200 });
     await walk.see('ホームへ戻った');
+  },
+
+  /** 1局の山場と名前: しのいだ・逆転の帯 → 逆転の1局を詰ませる → 名前の付いた結果の窓 → 画像 → リロードしても同じ名前。 */
+  async 山場(walk) {
+    await walk.enter('play', '[data-play-match]', '~自由対局');
+    await walk.tap('.shogi-game__pregame-start', { must: true });
+    await walk.wait(3200);
+    // しのいだかは、王手が途切れたあとに届いた勝率で決まる。逆転を先に控えておき、1つだけ出す。
+    let move = await jumpToComeback(walk, 3, (plies) => ({ siege: { ply: plies, checks: 5 }, reversals: [plies] }));
+    await walk.see('しのぎの前', { match: true });
+    await playUsi(walk, move);
+    await seeBand(walk, 'siege');
+    move = await jumpToComeback(walk, 3);
+    await walk.see('逆転の前', { match: true });
+    await playUsi(walk, move);
+    await seeBand(walk, 'reversal');
+    await walk.wait(1500);
+    await walk.see('逆転のあと', { match: true });
+    move = await jumpToComeback(walk, 1, () => ({ reversals: [51] }));
+    await playUsi(walk, move);
+    await seeResult(walk);
+    const nameOf = () => walk.page.evaluate(() => document.querySelector('[data-result-name] strong')?.textContent ?? '');
+    const name = await nameOf();
+    if (!/逆転/.test(name)) walk.note('結果', `道 逆転の名前にならない「${name}」`);
+    await seeShare(walk, '画像');
+    await walk.page.reload();
+    await walk.wait(2500);
+    await walk.see('リロードした結果');
+    if (await nameOf() !== name) walk.note('リロードした結果', `道 名前が変わった「${name}」→「${await nameOf()}」`);
+  },
+
+  /** 大会の結果の窓でも、逆転の1局の名前・観戦記・画像が同じ名前になるか(竜王戦の1局目)。 */
+  async 大会の山場(walk) {
+    await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
+    await seeEntry(walk, 'ryuo');
+    await walk.tap('[data-tournament-play]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    const move = await jumpToComeback(walk, 1, () => ({ reversals: [51] }));
+    await playUsi(walk, move);
+    if (!await walk.waitFor('[data-result-name]', 20000)) throw new Error('結果の窓に1局の名前が出ない');
+    const name = await walk.page.evaluate(() => document.querySelector('[data-result-name] strong').textContent);
+    await seeResult(walk);
+    await walk.tap('[data-kansenki-open]', { must: true, wait: 700 });
+    await seeScroll(walk, '観戦記', '[data-kansenki]');
+    const written = await walk.page.evaluate(() => document.querySelector('[data-kansenki-name]')?.textContent.trim() ?? '');
+    if (!written.includes(name)) walk.note('観戦記', `道 名前が違う「${name}」と「${written}」`);
+    await walk.tap('[data-kansenki-close]', { must: true });
+    await seeShare(walk, '画像');
   },
 
   /** 学習対局: 作戦カード・飛車の振り先・危機センサー・長い台詞・投了・解析レベル。 */
@@ -944,6 +1041,65 @@ const ROUTES = {
     await winNow(walk);
     await seeTournamentResult(walk);
     await walk.see('対局のあと');
+  },
+
+  /** 好敵手に申し込む1局(名鑑のくわしい情報から)。形を選ぶ・手の内がそろう・中断して名鑑から再開・リロード・もう一局・名鑑のその人へ戻る。 */
+  async 好敵手(walk) {
+    const roster = createRoster({ seed: 4242, userGroup: 6 });
+    const rival = Object.values(roster.players).find((member) => !member.story && member.repertoire?.usage && member.group === 6);
+    const forms = friendlyForms(rival, friendlyPerson(emptyFriendly(), rival.id));
+    roster.vsUser = { [rival.id]: { wins: 1, losses: 3, streak: -3, lastNo: 0, lastEvent: 'ryuo', lastWin: false, byEvent: { ryuo: { wins: 1, losses: 3 } } } };
+    await walk.page.evaluate(([prefix, values]) => { for (const [key, value] of Object.entries(values)) localStorage.setItem(`${prefix}${key}`, JSON.stringify(value)); }, [PREFIX, {
+      'ryuo-roster': roster, 'rivals:v1': { seeded: true, people: {}, rivals: [{ id: rival.id, name: rival.name, dan: rival.dan }], past: [], note: null },
+      // 2つは受けた形にしておき、この1局に勝つと手の内が全部そろう(結果の窓の文がいちばん長い)。
+      'friendly:v1': { people: { [rival.id]: { ...friendlyPerson(emptyFriendly(), rival.id), forms: Object.fromEntries(forms.slice(1).map(({ id }) => [id, 'met'])) } }, run: null },
+    }]);
+    await walk.page.evaluate((key) => localStorage.setItem(key, 'book'), `${PREFIX}note-tab`);
+    await walk.page.reload();
+    const read = (key) => walk.page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null'), `${PREFIX}${key}`);
+    const officialText = async () => JSON.stringify([(await read('ryuo-roster')).vsUser, (await read('rivals:v1')).people, (await read('player-rating'))?.games ?? 0]);
+    const official = await officialText();
+    /** 名鑑のその人のくわしい情報が開いているか。 */
+    const seeMember = async (place) => {
+      if (!await walk.waitFor(`[data-member-detail="${rival.id}"]`, 8000)) throw new Error(`${place}: 名鑑のその人が開かない`);
+      await walk.wait(500);
+      await seeScroll(walk, place, '[data-book-detail]');
+    };
+    await walk.enter('note', '[data-book-filter="watch"]', '~やこびノート');
+    if (!await walk.has(`[data-member-detail="${rival.id}"]`)) await walk.tap(`[data-book-member="${rival.id}"]`, { must: true });
+    await seeMember('くわしい情報');
+    await walk.tap('[data-invite-form]:nth-child(2)', { must: true });
+    await walk.see('形を選んだ');
+    await walk.tap('[data-book-invite]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    await walk.see('始め', { match: true });
+    await playTurn(walk);
+    if (!await walk.tap('=中断')) await openMenuItem(walk, '対局を中断する');
+    await walk.tap('=中断する', { must: true, wait: 1000 });
+    await walk.see('中断したホーム');
+    await walk.enter('note', '[data-book-filter="watch"]', '~やこびノート');
+    if (!await walk.has(`[data-member-detail="${rival.id}"]`)) await walk.tap(`[data-book-member="${rival.id}"]`, { must: true });
+    await seeMember('中断のある名鑑');
+    await walk.tap('[data-book-resume]', { must: true, wait: 1500 });
+    await walk.see('再開', { match: true });
+    await winNow(walk);
+    await seeResult(walk);
+    await walk.page.reload();
+    if (!await walk.waitFor('[data-friendly-replay]', 15000)) throw new Error('リロードのあと、結果の窓が戻らない');
+    await walk.see('リロードした結果');
+    await walk.tap('[data-friendly-replay]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    walk.board = null;
+    await walk.see('もう一局', { match: true });
+    await resign(walk);
+    await seeResult(walk, '負けた結果');
+    await walk.tap('[data-friendly-back]', { must: true, wait: 1200 });
+    await seeMember('名鑑へ戻った');
+    const { people } = await read('friendly:v1');
+    const { wins, losses } = people[rival.id];
+    if (wins !== 1 || losses !== 1) walk.note('名鑑へ戻った', `道 非公式の記録が合わない ${wins}勝${losses}敗`);
+    if (!people[rival.id].known) walk.note('名鑑へ戻った', '道 手の内を全部受けたのに、この人のことが増えない');
+    if (await officialText() !== official) walk.note('名鑑へ戻った', '道 公式の成績かレーティングが動いた');
   },
 
   async 団体戦(walk) {

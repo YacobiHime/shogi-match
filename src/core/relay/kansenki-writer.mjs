@@ -65,13 +65,17 @@ function promoted(piece) {
 
 // ---- 形勢の流れ(勝率の記録と駒の損得から)
 
+/** 逆転とみなす線(あなたから見た勝率%)。ここまで苦しくなってから勝てば逆転勝ち。対局中の山場(match/game-climax.mjs)も同じ線を使う。 */
+export const REVERSAL_LOW = 25;
+
 /**
  * 形勢の見立て。kindは逆転勝ち(comeback)・逆転負け(collapse)・頓死(tonshi)・熱戦(seesaw)・完勝/完敗(rout)・接戦(close)・ふつう(steady)。
  * 勝率の記録([手数, あなたから見た勝率%])が少ない局は、駒の損得の流れで見立てる。
  * @param {{ rates?: Array<[number, number]>, win: boolean, plies: number, facts: ReturnType<typeof gameFacts>,
- *   mate?: { plies: number, from: number, by: 'user' | 'opp' } | null }} input
+ *   mate?: { plies: number, from: number, by: 'user' | 'opp' } | null, reversal?: boolean }} input
+ *   reversalは、対局中に「逆転」と伝えた手があるか(docs/design/game-climax-design.mdの2-1)。勝ったなら、線の見え方によらず逆転勝ちにする。
  */
-export function storyOf({ rates = [], win, plies, facts, mate = null }) {
+export function storyOf({ rates = [], win, plies, facts, mate = null, reversal = false }) {
   const curve = rates.length >= 4 ? rates.map(([ply, rate]) => [ply, rate]) : materialCurve(facts.material);
   const fromRates = rates.length >= 4;
   const middle = curve.filter(([ply]) => ply >= Math.min(24, plies / 3));
@@ -96,12 +100,27 @@ export function storyOf({ rates = [], win, plies, facts, mate = null }) {
   }
   let kind = 'steady';
   if (tonshi) kind = 'tonshi';
-  else if (win && worst <= (fromRates ? 25 : 30)) kind = 'comeback';
+  else if (win && (reversal || worst <= (fromRates ? REVERSAL_LOW : 30))) kind = 'comeback';
   else if (!win && best >= (fromRates ? 75 : 70)) kind = 'collapse';
   else if (changes >= 3) kind = 'seesaw';
   else if ((win && worst >= 55) || (!win && best <= 45)) kind = 'rout';
   else if (values.length && values.filter((rate) => rate >= 35 && rate <= 65).length / values.length >= 0.75) kind = 'close';
   return { kind, tonshi, changes, best, worst, turning, fromRates, curve };
+}
+
+/**
+ * 終わった1局の、棋譜の出来事・最後の寄せ・形勢の見立て。観戦記と1局の名前(match/game-name.mjs)が同じものを使う。
+ * @param {{ moves?: string[], initialSfen?: string, userColor?: 'black' | 'white', rates?: Array<[number, number]>, win: boolean,
+ *   plies: number, reason?: string, mate?: { plies: number, from: number } | null, reversal?: boolean }} input
+ *   mateは、棋譜がない(前の版・テスト)ときに使う寄せ(mate-finish.mjsのfinishingMate)。
+ */
+export function readGameStory({ moves = [], initialSfen = STANDARD_SFEN, userColor = 'black', rates = [], win, plies, reason = '', mate: given = null, reversal = false }) {
+  const facts = gameFacts(moves, { initialSfen, userColor });
+  /** @type {{ plies: number, from: number, by: 'user' | 'opp' } | null} */
+  const mate = facts.moves.length
+    ? (reason === 'checkmate' || (!reason && facts.moves.at(-1)?.check) ? finalMate(facts.moves) : null)
+    : given ? { ...given, by: win ? 'user' : 'opp' } : null;
+  return { facts, mate, story: storyOf({ rates, win, plies, facts, mate, reversal }) };
 }
 
 /** 駒の損得を、あなたから見た勝率のような値(50が五分)にする。 */
@@ -157,6 +176,16 @@ const HEADLINES = Object.freeze({
   steadyLoss: ['{opp}が{plies}手で制す　{user}は次の局へ', '{opp}に軍配　{user}は次へ', '{opp}が押し切る'],
 });
 
+/** 1局の名前が、形勢ではなく出来事から付いたときの見出し(docs/design/game-climax-design.mdの2-2)。 @type {Record<string, readonly string[]>} */
+const NAME_HEADLINES = Object.freeze({
+  'clock-win': ['秒読みの{user}、競り勝つ', '{user}、時間に追われながら寄せ切る'],
+  'clock-loss': ['{opp}に軍配　{user}は秒読みで奮戦', '秒読みの{user}、最後まで粘る'],
+  survive: ['{user}、猛攻をしのいで勝つ', '王手の嵐を耐えた{user}が制す'],
+  endure: ['{opp}が攻め切る　{user}は王手の嵐に耐える', '{user}、猛攻をしのぐも一歩及ばず'],
+  'read-out': ['{user}、{mate}手詰めを読み切る', '扇子一閃　{user}が読み切って決める'],
+  'long-mate': ['{user}、{mate}手詰めの長い寄せ', '{mate}手の寄せを{user}が詰め切る'],
+});
+
 const OPENING = Object.freeze({
   early: ['{first}手目に早くも駒がぶつかった。', '序盤早々、{first}手目から戦いが始まった。', '{first}手目の駒交換で、局面は一気に動き出した。'],
   normal: ['{first}手目に最初の駒がぶつかり、中盤戦に入った。', '駒組みが一段落した{first}手目、開戦となった。'],
@@ -183,7 +212,9 @@ const COMMENTS = Object.freeze({
  *   moves?: string[], initialSfen?: string, seed?: string | number, oversights?: number[],
  *   dayBlocks?: { title: string, paragraphs: string[] }[], winningMeal?: string, moveText?: ((ply: number) => string) | null,
  *   mate?: { plies: number, from: number } | null, readOutFrom?: number, studyText?: string,
+ *   name?: { id: string, name: string } | null, reversal?: boolean,
  * }} input
+ *   nameは、この1局の名前(match/game-name.mjs)。秒読み・しのぎなどの出来事から付いた名前なら、見出しも同じ出来事の組から選ぶ。
  *   readOutFromは、読み切りの合図をした王手の手数(なければ0。docs/design/read-out-design.md)。
  *   reasonはresignation・checkmate・repetitionなど。oversightsは相手(CPU)が気づかなかったことのある手数。
  *   studyTextは、相手があなたの作戦を研究してきた対局の1文(events/opponent-memory.mjsのresearchArticle)。
@@ -193,15 +224,10 @@ export function writeArticle(input) {
   const {
     eventText, label, venue = '', userName, opponentName, opponentDan = '', opponentStyle = '', userColor, formations, win, plies,
     reason = '', decided = '', score = '', rates = [], moves = [], initialSfen = STANDARD_SFEN, seed = '', oversights = [],
-    dayBlocks = [], winningMeal = '', moveText = null, readOutFrom = 0, studyText = '',
+    dayBlocks = [], winningMeal = '', moveText = null, readOutFrom = 0, studyText = '', name = null, reversal = false,
   } = input;
   const pick = chooser(`${seed}:${eventText}:${label}:${plies}:${win}`);
-  const facts = gameFacts(moves, { initialSfen, userColor });
-  // 棋譜がない(前の版・テスト)ときは、渡された寄せ(mate-finish.mjsのfinishingMate)を使う。
-  const mate = facts.moves.length
-    ? (reason === 'checkmate' || (!reason && facts.moves.at(-1)?.check) ? finalMate(facts.moves) : null)
-    : input.mate ? { ...input.mate, by: win ? 'user' : 'opp' } : null;
-  const story = storyOf({ rates, win, plies, facts, mate });
+  const { facts, mate, story } = readGameStory({ moves, initialSfen, userColor, rates, win, plies, reason, mate: input.mate, reversal });
   const winner = win ? userName : opponentName;
   const loser = win ? opponentName : userName;
   const black = userColor === 'black' ? userName : opponentName;
@@ -216,6 +242,7 @@ export function writeArticle(input) {
   // 見出しと副見出し
   let headline;
   if (win && decided) headline = `${userName}、${decided}`;
+  else if (name && NAME_HEADLINES[name.id]) headline = fill(pick(NAME_HEADLINES[name.id]), vars);
   else if (story.kind === 'tonshi') headline = fill(pick(win ? HEADLINES.tonshiWin : HEADLINES.tonshiLoss), vars);
   else if (story.kind === 'rout') headline = fill(pick(win ? HEADLINES.routWin : HEADLINES.routLoss), vars);
   else if (story.kind === 'steady') headline = fill(pick(win ? HEADLINES.steadyWin : HEADLINES.steadyLoss), vars);
@@ -344,6 +371,7 @@ export function writeArticle(input) {
     curve: /** @type {[number, number][]} */ (thin(story.curve, 60).map(([ply, rate]) => [ply, Math.round(rate)])),
     curveKind: /** @type {'rate' | 'material'} */ (story.fromRates ? 'rate' : 'material'),
     story: story.kind,
+    ...(name ? { name: name.name } : {}),
     facts: [
       { label: '手数', value: `${plies}手` },
       { label: '戦型', value: formations.black && formations.white ? `${formations.black}対${formations.white}` : '力戦' },

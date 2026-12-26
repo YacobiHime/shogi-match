@@ -17,6 +17,9 @@ type MemoryInput = {
   seasons: { [event in MemoryEvent]: { season: () => any; save: (pending: any) => void } };
   /** いまの大会の対局(記録する大会の公式戦でなければnull)。 */
   game: () => { event: MemoryEvent; opponentId: string; outcome?: "win" | "loss" } | null;
+  /** 好敵手に申し込んだ1局(記録はしないが、公式戦と同じように研究してくる。docs/design/rival-design.mdの9章)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  friendly: () => { pending: any; outcome?: "win" | "loss" } | null;
   color: () => "black" | "white";
   sfen: () => string;
   plies: () => number;
@@ -52,15 +55,18 @@ export function useOpponentMemory(input: MemoryInput) {
     }, { immediate: true });
   }
 
-  /** 大会の対局を始める前に、この対局の研究を用意する。 */
+  /** 研究の当たり外れを見る対局。 */
+  const studied = () => input.game() ?? input.friendly();
+  /** 対局を始める前に、この対局の研究を用意する。 */
   function begin() {
     const game = input.game();
-    study.value = game ? { research: repairResearch(input.seasons[game.event].season()?.pending?.research), verdict: null, said: "", lesson: false } : null;
+    const pending = game ? input.seasons[game.event].season()?.pending : input.friendly()?.pending;
+    study.value = studied() ? { research: repairResearch(pending?.research), verdict: null, said: "", lesson: false } : null;
   }
   /** 相手の手番のたびに、当たり外れを確かめる(決まったら変えない)。 */
   function observe() {
     const now = study.value;
-    if (!now?.research || now.verdict || !input.game()) return;
+    if (!now?.research || now.verdict || !studied()) return;
     const color = input.color();
     const verdict = judgeResearch(now.research, {
       formation: input.formation(), color, ply: input.plies(), rookHome: rookStyleOf(parseSfenState(input.sfen()).board, color) === "static",
@@ -93,7 +99,7 @@ export function useOpponentMemory(input: MemoryInput) {
 
   /** 結果の窓の行(研究の1行と、覚え書きを生かした1行)。 */
   const resultLines = computed(() => {
-    const outcome = input.game()?.outcome;
+    const outcome = studied()?.outcome;
     const now = study.value;
     if (!outcome || !now) return [];
     const line = researchResult(now.research, now.verdict, outcome === "win");
@@ -106,7 +112,7 @@ export function useOpponentMemory(input: MemoryInput) {
   return {
     memory, resultLines, begin, observe, trim, noteFinish,
     /** この対局のあいだだけ、研究の当たり外れを相手の個性に足す。 */
-    tune: <T>(character: T) => (input.game() ? researchedCharacter(character, study.value?.verdict) : character),
+    tune: <T>(character: T) => (studied() ? researchedCharacter(character, study.value?.verdict) : character),
     /** 次の相手の札の1行(なければ空)。 */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     tip: (pending: any) => memoryTip(pending, memory.value),
@@ -122,7 +128,7 @@ export function useOpponentMemory(input: MemoryInput) {
     /** 感想戦で教わったことを残す。 */
     teach: (id: string, lesson: Parameters<typeof rememberLesson>[2]) => store(rememberLesson(memory.value, id, lesson)),
     snapshot: () => study.value,
-    restore: (saved: unknown, plies: number) => { study.value = input.game() ? repairStudy(saved, plies) : null; },
+    restore: (saved: unknown, plies: number) => { study.value = studied() ? repairStudy(saved, plies) : null; },
     clear: () => { study.value = null; },
     /** 棋士の世界を最初に戻したとき。 */
     forget: () => {

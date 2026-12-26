@@ -27,6 +27,8 @@
       <span v-else :class="['ryuo-versus__seal', `ryuo-versus__seal--${opponent.tone}`]" aria-hidden="true">{{ opponent.char }}</span>
       <strong>{{ opponent.name }}</strong>
       <small>{{ [opponent.dan, opponent.style, colorText(you === "black" ? "white" : "black")].filter(Boolean).join("・") }}</small>
+      <!-- 前にも指した相手なら、通算成績(好敵手なら「好敵手」も。docs/design/rival-design.mdの6章)。 -->
+      <small v-if="opponent.bond" class="ryuo-versus__bond" data-versus-bond>{{ opponent.bond }}</small>
     </div>
     <p v-if="win" class="ryuo-versus__stakes">勝てば <span>{{ win }}</span></p>
   </div>
@@ -48,7 +50,7 @@ const props = defineProps({
   /** プレイヤー名(タイトル画面で入れる。入れていなければ「あなた」)。 */
   youName: { type: String, default: "あなた" },
   opponent: {
-    type: Object as PropType<{ name: string; char: string; tone: string; sprite: string; dan: string; style: string }>,
+    type: Object as PropType<{ name: string; char: string; tone: string; sprite: string; dan: string; style: string; bond?: string }>,
     required: true,
   },
   /** 勝てば(例: 準決勝へ)。 */
@@ -134,6 +136,7 @@ defineExpose({ finish });
 .shogi-game .ryuo-versus__player { position: absolute; display: grid; gap: 0.3rem; }
 .shogi-game .ryuo-versus__player strong { font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); font-weight: 900; line-height: 1.1; text-shadow: 0 4px 0 #0b1320; }
 .shogi-game .ryuo-versus__player small { font-size: 0.95rem; font-weight: 800; }
+.shogi-game .ryuo-versus__bond { padding: 0.05rem 0.5rem; border-radius: 0.2rem; background: #0b1320; }
 .shogi-game .ryuo-versus__player--you { top: 18%; left: 7%; justify-items: start; animation: ryuo-versus-in-left 260ms ease-out both; }
 .shogi-game .ryuo-versus__player--them { bottom: 14%; right: 7%; justify-items: end; text-align: right; animation: ryuo-versus-in-right 260ms ease-out both; }
 .shogi-game .ryuo-versus__piece {

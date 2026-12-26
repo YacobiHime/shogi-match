@@ -11,6 +11,7 @@ import { writeArticle } from './kansenki-writer.mjs';
  *   rates?: Array<[number, number]>, moveText: (ply: number) => string, mate?: { plies: number, from: number } | null,
  *   moves?: string[], initialSfen?: string, reason?: string, seed?: string | number, oversights?: number[],
  *   opponentDan?: string, opponentStyle?: string, readOutFrom?: number,
+ *   name?: { id: string, name: string } | null, reversal?: boolean,
  * }} input
  *   ratesは、プレイヤーの手番ごとの勝率の記録([手数, プレイヤーから見た勝率%])。decidedは、この勝ちで決まったもの(「6組優勝」など)。
  */

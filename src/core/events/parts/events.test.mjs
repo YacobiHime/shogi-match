@@ -11,6 +11,7 @@ import { createTodayMatch, describeToday } from '../today/today-match.mjs';
 import { beginPair, describePair, emptyPairState } from '../pair/pair-cup.mjs';
 import { beginWeekly, emptyWeekly, syncWeek } from '../weekly/weekly-match.mjs';
 import { beginGonin, emptyGonin, takeCards } from '../gonin/gonin-run.mjs';
+import { beginFriendly, emptyFriendly } from '../friendly.mjs';
 import { advanceToNextGame, createProYear, proYearView } from '../../pro-year/pro-year.mjs';
 
 const roster = createRoster({ seed: 11, userGroup: 6 });
@@ -28,10 +29,11 @@ const STATES = {
   pair: () => beginPair(emptyPairState(), { kind: 'cup', partner: 'yakobihime', roster, world: { difficulty: 9, world: 20 }, userLevel: 20, seed: 7 }),
   weekly: () => beginWeekly(syncWeek(emptyWeekly(), { today: '2026-12-23', roster }), { slot: 'even', roster, base: 9, seed: 7 }),
   gonin: () => beginGonin(emptyGonin(), { base: 9, seed: 7 }),
+  friendly: () => beginFriendly(emptyFriendly(), { roster, id: Object.values(roster.players).find((member) => !member.story && member.repertoire?.usage).id, settings: { difficulty: 9, world: 20, hintLimit: 3, undoLimit: 3, coachLevel: 'detailed' }, userLevel: 20, seed: 7 }),
 };
 const VIEWS = {
   ryuo: describeSeason, meijin: describeMeijinSeason, shoreikai: (state) => describeShoreikai(state.run), kenshukai: (state) => describeKenshukai(state.run),
-  team: (state) => teamRunView(state.current), 'pro-year': proYearView, today: describeToday, pair: describePair, weekly: (state) => state, gonin: (state) => state.run,
+  team: (state) => teamRunView(state.current), 'pro-year': proYearView, today: describeToday, pair: describePair, weekly: (state) => state, gonin: (state) => state.run, friendly: (state) => state.run,
 };
 const context = { playerName: 'やこび', userLevel: 20, ply: 80, today: '2026-12-26' };
 

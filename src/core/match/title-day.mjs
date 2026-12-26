@@ -508,6 +508,7 @@ export function turningPoint(rates, sealPly) {
  *   formations: { black: string, white: string }, day: ReturnType<typeof emptyDay>, opponentMeal: string,
  *   sealText?: string, predictedText?: string, win: boolean, plies: number, decided?: string, score?: string,
  *   moveText: (ply: number) => string, mate?: { plies: number, from: number } | null, readOutFrom?: number,
+ *   rates?: Array<[number, number]>, name?: { id: string, name: string } | null, reversal?: boolean,
  * }} input
  *   decidedは、この勝ちで決まったもの(「竜王獲得」「名人防衛」など)。scoreは、この局のあとの星(「2勝1敗」)。
  *   mateは、詰ませて勝ったときの最後の寄せ(mate-finish.mjsのfinishingMate。docs/design/mate-finish-design.md)。
@@ -516,6 +517,7 @@ export function writeKansenki({
   eventText, label, venue, userName, opponentName, userColor, formations, day, opponentMeal: theirMeal,
   sealText = '', predictedText = '', win, plies, decided = '', score = '', moveText, mate = null,
   moves = [], initialSfen, reason = '', seed = '', oversights = [], opponentDan = '', opponentStyle = '', readOutFrom = 0, studyText = '',
+  rates = day.rates ?? [], name = null, reversal = false,
 }) {
   const sealed = Boolean(day.seal) && plies >= day.seal.ply;
   const sealRate = sealed ? daySummary({ day, untilPly: day.seal.ply }).rate : null;
@@ -538,7 +540,7 @@ export function writeKansenki({
   const takes = decided ? `${userName}が${decided.replace(/(獲得|防衛)$/, '')}の座${decided.endsWith('防衛') ? 'を守った' : 'についた'}。` : '';
   return writeArticle({
     eventText, label, venue: venue || '対局場', userName, opponentName, userColor, formations, win, plies, decided, score,
-    rates: day.rates ?? [], moves, initialSfen, reason, seed, oversights, opponentDan, opponentStyle, moveText, mate, readOutFrom, studyText,
+    rates, name, reversal, moves, initialSfen, reason, seed, oversights, opponentDan, opponentStyle, moveText, mate, readOutFrom, studyText,
     dayBlocks: [{ title: '1日目', paragraphs: dayOne }], winningMeal: `${takes}${winningMeal}`,
   });
 }

@@ -46,13 +46,14 @@
           <div class="today-sheet__vs">
             <div><span class="today-sheet__tok today-sheet__tok--me" aria-hidden="true">{{ playerName.slice(0, 1) }}</span><span><b>{{ playerName }}</b><small v-if="myRole">{{ myRole }}</small></span></div>
             <strong>{{ cells.length ? `${wins}-${match.marks.length - wins}` : "対" }}</strong>
-            <div><span><b>{{ pending.opponent.name }}</b><small>{{ pending.opponent.dan }}</small></span><span class="today-sheet__tok" aria-hidden="true">{{ pending.opponent.name.slice(0, 1) }}</span></div>
+            <div><span><b>{{ pending.opponent.name }}</b><small>{{ pending.opponent.dan }}<em v-if="between?.rival" class="today-sheet__foe" data-foe-tag>好敵手</em></small></span><span class="today-sheet__tok" aria-hidden="true">{{ pending.opponent.name.slice(0, 1) }}</span></div>
           </div>
           <ol v-if="cells.length && shape !== 'low'" class="today-sheet__cells" :style="{ '--n': cells.length }">
             <li v-for="cell in cells" :key="cell.label" :class="`is-${cell.state}`">{{ cell.label }}<b>{{ CELL_MARKS[cell.state] }}</b></li>
           </ol>
           <p class="today-sheet__stake"><span>勝てば<b>{{ pending.stakes.win }}</b></span><span>負ければ<b>{{ pending.stakes.lose }}</b></span></p>
-          <p v-if="memoryTip(pending)" class="today-sheet__hope" data-today-memory>{{ memoryTip(pending) }}</p>
+          <!-- 相手とのあいだの1行: 研究・覚え書き、なければ通算成績(好敵手なら名前の下の札も。docs/design/rival-design.mdの6章)。 -->
+          <p v-if="opponentTip" class="today-sheet__hope" data-today-memory>{{ opponentTip }}</p>
           <template v-if="junni && pending.phase === 'junni'">
             <p v-if="shape !== 'low'" class="today-sheet__hope" data-today-outlook>{{ junni.line }}</p>
             <p class="today-sheet__set"><span>いま{{ junni.rows.find(({ you }) => you)?.place }}位</span><button type="button" :aria-expanded="tableOpen" data-today-table-open @click="tableOpen = !tableOpen">{{ tableOpen ? "順位表を閉じる" : "順位表を見る" }}</button></p>
@@ -165,6 +166,7 @@ import { dayText, dayTextLong, deadlineOf, firstWeekday, WEEKDAYS, weekdayOf } f
 import { dateCells, gameCells, proxyNext, proxyText, scheduleLine, sheetTitle } from "../../core/events/today/today-words.mjs";
 import { GROUP_MEAN_RATING, WORLD_BASE_RATING } from "../../core/events/ryuo/ryuo-strength.mjs";
 import { difficultyName, difficultyOptions, type loadTournamentWorld } from "../../core/world/tournament-world.mjs";
+import type { RivalView } from "../../composables/match/useRivals";
 import { LEARNING_ASSIST_LIMITS } from "../../core/match/learning-setup.mjs";
 import { stageVenue, todayVenueEvent } from "../../core/match/match-stage.mjs";
 import { fillScene } from "../../core/story/novel-direction.mjs";
@@ -178,6 +180,9 @@ const props = defineProps<{
   /** 相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   memoryTip: (pending: any) => string;
+  /** 相手との間柄(好敵手か・通算成績)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rivalView: (pending: any, event: "today") => RivalView;
   today: string;
   /** 緑のホームか(見出しの作りが変わる)。 */
   green: boolean;
@@ -230,6 +235,9 @@ const NovelScene = lazy(() => import("../parts/NovelScene.vue"));
 
 const match = computed(() => describeToday(props.state));
 const pending = computed(() => match.value?.pending ?? null);
+/** 次の相手との間柄(好敵手か・通算成績)と、札の1行。 */
+const between = computed(() => (pending.value ? props.rivalView(pending.value, "today") : null));
+const opponentTip = computed(() => (pending.value ? props.memoryTip(pending.value) || between.value?.tip || "" : ""));
 const status = computed(() => todayStatus(props.state, props.today));
 /** いまの期の棋戦(名前・タイトル)。 */
 const eventInfo = computed(() => eventOf(props.state?.run));

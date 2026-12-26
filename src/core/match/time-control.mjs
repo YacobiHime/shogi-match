@@ -71,6 +71,8 @@ export function tournamentTimeControl({ event = '', season = null } = {}) {
   if (event === 'team') return withName(season?.format === 'pro' ? 'fischer' : 'm30');
   // 今週のお祭り(docs/design/weekly-festival-design.md)は、早指しの週だけ。
   if (event === 'weekly') return withName(pending.time ?? '');
+  // 好敵手に申し込んだ1局は、いつもの公式戦(竜王戦の予選)と同じ。
+  if (event === 'friendly') return withName('h5');
   if (event === 'pro-year') {
     if (kind === 'study' || kind === 'shidou') return null;
     // 棋戦と段階は、対局の写し(pending.eventId・stageId)から。前の版の保存にはないので、5時間にする。

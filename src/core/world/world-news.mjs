@@ -144,6 +144,30 @@ function ryuoOshiItem({ before, after, oshiId }) {
   return { kind: 'oshi', head: `推しの${now.name}、${groupMove(was.group, now.group)}`, body: vsText(after, oshiId) || '来期も応援しよう。', ids: [oshiId] };
 }
 
+/**
+ * 好敵手の見出し(docs/design/rival-design.mdの7章)。いちばん大きく動いた1人を見出しに、もう1人を本文に。動きがなくても、来期あなたと同じ組なら伝える。
+ * 推しとタイトルの見出しに出た人は重ねない。
+ * @param {{ after: any, rivals: { id: string, name: string, dan: string, record: { wins: number, losses: number } | null }[], skip: (string | null | undefined)[],
+ *   before: any, place: (member: any) => string, move: (was: any, now: any) => { text: string, up: number }, together: (member: any) => string }} input
+ */
+function foeItem({ before, after, rivals, skip, place, move, together }) {
+  const rows = rivals.filter(({ id }) => !skip.includes(id)).flatMap((rival) => {
+    const was = memberOf(before, rival.id);
+    const now = memberOf(after, rival.id);
+    if (!was || !place(was)) return [];
+    const record = rival.record ? `あなたとは通算${rival.record.wins}勝${rival.record.losses}敗。` : '';
+    if (!now) return [{ weight: 5, name: rival.name, text: was.kind === 'pro' ? '現役を退く' : '名鑑を離れる', body: `${record}名前は、名鑑の「注目」に残る。`, id: rival.id }];
+    const gained = heldIds(after, rival.id).filter((titleId) => !heldIds(before, rival.id).includes(titleId));
+    const { text, up } = move(was, now);
+    const near = together(now);
+    const weight = gained.length ? 4 : up > 0 ? 3 : up < 0 ? 2 : near ? 1 : 0;
+    return weight ? [{ weight, name: now.name, text: gained.length ? `${titleLabel(gained[0])}を獲得` : text, body: `${near}${record}`, id: rival.id }] : [];
+  }).sort((a, b) => b.weight - a.weight);
+  if (!rows.length) return null;
+  const [top, second] = rows;
+  return { kind: 'foe', head: `好敵手の${top.name}、${top.text}`, body: `${top.body}${second ? `${second.name}は${second.text}。` : ''}`, ids: [top.id] };
+}
+
 /** 将棋大賞の見出し(棋界の1年の、いちばん新しい年)。 */
 function awardItem({ after }) {
   const no = after?.lastYear?.no ?? null;
@@ -185,10 +209,10 @@ function featuredIds(roster, oshiId) {
 /**
  * 竜王戦の期のあとの棋界ニュース。
  * @param {{ before: any, after: any, season: { no: number }, userGroup: number, userChampion?: boolean, oshiId?: string | null,
- *   goals?: { crossed: any[], next: string } | null }} input
- *   beforeは名簿を進める前、afterは進めた後。userGroupはあなたの来期の組、userChampionはあなたが竜王か。
+ *   goals?: { crossed: any[], next: string } | null, rivals?: Parameters<typeof foeItem>[0]['rivals'] }} input
+ *   rivalsは好敵手(通算成績つき)。beforeは名簿を進める前、afterは進めた後。userGroupはあなたの来期の組、userChampionはあなたが竜王か。
  */
-export function ryuoWorldNews({ before, after, season, userGroup, userChampion = false, oshiId = null, goals = null }) {
+export function ryuoWorldNews({ before, after, season, userGroup, userChampion = false, oshiId = null, goals = null, rivals = [] }) {
   if (!before || !after || !season) return null;
   const featured = featuredIds(after, oshiId);
   const rival = ryuoRivalItem({ before, after, userGroup, userChampion });
@@ -196,6 +220,11 @@ export function ryuoWorldNews({ before, after, season, userGroup, userChampion =
   const items = [
     rival,
     title,
+    foeItem({
+      before, after, rivals, skip: [oshiId, title?.ids[0]], place: (member) => String(member.group ?? ''),
+      move: (was, now) => ({ text: groupMove(was.group, now.group), up: was.group - now.group }),
+      together: (now) => (!userChampion && now.group === userGroup ? `来期はあなたと同じ${userGroup}組。また当たるかもしれない。` : ''),
+    }),
     withoutRepeat(yoshihikoItem({ before, after }), title),
     ryuoOshiItem({ before, after, oshiId }),
     awardItem({ after }),
@@ -257,15 +286,20 @@ function meijinOshiItem({ before, after, oshiId }) {
 /**
  * 名人戦の期のあとの棋界ニュース。
  * @param {{ before: any, after: any, season: { no: number }, userClass: string, oshiId?: string | null,
- *   goals?: { crossed: any[], next: string } | null }} input userClassはあなたの来期のクラス(名人なら'meijin')。
+ *   goals?: { crossed: any[], next: string } | null, rivals?: Parameters<typeof foeItem>[0]['rivals'] }} input userClassはあなたの来期のクラス(名人なら'meijin')。
  */
-export function meijinWorldNews({ before, after, season, userClass, oshiId = null, goals = null }) {
+export function meijinWorldNews({ before, after, season, userClass, oshiId = null, goals = null, rivals = [] }) {
   if (!before || !after || !season) return null;
   const rival = meijinRivalItem({ before, after, userClass });
   const title = meijinTitleItem({ before, after, skip: Boolean(rival?.titles?.length) });
   const items = [
     rival,
     title,
+    foeItem({
+      before, after, rivals, skip: [oshiId, title?.ids[0]], place: (member) => member.junni ?? '',
+      move: (was, now) => ({ text: classMove(was.junni, now.junni), up: classRank(now.junni) - classRank(was.junni) }),
+      together: (now) => (now.junni === userClass ? `来期はあなたと同じ${JUNNI_LABELS[userClass] ?? userClass}。また当たるかもしれない。` : ''),
+    }),
     aClassItem({ before, after }),
     withoutRepeat(yoshihikoItem({ before, after }), title),
     meijinOshiItem({ before, after, oshiId }),
