@@ -108,7 +108,7 @@ const sceneIndex = computed(() => Math.max(0, frames.value.findIndex(({ ply }) =
 const index = ref(sceneIndex.value);
 const frame = computed(() => frames.value[index.value] ?? null);
 const headline = computed(() => [
-  props.view.match, props.view.vs ? `対 ${props.view.vs}` : "", props.view.game.partner ? `${partnerEntry(props.view.game.partner).short}と二人で` : "", props.view.date,
+  props.view.name, props.view.match, props.view.vs ? `対 ${props.view.vs}` : "", props.view.game.partner ? `${partnerEntry(props.view.game.partner).short}と二人で` : "", props.view.date,
 ].filter(Boolean).join("・"));
 
 // ---- 再生。自動では始めない(押した人だけが見る)。

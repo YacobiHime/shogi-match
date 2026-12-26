@@ -98,6 +98,8 @@
     </section>
     <article v-else-if="mode === 'kansenki' && article" class="title-day__panel title-day__paper" data-kansenki>
       <small class="title-day__paper-event">{{ article.eventText }} {{ article.label }}</small>
+      <!-- 1局の名前(docs/design/game-climax-design.md)。前の版の観戦記にはない。 -->
+      <p v-if="article.name" class="title-day__paper-name" data-kansenki-name>{{ article.name }}</p>
       <h2 class="title-day__paper-headline">{{ article.headline }}</h2>
       <!-- 新聞の記事の形(docs/design/mate-finish-design.mdの6章)。前の版の観戦記(段落だけ)は、そのまま段落を並べる。 -->
       <template v-if="article.sections?.length">
@@ -155,7 +157,7 @@ export type DaySummaryView = {
 export type KansenkiView = {
   headline: string; paragraphs: string[]; eventText: string; label: string;
   // 新聞の記事の形(docs/design/mate-finish-design.mdの6章)。前の版の観戦記にはない。
-  subhead?: string; lead?: string; sections?: { title: string; paragraphs: string[] }[];
+  name?: string; subhead?: string; lead?: string; sections?: { title: string; paragraphs: string[] }[];
   curve?: [number, number][]; curveKind?: "rate" | "material"; facts?: { label: string; value: string }[];
 };
 
@@ -310,6 +312,7 @@ const cursorX = computed(() => ((cursor.value / Math.max(1, review.value?.moves.
   font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
 }
 .shogi-game .title-day__paper-event { color: #7a6a4a; }
+.shogi-game .title-day__paper .title-day__paper-name { justify-self: start; margin: 0; padding: 0.05rem 0.6rem; text-indent: 0; color: #fbf4e2; background: #4a3a22; font-size: 0.9rem; font-weight: 800; }
 .shogi-game .title-day__paper-headline { margin: 0; padding-bottom: 0.4rem; border-bottom: 3px double #2a2016; font-size: 1.35rem; line-height: 1.4; }
 .shogi-game .title-day__paper p { margin: 0; line-height: 1.8; text-indent: 1em; }
 .shogi-game .title-day__paper .title-day__close { font-family: inherit; }
