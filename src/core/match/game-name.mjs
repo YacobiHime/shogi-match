@@ -17,12 +17,12 @@ export const NAME_MIN_PLIES = 10;
 export const NAME_CLOCK_MOVES = 5;
 /** 勝率がこれ以下の手番が、この数だけあれば「大逆転」。1回だけ沈んだものは大きいと言わない。 */
 export const BIG_REVERSAL_LOW = 10;
-export const BIG_REVERSAL_TURNS = 8;
+export const BIG_REVERSAL_TURNS = 12;
 /** 逆転の線(REVERSAL_LOW)より苦しかった手番が、これより少なければ「一気に逆転」。 */
 export const REVERSAL_TURNS = 4;
 /** 勝率がこれ以上の手番が、この数だけあれば「あと一歩」。 */
 const NEAR_WIN_HIGH = 90;
-const NEAR_WIN_TURNS = 3;
+const NEAR_WIN_TURNS = 6;
 /** 負けた対局で、この数だけ王手をかけていれば「攻め抜いた」。 */
 const ATTACK_CHECKS = 5;
 const LONG_WIN_PLIES = 150;

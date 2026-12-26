@@ -78,12 +78,12 @@ describe('1局の名前', () => {
     const line = (count, rate) => [...Array.from({ length: count }, (_, index) => [30 + index * 2, rate]), [70, 40], [80, 85], [82, 90], [84, 95]];
     expect(gameNameOf({ ...base, win: true, rates: low })?.id).toBe('quick-comeback');
     expect(gameNameOf({ ...base, win: true, rates: line(4, 20) })?.id).toBe('comeback');
-    expect(gameNameOf({ ...base, win: true, rates: line(7, 5) })?.id).toBe('comeback');
-    expect(gameNameOf({ ...base, win: true, rates: line(8, 5) })?.id).toBe('big-comeback');
+    expect(gameNameOf({ ...base, win: true, rates: line(11, 5) })?.id).toBe('comeback');
+    expect(gameNameOf({ ...base, win: true, rates: line(12, 5) })?.id).toBe('big-comeback');
     expect(gameNameOf({ ...base, win: true, rates: good, clockMoves: 5 })?.id).toBe('clock-win');
     expect(gameNameOf({ ...base, win: true, rates: low, clockMoves: 5 })?.id).toBe('quick-comeback');
     expect(gameNameOf({ ...base, win: false, rates: good })?.id).toBe('scene');
-    expect(gameNameOf({ ...base, win: false, rates: [...good, [82, 95], [84, 95]] })?.id).toBe('one-step');
+    expect(gameNameOf({ ...base, win: false, rates: [...good, ...[82, 84, 86, 88, 90, 92].map((ply) => [ply, 95])] })?.id).toBe('one-step');
     expect(gameNameOf({ ...base, win: null })?.id).toBe('draw');
     expect(gameNameOf({ ...base, moves: moves.slice(0, NAME_MIN_PLIES - 1), win: true })).toBeNull();
   });
