@@ -3,7 +3,7 @@
 // 期の画面の形(describeMeijinSeason)と、小さな数だけを受け取る。画面と保存に依存しない。
 
 import { CLASS_LABELS } from './meijin.mjs';
-import { counterKey, counterStyle } from './ryuo/ryuo-next.mjs';
+import { counterKey, counterStyle, favoriteWord } from './ryuo/ryuo-next.mjs';
 import { HANANE } from './ryuo/ryuo-story.mjs';
 
 /** 最終局の、見通しごとの1行。 */
@@ -35,9 +35,9 @@ export function meijinNextPlan({ view, seasonId, lastGame = null, counterDone = 
   const boss = Boolean(pending.stakes?.boss);
   const target = view.cls === 'A' ? '名人挑戦' : '昇級';
   const status = view.outlook?.status ?? 'none';
-  const favorite = counterStyle(opponent, pending.color === 'white' ? 'white' : 'black');
+  const favorite = counterStyle(opponent, pending.color === 'white' ? 'white' : 'black', pending);
   const colorText = pending.color === 'white' ? '後手' : '先手';
-  const favoriteText = favorite?.label ? `得意の${favorite.label}${favorite.share !== null ? `（${favorite.share}%）` : ''}` : '得意の作戦';
+  const favoriteText = favoriteWord(favorite);
 
   let reason;
   if (counterDone) reason = `対策はばっちり。本番の${name}へ`;

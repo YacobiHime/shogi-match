@@ -20,7 +20,7 @@ export const RESET_GROUPS = Object.freeze([
     id: "tournament",
     label: "大会の進み具合",
     summary: "竜王戦・名人戦・奨励会・研修会・団体戦・棋士の1年・今日の対局・ペア将棋・今週のお祭り・師匠の1年・詰将棋選手権を最初から",
-    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、今日の対局の日程と経歴、ペア将棋の途中のペア杯と記録、今週のお祭りの判子、師匠の1年の育成、詰将棋選手権の自己ベスト、棋士の世界（名簿・順位戦）、大会の難易度、推しと予想、中継の記録、棋界ニュースと棋士人生の目標の判子、大会の中断した対局",
+    erases: "竜王戦・名人戦の期と経歴、奨励会・研修会の挑戦、団体戦、棋士の1年、今日の対局の日程と経歴、ペア将棋の途中のペア杯と記録、今週のお祭りの判子、師匠の1年の育成、詰将棋選手権の自己ベスト、棋士の世界（名簿・順位戦）、相手ごとの対局の記録と感想戦の覚え書き、大会の難易度、推しと予想、中継の記録、棋界ニュースと棋士人生の目標の判子、大会の中断した対局",
     keeps: "賞状・観戦記・勝負メシ帳・研究ノート、物語の読んだ話、レーティング・コレクションは残ります。",
     keys: Object.freeze([
       `${Y}ryuo-season`, `${Y}ryuo-career`, `${Y}ryuo-roster`, `${Y}ryuo-counter:v1`, `${Y}ryuo-oshi`, `${Y}ryuo-prediction`,
@@ -28,6 +28,7 @@ export const RESET_GROUPS = Object.freeze([
       `${Y}tournament-world:v1`, `${Y}engine-game:v1`, `${Y}relay:v1`, `${Y}relay-view:v1`, `${Y}relay-predict:v1`, `${Y}relay-quiz:v1`,
       `${Y}team-battle:v1`, `${Y}pro-year:v1`, `${Y}pro-year-slots:v1`, `${Y}disciple:v1`, `${Y}disciple-slots:v1`, `${Y}disciple-ichimon:v1`,
       `${Y}world-news:v1`, `${Y}tournament-goals:v1`, `${Y}tsume-champ:v1`, `${Y}hanane-rivalry:v1`, `${Y}today-match:v1`, `${Y}pair:v1`, `${Y}weekly:v1`, `${Y}gonin:v1`,
+      `${Y}opponent-memory:v1`,
     ]),
     snapshots: "tournament",
   }),

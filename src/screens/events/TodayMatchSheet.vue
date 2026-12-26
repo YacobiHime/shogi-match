@@ -52,6 +52,7 @@
             <li v-for="cell in cells" :key="cell.label" :class="`is-${cell.state}`">{{ cell.label }}<b>{{ CELL_MARKS[cell.state] }}</b></li>
           </ol>
           <p class="today-sheet__stake"><span>勝てば<b>{{ pending.stakes.win }}</b></span><span>負ければ<b>{{ pending.stakes.lose }}</b></span></p>
+          <p v-if="memoryTip(pending)" class="today-sheet__hope" data-today-memory>{{ memoryTip(pending) }}</p>
           <template v-if="junni && pending.phase === 'junni'">
             <p v-if="shape !== 'low'" class="today-sheet__hope" data-today-outlook>{{ junni.line }}</p>
             <p class="today-sheet__set"><span>いま{{ junni.rows.find(({ you }) => you)?.place }}位</span><button type="button" :aria-expanded="tableOpen" data-today-table-open @click="tableOpen = !tableOpen">{{ tableOpen ? "順位表を閉じる" : "順位表を見る" }}</button></p>
@@ -174,6 +175,9 @@ const props = defineProps<{
   view: Exclude<TodayView, "">;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any;
+  /** 相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  memoryTip: (pending: any) => string;
   today: string;
   /** 緑のホームか(見出しの作りが変わる)。 */
   green: boolean;

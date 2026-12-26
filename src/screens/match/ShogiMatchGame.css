@@ -6029,6 +6029,8 @@
   background: #8fdcaa;
   font-size: 0.8em;
 }
+/* 覚えている棋士の行の見出しは、小さい画面でも読める大きさにする(docs/design/opponent-memory-design.md)。 */
+.shogi-game__result-tips[data-result-memory] b { font-size: max(12px, 0.8em); }
 .shogi-game__result-tips small {
   color: #8fdcaa;
   font-size: 0.85em;

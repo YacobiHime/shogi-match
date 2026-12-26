@@ -14,6 +14,14 @@
     <p v-if="member.vsEvents.length" class="shogi-note__book-vs-events" data-book-vs-events>
       <span v-for="entry in member.vsEvents" :key="entry.event">{{ entry.label }} {{ entry.wins }}勝{{ entry.losses }}敗</span>
     </p>
+    <!-- 覚えている棋士(docs/design/opponent-memory-design.mdの5章): あなたとの新しい5局と、感想戦の覚え書き。 -->
+    <section v-if="games.length || lesson" class="roster-member-detail__games" aria-label="あなたとの対局" data-book-games>
+      <h3>あなたとの対局</h3>
+      <p v-if="lesson" data-book-lesson><b>覚え書き</b>{{ lesson.label ? `${lesson.label}: ` : "" }}{{ lesson.text }}<em v-if="lesson.used">生かした</em></p>
+      <ul v-if="games.length">
+        <li v-for="game in games" :key="game.key"><span>{{ game.label }}</span><b :aria-label="game.win ? 'あなたの勝ち' : 'あなたの負け'">{{ game.win ? "○" : "●" }}</b><span>{{ game.form }}</span></li>
+      </ul>
+    </section>
     <!-- 大盤解説会でもらった色紙(docs/design/board-commentary-event-design.mdの9-4)。持っているときだけ出し、足りない数は書かない。 -->
     <section v-if="shikishi.length" class="roster-member-detail__shikishi" aria-label="もらった色紙" data-book-shikishi>
       <h3>もらった色紙</h3>
@@ -52,6 +60,7 @@ import { computed, type PropType } from "vue";
 import PlayerAbilityPanel from "../parts/PlayerAbilityPanel.vue";
 import ShikishiCard from "../relay/ShikishiCard.vue";
 import { loadShikishi, shikishiOf } from "../../core/relay/shikishi.mjs";
+import { loadOpponentMemory, memoryRows } from "../../core/events/opponent-memory.mjs";
 import { loadCollection } from "../../core/progress/collection.mjs";
 import { OPENING_CASTLES, OPENING_STRATEGIES } from "../../core/opening/opening-guide.mjs";
 
@@ -86,6 +95,10 @@ const storage = (() => {
 })();
 /** その棋士からもらった色紙(新しい順)。 */
 const shikishi = computed(() => shikishiOf(loadShikishi(storage), props.member));
+/** あなたとの対局(新しい順に5局まで)と、感想戦の覚え書き。 */
+const memory = loadOpponentMemory(storage);
+const games = computed(() => memoryRows(memory, props.member.id).games);
+const lesson = computed(() => memoryRows(memory, props.member.id).lesson);
 /** 棋士の得意な形のうち、プレイヤーも対局で組んだことのあるもの(コレクションとのつながり)。 */
 const collectedLabels = new Set(Object.keys(loadCollection(storage).formations));
 const shared = computed(() => props.member.formations
@@ -108,6 +121,13 @@ const shared = computed(() => props.member.formations
 .shogi-game .roster-member-detail__shikishi ul { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .shogi-game .roster-member-detail__shikishi li { display: grid; align-content: start; gap: 0.2rem; min-width: 0; }
 .shogi-game .roster-member-detail__shikishi small { color: rgba(255, 252, 244, 0.8); font-size: max(12px, 0.75em); font-weight: 700; line-height: 1.35; word-break: auto-phrase; overflow-wrap: anywhere; }
+.shogi-game .roster-member-detail__games { display: grid; gap: 0.35rem; }
+.shogi-game .roster-member-detail__games h3 { margin: 0; color: var(--note-gold, var(--tr-gold, #f1a54c)); font-size: 0.82em; font-weight: 800; }
+.shogi-game .roster-member-detail__games p { margin: 0; font-size: 0.9em; line-height: 1.5; overflow-wrap: anywhere; }
+.shogi-game .roster-member-detail__games p b { margin-right: 0.5em; font-size: 0.9em; }
+.shogi-game .roster-member-detail__games em { margin-left: 0.5em; padding: 0 0.4em; border: 1px solid currentcolor; border-radius: 0.2rem; font-style: normal; font-weight: 800; font-size: max(12px, 0.85em); white-space: nowrap; }
+.shogi-game .roster-member-detail__games ul { display: grid; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.shogi-game .roster-member-detail__games li { display: grid; grid-template-columns: minmax(0, 1fr) 1.4em minmax(0, 7.5em); gap: 0.4rem; font-size: max(12px, 0.9em); overflow-wrap: anywhere; }
 .shogi-game .shogi-note__book-ability { padding: 0.6rem; border-radius: 0.3rem; background: rgba(255, 252, 244, 0.05); }
 .shogi-game .shogi-note__book-profile { display: grid; gap: 0.3rem; margin: 0; }
 .shogi-game .shogi-note__book-profile > div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5rem; }

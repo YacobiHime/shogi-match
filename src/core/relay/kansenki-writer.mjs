@@ -182,17 +182,18 @@ const COMMENTS = Object.freeze({
  *   plies: number, reason?: string, decided?: string, score?: string, rates?: Array<[number, number]>,
  *   moves?: string[], initialSfen?: string, seed?: string | number, oversights?: number[],
  *   dayBlocks?: { title: string, paragraphs: string[] }[], winningMeal?: string, moveText?: ((ply: number) => string) | null,
- *   mate?: { plies: number, from: number } | null, readOutFrom?: number,
+ *   mate?: { plies: number, from: number } | null, readOutFrom?: number, studyText?: string,
  * }} input
  *   readOutFromは、読み切りの合図をした王手の手数(なければ0。docs/design/read-out-design.md)。
  *   reasonはresignation・checkmate・repetitionなど。oversightsは相手(CPU)が気づかなかったことのある手数。
+ *   studyTextは、相手があなたの作戦を研究してきた対局の1文(events/opponent-memory.mjsのresearchArticle)。
  *   dayBlocksはタイトル戦(二日制)の1日目の段落(昼食・封じ手。title-day.mjsのwriteKansenkiが作る)。
  */
 export function writeArticle(input) {
   const {
     eventText, label, venue = '', userName, opponentName, opponentDan = '', opponentStyle = '', userColor, formations, win, plies,
     reason = '', decided = '', score = '', rates = [], moves = [], initialSfen = STANDARD_SFEN, seed = '', oversights = [],
-    dayBlocks = [], winningMeal = '', moveText = null, readOutFrom = 0,
+    dayBlocks = [], winningMeal = '', moveText = null, readOutFrom = 0, studyText = '',
   } = input;
   const pick = chooser(`${seed}:${eventText}:${label}:${plies}:${win}`);
   const facts = gameFacts(moves, { initialSfen, userColor });
@@ -245,6 +246,7 @@ export function writeArticle(input) {
   const openingParas = [
     `先手は${black}、後手は${white}。${formations.black && formations.white ? `戦型は${formations.black}対${formations.white}となった。` : '序盤から定跡を離れた力戦となった。'}${opponentStyle ? `${opponentName}${opponentDan}は${opponentStyle}の使い手として知られる。` : ''}`,
     fill(pick(OPENING[pace]), { first: firstCapture?.ply ?? '' }),
+    ...(studyText ? [studyText] : []),
   ];
 
   // 中盤

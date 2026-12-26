@@ -1,0 +1,283 @@
+{
+  "date": "2026-12-25",
+  "script": "scripts/calibrate/research-selfplay.mjs",
+  "about": "覚えている棋士の研究の強さ。winRateは、いつも同じ形を指すプレイヤー役(相手と同じLv)の勝率。noneは研究なし、hitは形の研究が当たり、missは外れ。同じ種の3条件がそろった局だけを数えた。judgedは、その判定が実際に出た局数",
+  "summary": {
+    "all": {
+      "none": {
+        "games": 1325,
+        "wins": 602,
+        "draws": 5,
+        "judged": 0,
+        "winRate": 45.6
+      },
+      "hit": {
+        "games": 1325,
+        "wins": 629,
+        "draws": 12,
+        "judged": 1205,
+        "winRate": 47.9
+      },
+      "miss": {
+        "games": 1325,
+        "wins": 617,
+        "draws": 5,
+        "judged": 1315,
+        "winRate": 46.8
+      }
+    },
+    "Lv12": {
+      "none": {
+        "games": 450,
+        "wins": 208,
+        "draws": 1,
+        "judged": 0,
+        "winRate": 46.3
+      },
+      "hit": {
+        "games": 450,
+        "wins": 223,
+        "draws": 5,
+        "judged": 412,
+        "winRate": 50.1
+      },
+      "miss": {
+        "games": 450,
+        "wins": 220,
+        "draws": 2,
+        "judged": 450,
+        "winRate": 49.1
+      }
+    },
+    "shiken": {
+      "none": {
+        "games": 675,
+        "wins": 283,
+        "draws": 4,
+        "judged": 0,
+        "winRate": 42.2
+      },
+      "hit": {
+        "games": 675,
+        "wins": 297,
+        "draws": 6,
+        "judged": 640,
+        "winRate": 44.4
+      },
+      "miss": {
+        "games": 675,
+        "wins": 314,
+        "draws": 3,
+        "judged": 666,
+        "winRate": 46.7
+      }
+    },
+    "shiken Lv12": {
+      "none": {
+        "games": 225,
+        "wins": 95,
+        "draws": 1,
+        "judged": 0,
+        "winRate": 42.4
+      },
+      "hit": {
+        "games": 225,
+        "wins": 110,
+        "draws": 3,
+        "judged": 212,
+        "winRate": 49.6
+      },
+      "miss": {
+        "games": 225,
+        "wins": 114,
+        "draws": 1,
+        "judged": 225,
+        "winRate": 50.9
+      }
+    },
+    "kakugawari": {
+      "none": {
+        "games": 650,
+        "wins": 319,
+        "draws": 1,
+        "judged": 0,
+        "winRate": 49.2
+      },
+      "hit": {
+        "games": 650,
+        "wins": 332,
+        "draws": 6,
+        "judged": 565,
+        "winRate": 51.5
+      },
+      "miss": {
+        "games": 650,
+        "wins": 303,
+        "draws": 2,
+        "judged": 649,
+        "winRate": 46.8
+      }
+    },
+    "kakugawari Lv12": {
+      "none": {
+        "games": 225,
+        "wins": 113,
+        "draws": 0,
+        "judged": 0,
+        "winRate": 50.2
+      },
+      "hit": {
+        "games": 225,
+        "wins": 113,
+        "draws": 2,
+        "judged": 200,
+        "winRate": 50.7
+      },
+      "miss": {
+        "games": 225,
+        "wins": 106,
+        "draws": 1,
+        "judged": 225,
+        "winRate": 47.3
+      }
+    },
+    "Lv20": {
+      "none": {
+        "games": 450,
+        "wins": 214,
+        "draws": 0,
+        "judged": 0,
+        "winRate": 47.6
+      },
+      "hit": {
+        "games": 450,
+        "wins": 209,
+        "draws": 2,
+        "judged": 403,
+        "winRate": 46.7
+      },
+      "miss": {
+        "games": 450,
+        "wins": 221,
+        "draws": 0,
+        "judged": 445,
+        "winRate": 49.1
+      }
+    },
+    "shiken Lv20": {
+      "none": {
+        "games": 225,
+        "wins": 93,
+        "draws": 0,
+        "judged": 0,
+        "winRate": 41.3
+      },
+      "hit": {
+        "games": 225,
+        "wins": 81,
+        "draws": 1,
+        "judged": 211,
+        "winRate": 36.2
+      },
+      "miss": {
+        "games": 225,
+        "wins": 106,
+        "draws": 0,
+        "judged": 220,
+        "winRate": 47.1
+      }
+    },
+    "kakugawari Lv20": {
+      "none": {
+        "games": 225,
+        "wins": 121,
+        "draws": 0,
+        "judged": 0,
+        "winRate": 53.8
+      },
+      "hit": {
+        "games": 225,
+        "wins": 128,
+        "draws": 1,
+        "judged": 192,
+        "winRate": 57.1
+      },
+      "miss": {
+        "games": 225,
+        "wins": 115,
+        "draws": 0,
+        "judged": 225,
+        "winRate": 51.1
+      }
+    },
+    "Lv30": {
+      "none": {
+        "games": 425,
+        "wins": 180,
+        "draws": 4,
+        "judged": 0,
+        "winRate": 42.8
+      },
+      "hit": {
+        "games": 425,
+        "wins": 197,
+        "draws": 5,
+        "judged": 390,
+        "winRate": 46.9
+      },
+      "miss": {
+        "games": 425,
+        "wins": 176,
+        "draws": 3,
+        "judged": 420,
+        "winRate": 41.8
+      }
+    },
+    "shiken Lv30": {
+      "none": {
+        "games": 225,
+        "wins": 95,
+        "draws": 3,
+        "judged": 0,
+        "winRate": 42.9
+      },
+      "hit": {
+        "games": 225,
+        "wins": 106,
+        "draws": 2,
+        "judged": 217,
+        "winRate": 47.6
+      },
+      "miss": {
+        "games": 225,
+        "wins": 94,
+        "draws": 2,
+        "judged": 221,
+        "winRate": 42.2
+      }
+    },
+    "kakugawari Lv30": {
+      "none": {
+        "games": 200,
+        "wins": 85,
+        "draws": 1,
+        "judged": 0,
+        "winRate": 42.8
+      },
+      "hit": {
+        "games": 200,
+        "wins": 91,
+        "draws": 3,
+        "judged": 173,
+        "winRate": 46.3
+      },
+      "miss": {
+        "games": 200,
+        "wins": 82,
+        "draws": 1,
+        "judged": 199,
+        "winRate": 41.3
+      }
+    }
+  }
+}

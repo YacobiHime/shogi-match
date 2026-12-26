@@ -205,6 +205,7 @@
               <span class="shogi-tournament__chip">Lv.{{ view.pending.opponent.level }}</span>
               <span v-if="rankTag(view.pending.opponent.level ?? NaN, userLevel)" class="shogi-tournament__chip" :class="rankTag(view.pending.opponent.level ?? NaN, userLevel) === '格上' ? 'shogi-tournament__chip--rank-up' : 'shogi-tournament__chip--rank-down'" data-rank-tag>{{ rankTag(view.pending.opponent.level ?? NaN, userLevel) }}</span>
               <PowerScouter v-if="!view.spectator" ref="scouter" :opponent-name="view.pending.opponent.name" :opponent-level="view.pending.opponent.level ?? NaN" :user-level="userLevel" :user-name="playerName || 'あなた'" />
+              <span v-if="researchChip(view.pending)" class="shogi-tournament__chip shogi-tournament__chip--study">{{ researchChip(view.pending) }}</span>
               <span v-if="favorite" class="shogi-tournament__chip shogi-tournament__chip--opening">{{ favorite }}</span>
               <span v-if="opponentRecord" class="shogi-tournament__chip" data-meijin-opponent-record>{{ opponentRecord }}</span>
               <span class="shogi-tournament__chip">{{ `${view.spectator ? "分身" : "あなた"}が${view.pending.color === "black" ? "先手" : "後手"}` }}</span>
@@ -348,6 +349,7 @@
 </template>
 
 <script setup lang="ts">
+import { researchChip } from "../../core/events/opponent-memory.mjs";
 import { difficultyName, difficultyOptions, rankTag } from "../../core/world/tournament-world.mjs";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type PropType } from "vue";
 import MeijinPagoda from "./MeijinPagoda.vue";
@@ -400,6 +402,9 @@ const props = defineProps({
   /** 期・挑戦の途中のいまの難易度の番号(途中で変える札に出す。なければnull。docs/design/tournament-strength-spread-design.mdの11章)。 */
   worldDifficulty: { type: Number as PropType<number | null>, default: null },
   view: { type: Object as PropType<MeijinView | null>, default: null },
+  /** 次の相手の、前の対局の研究か覚え書きの1行(なければ空。docs/design/opponent-memory-design.mdの5章)。 */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  memoryTip: { type: Function as PropType<(pending: any) => string>, default: () => "" },
   /** 期の保存の形。今期の足場・節目の判子・最終局の一斉対局(docs/design/meijin-design.mdの17章)を、ここから読む。 */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   season: { type: Object as PropType<any>, default: null },
@@ -743,6 +748,8 @@ const opponentSprite = computed(() => (
 const tipLine = computed(() => {
   const pending = props.view?.pending;
   if (!pending) return "";
+  const memory = props.memoryTip(pending);
+  if (memory) return memory;
   if (pending.opponent.story === "hanane") return "羽音さんとの一局。昇級争いの大事な相手だよ。序盤でリードを取ろう";
   if (pending.kind === "playoff") return "プレーオフは1局勝負。勝てば名人への挑戦だよ";
   if (pending.kind === "finals") return "名人戦七番勝負。1局ずつ、自分の将棋を指そう";

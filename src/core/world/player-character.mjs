@@ -624,7 +624,7 @@ export function abilityEffect(abilities, situation) {
  * 強さ設定に、棋風と、この場面で働く特徴を反映する。元の設定は変えない。
  * 探索の前(advantage未定)に呼べば探索量が、探索のあとに呼べば手の選び方が決まる。
  * @param {object} strength getStrengthSearchSettingsの結果
- * @param {{ attack: number, traits: { id: string, degree: number }[] } | null} character
+ * @param {{ attack: number, traits: { id: string, degree: number }[], study?: { steady: number, sharpen: number } } | null} character
  * @param {ReturnType<typeof characterSituation> & { advantage?: number, clock?: { pressure: string, short: boolean } | null }} situation
  *   clockは、持ち時間の重圧(time-control.mjsのcpuThinkPlan)
  * @param {{ skill: number }} options
@@ -677,6 +677,12 @@ export function applyCharacter(strength, character, situation, { skill }) {
     wShift += effect.wShift;
     sight += effect.sight;
     insight += effect.insight;
+  }
+  // 前の対局の研究の当たり外れ(events/opponent-memory.mjs。その対局のあいだだけ付く)。「序盤の研究が深い」と同じつまみを、序盤だけ動かす。
+  const study = situation?.phase === 'opening' ? character.study : null;
+  if (study) {
+    sharpen += study.sharpen;
+    if (study.steady) steady = Math.min(2, steady + study.steady);
   }
   // 最善手だけを指す設定(Lv40「藤井聡太並み」)は、上限なので、探索量も手の選び方も変えない。
   const bestOnly = next.bestMoveRate >= 1;

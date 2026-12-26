@@ -38,12 +38,14 @@ export function saveCounterKey(storage, key) {
 
 /**
  * 対策の練習対局で、相手が指す戦法と囲い。相手の手番での使用率がいちばん高い戦法(本番でいちばん出やすいもの)。
- * 使用率がなければ、相手の得意戦法(style)。
+ * 使用率がなければ、相手の得意戦法(style)。あなたの前の対局を研究してくる一局(pending.research)なら、用意してきた作戦(pending.style)。
  * @param {any} opponent 棋士の札(describeSeasonのplayerBrief)
  * @param {'black' | 'white'} playerColor プレイヤーの手番
- * @returns {{ style: any, label: string, share: number | null } | null}
+ * @param {any} [pending] 次の一局
+ * @returns {{ style: any, label: string, share: number | null, prepared?: boolean } | null}
  */
-export function counterStyle(opponent, playerColor) {
+export function counterStyle(opponent, playerColor, pending = null) {
+  if (pending?.research && pending.style) return { style: pending.style, label: pending.style.label ?? '', share: null, prepared: true };
   const usage = opponent?.repertoire?.usage ?? null;
   const side = playerColor === 'black' ? 'white' : 'black';
   const table = usage?.[side] ?? null;
@@ -59,6 +61,11 @@ export function counterStyle(opponent, playerColor) {
   }
   return opponent?.style ? { style: opponent.style, label: opponent.style.label ?? '', share: null } : null;
 }
+
+/** 「つぎはこれ」での、相手の作戦の呼び方。 @param {ReturnType<typeof counterStyle>} favorite */
+export const favoriteWord = (favorite) => (favorite?.label
+  ? `${favorite.prepared ? '用意してきた' : '得意の'}${favorite.label}${favorite.share !== null ? `（${favorite.share}%）` : ''}`
+  : '得意の作戦');
 
 /** 名前の後ろの「さん」(羽音・善彦も同じ。プレイヤーから見た呼び方)。 */
 const san = (opponent) => `${opponent?.name ?? '相手'}さん`;
@@ -83,9 +90,9 @@ export function ryuoNextPlan({ pending, seasonId, gamesPlayed, lastGame = null, 
   const series = pending.kind === 'playoff' || pending.kind === 'finals';
   const lostLast = series && lastGame && lastGame.opponentId === pending.opponentId && !lastGame.win;
   const boss = Boolean(stakes.boss);
-  const favorite = counterStyle(opponent, pending.color === 'white' ? 'white' : 'black');
+  const favorite = counterStyle(opponent, pending.color === 'white' ? 'white' : 'black', pending);
   const colorText = pending.color === 'white' ? '後手' : '先手';
-  const favoriteText = favorite?.label ? `得意の${favorite.label}${favorite.share !== null ? `（${favorite.share}%）` : ''}` : '得意の作戦';
+  const favoriteText = favoriteWord(favorite);
 
   const counterTitle = `${opponent.name}対策`;
   const counterReason = counterDone

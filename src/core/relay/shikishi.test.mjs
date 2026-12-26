@@ -77,7 +77,8 @@ describe('名鑑の欄の色紙(9-4)', () => {
 
   it('名鑑では、持っているときだけ出し、足りない数は書かない', () => {
     const detail = readFileSync(new URL('../../screens/events/RosterMemberDetail.vue', import.meta.url), 'utf8');
-    const section = detail.slice(detail.indexOf('<section v-if="shikishi.length"'), detail.indexOf('</section>'));
+    const start = detail.indexOf('<section v-if="shikishi.length"');
+    const section = detail.slice(start, detail.indexOf('</section>', start));
     expect(section).toContain('<ShikishiCard');
     expect(section).not.toMatch(/<button|あと|まだ|\/ ?3/);
   });

@@ -831,6 +831,7 @@
       ref="todaySheetView"
       :view="todayMatch.view.value"
       :state="todayMatch.state.value"
+      :memory-tip="opponentMemory.tip"
       :today="todayMatch.today.value"
       :green="homeStage && !homeClassic && homeSkin.skin === 'green'"
       :shape="homeShape"
@@ -934,6 +935,7 @@
       :back-label="'戻る'"
       :career="ryuoCareer"
       :view="playedRyuoView ?? ryuoView"
+      :memory-tip="opponentMemory.tip"
       :default-difficulty="tournamentEntryDifficulty"
       :recommended-difficulty="ryuoDefaultDifficulty"
       :world="tournamentWorld"
@@ -3259,6 +3261,12 @@
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-counter-go @click="goToRyuoFromCounter">本番へ</button>
             <button type="button" class="shogi-game__result-step-same" data-counter-again @click="startEventCounter(ryuoCounter.event ?? 'ryuo')">もう一度対策</button>
           </div>
+          <!-- 負けた相手に教わった局面の指し直し(docs/design/opponent-memory-design.mdの10章)。終わったら、いつもの出口で大会へ戻る。 -->
+          <div v-else-if="lesson.practice.value" class="shogi-game__result-step" data-lesson-next>
+            <p>{{ lesson.practice.value.name }}さんに教わった局面、おつかれさま</p>
+            <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-lesson-back @click="leaveFinishedMatch()">{{ lessonBackLabel }}</button>
+            <button type="button" class="shogi-game__result-step-same" data-lesson-again @click="lesson.again">もう一度</button>
+          </div>
           <div v-else-if="!tutorialMatch && !measureSession && resultRetrySuggestion" class="shogi-game__result-retry" data-retry-suggestion>
             <p>Lv.{{ resultRetrySuggestion.level }}、手強いね。どうする？</p>
             <div class="shogi-game__result-retry-choices">
@@ -3296,7 +3304,7 @@
           <div class="shogi-game__result-actions">
             <!-- 教室の対局は、やこび姫の一言と★を見に教室へ戻る。 -->
             <button v-if="tutorialMatch" type="button" class="shogi-game__rematch" @click="returnToTutorial">教室へ戻る</button>
-            <button v-else type="button" class="shogi-game__rematch" @click="leaveFinishedMatch()">{{ showHome ? "ホームへ" : "対局準備" }}</button>
+            <button v-else type="button" class="shogi-game__rematch" @click="leaveFinishedMatch({ toHome: Boolean(lesson.practice.value) })">{{ showHome ? "ホームへ" : "対局準備" }}</button>
             <button type="button" class="shogi-game__analysis-button" @click="startKifuAnalysis">棋譜解析</button>
           </div>
           <label class="shogi-game__analysis-level">
@@ -3346,6 +3354,8 @@
         <p v-if="matchTipsUsed.length" class="shogi-game__result-tips" data-result-tips>
           <b>教室のコツ</b>{{ matchTipsUsed.map(({ short }) => short).join("・") }}<small>コツどおり！</small>
         </p>
+        <!-- 相手の研究の当たり外れと、生かした覚え書き(docs/design/opponent-memory-design.mdの5章)。 -->
+        <p v-for="line in opponentMemory.resultLines.value" :key="line.key" class="shogi-game__result-tips" :data-result-memory="line.key"><b>{{ line.title }}</b>{{ line.text }}</p>
         <!-- この対局の珍しい出来事(docs/design/jantama-reference-design.mdの9章)。何が起きたかを1行で。初めてなら「はじめて」。 -->
         <p v-for="feat in matchFeats" :key="feat.id" class="shogi-game__result-feat" :data-result-feat="feat.id">
           <b>珍しい出来事</b>{{ feat.label }}<span class="shogi-game__result-feat-stars" :aria-label="`★${feat.stars}`">{{ "★".repeat(feat.stars) }}</span><small>{{ feat.note }}<em v-if="feat.fresh">はじめて</em></small>
@@ -3412,6 +3422,7 @@
           </button>
           <button v-if="pairGame && !pairMatch.cup.value && !ryuoGame.replay" type="button" class="shogi-game__analysis-button" data-pair-back @click="leaveToTournamentScreen">相棒を替える</button>
           <button v-if="weeklyGame && weeklyFestival.canReplay.value && !ryuoGame.replay" type="button" class="shogi-game__analysis-button" data-weekly-back @click="leaveToTournamentScreen">相手を替える</button>
+          <button v-if="lesson.available.value" type="button" class="shogi-game__analysis-button" data-lesson-open @click="lesson.show">感想戦</button>
           <button v-if="resultKansenki" type="button" class="shogi-game__analysis-button" data-kansenki-open @click="kansenkiShown = resultKansenki">観戦記を読む</button>
           <!-- 自分の対局を、解説とコメントつきの中継で振り返る(docs/design/mate-finish-design.md)。 -->
           <button v-if="lastMyRelayKey && !ryuoGame.replay" type="button" class="shogi-game__analysis-button" data-my-relay @click="watchOwnRelay">中継で振り返る</button>
@@ -3428,6 +3439,7 @@
       :asset-base-url="assetBaseUrl"
       @close="daySummaryOpen = false"
     />
+    <LessonSheet v-if="lesson.view.value" :view="lesson.view.value" :face="opponentFace" :asset-base-url="assetBaseUrl" @close="lesson.open.value = false" @play="lesson.start" />
     <TitleDaySheet v-if="kansenkiShown" mode="kansenki" :article="kansenkiShown" @close="kansenkiShown = null" />
 
     <!--
@@ -4105,6 +4117,9 @@ import {
 import { canSendPlayStats, loadPlayStatsOptOut, recordPlayStat, savePlayStatsOptOut } from "../../core/save/play-stats.mjs";
 import { FEEDBACK_TEXT, canSendFeedback } from "../../core/save/feedback.mjs";
 import { type PracticeDrill, type PracticeStep, recommendPlay, resultNextStep as resultNextStepFor, tournamentInvite } from "../../core/home/play-coach.mjs";
+import { useOpponentMemory } from "../../composables/match/useOpponentMemory";
+import { useLessonPoint } from "../../composables/match/useLessonPoint";
+import { gameLabel } from "../../core/events/opponent-memory.mjs";
 import { counterKey, counterStyle, loadCounterKey, ryuoNextPlan, ryuoNextSeasonPlan, saveCounterKey } from "../../core/events/ryuo/ryuo-next.mjs";
 import { meijinNextPlan, meijinNextSeasonPlan, pickEventPlan } from "../../core/events/meijin-next.mjs";
 import {
@@ -4188,6 +4203,7 @@ const GoninSheet = lazyScreen(() => import("../events/GoninSheet.vue"));
 const TodayMatchSheet = lazyScreen(() => import("../events/TodayMatchSheet.vue"));
 const JunniTable = lazyScreen(() => import("../events/JunniTable.vue"));
 const TeamPeekSheet = lazyScreen(() => import("./TeamPeekSheet.vue"));
+const LessonSheet = lazyScreen(() => import("../events/LessonSheet.vue"));
 const OpeningMaker = lazyScreen(() => import("./OpeningMaker.vue"));
 const ShogiOpeningDex = lazyScreen(loadOpeningDex);
 const ShogiReferenceDex = lazyScreen(loadReferenceDex);
@@ -5906,6 +5922,7 @@ const cpuDisplayName = computed(() => {
     const level = ryuoOpponent.value.level ?? cpuStrengthLevel();
     return level === undefined || level === null ? `${ryuoOpponent.value.name} ${rank}` : `${ryuoOpponent.value.name} ${rank} Lv.${level}`;
   }
+  if (lesson.practice.value) return `${lesson.practice.value.name}（感想戦） Lv.${lesson.practice.value.level ?? ""}`;
   if (ryuoCounterOpponent.value) {
     return `${ryuoCounterOpponent.value.name} ${ryuoCounterOpponent.value.dan}（対策） Lv.${ryuoCounterOpponent.value.level}`;
   }
@@ -6609,6 +6626,7 @@ function writeTournamentKansenki(win: boolean, plies: number, reason = "") {
     moves: [...moveHistory], initialSfen: matchInitialSfen.value, reason, seed: `${game.opponentId}:${Date.now()}`,
     oversights: Object.entries(cpuNotes).filter(([, notes]) => notes?.length).map(([ply]) => Number(ply)),
     opponentDan: opponent?.dan ?? "", opponentStyle: opponent?.style?.label ?? "",
+    studyText: opponentMemory.article(win, { user: playerDisplayName(playerName.value), opponent: ryuoOpponent.value?.name ?? "相手" }),
   };
   if (!stage?.twoDay || !day) {
     // 番勝負(三番勝負など)のときだけ星を書く。ふつうの1局は、節目の言葉(「6組優勝」など)を書く。
@@ -6742,7 +6760,7 @@ const resultPresentation = computed(() => {
   }
   const playerWon = result.value.winner === humanColor.value;
   // 負けたときは責めずに次にすることを、指し直して勝ったときは何を越えたかを一言添える。
-  const retried = learningStartLabel.value === RETRY_START_LABEL;
+  const retried = [RETRY_START_LABEL, LESSON_START_LABEL].includes(learningStartLabel.value);
   return playerWon
     ? { tone: "victory", title: "勝利", cheer: retried ? "さっきの分かれ道、今度は越えたね！" : finishInsightLine, ...common }
     : { tone: "defeat", title: "敗北", cheer: "どこで分かれたか、いっしょに見てみよう。", ...common };
@@ -7590,6 +7608,7 @@ function restoreMatchTally(saved: unknown, plies: number) {
   ryuoCpuMoves = tally.cpuMoves;
   readOut.restore(tally.readOut, plies);
   partnerHelp.restore(tally.partnerHelp);
+  opponentMemory.restore(tally.study, plies);
   matchTipsUsed.value = tally.tips;
   for (const { id } of tally.tips) tipMomentsFired.add(id);
 }
@@ -7643,7 +7662,8 @@ onBeforeUnmount(() => {
  */
 function recordPartnerOutcome(matchResult: MatchResult, outcome: string) {
   partnerResult.value = null;
-  if (normalizedMode.value !== "cpu" || researchMatch.value || tutorialMatch.value) return;
+  // 感想戦の指し直しは、大会の1局の続きなので、絆に数えない(docs/design/opponent-memory-design.mdの10章)。
+  if (normalizedMode.value !== "cpu" || researchMatch.value || tutorialMatch.value || lesson.practice.value) return;
   const store = browserStorage();
   let state = loadPartner(store);
   if (ryuoOpponent.value?.story === HANANE) state = meetPartners(state, { playedHanane: true }).state;
@@ -9304,6 +9324,7 @@ function startRyuoMatch() {
   };
   resetTitleDay();
   ryuoCpuMoves = [];
+  opponentMemory.begin();
   matchStarted.value = true;
   pregameOpen.value = false;
   scheduleDeferredCoachPortraitPreload();
@@ -9313,13 +9334,15 @@ function startRyuoMatch() {
   startPresence();
   // 大一番とタイトル戦は、開幕の札とやこび姫の一言で始める。ふだんの1局は、相手の棋風と特殊能力から戦い方を一言。
   // 相手が育てた弟子なら、棋風より先に弟子だと言う(docs/design/disciple-mode-design.mdの32章)。
-  const opponentLine = discipleMatchAdvice(opponent) ?? opponentStyleAdvice(opponent.character, opponent.name);
+  const opponentLine = discipleMatchAdvice(opponent) ?? opponentMemory.opening(opponentStyleAdvice(opponent.character, opponent.name));
   if (event === "pair") greetPair();
   // 今週のお祭りは週の決まりのコツ、五人抜きはくせの利用の仕方。局面を付けずに順番待ちへ渡し、相手が先に指しても6秒は見せる。
   else if ((event === "weekly" || event === "gonin") && stage?.coachLine && coachLevel.value !== "off") coachAdviceScheduler.present({ key: `${event}-start`, text: stage.coachLine });
   else if (cutStart && coachLevel.value !== "off") guideText.value = PRO_YEAR_CUT_LINE;
   else if (stage?.coachLine && coachLevel.value !== "off") guideText.value = stage.coachLine;
   // 最初の形勢の一言に上書きされないよう、助言の順番待ちを通して6秒は見せる。
+  // 研究の一言は局面の話ではないので、局面を付けない(後手番で、相手の初手のすぐあとに消えないように)。
+  else if (opponentLine && coachLevel.value !== "off" && opponentLine.key.startsWith("strategy-research")) coachAdviceScheduler.present(opponentLine);
   else if (opponentLine && coachLevel.value !== "off") showCoachAdvice(opponentLine);
   // 相棒の一言は、相手の棋風の一言のあとに出す(開幕の札の一言・勝負どころから指す一言は押しのけない)。
   if (event !== "pair" && !cutStart && !stage?.coachLine) greetPartner(true);
@@ -9363,7 +9386,7 @@ function startEventCounter(event: "ryuo" | "meijin") {
     cpuBishopPreference.value = "";
     cpuRookPreference.value = "";
     cpuTempoPreference.value = "";
-    const style = counterStyle(pending.opponent ?? opponent, color)?.style ?? null;
+    const style = counterStyle(pending.opponent ?? opponent, color, pending)?.style ?? null;
     cpuStrategyDetailsOpen.value = Boolean(style);
     if (style) {
       cpuDetailedStrategy.value = style.strategy;
@@ -10094,6 +10117,7 @@ function resetTournamentWorld() {
   saveRoster(browserStorage(), ryuoRoster.value);
   saveOshi(browserStorage(), null);
   ryuoOshi.value = null;
+  opponentMemory.forget();
   // 羽音との因縁(案C)も、作り直した世界の対戦成績と一緒に最初から。
   hananeRivalry.value = emptyRivalry();
   saveRivalry(browserStorage(), hananeRivalry.value);
@@ -10360,6 +10384,69 @@ const tournamentHosts: { [event in TournamentEvent]: TournamentHost } = {
   weekly: { state: () => weeklyFestival.state.value, view: () => weeklyFestival.state.value.run, save: weeklyFestival.save, recorded: noteWeeklyStamps },
   gonin: { state: () => gonin.state.value, view: () => gonin.state.value.run, save: gonin.save, recorded: noteGonin },
 };
+
+/** 覚えている棋士(docs/design/opponent-memory-design.md)。竜王戦・名人戦・今日の対局の相手が、前の対局の形を研究してくる。 */
+const opponentMemory = useOpponentMemory({
+  storage: browserStorage,
+  seasons: {
+    ryuo: { season: () => ryuoSeason.value, save: (pending) => tournamentHosts.ryuo.save({ ...ryuoSeason.value, pending }) },
+    meijin: { season: () => meijinSeason.value, save: (pending) => tournamentHosts.meijin.save({ ...meijinSeason.value, pending }) },
+    today: { season: () => todayMatch.state.value?.run, save: (pending) => todayMatch.save({ ...todayMatch.state.value, run: { ...todayMatch.state.value.run, pending } }) },
+  },
+  game() {
+    const event = ryuoGame.value && !ryuoGame.value.practice ? tournamentEventOf(ryuoGame.value.event) : null;
+    return ryuoGame.value && (event === "ryuo" || event === "meijin" || event === "today") ? { event, opponentId: ryuoGame.value.opponentId, outcome: ryuoGame.value.outcome } : null;
+  },
+  color: () => playerColorKey.value,
+  sfen: () => currentSfen.value,
+  plies: () => moveHistory.length,
+  formation: () => formationState.value,
+  standard: () => matchInitialSfen.value === STANDARD_SFEN,
+  rosterName: (id) => ryuoRoster.value?.players?.[id]?.name,
+  // 局面を付けずに順番待ちへ渡す(相手が続けて指しても、読めるだけ残る)。
+  say: (advice) => { if (coachLevel.value !== "off") coachAdviceScheduler.present(advice); },
+});
+
+/** 負けた相手に教わる感想戦(docs/design/opponent-memory-design.mdの7〜11章)。覚えている棋士と同じ3つの大会で、負けた1局だけ。 */
+const lesson = useLessonPoint({
+  resultOpen: () => resultDialogOpen.value,
+  game() {
+    const game = ryuoGame.value;
+    const lost = game && !game.practice && Boolean(result.value?.winner) && result.value?.winner !== humanColor.value;
+    const event = lost ? tournamentEventOf(game.event) : null;
+    if (!game || (event !== "ryuo" && event !== "meijin" && event !== "today")) return null;
+    return { event, opponentId: game.opponentId, label: gameLabel({ event, label: game.label }), opponent: ryuoOpponent.value, color: playerColorKey.value, moves: [...moveHistory], rates: gameRates };
+  },
+  compact: () => props.mobile || uiLayout.value !== "wide",
+  sfenAt: (ply) => recordAndFormationsFromMoves(matchInitialSfen.value, moveHistory.slice(0, ply), hiraganaFormationMaster).nextRecord.position.sfen,
+  async read(ply, played, { nodes, maxTimeMs }) {
+    await initializeEngine();
+    if (!engine || !engineReady.value) return null;
+    const position = enginePositionAt(ply);
+    engine.setPosition(played ? `${position}${position.includes(" moves ") ? "" : " moves"} ${played}` : position);
+    engine.applyStrengthOptions({ multiPv: 1 });
+    const { value: search, interrupted } = await assistSearchControl.run(() => engine!.go({ nodes, maxTimeMs }));
+    const best = interrupted ? null : search.candidates.find(({ rank }) => rank === 1);
+    return best ? { score: best.score as EngineEvaluation | undefined, pv: best.pv ?? [] } : null;
+  },
+  enqueue: (task) => { dedicatedCoachQueue = dedicatedCoachQueue.catch(() => undefined).then(task); },
+  stop: () => { if (assistSearchControl.interrupt()) engine?.stop(); },
+  learned(id, taught) {
+    if (ryuoOpponent.value?.name === ryuoRoster.value?.players?.[id]?.name) opponentMemory.teach(id, taught);
+  },
+  board: () => pendingPlayed,
+  play(practice) {
+    openPregame();
+    settingsBeforePractice = captureMatchSettings();
+    void initializeEngine();
+    matchKind.value = "learning";
+    learningStartType.value = "standard";
+    searchNodes.value = CPU_STRENGTH_PRESETS.find(({ level }) => level === practice.level)?.value ?? DEFAULT_STRENGTH_VALUE;
+    lesson.practice.value = practice;
+    startPositionMatch(practice.sfen, practice.color, LESSON_START_LABEL);
+  },
+});
+const lessonBackLabel = computed(() => (lesson.practice.value?.event === "today" ? "ホームへ戻る" : lesson.practice.value?.event === "meijin" ? "名人戦へ戻る" : "竜王戦へ戻る"));
 
 /** ペア将棋を始める(シートの「1局指す」「ペア杯に出る」)。中断した対局があれば、先に確かめる。 */
 function startPair(kind: "single" | "cup", partner: string) {
@@ -10821,8 +10908,10 @@ const RETRY_START_LABEL = "敗着の前から";
 const ENDGAME_START_LABEL = "終盤戦";
 /** 名場面の札から指した対局の開始局面の名前。「もう一局」で同じ場面から始め直す目印にもする(docs/design/highlight-card-design.mdの4-3)。 */
 const HIGHLIGHT_START_LABEL = "名場面から";
+/** 感想戦で相手に教わった局面からの対局の、開始局面の名前(docs/design/opponent-memory-design.mdの10章)。 */
+const LESSON_START_LABEL = "感想戦から";
 /** 途中の局面から何度でも指せる練習か。大会の1局は、札が同じ「終盤戦」でも(今週のお祭りの終盤戦の週)練習にしない。 */
-const practiceStart = () => matchKind.value !== "tournament" && [RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL].includes(learningStartLabel.value);
+const practiceStart = () => matchKind.value !== "tournament" && [RETRY_START_LABEL, ENDGAME_START_LABEL, HIGHLIGHT_START_LABEL, LESSON_START_LABEL].includes(learningStartLabel.value);
 
 /**
  * タイトル画面の「終盤戦」。名局の終盤の局面から、おすすめの強さのCPUとすぐ1局指す(core/match/endgame-start.mjs)。
@@ -12428,6 +12517,7 @@ const screens = createScreenStack([
   { id: "seal-confirm", on: "match", open: () => Boolean(sealConfirm.value), back: () => { sealConfirm.value = null; } },
   // 休憩の画面は、段を進める(対局から離れない。docs/design/seal-break-design.mdの2-3)。
   { id: "seal-break", on: "match", open: () => sealBreakShown.value, back: () => { sealBreakView.value?.goBack(); } },
+  { id: "lesson", on: "match", open: () => lesson.open.value, back: () => { lesson.open.value = false; } },
   { id: "kansenki", on: "match", open: () => Boolean(kansenkiShown.value), back: () => { kansenkiShown.value = null; } },
   { id: "talk", on: "match", open: () => talkOpen.value, back: () => { talkOpen.value = false; } },
   { id: "day-summary", on: "match", open: () => daySummaryOpen.value, back: () => { daySummaryOpen.value = false; } },
@@ -12544,6 +12634,8 @@ function openPregame() {
   discardPersistedMatch();
   ryuoGame.value = null;
   ryuoCounter.value = null;
+  opponentMemory.clear();
+  lesson.clear();
   // 大会の対局準備はないので、対局準備を開くときは通常対局へ戻す。
   if (matchKind.value === "tournament") matchKind.value = "normal";
   suspendedMatch.value = null;
@@ -12817,6 +12909,7 @@ function persistMatchState() {
     suspended: suspendedMatch.value !== null,
     ryuoGame: ryuoGame.value,
     ryuoCounter: ryuoCounter.value,
+    lesson: lesson.snapshot(),
     tutorial: tutorialMatch.value,
     settingsBeforeTutorial: tutorialMatch.value ? settingsBeforeTutorial : null,
     // 棋力測定の対局は、中断・リロードのあとも測定のまま続ける(持ち越した手と、測定の前の設定も残す)。
@@ -12868,7 +12961,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
-    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot() }),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot(), study: opponentMemory.snapshot() }),
   });
 }
 
@@ -12898,6 +12991,7 @@ function restoreLearningSettings(snapshot: { [key: string]: any }) {
     && (savedCounter.event === "meijin" ? meijinSeason.value : ryuoSeason.value)?.players?.[savedCounter.opponentId]
     ? { event: savedCounter.event === "meijin" ? "meijin" : "ryuo", opponentId: savedCounter.opponentId, label: String(savedCounter.label ?? ""), key: String(savedCounter.key ?? "") }
     : null;
+  lesson.restore(matchKind.value === "learning" ? snapshot.lesson : null);
   // 保存時の開始局面で棋譜を再生する。不正なSFENは復元全体を取り消す。
   const startSfen = typeof snapshot.startSfen === "string" ? snapshot.startSfen : props.initialSfen;
   createGameRecord(startSfen);
@@ -14998,6 +15092,8 @@ function finish(matchResult: MatchResult) {
       resultRevealTimer = setTimeout(revealResult, Math.max(FINISH_STAMP_MS, finishFxMs));
     }
   });
+  // 相手が覚える記録も、期を記録する前に(覚えている棋士。docs/design/opponent-memory-design.md)。
+  if (tournamentFinish) finishStep(() => opponentMemory.noteFinish(outcome === "win"));
   // 詰ませて勝ったら、最後の寄せを数える(期を記録すると、相手と回戦が次の局に変わるので、その前に)。
   finishMate.value = tournamentFinish && !pairGame.value && outcome === "win" && matchResult.reason === "checkmate" ? finishStep(() => noteMateFinish()) : null;
   lastMyRelayKey.value = tournamentFinish && !pairGame.value ? finishStep(() => saveOwnGame(matchResult)) ?? "" : "";
@@ -15312,6 +15408,7 @@ function undoTurn() {
     highlights.trim(moveHistory.length);
     greeting.trim(moveHistory.length);
     readOut.undo();
+    opponentMemory.trim(moveHistory.length);
   }
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
   if (!reviewMode.value) undosRemaining.value -= 1;
@@ -15865,8 +15962,9 @@ async function scheduleCpuMove() {
       });
       // 竜王戦の相手は、棋風と、この場面で働く特徴を強さ設定に反映する(探索の前は探索量、探索のあとは手の選び方)。
       const baseStrength = getStrengthSearchSettings(searchNodes.value);
-      // 対策の練習対局でも、相手の棋風と特徴で指す。
-      const cpuCharacter = pairMatch.rival.value ? pairMatch.rival.value.character ?? null : ryuoGame.value ? ryuoOpponent.value?.character ?? null : ryuoCounterOpponent.value?.character ?? null;
+      // 対策の練習対局でも、相手の棋風と特徴で指す。前の対局を研究してきた相手は、当たり外れを序盤の手に反映する。
+      opponentMemory.observe();
+      const cpuCharacter = opponentMemory.tune(pairMatch.rival.value ? pairMatch.rival.value.character ?? null : ryuoGame.value ? ryuoOpponent.value?.character ?? null : (lesson.practice.value ?? ryuoCounterOpponent.value)?.character ?? null);
       // 持ち時間の重圧(残りが少ない・秒読み・長考)も、棋風と同じつまみで効かせる。棋風のない相手は、空の棋風で重圧だけ。
       const clockPressure = cpuClock ? { pressure: cpuClock.pressure, short: cpuClock.short } : null;
       const strengthCharacter = cpuCharacter ?? (clockEffect(clockPressure) ? NO_CHARACTER : null);
@@ -16356,6 +16454,7 @@ function resign() {
 /** 検討を終えるボタンの文字。押すと行く先を書く(completeReview・leaveFinishedMatchと同じ分かれ方)。 */
 const reviewCompleteLabel = computed(() => {
   if (tutorialMatch.value?.report) return "完了して教室へ";
+  if (props.showHome && lesson.practice.value) return `完了して${lessonBackLabel.value.replace(/戻る$/, "")}`;
   if (props.showHome && ryuoGame.value) return ({ meijin: "完了して名人戦へ", shoreikai: "完了して奨励会へ", kenshukai: "完了して研修会へ", team: "完了して団体戦へ", "pro-year": "完了して棋士の1年へ", today: "完了してホームへ", pair: "完了してペア将棋へ", weekly: "完了してお祭りへ", gonin: "完了して五人抜きへ" } as { [key: string]: string })[ryuoGame.value.event ?? ""] ?? "完了して竜王戦へ";
   return props.showHome ? "完了してホームへ" : "完了して対局準備へ";
 });
@@ -16383,10 +16482,14 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   const backToPair = !toHome && props.showHome && ryuoGame.value?.event === "pair";
   const backToWeekly = !toHome && props.showHome && weeklyGame.value;
   const backToGonin = !toHome && props.showHome && goninGame.value;
-  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value) && !todayGame.value && !backToPair && !backToWeekly && !backToGonin;
-  const backEvent = ryuoGame.value?.event;
+  // 感想戦の指し直しも、元の大会の対局と同じ出口へ(中継ボード・節目・賞状を飛ばさない)。
+  const taught = lesson.practice.value;
+  const today = Boolean(todayGame.value) || taught?.event === "today";
+  const backToTournament = !toHome && props.showHome && Boolean(ryuoGame.value || taught) && !today && !backToPair && !backToWeekly && !backToGonin;
+  const backEvent = taught?.event ?? ryuoGame.value?.event;
+  const backBoard = taught ? taught.board as PlayedBoard | null : pendingPlayed;
   // あそぶのタブから始めていても、札の見えるホームのタブへ。
-  if (todayGame.value) homeTab.value = "home";
+  if (today) homeTab.value = "home";
   stopGuidedReview();
   openPregame();
   if (props.showHome) openHome();
@@ -16394,7 +16497,7 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   if (backToWeekly) weeklyFestival.open();
   if (backToGonin) gonin.open();
   // 大会の画面へ戻るときだけ、同じ回戦の中継ボードを開く(ほかへ行くなら、回戦は先に決まった結果のまま)。
-  playedBoard.value = backToTournament ? pendingPlayed : null;
+  playedBoard.value = backToTournament ? backBoard : null;
   pendingPlayed = null;
   if (backToTournament) {
     tournamentStartAt.value = backEvent === "meijin" || backEvent === "shoreikai" || backEvent === "kenshukai" || backEvent === "team" || backEvent === "pro-year" ? backEvent : "season";
@@ -16405,6 +16508,7 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
 
 function enterAnalysisMode(message = "棋譜を一緒に振り返ってみよう！") {
   if (cpuTimer) clearTimeout(cpuTimer);
+  lesson.cancel();
   cancelPlayerIdleAdvice();
   coachAdviceScheduler.reset();
   reviewCpuGeneration += 1;
