@@ -743,6 +743,12 @@ async function seeTournamentResult(walk, place = '結果') {
   await leaveResult(walk);
 }
 
+/** 何局か指した人にする。はじめの2局の結果の窓には、1局の名前や知らせを出さない(first-play-design.mdの14章)。 */
+async function seedPlayed(walk) {
+  await walk.page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 3, rating: 210, games: 7, wins: 3, losses: 4, draws: 0, history: [], events: {} })), `${PREFIX}player-rating`);
+  await walk.page.reload();
+}
+
 /** 1手だけ指す(playTurnは最後に待ったをして0手に戻る。0手の対局は中継に残らない)。 */
 async function playMove(walk) {
   const { value } = await walk.snapshotOf();
@@ -884,6 +890,7 @@ const ROUTES = {
 
   /** 1局の山場と名前: しのいだ・逆転の帯 → 逆転の1局を詰ませる → 名前の付いた結果の窓 → 画像 → リロードしても同じ名前。 */
   async 山場(walk) {
+    await seedPlayed(walk);
     await walk.enter('play', '[data-play-match]', '~自由対局');
     await walk.tap('.shogi-game__pregame-start', { must: true });
     await walk.wait(3200);
@@ -913,6 +920,7 @@ const ROUTES = {
 
   /** 大会の結果の窓でも、逆転の1局の名前・観戦記・画像が同じ名前になるか(竜王戦の1局目)。 */
   async 大会の山場(walk) {
+    await seedPlayed(walk);
     await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
     await seeEntry(walk, 'ryuo');
     await walk.tap('[data-tournament-play]', { must: true, wait: 900 });
