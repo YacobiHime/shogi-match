@@ -1,7 +1,8 @@
 /**
  * 表示のLvごとの、人間らしい手の選び方の値(docs/design/cpu-human-model-design.mdの17章)。
  *
- * 強さは、置きかえる前の同じLvと自己対局で五分になる値にする(docs/results/difficulty-calibration.md)。変えるのは指し方だけ。
+ * 強さは、いちばん下(Lv1)から藤井聡太並み(Lv50)までが、自己対局で1Lvあたり約74点の等しい間隔になるようにする
+ * (docs/results/difficulty-calibration.mdの「1Lvの差をそろえる」。Lv45から上はstrength-settings.mjsのsource)。
  * ratingは、予測のモデルに渡す棋力(将棋倶楽部24のレーティングの尺度)。資料がある0〜2900より下は、同じ向きに伸ばした値。
  * 確率で抽選して指すと、その棋力の人より弱くなるので、名前の段級位のレーティングとは一致しない。
  */
@@ -19,25 +20,32 @@ export const POLICY_TABLE = Object.freeze([
   { level: 0, rating: -2050, focus: 0.4, greedy: 1.4, checks: 1.6, unaware: 3 },
   { level: 1, rating: -1750, focus: 0.6, greedy: 1.4, checks: 1.6, unaware: 2 },
   { level: 3, rating: -1750, focus: 0.9, greedy: 0.7, checks: 0.7, unaware: 1 },
-  { level: 4, rating: -2000 },
-  { level: 9, rating: -1730 },
-  { level: 12, rating: -1420 },
-  { level: 17, rating: -1180 },
-  { level: 22, rating: -760 },
-  { level: 24, rating: -380 },
-  { level: 27, rating: 200, tau: 2000, nodes: 500 },
-  { level: 31, rating: 550, tau: 1300, nodes: 900 },
-  { level: 35, rating: 1300, tau: 450, nodes: 2500 },
-  { level: 39, rating: 2350, tau: 80, nodes: 28000 },
-  { level: 44, rating: 2800, tau: 28, nodes: 170000 },
+  { level: 4, rating: -1790 },
+  { level: 5, rating: -1750 },
+  { level: 8, rating: -1550 },
+  { level: 12, rating: -1250 },
+  { level: 13, rating: -1120 },
+  { level: 15, rating: -880 },
+  { level: 17, rating: -590 },
+  { level: 21, rating: 70 },
+  { level: 22, rating: 180 },
+  { level: 23, rating: 250, tau: 1890, nodes: 540 },
+  { level: 24, rating: 325, tau: 1720, nodes: 620 },
+  { level: 27, rating: 790, tau: 930, nodes: 1240 },
+  { level: 30, rating: 1255, tau: 480, nodes: 2350 },
+  { level: 32, rating: 1580, tau: 285, nodes: 4700 },
+  { level: 36, rating: 2050, tau: 132, nodes: 14000 },
+  { level: 38, rating: 2360, tau: 78, nodes: 29000 },
+  { level: 41, rating: 2590, tau: 46, nodes: 72000 },
+  { level: 44, rating: 2785, tau: 29, nodes: 160000 },
 ].map((row) => Object.freeze(row)));
 
 /** 大会の棋士は、いちばん下でも「小学生の初心者」(覚えたての子供にはしない)。このLvより下では、子供らしさのない値を使う。 */
 /** @type {readonly Readonly<PolicyRow>[]} */
 export const GROWN_TABLE = Object.freeze([
-  { level: 0, rating: -2200 },
-  { level: 4, rating: -2000 },
-  { level: 9, rating: -1730 },
+  { level: 0, rating: -2020 },
+  { level: 1, rating: -1950 },
+  { level: 4, rating: -1790 },
 ].map((row) => Object.freeze(row)));
 
 /** Lvの帯の人物像。対局準備の強さのシートの見出しに使う。 */
