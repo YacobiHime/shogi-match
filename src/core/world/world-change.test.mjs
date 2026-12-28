@@ -35,10 +35,10 @@ describe('大会の途中で難易度を変える(11章)', () => {
     expect(currentDifficulty(harder)).toBe(11);
   });
 
-  it('本物の世界へ変えると、善彦はLv49', () => {
+  it('本物の世界へ変えると、善彦はLv50', () => {
     const season = season0(20);
     const real = retuneSeasonWorld(season, { difficulty: 99, world: REAL_WORLD, userLevel: 20 });
-    for (const player of others(real)) if (player.story === YOSHIHIKO) expect(player.level).toBe(49);
+    for (const player of others(real)) if (player.story === YOSHIHIKO) expect(player.level).toBe(50);
   });
 
   it('奨励会・研修会・団体戦・棋士の1年: 設定と次の相手のLvを直す', () => {

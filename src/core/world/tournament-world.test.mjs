@@ -29,8 +29,8 @@ describe('世界の物差し(docs/design/tournament-strength-spread-design.md)',
     expect(userWins(level, GROUP_MEAN_RATING[1], world)).toBeLessThan(0.5);
     expect(userWins(level, 2130, world)).toBeGreaterThan(0.12);
     expect(userWins(level, 2130, world)).toBeLessThan(0.25);
-    // 指すLvは整数で、Lv1〜49に収める。プレイヤーのレーティングは、同じ物差しの逆。
-    expect(worldCpuLevel(2130, 48)).toBe(49);
+    // 指すLvは整数で、Lv1〜50に収める。プレイヤーのレーティングは、同じ物差しの逆。
+    expect(worldCpuLevel(2130, 48)).toBe(50);
     expect(worldCpuLevel(900, 1)).toBe(1);
     expect(worldExactLevel(worldRating(23.4, world), world)).toBeCloseTo(23.4, 1);
   });
@@ -90,8 +90,8 @@ describe('難易度の目安と本物の世界(docs/design/tournament-strength-s
     expect(worldCpuLevel(GROUP_MEAN_RATING[6], REAL_WORLD, 870)).toBe(45);
     expect(worldCpuLevel(GROUP_MEAN_RATING[5], REAL_WORLD)).toBe(46);
     expect(worldCpuLevel(GROUP_MEAN_RATING[1], REAL_WORLD)).toBe(47);
-    expect(worldCpuLevel(1950, REAL_WORLD)).toBe(48);
-    expect(worldCpuLevel(2130, REAL_WORLD)).toBe(49);
+    expect(worldCpuLevel(1950, REAL_WORLD)).toBe(49);
+    expect(worldCpuLevel(2130, REAL_WORLD)).toBe(50);
     expect(worldCpuLevel(870, REAL_WORLD)).toBe(26);
     expect(worldCpuLevel(1150, REAL_WORLD)).toBe(33);
     // 上の組ほど強い。プレイヤーのレーティングは、同じ物差しの逆。
@@ -135,7 +135,7 @@ describe('難易度の目安と本物の世界(docs/design/tournament-strength-s
     expect(options.at(-1).description).toContain('実際の大会と同じ強さ。6組 奨励会三段〜竜王 藤井聡太並み');
     // 数字は「程度」を除いた段級位の名前で言う。
     expect(levelGradeName(25)).toBe('アマ初段');
-    expect(levelGradeName(49)).toBe('藤井聡太並み');
+    expect(levelGradeName(50)).toBe('藤井聡太並み');
     expect(difficultyName(REAL_DIFFICULTY)).toBe('本物');
     expect(difficultyName(9)).toBe('9');
     // いつもの世界の番号には「いつもの世界」。

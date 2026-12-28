@@ -86,12 +86,13 @@ describe('scales and difficulty', () => {
     for (const difficulty of [1, 2]) expect(groupMeanLevel(6, difficulty)).toBe(1);
     expect(groupMeanLevel(6, 3)).toBeCloseTo(4);
     expect(groupMeanLevel(6, 4)).toBeCloseTo(8);
-    expect(groupMeanLevel(1, 14)).toBe(49);
+    expect(groupMeanLevel(1, 14)).toBe(50);
     for (let difficulty = 2; difficulty <= 14; difficulty += 1) {
       expect(groupMeanLevel(1, difficulty)).toBeGreaterThanOrEqual(groupMeanLevel(1, difficulty - 1));
     }
     expect(recommendedDifficulty(Math.round(ladderLevelFromOld(30)))).toBe(7);
     expect(recommendedDifficulty(49)).toBe(11);
+    expect(recommendedDifficulty(50)).toBe(12);
     expect(groupMeanLevel(6, recommendedDifficulty(34), 34)).toBe(32);
   });
 
@@ -609,20 +610,20 @@ describe('速報のために同じ回戦を先に決める(docs/design/tournamen
 });
 
 describe('本物の世界の期(docs/design/tournament-strength-spread-design.mdの9章)', () => {
-  it('棋士は奨励会三段〜タイトル保持者の強さ、天鷺善彦はいつも藤井聡太並み(Lv49)', () => {
+  it('棋士は奨励会三段〜タイトル保持者の強さ、天鷺善彦はいつも藤井聡太並み(Lv50)', () => {
     const roster = createRoster({ seed: 3 });
     addStoryMembers(roster, { userGroup: 6, fresh: true });
     const fatherId = storyMemberId(roster, YOSHIHIKO);
     roster.players[fatherId].rating = 1800;
     const father = seasonPlayerOf(roster, fatherId, { difficulty: REAL_DIFFICULTY, world: REAL_WORLD });
-    expect(father.level).toBe(49);
+    expect(father.level).toBe(50);
     const others = Object.values(roster.players).filter((member) => member.group >= 1 && member.group <= 5 && !member.story);
     for (const member of others.slice(0, 20)) {
       const level = seasonPlayerOf(roster, member.id, { difficulty: REAL_DIFFICULTY, world: REAL_WORLD }).level;
       expect(level).toBeGreaterThanOrEqual(44);
-      expect(level).toBeLessThanOrEqual(49);
+      expect(level).toBeLessThanOrEqual(50);
     }
     // ほかの世界では、善彦もほかの棋士と同じく世界の物差しのまま。
-    expect(seasonPlayerOf(roster, fatherId, { difficulty: 9, world: 20 }).level).toBeLessThan(49);
+    expect(seasonPlayerOf(roster, fatherId, { difficulty: 9, world: 20 }).level).toBeLessThan(50);
   });
 });

@@ -49,14 +49,14 @@ describe('大会のおすすめの強さ', () => {
   });
 
   it('手動で番号を上げると強く、下げると弱くなり、おすすめと逆転しない', () => {
-    for (let level = 1; level <= 49; level += 0.5) {
+    for (let level = 1; level <= 50; level += 0.5) {
       for (let rating = 800; rating <= 2500; rating += 50) {
         let previous = 0;
         for (let difficulty = 1; difficulty <= 14; difficulty++) {
           const opponent = tournamentLevel(rating, difficulty, level);
           expect(opponent).toBeGreaterThanOrEqual(previous);
           expect(opponent).toBeGreaterThanOrEqual(1);
-          expect(opponent).toBeLessThanOrEqual(49);
+          expect(opponent).toBeLessThanOrEqual(50);
           previous = opponent;
         }
       }
