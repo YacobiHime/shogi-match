@@ -48,7 +48,7 @@ export const PERSONA_BANDS = Object.freeze([
   { label: '地区大会の上位', from: 25, to: 30 },
   { label: '県大会の中堅', from: 31, to: 33 },
   { label: '県大会優勝〜全国大会', from: 34, to: 44 },
-  { label: 'プロ', from: 45, to: 49 },
+  { label: 'プロ', from: 45, to: 50 },
 ].map((band) => Object.freeze(band)));
 
 /** 人間らしい手の選び方を使う、いちばん上のLv。ここより上(プロの道と藤井聡太並み)は、エンジンの読みで指す。 */

@@ -64,13 +64,13 @@ export function lightReading(settings) {
 }
 
 /**
- * 棋士のLvの強さ設定。Lv1〜49(大会の棋士にLv0はいない)。sourceが10以下のLvはロジックAIで指す。
+ * 棋士のLvの強さ設定。Lv1〜50(大会の棋士にLv0はいない)。sourceが10以下のLvはロジックAIで指す。
  * lightは観戦用の読み(主要キャラ以外どうしの対局)。
  * @param {{ level?: number | null }} player
  * @param {{ light?: boolean }} [options]
  */
 export function engineStrength(player, { light = false } = {}) {
-  const level = clamp(Math.round(Number(player?.level) || 1), 1, 49);
+  const level = clamp(Math.round(Number(player?.level) || 1), 1, 50);
   const preset = CPU_STRENGTH_PRESETS.find((entry) => entry.level === level) ?? CPU_STRENGTH_PRESETS.at(-1);
   const settings = grownStrength(getStrengthSearchSettings(preset.value));
   return { level, skill: preset.skill, settings: light ? lightReading(settings) : settings, logicLevel: logicLevelOf(preset.value) };
@@ -120,7 +120,7 @@ export function engineLevel(rating, world, { light = false, base = WORLD_BASE_RA
   const table = light ? LEVEL_STRENGTH.light : LEVEL_STRENGTH.full;
   const target = levelStrength(world, table) + (rating - base);
   let best = 1;
-  for (let level = 1; level <= 49; level += 1) {
+  for (let level = 1; level <= 50; level += 1) {
     if (Math.abs(levelStrength(level, table) - target) < Math.abs(levelStrength(best, table) - target)) best = level;
   }
   return best;
@@ -142,7 +142,7 @@ export function realGameSpec(spec, { world = null } = {}) {
   if (avatar || !Number.isFinite(world)) return base;
   // 羽音の勝ち上がり補正は外した(docs/design/hanane-rival-design.mdの13章)。羽音もレーティングのまま。
   const ratingOf = (player) => Number(player.rating) || 0;
-  // 本物の世界は、プレイヤーが当たるときと同じ段級位の強さのLv(天鷺善彦は藤井聡太並みのLv49)。ほかの世界は、強さの表で当て直す。
+  // 本物の世界は、プレイヤーが当たるときと同じ段級位の強さのLv(天鷺善彦は藤井聡太並みのLv50)。ほかの世界は、強さの表で当て直す。
   const levelOf = (player) => ({
     ...player,
     level: real ? realPlayerLevel(player, ratingOf(player)) : engineLevel(ratingOf(player), /** @type {number} */ (world), { light }),
@@ -150,7 +150,7 @@ export function realGameSpec(spec, { world = null } = {}) {
   return { ...base, black: levelOf(spec.black), white: levelOf(spec.white) };
 }
 
-/** 本物の世界で棋士が指すLv。天鷺善彦は、いつも藤井聡太並み(Lv49。読む量も最上位のまま)。 */
+/** 本物の世界で棋士が指すLv。天鷺善彦は、いつも藤井聡太並み(Lv50。読む量も最上位のまま)。 */
 export function realPlayerLevel(player, rating = Number(player?.rating) || 0) {
   if (player?.story === YOSHIHIKO) return MAX_CPU_LEVEL;
   return worldCpuLevel(rating, REAL_WORLD);

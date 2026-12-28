@@ -7,7 +7,7 @@ import { levelRating } from './player-rating.mjs';
 export const SKILL_PROFILE_KEY = 'yacobihime:shogi-match:skill-profile:v1';
 
 const MIN_LEVEL = 0;
-const MAX_LEVEL = 49;
+const MAX_LEVEL = 50;
 const STEP = 0.25;
 /** 勝ち負けを数える最近の対局の数(レーティングの履歴の長さと同じ)。 */
 export const PROFILE_RESULT_GAMES = 30;
@@ -138,7 +138,7 @@ const normalLog = (x, mean, sd) => -((x - mean) ** 2) / (2 * sd ** 2);
 const logistic = (x) => 1 / (1 + Math.exp(-x));
 
 /**
- * 棋力カルテの見立て。Lv0〜49の0.25刻みで、材料ごとの起こりやすさを掛け合わせ、平均を総合のLv、標準偏差を幅にする。
+ * 棋力カルテの見立て。Lv0〜50の0.25刻みで、材料ごとの起こりやすさを掛け合わせ、平均を総合のLv、標準偏差を幅にする。
  * - 勝ち負け: 1Lvの重さの候補ごとの起こりやすさを、候補の重みで平均する(重さを勝ち負けから学ぶ)。
  * - テスト・場面採点: 合わせた推定に、個人のずれを足した正規分布。
  * - 札・自己申告: 幅の中は同じ、外は裾。どれもなければ広い山。

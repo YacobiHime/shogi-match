@@ -29,18 +29,19 @@ const memoryStorage = () => {
 };
 
 describe('player rating', () => {
-  it('maps levels to ratings (24級=R30, 15級=R570, 5級=R1170, R60 per level) and back, from Lv1 to Lv49', () => {
+  it('maps levels to ratings (24級=R30, 15級=R570, 5級=R1170, R60 per level) and back, from Lv1 to Lv50', () => {
     expect(levelRating(0)).toBe(0);
     expect(levelRating(1)).toBe(30);
     expect(levelRating(10)).toBe(570);
     expect(levelRating(20)).toBe(1170);
     expect(levelRating(24)).toBe(1410);
     expect(levelRating(49)).toBe(2910);
+    expect(levelRating(50)).toBe(2970);
     expect(ratingLevel(1170)).toBe(20);
     expect(INITIAL_RATING).toBe(30);
     expect(recommendedLevel(INITIAL_RATING)).toBe(1);
     expect(recommendedLevel(levelRating(25))).toBe(25);
-    expect(recommendedLevel(99999)).toBe(49);
+    expect(recommendedLevel(99999)).toBe(50);
     // Lv0は練習相手で、勧めない・数えない。
     expect(recommendedLevel(-50)).toBe(1);
     expect(isRatedLevel(0)).toBe(false);
@@ -154,7 +155,7 @@ describe('player rating', () => {
     expect(nextRatingGoal(30)).toEqual({ label: '23級程度', level: 2, remaining: 30, percent: 50 });
     // 同じ表示名が3レベルあるアマ初段(Lv25〜27)では、Lv28のアマ二段が次の目標になる。
     expect(nextRatingGoal(1530)).toMatchObject({ label: 'アマ二段程度', level: 28, remaining: 90 });
-    expect(nextRatingGoal(2910)).toBeNull();
+    expect(nextRatingGoal(2970)).toBeNull();
     expect(gradeName('15級程度')).toBe('15級');
   });
 
@@ -271,6 +272,18 @@ describe('player rating', () => {
     // まだ対局していない人は、はじめの人と同じ24級(R30)から。知らせはない。
     storage.setItem(RATING_STORAGE_KEY, JSON.stringify({ ladder: 2, rating: 30, games: 0, wins: 0, losses: 0, draws: 0 }));
     expect(loadRatingState(storage)).toMatchObject({ rating: 30, ladderNotice: null });
+  });
+
+  it('3つ目の表(2026-10-23〜12-27)の保存は、藤井聡太並みの相手のLvだけをLv49からLv50へ移し、レーティングも知らせも変えない', () => {
+    const storage = memoryStorage();
+    const tally = { wins: 1, losses: 2, draws: 0 };
+    storage.setItem(RATING_STORAGE_KEY, JSON.stringify({
+      ladder: 3, rating: 1200, games: 6, wins: 2, losses: 4, draws: 0, levels: { 20: tally, 49: tally }, history: [{ rating: 1200, opponentLevel: 49, outcome: 'loss' }],
+    }));
+    const state = loadRatingState(storage);
+    expect(state).toMatchObject({ rating: 1200, games: 6, ladderNotice: null });
+    expect(Object.keys(state.levels)).toEqual(['20', '50']);
+    expect(state.history[0].opponentLevel).toBe(50);
   });
 
   it('moves fast after a measurement or a declaration, then settles back (docs/design/skill-measure-design.md 11章)', () => {

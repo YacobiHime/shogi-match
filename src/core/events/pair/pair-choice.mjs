@@ -9,7 +9,7 @@ import { captureSwing, exchangeGain } from '../../rules/exchange-eval.mjs';
 export const PAIR_MATE_OFFSETS = Object.freeze({ yakobihime: -1, hanane: 1, momoka: 0 });
 /** 相棒のLvの下限。いちばん弱い段でも、駒をただで捨てる相棒にはしない(D:7-2)。 */
 export const PAIR_MATE_MIN_LEVEL = 6;
-export const PAIR_MATE_MAX_LEVEL = 49;
+export const PAIR_MATE_MAX_LEVEL = 50;
 
 /** 相棒が読む候補の数と、探索量の下限・上限。下限は候補の損得を見分けるため、上限は待たせないため。 */
 export const PAIR_SEARCH = Object.freeze({ multiPv: 6, minNodes: 6000, maxNodes: 60000, maxTimeMs: 2000 });

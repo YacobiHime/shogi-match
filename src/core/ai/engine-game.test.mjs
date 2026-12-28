@@ -52,7 +52,7 @@ describe('本局(20章の段階1)', () => {
     expect(engineStrength({ level: 30 })).toMatchObject({ level: 30, logicLevel: null });
     expect(engineStrength({ level: 30 }).settings.nodes).toBeGreaterThan(0);
     expect(engineStrength({ level: 3 }).logicLevel).not.toBeNull();
-    expect(engineStrength({ level: 99 }).level).toBe(49);
+    expect(engineStrength({ level: 99 }).level).toBe(50);
     expect(engineStrength({}).level).toBe(1);
   });
 
@@ -163,8 +163,8 @@ describe('回戦の全局を本局にする(20-9)', () => {
   });
 
   it('観戦用の読みは4分の1(下限より少なくしない。下限以下の強さはそのまま)', () => {
-    const strong = engineStrength({ level: 49 }).settings;
-    const light = engineStrength({ level: 49 }, { light: true }).settings;
+    const strong = engineStrength({ level: 50 }).settings;
+    const light = engineStrength({ level: 50 }, { light: true }).settings;
     expect(light.nodes).toBe(Math.max(LIGHT_NODES_FLOOR, Math.round(strong.nodes / 4)));
     expect(light.searchThreads).toBe(1);
     const weak = engineStrength({ level: 22 }).settings;
@@ -173,7 +173,7 @@ describe('回戦の全局を本局にする(20-9)', () => {
 
   it('強さの表は強い順に並び、表の外は直線で延ばす', () => {
     for (const table of [LEVEL_STRENGTH.full, LEVEL_STRENGTH.light]) {
-      for (let level = 2; level <= 49; level += 1) expect(levelStrength(level, table)).toBeGreaterThan(levelStrength(level - 1, table));
+      for (let level = 2; level <= 50; level += 1) expect(levelStrength(level, table)).toBeGreaterThan(levelStrength(level - 1, table));
     }
     expect(levelStrength(14)).toBe(0);
     expect(levelStrength(13)).toBe(-60);
@@ -185,7 +185,7 @@ describe('回戦の全局を本局にする(20-9)', () => {
     expect(up).toBeGreaterThan(26);
     expect(Math.abs(levelStrength(up) - (levelStrength(26) + 300))).toBeLessThan(80);
     expect(engineLevel(WORLD_BASE_RATING - 5000, 26)).toBe(1);
-    expect(engineLevel(WORLD_BASE_RATING + 5000, 26)).toBe(49);
+    expect(engineLevel(WORLD_BASE_RATING + 5000, 26)).toBe(50);
   });
 
   it('本局の設定: 勝ち負けは決めない。分身の局はLvのまま、CPU同士はLvを当て直し、主要キャラがいなければ観戦用の読み', () => {
@@ -226,12 +226,12 @@ describe('本物の世界の本局(docs/design/tournament-strength-spread-design
     expect(engineStrength(spec.black, { light: spec.light }).settings.nodes).toBe(engineStrength(spec.black).settings.nodes);
   });
 
-  it('天鷺善彦は、いつも藤井聡太並み(Lv49。読む量も最上位)', () => {
+  it('天鷺善彦は、いつも藤井聡太並み(Lv50。読む量も最上位)', () => {
     const father = { id: 'p9', rating: 1700, story: YOSHIHIKO };
-    expect(realPlayerLevel(father)).toBe(49);
+    expect(realPlayerLevel(father)).toBe(50);
     const spec = realGameSpec({ ...base, white: father }, { world: REAL_WORLD });
-    expect(spec.white.level).toBe(49);
-    expect(engineStrength(spec.white).settings.nodes).toBe(engineStrength({ level: 49 }).settings.nodes);
+    expect(spec.white.level).toBe(50);
+    expect(engineStrength(spec.white).settings.nodes).toBe(engineStrength({ level: 50 }).settings.nodes);
     expect(engineStrength(spec.white).settings.searchThreads).toBe(2);
   });
 });

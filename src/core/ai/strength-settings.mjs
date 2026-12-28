@@ -11,7 +11,7 @@ export const TOP_NODES = 480000;
  * 最高技量(Lv40「藤井聡太並み」)だけの探索量とスレッド数。Lv1〜39の曲線(TOP_NODES)とは別に持つ。
  * 2026-10-02に48万から72万nodesへ1.5倍にし、2スレッドで読んで待ち時間を以前より短くした。
  */
-const TOP_LEVEL_NODES = 720000;
+const TOP_LEVEL_NODES = 540000;
 const TOP_LEVEL_THREADS = 2;
 /** これ未満の技量では、目に付く手だけを読む「視野の狭さ」で弱くする。 */
 const VISION_SKILL_END = 0.6;
@@ -237,7 +237,8 @@ const LADDER = [
   [46, 468000, 38.34, '若手プロ程度'],
   [47, 470000, 38.67, 'トッププロ程度'],
   [48, 472000, 39, 'タイトル保持者程度'],
-  [49, 480000, 40, '藤井聡太並み'],
+  [49, 476000, 39.5, 'タイトル保持者程度'],
+  [50, 480000, 40, '藤井聡太並み'],
 ];
 /** 藤井聡太並み(いちばん上)のsource。もとの校正のLv40。 */
 const TOP_SOURCE = 40;
@@ -340,7 +341,7 @@ export function getStrengthSearchSettings(preset) {
 /** 予測を使わない、エンジンとロジックだけの設定。 */
 function engineSearchSettings(preset) {
   const selected = strengthPresetFor(preset);
-  // Lv0(読まない)とLv49(藤井聡太並み。sourceがもとの校正のLv40)は、技量の曲線の両端のまま。
+  // Lv0(読まない)とLv50(藤井聡太並み。sourceがもとの校正のLv40)は、技量の曲線の両端のまま。
   if (selected.level === 0 || selected.source >= TOP_SOURCE) return searchSettingsForSkill(selected.skill);
   if (LOGIC_HYBRID_DEFAULT) return sourceLevelSettings(selected.source);
   return { ...searchSettingsForSkill(selected.skill), ...hybridSettingsForLevel(selected.source) };

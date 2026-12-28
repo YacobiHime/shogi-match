@@ -11,7 +11,7 @@ const clampLevel = (value) => Math.min(MAX_CPU_LEVEL, Math.max(0, Math.round(val
 /**
  * 竜王戦・名人戦の期の難易度を変える。棋士の写しのLvを新しい世界で付け直す。
  * 羽音の「一度負けた相手には強くなる」などの上乗せ(前のLvと前の世界の換算の差)はそのまま残す。
- * 本物の世界の善彦はいつもLv49。プレイヤー(分身でない)の物差しのレーティングも直す。
+ * 本物の世界の善彦はいつもLv50。プレイヤー(分身でない)の物差しのレーティングも直す。
  * 変えた記録を season.worldChanges に残す(記録に「途中で変えた」と出すため)。
  * @param {any} season
  * @param {{ difficulty: number, world: number, userLevel?: number, at?: number }} next

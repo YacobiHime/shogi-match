@@ -89,7 +89,7 @@ describe('コレクション', () => {
     const { state } = recordMatchCollection(createCollection(), { formations: ['本美濃'], wonLevel: 3, catalog, at: 1 });
     expect(saveCollection(storage, grantTheme(state, 'board', 'sunfish_dark'))).toBe(true);
     expect(loadCollection(storage)).toEqual({
-      ladder: 3,
+      ladder: 4,
       formations: { 本美濃: { count: 1, firstAt: 1 } },
       tesuji: {},
       levels: { 3: 1 },
@@ -160,13 +160,13 @@ describe('コレクション', () => {
     expect(albumCards(state, real, 'castle-ranging', { playable, seenAt: 300 }).find(({ label }) => label === '本美濃').isNew).toBe(false);
   });
 
-  it('Lvの壁: 入門(24級〜16級の9段)と10段ずつ4本。次の壁は、まだ勝っていないいちばん低いLv。おすすめの前後に印', () => {
+  it('Lvの壁: 入門(24級〜16級の9段)と10段ずつ(達人だけ11段)4本。次の壁は、まだ勝っていないいちばん低いLv。おすすめの前後に印', () => {
     let state = createCollection();
     for (const level of [1, 2, 3, 5]) state = recordMatchCollection(state, { wonLevel: level, catalog }).state;
     const wall = levelWall(state, { recommended: 12 });
     expect(wall.rows.map(({ label }) => label)).toEqual(['入門', '初級', '中級', '上級', '達人']);
-    expect(wall.rows.map(({ levels }) => levels.length)).toEqual([9, 10, 10, 10, 10]);
-    expect(wall.rows.at(-1).levels.at(-1).level).toBe(49);
+    expect(wall.rows.map(({ levels }) => levels.length)).toEqual([9, 10, 10, 10, 11]);
+    expect(wall.rows.at(-1).levels.at(-1).level).toBe(50);
     expect(wall.next).toBe(4);
     expect(wall.rows[0]).toMatchObject({ got: 4 });
     expect(wall.rows[1].levels.filter(({ recommended }) => recommended).map(({ level }) => level)).toEqual([11, 12, 13]);
@@ -188,7 +188,7 @@ describe('コレクション', () => {
       levels: { 12: 5, 22: 7, 23: 6, 26: 9 },
     }));
     const state = loadCollection(storage);
-    expect(state.ladder).toBe(3);
+    expect(state.ladder).toBe(4);
     // 前の15級は今の15級(Lv10)。前の五級の2つは、今の5級(Lv20)の1つにまとまる(早いほうの日付)。
     expect(state.levels[10]).toBe(5);
     expect(state.levels[20]).toBe(6);
@@ -205,7 +205,16 @@ describe('コレクション', () => {
     const storage = memoryStorage();
     storage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify({ ladder: 2, formations: {}, levels: { 1: 5, 16: 7, 40: 9 } }));
     const state = loadCollection(storage);
-    expect(state.ladder).toBe(3);
-    expect(state.levels).toEqual({ 10: 5, 25: 7, 49: 9 });
+    expect(state.ladder).toBe(4);
+    expect(state.levels).toEqual({ 10: 5, 25: 7, 50: 9 });
+  });
+
+  it('3つ目の表(2026-10-23〜12-27)の勝ったLvは、藤井聡太並み(Lv49)だけLv50へ上げる', () => {
+    const storage = memoryStorage();
+    storage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify({ ladder: 3, formations: {}, levels: { 1: 5, 48: 7, 49: 9 } }));
+    const state = loadCollection(storage);
+    expect(state.levels).toEqual({ 1: 5, 48: 7, 50: 9 });
+    saveCollection(storage, state);
+    expect(loadCollection(storage).levels).toEqual(state.levels);
   });
 });

@@ -22,7 +22,7 @@ export const PRO_RATING_SD = 145;
  */
 export const MIN_CPU_LEVEL = 1;
 /** いちばん上(藤井聡太並み)。 */
-export const MAX_CPU_LEVEL = 49;
+export const MAX_CPU_LEVEL = 50;
 
 /**
  * CPUのLv(作り直しの前の表)ごとの、自己対局のレーティング(Lv0を0とする)。表の間は直線で補い、範囲の外は端の傾きで延ばす。
@@ -94,14 +94,14 @@ export function anchorLevel(difficulty) {
 }
 
 /**
- * レーティングを、難易度でのLv(今の表、小数、Lv0〜49)に換算する。
+ * レーティングを、難易度でのLv(今の表、小数、Lv0〜50)に換算する。
  * 基準点からのレーティング差を、自己対局で同じ差になる(前の表の)Lvの差に置き換え、同じ強さの新しい表のLvへ移す。
  */
 export function exactLevelForRating(rating, difficulty) {
   return ladderLevelFromOld(levelForSelfplayRating(selfplayRating(anchorLevel(difficulty)) + (rating - ANCHOR.rating)));
 }
 
-/** 実際に指すときのCPUのLv。整数で、Lv1〜49に収める。 */
+/** 実際に指すときのCPUのLv。整数で、Lv1〜50に収める。 */
 export function ratingToLevel(rating, difficulty) {
   return clamp(Math.round(exactLevelForRating(rating, difficulty)), MIN_CPU_LEVEL, MAX_CPU_LEVEL);
 }
@@ -187,7 +187,7 @@ export function worldExactLevel(rating, world, base = WORLD_BASE_RATING, spread 
   return world + (spread * (rating - base)) / RATING_PER_LEVEL;
 }
 
-/** 世界の物差しで、実際に指すときのCPUのLv。整数で、Lv1〜49に収める。spreadは確かめ(scripts/calibrate/tournament-career-sim.mjs)で変える。 */
+/** 世界の物差しで、実際に指すときのCPUのLv。整数で、Lv1〜50に収める。spreadは確かめ(scripts/calibrate/tournament-career-sim.mjs)で変える。 */
 export function worldCpuLevel(rating, world, base = WORLD_BASE_RATING, spread = WORLD_SPREAD) {
   return clamp(Math.round(worldExactLevel(rating, world, base, spread)), MIN_CPU_LEVEL, MAX_CPU_LEVEL);
 }
@@ -210,11 +210,11 @@ export const isRealWorld = (world) => world === REAL_WORLD;
 /**
  * 本物の世界の換算の点(名簿のレーティング → Lv)。点の間は直線でつなぐ。
  * 研修会のいちばん下(R870)はアマ初段、奨励会6級(R1150)はアマ三段、奨励会1級(R1325)はアマ六段、二段(R1415)はアマ七段、
- * 6組の平均(R1450)と奨励会三段(R1490)が奨励会三段、5組から2組(R1520〜1660)が若手プロ〜トッププロ、竜王(R1950)がタイトル保持者、
+ * 6組の平均(R1450)と奨励会三段(R1490)が奨励会三段、5組から2組(R1520〜1660)が若手プロ〜トッププロ、竜王(R1950)がタイトル保持者の2つ目、
  * 天鷺善彦(R2130)が藤井聡太並み。
  */
 export const REAL_WORLD_POINTS = Object.freeze([
-  [870, 26], [1150, 33], [1325, 40], [1415, 44], [1470, 45], [1530, 46], [1700, 47], [1880, 48], [2050, 49],
+  [870, 26], [1150, 33], [1325, 40], [1415, 44], [1470, 45], [1530, 46], [1700, 47], [1880, 48], [2050, 50],
 ]);
 
 /** 本物の世界での、レーティングのLv(小数)。点の外は端のLvのまま。 */

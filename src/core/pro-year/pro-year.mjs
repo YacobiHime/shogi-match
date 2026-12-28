@@ -1486,7 +1486,7 @@ function run(state, until, rng) {
   return false;
 }
 
-/** 相手のLv(大会の世界の物差し。本物の世界の善彦はいつもLv49)。 */
+/** 相手のLv(大会の世界の物差し。本物の世界の善彦はいつもLv50)。 */
 function levelOf(state, opponent) {
   const world = Number.isFinite(state.settings?.world) ? state.settings.world : recommendedWorldLevel(state.userLevel ?? 20);
   return isRealWorld(world) && opponent.story === YOSHIHIKO ? MAX_CPU_LEVEL : worldCpuLevel(opponent.rating, world);

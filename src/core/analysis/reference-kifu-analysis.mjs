@@ -93,8 +93,8 @@ export function analysisComment(point, { moveLabel = "", names = {}, winner = ""
  * どの段も、全局面を読む(scan)→怪しい手を読み直す(review)→大事な局面を深く読む(focus)の段階解析
  * (kifu-analysis-pipeline.mjs)で読む。nodesは全局面を読むときの1局面あたりの探索量で、
  * reviewNodes・focusNodesは読み直し・深読みの探索量。「速い」は段階解析の既定の設定をそのまま使う。
- * 中くらいの「藤井聡太並み」は、全局面をCPUの最高難易度(Lv40)と同じ探索量で読む
- * (docs/results/fujii-sota-strength-calibration.md)。「深い」はその2倍、「最強」は4倍を読む。
+ * 中くらいの「藤井聡太並み」は、全局面をCPUの最高難易度(Lv50)と同じ探索量で読む
+ * (docs/results/fujii-sota-strength-calibration.md)。「深い」は144万、「最強」は288万nodesを読む(CPUの最高難易度を72万から54万nodesにした2026-12-28にも、解析の深さは変えなかった)。
  * maxTimeMsは遅い端末で止まらないための上限で、スマホではmobileの値を使う。
  */
 const FUJII_NODES = getStrengthSearchSettings(CPU_STRENGTH_PRESETS.at(-1).value).nodes;
@@ -112,11 +112,11 @@ export const KIFU_ANALYSIS_LEVELS = Object.freeze([
     maxTimeMs: 10000, mobileMaxTimeMs: 20000, reviewNodes: 1500000, focusNodes: 3000000,
   },
   {
-    label: "深い", nodes: FUJII_NODES * 2, mobileNodes: FUJII_NODES * 2,
+    label: "深い", nodes: 1440000, mobileNodes: 1440000,
     maxTimeMs: 15000, mobileMaxTimeMs: 30000, reviewNodes: 3000000, focusNodes: 6000000,
   },
   {
-    label: "最強", nodes: FUJII_NODES * 4, mobileNodes: FUJII_NODES * 4,
+    label: "最強", nodes: 2880000, mobileNodes: 2880000,
     maxTimeMs: 25000, mobileMaxTimeMs: 50000, reviewNodes: 6000000, focusNodes: 12000000,
   },
 ]);

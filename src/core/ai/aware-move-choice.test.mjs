@@ -17,7 +17,7 @@ const fakeVerify = (values = {}) => vi.fn(async (moves) => fakeSearch(moves, val
 
 describe("気づきと評価値から選ぶCPU", () => {
   test("Lv11〜39だけに連続した設定を足し、Lv0とLv40を変えない", () => {
-    for (const level of [0, 49]) expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value).logicHybrid).toBeUndefined();
+    for (const level of [0, 50]) expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value).logicHybrid).toBeUndefined();
     // 15級(Lv10)から上はみな、もとの校正のLv11以上の強さ(気づきと評価値で選ぶ)。24級〜16級はロジックAIで指すが、助言の探索の設定はLv11と同じ。
     for (const level of [1, 10, 19, 48]) expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value).logicHybrid).toBe(true);
     expect(hybridSettingsForLevel(11)).toMatchObject({ logicHybrid: true, engineBestVisibility: 0.25, engineTopVisibility: 0.125, logicBonusCap: 200, takePolicyRate: 0.48 });

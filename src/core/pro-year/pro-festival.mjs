@@ -67,7 +67,7 @@ const GRADES = ['小学2年', '小学3年', '小学4年', '小学5年', '小学6
 const ADULTS = ['会社員の田中さん', '大学生の森さん', '将棋教室の先生の川口さん', 'まつりの実行委員の小野さん', '定年後に始めた松井さん'];
 
 /** 段級位の名前(「10級」)。 */
-const gradeOf = (level) => (CPU_STRENGTH_PRESETS[Math.max(0, Math.min(49, Math.round(level)))]?.label ?? '').replace('程度', '');
+const gradeOf = (level) => (CPU_STRENGTH_PRESETS[Math.max(0, Math.min(50, Math.round(level)))]?.label ?? '').replace('程度', '');
 
 /** 駒落ちの手合ごとの、参加者のLvの差(あなたのLvから引く)。 */
 export const SHIDOU_HANDICAPS = Object.freeze([

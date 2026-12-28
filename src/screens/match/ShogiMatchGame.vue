@@ -5891,7 +5891,7 @@ const matchStorageKey = typeof window === "undefined"
     });
 
 // 助言は対局AIより軽く保つ。局面評価は数万ノードで十分であり、
-// 人間最高峰プリセット（72万ノード）相当の探索を毎手行わない。
+// 人間最高峰プリセット（54万ノード）相当の探索を毎手行わない。
 const COACH_SEARCH_BUDGET = {
   standard: { nodes: 60000, maxTimeMs: 1500 },
   compact: { nodes: 30000, maxTimeMs: 900 },
@@ -10955,7 +10955,7 @@ function finishSkillTest({ result, answers, tesuji = [] }: SkillTestFinish) {
   sendSkillPayload((anon) => testPayload({ anon, app: "web", answers, result, band: skillTestBand.value }));
   skillTestReport.value = { result, estimate, tesuji };
 }
-const presetGrade = (level: number) => gradeName(CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(49, Math.max(1, Math.round(level))))?.label ?? "");
+const presetGrade = (level: number) => gradeName(CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(50, Math.max(1, Math.round(level))))?.label ?? "");
 const skillTestReportGrade = computed(() => (skillTestReport.value ? presetGrade(skillTestReport.value.estimate.level) : ""));
 const skillTestReportLevel = computed(() => (skillTestReport.value ? Math.min(47, Math.max(1, Math.round(skillTestReport.value.estimate.level))) : 1));
 /** 見立ての材料の1行(テストの回数・勝ち負けの局数・対局の中身の局数)。 */
@@ -10971,7 +10971,7 @@ const skillTestReportAbilities = computed(() => ABILITIES.map(({ id, label }) =>
   const report = skillTestReport.value;
   const ability = report?.result.abilities[id];
   // 力ごとの強さはテストの総合との差なので、札に出す総合(棋力カルテの見立て)に合わせて並べる。
-  const level = report && ability?.level != null ? Math.min(49, Math.max(0, ability.level - report.result.level + report.estimate.level)) : null;
+  const level = report && ability?.level != null ? Math.min(50, Math.max(0, ability.level - report.result.level + report.estimate.level)) : null;
   return { id, label, grade: level === null ? "—" : `${presetGrade(level)}くらい`, percent: level === null ? 0 : Math.round(Math.min(100, Math.max(4, (level / 47) * 100))) };
 }));
 /** いちばん良かった力をほめ、伸びしろの力を1つだけ添える。 */
@@ -14956,7 +14956,7 @@ const skillDiagnosis = computed(() => {
       rating: estimate.rating,
       ratingLow: estimate.ratingLow,
       ratingHigh: estimate.ratingHigh,
-      label: CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(49, Math.max(1, Math.round(estimate.level))))?.label ?? "",
+      label: CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(50, Math.max(1, Math.round(estimate.level))))?.label ?? "",
       reliability: estimate.spread >= 7 ? "reference" : estimate.spread >= 4 ? "estimate" : "stable",
     };
   }

@@ -70,10 +70,10 @@ describe("reference kifu analysis", () => {
     expect(FUJII_ANALYSIS_LEVEL).toBe(2);
     const nodes = KIFU_ANALYSIS_LEVELS.map((_, level) => kifuAnalysisBudget(level).nodes);
     expect(nodes).toEqual([...nodes].sort((left, right) => left - right));
-    // 真ん中の段は、CPUの「藤井聡太並み」と同じ探索量。最強はその4倍(倍以上)を読む。
+    // 真ん中の段は、CPUの「藤井聡太並み」と同じ探索量。最強はその4倍より深く読む。
     const fujii = getStrengthSearchSettings(480000).nodes;
     expect(nodes[FUJII_ANALYSIS_LEVEL]).toBe(fujii);
-    expect(nodes.at(-1)).toBe(fujii * 4);
+    expect(nodes.at(-1)).toBeGreaterThan(fujii * 4);
     // スマホでは速いだけ軽くし、時間の上限は長めに取る。
     expect(kifuAnalysisBudget(0, true).nodes).toBeLessThan(kifuAnalysisBudget(0).nodes);
     expect(kifuAnalysisBudget(4, true).maxTimeMs).toBeGreaterThan(kifuAnalysisBudget(4).maxTimeMs);
@@ -86,7 +86,7 @@ describe("reference kifu analysis", () => {
       const stageNodes = plans.map((plan) => plan[stage].nodes);
       expect(stageNodes, stage).toEqual([...stageNodes].sort((left, right) => left - right));
     }
-    expect(kifuAnalysisPlan(2).scan).toMatchObject({ nodes: 720000, multiPv: 2 });
+    expect(kifuAnalysisPlan(2).scan).toMatchObject({ nodes: 540000, multiPv: 2 });
     expect(kifuAnalysisPlan(4).review.lossThreshold).toBe(STAGED_ANALYSIS_PLANS.desktop.review.lossThreshold);
   });
 

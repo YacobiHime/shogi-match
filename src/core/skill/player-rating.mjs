@@ -4,7 +4,7 @@
 
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 import {
-  LADDER_V2, LADDER_VERSION, ladderLabelFromOld, ladderLevelIndexFromOld, ladderLevelIndexFromV2, ladderRatingFromOld, ladderRatingFromV2,
+  LADDER_V2, LADDER_V3, LADDER_VERSION, ladderLabelFromOld, ladderLevelIndexFromOld, ladderLevelIndexFromV2, ladderLevelIndexFromV3, ladderRatingFromOld, ladderRatingFromV2,
 } from '../ai/level-ladder.mjs';
 
 export const RATING_STORAGE_KEY = 'yacobihime:shogi-match:player-rating';
@@ -341,6 +341,7 @@ const presetLabelAt = (presets, level) => gradeName(presets.find((preset) => pre
  * @param {any} parsed 前の版の保存
  */
 export function migrateRatingSnapshot(parsed) {
+  if (parsed.ladder === LADDER_V3) return migrateFromV3(parsed);
   const fromV2 = parsed.ladder === LADDER_V2;
   const levelIndex = fromV2 ? ladderLevelIndexFromV2 : ladderLevelIndexFromOld;
   const ratingOf = fromV2 ? ladderRatingFromV2 : ladderRatingFromOld;
@@ -374,6 +375,26 @@ export function migrateRatingSnapshot(parsed) {
       beforeLabel: fromV2 ? v2Label(before) : ladderOldLabel(before),
       afterLabel: presetLabelAt(CPU_STRENGTH_PRESETS, recommendedLevel(after)),
     } : null,
+  };
+}
+
+/**
+ * v3(2026-10-23〜12-27)の保存を、今の表へ。藤井聡太並みがLv49からLv50へ上がっただけなので、相手のLvだけを移す。
+ * レーティングと段級位の名前は変えない(知らせも出さない。まだ見ていないv3への知らせは残す)。
+ * @param {any} parsed
+ */
+function migrateFromV3(parsed) {
+  const mapLevel = (/** @type {string} */ key) => String(ladderLevelIndexFromV3(Number(key)));
+  return {
+    ...parsed,
+    ladder: LADDER_VERSION,
+    levels: remapTally(parsed.levels, mapLevel),
+    declaredLevels: Object.fromEntries(Object.entries(parsed.declaredLevels ?? {}).map(([label, tally]) => [label, remapTally(tally, mapLevel)])),
+    declared: Number.isFinite(parsed.declared?.level)
+      ? { ...parsed.declared, level: ladderLevelIndexFromV3(parsed.declared.level) } : parsed.declared ?? null,
+    history: Array.isArray(parsed.history) ? parsed.history.filter(Boolean).map((/** @type {any} */ entry) => (
+      Number.isFinite(entry.opponentLevel) ? { ...entry, opponentLevel: ladderLevelIndexFromV3(entry.opponentLevel) } : entry
+    )) : [],
   };
 }
 

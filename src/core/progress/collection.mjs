@@ -11,7 +11,7 @@
  * まだ持っていないものも名前は見せる(存在だけ見せる)。保存は端末に置き、読めなくても遊びは止めない。
  */
 
-import { LADDER_V2, LADDER_VERSION, ladderLevelIndexFromOld, ladderLevelIndexFromV2 } from '../ai/level-ladder.mjs';
+import { LADDER_VERSION, ladderLevelMover } from '../ai/level-ladder.mjs';
 
 export const COLLECTION_STORAGE_KEY = 'yacobihime:shogi-match:collection:v1';
 /** 最後にコレクションを開いた時刻(それより後に初めて取った印に「NEW」を付ける)。 */
@@ -130,7 +130,7 @@ export function albumCards(state, catalog, page, { playable = new Map(), seenAt 
 }
 
 /**
- * Lvの壁。Lv1〜49を5本の階段にする(入門は24級〜16級の9段、ほかは10段ずつ)。nextは、勝つと印が増えるいちばん低いLv。
+ * Lvの壁。Lv1〜50を5本の階段にする(入門は24級〜16級の9段、ほかは10段ずつ、達人だけ11段)。nextは、勝つと印が増えるいちばん低いLv。
  * @param {ReturnType<typeof createCollection>} state
  * @param {{ recommended?: number | null }} [options] recommendedは、おすすめの強さのLv(その前後1つに印)
  */
@@ -141,7 +141,7 @@ export function levelWall(state, { recommended = null } = {}) {
     { id: 'beginner', label: '初級', from: 10, to: 19 },
     { id: 'intermediate', label: '中級', from: 20, to: 29 },
     { id: 'advanced', label: '上級', from: 30, to: 39 },
-    { id: 'master', label: '達人', from: 40, to: 49 },
+    { id: 'master', label: '達人', from: 40, to: 50 },
   ];
   return {
     next,
@@ -173,8 +173,8 @@ export function saveCollectionSeen(storage, at = Date.now()) {
   }
 }
 
-/** Lvの壁。Lv1〜49に初めて勝つと印が1つ。 */
-export const COLLECTION_LEVELS = Object.freeze(Array.from({ length: 49 }, (_, index) => index + 1));
+/** Lvの壁。Lv1〜50に初めて勝つと印が1つ。 */
+export const COLLECTION_LEVELS = Object.freeze(Array.from({ length: 50 }, (_, index) => index + 1));
 
 export function createCollection() {
   return { ladder: LADDER_VERSION, formations: {}, tesuji: {}, levels: {}, godMoves: 0, predictionsHit: 0, grantedThemes: [] };
@@ -303,9 +303,9 @@ export function loadCollection(storage) {
       if (entry && count(entry.count)) tesuji[id] = { count: count(entry.count), firstAt: Number(entry.firstAt) || 0 };
     }
     // 今の表(2026-10-23の50段階)より前の保存は、勝ったLvを同じ強さの今のLvへ移す(重なったら早いほうの日付)。
-    // 印がなければv1(2026-10-21まで)、ladder: 2ならv2(2026-10-22。15級から上は9つ上がる)。
+    // 印がなければv1(2026-10-21まで)、ladder: 2ならv2(2026-10-22。15級から上は9つ上がる)、3ならv3(藤井聡太並みだけLv49からLv50へ)。
     const migrate = parsed.ladder !== LADDER_VERSION;
-    const moveLevel = parsed.ladder === LADDER_V2 ? ladderLevelIndexFromV2 : ladderLevelIndexFromOld;
+    const moveLevel = ladderLevelMover(parsed.ladder);
     const levels = {};
     for (const [level, at] of Object.entries(parsed.levels ?? {})) {
       const to = migrate ? moveLevel(Number(level)) : Number(level);

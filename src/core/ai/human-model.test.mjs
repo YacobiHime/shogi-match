@@ -33,9 +33,9 @@ describe("人間らしいCPUの値(6-2)", () => {
     expect(humanSettingsForLevel(39).miss).toEqual({ major: 0, minor: 0, other: 0, free: 0, fork: 0 });
   });
 
-  test("強さの表のLv11〜39(もとの校正)に入り、Lv0・Lv49・ロジックAIの手には影響しない", () => {
+  test("強さの表のLv11〜39(もとの校正)に入り、Lv0・Lv50・ロジックAIの手には影響しない", () => {
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[0].value).human).toBeUndefined();
-    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[49].value).human).toBeUndefined();
+    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[50].value).human).toBeUndefined();
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[19].value).human?.prevent.A).toBeGreaterThan(0.9);
   });
 });

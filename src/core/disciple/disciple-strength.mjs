@@ -6,7 +6,7 @@
 // - 観戦の見立て(崩れた手の理由の5択と狙い目。19-5)と、稽古の伸び(20-6)。
 
 import { PHASE_LIMITS, applyCharacter } from '../world/player-character.mjs';
-import { calibrationSkill, sourceLevelOf, sourceLevelSettings } from '../ai/strength-settings.mjs';
+import { calibrationSkill, sourceLevelSettings } from '../ai/strength-settings.mjs';
 
 /** 能力値の並び(画面の順)。 */
 export const STAT_KEYS = Object.freeze(['reading', 'plan', 'steady', 'mate']);
@@ -191,7 +191,18 @@ export function skillEffects(skills, { advantage = 0, phase = 'middle', clock = 
 
 // ---- 能力値からAIの設定へ(19-2)
 
-/** 表示のLv(小数)から、もとの校正のLv(小数)。整数のLvの間は直線でつなぐ。 */
+/**
+ * 能力値のLv12〜49が、もとの校正のどのLv(小数)の強さか。弟子の強さと棋戦の釣り合いは、2026-11-14の段級位の表の割り当てで測った。
+ * CPU対局のLvの割り当てを直しても(2026-12-28に1Lv60点の等しい間隔へ)、師匠の1年の難しさが変わらないように、ここに写して固定する。
+ */
+const STAT_SOURCES = Object.freeze([
+  12.15, 12.29, 12.47, 12.58, 12.67, 12.79, 12.89, 13.6, 14.49, 15.64, 17.15, 19.38, 23.26, 25.63, 29.85, 30.97, 31.36, 31.82, 32.26,
+  32.69, 33.12, 33.54, 33.94, 34.35, 34.74, 35.12, 35.5, 35.88, 36.25, 36.61, 36.96, 37.31, 37.66, 38, 38.34, 38.67, 39, 40,
+]);
+/** @param {number} level */
+const sourceLevelOf = (level) => STAT_SOURCES[level - STAT_LEVEL_MIN];
+
+/** 能力値のLv(小数)から、もとの校正のLv(小数)。整数のLvの間は直線でつなぐ。 */
 export function sourceOfLevel(level) {
   const lv = clamp(level, STAT_LEVEL_MIN, STAT_LEVEL_MAX);
   const lo = Math.floor(lv);
