@@ -344,6 +344,8 @@ npm run novel-editor
 
 ## 12. AIに台本を書いてもらうとき
 
+いまある台本の書き直しは`docs/guide/novel-rewrite-agent.md`の指示書を使います。新しい場面を頼むときは、次のとおりです。
+
 ほかのAIに頼むときは、この文書と、使う人物の設定（`docs/guide/hanane-character.md`・`docs/guide/novel-reference.md`）を読ませてから、次のように頼みます。
 
 ```

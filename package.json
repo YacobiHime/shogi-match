@@ -27,6 +27,7 @@
     "opening-editor": "vite --host 127.0.0.1 --open /opening-editor.html",
     "novel-editor": "vite --host 127.0.0.1 --open /novel-editor.html",
     "novel:check": "node scripts/check/novel-check.mjs",
+    "novel:rewrite-check": "node scripts/check/novel-rewrite-check.mjs",
     "optimize:images": "node scripts/build/optimize-images.mjs",
     "deploy": "npm run build:hosting && npx firebase-tools deploy --only hosting,firestore:rules",
     "test": "vitest run",
