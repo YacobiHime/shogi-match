@@ -128,7 +128,7 @@ npm run novel:check
 
 ### 桜乃百花（さくらの ももか）
 - 羽音の親友。元気でよく笑い、表情がころころ変わる。明るいが能天気ではなく、繊細で自分に自信がない。人の気持ちによく気づく。甘いものと読書が好き。`disciple-`では弟子の勉強や研究会を手伝う。
-- 一人称「私」。明るいくだけた話し方で「！」を使う。自信がないと「〜かなあ」と濁す。「ごめんね」が多い。プレイヤーを呼ぶときは`{you}`と書く。羽音を呼ぶときは「羽音ちゃん」にそろえる（`characters.md`は呼び捨てだが、ゲームのほかの台詞に合わせる）。
+- 一人称「私」。明るいくだけた話し方で「！」を使う。自信がないと「〜かなあ」と濁す。「ごめんね」が多い。プレイヤーを呼ぶときは`{you}`と書く。羽音を呼ぶときは呼び捨て（「羽音」）にする（`characters.md`に合わせる）。
 
 ### やこび姫（組22〜29）
 - プレイヤーの相棒で、ホーム・対局中・大会・教室のほとんどの声。画面で名前なしに「〜だよ」と話しているのは、ほぼ全部やこび姫。
@@ -229,117 +229,117 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 ## 組1: お試しで読み比べた台本（前半）
 
-- [~] `pro-bond-hanane-2`
-- [~] `pro-bond-hanane-3`
-- [~] `pro-bond-hanane-4`
-- [~] `pro-bond-hanane-5`
-- [~] `disciple-rival-first`
-- [~] `disciple-rival-lose-1`
-- [ ] `disciple-rival-win-2`
-- [ ] `pro-bond-mentor-3`
-- [ ] `pro-bond-mentor-4`
-- [ ] `pro-bond-mentor-5`
+- [x] `pro-bond-hanane-2`
+- [x] `pro-bond-hanane-3`
+- [x] `pro-bond-hanane-4`
+- [x] `pro-bond-hanane-5`
+- [x] `disciple-rival-first`
+- [x] `disciple-rival-lose-1`
+- [x] `disciple-rival-win-2`
+- [x] `pro-bond-mentor-3`
+- [x] `pro-bond-mentor-4`
+- [x] `pro-bond-mentor-5`
 
 ## 組2: お試しで読み比べた台本（後半）
 
-- [ ] `pro-bond-senior-3`
-- [ ] `pro-bond-senior-5`
-- [ ] `pro-bond-peer-3`
-- [ ] `disciple-intro-minato`
-- [ ] `disciple-intro-tsumugi`
-- [ ] `disciple-intro-ao`
-- [ ] `disciple-slump`
-- [ ] `disciple-clash`
-- [ ] `disciple-school`
-- [ ] `disciple-pro`
+- [x] `pro-bond-senior-3`
+- [x] `pro-bond-senior-5`
+- [x] `pro-bond-peer-3`
+- [x] `disciple-intro-minato`
+- [x] `disciple-intro-tsumugi`
+- [x] `disciple-intro-ao`
+- [x] `disciple-slump`
+- [x] `disciple-clash`
+- [x] `disciple-school`
+- [x] `disciple-pro`
 
 ## 組3: 棋士の1年の絆の残りと、羽音の弟子の残り
 
-- [ ] `pro-bond-mentor-2`
-- [ ] `pro-bond-senior-2`
-- [ ] `pro-bond-senior-4`
-- [ ] `pro-bond-peer-5`
-- [ ] `disciple-rival-lose-2`
-- [ ] `disciple-rival-win-1`
+- [x] `pro-bond-mentor-2`
+- [x] `pro-bond-senior-2`
+- [x] `pro-bond-senior-4`
+- [x] `pro-bond-peer-5`
+- [x] `disciple-rival-lose-2`
+- [x] `disciple-rival-win-1`
 
 ## 組4: 師匠の1年の出来事
 
-- [ ] `disciple-family`
-- [ ] `disciple-jealous`
-- [ ] `disciple-agelimit`
-- [ ] `disciple-school-2`
-- [ ] `disciple-school-3`
-- [ ] `disciple-promote`
-- [ ] `disciple-retired`
+- [x] `disciple-family`
+- [x] `disciple-jealous`
+- [x] `disciple-agelimit`
+- [x] `disciple-school-2`
+- [x] `disciple-school-3`
+- [x] `disciple-promote`
+- [x] `disciple-retired`
 
 ## 組5: 師匠の1年の昇段と、制度の説明（前半）
 
-- [ ] `disciple-shoreikai`
-- [ ] `disciple-shodan`
-- [ ] `disciple-sandan`
-- [ ] `disciple-sys-kenshukai`
-- [ ] `disciple-sys-reikai`
-- [ ] `disciple-sys-teai`
-- [ ] `disciple-sys-shido`
+- [x] `disciple-shoreikai`
+- [x] `disciple-shodan`
+- [x] `disciple-sandan`
+- [x] `disciple-sys-kenshukai`
+- [x] `disciple-sys-reikai`
+- [x] `disciple-sys-teai`
+- [x] `disciple-sys-shido`
 
 ## 組6: 制度の説明（後半）
 
-- [ ] `disciple-sys-point`
-- [ ] `disciple-sys-exit`
-- [ ] `disciple-sys-hanko`
-- [ ] `disciple-sys-final`
-- [ ] `disciple-sys-extend`
+- [x] `disciple-sys-point`
+- [x] `disciple-sys-exit`
+- [x] `disciple-sys-hanko`
+- [x] `disciple-sys-final`
+- [x] `disciple-sys-extend`
 
 ## 組7: 団体戦
 
-- [ ] `team/invite-school`
-- [ ] `team/school-district`
-- [ ] `team/school-prefecture`
-- [ ] `team/school-start`
-- [ ] `team/school-knockout`
-- [ ] `team/school-final`
-- [ ] `team/school-champion`
-- [ ] `team/school-end`
-- [ ] `team/invite-pro`
-- [ ] `team/pro-knockout`
-- [ ] `team/pro-champion`
-- [ ] `team/pro-end`
+- [x] `team/invite-school`
+- [x] `team/school-district`
+- [x] `team/school-prefecture`
+- [x] `team/school-start`
+- [x] `team/school-knockout`
+- [x] `team/school-final`
+- [x] `team/school-champion`
+- [x] `team/school-end`
+- [x] `team/invite-pro`
+- [x] `team/pro-knockout`
+- [x] `team/pro-champion`
+- [x] `team/pro-end`
 
 ## 組8: デビューと初対局・挑戦の前夜
 
-- [ ] `pro-year/pro-debut`
-- [ ] `pro-year/pro-debut-shoreikai`
-- [ ] `pro-year/pro-hanane`
-- [ ] `pro-year/pro-hanane-big`
-- [ ] `pro-year/pro-yoshihiko`
-- [ ] `pro-year/pro-title-eve`
-- [ ] `pro-year/pro-title-eve-next`
-- [ ] `pro-year/pro-title-eve-again`
-- [ ] `pro-year/pro-title-eve-retake`
-- [ ] `pro-year/pro-title-eve-crowned`
+- [x] `pro-year/pro-debut`
+- [x] `pro-year/pro-debut-shoreikai`
+- [x] `pro-year/pro-hanane`
+- [x] `pro-year/pro-hanane-big`
+- [x] `pro-year/pro-yoshihiko`
+- [x] `pro-year/pro-title-eve`
+- [x] `pro-year/pro-title-eve-next`
+- [x] `pro-year/pro-title-eve-again`
+- [x] `pro-year/pro-title-eve-retake`
+- [x] `pro-year/pro-title-eve-crowned`
 
 ## 組9: 前夜（調子・因縁・絆）
 
-- [ ] `pro-year/pro-title-eve-revenge`
-- [ ] `pro-year/pro-title-eve-slump`
-- [ ] `pro-year/pro-eve-hot`
-- [ ] `pro-year/pro-eve-veteran`
-- [ ] `pro-year/pro-eve-bond-mentor`
-- [ ] `pro-year/pro-eve-bond-senior`
-- [ ] `pro-year/pro-eve-bond-peer`
-- [ ] `pro-year/pro-title-eve-hanane`
-- [ ] `pro-year/pro-title-eve-yoshihiko`
+- [x] `pro-year/pro-title-eve-revenge`
+- [x] `pro-year/pro-title-eve-slump`
+- [x] `pro-year/pro-eve-hot`
+- [x] `pro-year/pro-eve-veteran`
+- [x] `pro-year/pro-eve-bond-mentor`
+- [x] `pro-year/pro-eve-bond-senior`
+- [x] `pro-year/pro-eve-bond-peer`
+- [x] `pro-year/pro-title-eve-hanane`
+- [x] `pro-year/pro-title-eve-yoshihiko`
 
 ## 組10: 防衛戦の前夜
 
-- [ ] `pro-year/pro-defense-eve`
-- [ ] `pro-year/pro-defense-eve-again`
-- [ ] `pro-year/pro-defense-eve-crowns`
-- [ ] `pro-year/pro-defense-eve-rematch`
-- [ ] `pro-year/pro-defense-eve-slump`
-- [ ] `pro-year/pro-defense-eternal`
-- [ ] `pro-year/pro-defense-eve-hanane`
-- [ ] `pro-year/pro-defense-eve-yoshihiko`
+- [x] `pro-year/pro-defense-eve`
+- [x] `pro-year/pro-defense-eve-again`
+- [x] `pro-year/pro-defense-eve-crowns`
+- [x] `pro-year/pro-defense-eve-rematch`
+- [x] `pro-year/pro-defense-eve-slump`
+- [x] `pro-year/pro-defense-eternal`
+- [x] `pro-year/pro-defense-eve-hanane`
+- [x] `pro-year/pro-defense-eve-yoshihiko`
 
 ## 組11: 封じ手の夜（挑戦）
 

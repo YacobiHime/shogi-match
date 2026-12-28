@@ -394,7 +394,7 @@ describe('仲間のステータス(docs/design/team-battle-design.mdの16章)', 
     // 強さは段級位でなく、高校生の中での位置(世界の難易度で羽音が「22級」に見えないように)。
     expect(hanane.strength).toBe('高校生で飛び抜けて強い');
     expect(hanane.profile.character.abilities).toBeTruthy();
-    expect(hanane.line).toMatch(/^百花「羽音ちゃんは/);
+    expect(hanane.line).toMatch(/^百花「羽音は/);
     const momoka = view.members[TEAM_MOMOKA_ID];
     // 百花は楽しそうに攻める初心者(いちばん得意は寄せ)。どの大会でも同じ。
     expect(momoka.line).toBe('羽音「百花は寄せがいい。大局観は、これから覚えればいい」');
