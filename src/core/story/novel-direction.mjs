@@ -26,7 +26,7 @@ export const NOVEL_CHARACTERS = Object.freeze({
   hanane: Object.freeze({
     id: 'hanane', name: NOVEL_PEOPLE.hanane.name, label: '羽音', aliases: Object.freeze(['羽音', '天鷺羽音', 'はのん']),
     faces: NOVEL_PEOPLE.hanane.faces, portrait: true, rules: Object.freeze({ noKeigo: true, noExclaim: true }),
-    note: '敬語と「！」を使わない。淡々としていて、問いかけの形が多い(docs/guide/hanane-character.md)',
+    note: '敬語と「！」を使わない。淡々としていて、問いかけの形が多い(docs/guide/characters.md)',
   }),
   momoka: Object.freeze({
     id: 'momoka', name: NOVEL_PEOPLE.momoka.name, label: '百花', aliases: Object.freeze(['百花', '桜乃百花', 'ももか']),
@@ -128,7 +128,7 @@ export const NOVEL_TEXT_STYLES = Object.freeze({
 export const ENTER_FROM = Object.freeze({ fade: 'ふわっと', left: '左から', right: '右から' });
 const ENTER_FROM_ALIASES = Object.freeze({ 左: 'left', 右: 'right', ふわっと: 'fade', left: 'left', right: 'right', fade: 'fade' });
 
-/** 行に書ける演出の欄(組み込みの場面からteamScene・proYearSceneがそのまま渡す)。 */
+/** 行に書ける演出の欄(teamScene・proYearSceneがそのまま渡す)。 */
 export const DIRECTION_KEYS = Object.freeze(['act', 'emote', 'acts', 'emotes', 'faces', 'enter', 'exit', 'screen', 'bg', 'tone', 'sfx', 'wait', 'size', 'speed']);
 
 /** 行から演出の欄だけを写す(ほかの欄は写さない)。 */
@@ -384,7 +384,7 @@ function checkLine(line, where, now, add, allowed, exclaims = { allow: new Set()
   }
   if (person?.rules?.noKeigo) {
     const keigo = text.match(KEIGO);
-    if (keigo) add('error', where, `${person.label}は敬語を使いません:「${keigo[1].trim()}」。「〜だよ」「〜でしょ」「よろしく」のように書きます(docs/guide/hanane-character.md)。`);
+    if (keigo) add('error', where, `${person.label}は敬語を使いません:「${keigo[1].trim()}」。「〜だよ」「〜でしょ」「よろしく」のように書きます(docs/guide/characters.md)。`);
   }
   if (person?.rules?.noExclaim && /[！!]/.test(text)) {
     // 物語でごく稀に使う「！」は、台本の頭の`exclaim:`で許す。許しても、知らせは残す(気をつけたいこと)。

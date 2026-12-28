@@ -123,7 +123,7 @@ export function studyDaysBetween(from, until, busy = new Set()) {
   return days;
 }
 
-/** 研究会の言葉(羽音は敬語と「！」なし。docs/guide/hanane-character.md)。 */
+/** 研究会の言葉(羽音は敬語と「！」なし。docs/guide/characters.md)。 */
 export const STUDY_TEXT = Object.freeze({
   label: '研究会 練習対局',
   eventText: '研究会',

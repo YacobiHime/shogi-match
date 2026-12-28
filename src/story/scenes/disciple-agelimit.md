@@ -1,20 +1,20 @@
-# 去っていく人
+# すり切れた詰将棋集
 id: disciple-agelimit
 bg: hall
 voices: {disciple} {ageSenpai}
 vars: disciple ageSenpai
-summary: 三段リーグの先輩の{ageSenpai}が、年齢制限で奨励会を去った。{disciple}は、その背中を見ていた。
+summary: 年齢制限で奨励会を去る先輩{ageSenpai}と、会館の廊下ですれ違う。{disciple}は重い現実に言葉を失う。
 
-: 例会のあと。廊下の掲示を、{disciple}がじっと見ていた。
-: {ageSenpai}さん、年齢制限で退会。たった一行だった。 [tone:dim]
-{disciple}: {ageSenpai}さん、去年の研究会で、僕に詰将棋を出してくれた人です。
-{disciple}: あんなに強かったのに。……先生、僕も、いつかああなるんでしょうか。
-{ageSenpai}: 気にするなって。ここまで指せたんだから、悔いはないよ。
-{ageSenpai}: その代わり、君は抜けてくれよ。
-- {ageSenpai}さんのこと、少し話そうか {talk}
-  {disciple}: はい。……あの人の将棋、覚えていたいです。
-- 君は届くまで指す。そう決めればいい {resolve}
-  {disciple}: 決めます。……決めました。
-- 今日は、将棋はおしまいにしよう {rest}
-  {disciple}: ……はい。帰り道、少し遠回りしてもいいですか。
-: 奨励会には、ひとつの席を目指して、たくさんの人がいる。 [tone:none]
+: 例会のあと。廊下のロッカー前で、{ageSenpai}が私物を紙袋へまとめていた。 [tone:dim]
+: 通りかかった{disciple}に気づき、{ageSenpai}はすり切れた詰将棋集を差し出した。
+{ageSenpai}: ほら、これやるよ。俺は年齢制限でおしまいだからさ。
+{ageSenpai}: 悔いはないよ。……その代わり、お前はちゃんと抜けてくれな。
+: 軽い足音を残して去った背中を見送り、{disciple}は本を胸に抱えた。
+{disciple}: ……あんなに強かった人でも、届かないことがあるんですね。
+- 少し座って、{ageSenpai}さんの将棋の話をしようか {talk}
+  {disciple}: はい。……あの人の攻め筋、忘れたくないんです。
+- 自分は届くまで指すと、ここで決めよう {resolve}
+  {disciple}: ……決めます。この本、ボロボロになるまで解きます。
+- 今日はもう将棋はやめよう。少し歩いて帰るか {rest}
+  {disciple}: ……はい。ありがとうございます、先生。
+: 夕暮れの廊下に、二人分の静かな影が落ちていた。 [tone:none]

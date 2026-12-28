@@ -64,7 +64,7 @@ const LINES = Object.freeze({
     win: 'ありがとうございました',
     loss: '負けました',
   },
-  // 羽音は敬語を使わない。口調は docs/guide/hanane-character.md(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
+  // 羽音は敬語を使わない。口調は docs/guide/characters.md(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
   hanane: {
     start: 'よろしく。いい将棋にしよう',
     ahead: 'このまま、決めるよ',

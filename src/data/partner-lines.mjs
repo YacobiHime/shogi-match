@@ -3,7 +3,7 @@
  *
  * from: その台詞が出る絆の段(Lv1〜5)。絆が深まると、選ばれる台詞が増える。
  * {call}: 百花がプレイヤーを呼ぶ名前(player-name.mjsのmomokaCallName)。{eval}: 神の一手の評価値。
- * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/guide/hanane-character.md)。
+ * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/guide/characters.md)。
  * 百花は明るく「！」を使い、同級生なので敬語を使わない(docs/design/team-battle-design.mdの0章)。
  */
 
@@ -375,12 +375,12 @@ export const PARTNER_HOME_LINES = Object.freeze({
       { from: 1, text: '{call}、さっきの続きは？' },
     ]),
     'next-rival': Object.freeze([
-      { from: 1, text: '羽音ちゃんと対局だ！ ドキドキ！' },
+      { from: 1, text: '羽音と対局だ！ ドキドキ！' },
       { from: 1, text: 'どっちも応援しちゃう！' },
     ]),
     'next-father': Object.freeze([
       { from: 1, text: '善彦さんと対局！？ すごい！' },
-      { from: 1, text: '羽音ちゃんのお父さんとだね……！' },
+      { from: 1, text: '羽音のお父さんとだね……！' },
     ]),
     'next-opponent': Object.freeze([
       { from: 1, text: '次は{opponent}さん！ がんばろう！' },
@@ -485,8 +485,8 @@ export const PARTNER_HOME_TALKS = Object.freeze([
   { from: 1, lines: [['hanane', '百花、この局面どう思う？'], ['momoka', 'えっ、私！？ 銀……？']] },
   { from: 2, lines: [['hanane', '百花、それマヨネーズ入ってる？'], ['momoka', '大丈夫、入ってない！']] },
   { from: 3, lines: [['hanane', '百花、最近また強くなったね。'], ['momoka', 'ほんと！？ うれしい！']] },
-  { from: 1, lines: [['momoka', '羽音ちゃん、一緒に応援しよう！'], ['hanane', 'うん。私は読み筋を見る。']] },
-  { from: 1, lines: [['momoka', '羽音ちゃん、果物持ってきたよ！'], ['hanane', 'ありがと。…いちご好き。']] },
-  { from: 2, lines: [['momoka', '羽音ちゃん、何手先まで読めるの？'], ['hanane', '局面による、かな。']] },
+  { from: 1, lines: [['momoka', '羽音、一緒に応援しよう！'], ['hanane', 'うん。私は読み筋を見る。']] },
+  { from: 1, lines: [['momoka', '羽音、果物持ってきたよ！'], ['hanane', 'ありがと。…いちご好き。']] },
+  { from: 2, lines: [['momoka', '羽音、何手先まで読めるの？'], ['hanane', '局面による、かな。']] },
   { from: 3, lines: [['momoka', '{call}、今日も強そうだね！'], ['hanane', 'うん。顔つきが違う。']] },
 ]);

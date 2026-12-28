@@ -474,7 +474,8 @@ import {
   RECOMMENDED_SCHOOL_SEAT, SCHOOL_BASE, SCHOOL_SEATS, TEAM_FORMATS, TEAM_HANANE_ID, TEAM_MOMOKA_ID, TEAM_USER_ID, hananeDraftPick, schoolOrder,
   teamEntryMembers, teamPlayerStatus,
 } from "../../core/events/team/team-battle.mjs";
-import { portraitUrl, teamMomentFor, teamScene } from "../../core/events/team/team-story.mjs";
+import { portraitUrl, teamMomentFor } from "../../core/events/team/team-story.mjs";
+import { teamScene } from "../../core/events/team/team-scenes.mjs";
 import { finaleBoards, teamFinaleView, teamHallGames } from "../../core/events/team/team-finale.mjs";
 import { teamCeremonyView } from "../../core/events/team/team-ceremony.mjs";
 import { championNewspaper, interviewScene, pendingCelebration, teamStreak, trophyShelf } from "../../core/events/team/team-celebration.mjs";

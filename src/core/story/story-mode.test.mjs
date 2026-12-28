@@ -6,7 +6,7 @@ import {
   markStoryOpened, markStoryRead, normalizeStoryProgress, rememberStoryPlace, saveStoryProgress, storyCards, storyEpisode,
   storyNewCount, storyNotice, storyScene, syncStoryUnlocks, unlockStoryScene,
 } from './story-mode.mjs';
-import { TEAM_SCENES } from '../events/team/team-story.mjs';
+import { TEAM_SCENES } from '../events/team/team-scenes.mjs';
 import { lineKey, markLineRead } from './novel-ui.mjs';
 
 const memory = () => {
@@ -67,7 +67,7 @@ describe('カードの状態', () => {
   it('場面を見ると開き、NEW。物語の画面で開くとNEWが消え、最後まで読むと「済」', () => {
     let progress = unlockStoryScene(emptyStoryProgress(), 'invite-school', 10);
     let card = storyCards(progress, 'sub')[0];
-    expect(card).toMatchObject({ id: 'team:invite-school', state: 'open', title: '放課後の空き教室', isNew: true, read: false, patterned: false });
+    expect(card).toMatchObject({ id: 'team:invite-school', state: 'open', title: TEAM_SCENES['invite-school'].title, isNew: true, read: false, patterned: false });
     expect(storyNewCount(progress, 'sub')).toBe(1);
     expect(storyNotice(card)).toBe('');
     progress = markStoryOpened(progress, card.id, 11);

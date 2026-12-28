@@ -1,6 +1,6 @@
 // 将棋まつり(docs/design/pro-year-design.mdの10-2の6)。年3回、架空の町のまつりに招かれ、4つの催し(駒落ち指導対局・ぐるぐる指導対局・
 // トークショー・揮毫)をして、謝礼とファンをもらう。日付・参加者・台本・謝礼の表だけを持つ純粋な処理(盤と指し手は festival-simul.mjs)。
-// 羽音の台詞は敬語と「！」なし(docs/guide/hanane-character.md)。
+// 羽音の台詞は敬語と「！」なし(docs/guide/characters.md)。
 
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';

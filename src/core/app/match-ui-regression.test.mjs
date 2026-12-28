@@ -1658,7 +1658,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   });
 
   it("ペア将棋は、相棒の番をCPUの番と同じ所から始め、あなたの番でだけ助言と着手を受ける(docs/design/pair-shogi-design.md)", () => {
-    const schedule = /async function scheduleCpuMove\(\) \{([\s\S]*?)\n\}\n/.exec(source)?.[1] ?? /function scheduleCpuMove\(\) \{([\s\S]*?)\n\}\n/.exec(source)?.[1] ?? "";
+    const schedule = /async function scheduleCpuMove\(\) \{([\s\S]*?)\r?\n\}\r?\n/.exec(source)?.[1] ?? /function scheduleCpuMove\(\) \{([\s\S]*?)\r?\n\}\r?\n/.exec(source)?.[1] ?? "";
     expect(schedule).toMatch(/\(record\.value\.position\.color === humanColor\.value && !pairMatch\.mateTurn\.value\)/);
     expect(schedule).toMatch(/if \(pairMatch\.mateTurn\.value\) \{\s*schedulePairMateMove\(\);\s*return;/);
     // 相手が指して次が相棒なら、助言を挟まずに相棒の番へ(考え中のまま)。
@@ -1739,7 +1739,7 @@ describe("画面の一覧と大会の進め方(docs/design/tournament-parts-desi
   });
 
   it("記録は、保存してから大会だけの後始末をし、賞状を足す。千日手は指し直しだけを保存する", () => {
-    const record = /function recordTournamentOutcome\(matchResult: MatchResult\) \{([\s\S]*?)\n\}\n/.exec(source)?.[1] ?? "";
+    const record = /function recordTournamentOutcome\(matchResult: MatchResult\) \{([\s\S]*?)\r?\n\}\r?\n/.exec(source)?.[1] ?? "";
     expect(record).toMatch(/if \(result\.replay\) \{\s*host\.save\(result\.state\);\s*ryuoGame\.value = \{ \.\.\.game, replay: true \};\s*return;/);
     expect(record).toMatch(/host\.prepare\?\.\([\s\S]*?host\.save\(result\.state\);[\s\S]*?host\.recorded\?\.\(played\);[\s\S]*?addAward\(browserStorage\(\), award\)/);
     // 自分の局の手数で、団体戦の仲間の局が先に終わったかを決める。勝負どころから指した対局は、分身の育ち方が違う。

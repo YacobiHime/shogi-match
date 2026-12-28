@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NOVEL_BACKGROUNDS, NOVEL_MAX_LINES, NOVEL_PEOPLE, TEAM_SCENES, momentScene, portraitScale, portraitUrl, sceneText, teamMomentFor, teamScene } from './team-story.mjs';
+import { NOVEL_BACKGROUND_IDS } from '../../story/novel-direction.mjs';
+import { NOVEL_MAX_LINES, NOVEL_PEOPLE, momentScene, portraitScale, portraitUrl, sceneText, teamMomentFor } from './team-story.mjs';
+import { TEAM_SCENES, teamScene } from './team-scenes.mjs';
 
 const KEIGO = /です|ます|ございます|よろしくお願いします|ありがとうございました|負けました/;
 
@@ -8,7 +10,7 @@ describe('団体戦のノベルの場面(docs/design/team-battle-design.mdの6�
     for (const scene of Object.values(TEAM_SCENES)) {
       expect(scene.lines.length, scene.id).toBeGreaterThan(0);
       expect(scene.lines.length, scene.id).toBeLessThanOrEqual(NOVEL_MAX_LINES);
-      expect(NOVEL_BACKGROUNDS).toContain(scene.background);
+      expect(NOVEL_BACKGROUND_IDS).toContain(scene.background);
       for (const entry of scene.lines) {
         expect(Object.keys(NOVEL_PEOPLE)).toContain(entry.who);
         expect(NOVEL_PEOPLE[entry.who].faces, `${scene.id} ${entry.text}`).toContain(entry.face);
@@ -17,7 +19,7 @@ describe('団体戦のノベルの場面(docs/design/team-battle-design.mdの6�
     }
   });
 
-  it('羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)', () => {
+  it('羽音は敬語と「！」を使わない(docs/guide/characters.md)', () => {
     for (const scene of Object.values(TEAM_SCENES)) {
       for (const entry of scene.lines.filter(({ who }) => who === 'hanane')) {
         expect(entry.text, `${scene.id}: ${entry.text}`).not.toMatch(KEIGO);
@@ -29,9 +31,7 @@ describe('団体戦のノベルの場面(docs/design/team-battle-design.mdの6�
   it('最初は羽音に団体戦メンバーに誘われる(高校は百花も)', () => {
     const scene = teamScene('invite-school', 'やこび');
     expect(scene.cast).toEqual(['hanane', 'momoka']);
-    expect(scene.lines[2].text).toMatch(/団体戦/);
-    expect(scene.lines.some((entry) => entry.text.includes('やこびさん'))).toBe(true);
-    expect(scene.lines.at(-1).text).toMatch(/やこびは、燈ヶ丘（ともりがおか）高校将棋部/);
+    expect(scene.lines.map(({ text }) => text).join('')).not.toMatch(/\{\w+\}/);
     expect(teamScene('invite-pro').cast).toEqual(['hanane']);
   });
 

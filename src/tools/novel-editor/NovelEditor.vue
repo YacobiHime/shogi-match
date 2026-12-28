@@ -79,7 +79,7 @@ import {
   BACKGROUND_LABELS, NOVEL_ACTS, NOVEL_CHARACTERS, NOVEL_EMOTES, NOVEL_SCREEN, NOVEL_TEXT_STYLES, NOVEL_TONES, fillScene,
 } from "../../core/story/novel-direction.mjs";
 import { SFX } from "../../core/story/novel-sound.mjs";
-import { SAMPLE_SCENE_ID, librarySceneIds, libraryScript } from "../../core/story/novel-library.mjs";
+import { SAMPLE_SCENE_ID } from "../../core/story/novel-library.mjs";
 
 /** 下書きの保存(このページだけ。ゲームの保存とは別)。 */
 const DRAFT = "novel-editor-draft";
@@ -91,7 +91,13 @@ const readDraft = () => {
   }
 };
 
-const libraryIds = librarySceneIds();
+/** 台本のファイル(フォルダの中も全部)。フォルダからの道(拡張子なし) → 中身。 */
+const LIBRARY = Object.fromEntries(
+  Object.entries(import.meta.glob("../../story/scenes/**/*.md", { query: "?raw", import: "default", eager: true }))
+    .map(([path, source]) => [path.replace(/^.*\/scenes\//, "").replace(/\.md$/, ""), String(source)]),
+);
+const libraryIds = Object.keys(LIBRARY).sort();
+const libraryScript = (id: string) => LIBRARY[id] ?? "";
 const text = ref(readDraft() ?? libraryScript(SAMPLE_SCENE_ID));
 const loadId = ref("");
 const area = ref<HTMLTextAreaElement | null>(null);

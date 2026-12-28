@@ -98,7 +98,7 @@ describe('ホームの相棒(docs/design/jantama-reference-design.mdの22章)', 
     }
   });
 
-  it('羽音は「！」と敬語を使わず、百花は敬語を使わない(docs/guide/hanane-character.md、docs/design/team-battle-design.mdの0章)', () => {
+  it('羽音は「！」と敬語を使わず、百花は敬語を使わない(docs/guide/characters.md、docs/design/team-battle-design.mdの0章)', () => {
     const hanane = [
       ...Object.values(PARTNER_HOME_LINES.hanane).flat().map((line) => line.text),
       ...PARTNER_HOME_TALKS.flatMap((talk) => talk.lines.filter(([who]) => who === 'hanane').map(([, text]) => text)),

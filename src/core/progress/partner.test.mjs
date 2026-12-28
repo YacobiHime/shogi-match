@@ -125,7 +125,7 @@ describe('相棒の掛け声', () => {
     expect(Object.values(PARTNER_PRAISE_EVENTS)).toEqual(['god', 'reversal', 'defense']);
   });
 
-  it('羽音は「！」と敬語を使わない(docs/guide/hanane-character.md)', () => {
+  it('羽音は「！」と敬語を使わない(docs/guide/characters.md)', () => {
     const texts = Object.values(PARTNER_LINES.hanane).flat().map((line) => line.text);
     for (const text of texts) {
       expect(text).not.toMatch(/[！!]/);

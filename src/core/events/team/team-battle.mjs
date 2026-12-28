@@ -1641,7 +1641,7 @@ function memberLine(run, member) {
   const worst = sorted.at(-1);
   if (member.story === HANANE) {
     return run.format === 'school'
-      ? `百花「羽音ちゃんは${best.label}がすごいんだよ！ ……${worst.label}は、ちょっとだけ苦手みたい」`
+      ? `百花「羽音は${best.label}がすごいんだよ！ ……${worst.label}は、ちょっとだけ苦手みたい」`
       : `羽音「私？ ${best.label}には自信がある。${worst.label}は……まあ、君がいるから」`;
   }
   if (member.id === TEAM_MOMOKA_ID) return `羽音「百花は${best.label}がいい。${worst.label}は、これから覚えればいい」`;

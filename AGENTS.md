@@ -29,7 +29,7 @@
 - **AIのモデルの名前や型番**を、コミット・文書・コードのコメントに書きません（コミットの末尾の署名の行はセッションの指示どおり）。
 - **確かめていないことを確かめたと書きません。** 検証記録（`docs/yakobihime-opening-guide-verification.md`）には「実装・自動テスト済み」と書き、実際に遊んでの確認はユーザーがするまで「未確認」とします。報告でも、テスト・型・ビルド・ブラウザのどれを確かめたかを分けて言います。
 - 羽音は敬語を使いません。「！」もふだん使いませんが、物語の内容によってごく稀に使う予定です（2026-11-28のユーザーの指定。ノベルの台本では頭に`exclaim: 羽音`を書いた場面だけ許し、検査は止めずに知らせる。推敲の道具に機械的に消させない。`docs/design/text-polish-design.md`の2章）。CPUの強さの上限はLv50（下の「CPU」）。
-- **ノベルのリポジトリ（`YacobiHime/novel`）はミステリー作品**です。**ミステリーの部分（黒姫真理の計画と裏の顔・犯罪組織YATA・事件・暗号と情報戦・続が真理の協力者であること）だけは使わず、それ以外（人物の性格・口調・経歴・人間関係、燈ヶ丘高校などの舞台、テーマ、将棋の設定）は自由に参考にしてよい**です。将棋の作品にうまく取り込めるなら何でも使ってかまいません（2026-11-01のユーザーの指定。2026-10-31の「キャラクター性だけ」から広げた）。使える部分のまとめは`docs/guide/novel-reference.md`、羽音の性格と口調は`docs/guide/hanane-character.md`。このゲームですでに決めたこと（羽音がプロの新四段・敬語と「！」なし、など）と食い違うときは、このゲームの決定を優先します。
+- **ノベルのリポジトリ（`YacobiHime/novel`）はミステリー作品**です。**ミステリーの部分（黒姫真理の計画と裏の顔・犯罪組織YATA・事件・暗号と情報戦・続が真理の協力者であること）だけは使わず、それ以外（人物の性格・口調・経歴・人間関係、燈ヶ丘高校などの舞台、テーマ、将棋の設定）は自由に参考にしてよい**です。将棋の作品にうまく取り込めるなら何でも使ってかまいません（2026-11-01のユーザーの指定。2026-10-31の「キャラクター性だけ」から広げた）。使える部分のまとめは`docs/guide/novel-reference.md`、羽音の性格と口調は`docs/guide/characters.md`。このゲームですでに決めたこと（羽音がプロの新四段・敬語と「！」なし、など）と食い違うときは、このゲームの決定を優先します。
 - 型エラーは0件のままにします（下の「検証」）。
 - **盤面や駒を画面に出すときは、既存の盤と駒の素材を使います**（2026-11-21のユーザーの指定）。自分で升目や漢字の駒を描かず、対局と同じ部品`ShogiMatchBoard.vue`（読むだけなら`allow-move`を切る。枠の大きさの合わせ方は`TeamPeekSheet.vue`の`onBoardResize`・`layoutBoardBox`）を使います。モックアップでも、なるべく既存の素材の写真を使います。キャラクターも同じで、モックアップには`public/characters/`の立ち絵を使います（2026-12-22のユーザーの指定）。
 
@@ -118,7 +118,7 @@
 | 詰将棋解答選手権 | `src/core/problems/tsume-champ.mjs`・`tsume-champ-record.mjs`、`src/screens/problems/TsumeChampionship.vue` | `jantama-reference-design.md`（21章） |
 | 大会をやめる・難易度を変える・世界を戻す | `src/core/events/tournament-withdraw.mjs`・`src/core/world/world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
 | 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`src/screens/parts/PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs`・`story-main.mjs`（メインの話の目録） | `story-mode-design.md` |
-| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む** | `novel-scene-design.md` |
+| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む**。外部のAIに作り直しを頼む指示書は`docs/guide/novel-rewrite-agent.md`（直接編集する。変えてはいけない所は`npm run novel:rewrite-check`）と`novel-rewrite-prompt.md`（お試しの20本を貼って頼む）、ノベル側の人物設定は`docs/guide/characters.md` | `novel-scene-design.md` |
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
 | 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`src/core/progress/partner.mjs`・`partner-help.mjs`（相棒のここぞ）・`src/core/home/home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md`・`partner-help-design.md` |
@@ -173,7 +173,7 @@
 - 日本語の文章を推敲するときは、このリポジトリに写したyomiyasu（`.claude/skills/yomiyasu/`。出どころは`VENDOR.md`）の手順を使います（2026-11-29のユーザーの指定。`docs/design/text-polish-design.md`の3章）。写したフォルダの中身は書き換えず、このゲームの決まりはこの節と`.yomiyasu-words/`（直さない語の`allow.txt`、見直す語の`flag.txt`）に書きます。
 - 推敲してよいのは、設計文書・README・`docs/guide/features.md`・画面の説明文（`manual`）と、ノベルの台本の地の文です。頼むときは次を添えます。
   - 台詞の最後の「。」は外さない（このゲームの台本は台詞に句点を打つ書き方でそろえている。yomiyasuの`script`の型は、指定がないと外す）。
-  - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/guide/hanane-character.md`。やこび姫・百花の「！」も残す）。
+  - 人物の口調を変えない（羽音は敬語なし・「！」はごく稀に`exclaim: 羽音`の場面だけ。`docs/guide/characters.md`。やこび姫・百花の「！」も残す）。
   - 識別子・保存の鍵・設計の章の番号・数字は変えない。
 - 推敲しないもの: 中継の視聴者のコメント（`relay-commentary.mjs`。わざと崩した言葉）と、ユーザーが入力した台詞（善彦の解説など）。
 - textlintは使いません（人物の「！」や句点のない画面の言葉を咎め、小説の規則は台本の書式を壊す。`docs/design/text-polish-design.md`の2章）。
@@ -329,6 +329,7 @@ git diff --check
 
 - ゲームのタイトルは「将棋日々」（2026-12-24。前は`shogi-match`）。
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
+- ノベルの日本語の文章は、試した外部のAIの書き方が好み（2026-12-28に20本を読み比べて決めた）。台本の書き直しはその文章を使う。どのAIかはユーザーに聞く。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームのはじめの形は「今までの形」（2026-12-24。新しい形はまだ見づらいので、選んだ人だけ。9-24）。新しい形の見づらい所は、ユーザーに聞いてから直す。
 - 新しい形のホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
@@ -341,13 +342,14 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-29: 棋士の1年の「雪辱の前夜」を、前の負け方で7本に分けた（`docs/design/pro-year-design.md`の42章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組30）。
+- 2026-12-29: 直接編集する外部のAIに、キャラクターの台詞を全部（ノベルの台本198本と、コードの中の129ファイル）書き直してもらう指示書と検査を作った（`docs/guide/novel-rewrite-agent.md`。5回の指示で進む。進み具合は7章）。文章はそのAIの感性に任せ、ゲームが壊れる所だけを検査で守る。前の台詞をそのまま探しているテストは、書き直しのあとでこちらが直す（`docs/design/novel-scene-design.md`の16章）。
 - 2026-12-28: 1Lvの差をそろえ、藤井聡太並みをLv50・54万ノードにした。同じ番号のCPUは前より強いので、遊んでいる人の段級位は同じ強さの番号へ1回だけ移して知らせる（`docs/design/level-ladder-design.md`の13章）。
-- 2026-12-28: 神の一手・羽生マジックの判定に「人がその手を選ぶ確率」を使う案を検討した（作るのはこれから。`docs/design/magic-move-design.md`の9章）。
-- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。公開済み。ユーザーが指した感想を待っている。
-- 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
-- 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
+- 2026-12-28: 団体戦と棋士の1年の場面153本を、JavaScriptから台本のファイル（`src/story/scenes/team/`・`pro-year/`）へ移した。文章は変えていない（`docs/design/novel-scene-design.md`の14章）。
+- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。mainへの公開はまだ。
 
 ### 次の候補
 
+- 神の一手・羽生マジックの判定に「人がその手を選ぶ確率」を使う（検討は済み、作るのはこれから。`docs/design/magic-move-design.md`の9章）。
 - 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。
