@@ -2,7 +2,9 @@
 // - 1つ目の表(v1、2026-10-21まで): Lv0〜40。26級〜16級・十五級〜一級・アマ初段〜七段・プロ級・藤井聡太並み。
 // - 2つ目の表(v2、2026-10-22): Lv0〜40。15級〜1級・アマ初段〜七段(3Lvずつ)・プロの道・藤井聡太並み。
 // - 3つ目の表(v3、2026-10-23): Lv0〜49。v2の下に24級〜16級(Lv1〜9)を足し、v2のLv1以上は9つ上がった。
-// - 今の表(v4、2026-12-28): Lv0〜50。タイトル保持者をLv48・49の2つにし、藤井聡太並みはLv49からLv50へ上がった。ほかのLvは番号も名前も同じ。
+// - 今の表(v4、2026-12-28): Lv0〜50。タイトル保持者をLv48・49の2つにし、藤井聡太並みはLv49からLv50へ上がった。ほかのLvは番号も名前も同じだが、
+//   1Lvの差が等しくなるように強さを割り当て直した(両端の強さは同じで、あいだのLvは前の同じ番号より強い)。
+//   勝った相手の記録は番号のまま(ladderLevelIndexFromV3)、人の棋力と大会の相手は同じ強さのLvへ(evenLevelFromV3)移す。
 // 強さは、どの表も「もとの校正のどのLv(小数)の強さを使うか」(source)で比べる。
 
 import { CPU_STRENGTH_PRESETS } from './strength-settings.mjs';
@@ -125,6 +127,56 @@ export function ladderLevelIndexFromV3(level) {
   return level === V3_TOP_LEVEL ? TOP_LEVEL : level;
 }
 
+/**
+ * v3のLv0〜49のCPUと同じ強さの、今の表のLv(小数)。公開していたLvの強さの曲線(自己対局2,598局)を、今の1Lvあたり約74点で割った値
+ * (docs/results/difficulty-calibration.mdの「1Lvの差をそろえる」)。測った強さは、子供らしいLv3がLv4〜7より強かったので、
+ * そのあいだは順番を保って3にそろえた(始めたばかりの人の棋力を、いちばん下へ戻さない)。
+ */
+const EVEN_LEVELS_OF_V3 = Object.freeze([
+  0, 1, 2, 3, 3, 3, 3.2, 3.6, 4.2, 5.5, 6.9, 8.35, 9.55, 10.35, 11.1, 11.75, 12.25, 12.6, 13.15, 14.2,
+  14.75, 15.25, 15.9, 17.1, 18.45, 19.5, 20.5, 22.15, 23.7, 24.4, 24.8, 25.45, 26.7, 27.9, 29.1, 30.3, 31.9, 34.15, 36.35, 37.9,
+  39.05, 40.25, 41.5, 42.8, 44.25, 46, 46.4, 46.8, 47, 50,
+]);
+
+/** v3のLv(小数も可)を、同じ強さの今の表のLv(小数)へ。0より下はそのまま、いちばん上より上は藤井聡太並みから同じ幅だけ上。 @param {number} level */
+export function evenLevelFromV3(level) {
+  if (!Number.isFinite(level) || level <= 0) return level;
+  if (level >= V3_TOP_LEVEL) return TOP_LEVEL + (level - V3_TOP_LEVEL);
+  const lo = Math.floor(level);
+  return EVEN_LEVELS_OF_V3[lo] + (EVEN_LEVELS_OF_V3[lo + 1] - EVEN_LEVELS_OF_V3[lo]) * (level - lo);
+}
+
+/** v3のLv(小数も可)を、同じ強さの今の表のLv(整数)へ。 @param {number} level */
+export function evenLevelIndexFromV3(level) {
+  return Math.min(TOP_LEVEL, Math.max(0, Math.round(evenLevelFromV3(level))));
+}
+
+/** v3のレーティング(60×Lv−30)を、同じ強さの今の表のレーティングへ。 @param {number} rating */
+export function evenRatingFromV3(rating) {
+  if (!Number.isFinite(rating)) return rating;
+  return Math.max(0, Math.round(60 * evenLevelFromV3((rating + 30) / 60) - 30));
+}
+
+/** 実際の竜王戦の強さの世界(ryuo-strength.mjsのREAL_WORLD)。物差しのLvではない印なので、移さない。 */
+const REAL_WORLD_MARK = 100;
+
+/**
+ * v3の大会の設定の、世界の基準Lv(world)を、同じ強さの今のLvへ。世界を持たない設定と本物の世界は、そのまま。
+ * @template T
+ * @param {T} settings
+ * @returns {T}
+ */
+export function evenWorldSettings(settings) {
+  const world = /** @type {any} */ (settings)?.world;
+  if (!Number.isFinite(world) || world === REAL_WORLD_MARK) return settings;
+  return { ...settings, world: Math.round(evenLevelFromV3(world) * 100) / 100 };
+}
+
+/** v3の期の棋士のLvを移す関数。本物の世界は段級位の番号で決まるので番号のまま、ほかは同じ強さのLvへ。 @param {any} settings */
+export function seasonLevelMoverFromV3(settings) {
+  return settings?.world === REAL_WORLD_MARK ? ladderLevelIndexFromV3 : evenLevelIndexFromV3;
+}
+
 /** 保存の印(ladder)に合わせて、保存のLvを今の表のLvへ移す関数。 @param {number | undefined} ladder */
 export function ladderLevelMover(ladder) {
   if (ladder === LADDER_V3) return ladderLevelIndexFromV3;
@@ -194,11 +246,13 @@ export function oldLevelFromLadder(level) {
 export function migrateSeasonLevels(season) {
   const value = /** @type {any} */ (season);
   if (!value || typeof value !== 'object' || value.ladder === LADDER_VERSION) return season;
-  const move = ladderLevelMover(value.ladder);
+  const fromV3 = value.ladder === LADDER_V3;
+  const move = fromV3 ? seasonLevelMoverFromV3(value.settings) : ladderLevelMover(value.ladder);
+  const settings = fromV3 && value.settings ? { settings: evenWorldSettings(value.settings) } : {};
   const players = Object.fromEntries(Object.entries(value.players ?? {}).map(([id, player]) => [
     id, player && Number.isFinite(player.level) ? { ...player, level: move(player.level) } : player,
   ]));
-  return /** @type {T} */ ({ ...value, ladder: LADDER_VERSION, players });
+  return /** @type {T} */ ({ ...value, ...settings, ladder: LADDER_VERSION, players });
 }
 
 /** 今の割り当て(2026-11-13から)で、sourceと同じ強さのLv(小数)。間は直線で逆に引く。 */

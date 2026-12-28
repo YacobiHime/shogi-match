@@ -175,8 +175,10 @@ describe('回戦の全局を本局にする(20-9)', () => {
     for (const table of [LEVEL_STRENGTH.full, LEVEL_STRENGTH.light]) {
       for (let level = 2; level <= 50; level += 1) expect(levelStrength(level, table)).toBeGreaterThan(levelStrength(level - 1, table));
     }
-    expect(levelStrength(14)).toBe(0);
-    expect(levelStrength(13)).toBe(-60);
+    expect(levelStrength(1)).toBe(0);
+    expect(levelStrength(0)).toBe(-60);
+    // 1Lvの差は、どこでも同じ。
+    expect(levelStrength(21) - levelStrength(20)).toBeCloseTo(levelStrength(49) - levelStrength(48), 6);
   });
 
   it('CPU同士のLv: 基準の棋士は世界の基準Lv、レーティングが高いほど上(Elo式の差をそのまま強さの表で上る)', () => {

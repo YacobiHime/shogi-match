@@ -52,6 +52,17 @@ describe('世界の物差し(docs/design/tournament-strength-spread-design.md)',
     expect(loadTournamentWorld(storage)).toBeNull();
   });
 
+  it('1Lvの差をそろえる(2026-12-28)前の世界は、同じ強さの相手になるLvへ1回だけ移す。本物の世界はそのまま', () => {
+    const storage = memory();
+    storage.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify({ level: 18, difficulty: 7, playerLevel: 20, at: 1 }));
+    const moved = loadTournamentWorld(storage);
+    expect(moved).toEqual({ level: 13.15, difficulty: 7, playerLevel: 14.75, at: 1 });
+    saveTournamentWorld(storage, moved);
+    expect(loadTournamentWorld(storage)).toEqual(moved);
+    storage.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify({ level: REAL_WORLD, difficulty: 15, playerLevel: 49, at: 1 }));
+    expect(loadTournamentWorld(storage)).toMatchObject({ level: REAL_WORLD, playerLevel: 50 });
+  });
+
   it('強くなったら伸びを伝え、弱くなった・2期続けて降級したら、やさしい世界を勧める', () => {
     const stored = { level: 17, difficulty: 6, playerLevel: 20, at: 0 };
     expect(worldReview({ stored, playerLevel: 23.1 })).toEqual({ kind: 'grown', delta: 3.1 });

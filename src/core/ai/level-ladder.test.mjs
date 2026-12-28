@@ -11,7 +11,7 @@ import {
   ladderRatingFromOld,
   ladderRatingFromV2,
   migrateSeasonLevels,
-  oldLevelFromLadder,
+  oldLevelFromLadder, evenLevelFromV3, evenRatingFromV3,
 } from './level-ladder.mjs';
 
 describe('1つ目の表(v1、2026-10-21まで)の保存を今の表(50段階)へ移す', () => {
@@ -101,10 +101,30 @@ describe('期の途中の棋士のLvを1回だけ移す', () => {
     expect(moved.players).toEqual({ a: { level: 10 }, b: { level: 50 }, c: { level: 0 } });
   });
 
-  it('v3の期は、藤井聡太並み(Lv49)だけがLv50へ上がる', () => {
-    const moved = migrateSeasonLevels({ ladder: LADDER_V3, players: { a: { level: 1 }, b: { level: 48 }, c: { level: 49 } } });
+  it('v3の期は、棋士と世界の基準Lvを同じ強さのLvへ移す(前の5級は今の10級くらい。両端は同じ強さ)', () => {
+    const moved = migrateSeasonLevels({ ladder: LADDER_V3, settings: { difficulty: 7, world: 20 }, players: { a: { level: 1 }, b: { level: 20 }, c: { level: 49 } } });
     expect(moved.ladder).toBe(LADDER_VERSION);
-    expect(moved.players).toEqual({ a: { level: 1 }, b: { level: 48 }, c: { level: 50 } });
+    expect(moved.players).toEqual({ a: { level: 1 }, b: { level: 15 }, c: { level: 50 } });
+    expect(moved.settings).toEqual({ difficulty: 7, world: 14.75 });
     expect(migrateSeasonLevels(moved)).toBe(moved);
+  });
+
+  it('v3の本物の世界の期は、段級位で決まる強さなので、藤井聡太並みの番号だけが変わる', () => {
+    const moved = migrateSeasonLevels({ ladder: LADDER_V3, settings: { difficulty: 15, world: 100 }, players: { a: { level: 26 }, b: { level: 48 }, c: { level: 49 } } });
+    expect(moved.players).toEqual({ a: { level: 26 }, b: { level: 48 }, c: { level: 50 } });
+    expect(moved.settings.world).toBe(100);
+  });
+
+  it('同じ強さへの移しかえは、順番を保ち、上がらない(藤井聡太並みのほかは番号が下がるか同じ)', () => {
+    let last = -1;
+    for (let level = 0; level <= 49; level += 0.5) {
+      const even = evenLevelFromV3(level);
+      expect(even, `Lv${level}`).toBeGreaterThanOrEqual(last);
+      last = even;
+    }
+    expect(evenLevelFromV3(-2)).toBe(-2);
+    expect(evenLevelFromV3(50)).toBe(51);
+    expect(evenRatingFromV3(30)).toBe(30);
+    expect(evenRatingFromV3(1170)).toBe(855);
   });
 });

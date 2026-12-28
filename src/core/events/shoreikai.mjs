@@ -12,7 +12,7 @@ import { newName } from './ryuo/ryuo-names.mjs';
 import { createRepertoire, pickGameStyle, repertoireText, styleEntry, PARTY_LABELS } from './ryuo/ryuo-repertoire.mjs';
 import { createCharacter } from '../world/player-character.mjs';
 import { tournamentLevel, worldCpuLevel } from './ryuo/ryuo-strength.mjs';
-import { LADDER_VERSION, LADDER_V2, ladderLevelMover } from '../ai/level-ladder.mjs';
+import { LADDER_VERSION, LADDER_V2, LADDER_V3, evenWorldSettings, ladderLevelMover, seasonLevelMoverFromV3 } from '../ai/level-ladder.mjs';
 import { simulateMemberGame } from './ryuo/ryuo-simulation.mjs';
 import { nextTeai, teaiRatingBonus } from './teai.mjs';
 import { HANANE, STORY_PEOPLE, storyCharacter } from './ryuo/ryuo-story.mjs';
@@ -1544,7 +1544,9 @@ export function loadShoreikai(storage) {
     const career = { ...createShoreikaiCareer(), ...parsed, ladder: LADDER_VERSION, settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) } };
     // 50段階の表(2026-10-23)より前の保存は、奨励会員の指すLv(41段階の表)を同じ強さの今のLvへ移す。
     if (parsed.ladder !== LADDER_VERSION && career.run?.world?.members) {
-      const move = ladderLevelMover(parsed.ladder ?? LADDER_V2);
+      const fromV3 = parsed.ladder === LADDER_V3;
+      const move = fromV3 ? seasonLevelMoverFromV3(career.run.settings) : ladderLevelMover(parsed.ladder ?? LADDER_V2);
+      if (fromV3) career.run.settings = evenWorldSettings(career.run.settings);
       for (const member of Object.values(career.run.world.members)) {
         if (member && Number.isFinite(member.level)) member.level = move(member.level);
       }

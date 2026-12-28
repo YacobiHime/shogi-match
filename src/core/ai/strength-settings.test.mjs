@@ -61,13 +61,28 @@ describe('CPU strength settings', () => {
     expect(CPU_STRENGTH_PRESETS.at(-1).source).toBe(40);
     for (const { level, value, source } of CPU_STRENGTH_PRESETS.slice(1, -1)) {
       expect(source, `Lv${level}`).toBeGreaterThan(0);
-      expect(source, `Lv${level}`).toBeLessThanOrEqual(39);
+      // タイトル保持者の2段(Lv48・49)だけが、もとの校正のLv39と藤井聡太並み(40)のあいだ。
+      expect(source, `Lv${level}`).toBeLessThan(level >= 48 ? 40 : 39.001);
+      if (level > 1) expect(source, `Lv${level}`).toBeGreaterThan(CPU_STRENGTH_PRESETS[level - 1].source);
       // 人間の指し手の予測で指すときの値(policy)は別に付く。予測が使えないときの設定は、もとの校正のまま。
       const { policy: _policy, ...settings } = getStrengthSearchSettings(value);
       expect(settings, `Lv${level}`).toEqual(sourceLevelSettings(source));
     }
-    // 15級(Lv10)は、前の表の15級(もとの校正の11.93)と同じ強さ。
-    expect(CPU_STRENGTH_PRESETS[10].source).toBe(11.93);
+  });
+
+  it('タイトル保持者の2段は、読む量と判断のぶれが藤井聡太並みへなだらかに近づく', () => {
+    const at = (/** @type {number} */ level) => getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value);
+    const [low, second, first, top] = [47, 48, 49, 50].map(at);
+    expect(low.nodes).toBeLessThan(second.nodes);
+    expect(second.nodes).toBeLessThan(first.nodes);
+    expect(first.nodes).toBeLessThan(top.nodes);
+    expect(top.nodes).toBe(540000);
+    expect(second.human.sigma).toBeGreaterThan(first.human.sigma);
+    expect(first.human.sigma).toBeGreaterThan(0);
+    expect(second.trustedEngineRate).toBeLessThan(first.trustedEngineRate);
+    // いつも最善手を指すのは、藤井聡太並みだけ。
+    expect(first.bestMoveRate).toBeLessThan(1);
+    expect(sourceLevelSettings(39)).toEqual(sourceLevelSettings(39.0000001));
   });
 
   it('plays 24級〜16級 with the logic AI at a fractional level, and the rest with the engine', () => {
@@ -213,7 +228,8 @@ describe('CPU strength settings', () => {
     expect(getStrengthSearchSettings(presetByLabel('アマ初段程度').value).blunderLimit).toBeLessThanOrEqual(1);
     // 低レベルでも、大駒をただで渡すほどの損は上限で防ぐ。
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[11].value).moveLossCap).toBeLessThanOrEqual(1300);
-    expect(lv15.simplicity).toBeGreaterThan(0.5);
+    // 2026-12-28に1Lvの差をそろえ直して3級が強くなった(もとの校正のLv31.6)ので、分かりやすい手への寄りは、下の5級以下で見る。
+    expect(getStrengthSearchSettings(presetByLabel('9級程度').value).simplicity).toBeGreaterThan(0.5);
     expect(getStrengthSearchSettings(1000).simplicity).toBe(1);
   });
 

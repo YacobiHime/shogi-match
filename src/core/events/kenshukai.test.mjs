@@ -246,6 +246,15 @@ describe('保存と、挑戦を終える', () => {
     storage.setItem(KENSHUKAI_KEY, '{broken');
     expect(loadKenshukai(storage).run).toBeNull();
   });
+  it('1Lvの差をそろえる(2026-12-28)前の挑戦は、世界の基準Lvを同じ強さのLvへ1回だけ移す', () => {
+    const storage = memory();
+    const run = joined();
+    saveKenshukai(storage, { ...createKenshukaiCareer(), ladder: 3, run: { ...run, settings: { ...run.settings, world: 20 } } });
+    const loaded = loadKenshukai(storage);
+    expect(loaded.run.settings.world).toBe(14.75);
+    saveKenshukai(storage, loaded);
+    expect(loadKenshukai(storage).run.settings.world).toBe(14.75);
+  });
   it('A2から奨励会へ編入して閉じると、要約と、いちばん上がったクラスが残る', () => {
     let run = joined({}, 7);
     while (!run.qualified) run = play(run, 'win');

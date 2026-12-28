@@ -4,7 +4,7 @@
 
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 import {
-  LADDER_V2, LADDER_V3, LADDER_VERSION, ladderLabelFromOld, ladderLevelIndexFromOld, ladderLevelIndexFromV2, ladderLevelIndexFromV3, ladderRatingFromOld, ladderRatingFromV2,
+  LADDER_V2, LADDER_V3, LADDER_VERSION, evenLevelIndexFromV3, evenRatingFromV3, ladderLabelFromOld, ladderLevelIndexFromOld, ladderLevelIndexFromV2, ladderLevelIndexFromV3, ladderRatingFromOld, ladderRatingFromV2,
 } from '../ai/level-ladder.mjs';
 
 export const RATING_STORAGE_KEY = 'yacobihime:shogi-match:player-rating';
@@ -333,6 +333,9 @@ function remapTally(tally, mapKey) {
 
 const presetLabelAt = (presets, level) => gradeName(presets.find((preset) => preset.level === level)?.label ?? '');
 
+/** 棋力測定の記録に残す段級位の名前(「10級程度」)。 @param {number} rating */
+const measuredLabelOf = (rating) => CPU_STRENGTH_PRESETS.find((preset) => preset.level === recommendedLevel(rating))?.label ?? '';
+
 /**
  * 今の表(2026-10-23の50段階)より前の保存を、今の表へ移す。レーティング・相手のLv・申告の名前を、同じ強さのところへ。
  * 印のない保存はv1(2026-10-21まで)、ladder: 2はv2(2026-10-22の41段階。15級から上は9つ上がり、Rは+540)。
@@ -343,8 +346,14 @@ const presetLabelAt = (presets, level) => gradeName(presets.find((preset) => pre
 export function migrateRatingSnapshot(parsed) {
   if (parsed.ladder === LADDER_V3) return migrateFromV3(parsed);
   const fromV2 = parsed.ladder === LADDER_V2;
-  const levelIndex = fromV2 ? ladderLevelIndexFromV2 : ladderLevelIndexFromOld;
-  const ratingOf = fromV2 ? ladderRatingFromV2 : ladderRatingFromOld;
+  const nameIndex = fromV2 ? ladderLevelIndexFromV2 : ladderLevelIndexFromOld;
+  const oldRating = fromV2 ? ladderRatingFromV2 : ladderRatingFromOld;
+  // v1・v2の保存は、v3と同じ番号へ移してから、同じ強さの今のLvへ移す(藤井聡太並みはもう今の番号)。
+  const levelIndex = (/** @type {number} */ level) => {
+    const index = nameIndex(level);
+    return index >= CPU_STRENGTH_PRESETS.length - 1 ? index : evenLevelIndexFromV3(index);
+  };
+  const ratingOf = (/** @type {number} */ rating) => evenRatingFromV3(oldRating(rating));
   const labelOf = fromV2 ? (label) => String(label ?? '') : ladderLabelFromOld;
   const mapLevel = (key) => String(levelIndex(Number(key)));
   const before = Math.max(0, Math.round(parsed.rating));
@@ -359,10 +368,10 @@ export function migrateRatingSnapshot(parsed) {
       labelOf(label), remapTally(tally, mapLevel),
     ])),
     declared: parsed.declared && typeof parsed.declared.label === 'string' && Number.isFinite(parsed.declared.level)
-      ? { ...parsed.declared, label: labelOf(parsed.declared.label), level: levelIndex(parsed.declared.level) }
+      ? { ...parsed.declared, label: labelOf(parsed.declared.label), level: nameIndex(parsed.declared.level) }
       : parsed.declared ?? null,
     measured: parsed.measured && Number.isFinite(parsed.measured.rating)
-      ? { ...parsed.measured, rating: ratingOf(parsed.measured.rating), label: labelOf(parsed.measured.label ?? '') }
+      ? { ...parsed.measured, rating: ratingOf(parsed.measured.rating), label: measuredLabelOf(ratingOf(parsed.measured.rating)) }
       : parsed.measured ?? null,
     history: Array.isArray(parsed.history) ? parsed.history.filter(Boolean).map((entry) => ({
       ...entry,
@@ -379,22 +388,41 @@ export function migrateRatingSnapshot(parsed) {
 }
 
 /**
- * v3(2026-10-23〜12-27)の保存を、今の表へ。藤井聡太並みがLv49からLv50へ上がっただけなので、相手のLvだけを移す。
- * レーティングと段級位の名前は変えない(知らせも出さない。まだ見ていないv3への知らせは残す)。
+ * v3(2026-10-23〜12-27)の保存を、今の表へ。1Lvの差をそろえるために同じ番号のCPUの強さが変わったので、レーティングと相手のLvを
+ * 同じ強さのところへ移す(同じ強さの相手をおすすめし続けるため)。申告した段級位は、名前のとおりのLvのまま。
+ * 段級位の名前が変わって見えるので、対局したことのある人には1回だけ知らせる(G:8 難易度を黙って変えない)。
  * @param {any} parsed
  */
 function migrateFromV3(parsed) {
-  const mapLevel = (/** @type {string} */ key) => String(ladderLevelIndexFromV3(Number(key)));
+  const mapLevel = (/** @type {string} */ key) => String(evenLevelIndexFromV3(Number(key)));
+  const nameOf = (/** @type {number} */ rating) => presetLabelAt(CPU_STRENGTH_PRESETS, recommendedLevel(rating));
+  const before = Math.max(0, Math.round(parsed.rating));
+  const after = evenRatingFromV3(before);
+  const played = count(parsed.games) > 0 || Boolean(parsed.measured) || Boolean(parsed.declared);
+  // まだ見ていない前の知らせがあれば、そのときの名前から今の名前へ、まとめて知らせる。
+  const waiting = parsed.ladderNotice;
   return {
     ...parsed,
     ladder: LADDER_VERSION,
+    rating: after,
     levels: remapTally(parsed.levels, mapLevel),
     declaredLevels: Object.fromEntries(Object.entries(parsed.declaredLevels ?? {}).map(([label, tally]) => [label, remapTally(tally, mapLevel)])),
     declared: Number.isFinite(parsed.declared?.level)
       ? { ...parsed.declared, level: ladderLevelIndexFromV3(parsed.declared.level) } : parsed.declared ?? null,
-    history: Array.isArray(parsed.history) ? parsed.history.filter(Boolean).map((/** @type {any} */ entry) => (
-      Number.isFinite(entry.opponentLevel) ? { ...entry, opponentLevel: ladderLevelIndexFromV3(entry.opponentLevel) } : entry
-    )) : [],
+    measured: Number.isFinite(parsed.measured?.rating)
+      ? { ...parsed.measured, rating: evenRatingFromV3(parsed.measured.rating), label: measuredLabelOf(evenRatingFromV3(parsed.measured.rating)) }
+      : parsed.measured ?? null,
+    history: Array.isArray(parsed.history) ? parsed.history.filter(Boolean).map((/** @type {any} */ entry) => ({
+      ...entry,
+      ...(Number.isFinite(entry.rating) ? { rating: evenRatingFromV3(entry.rating) } : {}),
+      ...(Number.isFinite(entry.opponentLevel) ? { opponentLevel: evenLevelIndexFromV3(entry.opponentLevel) } : {}),
+    })) : [],
+    ladderNotice: played && (after !== before || waiting) ? {
+      beforeRating: waiting?.beforeRating ?? before,
+      afterRating: after,
+      beforeLabel: waiting?.beforeLabel ?? nameOf(before),
+      afterLabel: nameOf(after),
+    } : null,
   };
 }
 

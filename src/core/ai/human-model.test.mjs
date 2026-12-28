@@ -122,7 +122,7 @@ describe("指す前の確認(4-5・5章)", () => {
     ] };
     const verify = async (list) => ({ move: list[0], candidates: list.map((move, index) => ({ move, rank: index + 1,
       score: cp(move === "3g3f" ? -950 : move === "4h3h" ? 0 : -40 - index * 5) })) });
-    for (const [level, human] of [[16, true], [16, false]]) {
+    for (const [level, human] of [[12, true], [12, false]]) {
       const base = getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value);
       // 大きな温度(ぶれ)にして、ぶれだけでは止まらないことを確かめる。
       const strength = { ...base, scoreTemperature: 2000, shallowReadRate: 0, trustedEngineRate: 0, riskAttitude: 0, oversightRate: 0,

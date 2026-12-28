@@ -5,6 +5,7 @@
 import {
   MAX_CPU_LEVEL, REAL_DIFFICULTY, REAL_WORLD, WORLD_STEP_LEVELS, isRealWorld, recommendedDifficulty, recommendedWorldLevel, worldCpuLevel,
 } from '../events/ryuo/ryuo-strength.mjs';
+import { LADDER_VERSION, evenLevelFromV3, evenWorldSettings } from '../ai/level-ladder.mjs';
 import { CPU_STRENGTH_PRESETS } from '../ai/strength-settings.mjs';
 
 export const TOURNAMENT_WORLD_KEY = 'yacobihime:shogi-match:tournament-world:v1';
@@ -22,7 +23,14 @@ export function loadTournamentWorld(storage) {
   try {
     const parsed = JSON.parse(storage?.getItem(TOURNAMENT_WORLD_KEY) ?? 'null');
     if (!parsed || !finite(parsed.level) || !Number.isInteger(parsed.difficulty) || !finite(parsed.playerLevel)) return null;
-    return { level: parsed.level, difficulty: parsed.difficulty, playerLevel: parsed.playerLevel, at: finite(parsed.at) ? parsed.at : 0 };
+    // 1Lvの差をそろえる(2026-12-28)前の世界は、同じ強さの相手になるLvへ移す(印のない保存)。
+    const before = parsed.ladder !== LADDER_VERSION;
+    return {
+      level: before ? evenWorldSettings({ world: parsed.level }).world : parsed.level,
+      difficulty: parsed.difficulty,
+      playerLevel: before ? evenLevelFromV3(parsed.playerLevel) : parsed.playerLevel,
+      at: finite(parsed.at) ? parsed.at : 0,
+    };
   } catch {
     return null;
   }
@@ -30,7 +38,7 @@ export function loadTournamentWorld(storage) {
 
 export function saveTournamentWorld(storage, world) {
   try {
-    storage?.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify(world));
+    storage?.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify({ ...world, ladder: LADDER_VERSION }));
   } catch {
     // 保存できなければ、次の期はまたおすすめから決める。
   }

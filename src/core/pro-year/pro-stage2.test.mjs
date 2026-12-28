@@ -148,6 +148,17 @@ describe('将棋ニュース・記録・取材・ファンレター(14-3の3〜6
     expect(restored.avatar.exp.opening).toBe(AVATAR_GAINS.research.opening);
   });
 
+  it('1Lvの差をそろえる(2026-12-28)前の保存は、世界の基準Lvと棋力を同じ強さのLvへ1回だけ移す', () => {
+    const packed = JSON.parse(JSON.stringify(packProYear(start())));
+    delete packed.ladder;
+    packed.settings.world = 20;
+    packed.userLevel = 24;
+    const restored = unpackProYear(packed, roster);
+    expect(restored.settings.world).toBe(14.75);
+    expect(restored.userLevel).toBe(18.45);
+    expect(unpackProYear(JSON.parse(JSON.stringify(packProYear(restored))), roster).settings.world).toBe(14.75);
+  });
+
   it('前の保存(分身もニュースもない)も戻せる', () => {
     const packed = JSON.parse(JSON.stringify(packProYear(start())));
     delete packed.avatar;

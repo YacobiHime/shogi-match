@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AIM, CAUSES, DISCIPLES, PLAY_STYLES, SKILLS, STAT_KEYS, addGains, applyAptitudes, causeOf, diminish, discipleMoveSettings, discipleSelfplaySettings, discipleStrength, discipleWatchMoves, effectiveLevel, magicChance, failChance, phaseSettings,
+  AIM, CAUSES, DISCIPLES, PLAY_STYLES, SKILLS, STAT_KEYS, addGains, applyAptitudes, causeOf, diminish, discipleMoveSettings, discipleSelfplaySettings, discipleStrength, discipleWatchMoves, effectiveLevel, sourceOfLevel, magicChance, failChance, phaseSettings,
   judgeGuess, overallLevel, raiseAptitude, skillEffects, statLevel, statRank, trainingGains, watchMarks, winChance,
 } from './disciple-strength.mjs';
-import { sourceLevelOf, sourceLevelSettings } from '../ai/strength-settings.mjs';
+import { sourceLevelSettings } from '../ai/strength-settings.mjs';
 
 const even = (value) => Object.fromEntries(STAT_KEYS.map((key) => [key, value]));
 
@@ -29,7 +29,8 @@ describe('師匠の1年の能力値(20章)', () => {
   it('4つが同じ能力なら、その能力のLvのCPUと同じ設定になる', () => {
     const strength = discipleStrength({ stats: even(600) });
     const lv = statLevel(600);
-    const base = sourceLevelSettings(sourceLevelOf(Math.floor(lv)) + (sourceLevelOf(Math.ceil(lv)) - sourceLevelOf(Math.floor(lv))) * (lv - Math.floor(lv)));
+    // 師匠の1年は、CPU対局のLvの割り当てを直しても難しさが変わらないように、固定した表(sourceOfLevel)を使う。
+    const base = sourceLevelSettings(sourceOfLevel(lv));
     expect(strength.level).toBeCloseTo(lv, 1);
     expect(strength.settings.nodes).toBe(base.nodes);
     expect(strength.settings.human.sigma).toBe(base.human.sigma);

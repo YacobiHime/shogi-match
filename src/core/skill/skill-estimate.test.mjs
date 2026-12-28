@@ -185,15 +185,14 @@ describe('skill estimate', () => {
   });
 
   it('starts the measurement below the chosen band, easy first, and adds the rated choice on top', () => {
-    // 易しい順に並び、最初の相手は前の1級(Lv24)より弱い。いちばん強い札でもアマ初段から。
+    // 易しい順に並び、いちばん強い札でも、前(2026-12-27まで)のアマ初段と同じ強さの5級(Lv20)から。
     const levels = MEASURE_START_CHOICES.map(({ level }) => level);
     expect(levels).toEqual([...levels].sort((left, right) => left - right));
-    expect(Math.max(...levels)).toBeLessThanOrEqual(26);
-    expect(levels.filter((level) => level >= 24)).toHaveLength(1);
+    expect(Math.max(...levels)).toBeLessThanOrEqual(20);
     const plain = measureStartChoices();
     expect(plain.map(({ id }) => id)).toEqual(['new', 'kyu-low', 'kyu', 'dan']);
-    expect(plain[2]).toMatchObject({ level: 17, opponent: '8級' });
-    expect(plain[3].opponent).toBe('アマ初段');
+    expect(plain[2]).toMatchObject({ level: 13, opponent: '12級' });
+    expect(plain[3].opponent).toBe('5級');
     // 記録がある人は「いつもの強さから」を先頭に。記録のLvより2つ下から始める。
     const rated = measureStartChoices({ ratedLevel: 20 });
     expect(rated[0]).toMatchObject({ id: 'rated', level: 18, opponent: '7級', description: '今の記録は5級くらい' });

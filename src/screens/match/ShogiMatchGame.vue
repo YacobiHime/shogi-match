@@ -2877,8 +2877,8 @@
           alt=""
           aria-hidden="true"
         >
-        <h2 id="ladder-notice-title">段級位の物差しを作り直したよ</h2>
-        <p>CPUの強さを、いちばん下の24級から藤井聡太並みまでの50段階にしたよ。</p>
+        <h2 id="ladder-notice-title">段級位の物差しをそろえ直したよ</h2>
+        <p>CPUの強さを、1Lv上がるごとに同じだけ強くなるようにしたよ。同じLvでも、前より手ごわい相手が多いから、あなたの段級位も新しい物差しに合わせたよ。あなたの強さは前のままだよ。</p>
         <p v-if="ratingState.ladderNotice" class="shogi-game__ladder-notice">
           あなたは<strong>{{ ratingState.ladderNotice.afterLabel }}</strong><template v-if="ratingState.ladderNotice.beforeLabel && ratingState.ladderNotice.beforeLabel !== gradeName(ratingState.ladderNotice.afterLabel)">（前は{{ ratingState.ladderNotice.beforeLabel }}）</template>。<br>
           レーティングの数字は R{{ ratingState.ladderNotice.beforeRating }} → <strong>R{{ ratingState.ladderNotice.afterRating }}</strong> になったよ。
@@ -4344,7 +4344,7 @@ const materialGuideEnabled = ref((() => {
 })());
 /**
  * 危機感知センサー(docs/design/coach-advice-expansion-design.mdの12章)。相手が指した直後、取られて損をする自分の駒に赤い輪を出し、
- * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と7級までの相手)。
+ * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と12級までの相手)。
  */
 const DANGER_SENSOR_KEY = "yacobihime:shogi-match:danger-sensor:v1";
 const dangerSensorChoice = ref<"on" | "off" | "">((() => {
