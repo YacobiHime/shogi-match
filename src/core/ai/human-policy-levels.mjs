@@ -36,7 +36,7 @@ export const POLICY_TABLE = Object.freeze([
   { level: 36, rating: 2335, tau: 82, nodes: 27300 },
   { level: 39, rating: 2585, tau: 47, nodes: 70000 },
   { level: 41, rating: 2715, tau: 34, nodes: 121000 },
-  { level: 44, rating: 2915, tau: 21, nodes: 274000 },
+  { level: 44, rating: 2960, tau: 17, nodes: 330000 },
 ].map((row) => Object.freeze(row)));
 
 /** 大会の棋士は、いちばん下でも「小学生の初心者」(覚えたての子供にはしない)。このLvより下では、子供らしさのない値を使う。 */
