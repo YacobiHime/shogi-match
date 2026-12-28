@@ -11,10 +11,11 @@ export const DEFAULT_REASON_LEVEL = 25;
 
 /**
  * 能力値のLv(4つとも)と、およそ同じ強さのエンジンのCPUのLv(自己対局で測った点。41-3。Lv12はdocs/design/magic-move-design.mdの8章で測り直した)。
+ * 2026-12-28に1Lvの差をそろえてCPUのLvの強さが変わったので、同じ強さの今のLvへ引き直した(level-ladder.mjsのevenLevelFromV3)。
  * 間は線でつなぐ。
  */
 export const REASON_EQUIVALENT = Object.freeze([
-  [12, 10], [20, 12], [30, 18], [40, 22], [49, 26],
+  [12, 7], [20, 9.5], [30, 13], [40, 16], [49, 20],
 ]);
 
 /** 能力値のLvを、選べる範囲に丸める。 */
