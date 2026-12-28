@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceToNextGame, createProYear, recordProGame } from './pro-year.mjs';
+import { advanceToNextGame, clearProYearResults, createProYear, recordProGame } from './pro-year.mjs';
 import { createRoster } from '../events/ryuo/ryuo-roster.mjs';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { markProYearScene, proYearSceneDue, seenProYearScene } from './pro-year-story.mjs';
@@ -256,7 +256,7 @@ describe('勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-
   });
 
   it('台本は差し込みがなくても読め、局の数を決めて書かない', () => {
-    for (const id of sceneIds(/^pro-series-(sweep|comeback|fullset|collapse|close|win|miss)|^pro-(title|defense)-eve-(revenge|slump|rematch)$|^pro-eve-hot$|^pro-seal-(after-losses|momentum)$|^pro-(slump|hot-streak)/)) {
+    for (const id of sceneIds(/^pro-series-(sweep|comeback|fullset|collapse|close|win|miss)|^pro-(title|defense)-eve-(revenge(-[a-z]+)?|slump|rematch)$|^pro-eve-hot$|^pro-seal-(after-losses|momentum)$|^pro-(slump|hot-streak)/)) {
       const scene = proYearScene(id, { playerName: 'やこび' });
       expect(scene.title, id).not.toMatch(/\{/);
       const text = scene.lines.map((entry) => entry.text).join('');
@@ -279,6 +279,62 @@ describe('勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-
     expect(state.user.form.recent).toEqual([0, 0, 0, 0, 1]);
     expect(queued.some((id) => id === 'pro-slump' || id === 'pro-slump-2')).toBe(true);
     expect(queued).toContain('pro-slump-end');
+  });
+});
+
+describe('雪辱の前夜を、前の負け方で分ける(42章)', async () => {
+  const { revengeEveId } = await import('./pro-year-story.mjs');
+  const base = 'pro-title-eve-revenge';
+
+  it('番勝負の流れ＞最後の1局の流れ＞最終局まで、の順。分からなければ負け方に触れない', () => {
+    expect(revengeEveId({ shape: 'collapse', flow: 'close' })).toBe(`${base}-collapse`);
+    expect(revengeEveId({ shape: 'sweep', flow: 'behind' })).toBe(`${base}-sweep`);
+    for (const flow of ['close', 'slipped', 'behind']) expect(revengeEveId({ shape: 'fullset', flow })).toBe(`${base}-${flow}`);
+    expect(revengeEveId({ shape: 'fullset' })).toBe(`${base}-fullset`);
+    expect(revengeEveId({ shape: 'plain' })).toBe(base);
+    expect(revengeEveId({ shape: 'comeback', flow: 'unknown' })).toBe(base);
+    expect(revengeEveId(undefined)).toBe(base);
+  });
+
+  it('どの台本もあり、負け方に触れない台本は形勢を言い切らない', () => {
+    for (const kind of ['', '-collapse', '-sweep', '-close', '-slipped', '-behind', '-fullset']) expect(PRO_YEAR_SCENES[`${base}${kind}`], kind).toBeTruthy();
+    expect(proYearScene(base).lines.map((line) => line.text).join('')).not.toMatch(/五分|互角|優勢|逆転|最終局/);
+  });
+
+  it('負けた最後の1局の流れが番勝負の記録に残り、次に挑む前夜の台本に効く。見た印は台本が違っても同じ', () => {
+    let state = start();
+    let eve = null;
+    let lost = null;
+    // 番勝負の前まで勝ち、はじめての番勝負は、1勝してから負ける(ストレート負けを避ける)。
+    for (let step = 0; step < 400 && !lost; step += 1) {
+      state = advanceToNextGame(state);
+      if (state.yearDone) break;
+      const series = state.pending.kind === 'finals' ? state.pending.series : null;
+      if (series && !series.games?.length) eve = structuredClone(state);
+      const outcome = series && series.games?.length ? 'loss' : 'win';
+      state = clearProYearResults(recordProGame(state, outcome, { flow: 'slipped' }).state);
+      lost = (state.user.seriesLog ?? []).find((entry) => !entry.won) ?? null;
+    }
+    expect(lost).toMatchObject({ kind: 'miss', flow: 'slipped' });
+    // 同じ相手に挑む前夜に、その記録を持たせる。前にも負けていれば、新しいほうで選ぶ。
+    const event = eve.games[eve.pending.gameId].event;
+    for (const player of Object.values(eve.players)) if ([HANANE, YOSHIHIKO].includes(player.story)) player.story = '';
+    const dueWith = (...log) => proYearSceneDue({
+      ...eve, user: { ...eve.user, titleRecord: {}, titleCounts: {}, seriesLog: log.map((entry) => ({ event, opponentId: eve.pending.opponentId, won: false, ...entry })) },
+    });
+    const due = dueWith({ shape: 'collapse' }, { shape: 'plain', flow: lost.flow });
+    expect(due.id).toBe(`${base}-slipped`);
+    expect(due.key).toBe(`${base}:${event}:${eve.fy}`);
+    expect(dueWith({ shape: 'sweep' }).key).toBe(due.key);
+    expect(dueWith({ shape: 'plain' }).id).toBe(base);
+  });
+
+  it('勝った局の流れと、分身に任せた局の流れは残さない', () => {
+    const state = advanceToNextGame(start());
+    for (const outcome of ['win', 'auto']) {
+      const next = recordProGame(state, outcome, { flow: 'close' }).state;
+      expect(next.games[state.pending.gameId].flow, outcome).toBeUndefined();
+    }
   });
 });
 

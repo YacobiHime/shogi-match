@@ -200,7 +200,7 @@ export function proYearSceneDue(state) {
   const total = state.user?.titleRecord?.[event]?.total ?? state.user?.titleCounts?.[event] ?? 0;
   // 公式戦の連勝・連敗(32-3。正は連勝、負は連敗)と、これまでの番勝負の記録(雪辱・同じ挑戦者)。
   const run = Number(state.user?.form?.run) || 0;
-  /** @type {{ event: string, opponentId: string, won: boolean }[]} */
+  /** @type {{ event: string, opponentId: string, won: boolean, shape?: string, flow?: string }[]} */
   const seriesLog = Array.isArray(state.user?.seriesLog) ? state.user.seriesLog : [];
   // 何年目かと、絆の深い人(33-2)。番勝負の相手その人は電話をかけてこない。
   const years = careerYears(state);
@@ -248,10 +248,11 @@ export function proYearSceneDue(state) {
   }
   const challengedHere = (state.scenes ?? []).some((mark) => mark.startsWith('pro-title-eve') && mark.split(':')[1] === event);
   const challengedAny = (state.scenes ?? []).some((mark) => /^pro-(title|defense)-eve/.test(mark));
-  const revenge = seriesLog.some((entry) => entry.event === event && entry.opponentId === pending.opponentId && !entry.won);
-  const id = titleEveId({ heldBefore: total > 0, challengedHere, crowns, challengedAny, revenge, run, flavor });
+  const lost = seriesLog.findLast((entry) => entry.event === event && entry.opponentId === pending.opponentId && !entry.won);
+  const id = titleEveId({ heldBefore: total > 0, challengedHere, crowns, challengedAny, revenge: Boolean(lost), run, flavor });
+  // 雪辱の夜は、前の負け方で台本を分ける(42章)。見た印はどの台本でも同じ(1つの前夜に2度出さない)。
   const key = `${id}:${event}:${fy}`;
-  if (!seenProYearScene(state, key)) return { key, id, vars };
+  if (!seenProYearScene(state, key)) return { key, id: id === 'pro-title-eve-revenge' ? revengeEveId(lost) : id, vars };
   return null;
 }
 
@@ -484,6 +485,18 @@ export function titleEveId({ heldBefore = false, challengedHere = false, crowns 
   if (crowns > 0) return 'pro-title-eve-crowned';
   if (challengedAny) return 'pro-title-eve-next';
   return 'pro-title-eve';
+}
+
+/**
+ * 雪辱の前夜の台本(42章)。前の番勝負の流れ＞最後の1局の流れ＞最終局まで行った、の順に、羽音が言う負け方を選ぶ。
+ * 分からない・言い切れないとき(分身に任せた局・前の保存)は、負け方に触れない台本。
+ * @param {{ shape?: string, flow?: string } | undefined} lost その相手に負けた、いちばん新しい番勝負の記録
+ */
+export function revengeEveId(lost) {
+  const base = 'pro-title-eve-revenge';
+  if (lost?.shape === 'collapse' || lost?.shape === 'sweep') return `${base}-${lost.shape}`;
+  if (['close', 'slipped', 'behind'].includes(lost?.flow ?? '')) return `${base}-${lost?.flow}`;
+  return lost?.shape === 'fullset' ? `${base}-fullset` : base;
 }
 
 /**

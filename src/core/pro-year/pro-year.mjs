@@ -949,9 +949,10 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
   // はじめてタイトルを取った夜(31-3。羽音・善彦から取ったときは、相手ごとの場面が言う)。
   const firstTitleNight = kind === 'take' && firstEver && !rival;
   if (firstTitleNight) queueProYearScene(state, { key: 'pro-first-title', id: 'pro-first-title', vars: { title: event.short } });
-  // 番勝負の記録(雪辱・同じ挑戦者を見る)。
+  // 番勝負の記録(雪辱・同じ挑戦者を見る)。flowは、落とした番勝負の最後の1局の流れ(42章)。
   state.user.seriesLog = [...(state.user.seriesLog ?? []), {
     event: event.id, fy: state.fy, opponentId: opponentId ?? '', won: isTitleWin(kind), kind, score, shape,
+    ...(!won && played.at(-1)?.flow ? { flow: played.at(-1).flow } : {}),
   }].slice(-40);
   if (isTitleWin(kind)) {
     state.user.titleCounts = { ...counts, [event.id]: after.total };
@@ -1672,7 +1673,12 @@ function checkDan(state) {
   return { from: before, to: after };
 }
 
-export function recordProGame(source, outcome, { way = 'full' } = {}) {
+/**
+ * 公式戦の1局を記録する。flowは負けた1局の流れ(match/loss-flow.mjs。画面で指した局だけ。分からなければ空)。
+ * @param {any} source @param {'win' | 'loss' | 'draw' | 'auto'} outcome
+ * @param {{ way?: 'full' | 'cut', flow?: import('../match/loss-flow.mjs').LossFlow }} [options]
+ */
+export function recordProGame(source, outcome, { way = 'full', flow = '' } = {}) {
   const state = structuredClone(source);
   const pending = state.pending;
   // 研究会・将棋まつりの対局(公式戦でない)は、それぞれの記録(`recordStudyGame`など)で。
@@ -1692,6 +1698,8 @@ export function recordProGame(source, outcome, { way = 'full' } = {}) {
     game.auto = true;
   }
   game.winner = (game.a === PRO_USER_ID) === won ? 'a' : 'b';
+  // 番勝負を落とした局なら、この呼び出しの中でsettleUserTitleが番勝負の記録に写す(対局の行には保存しない)。
+  if (outcome === 'loss' && flow) game.flow = flow;
   const gameCycle = state.cycles[game.cycle];
   const gameStage = gameCycle.stages[game.stage];
   // 対局料は、分身に任せた局にも出る(棋士として出た局のため。10-2の3)。

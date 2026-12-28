@@ -3669,6 +3669,7 @@ import {
 import { HANANE, HANANE_SPRITE, storyMemberId } from "../../core/events/ryuo/ryuo-story.mjs";
 import { writeGameKansenki } from "../../core/relay/game-kansenki.mjs";
 import { loadMyGames, myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "../../core/relay/my-games.mjs";
+import { lossFlow } from "../../core/match/loss-flow.mjs";
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "../../core/match/mate-finish.mjs";
 import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "../../core/effects/rare-feats.mjs";
 import {
@@ -10696,6 +10697,8 @@ function recordTournamentOutcome(matchResult: MatchResult) {
     userLevel: ratingLevel(ratingState.value.rating),
     ply: teamNewsPly(),
     way: learningStartLabel.value === PRO_YEAR_CUT_LABEL ? "cut" : "full",
+    // 負けた1局の流れ(棋士の1年の、再び挑む前夜)。途中から指した局は、前の半分を指していないので渡さない。
+    flow: outcome === "loss" && !learningStartLabel.value ? lossFlow(climax.rates()) : "",
     today: localDay(),
     pair: pairMatch.tally.value,
   });

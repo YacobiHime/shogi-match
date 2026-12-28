@@ -297,7 +297,7 @@ npm run novel-editor
 | 名前の頭 | いつ | 気をつけること |
 | --- | --- | --- |
 | `pro-debut` | 四段になった朝。`-shoreikai`は奨励会から来た人 | |
-| `pro-title-eve`・`pro-eve` | 挑戦する番勝負の前夜。`-retake`奪還・`-again`2度目・`-crowned`冠を持って・`-revenge`雪辱・`-slump`連敗のあと・`pro-eve-hot`連勝中・`pro-eve-bond-`絆の深い人から | |
+| `pro-title-eve`・`pro-eve` | 挑戦する番勝負の前夜。`-retake`奪還・`-again`2度目・`-crowned`冠を持って・`-revenge`雪辱（前の負け方で6本に分かれる。`-collapse`あと1勝から逆転負け・`-sweep`1つも勝てず・`-close`最後の1局は終盤まで互角・`-slipped`最後の1局は優勢から逆転負け・`-behind`最後の1局は中盤からずっと苦しい・`-fullset`最終局まで。名前だけのものは負け方が分からないとき）・`-slump`連敗のあと・`pro-eve-hot`連勝中・`pro-eve-bond-`絆の深い人から | |
 | `pro-defense-eve` | 防衛する番勝負の前夜 | プレイヤーは受けて立つ側 |
 | `pro-seal` | 二日制の1日目の夜（封じ手の夜）。`tie`互角・`lead`リード・`oute`あと1勝・`final`最終局・`kado`あと1敗・`defense`防衛戦 | 封じ手の中身の話はしない |
 | `pro-series`・`pro-title-lost`・`pro-first-title`・`pro-defense-streak`・`pro-eternal` | 番勝負のあとの夜。`sweep`ストレート・`comeback`逆転・`fullset`最終局まで・`collapse`逆転負け | 番勝負の長さはタイトルで違うので「7局」「4局」と決めて書かない |
