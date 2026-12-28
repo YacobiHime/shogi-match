@@ -79,7 +79,7 @@ summary: 放課後の空き教室で、羽音と少し話す。
 
 | id | 台本の名前 | 立ち絵 | 表情 | 口調のきまり |
 | --- | --- | --- | --- | --- |
-| `hanane` | 羽音・天鷺羽音 | あり | `neutral`（ふつう）・`smile`（笑顔）・`gentle`（やさしい）・`worried`（心配） | **敬語を使わない**（です・ます・ください・お願いします・ありがとうございます）。**「！」を使わない**。淡々としていて、「〜でしょ」「どう？」と問いかける。プレイヤーを「君」と呼ぶ（`docs/guide/hanane-character.md`） |
+| `hanane` | 羽音・天鷺羽音 | あり | `neutral`（ふつう）・`smile`（笑顔）・`gentle`（やさしい）・`worried`（心配） | **敬語を使わない**（です・ます・ください・お願いします・ありがとうございます）。**「！」を使わない**。淡々としていて、「〜でしょ」「どう？」と問いかける。プレイヤーを`{name}`と呼び捨てにする（`docs/guide/characters.md`） |
 | `momoka` | 百花・桜乃百花 | あり | `neutral`（ふつう）・`wry`（苦笑い）・`worried`（心配） | 明るく、「！」を使う。プレイヤーを`{you}`と呼ぶ |
 | `you` | あなた・プレイヤー | なし | `neutral` | プレイヤーの気持ちを決めつけないよう、台詞は少なめに |
 | `host` | 司会 | なし | `neutral` | 声だけ |
@@ -346,7 +346,7 @@ npm run novel-editor
 
 いまある台本の書き直しは`docs/guide/novel-rewrite-agent.md`の指示書を使います。新しい場面を頼むときは、次のとおりです。
 
-ほかのAIに頼むときは、この文書と、使う人物の設定（`docs/guide/hanane-character.md`・`docs/guide/novel-reference.md`）を読ませてから、次のように頼みます。
+ほかのAIに頼むときは、この文書と、使う人物の設定（`docs/guide/characters.md`・`docs/guide/novel-reference.md`）を読ませてから、次のように頼みます。
 
 ```
 docs/guide/novel-authoring-guide.md のきまりに従って、src/story/scenes/<id>.md に台本を書いてください。

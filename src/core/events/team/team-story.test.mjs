@@ -19,7 +19,7 @@ describe('団体戦のノベルの場面(docs/design/team-battle-design.mdの6�
     }
   });
 
-  it('羽音は敬語と「！」を使わない(docs/guide/hanane-character.md)', () => {
+  it('羽音は敬語と「！」を使わない(docs/guide/characters.md)', () => {
     for (const scene of Object.values(TEAM_SCENES)) {
       for (const entry of scene.lines.filter(({ who }) => who === 'hanane')) {
         expect(entry.text, `${scene.id}: ${entry.text}`).not.toMatch(KEIGO);

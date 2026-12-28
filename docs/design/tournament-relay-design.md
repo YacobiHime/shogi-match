@@ -1380,7 +1380,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 44-1. 決めたこと
 
-- ノベルのリポジトリの`design/characters.md`・`docs/characters.md`から、羽音の人物（性格・好み・特技・口調・台詞の例）を、このリポジトリの`docs/guide/hanane-character.md`に写した。ミステリーの筋（事件・暗号・黒幕・犯罪組織・主人公との出会い）は除き、「本気で将棋はしていない」はゲームの「新四段のプロ棋士」に合わせて書き換えた。
+- ノベルのリポジトリの`design/characters.md`・`docs/characters.md`から、羽音の人物（性格・好み・特技・口調・台詞の例）を、このリポジトリの`docs/guide/characters.md`に写した。ミステリーの筋（事件・暗号・黒幕・犯罪組織・主人公との出会い）は除き、「本気で将棋はしていない」はゲームの「新四段のプロ棋士」に合わせて書き換えた。
 - ノベルの口調：淡々としているが親しみを込める。「よ」「でしょ」「ね」で終え、「へえ」「ふぅん」「なるほど」「そっか」をはさみ、問いかけ（「どう？」）で確かめる。要点だけを短く言う。39章の羽音（「……」で始める短く平らな言い切り）は、ノベルの羽音より冷たく素っ気なかったので、全部この口調に寄せる（D:8-1 パラメーターでキャラ立ちを）。
 - 変えないこと：敬語を使わない（ノベルは目上には敬語を使うが、ゲームはユーザーの指定どおり使わない）。感嘆符を使わない。数学好きの設定を出すためだけの言葉を入れない。負けた相手に返答を迫らない（`docs/design/hanane-rival-design.md`の1-3）。
 - プレイヤーの呼び方を「あなた」から「君」にする（ノベルの二人称）。
@@ -1397,7 +1397,7 @@ UI指針（`UI_Nintendo_Implementation.md`の7-5）の6つの大きさ（360×64
 
 ### 44-3. 実装（2026-10-30、実装・自動テスト済み）
 
-- 文書：`docs/guide/hanane-character.md`（新規）、`docs/design/hanane-rival-design.md`の1-3。
+- 文書：`docs/guide/characters.md`（新規）、`docs/design/hanane-rival-design.md`の1-3。
 - テスト：`src/core/relay/relay-commentary.test.mjs`の羽音の解説のテスト（敬語と感嘆符がない・「よ」「でしょ」「ね」で終える行が半分より多い・「……」で始める行が1割未満・新しい2案）、`src/core/match/match-presence.test.mjs`の投了の一言。今までの敬語なし・感嘆符なしのテスト（`ryuo-story.test.mjs`・`shoreikai.test.mjs`・`title-day.test.mjs`）も通る。
 - 確かめたこと：`npm test`・型・ビルド・`git diff --check`。
 - 確かめていないこと：ブラウザで羽音の札・吹き出し・中継を開いての見え方。実際に遊んでの確認は未確認。

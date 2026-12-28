@@ -3,7 +3,7 @@
  *
  * from: その台詞が出る絆の段(Lv1〜5)。絆が深まると、選ばれる台詞が増える。
  * {call}: 百花がプレイヤーを呼ぶ名前(player-name.mjsのmomokaCallName)。{eval}: 神の一手の評価値。
- * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/guide/hanane-character.md)。
+ * 羽音は敬語と「！」を使わず、プレイヤーを「君」と呼ぶ(docs/guide/characters.md)。
  * 百花は明るく「！」を使い、同級生なので敬語を使わない(docs/design/team-battle-design.mdの0章)。
  */
 

@@ -65,7 +65,7 @@ export function mentorLine(mentor, moment) {
   return lines[moment] ?? '';
 }
 
-/** 羽音の一言(淡々として親しみのある口調。感嘆符と敬語を使わない。docs/guide/hanane-character.md)。 */
+/** 羽音の一言(淡々として親しみのある口調。感嘆符と敬語を使わない。docs/guide/characters.md)。 */
 export const HANANE_SHOREIKAI_LINES = Object.freeze({
   first: '三段リーグの天鷺羽音。はじめまして。入ったばかりの人と話すの、珍しいんだけどね',
   promoted: '先に、四段で待ってるよ',

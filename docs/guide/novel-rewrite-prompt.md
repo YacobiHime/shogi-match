@@ -6,7 +6,7 @@
 - **使い方**: 下の「ここから」より後ろを最後まで写し、AIの新しい会話に貼ります。5本ずつ返るので「続けて」を3回送ります。人物の設定ともとの台本が入っているので、ほかの資料は要りません。
 - **比べ方**: ①だれの台詞か名前を隠しても分かるか ②もう一度読みたい一言があるか ③説明くさくないか ④いまの台本の良さが消えていないか、の4つで「新しい・いまの・引き分け」を付けます。人物ごとに見ると、羽音だけ任せる・師匠だけ任せる、という決め方もできます。
 - **採用するとき**: `src/story/scenes/<id>.md`に置き、`npm run novel:check`を通します。
-- 人物の設定の元: `docs/guide/hanane-character.md`・`docs/guide/novel-reference.md`・`docs/design/pro-year-design.md`（師匠・兄弟子）・`src/core/disciple/disciple-strength.mjs`（弟子）。同期と弟子の話し方は、いまの台本から読み取ってまとめたものです。
+- 人物の設定の元: `docs/guide/characters.md`・`docs/guide/novel-reference.md`・`docs/design/pro-year-design.md`（師匠・兄弟子）・`src/core/disciple/disciple-strength.mjs`（弟子）。同期と弟子の話し方は、いまの台本から読み取ってまとめたものです。
 - もとの台本は作った日の写しです。`src/story/scenes/`を直したら、ここは古くなります。
 
 ---ここから---
