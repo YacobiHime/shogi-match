@@ -118,7 +118,7 @@
 | 詰将棋解答選手権 | `src/core/problems/tsume-champ.mjs`・`tsume-champ-record.mjs`、`src/screens/problems/TsumeChampionship.vue` | `jantama-reference-design.md`（21章） |
 | 大会をやめる・難易度を変える・世界を戻す | `src/core/events/tournament-withdraw.mjs`・`src/core/world/world-change.mjs`・`world-reset.mjs` | `tournament-withdraw-design.md` |
 | 物語（ストーリー選択） | `src/screens/story/ShogiStory.vue`・`src/screens/parts/PickFrame.vue`・`PickCard.vue`、`src/core/story/story-mode.mjs`・`story-main.mjs`（メインの話の目録） | `story-mode-design.md` |
-| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む**。Geminiに作り直しを頼む指示文は`docs/guide/novel-gemini-prompt.md` | `novel-scene-design.md` |
+| ノベルの場面 | `src/screens/parts/NovelScene.vue`、`src/core/story/novel-*.mjs`、台本は`src/story/scenes/`。**台本を書く・直すときは必ず`docs/guide/novel-authoring-guide.md`を読む**。外部のAIに作り直しを頼む指示文は`docs/guide/novel-rewrite-prompt.md` | `novel-scene-design.md` |
 | 将棋教室 | `src/screens/school/ShogiTutorial.vue`、`src/core/school/tutorial-*.mjs`・`castle-siege*.mjs`・`tip-moments.mjs` | `nyumon-mode-design.md` |
 | 技の演出 | `src/core/effects/move-waza.mjs`、`src/screens/match/WazaCutin.vue`・`src/audio/waza-audio.ts` | `move-waza-design.md` |
 | 珍しい出来事・決め手の演出・相棒 | `src/core/effects/rare-feats.mjs`・`finish-effects.mjs`・`src/core/progress/partner.mjs`・`partner-help.mjs`（相棒のここぞ）・`src/core/home/home-partner.mjs`、`src/data/partner-lines.mjs` | `jantama-reference-design.md`・`partner-help-design.md` |
@@ -329,6 +329,7 @@ git diff --check
 
 - ゲームのタイトルは「将棋日々」（2026-12-24。前は`shogi-match`）。
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
+- ノベルの日本語の文章は、試した外部のAIの書き方が好み（2026-12-28に20本を読み比べて決めた）。台本の書き直しはその文章を使う。どのAIかはユーザーに聞く。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
 - ホームのはじめの形は「今までの形」（2026-12-24。新しい形はまだ見づらいので、選んだ人だけ。9-24）。新しい形の見づらい所は、ユーザーに聞いてから直す。
 - 新しい形のホームの色と背景（2026-12-22）: はじめは紺と橙・星空の山。ほかは遊ぶと少しずつ開く（勝たないと開かない物は作らない）。羽音は百花より約10cm低い（`src/core/home/portrait-height.mjs`）。`docs/design/home-roadmap-design.md`の9-19。**紺と橙のホームに足す物は、元のドット絵の世界観に合わせてベタ塗りにし、テカテカさせない**（グラデーション・光沢・走る光を使わない。2026-12-23、`docs/design/today-match-design.md`の6章）。
@@ -339,11 +340,11 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-28: ノベルの台本20本をGeminiに作り直してもらう指示文を作った（`docs/guide/novel-gemini-prompt.md`）。Geminiに任せるかは、ユーザーが読み比べて決める。
+- 2026-12-28: 団体戦と棋士の1年の場面153本を、JavaScriptから台本のファイル（`src/story/scenes/team/`・`pro-year/`）へ移した。文章は変えていない（`docs/design/novel-scene-design.md`の14章）。
+- 2026-12-28: ノベルの台本20本を外部のAIに作り直してもらう指示文を作った（`docs/guide/novel-rewrite-prompt.md`）。
 - 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
 - 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
 - 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
-- 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 
 ### 次の候補
 

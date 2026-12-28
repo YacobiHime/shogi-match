@@ -5,6 +5,9 @@ import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { markProYearScene, proYearSceneDue, seenProYearScene } from './pro-year-story.mjs';
 import { PRO_YEAR_SCENES, proYearScene } from './pro-year-scenes.mjs';
 
+/** 台本のうち、idが形に合うもの(場合分けのグループは、idの頭でそろえてある)。 */
+const sceneIds = (pattern) => Object.keys(PRO_YEAR_SCENES).filter((id) => pattern.test(id));
+
 const roster = createRoster({ seed: 3 });
 const start = () => createProYear({ seed: 7, fiscalYear: 2026, roster, settings: { world: 30 }, userLevel: 30, userName: 'やこび' });
 
@@ -130,7 +133,6 @@ describe('羽音・善彦との公式戦の場面(docs/design/pro-year-design.md
 describe('場合分けを増やした夜(docs/design/pro-year-design.mdの31章)', async () => {
   const { proYearSealSceneId, sealKind, rotateScene, sceneryText, titleEveId, defenseEveId } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
-  const { PRO_YEAR_MORE_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { SEAL_ROTATIONS } = await import('./pro-year-story.mjs');
 
   it('番勝負の星に、王手(あと1勝)と最終局を足す', () => {
@@ -172,7 +174,7 @@ describe('場合分けを増やした夜(docs/design/pro-year-design.mdの31章)
   });
 
   it('新しい台本は、差し込みがなくても読め、題名に差し込みを書かない', () => {
-    for (const id of Object.keys(PRO_YEAR_MORE_SCENES)) {
+    for (const id of Object.keys(PRO_YEAR_SCENES)) {
       const scene = proYearScene(id, { playerName: 'やこび' });
       expect(scene.title, id).not.toMatch(/\{/);
       expect(scene.lines.map((entry) => entry.text).join(''), id).not.toMatch(/\{[a-zA-Z]+\}/);
@@ -206,7 +208,6 @@ describe('場合分けを増やした夜(docs/design/pro-year-design.mdの31章)
 describe('勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-design.mdの32章)', async () => {
   const { seriesShape, seriesNightId, proYearSealSceneId, titleEveId, defenseEveId } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
-  const { PRO_YEAR_MOOD_SCENES } = await import('./pro-year-scenes-more.mjs');
   const W = true;
   const L = false;
 
@@ -251,7 +252,7 @@ describe('勝ち方・負け方と調子で分かれる夜(docs/design/pro-year-
   });
 
   it('台本は差し込みがなくても読め、局の数を決めて書かない', () => {
-    for (const id of Object.keys(PRO_YEAR_MOOD_SCENES)) {
+    for (const id of sceneIds(/^pro-series-(sweep|comeback|fullset|collapse|close|win|miss)|^pro-(title|defense)-eve-(revenge|slump|rematch)$|^pro-eve-hot$|^pro-seal-(after-losses|momentum)$|^pro-(slump|hot-streak)/)) {
       const scene = proYearScene(id, { playerName: 'やこび' });
       expect(scene.title, id).not.toMatch(/\{/);
       const text = scene.lines.map((entry) => entry.text).join('');
@@ -292,7 +293,6 @@ describe('調子と番勝負の記録の保存(32-3)', async () => {
 describe('何年目か・絆・相手の格(docs/design/pro-year-design.mdの33章)', async () => {
   const { eveFlavor, deepBond, careerYears, seriesNightId, titleEveId, defenseEveId, UPSET_GAP } = await import('./pro-year-story.mjs');
   const { proYearScene } = await import('./pro-year-scenes.mjs');
-  const { PRO_YEAR_LIFE_SCENES } = await import('./pro-year-scenes-more.mjs');
 
   it('絆の段4以上の人(番勝負の相手と羽音は除く)から、いちばん深い人を選ぶ', () => {
     const state = {
@@ -332,7 +332,7 @@ describe('何年目か・絆・相手の格(docs/design/pro-year-design.mdの33�
   it('台本は、名前の札にも絆の人の名前が入り、差し込みが残らない', () => {
     const scene = proYearScene('pro-eve-bond-mentor', { playerName: 'やこび', vars: { bondName: '山田九段', title: '王位' } });
     expect(scene.lines.filter((entry) => entry.who === 'extra').every((entry) => entry.name === '山田九段')).toBe(true);
-    for (const id of Object.keys(PRO_YEAR_LIFE_SCENES)) {
+    for (const id of Object.keys(PRO_YEAR_SCENES)) {
       const plain = proYearScene(id, { playerName: 'やこび' });
       expect(plain.title, id).not.toMatch(/\{/);
       expect(plain.lines.map((entry) => `${entry.name}${entry.text}`).join(''), id).not.toMatch(/\{[a-zA-Z]+\}/);
@@ -351,7 +351,6 @@ describe('何年目か・絆・相手の格(docs/design/pro-year-design.mdの33�
 
 describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/design/pro-year-design.mdの34章)', async () => {
   const { hananeBeatId, HANANE_TAKE_ROTATION, HANANE_DEFEND_ROTATION } = await import('./pro-year-story.mjs');
-  const { PRO_YEAR_HANANE_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
 
   it('永世称号＞取り返した＞はじめて＞無冠＞続けて退けた＞流れ＞回す', () => {
@@ -375,8 +374,8 @@ describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/design/
   });
 
   it('台本: 羽音は慰めも応援も言わず、差し込みが残らず、物語のサブで読み直せる', () => {
-    expect(Object.keys(PRO_YEAR_HANANE_SCENES).length).toBeGreaterThanOrEqual(15);
-    for (const id of Object.keys(PRO_YEAR_HANANE_SCENES)) {
+    expect(sceneIds(/^pro-beat-hanane-(?!2$)/).length).toBeGreaterThanOrEqual(15);
+    for (const id of sceneIds(/^pro-beat-hanane-(?!2$)/)) {
       expect(storyEpisode(`pro:${id}`)?.scene, id).toBe(id);
       const plain = proYearScene(id, { playerName: 'やこび' });
       expect(plain.title, id).not.toMatch(/\{/);
@@ -393,7 +392,6 @@ describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/design/
 
 describe('羽音に取られた夜・羽音に挑んで届かなかった夜(docs/design/pro-year-design.mdの35章)', async () => {
   const { hananeLostId, HANANE_LOST_ROTATION, HANANE_MISS_ROTATION } = await import('./pro-year-story.mjs');
-  const { PRO_YEAR_HANANE_LOST_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
 
   it('取られた：取り返された＞はじめて＞無冠＞長く守った＞流れ＞回す', () => {
@@ -414,8 +412,8 @@ describe('羽音に取られた夜・羽音に挑んで届かなかった夜(doc
   });
 
   it('台本: 羽音は慰めも応援も言わず、百花は笑顔を使わず、差し込みが残らず、物語のサブで読み直せる', () => {
-    expect(Object.keys(PRO_YEAR_HANANE_LOST_SCENES).length).toBeGreaterThanOrEqual(15);
-    for (const id of Object.keys(PRO_YEAR_HANANE_LOST_SCENES)) {
+    expect(sceneIds(/^pro-lost-hanane-(?!2$)/).length).toBeGreaterThanOrEqual(15);
+    for (const id of sceneIds(/^pro-lost-hanane-(?!2$)/)) {
       expect(storyEpisode(`pro:${id}`)?.scene, id).toBe(id);
       const plain = proYearScene(id, { playerName: 'やこび' });
       expect(plain.title, id).not.toMatch(/\{/);
@@ -428,7 +426,6 @@ describe('羽音に取られた夜・羽音に挑んで届かなかった夜(doc
 
 describe('善彦との番勝負のあとの夜(docs/design/pro-year-design.mdの36章)', async () => {
   const { yoshihikoBeatId, yoshihikoLostId, YOSHIHIKO_BEAT_ROTATION, YOSHIHIKO_LOST_ROTATION } = await import('./pro-year-story.mjs');
-  const { PRO_YEAR_YOSHIHIKO_SCENES } = await import('./pro-year-scenes-more.mjs');
   const { storyEpisode } = await import('../story/story-mode.mjs');
 
   it('勝った夜：永世称号＞取り返した＞はじめて＞無冠にした＞続けて退けた＞流れ＞回す', () => {
@@ -454,8 +451,8 @@ describe('善彦との番勝負のあとの夜(docs/design/pro-year-design.mdの
   });
 
   it('台本: 善彦は声だけ(名前の札は天鷺善彦か師匠)、羽音は敬語と「！」なし、差し込みが残らず、物語のサブで読み直せる', () => {
-    expect(Object.keys(PRO_YEAR_YOSHIHIKO_SCENES).length).toBeGreaterThanOrEqual(20);
-    for (const id of Object.keys(PRO_YEAR_YOSHIHIKO_SCENES)) {
+    expect(sceneIds(/^pro-(beat|lost)-yoshihiko-|^pro-yoshihiko-long$/).length).toBeGreaterThanOrEqual(20);
+    for (const id of sceneIds(/^pro-(beat|lost)-yoshihiko-|^pro-yoshihiko-long$/)) {
       expect(storyEpisode(`pro:${id}`)?.scene, id).toBe(id);
       const plain = proYearScene(id, { playerName: 'やこび' });
       expect(plain.title, id).not.toMatch(/\{/);

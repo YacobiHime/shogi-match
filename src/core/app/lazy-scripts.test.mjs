@@ -29,7 +29,7 @@ function reachable(entry) {
     seen.add(file);
     queue.push(...staticImports(file));
   }
-  return [...seen].map((file) => file.slice(root.length + 1));
+  return [...seen].map((file) => file.slice(root.length + 1).replaceAll("\\", "/"));
 }
 
 describe("lazy scripts", () => {
@@ -38,7 +38,8 @@ describe("lazy scripts", () => {
     // たどれていること(対局画面から大会の処理まで)。
     expect(files.length).toBeGreaterThan(100);
     expect(files.some((file) => file.endsWith("/pro-year.mjs"))).toBe(true);
-    expect(files.filter((file) => /pro-year-scenes/.test(file))).toEqual([]);
+    // 棋士の1年と団体戦の台本(src/story/scenes/)を読むモジュール。
+    expect(files.filter((file) => /pro-year-scenes|team-scenes|scene-files/.test(file))).toEqual([]);
   });
   it("keeps the pro-year screen out of the other tournaments", () => {
     const files = reachable("src/screens/events/ShogiTournament.vue");

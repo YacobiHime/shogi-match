@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { SAMPLE_SCENE_ID, hasLibraryScene, libraryParsed, libraryScene, librarySceneIds } from './novel-library.mjs';
 import { BACKGROUND_LABELS, ENTER_FROM, NOVEL_ACTS, NOVEL_BACKGROUND_IDS, NOVEL_CHARACTERS, NOVEL_EMOTES, NOVEL_SCREEN, NOVEL_TEXT_STYLES, NOVEL_TONES, checkScene } from './novel-direction.mjs';
 import { SFX } from './novel-sound.mjs';
-import { TEAM_SCENES, teamScene } from '../events/team/team-story.mjs';
+import { parseNovelScript } from './novel-script.mjs';
+import { TEAM_SCENES, teamScene } from '../events/team/team-scenes.mjs';
 import { PRO_YEAR_SCENES, proYearScene } from '../pro-year/pro-year-scenes.mjs';
 import { STORY_EPISODES, episodeState, mainEpisodeOpen } from './story-mode.mjs';
 
@@ -31,15 +32,29 @@ describe('台本のファイル(src/story/scenes。docs/design/novel-scene-desig
   });
 });
 
-describe('組み込みの場面の検査', () => {
-  it('団体戦と棋士の1年の場面に、まちがいも注意もない(羽音の敬語と「！」も含む)', () => {
+describe('団体戦と棋士の1年の台本(src/story/scenes/team・pro-year)', () => {
+  const files = import.meta.glob('../../story/scenes/*/*.md', { query: '?raw', import: 'default', eager: true });
+  it('どの台本もまちがいも注意もなく、ファイルの名前とidが同じ。ほかのフォルダと名前が重ならない', () => {
+    const ids = [];
+    for (const [path, text] of Object.entries(files)) {
+      const id = path.replace(/^.*\//, '').replace(/\.md$/, '');
+      const { scene, problems } = parseNovelScript(String(text));
+      expect(problems, path).toEqual([]);
+      expect(scene.id, path).toBe(id);
+      ids.push(id);
+    }
+    expect(ids.length).toBe(Object.keys(TEAM_SCENES).length + Object.keys(PRO_YEAR_SCENES).length);
+    expect(new Set([...ids, ...librarySceneIds()]).size).toBe(ids.length + librarySceneIds().length);
+  });
+
+  it('差し込みを入れたあとも、まちがいも注意もない(羽音の敬語と「！」も含む)', () => {
     for (const id of Object.keys(TEAM_SCENES)) expect(checkScene(teamScene(id, 'やこび')), id).toEqual([]);
     for (const id of Object.keys(PRO_YEAR_SCENES)) expect(checkScene(proYearScene(id, { playerName: 'やこび' }), { vars: ['title', 'holder', 'event', 'round'] }), id).toEqual([]);
   });
 
   it('演出の欄は場面の形まで届く', () => {
-    expect(teamScene('school-champion').lines.some((line) => line.act === 'jump')).toBe(true);
-    expect(proYearScene('pro-hanane').lines.some((line) => line.sfx === 'koma')).toBe(true);
+    expect(teamScene('school-champion').lines.some((line) => line.acts?.some(({ act }) => act === 'jump'))).toBe(true);
+    expect(proYearScene('pro-hanane').lines.some((line) => line.sfx?.includes('koma'))).toBe(true);
   });
 });
 

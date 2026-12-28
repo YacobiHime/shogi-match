@@ -405,6 +405,15 @@ summary: 4月1日、プロ棋士になった朝。……
 - 確かめたこと: テスト（`novel-sound.test.mjs`の大きさの3つ、`novel-ui.test.mjs`の設定の形）、`npm test`・`npm run typecheck`・`npm run build`。
 - 未確認: 耳で聞いての大きさ（スマホの内蔵スピーカー・PCのスピーカー・イヤホン）。
 
+## 14. 団体戦と棋士の1年の台本を、JavaScriptからファイルへ移す（2026-12-28、実装・自動テスト済み）
+
+- ユーザーの依頼：外部のAIの文章を読み比べて好みだったので、153場面を`.md`へ移す（同じ書式と指示文で書き直しを頼み、文章の差し替えでコードを壊さないため）。
+- 移したもの：団体戦12本を`src/story/scenes/team/`、棋士の1年141本を`src/story/scenes/pro-year/`へ。文章・表情・演出は変えていない。12章の「組み込みの場面」は、これでなくなった。
+- フォルダを分けた理由：`novel-library.mjs`は`src/story/scenes/`の直下を全部読む。ここに153本を足すと、師匠の1年を開いただけで棋士の1年の台本まで読む。
+- 処理：フォルダの台本を表にする`src/core/story/scene-files.mjs`の`scenesFromFiles`。団体戦は、人物・立ち絵・出す時を`team-story.mjs`に残し、台本を読む`TEAM_SCENES`・`teamScene`を`team-scenes.mjs`へ分けた（`team-story.mjs`は最初に読むJSに入るため）。棋士の1年は`pro-year-scenes.mjs`が読み、`pro-year-scenes-more.mjs`は消した。
+- 道具：`npm run novel:check`と試し読みのページは、フォルダの中の台本も扱う。グループと差し込みの意味は`docs/guide/novel-authoring-guide.md`の10章。
+- 確かめたこと：移す前と後で、153本の題名・あらすじ・背景・人・行・表情・演出が、差し込みのない形と入れた形の両方で同じ。`npm test`・`npm run typecheck`・`npm run build`・`npm run novel:check`（199本、まちがい・注意0件）。ブラウザ（390×844・820×1180・1366×768）で、物語の画面から団体戦と棋士の1年の場面を1本ずつ最後まで読み、エラーと横はみ出しがない。
+
 ## 6. 後の候補
 
 - 場面の回想（やこびノートに、見た場面を並べて読み直せる「思い出」。D:5-1）。物語モードを作るときに。

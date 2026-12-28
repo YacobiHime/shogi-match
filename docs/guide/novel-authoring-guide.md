@@ -34,7 +34,7 @@ summary: 放課後の空き教室で、羽音と少し話す。
 
 今日の対局の節目の場面は、決まった名前で`src/story/scenes/`に置くだけで出ます（コードは直さない）。名前は`today-finals-open`（七番勝負の第1局）・`today-finals-reach`（勝てば竜王）・`today-finals-last`（第7局）と、防衛戦の`today-defense-open`・`-reach`・`-last`です。相手の名前は`vars: opponent`と書いて`{opponent}`で入れます。1つの期に1回だけ、対局の準備の前に出ます（`docs/design/today-match-design.md`の9-3）。
 
-大会の途中で見せる場面（団体戦の節目など）は、いまはJavaScriptの台本（`src/core/events/team/team-story.mjs`・`src/core/pro-year/pro-year-scenes.mjs`）にあります。そこへ演出を書くときは10章。
+団体戦の場面は`src/story/scenes/team/`、棋士の1年の節目の場面は`src/story/scenes/pro-year/`にあります（書き方は同じ。グループと差し込みは10章）。
 
 ## 3. 台本の形
 
@@ -283,32 +283,51 @@ npm run novel-editor
 - はじめは見本の台本（`src/story/scenes/sample-direction.md`）が入っています。全部の種類の演出を使っているので、写して書き換えると早いです。
 - ページは台本をファイルに保存しません。書いたら「コピー」で写し、`src/story/scenes/<id>.md`に貼ります（ブラウザには下書きだけ残ります）。
 
-## 10. JavaScriptの台本（組み込みの場面）に演出を書く
+## 10. 団体戦と棋士の1年の台本（フォルダと差し込み）
 
-団体戦（`src/core/events/team/team-story.mjs`）と棋士の1年（`src/core/pro-year/pro-year-scenes.mjs`）の台本は`line(who, face, text, fx)`の4つめに演出を書きます。名前はidで書きます。
+書き方はほかの台本と同じです。文章を直すだけなら、コードは触りません。`id`とファイルの名前は、出す時を決めるコードが使うので変えません。
 
-```js
-line('momoka', 'neutral', '優勝……！ 私たち、日本一だよ！', { act: 'jump', emote: 'sparkle' }),
-line('narration', 'neutral', '二人そろって一礼する。', { act: { who: 'hanane', act: 'bow' }, sfx: 'koma' }),
-line('hanane', 'gentle', '……うん。', { faces: { momoka: 'worried' } }),
-```
+| フォルダ | 本数 | 出す時を決める所 |
+| --- | --- | --- |
+| `src/story/scenes/team/` | 12 | `src/core/events/team/team-story.mjs`の`momentScene` |
+| `src/story/scenes/pro-year/` | 141 | `src/core/pro-year/pro-year-story.mjs` |
 
-| 欄 | 値 |
+### 10-1. 棋士の1年の名前の頭と、いつの場面か
+
+| 名前の頭 | いつ | 気をつけること |
+| --- | --- | --- |
+| `pro-debut` | 四段になった朝。`-shoreikai`は奨励会から来た人 | |
+| `pro-title-eve`・`pro-eve` | 挑戦する番勝負の前夜。`-retake`奪還・`-again`2度目・`-crowned`冠を持って・`-revenge`雪辱・`-slump`連敗のあと・`pro-eve-hot`連勝中・`pro-eve-bond-`絆の深い人から | |
+| `pro-defense-eve` | 防衛する番勝負の前夜 | プレイヤーは受けて立つ側 |
+| `pro-seal` | 二日制の1日目の夜（封じ手の夜）。`tie`互角・`lead`リード・`oute`あと1勝・`final`最終局・`kado`あと1敗・`defense`防衛戦 | 封じ手の中身の話はしない |
+| `pro-series`・`pro-title-lost`・`pro-first-title`・`pro-defense-streak`・`pro-eternal` | 番勝負のあとの夜。`sweep`ストレート・`comeback`逆転・`fullset`最終局まで・`collapse`逆転負け | 番勝負の長さはタイトルで違うので「7局」「4局」と決めて書かない |
+| `pro-beat-hanane`・`pro-lost-hanane` | 羽音との番勝負に勝った夜・敗れた夜 | 羽音は慰めも応援も言わない。敗れた夜の百花は気づかう側 |
+| `pro-beat-yoshihiko`・`pro-lost-yoshihiko` | 善彦との番勝負のあとの夜 | 善彦は声だけ。丁寧語で、言い切らずに話す（「〜かなという気がします」）。羽音は娘として父の話をする |
+| `pro-slump`・`pro-hot-streak`・`pro-anniversary` | 連敗・連勝・節目の年の夜 | |
+
+相手が羽音の場面では、羽音は応援の電話をかけてきません。名前の終わりの数字（`-2`・`-3`）は、同じ場合にくり返し流れないよう回す別の台本です。
+
+### 10-2. 差し込み（頭の`vars:`に書いて使う）
+
+| 書き方 | 入るもの |
 | --- | --- |
-| `act`・`acts` | 動きのid（話す人）か`{ who, act }`、その配列 |
-| `emote`・`emotes` | 漫符のid（話す人）か`{ who, emote }`、その配列 |
-| `faces` | `{ 人のid: 表情のid }` |
-| `enter` | 人のidか`{ who, from }`（fromは`left`・`right`・`fade`）、その配列 |
-| `exit` | 人のid、その配列 |
-| `screen` | `flash`・`quake`・`blackout` |
-| `bg` | 背景のid |
-| `tone` | `memory`・`dim`・`none` |
-| `sfx` | 効果音のid、その配列 |
-| `wait` | ミリ秒 |
-| `size` | `big`・`small` |
-| `speed` | `slow`・`fast` |
+| `{title}` | タイトルの名前（「棋王」） |
+| `{holder}`・`{challenger}` | タイトル保持者・挑戦者の名前 |
+| `{event}`・`{round}` | 棋戦の名前・対局の名前（「本戦1回戦」） |
+| `{result}`・`{series}`・`{record}` | 番勝負の結果・いまの星・記録の1行（文がまるごと入る）。`{record}`は、ないときは行ごと出ない |
+| `{score}`・`{played}`・`{won}` | 番勝負の星（「4勝2敗」）・指した局の数・「獲得」「防衛」「奪還」 |
+| `{scenery}` | 季節の夜の1行（文がまるごと入る） |
+| `{crowns}`・`{total}`・`{streak}`・`{run}`・`{years}` | ほかに持つタイトルの数・通算期数・連覇や対戦の数・連勝や連敗の数・棋士になって何年目か |
+| `{eternal}` | 永世称号の名前 |
+| `{study}`・`{studyBig}` | 羽音の台詞の1行。研究会で指したことがあるかで変わる |
+| `{date}`・`{kishi}`・`{mentor}`・`{peers}`・`{half}` | デビューの日・棋士番号の文・師匠・奨励会の同期・秋のデビューの一言（`pro-debut-shoreikai`だけ） |
+| `{bondName}` | 絆の深い人の名前（`voices:`にも書ける） |
 
-組み込みの場面も`novel-library.test.mjs`が検査します。
+新しい差し込みを足すときは、`pro-year-scenes.mjs`の`DEFAULT_VARS`（物語の画面から読み直すときの言葉）と、差し込む名前の一覧にも足します。
+
+### 10-3. JavaScriptに残っている台詞
+
+将棋まつりのトークショー（`src/core/pro-year/pro-festival.mjs`）のように、遊びの中で行を組み立てる場面はJavaScriptのままです。演出は行の欄（`act`・`emote`・`screen`・`bg`・`tone`・`sfx`など。`novel-direction.mjs`の`DIRECTION_KEYS`）に、5章の表のidで書きます。
 
 ## 11. エンジンを広げるとき
 

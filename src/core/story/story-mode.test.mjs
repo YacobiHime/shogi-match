@@ -6,7 +6,7 @@ import {
   markStoryOpened, markStoryRead, normalizeStoryProgress, rememberStoryPlace, saveStoryProgress, storyCards, storyEpisode,
   storyNewCount, storyNotice, storyScene, syncStoryUnlocks, unlockStoryScene,
 } from './story-mode.mjs';
-import { TEAM_SCENES } from '../events/team/team-story.mjs';
+import { TEAM_SCENES } from '../events/team/team-scenes.mjs';
 import { lineKey, markLineRead } from './novel-ui.mjs';
 
 const memory = () => {

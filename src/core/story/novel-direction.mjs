@@ -128,7 +128,7 @@ export const NOVEL_TEXT_STYLES = Object.freeze({
 export const ENTER_FROM = Object.freeze({ fade: 'ふわっと', left: '左から', right: '右から' });
 const ENTER_FROM_ALIASES = Object.freeze({ 左: 'left', 右: 'right', ふわっと: 'fade', left: 'left', right: 'right', fade: 'fade' });
 
-/** 行に書ける演出の欄(組み込みの場面からteamScene・proYearSceneがそのまま渡す)。 */
+/** 行に書ける演出の欄(teamScene・proYearSceneがそのまま渡す)。 */
 export const DIRECTION_KEYS = Object.freeze(['act', 'emote', 'acts', 'emotes', 'faces', 'enter', 'exit', 'screen', 'bg', 'tone', 'sfx', 'wait', 'size', 'speed']);
 
 /** 行から演出の欄だけを写す(ほかの欄は写さない)。 */

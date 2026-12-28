@@ -1,9 +1,9 @@
 // 物語モードのストーリー選択(docs/design/story-mode-design.md)。話の目録・カードの状態・進み具合の保存。画面に依存しない。
-// メインは本編(まだ準備中)、サブは大会で見た場面をもう一度読む話(いまは団体戦の場面。team-story.mjs)。
+// メインは本編(まだ準備中)、サブは大会で見た場面をもう一度読む話(団体戦のteam-scenes.mjsと、棋士の1年のpro-year-scenes.mjsなど)。
 // 話を足すときは、サブはSTORY_EPISODES、メインはstory-main.mjsのMAIN_EPISODESに1行足す(5章)。
 // メインの話の台本はsrc/story/scenes/<id>.md(docs/guide/novel-authoring-guide.md)。
 
-import { TEAM_SCENES, teamScene } from '../events/team/team-story.mjs';
+import { TEAM_SCENES, teamScene } from '../events/team/team-scenes.mjs';
 import { PRO_YEAR_SCENES, proYearScene } from '../pro-year/pro-year-scenes.mjs';
 import { isSceneRead } from './novel-ui.mjs';
 import { MAIN_EPISODES, STORY_PROGRESS_KEY, mainEpisodeLabel, mainEpisodeOpen } from './story-main.mjs';
@@ -33,7 +33,7 @@ export function storyNotice(card) {
 
 const sub = (scene, label, unlock) => {
   const pro = scene in PRO_YEAR_SCENES;
-  const source = pro ? PRO_YEAR_SCENES[/** @type {keyof typeof PRO_YEAR_SCENES} */ (scene)] : TEAM_SCENES[/** @type {keyof typeof TEAM_SCENES} */ (scene)];
+  const source = pro ? PRO_YEAR_SCENES[scene] : TEAM_SCENES[scene];
   return Object.freeze({
     id: `${pro ? 'pro' : 'team'}:${scene}`,
     tab: 'sub',

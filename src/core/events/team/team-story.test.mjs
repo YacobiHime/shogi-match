@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { NOVEL_BACKGROUNDS, NOVEL_MAX_LINES, NOVEL_PEOPLE, TEAM_SCENES, momentScene, portraitScale, portraitUrl, sceneText, teamMomentFor, teamScene } from './team-story.mjs';
+import { NOVEL_BACKGROUNDS, NOVEL_MAX_LINES, NOVEL_PEOPLE, momentScene, portraitScale, portraitUrl, sceneText, teamMomentFor } from './team-story.mjs';
+import { TEAM_SCENES, teamScene } from './team-scenes.mjs';
 
 const KEIGO = /です|ます|ございます|よろしくお願いします|ありがとうございました|負けました/;
 
