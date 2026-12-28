@@ -340,7 +340,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。mainへの公開はまだ。
+- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。公開済み。ユーザーが指した感想を待っている。
 - 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
 - 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
 - 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
