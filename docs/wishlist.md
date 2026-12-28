@@ -82,4 +82,4 @@
 - 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。
 - 観戦の本局の、本物のスマホ・タブレットでの速さ（`docs/design/tournament-relay-design.md`の20章）。
 - 脳トレの種目の問題数と時間（`docs/design/brain-training-design.md`）。
-- 人間らしいCPUを、人に指してもらっての確かめ（`docs/design/cpu-human-model-design.md`の8-3と14-4）。
+- 人間らしいCPUを、人に指してもらっての確かめ（`docs/design/cpu-human-model-design.md`の8-3・14-4・17-5）。特に、いちばん下の「覚えたての子供」が子供らしいか。

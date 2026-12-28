@@ -1,4 +1,5 @@
 import { humanSettingsForLevel } from './human-model.mjs';
+import { policyForLevel } from './human-policy-levels.mjs';
 
 // CPUの強さは「技量」(0〜1)という1つの値から、探索量や候補選択の設定を連続的に決める。
 // 各レベルは、CPU同士の自動対局で従来の強さを目安に校正する（多少の弱化は許容）。
@@ -327,8 +328,17 @@ export function searchSettingsForSkill(skill) {
   return result;
 }
 
-/** UIの強さ識別値から探索量と候補選択設定を返す。 */
+/**
+ * UIの強さ識別値から探索量と候補選択設定を返す。policyは、人間の指し手の予測で指すときの値(human-policy-levels.mjs)。
+ * 予測が使えないとき(読み込み前・読めない端末)は、policyのほかの値で、今までの選び方で指す。
+ */
 export function getStrengthSearchSettings(preset) {
+  const policy = policyForLevel(strengthPresetFor(preset).level);
+  return { ...engineSearchSettings(preset), ...(policy ? { policy } : {}) };
+}
+
+/** 予測を使わない、エンジンとロジックだけの設定。 */
+function engineSearchSettings(preset) {
   const selected = strengthPresetFor(preset);
   // Lv0(読まない)とLv49(藤井聡太並み。sourceがもとの校正のLv40)は、技量の曲線の両端のまま。
   if (selected.level === 0 || selected.source >= TOP_SOURCE) return searchSettingsForSkill(selected.skill);

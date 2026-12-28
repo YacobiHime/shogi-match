@@ -4,6 +4,8 @@
 import { chooseAwareMove } from '../../ai/aware-move-choice.mjs';
 import { canBlunder, isBlunderChoice } from '../../ai/cpu-move-choice.mjs';
 import { humanBlunderAllowance, noteHumanBlunder } from '../../ai/human-model.mjs';
+import { tryHumanMove } from '../../ai/human-move-choice.mjs';
+import { grownStrength } from '../../ai/human-policy-levels.mjs';
 import { chooseLogicMove } from '../../ai/logic-ai.mjs';
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from '../../ai/strength-settings.mjs';
 import { PAIR_SEARCH, choosePairMove } from './pair-choice.mjs';
@@ -20,24 +22,27 @@ export const strengthValueOfLevel = (level) => (CPU_STRENGTH_PRESETS.find((prese
  *   userMove?: string, planMove?: string | null, random?: () => number,
  *   blunders?: { b: number[], h: any[] },
  *   search: ((options: { nodes: number, multiPv: number, searchMoves?: string[] }) => Promise<SearchResult | null>) | null,
+ *   predict?: Parameters<typeof tryHumanMove>[0]['predict'], initialSfen?: string,
  *   probe?: (moves: string[], options: { nodes: number, multiPv: number }) => Promise<any>,
  * }} input blundersは、この対局のここまでの大きな悪手の数え(ふだんのCPUと同じ数え方)。searchがnullなら(エンジンが使えない)、ロジックAIで指す
  * @returns {Promise<{ move: string, reason: string, expected: string, loss: number, capped?: boolean, score?: any, blunders?: { b: number[], h: any[] } }>}
  */
-export async function thinkPairMove({ partner, level, sfen, legalMoves, moveHistory, userMove = '', planMove = null, random = Math.random, blunders = { b: [], h: [] }, search, probe }) {
+export async function thinkPairMove({ partner, level, sfen, legalMoves, moveHistory, userMove = '', planMove = null, random = Math.random, blunders = { b: [], h: [] }, search, probe, predict = null, initialSfen }) {
   const value = strengthValueOfLevel(level);
   const logicLevel = logicLevelOf(value);
   const plan = partner !== 'hanane' && planMove && legalMoves.includes(planMove) ? planMove : null;
   const logicMove = () => chooseLogicMove({ sfen, legalMoves, level: logicLevel ?? 10, moveHistory, planMove: plan, random })?.move ?? legalMoves[0] ?? '';
   if (!search) return { move: logicMove(), reason: 'best', expected: '', loss: 0 };
-  const strength = getStrengthSearchSettings(value);
+  const strength = grownStrength(getStrengthSearchSettings(value));
   // もとの手は、そのLvの探索量で決める(ふだんのCPUと同じ強さ)。
-  const own = logicLevel === null ? await search({ nodes: strength.nodes, multiPv: strength.multiPv }) : null;
+  const verify = (/** @type {string[]} */ searchMoves, /** @type {number} */ count) => search({ nodes: count, multiPv: searchMoves.length, searchMoves });
+  const human = await tryHumanMove({ predict, strength, sfen, initialSfen, legalMoves, moveHistory, planMove: plan, planScoreLossLimit: 120, verify, random });
+  const own = !human && logicLevel === null ? await search({ nodes: strength.nodes, multiPv: strength.multiPv }) : null;
   const ownCandidates = (own?.candidates ?? []).filter(({ move }) => legalMoves.includes(move));
-  const picked = !ownCandidates.length ? null : await chooseAwareMove({
+  const picked = human ? human : !ownCandidates.length ? null : await chooseAwareMove({
     strength, sfen, legalMoves, moveHistory, search: { move: own?.move ?? ownCandidates[0].move, candidates: ownCandidates }, planMove: plan, planScoreLossLimit: 120,
     random, blunderAllowed: canBlunder(strength, blunders.b, moveHistory.length), blunderAllowance: humanBlunderAllowance(strength.human?.limit, blunders.h, moveHistory.length),
-    verify: (searchMoves, count) => search({ nodes: count, multiPv: searchMoves.length, searchMoves }), probe,
+    verify, probe,
   });
   const base = picked?.move ?? (ownCandidates.length ? ownCandidates[0].move : logicMove());
   const counted = {

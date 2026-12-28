@@ -17,6 +17,8 @@ import { applyCharacter, characterSituation } from '../world/player-character.mj
 import { canBlunder, chooseCpuMove, isBlunderChoice } from './cpu-move-choice.mjs';
 import { humanBlunderAllowance, noteHumanBlunder } from './human-model.mjs';
 import { chooseAwareMove } from './aware-move-choice.mjs';
+import { tryHumanMove } from './human-move-choice.mjs';
+import { grownStrength } from './human-policy-levels.mjs';
 import { chooseLogicMove } from './logic-ai.mjs';
 import { classifyWin } from '../events/ryuo/ryuo-simulation.mjs';
 import {
@@ -57,7 +59,8 @@ export function isMainCharacter(player) {
 export const LIGHT_NODES_FLOOR = 10000;
 export function lightReading(settings) {
   if (!(settings.nodes > LIGHT_NODES_FLOOR)) return settings;
-  return { ...settings, nodes: Math.max(LIGHT_NODES_FLOOR, Math.round(settings.nodes / 4)), searchThreads: 1 };
+  const policy = settings.policy ? { policy: { ...settings.policy, nodes: Math.round(settings.policy.nodes / 4) } } : {};
+  return { ...settings, ...policy, nodes: Math.max(LIGHT_NODES_FLOOR, Math.round(settings.nodes / 4)), searchThreads: 1 };
 }
 
 /**
@@ -69,7 +72,7 @@ export function lightReading(settings) {
 export function engineStrength(player, { light = false } = {}) {
   const level = clamp(Math.round(Number(player?.level) || 1), 1, 49);
   const preset = CPU_STRENGTH_PRESETS.find((entry) => entry.level === level) ?? CPU_STRENGTH_PRESETS.at(-1);
-  const settings = getStrengthSearchSettings(preset.value);
+  const settings = grownStrength(getStrengthSearchSettings(preset.value));
   return { level, skill: preset.skill, settings: light ? lightReading(settings) : settings, logicLevel: logicLevelOf(preset.value) };
 }
 
@@ -186,11 +189,12 @@ export function shouldEngineResign({ ply, best, lastValue, style = resignStyleBy
  *   onMove?: (entry: import('../relay/relay-game.mjs').RelayMoveEntry, index: number) => void,
  *   isCancelled?: () => boolean,
  *   resume?: import('../relay/relay-game.mjs').RelayMoveEntry[],
+ *   predict?: Parameters<typeof tryHumanMove>[0]['predict'],
  *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: { id: string, good: boolean, keys: string[], w: number }[] | null, history?: string[], magic?: number, ply?: number }) => Promise<any>,
  * }} options
  * @returns {Promise<import('../relay/relay-game.mjs').RelayGame | null>} 止めたらnull
  */
-export async function playEngineGame({ spec, search: baseSearch, formationMaster = null, onMove = () => {}, isCancelled = () => false, resume = [], think = thinkHere }) {
+export async function playEngineGame({ spec, search: baseSearch, formationMaster = null, onMove = () => {}, isCancelled = () => false, resume = [], think = thinkHere, predict = null }) {
   // 駒落ちの局(spec.sfen。docs/design/disciple-mode-design.mdの37章)は、その局面から指す。上手(後手の側)が先に指す。
   const startSfen = spec.sfen || STANDARD_SFEN;
   const whiteFirst = startSfen.split(' ')[1] === 'w';
@@ -348,6 +352,18 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
           else if (ruledValue != null && baseValue != null) thought.ruleCost = Math.round(baseValue - ruledValue);
         }
       }
+    } else {
+      const selection = withCharacter(best?.value);
+      // 人間の指し手の予測が使えるときは、それで指す(cpu-human-model-design.mdの17章)。使えなければ、下の今までの選び方。
+      choice = await tryHumanMove({
+        predict, strength: selection, sfen, initialSfen: startSfen, legalMoves: allowed, moveHistory: moves, search: read, planMove,
+        planScoreLossLimit: PLAN_LOSS_LIMIT * (selection.openingPlanScoreScale ?? 1), random,
+        verify: (searchMoves, nodes) => search({ moves: [...moves], nodes, multiPv: searchMoves.length, searchMoves }),
+      });
+      if (isCancelled()) return null;
+    }
+    if (choice || reasoner) {
+      // 決まっている。
     } else if (strength.logicLevel !== null || !(before.nodes > 0)) {
       choice = chooseLogicMove({ sfen, legalMoves: allowed, moveHistory: moves, level: strength.logicLevel ?? 1, planMove, random });
     } else {

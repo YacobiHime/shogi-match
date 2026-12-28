@@ -14,6 +14,7 @@ node scripts/calibrate/cpu-level-selfplay.mjs --players L10,L11hybrid,L11legacy 
 ```
 
 `--hybrid`はLv11〜39の新しい選び方で比較します。自己対局では選手名の末尾の`hybrid`・`legacy`で同じレベルの新旧を指定できます。
+自己対局の`L20`は人間の指し手の予測で指すCPU、`L20engine`はその前の選び方です（`--players L20,L20engine`）。予測の計算の本体を作り直すときは`scripts/human-policy/build.sh`、重みは`scripts/human-policy/export-weights.py`を使います。
 局面集のバッチは局面ごとに別エンジンを用意し、各エンジン内の読みは直列です。並列数を減らすと負荷を抑えられます。
 計測用のTypeScript解決・変換はスクリプトが登録するため、Nodeに型除去のフラグを付ける必要はありません。
 

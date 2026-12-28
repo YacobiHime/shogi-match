@@ -1428,6 +1428,8 @@ const props = defineProps({
   firstVisit: { type: Boolean, default: false },
   meijinSeason: { type: Object as PropType<any>, default: null },
   relayEngineFactory: { type: Function as PropType<() => Promise<EngineFactory>>, default: null },
+  /** 人間の指し手の予測(useHumanPolicy.ts。読み込み済みのときだけ、観戦の棋士の手に使う)。 */
+  relayPredict: { type: Function as PropType<(request: any) => Promise<{ usi: string; probability: number }[] | null>>, default: undefined },
   /** スマホ・タブレット縦(中継の棋譜を作る読みの量を減らす)。 */
   compact: { type: Boolean, default: false },
   /** 開いたらすぐ見る、自分の対局の中継の鍵(core/relay/my-games.mjsのmyRelayKey。終局の「中継で振り返る」。docs/design/mate-finish-design.md)。 */
@@ -2089,7 +2091,7 @@ type RealGame = {
   listeners: Set<{ onMove: (entry: RelayMoveEntry) => void; onEnd: (end: any) => void }>;
 };
 /** 並べるエンジンの台数は、スマホは1台、ほかは端末のコア数に合わせて2台まで(startLiveで決める)。 */
-const engineGame = useEngineGame({ engineFactory: () => props.relayEngineFactory!(), storage: relayStorage });
+const engineGame = useEngineGame({ engineFactory: () => props.relayEngineFactory!(), storage: relayStorage, predict: props.relayPredict });
 /** スマホ(画面の短い辺が600px未満)か。対局画面の盤の配置(compact)は、大会の画面では盤がないので使わない。 */
 function phoneScreen() {
   return typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;

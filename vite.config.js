@@ -28,10 +28,15 @@ function engineVersionPlugin() {
     }
     if (found > 0) versions.set(profile, hash.digest("hex").slice(0, 12));
   }
+  // 人間の指し手の予測(推論の核と重み)。
+  const policy = createHash("sha256");
+  for (const file of ["human-policy.wasm", "human-policy.bin"]) policy.update(readFileSync(resolve(import.meta.dirname, "vendor", file)));
+  const policyVersion = policy.digest("hex").slice(0, 12);
   return {
     name: "shogi-match:engine-version",
     apply: "build",
     transform(code, id) {
+      if (/[\/]core[\/]ai[\/]human-policy-source\.mjs$/.test(id)) return { code: code.replaceAll("?v=dev", `?v=${policyVersion}`), map: null };
       if (!/[\/]core[\/]ai[\/]engine-loader\.mjs$/.test(id)) return null;
       let result = code;
       for (const [profile, version] of versions) {

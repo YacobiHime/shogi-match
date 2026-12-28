@@ -5,6 +5,9 @@
 //   R<読み>-<作戦>-<安定>-<詰み>(評価関数を使わず理由で指す棋士。能力値のLv12〜49。docs/design/disciple-mode-design.mdの34章)、
 //   S<深さ>(m)(t<ミリ秒>)(全部の手を読む論理の探索。mは駒の損得だけ。34-15)、
 //   T<読み>-<作戦>-<安定>-<詰み>(理由で指す棋士の考え方。34-16)、G(棋力測定の指導対局の相手。skill-measure-designの13章)、s<技量>(例: s0.3)、e<もとの校正のLv>(小数可、例: e12.5)、old<旧識別値>(2026-09-26版の設定、例: old6000)で指定する。
+//   L<レベル>は、人間の指し手の予測で指す(Lv0〜44)。末尾にengineを付けると、予測を使わない選び方(読み込めない端末と同じ)で指す(例: L15engine)。
+//   L<レベル>grownは、覚えたての子供らしさを付けない(大会の棋士)。
+//   H<R>(f<集中>)(g<取る>-<王手>-<気づかない>)(t<損の温度>n<探索量>)(人間の指し手の予測で指す。Rは将棋倶楽部24のレーティング。例: H900、H1500t300n2000。docs/design/cpu-human-model-design.mdの17章)
 //   末尾にn<nodes>を付けると探索量だけを差し替える(例: L40n2000000)。
 //   末尾にnoriskを付けると、危険への態度(無難な手・勝負手の選び直し)を外す(例: L25norisk)。
 //   末尾にclassicを付けると、人間らしいCPUの選び方を外して今までの選び方で指す(例: L15classic)。
@@ -30,6 +33,7 @@ import { humanBlunderAllowance, noteHumanBlunder } from "../../src/core/ai/human
 import { chooseLegacyCpuMove as chooseCpuMove } from "../lib/legacy-cpu-move-choice.mjs";
 import "../lib/ts-register.mjs";
 const { chooseLogicMove } = await import("../../src/core/ai/logic-ai.mjs");
+const { chooseHumanMove } = await import("../../src/core/ai/human-move-choice.mjs");
 const { chooseAwareMove } = await import("../../src/core/ai/aware-move-choice.mjs");
 const { chooseReasonMove, reasonProfile } = await import("../../src/core/ai/reason-move.mjs");
 const { searchBestMove } = await import("../../src/core/ai/logic-search.mjs");
@@ -40,6 +44,8 @@ import { createNaturalnessEvaluator } from "../../src/core/ai/move-naturalness.m
 import { discipleSelfplaySettings } from "../../src/core/disciple/disciple-strength.mjs";
 import { baseMateFinding } from "../../src/core/world/player-character.mjs";
 import { CPU_STRENGTH_PRESETS, calibrationSkill, getStrengthSearchSettings, logicLevelOf, searchSettingsForSkill, sourceLevelOf, sourceLevelSettings } from "../../src/core/ai/strength-settings.mjs";
+import { policyForLevel } from "../../src/core/ai/human-policy-levels.mjs";
+import { createNodeHumanPolicy } from "../lib/node-human-policy.mjs";
 import { STANDARD_SFEN, createNodeEngine, legalMoves, projectRoot, search, seededRandom } from "../lib/node-engine.mjs";
 
 const MAX_PLY = 256;
@@ -65,6 +71,18 @@ function option(name, fallback) {
 
 /** 選手指定から、着手選択に渡す強さ設定を作る。 */
 export function strengthForPlayer(spec) {
+  const engineOnly = spec.match(/^(L\d+)engine$/);
+  if (engineOnly) {
+    const { policy: _policy, ...rest } = strengthForPlayer(engineOnly[1]);
+    return rest;
+  }
+  const grown = spec.match(/^L(\d+)grown$/);
+  if (grown) return { ...strengthForPlayer(`L${grown[1]}`), policy: policyForLevel(Number(grown[1]), { grown: true }) };
+  const humanSpec = spec.match(/^H(-?\d+)(?:f([\d.]+))?(?:g([\d.]+)-([\d.]+)-([\d.]+))?(?:t(\d+)n(\d+))?$/);
+  if (humanSpec) {
+    const [rating, focus = 1, greedy = 0, checks = 0, unaware = 0, tau = 0, nodes = 0] = humanSpec.slice(1).map((value) => (value === undefined ? undefined : Number(value)));
+    return { nodes: 0, policy: { rating, focus, greedy, checks, unaware, tau, nodes } };
+  }
   const hybrid = spec.match(/^(.+?)(hybrid|legacy|tuned)$/);
   if (hybrid) {
     const base = strengthForPlayer(hybrid[1]);
@@ -243,8 +261,12 @@ async function playGame(engines, players, seed, openingPlies = 0) {
     const strength = ply < openingPlies ? OPENING_VARIETY : (players[color].perMove?.({ ply, sfen: position.sfen }) ?? players[color]);
     const sfen = position.sfen;
     const logicLevel = strength.logicLevel ?? null;
-    const result = !logicLevel && strength.nodes > 0 ? await search(engine, sfen, strength) : undefined;
-    let choice = strength.guided ? (() => {
+    const result = !logicLevel && strength.nodes > 0 && !(strength.policy && !strength.mateFinding) ? await search(engine, sfen, strength) : undefined;
+    let choice = strength.policy ? await chooseHumanMove({
+      predictions: engines.policy({ moves: history, rating: strength.policy.rating, legalMoves: moves }), policy: strength.policy,
+      sfen, legalMoves: moves, moveHistory: history, strength, search: result, random,
+      verify: (searchMoves, nodes) => search(engine, sfen, { nodes, multiPv: searchMoves.length, searchMoves }),
+    }) : strength.guided ? (() => {
       const found = chooseGuidedMove({ sfen, candidates: result?.candidates ?? [], ply, legalMoves: moves });
       return found && moves.includes(found.move) ? { move: found.move } : { move: result?.move && moves.includes(result.move) ? result.move : moves[0] };
     })() : strength.thinkProfile ? (() => {
@@ -293,7 +315,7 @@ async function playGame(engines, players, seed, openingPlies = 0) {
 async function runWorker() {
   const black = await createNodeEngine();
   const white = await createNodeEngine();
-  const engines = { black, white, judge: black };
+  const engines = { black, white, judge: black, policy: await createNodeHumanPolicy() };
   process.on("message", async (job) => {
     if (job.type === "quit") {
       black.quit();
