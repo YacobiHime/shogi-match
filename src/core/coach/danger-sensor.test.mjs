@@ -42,7 +42,7 @@ describe('危機感知センサー', () => {
     expect(dangerSensor({ sfen: attacked, previousSfen: before, color: 'white' })?.text).toBe('銀が角に狙われてるよ！');
   });
 
-  it('自動では、学習対局と12級までの相手との対局で付ける', () => {
+  it('自動では、学習対局と13級までの相手との対局で付ける', () => {
     expect(dangerSensorAuto({ learning: true, cpuLevel: 40 })).toBe(true);
     expect(dangerSensorAuto({ cpuLevel: SENSOR_AUTO_MAX_LEVEL })).toBe(true);
     expect(dangerSensorAuto({ cpuLevel: SENSOR_AUTO_MAX_LEVEL + 1 })).toBe(false);

@@ -15,7 +15,7 @@ export const DEFAULT_REASON_LEVEL = 25;
  * 間は線でつなぐ。
  */
 export const REASON_EQUIVALENT = Object.freeze([
-  [12, 7], [20, 9.5], [30, 13], [40, 16], [49, 20],
+  [12, 6], [20, 8.5], [30, 12], [40, 15], [49, 19],
 ]);
 
 /** 能力値のLvを、選べる範囲に丸める。 */

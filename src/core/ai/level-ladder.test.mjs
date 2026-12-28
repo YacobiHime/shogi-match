@@ -101,11 +101,11 @@ describe('期の途中の棋士のLvを1回だけ移す', () => {
     expect(moved.players).toEqual({ a: { level: 10 }, b: { level: 50 }, c: { level: 0 } });
   });
 
-  it('v3の期は、棋士と世界の基準Lvを同じ強さのLvへ移す(前の5級は今の10級くらい。両端は同じ強さ)', () => {
+  it('v3の期は、棋士と世界の基準Lvを同じ強さのLvへ移す(前の5級は今の11級くらい。両端は同じ強さ)', () => {
     const moved = migrateSeasonLevels({ ladder: LADDER_V3, settings: { difficulty: 7, world: 20 }, players: { a: { level: 1 }, b: { level: 20 }, c: { level: 49 } } });
     expect(moved.ladder).toBe(LADDER_VERSION);
-    expect(moved.players).toEqual({ a: { level: 1 }, b: { level: 15 }, c: { level: 50 } });
-    expect(moved.settings).toEqual({ difficulty: 7, world: 14.75 });
+    expect(moved.players).toEqual({ a: { level: 1 }, b: { level: 14 }, c: { level: 50 } });
+    expect(moved.settings).toEqual({ difficulty: 7, world: 13.7 });
     expect(migrateSeasonLevels(moved)).toBe(moved);
   });
 
@@ -125,6 +125,6 @@ describe('期の途中の棋士のLvを1回だけ移す', () => {
     expect(evenLevelFromV3(-2)).toBe(-2);
     expect(evenLevelFromV3(50)).toBe(51);
     expect(evenRatingFromV3(30)).toBe(30);
-    expect(evenRatingFromV3(1170)).toBe(855);
+    expect(evenRatingFromV3(1170)).toBe(792);
   });
 });

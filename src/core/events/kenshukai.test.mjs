@@ -251,9 +251,9 @@ describe('保存と、挑戦を終える', () => {
     const run = joined();
     saveKenshukai(storage, { ...createKenshukaiCareer(), ladder: 3, run: { ...run, settings: { ...run.settings, world: 20 } } });
     const loaded = loadKenshukai(storage);
-    expect(loaded.run.settings.world).toBe(14.75);
+    expect(loaded.run.settings.world).toBe(13.7);
     saveKenshukai(storage, loaded);
-    expect(loadKenshukai(storage).run.settings.world).toBe(14.75);
+    expect(loadKenshukai(storage).run.settings.world).toBe(13.7);
   });
   it('A2から奨励会へ編入して閉じると、要約と、いちばん上がったクラスが残る', () => {
     let run = joined({}, 7);

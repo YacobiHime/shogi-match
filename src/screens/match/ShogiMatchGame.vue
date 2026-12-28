@@ -4344,7 +4344,7 @@ const materialGuideEnabled = ref((() => {
 })());
 /**
  * 危機感知センサー(docs/design/coach-advice-expansion-design.mdの12章)。相手が指した直後、取られて損をする自分の駒に赤い輪を出し、
- * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と12級までの相手)。
+ * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と13級までの相手)。
  */
 const DANGER_SENSOR_KEY = "yacobihime:shogi-match:danger-sensor:v1";
 const dangerSensorChoice = ref<"on" | "off" | "">((() => {

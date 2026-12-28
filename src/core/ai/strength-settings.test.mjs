@@ -61,8 +61,8 @@ describe('CPU strength settings', () => {
     expect(CPU_STRENGTH_PRESETS.at(-1).source).toBe(40);
     for (const { level, value, source } of CPU_STRENGTH_PRESETS.slice(1, -1)) {
       expect(source, `Lv${level}`).toBeGreaterThan(0);
-      // タイトル保持者の2段(Lv48・49)だけが、もとの校正のLv39と藤井聡太並み(40)のあいだ。
-      expect(source, `Lv${level}`).toBeLessThan(level >= 48 ? 40 : 39.001);
+      // トッププロ(Lv47)とタイトル保持者の2段(Lv48・49)だけが、もとの校正のLv39と藤井聡太並み(40)のあいだ。
+      expect(source, `Lv${level}`).toBeLessThan(level >= 47 ? 40 : 39.001);
       if (level > 1) expect(source, `Lv${level}`).toBeGreaterThan(CPU_STRENGTH_PRESETS[level - 1].source);
       // 人間の指し手の予測で指すときの値(policy)は別に付く。予測が使えないときの設定は、もとの校正のまま。
       const { policy: _policy, ...settings } = getStrengthSearchSettings(value);

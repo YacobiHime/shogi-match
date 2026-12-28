@@ -154,9 +154,9 @@ describe('将棋ニュース・記録・取材・ファンレター(14-3の3〜6
     packed.settings.world = 20;
     packed.userLevel = 24;
     const restored = unpackProYear(packed, roster);
-    expect(restored.settings.world).toBe(14.75);
-    expect(restored.userLevel).toBe(18.45);
-    expect(unpackProYear(JSON.parse(JSON.stringify(packProYear(restored))), roster).settings.world).toBe(14.75);
+    expect(restored.settings.world).toBe(13.7);
+    expect(restored.userLevel).toBe(17.3);
+    expect(unpackProYear(JSON.parse(JSON.stringify(packProYear(restored))), roster).settings.world).toBe(13.7);
   });
 
   it('前の保存(分身もニュースもない)も戻せる', () => {

@@ -77,11 +77,11 @@ export function engineStrength(player, { light = false } = {}) {
 
 /**
  * CPU同士の自己対局での、Lvごとの強さ(Lv1を0とするレーティング。docs/design/tournament-relay-design.mdの20-6・20-9)。
- * fullは対局用の読み。2026-12-28に、Lv1〜50を1Lvあたり約74点の等しい間隔に割り当てた(docs/results/difficulty-calibration.mdの
+ * fullは対局用の読み。2026-12-28に、Lv1〜50を1Lvあたり約73点の等しい間隔に割り当てた(docs/results/difficulty-calibration.mdの
  * 「1Lvの差をそろえる」)ので、直線になる。
  * lightは観戦用の読み(読む量が4分の1)。2026-10-22に測った、同じ強さのLvでのfullとの差を引いた見積もりで、今の割り当てでは測り直していない。
  */
-const FULL_STRENGTH_TOP = 3617;
+const FULL_STRENGTH_TOP = 3574;
 const fullStrength = (/** @type {number} */ level) => ((level - 1) * FULL_STRENGTH_TOP) / 49;
 const LIGHT_LOSS = Object.freeze([[1, 0], [24, 0], [36, 259], [39, 337], [42, 359], [47, 289], [50, 220]]);
 export const LEVEL_STRENGTH = Object.freeze({

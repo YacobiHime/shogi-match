@@ -56,7 +56,7 @@ describe('世界の物差し(docs/design/tournament-strength-spread-design.md)',
     const storage = memory();
     storage.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify({ level: 18, difficulty: 7, playerLevel: 20, at: 1 }));
     const moved = loadTournamentWorld(storage);
-    expect(moved).toEqual({ level: 13.15, difficulty: 7, playerLevel: 14.75, at: 1 });
+    expect(moved).toEqual({ level: 12, difficulty: 7, playerLevel: 13.7, at: 1 });
     saveTournamentWorld(storage, moved);
     expect(loadTournamentWorld(storage)).toEqual(moved);
     storage.setItem(TOURNAMENT_WORLD_KEY, JSON.stringify({ level: REAL_WORLD, difficulty: 15, playerLevel: 49, at: 1 }));

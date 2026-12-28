@@ -276,10 +276,10 @@ export function nextMeasureLevel({ level, outcome }) {
 export const MEASURE_PICKER_ACTION = Object.freeze({ label: "棋力を測る", description: "16問のテストで、ちょうどいい強さを見つけるよ" });
 
 export const MEASURE_START_CHOICES = Object.freeze([
-  Object.freeze({ id: 'new', label: '指し始めたばかり', description: '駒の動きは分かる。対局はまだあまりしていない', level: 3, band: Object.freeze([1, 6]) }),
-  Object.freeze({ id: 'kyu-low', label: '15級〜10級くらい', description: '囲いを組んで指せる。駒をタダで取られることもある', level: 8, band: Object.freeze([7, 12]) }),
-  Object.freeze({ id: 'kyu', label: '9級〜1級くらい', description: '戦法と囲いを組んで、終盤まで指せる', level: 13, band: Object.freeze([13, 18]) }),
-  Object.freeze({ id: 'dan', label: '初段以上', description: '定跡を知っている。道場やアプリで段を持っている', level: 20, band: Object.freeze([19, MAX_DIAGNOSED_LEVEL]) }),
+  Object.freeze({ id: 'new', label: '指し始めたばかり', description: '駒の動きは分かる。対局はまだあまりしていない', level: 3, band: Object.freeze([1, 5]) }),
+  Object.freeze({ id: 'kyu-low', label: '15級〜10級くらい', description: '囲いを組んで指せる。駒をタダで取られることもある', level: 7, band: Object.freeze([6, 11]) }),
+  Object.freeze({ id: 'kyu', label: '9級〜1級くらい', description: '戦法と囲いを組んで、終盤まで指せる', level: 12, band: Object.freeze([12, 17]) }),
+  Object.freeze({ id: 'dan', label: '初段以上', description: '定跡を知っている。道場やアプリで段を持っている', level: 19, band: Object.freeze([18, MAX_DIAGNOSED_LEVEL]) }),
 ]);
 /** 今までの記録から始めるとき、記録のLvから下げる幅(上と同じく、少しやさしい相手から)。 */
 export const MEASURE_START_RATED_OFFSET = 2;
