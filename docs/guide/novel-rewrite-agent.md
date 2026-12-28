@@ -1,24 +1,23 @@
-# 台本を直接書き直すAIへの指示書
+# 台詞を直接書き直すAIへの指示書
 
-この文書は、エディターの中でこのリポジトリを直接編集するAIに、ノベルの台本198本を書き直してもらうためのものです。
+この文書は、エディターの中でこのリポジトリを直接編集するAIに、ゲームの中のキャラクターの台詞を全部書き直してもらうためのものです。ノベルの台本198本と、ホーム画面・対局中・大会・教室などの台詞が入ったコードのファイルが対象です。
 
-**使う人へ**: 一度にたくさん書かせると後半が雑になりやすいので、「3本書く」と「読み返して直す」を分けて頼みます。**毎回、新しい会話で始めます**（前の会話の言い回しを引きずらず、読み返すときも初めて読む目になるため）。続きの場所は、7章のチェックで分かります。
-
-書いてもらうとき:
+**使う人へ**: 指示は5回です。**1回ごとに新しい会話**で、次の文の「1回目」の所だけを変えて送ります。AIは、少し書いては読み返すのを自分でくり返し、その回の終わりまで進みます。
 
 ```
 docs/guide/novel-rewrite-agent.md を最後まで読んで、その指示に従ってください。
-今回は「書く回」です。7章のいちばん上の、まだ`[ ]`のある組から、上から3本だけ書き直して、止まって報告してください。
+今回は「1回目」です。その回の範囲が全部終わるまで、途中で確認を取らずに続けてください。時間はかかってかまいません。
 ```
 
-読み返して直してもらうとき（下書きが3〜6本たまったら）:
+| 回 | 範囲 |
+| --- | --- |
+| 1回目 | 組1〜10（ノベルの台本の前半） |
+| 2回目 | 組11〜21（ノベルの台本の後半） |
+| 3回目 | 組22〜26（羽音・百花・棋士・弟子・やこび姫の、ホーム・大会・対局中の台詞） |
+| 4回目 | 組27〜29（教室・問題集・脳トレ・図鑑の、やこび姫の説明） |
+| 5回目 | 仕上げ（全部を通して読み、くり返しと口調のずれを直す） |
 
-```
-docs/guide/novel-rewrite-agent.md を最後まで読んで、その指示に従ってください。
-今回は「読み返す回」です。7章の`[~]`の台本を上から6本まで読み返して直し、止まって報告してください。
-```
-
-「3本」「6本」は、出来を見て変えてかまいません。直してほしい所があれば、読み返す回の文に書き足します。
+途中で止まったら、同じ会話で「続けて」と送ります。止まった会話が使えなくなっても、新しい会話で同じ回の文を送れば、7章の印を見て続きから始まります。1回終わるごとに差分を確かめてコミットしておくと、次の回で何かあっても戻せます。
 
 ---
 
@@ -26,67 +25,76 @@ docs/guide/novel-rewrite-agent.md を最後まで読んで、その指示に従�
 
 # 1. あなたの仕事
 
-将棋ゲーム「将棋日々」の会話の場面を、あなたの感性で大きく書き直してください。
+将棋ゲーム「将棋日々」のキャラクターの台詞を、あなたの感性で大きく書き直してください。ノベルの台本（組1〜21）と、コードの中の台詞（組22〜29）があります。この章の「台本」の話は組1〜21のことで、コードの中の台詞の決まりは6章の後半にあります。
 
 使う人は、いまの台本よりあなたの日本語の文章が好みで、この仕事を頼んでいます。**もとの台本は「どんな場面か」を知るための下書きです。** 文章を直すのではなく、同じ場面をあなたならどう書くかで、白紙から書いてください。もとの言い回しを残す必要はありません。
 
 任せること: 話の運び、話題、しぐさや小道具、場面の切り取り方、間の取り方、題名、背景、表情と演出、`summary`。もとにないやり取りや小さな出来事を足しても、もとの話題を捨ててもかまいません。
 
-お願いは2つだけです。人物がその人らしいことと、場面が短いこと（対局の合間に30秒ほどで読む）。
+台本のお願いは2つだけです。人物がその人らしいことと、場面が短いこと（対局の合間に30秒ほどで読む）。
 
 # 2. 触ってよいファイル
 
-- 編集してよいのは、`src/story/scenes/`の中の、いま担当している組の`.md`と、この文書の7章のチェックだけです。
+- 編集してよいのは、`src/story/scenes/`の中の台本（`.md`）、7章の組22〜29に名前のあるファイルの**台詞の文字だけ**、この文書の7章の印だけです。
 - 次のことはしません。
-  - コード（`.mjs`・`.ts`・`.vue`・`.css`）・テスト・設定・ほかの文書の編集。検査やテストが落ちても、コードやテストのほうを直して通さない。
-  - 台本のファイルを作る・消す・名前を変える。
+  - 組22〜29の台詞のほかの、コード・テスト・設定・ほかの文書の編集。検査やテストが落ちても、処理やテストのほうを直して通さない。
+  - ファイルを作る・消す・名前を変える。
   - `git commit`・`git push`・`git reset`・`git checkout`・`git stash`・デプロイ。`AGENTS.md`に「コミットしてpushする」とありますが、この作業では行いません。差分は使う人が読んで決めます。
 - `src/story/scenes/sample-direction.md`は見本なので書き直しません。
 
 # 3. 進め方
 
-仕事は「書く回」と「読み返す回」に分かれています。どちらの回かは、使う人の文にあります。書いていなければ「書く回」です。**頼まれた本数を超えて進みません。** 早く終わらせることより、1本ずつの出来を大事にしてください。
+使う人の文にある回の範囲を、最後まで自分で進めます。**途中で「続けますか」と聞かず、範囲が終わるまで続けてください。** 時間はかかってかまいません。まとめて一気に書くと後半が雑になるので、必ず下の小さなくり返しで進めます。急いで本数をこなすより、1つずつの出来を大事にしてください。
 
-7章の印: `[ ]`はまだ、`[~]`は下書きができた、`[x]`は読み返しまで済んだ。
+7章の印: `[ ]`はまだ、`[~]`は下書きができた、`[x]`は読み返しまで済んだ。印は、その場ですぐ付けます（途中で止まっても続きから始められるように）。
 
-どちらの回も、始める前に`docs/guide/characters.md`と`docs/guide/novel-authoring-guide.md`の5章・10章を読みます。一括の置き換えや、スクリプトで文章を作ることはしません。
+一括の置き換えや、スクリプトで文章を作ることはしません。1つずつ考えて書きます。
 
-## 書く回（1回に3本。本数の指定があればそれに従う）
+## 組の始めに
 
-1. 7章のいちばん上の、`[ ]`の残る組から、上から順に3本を選ぶ。組の残りが3本より少なければ、その分だけにする。
-2. その組の台本を全部読む（もう書き直したものも）。似た場面でくり返し出るので、出だし・話題・小道具・終わり方が重ならないようにする。
-3. 1本ずつ、次の順で仕上げてから次の1本へ進む。
-   1. この場面だけの出来事や小道具を1つ決める。
-   2. 白紙から書いて保存する。
-   3. 読み返し、どの場面にも置けそうな台詞を、この場面でしか言えないものに替える。
-4. 下の検査を通し、書いた台本を`[~]`にして、止まって報告する。
+1. この文書の5章・6章と、`docs/guide/characters.md`を読み直す。長く作業していると口調がずれてくるので、**組が変わるたびに**読み直す。はじめての組の前には`docs/guide/novel-authoring-guide.md`の5章・10章も読む。
+2. その組の台本（コードの組なら、これから直すファイルの台詞）を、書く前に全部読む。
 
-## 読み返す回（1回に6本まで）
+## くり返し（1回に台本3本。コードなら台詞30個くらい）
 
-1. 7章の`[~]`の台本を、上から6本まで選ぶ。組はまたがない。
-2. もとの台本とは比べず、初めて遊ぶ人のつもりで1本ずつ読み、次の所を直す。よくできている所はそのまま残す。直す所がなければ直さなくてよい。
+1. **書く**: 台本は、その場面だけの出来事や小道具を1つ決めてから、白紙から書く。コードの台詞は、いつ出るかを前後のコードで確かめてから書く。書いたら印を`[~]`にする。
+2. **読み返す**: もとの文と比べず、初めて遊ぶ人のつもりで読み、次の所を直す。よくできている所は残す。
    - その人が言いそうにない台詞。名前を隠すと、だれの台詞か分からない所。
-   - 気持ちや状況を説明しすぎている所。なくても通じる行。
+   - 気持ちや状況を説明しすぎている所。なくても通じる言葉。
+   - どの場面にも置けそうな、当たりさわりのない台詞。
    - 声に出すとつかえる所。
-   - 同じ組のほかの台本と、出だし・話題・終わり方が似ている所。
-3. 下の検査を通し、`[x]`にする。
-4. これで組の全部が`[x]`になったら、組を続けて読み、くり返しの目立つ所だけ直す。
-5. 止まって報告する。
+   - 同じ組のほかの台詞と、出だし・話題・終わり方が似ている所。
+3. **検査する**: 下の検査を通し、印を`[x]`にして、次のくり返しへ進む。大きなファイルは、ファイルの終わりまで済んだときに`[x]`にする。
+
+前の会話が残した`[~]`があれば、先にそれを読み返して`[x]`にします。
+
+## 組の終わりに
+
+組を続けて読み、くり返しの目立つ所だけ直してから、次の組へ進む。
+
+## 5回目（仕上げ）
+
+書き直しではなく、通して読む回です。組1から順に、人物ごとの口調のずれ、別の組と同じ言い回しや小道具のくり返し、誤字を直します。よい所は変えません。済んだ組は、7章の見出しの終わりに「（仕上げ済み）」と書きます。終わったら`npm test`も実行します。
 
 ## 検査
 
-次の2つを実行し、どちらも0件になるまで台本を直します。
+くり返しのたびに実行し、どちらも0件になるまで文章を直します。
 
 ```sh
 npm run novel:rewrite-check
 npm run novel:check
 ```
 
-## 報告
+コードの組（22〜29）では、組の終わりに`npm test`も実行します。
 
-扱った台本の名前、検査の結果、いちばん自信のある1本と迷った1本（理由を1文ずつ）、設定と食い違うかもしれない所を書きます。読み返す回では、直した所のおもなものも書きます。台本の全文は貼らなくてかまいません。コマンドを実行できなかったときは、実行していないと書いてください。
+- 字数・敬語・「！」などの決まりで落ちたら、台詞を直す。
+- もとの言い回しそのものを探しているテスト（前の台詞がそのまま書いてあるもの）が落ちたら、台詞もテストも直さず、報告にテストの名前を書く。あとで使う人の側で直します。
 
-1組目と2組目は、使う人がお試しで読み比べた台本です。使う人が採用した文章を渡したときは、それをそのまま入れ、検査に落ちた所だけ直して`[x]`にします。
+## 報告（回の範囲が全部終わったとき）
+
+済んだ組、検査とテストの結果、落ちたまま残したテストの名前、いちばん自信のある台本と迷った台本（理由を1文ずつ）、設定と食い違うかもしれない所を書きます。全文は貼らなくてかまいません。実行できなかったコマンドは、実行していないと書いてください。
+
+組1と組2は、使う人がお試しで読み比べた台本です。使う人が採用した文章を渡したときは、それをそのまま入れ、検査に落ちた所だけ直して`[x]`にします。
 
 # 4. 舞台
 
@@ -108,11 +116,11 @@ npm run novel:check
 人物の核です。ここから外れなければ、書かれていない癖や好み、言い回しは自由にふくらませてください。
 
 ### 天鷺羽音（あまさぎ はのん）
-性格と口調は`docs/guide/characters.md`の羽音の章に従います。「説明くさくせず、事実や本音をぽつりと置く」「感情語を使わない」「言うまでもない主語や前提を飛ばす」「好きな将棋の話では、わずかに熱が上がって早口になる」が大切です。ただし、ゲームでは次を優先します。
+性格と口調は`docs/guide/characters.md`の羽音の章を最優先します。「説明くさくせず、事実や本音をぽつりと置く」「感情語を使わない」「言うまでもない主語や前提を飛ばす」「好きな将棋の話では、わずかに熱が上がって早口になる」が大切です。ただし、ゲームでは次を優先します。
 
 - **敬語は、目上の相手にも使わない**（`characters.md`では目上に使う）。です・ます・ください・お願いします・ありがとうございます・負けました、も不可。
 - **「！」を使わない。** 「？」は控えめに。「〜なのかな」と落とすほうが羽音らしい。
-- プレイヤーを「君」と呼ぶ。
+- プレイヤーを`{name}`と呼び捨てにする。コードの台詞で、もとの文に名前の差し込みがないときは、呼ばずに書く（差し込みは足せないため）。どうしても要るときだけ「君」。
 - 立場は、父と同じプロ棋士。`pro-bond-`と`pro-year/`では、プレイヤーと同じころに四段になった17歳の高校生。`characters.md`の「本気で将棋はしていない」は使わない。
 - 数学好きを示すためだけに「確率」「規則性」を言わせない。
 - 相手が羽音自身の番勝負では、羽音は慰めも応援も言わない。相手が善彦の番勝負では、娘として父の話をする。
@@ -121,6 +129,13 @@ npm run novel:check
 ### 桜乃百花（さくらの ももか）
 - 羽音の親友。元気でよく笑い、表情がころころ変わる。明るいが能天気ではなく、繊細で自分に自信がない。人の気持ちによく気づく。甘いものと読書が好き。`disciple-`では弟子の勉強や研究会を手伝う。
 - 一人称「私」。明るいくだけた話し方で「！」を使う。自信がないと「〜かなあ」と濁す。「ごめんね」が多い。プレイヤーを呼ぶときは`{you}`と書く。羽音を呼ぶときは「羽音ちゃん」にそろえる（`characters.md`は呼び捨てだが、ゲームのほかの台詞に合わせる）。
+
+### やこび姫（組22〜29）
+- プレイヤーの相棒で、ホーム・対局中・大会・教室のほとんどの声。画面で名前なしに「〜だよ」と話しているのは、ほぼ全部やこび姫。
+- 一人称「わたし」。プレイヤーを「あなた」と呼び、対局では「私たち」と自分も数える。明るいくだけた話し方で「！」を使う。
+- いっしょに喜び、いっしょに悔しがる。プレイヤーを責めない（悪手は「やっちゃった…」と、並んで受け止める）。負けたあとは、次にできることを1つ言う。
+- 教えるときは、先に答えや大事な所を言い、むずかしい言葉を使わない。
+- 羽音とも百花とも別の話し方にする。百花が自信なさげに濁す所を、やこび姫はからりと言う。
 
 ### 師匠 `{mentor}`・師匠
 - ベテラン棋士の男性。一人称「わし」。プレイヤーを「お前」と呼ぶ。
@@ -160,6 +175,8 @@ npm run novel:check
 
 # 6. ゲームのための決まり
 
+## 台本（組1〜21）
+
 ここだけは、守らないとゲームが正しく動きません。ほとんどは`npm run novel:rewrite-check`と`npm run novel:check`が教えてくれます。
 
 - `id`・`cast`・`voices`・`vars`の行は変えない（出る人はもとのまま）。
@@ -189,18 +206,35 @@ npm run novel:check
 - ここにない演出を作らない。
 - 場所や時間を変えるときは`[暗転] [bg:night]`。背景は`classroom`・`hall`（将棋会館）・`venue`（会場）・`night`・`street`（帰り道）・`room`・`black`・`white`。
 
+## コードの中の台詞（組22〜29）
+
+直すのは、`'…'`・`"…"`・`` `…` ``の中と、Vueの`<template>`の中にある、**キャラクターが話している文だけ**です。台詞の一覧は、次のコマンドで行の番号と一緒に出せます。
+
+```sh
+npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
+```
+
+- 変えないもの: 台詞のほかの全部（式・鍵・記号・コメント・台詞の数と順番）、ボタンや見出しの名前、設定の項目、確認の窓の「〜を消します」のような事務の文、人の名前だけの文字列。迷ったら変えない。
+- `{name}`・`{call}`や`${…}`の差し込みは、中身を1字も変えずに全部残す。文の中での場所は動かしてよい。
+- `／`・`｜漢字《かな》`・`**`のような印の付いた言葉は、印の形を保つ。
+- **長さはもとと同じくらいまで。** 1行の札や吹き出しに出るので、伸びると画面から溢れる（検査が、もとの1.3倍か4字多いところまでで止める）。短くなるのはかまわない。ホームの一言は16字まで。
+- 台詞がいつ出るか（勝った・負けた・王手・はじめて など）と、伝えている中身（次にすること・数・条件）は変えない。
+- 教室・問題集・図鑑では、将棋の中身（駒の動き・マス・手順・歴史・点数）と、画面の色の名前（「緑のマス」「青い点」）を、そのまま正しく残す。言い方だけを変える。
+- 観戦記者・棋士・控室など、やこび姫ではない声が混ざっているファイルもある。前後を読んで、だれの声かを確かめる。
+- `src/core/relay/relay-commentary.mjs`は、視聴者のコメントと天鷺善彦の解説を変えない（使う人が決めた言葉）。やこび姫の聞き手・羽音・ほかの解説者の台詞だけを直す。
+
 # 7. 進み具合
 
-`[ ]`はまだ、`[~]`は下書きができた、`[x]`は読み返しまで済んだ、の印です（3章）。
+`[ ]`はまだ、`[~]`は下書きができた、`[x]`は読み返しまで済んだ、の印です（3章）。組1〜21はノベルの台本、組22〜29はコードの中の台詞です。
 
 ## 組1: お試しで読み比べた台本（前半）
 
-- [ ] `pro-bond-hanane-2`
-- [ ] `pro-bond-hanane-3`
-- [ ] `pro-bond-hanane-4`
-- [ ] `pro-bond-hanane-5`
-- [ ] `disciple-rival-first`
-- [ ] `disciple-rival-lose-1`
+- [~] `pro-bond-hanane-2`
+- [~] `pro-bond-hanane-3`
+- [~] `pro-bond-hanane-4`
+- [~] `pro-bond-hanane-5`
+- [~] `disciple-rival-first`
+- [~] `disciple-rival-lose-1`
 - [ ] `disciple-rival-win-2`
 - [ ] `pro-bond-mentor-3`
 - [ ] `pro-bond-mentor-4`
@@ -453,3 +487,156 @@ npm run novel:check
 - [ ] `pro-year/pro-lost-yoshihiko-fullset`
 - [ ] `pro-year/pro-lost-yoshihiko-mukan`
 - [ ] `pro-year/pro-yoshihiko-long`
+
+## 組22: 羽音・百花・師匠・棋士の台詞
+
+- [ ] `src/core/events/ryuo/ryuo-story.mjs`
+- [ ] `src/core/match/match-presence.mjs`
+- [ ] `src/core/match/title-day.mjs`
+- [ ] `src/core/events/shoreikai-speech.mjs`
+- [ ] `src/core/pro-year/pro-life.mjs`
+- [ ] `src/core/pro-year/pro-festival.mjs`
+- [ ] `src/core/pro-year/pro-year.mjs`
+- [ ] `src/core/pro-year/pro-news.mjs`
+- [ ] `src/core/events/team/team-peek.mjs`
+- [ ] `src/core/events/team/team-finale.mjs`
+- [ ] `src/core/events/team/team-ceremony.mjs`
+- [ ] `src/core/events/team/team-celebration.mjs`
+- [ ] `src/core/events/team/team-battle.mjs`
+- [ ] `src/screens/events/ShogiTeamBattle.vue`
+
+## 組23: 相棒・あいさつ・弟子・中継の台詞
+
+- [ ] `src/data/partner-lines.mjs`
+- [ ] `src/data/pair-lines.mjs`
+- [ ] `src/data/greeting-lines.mjs`
+- [ ] `src/data/morse-talks.mjs`
+- [ ] `src/core/brain/morse-talk.mjs`
+- [ ] `src/data/lesson-lines.mjs`
+- [ ] `src/data/hall-lines.mjs`
+- [ ] `src/core/disciple/disciple-run.mjs`
+- [ ] `src/core/disciple/disciple-rules.mjs`
+- [ ] `src/core/disciple/disciple-review.mjs`
+- [ ] `src/screens/disciple/ShogiDisciple.vue`
+- [ ] `src/core/relay/relay-commentary.mjs`
+
+## 組24: ホームと大会のやこび姫
+
+- [ ] `src/core/home/play-coach.mjs`
+- [ ] `src/core/home/home-extras.mjs`
+- [ ] `src/core/events/ryuo/ryuo-speech.mjs`
+- [ ] `src/core/events/ryuo/ryuo-milestone.mjs`
+- [ ] `src/core/events/ryuo/ryuo-next.mjs`
+- [ ] `src/core/events/ryuo/ryuo-oshi.mjs`
+- [ ] `src/core/events/meijin-milestone.mjs`
+- [ ] `src/core/events/meijin-final-day.mjs`
+- [ ] `src/core/events/meijin-next.mjs`
+- [ ] `src/core/events/kenshukai-speech.mjs`
+- [ ] `src/core/events/opponent-memory.mjs`
+- [ ] `src/core/events/today/today-events.mjs`
+- [ ] `src/core/events/today/today-words.mjs`
+- [ ] `src/data/today-news-lines.mjs`
+- [ ] `src/data/weekly-lines.mjs`
+- [ ] `src/data/gonin-lines.mjs`
+- [ ] `src/core/pro-year/pro-title.mjs`
+- [ ] `src/core/pro-year/pro-milestones.mjs`
+- [ ] `src/core/pro-year/pro-year-results.mjs`
+- [ ] `src/core/pro-year/pro-year-origin.mjs`
+- [ ] `src/core/pro-year/pro-road.mjs`
+- [ ] `src/screens/events/ShogiTournament.vue`
+- [ ] `src/screens/events/ShogiMeijin.vue`
+- [ ] `src/screens/events/ShogiKenshukai.vue`
+- [ ] `src/screens/events/ShogiShoreikai.vue`
+- [ ] `src/screens/events/WeeklySheet.vue`
+- [ ] `src/screens/pro-year/ShogiProYear.vue`
+- [ ] `src/screens/pro-year/ProFestival.vue`
+- [ ] `src/screens/pro-year/FestivalSimul.vue`
+- [ ] `src/screens/pro-year/FestivalKigou.vue`
+
+## 組25: 対局中のやこび姫の助言
+
+- [ ] `src/core/coach/coach-advice.mjs`
+- [ ] `src/core/coach/coach-insight.mjs`
+- [ ] `src/core/coach/coach-opponent.mjs`
+- [ ] `src/core/coach/coach-plan-advice.mjs`
+- [ ] `src/core/coach/coach-reason.mjs`
+- [ ] `src/core/coach/counter-strategy.mjs`
+- [ ] `src/core/coach/danger-sensor.mjs`
+- [ ] `src/core/coach/idle-coach-advice.mjs`
+- [ ] `src/core/coach/match-assists.mjs`
+- [ ] `src/core/coach/move-praise.mjs`
+- [ ] `src/core/coach/move-tesuji.mjs`
+- [ ] `src/core/coach/tesuji-shape.mjs`
+- [ ] `src/core/coach/ugly-move.mjs`
+- [ ] `src/core/match/match-stage.mjs`
+- [ ] `src/core/match/endgame-start.mjs`
+- [ ] `src/core/match/learning-setup.mjs`
+- [ ] `src/core/events/power-scouter.mjs`
+- [ ] `src/data/read-out-lines.mjs`
+- [ ] `src/core/effects/move-waza.mjs`
+- [ ] `src/core/world/player-character.mjs`
+
+## 組26: 対局画面・作戦・振り返りのやこび姫
+
+- [ ] `src/screens/match/ShogiMatchGame.vue`
+- [ ] `src/core/opening/castle-advice.mjs`
+- [ ] `src/core/opening/opening-fortune.mjs`
+- [ ] `src/core/opening/opening-guide.mjs`
+- [ ] `src/core/analysis/guided-review.mjs`
+- [ ] `src/core/analysis/turning-points.mjs`
+- [ ] `src/core/analysis/resignation-explanation.mjs`
+- [ ] `src/core/analysis/research-analysis.mjs`
+- [ ] `src/composables/match/useGuidedReview.ts`
+- [ ] `src/core/skill/skill-test-feedback.mjs`
+- [ ] `src/core/progress/my-abilities.mjs`
+- [ ] `src/core/progress/play-streak.mjs`
+- [ ] `src/screens/skill/ShogiSkillTest.vue`
+- [ ] `src/screens/match/OpeningMaker.vue`
+- [ ] `src/screens/relay/RelayViewer.vue`
+- [ ] `src/screens/relay/RelayLivePanel.vue`
+- [ ] `src/screens/relay/RelayGameList.vue`
+
+## 組27: 将棋教室
+
+- [ ] `src/core/school/tutorial-curriculum.mjs`
+- [ ] `src/core/school/tutorial-callout.mjs`
+- [ ] `src/core/school/tutorial-runner.mjs`
+- [ ] `src/core/school/tutorial-problem.mjs`
+- [ ] `src/core/school/tip-moments.mjs`
+- [ ] `src/screens/school/ShogiTutorial.vue`
+
+## 組28: 問題集と脳トレ
+
+- [ ] `src/core/problems/problem-set.mjs`
+- [ ] `src/core/problems/review-problems.mjs`
+- [ ] `src/core/problems/tsume-champ.mjs`
+- [ ] `src/screens/problems/ShogiProblemSet.vue`
+- [ ] `src/screens/problems/TsumeChampionship.vue`
+- [ ] `src/core/brain/brain-sudoku.mjs`
+- [ ] `src/screens/brain/ShogiBrainTraining.vue`
+- [ ] `src/screens/brain/BrainPalace.vue`
+- [ ] `src/screens/brain/BrainPalaceBuilder.vue`
+- [ ] `src/screens/brain/BrainMemoryBox.vue`
+- [ ] `src/screens/brain/BrainMemoryTest.vue`
+- [ ] `src/screens/brain/BrainMorse.vue`
+- [ ] `src/screens/brain/BrainMorseTalk.vue`
+- [ ] `src/screens/brain/BrainShogiSense.vue`
+- [ ] `src/screens/brain/BrainSudoku.vue`
+- [ ] `src/screens/brain/BrainBoardMemory.vue`
+- [ ] `src/screens/brain/BrainGlance.vue`
+- [ ] `src/screens/brain/BrainNBack.vue`
+- [ ] `src/screens/brain/BrainOrderRecall.vue`
+- [ ] `src/screens/brain/BrainMentalBoard.vue`
+
+## 組29: 図鑑・解説・ノート
+
+- [ ] `src/core/opening/opening-explanations.mjs`
+- [ ] `src/data/shogi-glossary.mjs`
+- [ ] `src/core/dex/reference-dex.mjs`
+- [ ] `src/data/kifu-dex-games.mjs`
+- [ ] `src/core/analysis/reference-kifu-analysis.mjs`
+- [ ] `src/screens/dex/ShogiReferenceDex.vue`
+- [ ] `src/screens/dex/OpeningFortune.vue`
+- [ ] `src/data/highlight-text.mjs`
+- [ ] `src/screens/note/YakobiNote.vue`
+- [ ] `src/screens/research/ShogiResearch.vue`
