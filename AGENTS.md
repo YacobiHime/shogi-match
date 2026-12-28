@@ -337,15 +337,15 @@ git diff --check
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
 - CPUの人間らしさ（2026-12-28に「おすすめで」）: 公開モデルを使ってよい（対局が始まってから読み込む）。人物像の表のとおりに進める。覚えたての子供は「取れる駒は喜んで取り、王手をかけたがるが、自分の駒が取られることには気づかない」で、反則はしない。大会の棋士はいちばん下でも「小学生の初心者」（`docs/design/cpu-human-model-design.md`の16-5・17章）。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
-- CPUのLvの間隔（2026-12-28に検討、答えを待っている）: 1Lv60点の等しい間隔に合わせ直す案と、Lv49の探索量を50万にするか72万のままにするか（ユーザーは50万のつもりだった。藤井聡太の棋譜51局からの推定は約54万）。`docs/design/cpu-human-model-design.md`の18章・`docs/results/fujii-sota-strength-calibration.md`の10章。
+- CPUのLvの間隔（2026-12-28に決めた）: 藤井聡太並みはLv50・54万ノード。両端（Lv1と54万ノード）の強さはそのままにして、あいだを等しい間隔にする（自己対局で1Lv約74点。画面のレーティングは1Lv60点のまま）。`docs/design/cpu-human-model-design.md`の18章・`docs/results/difficulty-calibration.md`の「1Lvの差をそろえる」。
 
 ### 最近の依頼
 
+- 2026-12-28: 1Lvの差をそろえ、藤井聡太並みをLv50・54万ノードにした。同じ番号のCPUは前より強いので、遊んでいる人の段級位は同じ強さの番号へ1回だけ移して知らせる（`docs/design/level-ladder-design.md`の13章）。
+- 2026-12-28: 神の一手・羽生マジックの判定に「人がその手を選ぶ確率」を使う案を検討した（作るのはこれから。`docs/design/magic-move-design.md`の9章）。
 - 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。公開済み。ユーザーが指した感想を待っている。
 - 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
 - 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
-- 2026-12-25: 効果音の理論をまとめ、ユーザーが選んだ9つの音をゲームに入れた。七番勝負の第1局は太鼓で始まる（`docs/nintendo-design/Game_Sound.md`・`docs/design/sound-design.md`の9章）。
-- 2026-12-25: いちばん小さいスマホの大会の盤を広げ（幅208→237px）、教室で正解したときに盤が縮むのを止めた（`docs/design/stable-board-layout-design.md`の13章）。
 
 ### 次の候補
 

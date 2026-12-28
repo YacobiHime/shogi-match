@@ -8,8 +8,9 @@ import { policyForLevel } from './human-policy-levels.mjs';
 const MIN_NODES = 50;
 export const TOP_NODES = 480000;
 /**
- * 最高技量(Lv40「藤井聡太並み」)だけの探索量とスレッド数。Lv1〜39の曲線(TOP_NODES)とは別に持つ。
- * 2026-10-02に48万から72万nodesへ1.5倍にし、2スレッドで読んで待ち時間を以前より短くした。
+ * 最高技量(もとの校正の40、表示はLv50「藤井聡太並み」)だけの探索量とスレッド数。1〜39の曲線(TOP_NODES)とは別に持つ。
+ * 2026-10-02に48万から72万nodesにし、2スレッドで読むようにした。2026-12-28に、本人の棋譜51局から推定した54万nodesにした
+ * (docs/results/fujii-sota-strength-calibration.mdの10章)。
  */
 const TOP_LEVEL_NODES = 540000;
 const TOP_LEVEL_THREADS = 2;
@@ -176,13 +177,14 @@ export function calibrationSkill(source) {
 }
 
 /**
- * 表示のLvと段級位(2026-10-22の作り直し、2026-10-23に下へ9つ足して50段階。docs/design/level-ladder-design.md)。
+ * 表示のLvと段級位(2026-10-22の作り直し、2026-10-23に下へ9つ、2026-12-28に上へ1つ足してLv0〜50。docs/design/level-ladder-design.md)。
  * - Lv0はそのまま、Lv1〜9は24級〜16級(ロジックAIで指す)、Lv10〜24は15級〜1級(1級位に1Lv)、
- *   Lv25〜44はアマ初段〜七段(六段までは1つの段に3Lv、七段は2Lv)、Lv45〜48はプロの道、Lv49「藤井聡太並み」は設定を変えない。
+ *   Lv25〜44はアマ初段〜七段(六段までは1つの段に3Lv、七段は2Lv)、Lv45〜49はプロの道(タイトル保持者はLv48・49の2つ)、Lv50は「藤井聡太並み」。
  * - sourceは、もとの校正(CALIBRATION_PRESETS)のどのLv(小数)の強さを使うか。自己対局で隣の差が等しくなるように測って決める
  *   (docs/results/difficulty-calibration.md の2026-10-22・2026-10-23の節。人間らしいCPUを入れたあとにLv19〜22が崖になっていたので、
  *   2026-11-13に強さの曲線を測り直し、Lv19〜48を1Lvあたり約90(自己対局)の等しい間隔にした。Lv19以下はそのまま。同じ文書の「大会の棋士の強さの差の確かめ」。
- *   2026-11-14にLv28〜48を2つおきの近い組で測り直し、強さがsourceにほぼ比例していたので、Lv28〜48を1Lvあたり約109の等しい間隔にした。同じ文書の「Lv28〜48を近い組で測り直した」)。10以下はロジックAIのLv(小数)で指す(logicLevelOf)。
+ *   2026-11-14にLv28〜48を2つおきの近い組で測り直し、強さがsourceにほぼ比例していたので、Lv28〜48を1Lvあたり約109の等しい間隔にした。同じ文書の「Lv28〜48を近い組で測り直した」)。
+ *   2026-12-28に、両端の強さを変えずにLv1〜50を等しい間隔にした。同じ文書の「1Lvの差をそろえる」。Lv0〜44はふだんhuman-policy-levels.mjsの値で指し、ここのsourceは予測が使えないときの強さ。10以下はロジックAIのLv(小数)で指す(logicLevelOf)。
  *   skillはsourceでの技量(棋風の詰みの見え方などに使う)。
  * - valueは既存URL(engine_nodes)・保存データとの互換用識別値で、実探索量ではない。前の表と同じ名前のLvには、前の値を引き継ぐ。
  * @type {[level: number, value: number, source: number, label: string][]}

@@ -119,7 +119,7 @@ const OPENING_DISTRIBUTION = Object.freeze({
 /**
  * 強さのLv（0〜50）から、戦法分布・囲い選びに使う棋力帯（0〜3）を返す。
  * Lv0〜19は6級程度まで、Lv20〜24は5級〜1級、Lv25〜39はアマ初段〜五段、Lv40以上はアマ六段〜藤井聡太並み
- * (2026-10-23の50段階のLv。docs/design/level-ladder-design.md)。
+ * (2026-10-23の表のLv。docs/design/level-ladder-design.md)。
  */
 export function cpuOpeningTier(level) {
   if (!Number.isFinite(level)) return 1;
