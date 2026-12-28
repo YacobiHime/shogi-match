@@ -10,6 +10,8 @@ import { createScanEngine } from "./scanAnalysis";
 type EngineGameDeps = {
   engineFactory: () => Promise<EngineFactory>;
   storage: () => Storage | null;
+  /** 人間の指し手の予測(useHumanPolicy.ts。読み込み済みのときだけ)。 */
+  predict?: (request: any) => Promise<{ usi: string; probability: number }[] | null>;
 };
 
 type SearchRequest = { moves: string[]; nodes: number; multiPv: number; searchMoves?: string[]; threads?: number; base?: string | null };
@@ -34,7 +36,7 @@ class Cancelled extends Error {}
  * 終わった本局は中継の保存(relay-store.mjs)に残し、次からはすぐ渡す。指している途中の手は1手ごとに残し、
  * 画面を離れて戻ったら続きから指す。手は、指したらすぐonMoveで渡す(保存していた手も、最初にまとめて渡す)。
  */
-export function useEngineGame({ engineFactory, storage }: EngineGameDeps) {
+export function useEngineGame({ engineFactory, storage, predict }: EngineGameDeps) {
   const workers: ShogiEngine[] = [];
   const busy = new Set<ShogiEngine>();
   const waiting: Waiting[] = [];
@@ -141,6 +143,7 @@ export function useEngineGame({ engineFactory, storage }: EngineGameDeps) {
           spec, formationMaster: hiraganaFormationMaster, resume, isCancelled: () => id !== generation,
           search: (request: SearchRequest) => enqueue(spec.key, id, request),
           think: (request: any) => thinker.think(request),
+          predict,
           onMove: (entry: RelayMoveEntry, index: number) => {
             played[index] = entry;
             saveEngineGameProgress(storage(), spec.key, played);

@@ -13,6 +13,7 @@
 import { TOP_NODES } from '../ai/strength-settings.mjs';
 import { clockEffect } from '../match/time-control.mjs';
 import { characterHuman } from '../ai/human-model.mjs';
+import { characterPolicy } from '../ai/human-policy-levels.mjs';
 import { ABILITY_KEYS, abilityDevs, ageAbilities, createAbilities, styleAttackOf } from './player-abilities.mjs';
 import { attackersOf, findKing, isKingAttacked, opponentOf, parseSfenState, relativeFile, squareXY, xySquare } from '../rules/piece-movement.mjs';
 
@@ -733,6 +734,8 @@ export function applyCharacter(strength, character, situation, { skill }) {
   }
   // 人間らしいCPUは、同じつまみを見落とし率・確認・ぶれ・詰めろに気づく手数・取り合いの手数のずれにする(13-2)。
   if (next.human && !bestOnly) next.human = characterHuman(next.human, { sharpen, steady, overlook, loose, mate, blind, nodes, wShift, sight });
+  // 人間の指し手の予測で指すときの値も、同じつまみでずらす(cpu-human-model-design.mdの17章)。
+  if (next.policy && !bestOnly) next.policy = characterPolicy(next.policy, { sharpen, steady, overlook, loose, blind, nodes, wShift });
   // 発想: 最善手と上位の手が候補に入る率(気づき・目に付く手)を、ロジットでずらす(13-7)。最善手だけを指す設定は変えない。
   if (insight !== 0 && !bestOnly) {
     for (const key of ['engineBestVisibility', 'engineTopVisibility']) {

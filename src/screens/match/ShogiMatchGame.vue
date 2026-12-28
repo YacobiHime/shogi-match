@@ -1074,6 +1074,7 @@
       :played-board="playedBoard"
       @played-round="applyPlayedRound"
       :relay-engine-factory="ensureEngineFactory"
+      :relay-predict="humanPolicy.predictIfReady"
       :compact="mobile || boardLayout === 'portrait'"
       :relay-key="tournamentRelayKey"
       @relay-shown="tournamentRelayKey = ''"
@@ -4019,6 +4020,9 @@ import { canBlunder, chooseCpuMove, chooseNaturalMove, isBlunderChoice } from ".
 import { humanBlunderAllowance, normalizeHumanBlunders, noteHumanBlunder } from "../../core/ai/human-model.mjs";
 import { chooseAwareMove } from "../../core/ai/aware-move-choice.mjs";
 import { normalizeCpuNotes, type CpuOversight } from "../../core/analysis/guided-review.mjs";
+import { tryHumanMove } from "../../core/ai/human-move-choice.mjs";
+import { PERSONA_BANDS, grownStrength } from "../../core/ai/human-policy-levels.mjs";
+import { humanPolicyClient } from "../../composables/match/useHumanPolicy";
 import { chooseLogicMove } from "../../core/ai/logic-ai.mjs";
 import { logicLevelOf } from "../../core/ai/strength-settings.mjs";
 import { strengthValueOfLevel, thinkPairMove } from "../../core/events/pair/pair-think.mjs";
@@ -4437,6 +4441,8 @@ const record = ref(createRecord()) as Ref<Record>;
 const currentSfen = ref(record.value.position.sfen);
 const lastMove = ref("");
 const active = ref(false);
+/** 人間の指し手の予測(docs/design/cpu-human-model-design.mdの17章)。約15MBあるので、CPUとの対局が始まってから読み込む。 */
+const humanPolicy = humanPolicyClient(props.engineBaseUrl);
 const matchStarted = ref(false);
 const pregameOpen = ref(true);
 const homeOpen = ref(props.showHome);
@@ -5941,6 +5947,9 @@ function confirmResign() {
 
 const normalizedMode = computed<GameMode>(() => matchKind.value === "normal"
   ? freeOpponent.value : props.mode === "local" ? "local" : "cpu");
+// 予測で指すLvのCPUとの対局が始まったら読み込む。最初の数手は、読み込みを待たずに今までの選び方で指す。
+watch(() => active.value && !reviewMode.value && normalizedMode.value === "cpu" && !usesReasonAi.value
+  && Boolean(getStrengthSearchSettings(searchNodes.value).policy), (needed) => { if (needed) humanPolicy.prepare(); });
 const humanColor = computed(() => activePlayerColor.value === "white" ? Color.WHITE : Color.BLACK);
 const moveCount = computed(() => record.value.current.ply);
 const flipBoard = computed(() => (
@@ -9067,14 +9076,11 @@ const pregamePickerConfig = computed<{ title: string; sections: PickerSection[];
   ] }]);
   if (id === "reasonStrength") return single(REASON_OPPONENT_TEXT.strength, reasonLevel.value, [{ options: reasonStrengthOptions() }]);
   if (id === "strength") {
-    // 50個を、はじめの級・級・段・プロの4つに分けて並べる(docs/design/level-ladder-design.mdの5章・12章)。同じ名前の段は、Rと成績で見分ける。
+    // 50個を、どんな人のように指すかで分けて並べる(docs/design/cpu-human-model-design.mdの17章)。同じ名前の段は、Rと成績で見分ける。
     const band = (from: number, to: number) => strengthPickerOptions.value.filter((_, level) => level >= from && level <= to);
-    return single("CPUの強さ", searchNodes.value, [
-      { label: "はじめの級（Lv.0〜9）", options: band(0, 9) },
-      { label: "級（Lv.10〜24）", options: band(10, 24) },
-      { label: "アマ段（Lv.25〜44）", options: band(25, 44) },
-      { label: "プロ（Lv.45〜49）", options: band(45, 49) },
-    ]);
+    return single("CPUの強さ", searchNodes.value, PERSONA_BANDS.map(({ label, from, to }) => (
+      { label: `${label}（Lv.${from}〜${to}）`, options: band(from, to) }
+    )));
   }
   if (id === "cpuFirstMove") return single("CPUの初手", cpuFirstMove.value, [{ options: CPU_FIRST_MOVE_OPTIONS }]);
   if (id === "tendency") {
@@ -12853,6 +12859,12 @@ function configuredCpuOpeningStrategy(): string {
     : cpuStrategy.value;
 }
 
+/** 対局準備で、CPUの作戦や序盤の傾向を自分で選んだか(おまかせではないか)。 */
+function cpuOpeningChosen(): boolean {
+  return cpuStrategyDetailsOpen.value || cpuStrategy.value !== "random" || cpuFirstMove.value !== "random"
+    || Boolean(cpuBishopPreference.value || cpuRookPreference.value || cpuTempoPreference.value);
+}
+
 function currentCpuOpeningTurn() {
   const cpuIsBlack = humanColor.value === Color.WHITE;
   const cpuMoves = moveHistory.filter((_, index) => isBlackMoveIndex(index) === cpuIsBlack);
@@ -15936,7 +15948,12 @@ function scheduleReviewCpuMove() {
           () => generation === reviewCpuGeneration && reviewCpuEnabled.value,
         );
       }
-      const choice = logicLevel !== null
+      const humanChoice = await tryHumanMove({
+        predict: humanPolicy.predict, strength, sfen: record.value.position.sfen, initialSfen: matchInitialSfen.value,
+        legalMoves, moveHistory: [...moveHistory], search, verify,
+      });
+      if (generation !== reviewCpuGeneration || !reviewCpuEnabled.value) return;
+      const choice = humanChoice ? humanChoice : logicLevel !== null
         ? chooseLogicMove({ sfen: record.value.position.sfen, legalMoves, level: logicLevel, moveHistory })
         : strength.logicHybrid
         ? (await chooseAwareMove({ strength, sfen: record.value.position.sfen, legalMoves, moveHistory, search, verify, probe }))
@@ -16153,10 +16170,12 @@ async function scheduleCpuMove() {
         cpuMoves: cpuOpeningTurn.cpuMoves,
       });
       // 竜王戦の相手は、棋風と、この場面で働く特徴を強さ設定に反映する(探索の前は探索量、探索のあとは手の選び方)。
-      const baseStrength = getStrengthSearchSettings(searchNodes.value);
       // 対策の練習対局でも、相手の棋風と特徴で指す。前の対局を研究してきた相手は、当たり外れを序盤の手に反映する。
       opponentMemory.observe();
       const cpuCharacter = opponentMemory.tune(pairMatch.rival.value ? pairMatch.rival.value.character ?? null : ryuoGame.value ? ryuoOpponent.value?.character ?? null : (lesson.practice.value ?? ryuoCounterOpponent.value)?.character ?? null);
+      // 大会の棋士は、いちばん下のLvでも「覚えたての子供」の指し方にはしない(docs/design/cpu-human-model-design.mdの17章)。
+      const levelStrength = getStrengthSearchSettings(searchNodes.value);
+      const baseStrength = cpuCharacter || ryuoGame.value || pairMatch.rival.value ? grownStrength(levelStrength) : levelStrength;
       // 持ち時間の重圧(残りが少ない・秒読み・長考)も、棋風と同じつまみで効かせる。棋風のない相手は、空の棋風で重圧だけ。
       const clockPressure = cpuClock ? { pressure: cpuClock.pressure, short: cpuClock.short } : null;
       const strengthCharacter = cpuCharacter ?? (clockEffect(clockPressure) ? NO_CHARACTER : null);
@@ -16174,11 +16193,17 @@ async function scheduleCpuMove() {
         legalMoves: allowedCpuMoveList,
         moveHistory,
       }))?.move ?? "";
+      // 覚えたての子供(Lv0〜3)は定跡を知らないので、おまかせの作戦では指さない。遊ぶ人が作戦を選んだときは、それに従う。
+      const humanPlanMove = strength.policy?.unaware && !cpuOpeningChosen() ? null : allowedOpeningMove ?? null;
+      const humanCpuMoveWithoutEngine = () => tryHumanMove({
+        predict: humanPolicy.predict, strength, sfen: record.value.position.sfen, initialSfen: matchInitialSfen.value,
+        legalMoves: allowedCpuMoveList, moveHistory: [...moveHistory], planMove: humanPlanMove,
+      });
       // Lv0でも、対局設定で指定された序盤の作戦手は優先する。
-      if (allowedOpeningMove && usesNaturalMoveOnly(searchNodes.value)) {
-        usi = allowedOpeningMove;
+      if (humanPlanMove && usesNaturalMoveOnly(searchNodes.value)) {
+        usi = humanPlanMove;
       } else if (usesNaturalMoveOnly(searchNodes.value)) {
-        usi = await naturalCpuMove();
+        usi = (await humanCpuMoveWithoutEngine())?.move ?? allowedOpeningMove ?? await naturalCpuMove();
       } else if (engine && engineReady.value) {
         // 棋力測定の指導対局は、強めの読み(GUIDE_SEARCH)で候補を多く読み、帯へ寄せる手を選ぶ(docs/design/skill-measure-design.mdの13章)。
         const guideStrength = measureGuided.value ? { nodes: GUIDE_SEARCH.nodes } : null;
@@ -16292,16 +16317,34 @@ async function scheduleCpuMove() {
         const safeOpening = allowedOpeningMove && !forceConfiguredOpening && logicLevel === null && !selectionStrength.logicHybrid
           ? chooseSafeOpeningMove(allowedOpeningMove, searchedCandidates, planScoreLimit)
           : null;
+        const verifyCpuMoves = async (searchMoves: string[], nodes: number) => {
+          cpuSearchRunning = true;
+          cpuSearchGeneration = generation;
+          try {
+            return await cpuOversightVerifier(enginePosition, () => generation === matchGeneration)(searchMoves, nodes);
+          } finally {
+            if (cpuSearchGeneration === generation) cpuSearchRunning = false;
+          }
+        };
         // 指導対局(13章): 序盤の作戦の手のあいだは作戦どおり、そのあとは帯へ寄せる手・問いの手。
         const guided = guideStrength && !(allowedOpeningMove && moveHistory.length < GUIDE_FROM_PLY)
           ? chooseGuidedMove({ sfen: record.value.position.sfen, candidates: searchedCandidates, ply: moveHistory.length, legalMoves: allowedCpuMoveList })
           : null;
+        // 人間の指し手の予測で指す(docs/design/cpu-human-model-design.mdの17章)。読み込み前と読めない端末では、今までの選び方で指す。
+        const humanChoice = (forceConfiguredOpening && allowedOpeningMove) || guided || usesReasonAi.value ? null : await tryHumanMove({
+          predict: humanPolicy.predict, strength: selectionStrength, sfen: record.value.position.sfen, initialSfen: matchInitialSfen.value,
+          legalMoves: allowedCpuMoveList, moveHistory: [...moveHistory], search, planMove: humanPlanMove, planScoreLossLimit: planScoreLimit,
+          verify: verifyCpuMoves,
+        });
+        if (generation !== matchGeneration) return;
         let selection = forceConfiguredOpening && allowedOpeningMove
           ? { move: allowedOpeningMove }
           : guided
           ? { move: guided.move }
           : usesReasonAi.value
           ? await reasonCpuMove(allowedOpeningMove ?? null, allowedCpuMoveList)
+          : humanChoice
+          ? humanChoice
           : logicLevel !== null
           ? chooseLogicMove({
             sfen: record.value.position.sfen,
@@ -16325,18 +16368,7 @@ async function scheduleCpuMove() {
             blunderAllowed: canBlunder(selectionStrength, cpuBlunderPlies, moveHistory.length),
             ...(selectionStrength.logicHybrid
               ? { blunderAllowance: humanBlunderAllowance(selectionStrength.human?.limit, cpuHumanBlunders, moveHistory.length) } : {}),
-            verify: async (searchMoves: string[], nodes: number) => {
-              cpuSearchRunning = true;
-              cpuSearchGeneration = generation;
-              try {
-                return await cpuOversightVerifier(
-                  enginePosition,
-                  () => generation === matchGeneration,
-                )(searchMoves, nodes);
-              } finally {
-                if (cpuSearchGeneration === generation) cpuSearchRunning = false;
-              }
-            },
+            verify: verifyCpuMoves,
             probe: async (moves: string[], options: { nodes: number, multiPv: number }) => {
               cpuSearchRunning = true;
               cpuSearchGeneration = generation;
@@ -16414,7 +16446,7 @@ async function scheduleCpuMove() {
         usi = forceConfiguredOpening && allowedOpeningMove ? allowedOpeningMove
           : usesReasonAi.value
           ? (await reasonCpuMove(allowedOpeningMove ?? null, allowedCpuMoveList))?.move ?? ""
-          : cpuLogicLevel.value !== null || strength.logicHybrid
+          : (await humanCpuMoveWithoutEngine())?.move ?? (cpuLogicLevel.value !== null || strength.logicHybrid
           ? chooseLogicMove({
             sfen: record.value.position.sfen,
             legalMoves: allowedCpuMoveList,
@@ -16422,7 +16454,7 @@ async function scheduleCpuMove() {
             moveHistory,
             planMove: allowedOpeningMove ?? null,
           })?.move ?? ""
-          : allowedOpeningMove ?? await naturalCpuMove();
+          : allowedOpeningMove ?? await naturalCpuMove());
       }
       if (generation !== matchGeneration) return;
       if (!usi) {
@@ -16544,6 +16576,7 @@ function schedulePairMateMove() {
             engine!.setPosition(enginePosition);
             return engine!.go({ nodes, maxTimeMs: PAIR_SEARCH.maxTimeMs, searchMoves: searchMoves ?? legalMoves });
           }) : null,
+          predict: humanPolicy.predict, initialSfen: matchInitialSfen.value,
           probe: (moves, options) => run(() => cpuRiskProbe(enginePosition, alive)(moves, options)),
         });
       } catch (error) {

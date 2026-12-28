@@ -62,7 +62,9 @@ describe('CPU strength settings', () => {
     for (const { level, value, source } of CPU_STRENGTH_PRESETS.slice(1, -1)) {
       expect(source, `Lv${level}`).toBeGreaterThan(0);
       expect(source, `Lv${level}`).toBeLessThanOrEqual(39);
-      expect(getStrengthSearchSettings(value), `Lv${level}`).toEqual(sourceLevelSettings(source));
+      // 人間の指し手の予測で指すときの値(policy)は別に付く。予測が使えないときの設定は、もとの校正のまま。
+      const { policy: _policy, ...settings } = getStrengthSearchSettings(value);
+      expect(settings, `Lv${level}`).toEqual(sourceLevelSettings(source));
     }
     // 15級(Lv10)は、前の表の15級(もとの校正の11.93)と同じ強さ。
     expect(CPU_STRENGTH_PRESETS[10].source).toBe(11.93);

@@ -68,7 +68,7 @@ Shadow DOMを使わずに描画するため、同梱のCSSを読み込んだペ�
 | `player-color` | `black` | CPU対局で人間が持つ側 |
 | `initial-sfen` | 平手 | 開始局面のSFEN |
 | `asset-base-url` | `.` | 盤・駒・キャラクター画像と音声の公開先 |
-| `engine-base-url` | `.` | `vendor/`（やねうら王）を置いた場所 |
+| `engine-base-url` | `.` | `vendor/`（やねうら王と、人間の指し手の予測）を置いた場所 |
 | `engine-nodes` | なし（`30000`として扱う） | CPUの強さの初期値（`engine_nodes`と同じ） |
 | `black-player-name` | `先手` | 先手の表示名 |
 | `white-player-name` | `後手` | 後手の表示名 |
@@ -172,5 +172,6 @@ GitHubからも公開できます。リポジトリのActionsの「Firebase Host
 - `npm run deploy`は、棋力テストの答えを集めるFirestoreのルール（`firestore.rules`）も一緒に公開します。Firestoreのデータベース（`(default)`、東京`asia-northeast1`）が先に要ります。GitHubのActionsはHostingだけを公開し、ルールは公開しません。
 - 公開用ファイルは`firebase-public/`に生成されます。このフォルダーと`.firebase/`は生成物なので、Gitには含めません。
 - HTMLは毎回再検証します。JSとCSSは内容のハッシュ付きURLにして、長期キャッシュします。入口の`dist/shogi-match.js`とCSSは`?v=`で、`dist/chunks/`のファイルは名前で版を区別します。
-- エンジンの版（`vendor/yaneuraou.js?v=…`）は、`vite.config.js`がビルドの時点で`vendor/`の内容のハッシュを埋め込みます。
+- エンジンの版（`vendor/yaneuraou.js?v=…`）と、人間の指し手の予測の版（`vendor/human-policy.bin?v=…`）は、`vite.config.js`がビルドの時点で`vendor/`の内容のハッシュを埋め込みます。
+- `vendor/human-policy.bin`（約15MB）は、CPUとの対局が始まってから読み込みます。置かなくても動き、そのときCPUは前の選び方で指します。`firebase.json`では1年キャッシュします（版ごとにURLが変わるため）。
 - 画像・音声・WASM・評価データのキャッシュは`firebase.json`で設定しています。

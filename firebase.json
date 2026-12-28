@@ -38,6 +38,19 @@
         ]
       },
       {
+        "source": "**/*.bin",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/octet-stream"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(png|webp|svg|mp3|wasm|data)",
         "headers": [
           {

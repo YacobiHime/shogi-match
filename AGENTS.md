@@ -89,7 +89,7 @@
 | 定跡エディターの上書きデータ・解説文 | `src/data/opening-guide-overrides.mjs`（生成物）・`src/core/opening/opening-explanations.mjs` | `guide/local-development.md` |
 | 戦型検出・★の演出 | `src/core/opening/formation-tracker.mjs`・`formation-catalog.mjs`、`src/data/formation-rules.mjs`・`formation-catalog.mjs` | `formation-detect-design.md` |
 | やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
-| CPUの強さ・選び方 | `src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `results/difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
+| CPUの強さ・選び方（Lv0〜44は人間の指し手の予測で指す） | `src/core/ai/human-policy-levels.mjs`・`human-move-choice.mjs`・`human-policy.mjs`・`src/composables/match/useHumanPolicy.ts`（重みは`vendor/human-policy.bin`、作り方は`scripts/human-policy/`）、予測が使えないときは`src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `results/difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
 | 将棋AI（論理）・理由で指す | `src/core/ai/reason-think.mjs`・`logic-search.mjs`・`reason-opponent.mjs` | `disciple-mode-design.md`（34・40・41章） |
 | 棋譜解析・振り返り | `src/core/analysis/kifu-analysis.mjs`・`guided-review.mjs`、`src/composables/match/analysisEngines.ts`・`useGuidedReview.ts` | — |
 | リロード復元 | `src/core/match/match-persistence.mjs` | — |
@@ -336,13 +336,14 @@ git diff --check
 - 効果音（2026-12-25にユーザーが聞いて決めた）: お祝い・お知らせ・札を選ぶ・伸びの音は**いまのまま**。決める・うまくいかなかった・技・ノベルの衝撃ときらり・開幕の太鼓は選ばれた音に替えた。**王手と成りの音は足さない**。開幕の拍子木も入れない。扇子と戸はStable Audio Openの音を使う（ファイルを待っている）。`docs/design/sound-design.md`の8・9章。
 - 雀魂とアワーノーツを参考にした案（D・E・H・J・K）は、2026-12-23にユーザーが全部作ると決めた（`docs/design/jantama-reference-design.md`の3章・16章）。
 - 棋士の1年: 「負けても予定が空かない」（案H）はやめた。三段のうちに新人王戦に出る形は作らない。
+- CPUの人間らしさ（2026-12-28に「おすすめで」）: 公開モデルを使ってよい（対局が始まってから読み込む）。人物像の表のとおりに進める。覚えたての子供は「取れる駒は喜んで取り、王手をかけたがるが、自分の駒が取られることには気づかない」で、反則はしない。大会の棋士はいちばん下でも「小学生の初心者」（`docs/design/cpu-human-model-design.md`の16-5・17章）。
 - 将棋DB2の棋譜は私的利用で集めて数え、数えた数だけをアプリに入れる（`.kifu-cache/`はgitに入れない）。棋譜図鑑の15局は公開してよい（2026-12-05）。
 
 ### 最近の依頼
 
+- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。mainへの公開はまだ。
 - 2026-12-28: 直接編集する外部のAIに、ノベルの台本198本を大きく書き直してもらう指示書と検査を作った（`docs/guide/novel-rewrite-agent.md`。進み具合は7章）。文章はそのAIの感性に任せ、ゲームが壊れる所だけを検査で守る。
 - 2026-12-28: 団体戦と棋士の1年の場面153本を、JavaScriptから台本のファイル（`src/story/scenes/team/`・`pro-year/`）へ移した。文章は変えていない（`docs/design/novel-scene-design.md`の14章）。
-- 2026-12-28: ノベルの台本20本を外部のAIに作り直してもらう指示文を作った（`docs/guide/novel-rewrite-prompt.md`）。
 - 2026-12-26: もっと面白くする4つの案を作った（最初の30分の磨き直し・1局の山場と名前・好敵手と名鑑からの申し込み・自分の1局の画像。`docs/design/first-play-design.md`の14章・`game-climax-design.md`・`rival-design.md`・`highlight-card-design.md`の8章）。
 - 2026-12-26: ほかの会社のゲーム論から出した6つの案を全部作った（覚えている棋士・感想戦・読み切り・狙いが見える週・相棒のここぞ・五人抜き。`docs/nintendo-design/Game_Theory_World.md`・`docs/design/fun-ideas-design.md`の頭の表）。
 
