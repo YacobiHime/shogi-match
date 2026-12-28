@@ -1879,6 +1879,6 @@ Cをおすすめする理由は1つの仕組みで次の3つが解けるから�
 - 1局の流れは`src/core/match/loss-flow.mjs`の`lossFlow`。対局中に残した勝率の線（`climax.rates()`）の24手目からを見る。優勢は75%以上が2回、ずっと苦しいは全部45%以下で最後が35%を切る、互角は35〜65%が6割以上で80手より後にもある。読みが4回に満たない局や、迷う局は空にする（外れた台詞を言うより、触れないほうがよい）。
 - 分身に任せた局・「勝負どころから」の局・この版より前の番勝負には流れがない。番勝負の星の流れ（`shape`）は前の版の記録にもあるので、1と3はすぐ効く。
 - 流れは`recordProGame`の`flow`で渡し、番勝負を落とした局のものだけを`user.seriesLog`に写す（ほかの局の流れは保存しない）。台本を選ぶのは`pro-year-story.mjs`の`revengeEveId`。見た印は7本で同じ鍵にして、1つの前夜に2度出さない。
-- 文章は仮。外部のAIが書く（`docs/guide/novel-rewrite-agent.md`の組30）。
+- 文章は外部のAIが書いた（`docs/guide/novel-rewrite-agent.md`の組30）。見立ては途中の揺れを許すので、「ずっと優勢」「ずっと互角」とは言わない。
 - 確かめたこと：テスト（`loss-flow.test.mjs`・`pro-year-story.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`・`npm run novel:check`。
 - 未確認：実際の対局で、負け方の見立てが手ざわりと合うか。境目の数は初期値。

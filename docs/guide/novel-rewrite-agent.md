@@ -650,10 +650,10 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - 7本は、別の年に続けて読まれることがあります。出だし・小道具・終わり方を変えます。
 - 台本の決まりは6章の「台本」と同じです。相手の名前は`{holder}`、棋戦の名前は`{title}`です。
 
-- [ ] `pro-year/pro-title-eve-revenge`: 負け方が分からないとき。**どう負けたかに触れない**（この1本だけ、上の「必ず1か所」は当てはまらない）
-- [ ] `pro-year/pro-title-eve-revenge-collapse`: {name}が先にあと1勝としてから、逆転で番勝負を落とした
-- [ ] `pro-year/pro-title-eve-revenge-sweep`: {name}は1つも勝てずに番勝負を落とした
-- [ ] `pro-year/pro-title-eve-revenge-close`: 番勝負の最後の1局は、終盤まで互角だった
-- [ ] `pro-year/pro-title-eve-revenge-slipped`: 番勝負の最後の1局は、{name}が優勢だったのに逆転された
-- [ ] `pro-year/pro-title-eve-revenge-behind`: 番勝負の最後の1局は、中盤からずっと{name}が苦しかった
-- [ ] `pro-year/pro-title-eve-revenge-fullset`: 最終局まで戦って落とした（最終局の形勢は分からないので、触れない）
+- [x] `pro-year/pro-title-eve-revenge`: 負け方が分からないとき。**どう負けたかに触れない**（この1本だけ、上の「必ず1か所」は当てはまらない）
+- [x] `pro-year/pro-title-eve-revenge-collapse`: {name}が先にあと1勝としてから、逆転で番勝負を落とした
+- [x] `pro-year/pro-title-eve-revenge-sweep`: {name}は1つも勝てずに番勝負を落とした
+- [x] `pro-year/pro-title-eve-revenge-close`: 番勝負の最後の1局は、終盤まで互角だった
+- [x] `pro-year/pro-title-eve-revenge-slipped`: 番勝負の最後の1局は、{name}が優勢だったのに逆転された
+- [x] `pro-year/pro-title-eve-revenge-behind`: 番勝負の最後の1局は、中盤からずっと{name}が苦しかった
+- [x] `pro-year/pro-title-eve-revenge-fullset`: 最終局まで戦って落とした（最終局の形勢は分からないので、触れない）
