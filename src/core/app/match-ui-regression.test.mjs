@@ -1284,6 +1284,16 @@ describe("match screen regressions", () => {
     expect(source).toMatch(/rare: rareMoves\.snapshot\(\) \}\)/);
     expect(source).toMatch(/rareMoves\.restore\(tally\.rare, plies\);/);
   });
+  it("気づきにくい好手は、好手と決まった手だけで予測し、ほめたときだけ数える(docs/design/magic-move-design.mdの12章)", () => {
+    expect(source).toMatch(/judgedQuality\?\.kind === "good" \? foundQuality\(judgedQuality, await rareMoves\.peerChance\(historyLength\)\) : judgedQuality;/);
+    expect(source).toMatch(/peerRating: \(\) => peerPolicyRating\(ratingState\.value, cpuStrengthLevel\(\)\)/);
+    expect(source).toMatch(/if \(moveFeedback\.key === "praise-find-move"\) rareMoves\.noteFound\(playerMoveHistoryLength\);/);
+    // 読みの最善手を指したのに、評価値の揺れでほめるのをやめない。
+    expect(source).toMatch(/playedBest: Boolean\(flair && judgedBest && flair\.usi === judgedBest\)/);
+    expect(source).toMatch(/judgedBest: judged\?\.beforePv\[0\]/);
+    // 同じ棋力の人の予測も、CPUの応手を待たせる上限(LATE_MS)を通る。
+    expect(source).toMatch(/await inTime\(chanceOf\(ply, input\.peerRating\(\)\)\)/);
+  });
   it("1局を画像にする窓は、押したときだけ読み込み、結果の窓の名前の行から開く(docs/design/highlight-card-design.mdの8章)", () => {
     expect(source).toContain('const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));');
     expect(source.match(/<GameNameLine [^>]*@share="openShareCard" \/>/g)).toHaveLength(2);

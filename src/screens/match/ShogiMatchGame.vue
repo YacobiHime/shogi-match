@@ -4029,6 +4029,7 @@ import { PERSONA_BANDS, grownStrength } from "../../core/ai/human-policy-levels.
 import { humanPolicyClient } from "../../composables/match/useHumanPolicy";
 import { useRareMoves } from "../../composables/match/useRareMoves";
 import { magicReveal } from "../../core/coach/rare-move-watch.mjs";
+import { foundPraise, foundQuality, peerPolicyRating } from "../../core/coach/found-move.mjs";
 import { winRate as scoreWinRate } from "../../core/coach/god-move.mjs";
 import { chooseLogicMove } from "../../core/ai/logic-ai.mjs";
 import { logicLevelOf } from "../../core/ai/strength-settings.mjs";
@@ -8143,6 +8144,8 @@ const climax = useGameClimax({
   },
 });
 
+/** ply手目の手を、先後の印を付けて「☗4五桂」と書く。 */
+const markedMove = (ply: number) => `${isBlackMoveIndex(ply - 1) ? "☗" : "☖"}${formatHintMove(moveHistory[ply - 1], sfenAtPly(ply - 1))}`;
 /** 対局中の神の一手と羽生マジック(docs/design/magic-move-design.mdの11章)。値は悪手判定の読みを使う。 */
 const rareMoves = useRareMoves({
   // 再開やリロードの直後は、読み込みが終わるのを待つ(CPUの応手は待たせない。間に合わない手は神の一手と言わないだけ)。
@@ -8151,8 +8154,9 @@ const rareMoves = useRareMoves({
   magic: () => !pairGame.value,
   game: () => ({ moves: moveHistory, initialSfen: matchInitialSfen.value }),
   readMoves: readMovesSideBySide,
+  peerRating: () => peerPolicyRating(ratingState.value, cpuStrengthLevel()),
   reveal(magic) {
-    const label = `${isBlackMoveIndex(magic.ply - 1) ? "☗" : "☖"}${formatHintMove(moveHistory[magic.ply - 1], sfenAtPly(magic.ply - 1))}`;
+    const label = markedMove(magic.ply);
     highlights.note("magic", magic.ply, null, magic.revealPly);
     // 読み切り中は、ほめ言葉と同じく光と音も控える(札には残す)。
     if (!readOut.quiet.value) {
@@ -14580,9 +14584,11 @@ async function playerMovePraise(options: {
   cpuCandidates: Array<{ rank: number; score?: EngineEvaluation; move?: string }>;
   generation: number;
   rare?: Awaited<ReturnType<typeof rareMoves.judge>>;
+  /** 悪手判定の読みの最善手。 */
+  judgedBest?: string;
 }) {
   const {
-    historyLength, flair, beforeScore, afterScore, fallback, cpuCandidates, generation, rare = null,
+    historyLength, flair, beforeScore, afterScore, fallback, cpuCandidates, generation, rare = null, judgedBest = "",
   } = options;
   const turning = advanceTurningPoints(turningPointState, {
     ply: historyLength,
@@ -14597,7 +14603,7 @@ async function playerMovePraise(options: {
     : undefined;
   playerMoveBaseline = undefined;
   const detailed = coachLevel.value === "detailed";
-  const quality = detailed && flair && (baseline || rare?.god) && !flair.fromHint && !flair.trivial
+  const judgedQuality = detailed && flair && (baseline || rare?.god) && !flair.fromHint && !flair.trivial
     ? classifyMoveQuality({
         move: flair.usi,
         human: rare && { ...rare, score: afterScore },
@@ -14608,6 +14614,8 @@ async function playerMovePraise(options: {
         ugly: flair.ugly,
       })
     : null;
+  // 好手のときだけ、同じくらいの棋力の人がなかなか選ばない手かを予測で見る(docs/design/magic-move-design.mdの12章)。
+  const quality = judgedQuality?.kind === "good" ? foundQuality(judgedQuality, await rareMoves.peerChance(historyLength)) : judgedQuality;
   const cpuMatePly = parseMateScore(cpuCandidates.find(({ rank }) => rank === 1));
   // 詰めろを受けきったか。CPU本体の探索は強さに合わせて浅く、自分の詰みを見落とすことがあるので、
   // CPU本体が詰みを見ていなくても、着手後の局面(CPUの手番)で連続王手の詰みが残っていないかを確かめてから言う。
@@ -14651,6 +14659,8 @@ async function playerMovePraise(options: {
     quality,
     defendedMateThreat,
     insight,
+    playedBest: Boolean(flair && judgedBest && flair.usi === judgedBest),
+    found: quality?.kind === "find" ? foundPraise(markedMove(historyLength), rareMoves.foundCount()) : null,
     materialGain: flair?.materialGain ?? 0,
     // コツの札を出した手では、同じ形を手筋の名前でほめない(1つの手に、ほめるのは1つ。22-1)。
     tesuji: flair && flair.historyLength === tipCalloutHistoryLength ? [] : flair?.tesuji ?? [],
@@ -16351,6 +16361,7 @@ async function scheduleCpuMove() {
           cpuCandidates: search.candidates,
           generation,
           rare: rareFind,
+          judgedBest: judged?.beforePv[0],
         });
         if (!mistake) moveFeedback = withMealPower(praise);
       // この評価は、CPU着手ではなく直前のプレイヤー着手に対するもの。
@@ -16369,6 +16380,7 @@ async function scheduleCpuMove() {
             matchGodMoves += 1;
             highlights.note("god", playerMoveHistoryLength, moveFlair);
           }
+          if (moveFeedback.key === "praise-find-move") rareMoves.noteFound(playerMoveHistoryLength);
           if (moveFeedback.key === "praise-hard-move") highlights.note("hard", playerMoveHistoryLength, moveFlair);
           await nextTick();
           if (generation !== matchGeneration) return;

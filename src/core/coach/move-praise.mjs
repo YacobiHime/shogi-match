@@ -23,7 +23,7 @@ export const HARD_MOVE_PROBABILITY = 0.3;
 /** @typedef {{ rank: number, move: string, score?: PraiseScore }} PraiseCandidate */
 /** @typedef {{ key: string, text: string, lead?: string, evalText?: string }} PraiseAdvice */
 /**
- * 手の良さ。godは神の一手、hardは見つけにくい最善手、goodは好手。probabilityがあれば、人の予測で決めた神の一手。
+ * 手の良さ。godは神の一手、hardは見つけにくい最善手、findは同じ棋力の人が気づきにくい好手(found-move.mjs)、goodは好手。probabilityがあれば、人の予測で決めた神の一手。
  * @typedef {{ kind: string, score?: PraiseScore, gap: number, ugly?: readonly string[], probability?: number, unseen?: boolean }} MoveQuality
  */
 
@@ -201,10 +201,12 @@ const STRONG_TESUJI = Object.freeze(['head-gold', 'double-check', 'knight-fork',
  *   quality?: MoveQuality | null,
  *   gaveMateThreat?: boolean, defendedMateThreat?: boolean, materialGain?: number,
  *   turningAdvice?: PraiseAdvice | null, fallback?: PraiseAdvice | null, tesuji?: string[],
- *   insight?: PraiseAdvice | null,
+ *   insight?: PraiseAdvice | null, found?: PraiseAdvice | null, playedBest?: boolean,
  * }} [options]
  *   tesuji: 指した手が当たる手筋のID(move-tesuji.mjsのdetectTesuji)。何が良かったかを、手筋の名前でほめる。
  *   insight: チャンスを生かした・狙いを受けた・AIと同じ手の連続のほめ言葉(coach-insight.mjsのinsightPraise)。手筋の次に見る。
+ *   found: 気づきにくい好手(qualityがfind)のときの一言(found-move.mjsのfoundPraise)。
+ *   playedBest: 悪手判定の読みの最善手を、そのまま指したか。前後の評価値の差は読みの揺れなので、好手とほめるのをやめない。
  * @returns {PraiseAdvice | null}
  */
 export function getMovePraise({
@@ -219,6 +221,8 @@ export function getMovePraise({
   fallback = null,
   tesuji = [],
   insight = null,
+  found = null,
+  playedBest = false,
 } = {}) {
   if (level === 'off') return null;
   const endurance = turningAdvice?.key === 'praise-endurance' ? turningAdvice : null;
@@ -228,6 +232,8 @@ export function getMovePraise({
   const before = comparableScore(beforeScore);
   const after = comparableScore(afterScore);
   const sound = before !== undefined && after !== undefined && after - before >= -PRAISE_MAX_LOSS;
+  // 勝ちが見えている局面では、最善手を指しても評価値が200より大きく揺れる(悪手判定のjudgedMoveScoresと同じ考え)。
+  const goodMove = sound || playedBest;
 
   // 人の予測で決めた神の一手は、勝っている局面で評価値だけが大きく動いても、損とはみなさない(10-2)。
   if (quality?.kind === 'god' && (sound || quality.probability !== undefined)) {
@@ -243,7 +249,7 @@ export function getMovePraise({
     };
   }
   if (turning?.key === 'praise-reversal') return turning;
-  if (sound && quality?.kind === 'hard') {
+  if (goodMove && quality?.kind === 'hard') {
     return { key: 'praise-hard-move', text: `${uglyPraise(quality.ugly)}深く読まないと見えない最善手だよ！ よく見つけたね！` };
   }
   if (sound && defendedMateThreat) {
@@ -251,14 +257,16 @@ export function getMovePraise({
   }
   // 手筋は、両取り・王手の形はいつも、ほかの形(叩きの歩など)は好手か駒得のときだけ、名前でほめる。
   const tesujiId = sound ? tesuji.find((id) => TESUJI_PRAISE[id] && (
-    STRONG_TESUJI.includes(id) || quality?.kind === 'good' || gain >= MATERIAL_GAIN_MIN
+    STRONG_TESUJI.includes(id) || quality?.kind === 'good' || quality?.kind === 'find' || gain >= MATERIAL_GAIN_MIN
   )) : undefined;
   if (tesujiId) return { key: `praise-tesuji-${tesujiId}`, text: TESUJI_PRAISE[tesujiId] };
+  // 気づきにくい好手は、AIと同じ手の連続や詰めろより珍しいので先に言う。手筋の名前が付く手は、何が良かったかが分かるほうを言う。
+  if (goodMove && quality?.kind === 'find' && found) return found;
   if (sound && insight) return insight;
   if (sound && gaveMateThreat) {
     return { key: 'praise-mate-threat', text: '詰めろをかけたよ！ すごくいい手！' };
   }
-  if (sound && quality?.kind === 'good') {
+  if (goodMove && quality?.kind === 'good') {
     return { key: 'praise-good-move', text: 'ナイス好手！ 調子いいね！' };
   }
   if (sound && gain >= MATERIAL_GAIN_MIN) {
@@ -274,7 +282,7 @@ export function getMovePraise({
 export function movePraiseNeedsMateThreatCheck(options = {}) {
   const preliminary = getMovePraise({ ...options, gaveMateThreat: false });
   // 詰めろを掛けた一言より先に出るほめ言葉が決まっていれば、詰めろの確かめはいらない。
-  if (/^praise-(god-move|hard-move|reversal|mate-defense|tesuji|seized-chance|threat-defended|ai-streak)/.test(preliminary?.key ?? '')) {
+  if (/^praise-(god-move|hard-move|find-move|reversal|mate-defense|tesuji|seized-chance|threat-defended|ai-streak)/.test(preliminary?.key ?? '')) {
     return false;
   }
   const before = comparableScore(options.beforeScore);

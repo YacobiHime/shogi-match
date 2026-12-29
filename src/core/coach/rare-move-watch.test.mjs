@@ -39,7 +39,7 @@ describe('対局中の羽生マジック', () => {
   });
   it('待ったで、戻した先より後の値と、明かした羽生マジックを消す', () => {
     const watch = settleMagic(watchOf(LINE, [[41, 0.004]]), 44, 0.3);
-    expect(trimRareWatch(watch, 42)).toEqual({ reads: [[40, cp(0)], [41, cp(-600)], [42, cp(-600)]], chances: [[41, 0.004]], magic: null });
+    expect(trimRareWatch(watch, 42)).toEqual({ reads: [[40, cp(0)], [41, cp(-600)], [42, cp(-600)]], chances: [[41, 0.004]], magic: null, finds: [] });
     expect(trimRareWatch(watch, 44)).toEqual(watch);
   });
   it('保存して読み直すと続きから進み、壊れた値は捨てる', () => {
@@ -48,12 +48,18 @@ describe('対局中の羽生マジック', () => {
     expect(restoreRareWatch(undefined, 10)).toEqual(emptyRareWatch());
     expect(restoreRareWatch({ reads: [[99, cp(1)], [3, null], 'x'], chances: [[3, 7]], magic: { ply: 5, revealPly: 4, probability: 0.1 } }, 10)).toEqual(emptyRareWatch());
   });
+  it('気づきにくい好手とほめた手は、保存から戻り、待ったで消える', () => {
+    const watch = { ...emptyRareWatch(), finds: [21, 41] };
+    expect(restoreRareWatch(JSON.parse(JSON.stringify(watch)), 44).finds).toEqual([21, 41]);
+    expect(restoreRareWatch({ finds: ['x', 99, 21] }, 44).finds).toEqual([21]);
+    expect(trimRareWatch(watch, 40).finds).toEqual([21]);
+  });
   it('古い手の値は残さない(保存を大きくしない)', () => {
     let watch = emptyRareWatch();
     for (let ply = 0; ply < 120; ply += 1) watch = noteRareRead(watch, ply, cp(0));
     expect(watch.reads.length).toBeLessThan(20);
   });
-  it('明かす一言は、どの手か・AIの読み・どれくらい珍しいかを言う', () => {
+  it('明かす一言は、どの手か・何が起きたかを短く言う', () => {
     expect(magicReveal('☗9八角')).toEqual({ key: 'praise-magic', text: '☗9八角は羽生マジック！ 損な手なのに、形勢が良くなったよ！' });
     expect(coachExpressionForText(magicReveal('☗9八角').text)).toBe('neutral');
     // 小さいスマホの吹き出しは2行(1行16字ほど)しか見えない。

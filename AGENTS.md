@@ -88,7 +88,7 @@
 | 序盤のあとの補助（作戦ボード・寄せの速度計） | `src/core/opening/phase-guide.mjs` | `phase-guide-design.md` |
 | 定跡エディターの上書きデータ・解説文 | `src/data/opening-guide-overrides.mjs`（生成物）・`src/core/opening/opening-explanations.mjs` | `guide/local-development.md` |
 | 戦型検出・★の演出 | `src/core/opening/formation-tracker.mjs`・`formation-catalog.mjs`、`src/data/formation-rules.mjs`・`formation-catalog.mjs` | `formation-detect-design.md` |
-| やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs`・`habu-magic.mjs`・`rare-move-watch.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
+| やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs`・`habu-magic.mjs`・`rare-move-watch.mjs`・`found-move.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
 | CPUの強さ・選び方（Lv0〜44は人間の指し手の予測で指す） | `src/core/ai/human-policy-levels.mjs`・`human-move-choice.mjs`・`human-policy.mjs`・`src/composables/match/useHumanPolicy.ts`（重みは`vendor/human-policy.bin`、作り方は`scripts/human-policy/`）、予測が使えないときは`src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `results/difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
 | 将棋AI（論理）・理由で指す | `src/core/ai/reason-think.mjs`・`logic-search.mjs`・`reason-opponent.mjs` | `disciple-mode-design.md`（34・40・41章） |
 | 棋譜解析・振り返り | `src/core/analysis/kifu-analysis.mjs`・`guided-review.mjs`、`src/composables/match/analysisEngines.ts`・`useGuidedReview.ts` | — |
@@ -342,14 +342,14 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-29: 好手のうち、同じくらいの棋力の人がなかなか選ばない手を「よく見つけたね！」とほめるようにした（`docs/design/magic-move-design.md`の12章）。
 - 2026-12-29: 羽生マジックを明かすやこび姫の一言を、スマホの吹き出し2行に収まる長さに短くした（`docs/design/magic-move-design.md`の11-5）。
 - 2026-12-29: 対局の山場の帯のあとに、逆転と羽生マジックでは大会の相手が、しのいだときは相棒が一言いうようにした（`docs/design/game-climax-design.md`の8章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組33）。
 - 2026-12-29: 羽音・善彦との最終局の夜も、最終局の流れで書き分けた（`docs/design/pro-year-design.md`の44章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組32）。
 - 2026-12-29: 対局中の「神の一手」を棋譜解析と同じ判定にし、「見つけにくい最善手」のほめ言葉と、羽生マジックを形勢が良くなったところで明かす帯・一言・名場面の札を足した（`docs/design/magic-move-design.md`の11章）。
-- 2026-12-29: 棋士の1年の番勝負のあとの夜を、最終局の流れと実際に指した手で書き分けた（`docs/design/pro-year-design.md`の43章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組31）。羽音が不器用に慰める書き方も台本7本と設定の文書に入れた。
 
 ### 次の候補
 
-- 神の一手と羽生マジックの続き: 中継の解説と、「あなたの棋力では、なかなか見つからない手」の軽いほめ言葉（`docs/design/magic-move-design.md`の11-6）。
+- 神の一手と羽生マジックの続き: 中継の解説（`docs/design/magic-move-design.md`の9-6・11-6）。
 - 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。

@@ -15,7 +15,7 @@ import { HABU_MAGIC_NAME, MAGIC_PROBABILITY, MAGIC_SLIP_PROBABILITY, MAGIC_WINDO
 /** @typedef {{ type: string, value: number }} RareScore */
 /** @typedef {{ usi: string, probability: number }} Prediction */
 /** 明かした羽生マジック。plyは自分の手、revealPlyは相手がつい間違えた手。 @typedef {{ ply: number, revealPly: number, probability: number }} Magic */
-/** @typedef {{ reads: Array<[number, RareScore]>, chances: Array<[number, number]>, magic: Magic | null }} RareWatch */
+/** findsは、気づきにくい好手とほめた自分の手(found-move.mjs)。 @typedef {{ reads: Array<[number, RareScore]>, chances: Array<[number, number]>, magic: Magic | null, finds: number[] }} RareWatch */
 
 /** 並べて読む、人が指しそうな手の数。 */
 const HUMAN_MOVES = 5;
@@ -25,7 +25,7 @@ const READ_MARGIN = 10;
 const KEEP_PLIES = MAGIC_WINDOW + 3;
 
 /** @returns {RareWatch} */
-export const emptyRareWatch = () => ({ reads: [], chances: [], magic: null });
+export const emptyRareWatch = () => ({ reads: [], chances: [], magic: null, finds: [] });
 
 const comparable = (score) => {
   if (score?.type === 'cp' && Number.isFinite(score.value)) return score.value;
@@ -77,6 +77,7 @@ export const trimRareWatch = (watch, plies) => ({
   reads: watch.reads.filter(([ply]) => ply <= plies),
   chances: watch.chances.filter(([ply]) => ply <= plies),
   magic: watch.magic && watch.magic.revealPly <= plies ? watch.magic : null,
+  finds: watch.finds.filter((ply) => ply <= plies),
 });
 
 /** 保存した控えを戻す。控えのない前の版の対局・壊れた値は、まだ何もない対局として扱う。 @param {unknown} value @param {number} plies @returns {RareWatch} */
@@ -90,6 +91,7 @@ export function restoreRareWatch(value, plies) {
     chances: lines(saved.chances, (chance) => chance >= 0 && chance <= 1).map(([ply, chance]) => [ply, chance]),
     magic: at(magic?.ply) && at(magic.revealPly) && magic.ply < magic.revealPly && magic.probability >= 0 && magic.probability <= 1
       ? { ply: magic.ply, revealPly: magic.revealPly, probability: magic.probability } : null,
+    finds: (Array.isArray(saved.finds) ? saved.finds : []).filter(at),
   };
 }
 
@@ -123,13 +125,13 @@ export async function findGodMove({ move, human, before, after, best = '', shall
 }
 
 /**
- * ply手目(指し終わった手)を、強い人が選ぶ確率と、その局面で指しそうな手。定跡の手数・予測できないときはnull。
+ * ply手目(指し終わった手)を、強い人(ratingを渡せばその棋力の人)が選ぶ確率と、その局面で指しそうな手。定跡の手数・予測できないときはnull。
  * @param {{
- *   ply: number, moves: readonly string[], initialSfen?: string,
+ *   ply: number, moves: readonly string[], initialSfen?: string, rating?: number,
  *   predict: (request: { initialSfen?: string, moves: string[], rating: number, legalMoves: string[] }) => Promise<Prediction[] | null>,
  * }} input
  */
-export async function strongHumanChance({ ply, moves, initialSfen = STANDARD_SFEN, predict }) {
+export async function strongHumanChance({ ply, moves, initialSfen = STANDARD_SFEN, rating = STRONG_HUMAN_RATING, predict }) {
   const played = moves[ply - 1];
   if (!played || ply < humanJudgeFrom(initialSfen)) return null;
   const position = Position.newBySFEN(initialSfen);
@@ -139,7 +141,7 @@ export async function strongHumanChance({ ply, moves, initialSfen = STANDARD_SFE
     if (!position || !move || !position.doMove(move)) return null;
   }
   if (!position) return null;
-  const predictions = await predict({ initialSfen, moves: earlier, rating: STRONG_HUMAN_RATING, legalMoves: enumerateLegalMoves(position).map(({ usi }) => usi) });
+  const predictions = await predict({ initialSfen, moves: earlier, rating, legalMoves: enumerateLegalMoves(position).map(({ usi }) => usi) });
   if (!predictions?.length) return null;
   return { played: predictions.find(({ usi }) => usi === played)?.probability ?? 0, top: predictions };
 }

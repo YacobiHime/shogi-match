@@ -1039,6 +1039,37 @@ const ROUTES = {
     if (shown && kept.highlights?.at(-1)?.kind !== 'god') walk.note('神の一手', `道 札の控えがない ${JSON.stringify(kept.highlights)}`);
   },
 
+  /**
+   * 気づきにくい好手(docs/design/magic-move-design.mdの12章)。Lv1どうしの自己対局に出た、強い人なら8割が指すのに
+   * Lv1では8%しか選ばない手を、読みと予測を本当に動かして指す。ほめた回数の控え → リロード → 待ったで消える。
+   */
+  async 気づきにくい好手(walk) {
+    await walk.page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ version: 3, rating: 30, games: 20, wins: 8, losses: 12, draws: 0, history: [], events: {} })), `${PREFIX}player-rating`);
+    await walk.page.reload();
+    await walk.enter('play', '[data-play-match]', '~自由対局');
+    await walk.tap('.shogi-game__pregame-start', { must: true });
+    await walk.wait(3200);
+    const moves = '3i4h 8c8d 5i6h 5a5b 7g7f 5b4b 8h7g 3a3b 7i7h 2c2d 4i5h 3b2c 5g5f 1c1d 5f5e 4a3b 5e5d 3b3a 6h7i 5c5d 5h5i 5d5e 4h5g 3c3d 2h6h 5e5f 5g5f 6c6d 6g6f 8b5b 5i5h 5b5f 5h5g'.split(' ');
+    await walk.jump((saved) => ({ ...saved, startSfen: START_SFEN, moves, suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white', coachLevel: 'detailed' }));
+    walk.board = null;
+    // 指す前の読みは、相手が指したあとか待ったのあとに走る(飛んだ直後には走らない)。1往復先へ飛んで、待ったで戻す。
+    await walk.tap('=待った', { must: true, wait: 900 });
+    // 指す前の局面の読みと、予測の読み込みを待つ。
+    await walk.wait(9000);
+    await playUsi(walk, '5b5f');
+    const shown = await walk.page.waitForFunction(() => document.querySelector('.shogi-game')?.textContent.includes('☖5六飛、よく見つけたね！'), null, { timeout: 15000 }).catch(() => null);
+    if (!shown) walk.note('気づきにくい好手', '道 ほめない');
+    await walk.see('気づきにくい好手', { match: true });
+    await myTurn(walk);
+    const finds = async () => JSON.stringify((await walk.snapshotOf()).value.tally?.rare?.finds);
+    if (await finds() !== '[32]') walk.note('気づきにくい好手', `道 控えが違う ${await finds()}`);
+    await walk.page.reload();
+    await walk.wait(2500);
+    if (await finds() !== '[32]') walk.note('気づきにくい好手', '道 リロードで控えが変わった');
+    await walk.tap('=待った', { must: true, wait: 900 });
+    if (await finds() !== '[]') walk.note('気づきにくい好手', '道 待ったで控えが消えない');
+  },
+
   /** 大会の結果の窓でも、逆転の1局の名前・観戦記・画像が同じ名前になるか(竜王戦の1局目)。 */
   async 大会の山場(walk) {
     await seedPlayed(walk);

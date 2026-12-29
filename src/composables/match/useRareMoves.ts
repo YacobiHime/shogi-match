@@ -4,6 +4,7 @@ import {
   emptyRareWatch, findGodMove, magicCandidates, noteRareChance, noteRareRead, restoreRareWatch, settleMagic, strongHumanChance, trimRareWatch,
   type Magic, type RareScore, type RareWatch,
 } from "../../core/coach/rare-move-watch.mjs";
+import { FIND_LIMIT } from "../../core/coach/found-move.mjs";
 
 type Score = RareScore | null | undefined;
 type Human = { played: number; top: HumanPrediction[] };
@@ -25,18 +26,29 @@ export function useRareMoves(input: {
   magic: () => boolean;
   game: () => { moves: readonly string[]; initialSfen: string };
   readMoves: ReadMoves;
+  /** 予測のモデルに渡す、あなたの棋力(found-move.mjsのpeerPolicyRating)。 */
+  peerRating: () => number;
   /** 羽生マジックを明かす。 */
   reveal: (magic: Magic) => void;
 }) {
   const watch = shallowRef<RareWatch>(emptyRareWatch());
   let asked: { ply: number; move: string; human: Promise<Human | null> } | null = null;
 
-  const chanceOf = (ply: number) => {
+  const chanceOf = (ply: number, rating?: number) => {
     const { moves, initialSfen } = input.game();
-    return strongHumanChance({ ply, moves: [...moves], initialSfen, predict: input.predict }).catch(() => null);
+    return strongHumanChance({ ply, moves: [...moves], initialSfen, rating, predict: input.predict }).catch(() => null);
   };
   /** 指した手が、まだ盤の手順に残っているか(待った・終局・次の対局のあとに届いた答えを捨てる)。 */
   const still = (ply: number, move: string) => input.enabled() && input.game().moves[ply - 1] === move;
+
+  /** 予測を、CPUの応手を待たせない時間だけ待つ。間に合わなければ"late"。 */
+  async function inTime(human: Promise<Human | null>) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<"late">((resolve) => { timer = setTimeout(() => resolve("late"), LATE_MS); });
+    const found = await Promise.race([human, late]);
+    clearTimeout(timer);
+    return found;
+  }
 
   /** 自分がply手目を指した。 */
   function played(ply: number) {
@@ -74,10 +86,7 @@ export function useRareMoves(input: {
     void read(ply, facts.after);
     if (asked?.ply !== ply) return null;
     const { move, human } = asked;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<"late">((resolve) => { timer = setTimeout(() => resolve("late"), LATE_MS); });
-    const found = await Promise.race([human, late]);
-    clearTimeout(timer);
+    const found = await inTime(human);
     // 間に合わなかった手は、神の一手とは言わない(名前を甘くしない)。
     if (found === "late") return { god: null };
     if (!found) return null;
@@ -86,8 +95,22 @@ export function useRareMoves(input: {
     return { god, chance: found.played };
   }
 
+  /**
+   * あなたと同じくらいの棋力の人が、自分のply手目を選ぶ確率(docs/design/magic-move-design.mdの12章)。好手と決まった手だけで呼ぶ。
+   * 予測できない・間に合わない・もう十分にほめた対局ではnull。
+   */
+  async function peerChance(ply: number): Promise<number | null> {
+    const move = input.game().moves[ply - 1];
+    if (!input.enabled() || !move || watch.value.finds.length >= FIND_LIMIT) return null;
+    const found = await inTime(chanceOf(ply, input.peerRating()));
+    return found && found !== "late" && still(ply, move) ? found.played : null;
+  }
+
   return {
-    played, read, judge,
+    played, read, judge, peerChance,
+    /** この対局で、気づきにくい好手とほめた回数。 */
+    foundCount: () => watch.value.finds.length,
+    noteFound: (ply: number) => { watch.value = { ...watch.value, finds: [...watch.value.finds, ply] }; },
     magic: computed(() => watch.value.magic),
     trim: (plies: number) => { asked = null; watch.value = trimRareWatch(watch.value, plies); },
     reset: () => { asked = null; watch.value = emptyRareWatch(); },

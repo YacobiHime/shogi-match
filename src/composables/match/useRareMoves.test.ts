@@ -8,7 +8,7 @@ function setup(predict: any = async ({ moves }: any) => [{ usi: moves.length % 2
   const moves: string[] = [];
   const reveal = vi.fn();
   const readMoves = vi.fn(async () => []);
-  const rare = useRareMoves({ predict, enabled: () => true, magic: () => true, game: () => ({ moves, initialSfen: SFEN }), readMoves, reveal });
+  const rare = useRareMoves({ predict, enabled: () => true, magic: () => true, game: () => ({ moves, initialSfen: SFEN }), readMoves, peerRating: () => -1500, reveal });
   return { rare, moves, reveal, readMoves };
 }
 const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
@@ -43,6 +43,23 @@ describe("対局中の神の一手と羽生マジックのつなぎ", () => {
     answer([{ usi: "5a4a", probability: 0.9 }]);
     await reading;
     expect(reveal).not.toHaveBeenCalled();
+  });
+  it("同じ棋力の人が選ぶ確率は、その棋力で予測する。上限までほめたら、もう予測しない", async () => {
+    const predict = vi.fn(async ({ rating }: any) => [{ usi: "7g7f", probability: rating === -1500 ? 0.05 : 0.8 }]);
+    const { rare, moves } = setup(predict);
+    moves.push("7g7f");
+    expect(await rare.peerChance(1)).toBe(0.05);
+    for (const ply of [1, 3, 5]) rare.noteFound(ply);
+    expect(rare.foundCount()).toBe(3);
+    predict.mockClear();
+    expect(await rare.peerChance(1)).toBeNull();
+    expect(predict).not.toHaveBeenCalled();
+    rare.trim(2);
+    expect(rare.foundCount()).toBe(1);
+    expect(await setup(async () => null).rare.peerChance(1)).toBeNull();
+    const late = setup(() => new Promise(() => {}));
+    late.moves.push("7g7f");
+    expect(await late.rare.peerChance(1)).toBeNull();
   });
   it("予測を使えない端末ではnull(前の判定)。遅れて間に合わない手は、神の一手と言わない", async () => {
     const none = setup(async () => null);
