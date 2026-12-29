@@ -54,8 +54,10 @@ describe('対局中の羽生マジック', () => {
     expect(watch.reads.length).toBeLessThan(20);
   });
   it('明かす一言は、どの手か・AIの読み・どれくらい珍しいかを言う', () => {
-    expect(magicReveal('☗9八角', 0.004)).toEqual({ key: 'praise-magic', text: '☗9八角は羽生マジック！ AIは損って読んだのに形勢が良くなったよ！ 強い人でも、選ぶ人は100人に1人もいない手だよ！' });
-    expect(coachExpressionForText(magicReveal('☗9八角', 0.004).text)).toBe('neutral');
+    expect(magicReveal('☗9八角')).toEqual({ key: 'praise-magic', text: '☗9八角は羽生マジック！ 損な手なのに、形勢が良くなったよ！' });
+    expect(coachExpressionForText(magicReveal('☗9八角').text)).toBe('neutral');
+    // 小さいスマホの吹き出しは2行(1行16字ほど)しか見えない。
+    expect([...magicReveal('☗9八角').text].length).toBeLessThanOrEqual(32);
   });
 });
 

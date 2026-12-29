@@ -8161,7 +8161,7 @@ const rareMoves = useRareMoves({
       holdForImpact(IMPACT_STAGE.GOD);
     }
     climax.showMagic(label);
-    showCoachAdvice(magicReveal(label, magic.probability));
+    showCoachAdvice(magicReveal(label));
     persistMatchState();
   },
 });

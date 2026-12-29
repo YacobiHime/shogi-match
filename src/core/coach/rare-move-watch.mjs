@@ -10,7 +10,7 @@ import { enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import {
   GOD_HUMAN_MIN_RATE, GOD_HUMAN_PROBABILITY, STRONG_HUMAN_RATING, humanJudgeFrom, judgeGodMoveByHuman, winRate,
 } from './god-move.mjs';
-import { HABU_MAGIC_NAME, MAGIC_PROBABILITY, MAGIC_SLIP_PROBABILITY, MAGIC_WINDOW, magicShape, rarityText } from './habu-magic.mjs';
+import { HABU_MAGIC_NAME, MAGIC_PROBABILITY, MAGIC_SLIP_PROBABILITY, MAGIC_WINDOW, magicShape } from './habu-magic.mjs';
 
 /** @typedef {{ type: string, value: number }} RareScore */
 /** @typedef {{ usi: string, probability: number }} Prediction */
@@ -144,9 +144,9 @@ export async function strongHumanChance({ ply, moves, initialSfen = STANDARD_SFE
   return { played: predictions.find(({ usi }) => usi === played)?.probability ?? 0, top: predictions };
 }
 
-/** 羽生マジックを明かす一言。labelは「☗9八角」。 @param {string} label @param {number} probability */
-export const magicReveal = (label, probability) => ({
+/** 羽生マジックを明かす一言。labelは「☗9八角」。 @param {string} label */
+export const magicReveal = (label) => ({
   key: 'praise-magic',
-  // 小さいスマホの吹き出しは2行しか見えないので、名前と理由を先に言う。
-  text: `${label}は${HABU_MAGIC_NAME}！ AIは損って読んだのに形勢が良くなったよ！ 強い人でも、選ぶ人は${rarityText(probability)}手だよ！`,
+  // 小さいスマホの吹き出しは2行(約32字)しか見えないので、名前と起きたことだけを言う。珍しさは棋譜解析で言う。
+  text: `${label}は${HABU_MAGIC_NAME}！ 損な手なのに、形勢が良くなったよ！`,
 });
