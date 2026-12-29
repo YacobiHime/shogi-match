@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=fonts.css>
+<style>
+.s{background:#68745c url(art/wall.webp);background-size:300px;font-family:Zmin;font-weight:700;color:#fff}
+.rail{left:0;width:100%;height:26px;background:url(art/dark.webp);background-size:420px 100px;border-bottom:4px solid #2a140a}
+.t{background:url(art/wood.webp);background-size:cover;color:#171310;font-family:Yuji;font-weight:400;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+ box-shadow:4px 5px 0 #3e4837,inset -3px 0 0 #a88753,inset 0 -3px 0 #a88753}
+.t:before{content:"";position:absolute;top:9px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#2a140a}
+.t.red{color:#b3231a}
+.h{writing-mode:horizontal-tb}.h:before{display:none}
+</style>
+<div class=s id=home>
+ <div class=rail style="top:0;height:64px"></div>
+ <div style="left:16px;top:10px;font-family:Yuji;font-size:31px;letter-spacing:2px;color:#f0dfb8;font-weight:400">将棋日々</div>
+ <svg style="left:330px;top:4px" width=52 height=52><path d="M11 15H41M11 26H41M11 37H41" stroke="#f0dfb8" stroke-width=3.4 /></svg>
+ <div style="left:0;top:64px;width:390px;height:532px;overflow:hidden"><img class=a src=../../../public/characters/hanane-gentle.webp style="left:-46px;top:106px;height:1010px"></div>
+ <!-- 台詞 -->
+ <div style="left:16px;top:84px;font-size:22px;line-height:33px">ねえ、一局<br>どうかな。</div>
+ <!-- 名札 -->
+ <div class=t style="left:268px;top:82px;width:104px;height:480px;font-size:58px;padding-top:22px">はじめての対局</div>
+ <div class=t style="left:196px;top:82px;width:60px;height:196px;font-size:40px;padding-top:20px;letter-spacing:8px">大会</div>
+ <div class="t red" style="left:196px;top:298px;width:60px;height:196px;font-size:40px;padding-top:20px;letter-spacing:8px">物語</div>
+ <div class=rail style="top:596px"></div>
+ <div class=t style="left:300px;top:614px;width:72px;height:206px;font-size:33px;padding-top:18px">まなぶ</div>
+ <div class=t style="left:218px;top:614px;width:72px;height:206px;font-size:33px;padding-top:18px">しらべる</div>
+ <div class=t style="left:136px;top:614px;width:72px;height:206px;font-size:33px;padding-top:18px">ノート</div>
+ <div class="t" style="left:14px;top:614px;width:64px;height:206px;font-size:27px;padding-top:18px">やこび<span style="font-size:19px;margin-top:8px">二十四級</span></div>
+</div>
+<div class=s id=match style="margin-top:20px;background:#96a068 url(art/igusa.png);background-size:12px 16px">
+ <div class=rail style="top:0;height:62px;border:0;background:#22314a"></div>
+ <div class="t h" style="left:10px;top:9px;width:218px;height:46px;font-size:25px;box-shadow:inset 0 -3px 0 #a88753">CPU<span style="font-size:17px;margin-left:10px">二十四級くらい</span></div>
+ <div style="left:246px;top:9px;width:46px;height:46px;border:2.5px solid #f0dfb8;font-family:Yuji;font-weight:400;font-size:27px;line-height:42px;text-align:center;color:#f0dfb8">礼</div>
+ <svg style="left:330px;top:5px" width=52 height=52><path d="M11 15H41M11 26H41M11 37H41" stroke="#f0dfb8" stroke-width=3.4 /></svg>
+ <img src=art/board.webp style="left:7px;top:74px;width:376px;height:411px;box-shadow:0 7px 0 #7c5a26">
+ <div class="t h" style="left:176px;top:502px;width:206px;height:46px;font-size:25px;box-shadow:3px 4px 0 #6b7646,inset 0 -3px 0 #a88753">やこび<span style="font-size:17px;margin-left:10px">二十四級</span></div>
+ <div style="left:10px;top:502px;height:46px;width:156px;background:#b3231a;font-family:Yuji;font-weight:400;font-size:27px;line-height:44px;text-align:center">あなたの番</div>
+ <div class=rail style="top:562px;height:282px;border:0;background:#22314a"></div>
+ <img src=art/c-face.webp style="left:0px;top:578px;height:266px">
+ <div style="left:192px;top:586px;font-size:17px;line-height:32px;white-space:nowrap;letter-spacing:-.6px">横で読み筋を追ってるよ。<br>気にせず指して。</div>
+ <div class="t h" style="left:200px;top:660px;width:176px;height:44px;font-size:21px;box-shadow:inset 0 -3px 0 #a88753">戦法・囲いを選ぶ</div>
+ <div class=t style="left:318px;top:718px;width:58px;height:114px;font-size:29px;box-shadow:inset -3px 0 0 #a88753;padding-top:16px">閃き</div>
+ <div class=t style="left:259px;top:718px;width:52px;height:114px;font-size:25px;box-shadow:inset -3px 0 0 #a88753;padding-top:16px">待った</div>
+ <div class=t style="left:200px;top:718px;width:52px;height:114px;font-size:25px;box-shadow:inset -3px 0 0 #a88753;padding-top:16px">補助</div>
+</div>
+
+<style>#pc{width:1366px;height:768px;margin-top:20px}</style>
+<div class=s id=pc>
+ <div class=rail style="top:0;height:74px"></div>
+ <div style="left:30px;top:12px;font-family:Yuji;font-size:38px;letter-spacing:3px;color:#f0dfb8;font-weight:400">将棋日々</div>
+ <svg style="left:1294px;top:9px" width=52 height=52><path d="M11 15H41M11 26H41M11 37H41" stroke="#f0dfb8" stroke-width=3.4 /></svg>
+ <img src=../../../public/characters/hanane-gentle.webp style="left:150px;top:112px;height:1440px">
+ <div class=v style="left:560px;top:128px;font-size:32px;line-height:50px">ねえ、<br>一局どうかな。</div>
+ <div class=t style="left:1178px;top:96px;width:142px;height:640px;font-size:76px;padding-top:26px">はじめての対局</div>
+ <div class=t style="left:1064px;top:96px;width:92px;height:330px;font-size:62px;padding-top:24px;letter-spacing:12px">大会</div>
+ <div class="t red" style="left:954px;top:96px;width:92px;height:330px;font-size:62px;padding-top:24px;letter-spacing:12px">物語</div>
+ <div class=rail style="left:690px;width:476px;top:452px"></div>
+ <div class=t style="left:1076px;top:472px;width:76px;height:250px;font-size:40px;padding-top:18px">まなぶ</div>
+ <div class=t style="left:984px;top:472px;width:76px;height:250px;font-size:40px;padding-top:18px">しらべる</div>
+ <div class=t style="left:892px;top:472px;width:76px;height:250px;font-size:40px;padding-top:18px">ノート</div>
+ <div class="t" style="left:716px;top:472px;width:76px;height:250px;font-size:34px;padding-top:18px">やこび<span style="font-size:23px;margin-top:10px">二十四級</span></div>
+</div>

@@ -1,0 +1,88 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=fonts.css>
+<style>
+:root{--n:#1c2c70;--r:#ff6852}
+.s{background:var(--p);font-family:Kaku;font-weight:700;color:var(--n)}
+.s:after{content:"";position:absolute;inset:0;background:url(art/paper.webp);background-size:300px;opacity:.6;mix-blend-mode:multiply;pointer-events:none}
+.ink{-webkit-mask:url(art/ink.png);-webkit-mask-size:300px;mix-blend-mode:multiply}
+.red{-webkit-mask:url(art/ink.png);-webkit-mask-size:300px}
+.d{font-family:Dela;font-weight:400;line-height:1;white-space:nowrap}
+.mask{-webkit-mask-size:100% 100%;background:var(--p)}
+.pl img,.pl i{position:absolute;left:0;top:0;width:100%;height:100%}
+.pl img{mix-blend-mode:multiply}
+</style>
+<svg width=0 height=0 style="position:absolute"><filter id=w x=-5% y=-5% width=110% height=110%><feTurbulence type=fractalNoise baseFrequency=.035 numOctaves=2 seed=4 /><feDisplacementMap in=SourceGraphic scale=4 /></filter>
+<filter id=w2><feTurbulence type=fractalNoise baseFrequency=.5 numOctaves=1 seed=2 /><feDisplacementMap in=SourceGraphic scale=1.2 /></filter></svg>
+
+<div class=s id=home style="--p:#b7dbe6">
+ <!-- 赤の版: 大きな駒 -->
+ <svg class=red style="left:-52px;top:92px;filter:url(#w)" width=350 height=500 viewBox="0 0 350 500"><path fill="#ff6852" d="M150 6 L262 60 L330 482 L4 498 L38 78Z"/></svg>
+ <div class=pl style="left:-22px;top:112px;width:264px;height:766px;clip-path:inset(0 0 280px 0)">
+  <i class=mask style="-webkit-mask-image:url(art/r-momoka-m.png)"></i><img src=art/r-momoka-2.png><img src=art/r-momoka-1.png></div>
+ <!-- 題字 -->
+ <div class="d" style="left:14px;top:17px;font-size:43px;letter-spacing:-1px;filter:url(#w2)">将棋日々</div>
+ <div class=n style="left:201px;top:20px;font-size:14px;line-height:20px">12月29日 火曜<br>やこび <b style="font-weight:900">24級</b></div>
+ <svg style="left:332px;top:12px" width=52 height=52><path d="M10 15.5 41 14M10 26 39.5 26.5M9.5 37.5 41 36.5" stroke="#1c2c70" stroke-width=4.6 /></svg>
+ <svg style="left:0;top:70px" width=390 height=12><path d="M0 3 L390 1.5 L390 7.5 L0 8.5Z" fill="#1c2c70"/></svg>
+ <!-- 台詞 -->
+ <div class=v style="left:252px;top:104px;font-family:Klee;font-weight:600;font-size:27px;line-height:38px;letter-spacing:1px">さあ、<br>　一局指そうよ！</div>
+ <svg style="left:206px;top:196px" width=44 height=24><path d="M40 3 C28 4 16 9 4 19" fill=none stroke="#1c2c70" stroke-width=2.6 stroke-linecap=round /></svg>
+ <!-- 大会・物語 -->
+ <svg class=ink style="left:242px;top:366px;filter:url(#w)" width=150 height=200><path d="M8 12 L70 5 L78 176 L12 180Z" fill="#1c2c70"/></svg>
+ <div class="v d" style="left:263px;top:386px;font-size:44px;color:#b7dbe6;transform:rotate(-2deg)">大会</div>
+  <svg style="left:318px;top:352px;filter:url(#w)" width=80 height=190 class=red><path d="M4 8 L72 3 L72 158 L9 164Z" fill="#ff6852"/></svg>
+ <div class="v d" style="left:334px;top:372px;font-size:40px;transform:rotate(1deg)">物語</div>
+ <div class="v n" style="left:270px;top:484px;font-size:14px;line-height:17px;color:#b7dbe6;transform:rotate(-2deg);font-weight:900">あと二歩</div>
+ <!-- つぎはこれ -->
+ <svg class="" style="left:0;top:574px;filter:url(#w)" width=390 height=196><path d="M-6 34 L396 6 L396 178 L-6 184Z" fill="#1c2c70"/></svg>
+ <div class=d style="left:16px;top:628px;font-size:51px;letter-spacing:-2px;color:#b7dbe6;transform:rotate(-2.2deg);transform-origin:0 0">はじめての対局</div>
+ <div class=n style="left:20px;top:699px;font-size:18px;color:#b7dbe6;font-weight:900">24級くらいの相手と指す</div>
+ <svg style="left:296px;top:676px;filter:url(#w2)" width=90 height=62><path d="M4 24 L46 22 L45 5 L82 30 L47 57 L47 40 L5 41Z" fill="#ff6852"/></svg>
+ <!-- 下の行き先 -->
+ <svg class=red style="left:152px;top:770px;filter:url(#w)" width=84 height=70><ellipse cx=42 cy=33 rx=36 ry=27 fill="#ff6852" transform="rotate(-8 42 33)"/></svg>
+ <div style="left:0;top:779px;width:390px;height:48px;display:flex;font-weight:900;font-size:17px;line-height:48px;text-align:center"><span style="flex:1">あそぶ</span><span style="flex:1">まなぶ</span><span style="flex:1.1">ホーム</span><span style="flex:1.1">しらべる</span><span style="flex:1">ノート</span></div>
+</div>
+
+<div class=s id=match style="--p:#cfe2ba;margin-top:20px">
+ <div class=d style="left:14px;top:18px;font-size:30px;letter-spacing:-1px;filter:url(#w2)">CPU</div>
+ <div class=n style="left:106px;top:26px;font-size:16px;font-weight:900">Lv.1 24級くらい</div>
+ <svg style="left:332px;top:6px" width=52 height=52><path d="M10 15.5 41 14M10 26 39.5 26.5M9.5 37.5 41 36.5" stroke="#1c2c70" stroke-width=4.6 /></svg>
+ <div class="d" style="left:276px;top:12px;width:44px;height:44px;font-size:28px;line-height:44px;text-align:center">礼</div>
+ <svg style="left:272px;top:8px;filter:url(#w)" width=52 height=52><ellipse cx=26 cy=26 rx=22 ry=21 fill=none stroke="#ff6852" stroke-width=4 /></svg>
+ <svg style="left:0;top:62px" width=390 height=12><path d="M0 3 L390 1.5 L390 7.5 L0 8.5Z" fill="#1c2c70"/></svg>
+ <img src=art/board.webp style="left:7px;top:78px;width:376px;height:411px">
+ <!-- 手番の帯 -->
+ <svg class=red style="left:0;top:492px;filter:url(#w)" width=390 height=66><path d="M-6 8 L262 4 L250 56 L-6 54Z" fill="#ff6852"/></svg>
+ <div class=d style="left:14px;top:508px;font-size:30px;letter-spacing:-1px">あなたの番</div>
+ <div class=n style="left:276px;top:507px;font-size:17px;line-height:34px;font-weight:900">やこび 24級</div>
+ <!-- 相棒 -->
+ <div class=pl style="left:-14px;top:545px;width:200px;height:282px">
+  <i class=mask style="-webkit-mask-image:url(art/r-momoka-face-m.png)"></i><img src=art/r-momoka-face-2.png><img src=art/r-momoka-face-1.png></div>
+ <div style="left:192px;top:582px;font-family:Klee;font-weight:600;font-size:21px;line-height:36px;white-space:nowrap">すぐ隣で<br>応援してるからね！</div>
+ <svg style="left:164px;top:612px" width=26 height=20><path d="M24 4 C16 5 9 9 3 16" fill=none stroke="#1c2c70" stroke-width=2.6 stroke-linecap=round /></svg>
+ <div class=n style="left:200px;top:672px;height:44px;line-height:44px;font-size:18px;font-weight:900;">戦法・囲いを選ぶ</div>
+ <svg style="left:198px;top:708px" width=160 height=8><path d="M2 4 C40 1 90 6 156 2" fill=none stroke="#ff6852" stroke-width=4 /></svg>
+ <svg style="left:0;top:736px;filter:url(#w)" width=390 height=112><path d="M-6 14 L396 4 L396 116 L-6 116Z" fill="#1c2c70"/></svg>
+ <div class=d style="left:0;top:778px;width:390px;display:flex;color:#cfe2ba;font-size:25px;letter-spacing:-1px;text-align:center"><span style="flex:1.15;font-size:33px;margin-top:-5px">閃き<small style="font-family:Kaku;font-weight:900;font-size:17px;letter-spacing:0;color:#ff9c86"> 3回</small></span><span style="flex:1.1">待った<small style="font-family:Kaku;font-weight:900;font-size:17px;letter-spacing:0;color:#ff9c86"> 3回</small></span><span style="flex:.7">補助</span></div>
+</div>
+
+<style>#pc{width:1366px;height:768px;margin-top:20px}</style>
+<div class=s id=pc style="--p:#b7dbe6">
+ <svg class=red style="left:150px;top:26px;filter:url(#w)" width=560 height=780 viewBox="0 0 560 780"><path fill="#ff6852" d="M262 6 L438 92 L552 790 L4 790 L82 104Z"/></svg>
+ <div class=pl style="left:196px;top:40px;width:430px;height:1250px"><i class=mask style="-webkit-mask-image:url(art/r-momoka-m.png)"></i><img src=art/r-momoka-2.png><img src=art/r-momoka-1.png></div>
+ <div class="v d" style="left:26px;top:30px;font-size:104px;letter-spacing:-4px;filter:url(#w2)">将棋日々</div>
+ <div class=n style="left:34px;top:648px;font-size:21px;line-height:31px">12月29日 火曜<br>やこび <b style="font-weight:900">24級</b></div>
+ <div class=v style="left:672px;top:44px;font-family:Klee;font-weight:600;font-size:38px;line-height:58px">さあ、<br>　一局指そうよ！</div>
+ <svg style="left:610px;top:170px" width=64 height=34><path d="M60 3 C40 5 20 14 4 29" fill=none stroke="#1c2c70" stroke-width=3.4 stroke-linecap=round /></svg>
+ <svg class=ink style="left:936px;top:18px;filter:url(#w)" width=180 height=370><path d="M14 16 L160 6 L172 352 L22 362Z" fill="#1c2c70"/></svg>
+ <div class="v d" style="left:972px;top:52px;font-size:100px;color:#b7dbe6;transform:rotate(-2deg)">大会</div>
+ <div class="v n" style="left:1008px;top:262px;font-size:22px;color:#b7dbe6;transform:rotate(-2deg);font-weight:900">あと二歩</div>
+ <svg style="left:1128px;top:34px;filter:url(#w)" width=170 height=330 class=red><path d="M6 14 L146 4 L150 306 L12 318Z" fill="#ff6852"/></svg>
+ <div class="v d" style="left:1160px;top:66px;font-size:92px;transform:rotate(1deg)">物語</div>
+ <svg style="left:1304px;top:14px" width=52 height=52><path d="M8 15.5 43 14M8 26 41.5 26.5M7.5 37.5 43 36.5" stroke="#1c2c70" stroke-width=4.8 /></svg>
+ <svg style="left:560px;top:410px;filter:url(#w)" width=820 height=250><path d="M34 40 L812 6 L812 226 L6 240Z" fill="#1c2c70"/></svg>
+ <div class=d style="left:616px;top:478px;font-size:96px;letter-spacing:-4px;color:#b7dbe6;transform:rotate(-2.2deg);transform-origin:0 0">はじめての対局</div>
+ <div class=n style="left:622px;top:594px;font-size:25px;color:#b7dbe6;font-weight:900">24級くらいの相手と指す</div>
+ <svg style="left:1210px;top:558px;filter:url(#w2)" width=130 height=84 viewBox="0 0 90 62"><path d="M4 24 L46 22 L45 5 L82 30 L47 57 L47 40 L5 41Z" fill="#ff6852"/></svg>
+ <svg class=red style="left:936px;top:666px;filter:url(#w)" width=124 height=90><ellipse cx=62 cy=45 rx=54 ry=34 fill="#ff6852" transform="rotate(-6 62 45)"/></svg>
+ <div style="left:700px;top:676px;width:640px;display:flex;justify-content:space-between;font-weight:900;font-size:27px;line-height:68px"><span>あそぶ</span><span>まなぶ</span><span style="width:120px;text-align:center">ホーム</span><span>しらべる</span><span>ノート</span></div>
+</div>
