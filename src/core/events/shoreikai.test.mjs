@@ -291,7 +291,7 @@ describe('保存', () => {
     raw.run.world.members[id].level = 3;
     storage.setItem(SHOREIKAI_KEY, JSON.stringify(raw));
     const loaded = loadShoreikai(storage);
-    expect(loaded.ladder).toBe(3);
+    expect(loaded.ladder).toBe(4);
     expect(loaded.run.world.members[id].level).toBe(12);
     saveShoreikai(storage, loaded);
     expect(loadShoreikai(storage).run.world.members[id].level).toBe(12);

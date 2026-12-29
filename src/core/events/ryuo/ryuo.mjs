@@ -71,7 +71,7 @@ export const scaleById = (id) => SCALES.find((scale) => scale.id === id) ?? SCAL
 function seasonPlayer(roster, id, settings, userLevel = null) {
   const entry = seasonEntry(roster, id);
   const rating = entry.rating + hananeGrudgeBonus(entry, entry.vsUser);
-  // 本物の世界(docs/design/tournament-strength-spread-design.mdの9章)の天鷺善彦は、いつも藤井聡太並み(Lv49)。
+  // 本物の世界(docs/design/tournament-strength-spread-design.mdの9章)の天鷺善彦は、いつも藤井聡太並み(Lv50)。
   if (isRealWorld(settings?.world) && entry.story === YOSHIHIKO) return { ...entry, level: MAX_CPU_LEVEL };
   return { ...entry, level: seasonLevelFor(rating, settings, userLevel) };
 }

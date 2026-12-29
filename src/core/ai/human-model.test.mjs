@@ -33,9 +33,9 @@ describe("人間らしいCPUの値(6-2)", () => {
     expect(humanSettingsForLevel(39).miss).toEqual({ major: 0, minor: 0, other: 0, free: 0, fork: 0 });
   });
 
-  test("強さの表のLv11〜39(もとの校正)に入り、Lv0・Lv49・ロジックAIの手には影響しない", () => {
+  test("強さの表のLv11〜39(もとの校正)に入り、Lv0・Lv50・ロジックAIの手には影響しない", () => {
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[0].value).human).toBeUndefined();
-    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[49].value).human).toBeUndefined();
+    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[50].value).human).toBeUndefined();
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[19].value).human?.prevent.A).toBeGreaterThan(0.9);
   });
 });
@@ -122,7 +122,7 @@ describe("指す前の確認(4-5・5章)", () => {
     ] };
     const verify = async (list) => ({ move: list[0], candidates: list.map((move, index) => ({ move, rank: index + 1,
       score: cp(move === "3g3f" ? -950 : move === "4h3h" ? 0 : -40 - index * 5) })) });
-    for (const [level, human] of [[16, true], [16, false]]) {
+    for (const [level, human] of [[12, true], [12, false]]) {
       const base = getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value);
       // 大きな温度(ぶれ)にして、ぶれだけでは止まらないことを確かめる。
       const strength = { ...base, scoreTemperature: 2000, shallowReadRate: 0, trustedEngineRate: 0, riskAttitude: 0, oversightRate: 0,

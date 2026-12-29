@@ -1,7 +1,8 @@
 /**
  * 表示のLvごとの、人間らしい手の選び方の値(docs/design/cpu-human-model-design.mdの17章)。
  *
- * 強さは、置きかえる前の同じLvと自己対局で五分になる値にする(docs/results/difficulty-calibration.md)。変えるのは指し方だけ。
+ * 強さは、いちばん下(Lv1)から藤井聡太並み(Lv50)までが、自己対局で1Lvあたり約73点の等しい間隔になるようにする
+ * (docs/results/difficulty-calibration.mdの「1Lvの差をそろえる」。Lv45から上はstrength-settings.mjsのsource)。
  * ratingは、予測のモデルに渡す棋力(将棋倶楽部24のレーティングの尺度)。資料がある0〜2900より下は、同じ向きに伸ばした値。
  * 確率で抽選して指すと、その棋力の人より弱くなるので、名前の段級位のレーティングとは一致しない。
  */
@@ -19,25 +20,31 @@ export const POLICY_TABLE = Object.freeze([
   { level: 0, rating: -2050, focus: 0.4, greedy: 1.4, checks: 1.6, unaware: 3 },
   { level: 1, rating: -1750, focus: 0.6, greedy: 1.4, checks: 1.6, unaware: 2 },
   { level: 3, rating: -1750, focus: 0.9, greedy: 0.7, checks: 0.7, unaware: 1 },
-  { level: 4, rating: -2000 },
-  { level: 9, rating: -1730 },
-  { level: 12, rating: -1420 },
-  { level: 17, rating: -1180 },
-  { level: 22, rating: -760 },
-  { level: 24, rating: -380 },
-  { level: 27, rating: 200, tau: 2000, nodes: 500 },
-  { level: 31, rating: 550, tau: 1300, nodes: 900 },
-  { level: 35, rating: 1300, tau: 450, nodes: 2500 },
-  { level: 39, rating: 2350, tau: 80, nodes: 28000 },
-  { level: 44, rating: 2800, tau: 28, nodes: 170000 },
+  { level: 4, rating: -1745 },
+  { level: 7, rating: -1540 },
+  { level: 11, rating: -1220 },
+  { level: 12, rating: -1090 },
+  { level: 14, rating: -835 },
+  { level: 16, rating: -535 },
+  { level: 19, rating: -55 },
+  { level: 20, rating: 50, tau: 3080, nodes: 516 },
+  { level: 23, rating: 405, tau: 1550, nodes: 698 },
+  { level: 26, rating: 880, tau: 820, nodes: 1410 },
+  { level: 29, rating: 1360, tau: 400, nodes: 2960 },
+  { level: 31, rating: 1665, tau: 250, nodes: 5710 },
+  { level: 34, rating: 2025, tau: 138, nodes: 13200 },
+  { level: 36, rating: 2335, tau: 82, nodes: 27300 },
+  { level: 39, rating: 2585, tau: 47, nodes: 70000 },
+  { level: 41, rating: 2715, tau: 34, nodes: 121000 },
+  { level: 44, rating: 2960, tau: 17, nodes: 330000 },
 ].map((row) => Object.freeze(row)));
 
 /** 大会の棋士は、いちばん下でも「小学生の初心者」(覚えたての子供にはしない)。このLvより下では、子供らしさのない値を使う。 */
 /** @type {readonly Readonly<PolicyRow>[]} */
 export const GROWN_TABLE = Object.freeze([
-  { level: 0, rating: -2200 },
-  { level: 4, rating: -2000 },
-  { level: 9, rating: -1730 },
+  { level: 0, rating: -2020 },
+  { level: 1, rating: -1950 },
+  { level: 4, rating: -1745 },
 ].map((row) => Object.freeze(row)));
 
 /** Lvの帯の人物像。対局準備の強さのシートの見出しに使う。 */
@@ -48,7 +55,7 @@ export const PERSONA_BANDS = Object.freeze([
   { label: '地区大会の上位', from: 25, to: 30 },
   { label: '県大会の中堅', from: 31, to: 33 },
   { label: '県大会優勝〜全国大会', from: 34, to: 44 },
-  { label: 'プロ', from: 45, to: 49 },
+  { label: 'プロ', from: 45, to: 50 },
 ].map((band) => Object.freeze(band)));
 
 /** 人間らしい手の選び方を使う、いちばん上のLv。ここより上(プロの道と藤井聡太並み)は、エンジンの読みで指す。 */

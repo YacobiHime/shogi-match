@@ -91,17 +91,17 @@ describe("覚えたての子供らしさ", () => {
 });
 
 describe("Lvごとの値", () => {
-  it("人物像の帯は、Lv0〜49をすき間も重なりもなく分ける", () => {
+  it("人物像の帯は、Lv0〜50をすき間も重なりもなく分ける", () => {
     expect(PERSONA_BANDS.flatMap(({ from, to }) => Array.from({ length: to - from + 1 }, (_, i) => from + i))).toEqual(CPU_STRENGTH_PRESETS.map(({ level }) => level));
     expect(policyForLevel(PERSONA_BANDS[0].to).unaware).toBeGreaterThan(0);
     expect(policyForLevel(PERSONA_BANDS[1].from).unaware).toBe(0);
   });
 
-  it("Lv0〜44は予測で指し、上の5つのLvは今までどおり", () => {
+  it("Lv0〜44は予測で指し、上の6つのLvは今までどおり", () => {
     for (const { level, value } of CPU_STRENGTH_PRESETS) {
       expect(Boolean(getStrengthSearchSettings(value).policy)).toBe(level <= POLICY_MAX_LEVEL);
     }
-    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[49].value)).toMatchObject({ nodes: 720000, searchThreads: 2, multiPv: 1, bestMoveRate: 1 });
+    expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[50].value)).toMatchObject({ nodes: 540000, searchThreads: 2, multiPv: 1, bestMoveRate: 1 });
   });
 
   it("Lvが上がるほど、棋力が下がったり読みが浅くなったりしない(子供らしさのないLvから)", () => {
@@ -118,7 +118,7 @@ describe("Lvごとの値", () => {
   it("大会の棋士は、いちばん下のLvでも覚えたての子供にしない", () => {
     expect(policyForLevel(1).unaware).toBeGreaterThan(0);
     expect(grownStrength({ policy: policyForLevel(1) }).policy).toMatchObject({ level: 1, greedy: 0, checks: 0, unaware: 0 });
-    const top = getStrengthSearchSettings(CPU_STRENGTH_PRESETS[49].value);
+    const top = getStrengthSearchSettings(CPU_STRENGTH_PRESETS[50].value);
     expect(grownStrength(top)).toBe(top);
   });
 

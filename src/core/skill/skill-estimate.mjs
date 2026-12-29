@@ -266,6 +266,7 @@ export function nextMeasureLevel({ level, outcome }) {
  * 棋力測定の最初の相手を決める札(docs/design/skill-measure-design.mdの9章)。自分で選んだ目安の幅の、下の方のLvから始める。
  * 前は、はじめての案内からLv24(1級)で始め、強すぎて萎えることがあった。思っているより下げるのが、たいてい正しい(G:4-10)。
  * 弱すぎたら、続けて測るとき(measureFollowUp)に相手を上げる。
+ * 2026-12-28に1Lvの差をそろえて同じ番号の相手が強くなったので、Lvは前と同じ強さの相手になる番号にした(札の言葉は人の段級位で、CPUの段級位より控えめな相手から始まる)。
  * level: 最初の相手のLv(段級位の表のLv)。band: 札の目安の幅(Lv)。診断の事前の目安にする(measurePrior。11章)。
  */
 /**
@@ -275,10 +276,10 @@ export function nextMeasureLevel({ level, outcome }) {
 export const MEASURE_PICKER_ACTION = Object.freeze({ label: "棋力を測る", description: "16問のテストで、ちょうどいい強さを見つけるよ" });
 
 export const MEASURE_START_CHOICES = Object.freeze([
-  Object.freeze({ id: 'new', label: '指し始めたばかり', description: '駒の動きは分かる。対局はまだあまりしていない', level: 4, band: Object.freeze([1, 9]) }),
-  Object.freeze({ id: 'kyu-low', label: '15級〜10級くらい', description: '囲いを組んで指せる。駒をタダで取られることもある', level: 11, band: Object.freeze([10, 15]) }),
-  Object.freeze({ id: 'kyu', label: '9級〜1級くらい', description: '戦法と囲いを組んで、終盤まで指せる', level: 17, band: Object.freeze([16, 24]) }),
-  Object.freeze({ id: 'dan', label: '初段以上', description: '定跡を知っている。道場やアプリで段を持っている', level: 26, band: Object.freeze([25, MAX_DIAGNOSED_LEVEL]) }),
+  Object.freeze({ id: 'new', label: '指し始めたばかり', description: '駒の動きは分かる。対局はまだあまりしていない', level: 3, band: Object.freeze([1, 5]) }),
+  Object.freeze({ id: 'kyu-low', label: '15級〜10級くらい', description: '囲いを組んで指せる。駒をタダで取られることもある', level: 7, band: Object.freeze([6, 11]) }),
+  Object.freeze({ id: 'kyu', label: '9級〜1級くらい', description: '戦法と囲いを組んで、終盤まで指せる', level: 12, band: Object.freeze([12, 17]) }),
+  Object.freeze({ id: 'dan', label: '初段以上', description: '定跡を知っている。道場やアプリで段を持っている', level: 19, band: Object.freeze([18, MAX_DIAGNOSED_LEVEL]) }),
 ]);
 /** 今までの記録から始めるとき、記録のLvから下げる幅(上と同じく、少しやさしい相手から)。 */
 export const MEASURE_START_RATED_OFFSET = 2;

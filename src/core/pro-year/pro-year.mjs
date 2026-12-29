@@ -3,6 +3,7 @@
 // 時期を持ち、日付の順に進める。プレイヤーの対局の日が来たら止まり、記録を待つ。画面・保存の仕組みに依存しない。
 // 名簿(棋士の世界)は読むだけで書き戻さない(竜王戦・名人戦の期とは別の暦。docs/design/meijin-design.mdの13章の案B)。
 
+import { LADDER_VERSION, evenLevelFromV3, evenWorldSettings, seasonLevelMoverFromV3 } from '../ai/level-ladder.mjs';
 import { PLAY_TRAITS } from '../events/play-traits.mjs';
 import { createRng, pick } from '../events/ryuo/ryuo-random.mjs';
 import { simulateMemberGame } from '../events/ryuo/ryuo-simulation.mjs';
@@ -1487,7 +1488,7 @@ function run(state, until, rng) {
   return false;
 }
 
-/** 相手のLv(大会の世界の物差し。本物の世界の善彦はいつもLv49)。 */
+/** 相手のLv(大会の世界の物差し。本物の世界の善彦はいつもLv50)。 */
 function levelOf(state, opponent) {
   const world = Number.isFinite(state.settings?.world) ? state.settings.world : recommendedWorldLevel(state.userLevel ?? 20);
   return isRealWorld(world) && opponent.story === YOSHIHIKO ? MAX_CPU_LEVEL : worldCpuLevel(opponent.rating, world);
@@ -2327,6 +2328,7 @@ export function createProYear({ seed, fiscalYear, roster, settings = {}, userLev
   if (hanane) junniWorld[userClass] = [...(junniWorld[userClass] ?? []), hanane.id];
   const state = {
     version: 1,
+    ladder: LADDER_VERSION,
     seed,
     rng: 0,
     startFy: fiscalYear,
@@ -4315,6 +4317,14 @@ export function unpackProYear(packed, roster) {
   user.danAtStart ??= players[PRO_USER_ID]?.dan ?? '四段';
   const year = { ...emptyYear(), ...(packed.year ?? {}) };
   const restored = { ...packed, players, games, user, year };
+  // 1Lvの差をそろえる(2026-12-28)前の保存(印がない)は、相手が同じ強さになるように世界の基準Lvを移す。
+  if (restored.ladder !== LADDER_VERSION) {
+    const move = seasonLevelMoverFromV3(restored.settings);
+    restored.settings = evenWorldSettings(restored.settings);
+    if (Number.isFinite(restored.userLevel)) restored.userLevel = evenLevelFromV3(restored.userLevel);
+    if (Number.isFinite(restored.pending?.level)) restored.pending = { ...restored.pending, level: move(restored.pending.level) };
+    restored.ladder = LADDER_VERSION;
+  }
   if (!restored.study) restored.study = emptyStudy(restored);
   // 5人と絆のない前の保存(15-3の9): 5人を選び、全員段1から。
   if (!restored.people) restored.people = pickPeople(players, { seed: restored.seed ?? 0, studyMembers: restored.study.members ?? [], userId: PRO_USER_ID });

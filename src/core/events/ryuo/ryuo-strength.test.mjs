@@ -47,14 +47,14 @@ describe('rating to level', () => {
     expect(Math.round(groupMeanLevel(6, BASE_DIFFICULTY))).toBeLessThanOrEqual(25);
   });
 
-  it('keeps the rating order and clamps to Lv1..49', () => {
+  it('keeps the rating order and clamps to Lv1..50', () => {
     for (let difficulty = 1; difficulty <= 14; difficulty += 1) {
       let previous = -Infinity;
       for (let rating = 800; rating <= 2400; rating += 25) {
         const level = ratingToLevel(rating, difficulty);
         expect(level).toBeGreaterThanOrEqual(previous);
         expect(level).toBeGreaterThanOrEqual(1);
-        expect(level).toBeLessThanOrEqual(49);
+        expect(level).toBeLessThanOrEqual(50);
         previous = level;
       }
     }

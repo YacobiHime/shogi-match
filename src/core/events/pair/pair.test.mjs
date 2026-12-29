@@ -158,7 +158,7 @@ describe('ペア将棋の相棒の指し方', () => {
 
   it('強さはあなたの近く。羽音がいちばん強く、損の上限は強いほど小さい', () => {
     expect(pairMateLevel('hanane', 20)).toBeGreaterThan(pairMateLevel('momoka', 20));
-    expect(pairMateLevel('hanane', 49)).toBe(49);
+    expect(pairMateLevel('hanane', 50)).toBe(50);
     expect(pairMateLevel('momoka', 0)).toBeGreaterThanOrEqual(5);
     expect(pairLossLimit(5)).toBe(1000);
     expect(pairLossLimit(40)).toBe(250);

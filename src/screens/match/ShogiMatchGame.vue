@@ -2877,8 +2877,8 @@
           alt=""
           aria-hidden="true"
         >
-        <h2 id="ladder-notice-title">段級位の物差しを作り直したよ</h2>
-        <p>CPUの強さを、いちばん下の24級から藤井聡太並みまでの50段階にしたよ。</p>
+        <h2 id="ladder-notice-title">段級位の物差しをそろえ直したよ</h2>
+        <p>CPUの強さを、1Lv上がるごとに同じだけ強くなるようにしたよ。同じLvでも、前より手ごわい相手が多いから、あなたの段級位も新しい物差しに合わせたよ。あなたの強さは前のままだよ。</p>
         <p v-if="ratingState.ladderNotice" class="shogi-game__ladder-notice">
           あなたは<strong>{{ ratingState.ladderNotice.afterLabel }}</strong><template v-if="ratingState.ladderNotice.beforeLabel && ratingState.ladderNotice.beforeLabel !== gradeName(ratingState.ladderNotice.afterLabel)">（前は{{ ratingState.ladderNotice.beforeLabel }}）</template>。<br>
           レーティングの数字は R{{ ratingState.ladderNotice.beforeRating }} → <strong>R{{ ratingState.ladderNotice.afterRating }}</strong> になったよ。
@@ -4345,7 +4345,7 @@ const materialGuideEnabled = ref((() => {
 })());
 /**
  * 危機感知センサー(docs/design/coach-advice-expansion-design.mdの12章)。相手が指した直後、取られて損をする自分の駒に赤い輪を出し、
- * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と7級までの相手)。
+ * やこび姫が「銀が角に狙われてるよ！」と言う。付け外しは端末に覚え、決めていなければ初心者向けに自動(学習対局と13級までの相手)。
  */
 const DANGER_SENSOR_KEY = "yacobihime:shogi-match:danger-sensor:v1";
 const dangerSensorChoice = ref<"on" | "off" | "">((() => {
@@ -5892,7 +5892,7 @@ const matchStorageKey = typeof window === "undefined"
     });
 
 // 助言は対局AIより軽く保つ。局面評価は数万ノードで十分であり、
-// 人間最高峰プリセット（72万ノード）相当の探索を毎手行わない。
+// 人間最高峰プリセット（54万ノード）相当の探索を毎手行わない。
 const COACH_SEARCH_BUDGET = {
   standard: { nodes: 60000, maxTimeMs: 1500 },
   compact: { nodes: 30000, maxTimeMs: 900 },
@@ -10958,7 +10958,7 @@ function finishSkillTest({ result, answers, tesuji = [] }: SkillTestFinish) {
   sendSkillPayload((anon) => testPayload({ anon, app: "web", answers, result, band: skillTestBand.value }));
   skillTestReport.value = { result, estimate, tesuji };
 }
-const presetGrade = (level: number) => gradeName(CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(49, Math.max(1, Math.round(level))))?.label ?? "");
+const presetGrade = (level: number) => gradeName(CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(50, Math.max(1, Math.round(level))))?.label ?? "");
 const skillTestReportGrade = computed(() => (skillTestReport.value ? presetGrade(skillTestReport.value.estimate.level) : ""));
 const skillTestReportLevel = computed(() => (skillTestReport.value ? Math.min(47, Math.max(1, Math.round(skillTestReport.value.estimate.level))) : 1));
 /** 見立ての材料の1行(テストの回数・勝ち負けの局数・対局の中身の局数)。 */
@@ -10974,7 +10974,7 @@ const skillTestReportAbilities = computed(() => ABILITIES.map(({ id, label }) =>
   const report = skillTestReport.value;
   const ability = report?.result.abilities[id];
   // 力ごとの強さはテストの総合との差なので、札に出す総合(棋力カルテの見立て)に合わせて並べる。
-  const level = report && ability?.level != null ? Math.min(49, Math.max(0, ability.level - report.result.level + report.estimate.level)) : null;
+  const level = report && ability?.level != null ? Math.min(50, Math.max(0, ability.level - report.result.level + report.estimate.level)) : null;
   return { id, label, grade: level === null ? "—" : `${presetGrade(level)}くらい`, percent: level === null ? 0 : Math.round(Math.min(100, Math.max(4, (level / 47) * 100))) };
 }));
 /** いちばん良かった力をほめ、伸びしろの力を1つだけ添える。 */
@@ -14959,7 +14959,7 @@ const skillDiagnosis = computed(() => {
       rating: estimate.rating,
       ratingLow: estimate.ratingLow,
       ratingHigh: estimate.ratingHigh,
-      label: CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(49, Math.max(1, Math.round(estimate.level))))?.label ?? "",
+      label: CPU_STRENGTH_PRESETS.find((preset) => preset.level === Math.min(50, Math.max(1, Math.round(estimate.level))))?.label ?? "",
       reliability: estimate.spread >= 7 ? "reference" : estimate.spread >= 4 ? "estimate" : "stable",
     };
   }

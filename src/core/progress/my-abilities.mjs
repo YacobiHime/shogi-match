@@ -54,7 +54,7 @@ export const ABILITY_AXES = Object.freeze({
 });
 /** 能力の差を出すLvの範囲。 */
 const MIN_AXIS_LEVEL = 0;
-const MAX_AXIS_LEVEL = 49;
+const MAX_AXIS_LEVEL = 50;
 /** 能力のLvが1違うと、能力の値がいくつ違うか。 */
 export const POINTS_PER_LEVEL = 2;
 /** 能力を出すのに要る、測れた手の数(最近の対局から合わせて)。 */

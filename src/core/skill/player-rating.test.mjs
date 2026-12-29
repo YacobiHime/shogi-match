@@ -29,18 +29,19 @@ const memoryStorage = () => {
 };
 
 describe('player rating', () => {
-  it('maps levels to ratings (24級=R30, 15級=R570, 5級=R1170, R60 per level) and back, from Lv1 to Lv49', () => {
+  it('maps levels to ratings (24級=R30, 15級=R570, 5級=R1170, R60 per level) and back, from Lv1 to Lv50', () => {
     expect(levelRating(0)).toBe(0);
     expect(levelRating(1)).toBe(30);
     expect(levelRating(10)).toBe(570);
     expect(levelRating(20)).toBe(1170);
     expect(levelRating(24)).toBe(1410);
     expect(levelRating(49)).toBe(2910);
+    expect(levelRating(50)).toBe(2970);
     expect(ratingLevel(1170)).toBe(20);
     expect(INITIAL_RATING).toBe(30);
     expect(recommendedLevel(INITIAL_RATING)).toBe(1);
     expect(recommendedLevel(levelRating(25))).toBe(25);
-    expect(recommendedLevel(99999)).toBe(49);
+    expect(recommendedLevel(99999)).toBe(50);
     // Lv0は練習相手で、勧めない・数えない。
     expect(recommendedLevel(-50)).toBe(1);
     expect(isRatedLevel(0)).toBe(false);
@@ -154,7 +155,7 @@ describe('player rating', () => {
     expect(nextRatingGoal(30)).toEqual({ label: '23級程度', level: 2, remaining: 30, percent: 50 });
     // 同じ表示名が3レベルあるアマ初段(Lv25〜27)では、Lv28のアマ二段が次の目標になる。
     expect(nextRatingGoal(1530)).toMatchObject({ label: 'アマ二段程度', level: 28, remaining: 90 });
-    expect(nextRatingGoal(2910)).toBeNull();
+    expect(nextRatingGoal(2970)).toBeNull();
     expect(gradeName('15級程度')).toBe('15級');
   });
 
@@ -230,29 +231,29 @@ describe('player rating', () => {
       history: [{ at: 1, rating: 1200, opponentLevel: 15, outcome: 'loss' }],
     }));
     const state = loadRatingState(storage);
-    // 前の十二級(Lv15、R1200)は、今の12級(Lv13、R750)。
-    expect(state.rating).toBe(750);
-    expect(state.ladderNotice).toEqual({ beforeRating: 1200, afterRating: 750, beforeLabel: '十二級', afterLabel: '12級' });
-    expect(state.levels[13]).toEqual({ wins: 1, losses: 2, draws: 0 });
-    // 前の五級の2つ(Lv22・23)は、今の5級(Lv20)にまとめる。前の22級(Lv5)は今の22級(Lv3)へ。
-    expect(state.levels[20]).toEqual({ wins: 1, losses: 1, draws: 0 });
+    // 前の十二級(Lv15、R1200)は、v3の12級(Lv13、R750)で、同じ強さの今の16級くらい(R534)。
+    expect(state.rating).toBe(534);
+    expect(state.ladderNotice).toEqual({ beforeRating: 1200, afterRating: 534, beforeLabel: '十二級', afterLabel: '16級' });
+    expect(state.levels[9]).toEqual({ wins: 1, losses: 2, draws: 0 });
+    // 前の五級の2つ(Lv22・23)は、v3の5級(Lv20)と同じ強さの今のLv14にまとめる。前の22級(Lv5)は今の22級(Lv3)へ。
+    expect(state.levels[14]).toEqual({ wins: 1, losses: 1, draws: 0 });
     expect(state.levels[3]).toEqual({ wins: 1, losses: 0, draws: 0 });
     expect(state.declared).toMatchObject({ label: '12級', level: 13 });
-    expect(state.declaredLevels).toEqual({ '12級': { 13: { wins: 1, losses: 2, draws: 0 } } });
-    expect(state.measured).toMatchObject({ rating: 750, label: '12級程度' });
-    expect(state.history[0]).toMatchObject({ rating: 750, opponentLevel: 13 });
+    expect(state.declaredLevels).toEqual({ '12級': { 9: { wins: 1, losses: 2, draws: 0 } } });
+    expect(state.measured).toMatchObject({ rating: 534, label: '16級程度' });
+    expect(state.history[0]).toMatchObject({ rating: 534, opponentLevel: 9 });
     // 一度移したら、もう移さない。知らせは見たら消す。
     saveRatingState(storage, dismissLadderNotice(state));
     const again = loadRatingState(storage);
-    expect(again.rating).toBe(750);
-    expect(again.levels[13]).toEqual({ wins: 1, losses: 2, draws: 0 });
+    expect(again.rating).toBe(534);
+    expect(again.levels[9]).toEqual({ wins: 1, losses: 2, draws: 0 });
     expect(again.ladderNotice).toBeNull();
     // 対局したことのない人には知らせない。
     storage.setItem(RATING_STORAGE_KEY, JSON.stringify({ rating: 800, games: 0, wins: 0, losses: 0, draws: 0 }));
     expect(loadRatingState(storage).ladderNotice).toBeNull();
   });
 
-  it('2つ目の表(2026-10-22)の保存は、15級から上を9つ・R540上げ、名前はそのまま', () => {
+  it('2つ目の表(2026-10-22)の保存は、v3の番号へ直してから、同じ強さの今のLvへ移す', () => {
     const storage = memoryStorage();
     storage.setItem(RATING_STORAGE_KEY, JSON.stringify({
       ladder: 2, rating: 630, games: 8, wins: 4, losses: 4, draws: 0,
@@ -262,14 +263,36 @@ describe('player rating', () => {
       history: [{ at: 1, rating: 630, opponentLevel: 11, outcome: 'win' }],
     }));
     const state = loadRatingState(storage);
-    expect(state.rating).toBe(1170);
-    expect(state.ladderNotice).toEqual({ beforeRating: 630, afterRating: 1170, beforeLabel: '5級', afterLabel: '5級' });
-    expect(state.levels).toEqual({ 20: { wins: 2, losses: 1, draws: 0 }, 0: { wins: 1, losses: 0, draws: 0 } });
+    expect(state.rating).toBe(792);
+    expect(state.ladderNotice).toEqual({ beforeRating: 630, afterRating: 792, beforeLabel: '5級', afterLabel: '11級' });
+    expect(state.levels).toEqual({ 14: { wins: 2, losses: 1, draws: 0 }, 0: { wins: 1, losses: 0, draws: 0 } });
     expect(state.declared).toMatchObject({ label: '5級', level: 20 });
-    expect(state.declaredLevels).toEqual({ '5級': { 20: { wins: 2, losses: 1, draws: 0 } } });
-    expect(state.history[0]).toMatchObject({ rating: 1170, opponentLevel: 20 });
+    expect(state.declaredLevels).toEqual({ '5級': { 14: { wins: 2, losses: 1, draws: 0 } } });
+    expect(state.history[0]).toMatchObject({ rating: 792, opponentLevel: 14 });
     // まだ対局していない人は、はじめの人と同じ24級(R30)から。知らせはない。
     storage.setItem(RATING_STORAGE_KEY, JSON.stringify({ ladder: 2, rating: 30, games: 0, wins: 0, losses: 0, draws: 0 }));
+    expect(loadRatingState(storage)).toMatchObject({ rating: 30, ladderNotice: null });
+  });
+
+  it('3つ目の表(2026-10-23〜12-27)の保存は、レーティングと相手のLvを同じ強さのところへ1回だけ移し、知らせる', () => {
+    const storage = memoryStorage();
+    const tally = { wins: 1, losses: 2, draws: 0 };
+    storage.setItem(RATING_STORAGE_KEY, JSON.stringify({
+      ladder: 3, rating: 1170, games: 6, wins: 2, losses: 4, draws: 0, levels: { 20: tally, 49: tally }, history: [{ rating: 1170, opponentLevel: 49, outcome: 'loss' }],
+      declared: { label: '5級', level: 20, at: 1 }, measured: { rating: 1170, label: '5級程度', at: 1 },
+    }));
+    const state = loadRatingState(storage);
+    expect(state).toMatchObject({ rating: 792, games: 6, wins: 2, losses: 4 });
+    expect(state.ladderNotice).toEqual({ beforeRating: 1170, afterRating: 792, beforeLabel: '5級', afterLabel: '11級' });
+    expect(Object.keys(state.levels)).toEqual(['14', '50']);
+    expect(state.history[0]).toMatchObject({ rating: 792, opponentLevel: 50 });
+    expect(state.measured).toMatchObject({ rating: 792, label: '11級程度' });
+    // 申告した段級位は、名前のとおりのまま。
+    expect(state.declared).toMatchObject({ label: '5級', level: 20 });
+    saveRatingState(storage, dismissLadderNotice(state));
+    expect(loadRatingState(storage)).toMatchObject({ rating: 792, ladderNotice: null });
+    // はじめの人(24級)は何も変わらず、知らせも出ない。
+    storage.setItem(RATING_STORAGE_KEY, JSON.stringify({ ladder: 3, rating: 30, games: 3, wins: 0, losses: 3, draws: 0 }));
     expect(loadRatingState(storage)).toMatchObject({ rating: 30, ladderNotice: null });
   });
 

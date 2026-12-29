@@ -36,16 +36,16 @@ const LEGACY_PRESETS = [
 const presetByLabel = (label) => CPU_STRENGTH_PRESETS.find((preset) => preset.label === label);
 
 describe('CPU strength settings', () => {
-  it('offers Lv0 plus forty-nine levels from 24級 to 藤井聡太並み (2026-10-23)', () => {
-    expect(CPU_STRENGTH_PRESETS).toHaveLength(50);
+  it('offers Lv0 plus fifty levels from 24級 to 藤井聡太並み (2026-12-28)', () => {
+    expect(CPU_STRENGTH_PRESETS).toHaveLength(51);
     expect(CPU_STRENGTH_PRESETS.map(({ level }) => level))
-      .toEqual(Array.from({ length: 50 }, (_, level) => level));
+      .toEqual(Array.from({ length: 51 }, (_, level) => level));
     expect(CPU_STRENGTH_PRESETS[0].label).toBe('駒の動きを覚えたて');
     // 級は算用数字で1級位に1Lv。24級がLv1、15級がLv10、1級がLv24。
     for (let grade = 24; grade >= 1; grade -= 1) expect(CPU_STRENGTH_PRESETS[25 - grade].label).toBe(`${grade}級程度`);
     expect(CPU_STRENGTH_PRESETS.slice(45).map(({ label }) => label))
-      .toEqual(['奨励会三段程度', '若手プロ程度', 'トッププロ程度', 'タイトル保持者程度', '藤井聡太並み']);
-    expect(CPU_STRENGTH_PRESETS.at(-1)).toMatchObject({ level: 49, value: 480000, label: '藤井聡太並み' });
+      .toEqual(['奨励会三段程度', '若手プロ程度', 'トッププロ程度', 'タイトル保持者程度', 'タイトル保持者程度', '藤井聡太並み']);
+    expect(CPU_STRENGTH_PRESETS.at(-1)).toMatchObject({ level: 50, value: 480000, label: '藤井聡太並み' });
   });
 
   it('splits amateur dan ranks (段位は漢字) into three levels each, and 七段 into two', () => {
@@ -61,13 +61,28 @@ describe('CPU strength settings', () => {
     expect(CPU_STRENGTH_PRESETS.at(-1).source).toBe(40);
     for (const { level, value, source } of CPU_STRENGTH_PRESETS.slice(1, -1)) {
       expect(source, `Lv${level}`).toBeGreaterThan(0);
-      expect(source, `Lv${level}`).toBeLessThanOrEqual(39);
+      // トッププロ(Lv47)とタイトル保持者の2段(Lv48・49)だけが、もとの校正のLv39と藤井聡太並み(40)のあいだ。
+      expect(source, `Lv${level}`).toBeLessThan(level >= 47 ? 40 : 39.001);
+      if (level > 1) expect(source, `Lv${level}`).toBeGreaterThan(CPU_STRENGTH_PRESETS[level - 1].source);
       // 人間の指し手の予測で指すときの値(policy)は別に付く。予測が使えないときの設定は、もとの校正のまま。
       const { policy: _policy, ...settings } = getStrengthSearchSettings(value);
       expect(settings, `Lv${level}`).toEqual(sourceLevelSettings(source));
     }
-    // 15級(Lv10)は、前の表の15級(もとの校正の11.93)と同じ強さ。
-    expect(CPU_STRENGTH_PRESETS[10].source).toBe(11.93);
+  });
+
+  it('タイトル保持者の2段は、読む量と判断のぶれが藤井聡太並みへなだらかに近づく', () => {
+    const at = (/** @type {number} */ level) => getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value);
+    const [low, second, first, top] = [47, 48, 49, 50].map(at);
+    expect(low.nodes).toBeLessThan(second.nodes);
+    expect(second.nodes).toBeLessThan(first.nodes);
+    expect(first.nodes).toBeLessThan(top.nodes);
+    expect(top.nodes).toBe(540000);
+    expect(second.human.sigma).toBeGreaterThan(first.human.sigma);
+    expect(first.human.sigma).toBeGreaterThan(0);
+    expect(second.trustedEngineRate).toBeLessThan(first.trustedEngineRate);
+    // いつも最善手を指すのは、藤井聡太並みだけ。
+    expect(first.bestMoveRate).toBeLessThan(1);
+    expect(sourceLevelSettings(39)).toEqual(sourceLevelSettings(39.0000001));
   });
 
   it('plays 24級〜16級 with the logic AI at a fractional level, and the rest with the engine', () => {
@@ -104,8 +119,8 @@ describe('CPU strength settings', () => {
   it('rounds unknown values to the nearest level and falls back to the default', () => {
     expect(normalizeStrengthValue(130000)).toBe(150000);
     expect(normalizeStrengthValue(999)).toBe(1000);
-    // 藤井聡太並み(Lv49)が上限。それより大きい値(以前の版のLv41など)はLv49にする。
-    expect(strengthPresetFor(1500000).level).toBe(49);
+    // 藤井聡太並み(Lv50)が上限。それより大きい値(以前の版のLv41など)はLv50にする。
+    expect(strengthPresetFor(1500000).level).toBe(50);
     expect(normalizeStrengthValue(Number.NaN)).toBe(DEFAULT_STRENGTH_VALUE);
     expect(strengthPresetFor(DEFAULT_STRENGTH_VALUE).label).toBe('6級程度');
   });
@@ -155,7 +170,7 @@ describe('CPU strength settings', () => {
   it('keeps weaker levels on their chosen opening plan longer', () => {
     const scale = (level) => getStrengthSearchSettings(CPU_STRENGTH_PRESETS[level].value).openingPlanScoreScale;
     expect(scale(1)).toBeGreaterThan(2.9);
-    expect(scale(49)).toBe(1);
+    expect(scale(50)).toBe(1);
     expect(CPU_STRENGTH_PRESETS.slice(1).every(({ value }, index, list) => (
       index === 0 || getStrengthSearchSettings(value).openingPlanScoreScale
         <= getStrengthSearchSettings(list[index - 1].value).openingPlanScoreScale
@@ -213,16 +228,17 @@ describe('CPU strength settings', () => {
     expect(getStrengthSearchSettings(presetByLabel('アマ初段程度').value).blunderLimit).toBeLessThanOrEqual(1);
     // 低レベルでも、大駒をただで渡すほどの損は上限で防ぐ。
     expect(getStrengthSearchSettings(CPU_STRENGTH_PRESETS[11].value).moveLossCap).toBeLessThanOrEqual(1300);
-    expect(lv15.simplicity).toBeGreaterThan(0.5);
+    // 2026-12-28に1Lvの差をそろえ直して3級が強くなった(もとの校正のLv31.6)ので、分かりやすい手への寄りは、下の5級以下で見る。
+    expect(getStrengthSearchSettings(presetByLabel('9級程度').value).simplicity).toBeGreaterThan(0.5);
     expect(getStrengthSearchSettings(1000).simplicity).toBe(1);
   });
 
   it('keeps the strongest level as a pure best-move search', () => {
     const strongest = getStrengthSearchSettings(480000);
     expect(calibratedHybridSearchSettings(40, strongest)).toBe(strongest);
-    // 藤井聡太並み(Lv49)だけ、曲線の上端(48万)より1.5倍多く、2スレッドで読む。
+    // 藤井聡太並み(Lv50)だけ、藤井聡太の棋譜から推定した54万nodesを、2スレッドで読む。
     expect(getStrengthSearchSettings(480000)).toEqual({
-      nodes: 720000,
+      nodes: 540000,
       searchThreads: 2,
       multiPv: 1,
       moveRank: { min: 1, max: 1 },

@@ -904,7 +904,7 @@ export function userPlace(run) {
 
 // ---- プレイヤーの1局
 
-/** 相手を指させるLv(世界の物差し。本物の世界の善彦はLv49)。 */
+/** 相手を指させるLv(世界の物差し。本物の世界の善彦はLv50)。 */
 function teamOpponentLevel(run, opponent) {
   const world = Number.isFinite(run.settings?.world) ? run.settings.world : recommendedWorldLevel(run.userLevel ?? 20);
   const base = run.format === 'school' ? SCHOOL_BASE : WORLD_BASE_RATING;

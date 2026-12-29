@@ -14,7 +14,7 @@ import { createRepertoire, pickGameStyle, styleEntry } from './ryuo/ryuo-reperto
 import { eraForAge } from '../pro-year/pro-eras.mjs';
 import { createCharacter } from '../world/player-character.mjs';
 import { GROUP_MEAN_RATING, tournamentLevel, worldCpuLevel } from './ryuo/ryuo-strength.mjs';
-import { LADDER_VERSION } from '../ai/level-ladder.mjs';
+import { LADDER_VERSION, evenWorldSettings } from '../ai/level-ladder.mjs';
 import { simulateMemberGame } from './ryuo/ryuo-simulation.mjs';
 import { nextTeai, teaiRatingBonus } from './teai.mjs';
 import {
@@ -850,6 +850,8 @@ export function loadKenshukai(storage) {
     const parsed = JSON.parse(storage?.getItem(KENSHUKAI_KEY) ?? 'null');
     if (!parsed || parsed.version !== KENSHUKAI_VERSION) return createKenshukaiCareer();
     const career = { ...createKenshukaiCareer(), ...parsed, ladder: LADDER_VERSION, settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) } };
+    // 1Lvの差をそろえる(2026-12-28)前の挑戦は、相手が同じ強さになるように世界の基準Lvを移す。
+    if (parsed.ladder !== LADDER_VERSION && career.run?.settings) career.run.settings = evenWorldSettings(career.run.settings);
     if (career.run?.world?.members) link(career.run);
     else career.run = null;
     return career;

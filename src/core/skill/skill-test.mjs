@@ -26,7 +26,7 @@ export const ITEM_SLIP = 0.05;
 /** 出す問題を選ぶときに狙う、正解の見込み。5割より少しやさしくして、外し続けて萎えないようにする(G:4-1)。 */
 export const TARGET_SUCCESS = 0.65;
 const MIN_LEVEL = 0;
-const MAX_LEVEL = 49;
+const MAX_LEVEL = 50;
 const STEP = 0.25;
 const BAND_TAIL = 5;
 const POPULATION_MEAN = 15;

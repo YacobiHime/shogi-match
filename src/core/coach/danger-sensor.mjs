@@ -14,8 +14,8 @@ import { opponentOf, parseSfenState } from '../rules/piece-movement.mjs';
 export const SENSOR_MIN_GAIN = 200;
 /** 盤に輪を出す駒の数の上限。 */
 export const SENSOR_MAX_SQUARES = 3;
-/** 自動で付ける強さの上限(CPUのLv)。7級までの相手と指す人を、初心者として手伝う。 */
-export const SENSOR_AUTO_MAX_LEVEL = 18;
+/** 自動で付ける強さの上限(CPUのLv)。13級までの相手(2026-12-28に1Lvの差をそろえる前の7級と同じ強さ)と指す人を、初心者として手伝う。 */
+export const SENSOR_AUTO_MAX_LEVEL = 12;
 
 const PIECE_NAMES = Object.freeze({
   L: '香', N: '桂', S: '銀', G: '金', B: '角', R: '飛車',

@@ -12,7 +12,6 @@ import { RULE_BACKFIRE_LOSS } from './rule-play.mjs';
 import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } from '../../board/game-state';
 import { createRng } from '../events/ryuo/ryuo-random.mjs';
 import { CPU_STRENGTH_PRESETS, getStrengthSearchSettings, logicLevelOf } from './strength-settings.mjs';
-import { currentLevelFromV3 } from './level-ladder.mjs';
 import { applyCharacter, characterSituation } from '../world/player-character.mjs';
 import { canBlunder, chooseCpuMove, isBlunderChoice } from './cpu-move-choice.mjs';
 import { humanBlunderAllowance, noteHumanBlunder } from './human-model.mjs';
@@ -64,36 +63,32 @@ export function lightReading(settings) {
 }
 
 /**
- * 棋士のLvの強さ設定。Lv1〜49(大会の棋士にLv0はいない)。sourceが10以下のLvはロジックAIで指す。
+ * 棋士のLvの強さ設定。Lv1〜50(大会の棋士にLv0はいない)。sourceが10以下のLvはロジックAIで指す。
  * lightは観戦用の読み(主要キャラ以外どうしの対局)。
  * @param {{ level?: number | null }} player
  * @param {{ light?: boolean }} [options]
  */
 export function engineStrength(player, { light = false } = {}) {
-  const level = clamp(Math.round(Number(player?.level) || 1), 1, 49);
+  const level = clamp(Math.round(Number(player?.level) || 1), 1, 50);
   const preset = CPU_STRENGTH_PRESETS.find((entry) => entry.level === level) ?? CPU_STRENGTH_PRESETS.at(-1);
   const settings = grownStrength(getStrengthSearchSettings(preset.value));
   return { level, skill: preset.skill, settings: light ? lightReading(settings) : settings, logicLevel: logicLevelOf(preset.value) };
 }
 
 /**
- * CPU同士の自己対局で測った、Lvごとの強さ(L14を0とするレーティング。docs/design/tournament-relay-design.mdの20-6・20-9)。
- * fullは対局用の読み、lightは観戦用の読み(L30以下はほぼ同じ読みなので、同じ値。L34から上は、L22・L26・L30で尺度を合わせた測定値)。
- * lightのL49は、測定でほかに全勝して値が決まらなかったので、対局用のL46とL49のあいだに置いた見積もり。測り直したら、ここを差し替える。
- * 測定はLvの割り当てが2026-10-23の版(level-ladder.mjsのV3_SOURCES)のときのもの。強さはsourceで決まるので、
- * 表の点のLvを、同じsourceの今のLvへ引き直して使う(currentLevelFromV3。2026-11-13・2026-11-14にLv20〜47のsourceを直した。
- * docs/results/difficulty-calibration.md)。割り当てを直しても、この表は自動でついてくる。
+ * CPU同士の自己対局での、Lvごとの強さ(Lv1を0とするレーティング。docs/design/tournament-relay-design.mdの20-6・20-9)。
+ * fullは対局用の読み。2026-12-28に、Lv1〜50を1Lvあたり約73点の等しい間隔に割り当てた(docs/results/difficulty-calibration.mdの
+ * 「1Lvの差をそろえる」)ので、直線になる。
+ * lightは観戦用の読み(読む量が4分の1)。2026-10-22に測った、同じ強さのLvでのfullとの差を引いた見積もりで、今の割り当てでは測り直していない。
  */
-const V3_LEVEL_STRENGTH = Object.freeze({
-  full: [[14, 0], [18, 157], [22, 541], [26, 823], [30, 1043], [34, 1389], [38, 1542], [42, 1782], [46, 1882], [49, 2220]],
-  light: [[14, 0], [18, 157], [22, 541], [26, 823], [30, 1043], [34, 1130], [38, 1205], [42, 1423], [46, 1593], [49, 2000]],
-});
-const toCurrentLevels = (table) => Object.freeze(table.map(([level, strength]) => Object.freeze([Math.round(currentLevelFromV3(level) * 100) / 100, strength])));
+const FULL_STRENGTH_TOP = 3574;
+const fullStrength = (/** @type {number} */ level) => ((level - 1) * FULL_STRENGTH_TOP) / 49;
+const LIGHT_LOSS = Object.freeze([[1, 0], [24, 0], [36, 259], [39, 337], [42, 359], [47, 289], [50, 220]]);
 export const LEVEL_STRENGTH = Object.freeze({
-  full: toCurrentLevels(V3_LEVEL_STRENGTH.full),
-  light: toCurrentLevels(V3_LEVEL_STRENGTH.light),
+  full: Object.freeze([1, 50].map((level) => Object.freeze([level, fullStrength(level)]))),
+  light: Object.freeze(LIGHT_LOSS.map(([level, loss]) => Object.freeze([level, fullStrength(level) - loss]))),
 });
-/** 表の外(L14より下)の、1Lvあたりの強さ(段級位の表の間隔)。 */
+/** 表の外(Lv1より下)の、1Lvあたりの強さ(段級位の表の間隔)。 */
 const STRENGTH_PER_LEVEL_BELOW = 60;
 
 /** Lv(小数)の強さ。表の点を直線でつなぐ。 */
@@ -120,7 +115,7 @@ export function engineLevel(rating, world, { light = false, base = WORLD_BASE_RA
   const table = light ? LEVEL_STRENGTH.light : LEVEL_STRENGTH.full;
   const target = levelStrength(world, table) + (rating - base);
   let best = 1;
-  for (let level = 1; level <= 49; level += 1) {
+  for (let level = 1; level <= 50; level += 1) {
     if (Math.abs(levelStrength(level, table) - target) < Math.abs(levelStrength(best, table) - target)) best = level;
   }
   return best;
@@ -142,7 +137,7 @@ export function realGameSpec(spec, { world = null } = {}) {
   if (avatar || !Number.isFinite(world)) return base;
   // 羽音の勝ち上がり補正は外した(docs/design/hanane-rival-design.mdの13章)。羽音もレーティングのまま。
   const ratingOf = (player) => Number(player.rating) || 0;
-  // 本物の世界は、プレイヤーが当たるときと同じ段級位の強さのLv(天鷺善彦は藤井聡太並みのLv49)。ほかの世界は、強さの表で当て直す。
+  // 本物の世界は、プレイヤーが当たるときと同じ段級位の強さのLv(天鷺善彦は藤井聡太並みのLv50)。ほかの世界は、強さの表で当て直す。
   const levelOf = (player) => ({
     ...player,
     level: real ? realPlayerLevel(player, ratingOf(player)) : engineLevel(ratingOf(player), /** @type {number} */ (world), { light }),
@@ -150,7 +145,7 @@ export function realGameSpec(spec, { world = null } = {}) {
   return { ...base, black: levelOf(spec.black), white: levelOf(spec.white) };
 }
 
-/** 本物の世界で棋士が指すLv。天鷺善彦は、いつも藤井聡太並み(Lv49。読む量も最上位のまま)。 */
+/** 本物の世界で棋士が指すLv。天鷺善彦は、いつも藤井聡太並み(Lv50。読む量も最上位のまま)。 */
 export function realPlayerLevel(player, rating = Number(player?.rating) || 0) {
   if (player?.story === YOSHIHIKO) return MAX_CPU_LEVEL;
   return worldCpuLevel(rating, REAL_WORLD);
