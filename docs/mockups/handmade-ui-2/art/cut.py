@@ -70,7 +70,7 @@ def pix(im,who,cols,line_t=.36,face=None,legs=False):
             if tuple(out[y,x]) not in v and max(v.count(q) for q in v)>=3: out[y,x]=max(v,key=v.count)
     return Image.fromarray(out,'RGBA')
 def lines(im,who,col=C):
-    b,s,line,al=flat(im,who); e=np.zeros_like(line); 
+    b,s,line,al=flat(im,who); e=np.zeros_like(line);
     for ax in(0,1): e|=(np.roll(b,1,ax)!=b).any(-1)
     ed=al&~np.asarray(Image.fromarray(np.uint8(al)*255).filter(ImageFilter.MinFilter(5)),bool)
     m=(line&al)|ed; o=np.zeros(b.shape,'uint8')+np.array(col,'uint8'); return rgba(o,m)
@@ -100,6 +100,11 @@ if __name__=='__main__':
     def run(i): J[i][1]().save(J[i][0]+'.png')
     import multiprocessing as mp; mp.set_start_method("fork",force=True)
     with X(4) as x: list(x.map(run,range(len(J))))
+    # 背景の網点の駒と、版のかすれ
+    from PIL import ImageDraw
+    w,h=900,1300; i=Image.new('L',(w,h),0); ImageDraw.Draw(i).polygon([(w*.46,0),(w*.82,h*.13),(w,h),(0,h),(w*.12,h*.15)],fill=255)
+    m=(np.asarray(i)>128)&(dots(h,w,16)<np.linspace(.62,.2,h)[:,None]+.05); rgba(np.zeros((h,w,3),'uint8')+np.array(S,'uint8'),m).save('koma.png')
+    g=grain(600,600,7); q=np.zeros((600,600,4),'uint8'); q[...,3]=np.where(g>2.2,60,np.where(g>1.8,180,255)); Image.fromarray(q).save('ink.png')
     # 百花の髪の色ちがい
     for n,(a,b,c) in {'peach':(P,O,C),'pink':((250,170,170),(230,110,110),P)}.items():
         keep=MOMOKA[:6]; MOMOKA[:6]=[(q[0],a,(c if i>3 else b if q[2]==B else 0)) for i,q in enumerate(keep)]

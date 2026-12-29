@@ -50,7 +50,7 @@ class G:
 def tabs(g,y,w,cur,x0=30,k=3):
     names=['あそぶ','まなぶ','ホーム','しらべる','ノート']; ws=[len(n)*12*k for n in names]; gap=(w-2*x0-sum(ws))/4; x=x0
     for n,q in zip(names,ws):
-        on=n==cur; g.t(int(x),y,n,C if on else L,k); 
+        on=n==cur; g.t(int(x),y,n,C if on else L,k);
         if on: g.cuff(int(x),y+17*k,q)
         x+=q+gap
 def home():
@@ -87,7 +87,7 @@ def ryuo():
     g.arrow(40,40,6,C) if 0 else None
     g.t(36,46,'竜王戦',C,4,24); g.t(390,48,'6組',O); g.t(390,94,'準決勝',C)
     g.r(0,190,780,300,S); g.p('d-eye-hanane',0,190,10); g.r(0,490,780,20,N)
-    g.t(36,526,'天鷺羽音',C,4,20); g.t(400,560,'四段',L); 
+    g.t(36,526,'天鷺羽音',C,4,20); g.t(400,560,'四段',L);
     # 山の道: 星をたどる
     pts=[(110,1010),(240,950),(380,890),(520,810),(660,730)]
     for (a,b),(c,d) in zip(pts,pts[1:]):
