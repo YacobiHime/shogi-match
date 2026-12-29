@@ -34,6 +34,14 @@ describe('どの手を札にするか(docs/design/highlight-card-design.mdの2�
     expect(kinds(highlightCardsOf({ game: gameOf(), won: true, mate: { plies: 9, from: 93 }, notes: [{ kind: 'god', ply: 101 }] }))).toEqual([[101, ['god', 'mate']]]);
   });
 
+  it('羽生マジックは負けた対局でも残し、形勢が良くなった手まで再生する。見つけにくい最善手は、逆転より軽い', () => {
+    const [card] = highlightCardsOf({ game: gameOf({ moves: dummy(100) }), won: false, notes: [{ kind: 'magic', ply: 61, reveal: 70 }] });
+    expect(card).toMatchObject({ ply: 61, reasons: [{ kind: 'magic', reveal: 70 }] });
+    expect(replayRange(gameOf({ moves: dummy(100) }), card)).toMatchObject({ end: 71 });
+    expect(reasonView(card.reasons[0])).toMatchObject({ title: '羽生マジック', good: 'AIの読みでは損だったのに、70手目で形勢が良くなった' });
+    expect(reasonView({ kind: 'hard', how: 'sacrifice' })).toMatchObject({ title: '見つけにくい最善手', good: '駒を捨てるこの手が最善だった' });
+    expect(kinds(highlightCardsOf({ game: gameOf(), won: true, notes: [{ kind: 'reversal', ply: 61 }, { kind: 'hard', ply: 71, how: 'deep' }] }))).toEqual([[61, ['reversal']]]);
+  });
   it('負けた対局で残すのは神の一手だけ', () => {
     const cards = highlightCardsOf({
       game: gameOf({ moves: dummy(100) }), won: false, notes: [{ kind: 'reversal', ply: 61 }, { kind: 'god', ply: 71 }],

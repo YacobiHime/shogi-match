@@ -4,7 +4,8 @@ import {
 } from "../../core/progress/highlight-cards.mjs";
 import { finishingMate } from "../../core/match/mate-finish.mjs";
 
-type Note = { kind: "god" | "reversal"; ply: number; how?: string };
+type Note = { kind: "god" | "hard" | "magic" | "reversal"; ply: number; how?: string; reveal?: number };
+const NOTE_KINDS: readonly unknown[] = ["god", "hard", "magic", "reversal"];
 type FinishedGame = {
   /** 自分の1局として残す対局か(測る・習う・調べる対局と、途中の局面から指した対局は残さない)。 */
   own: boolean;
@@ -31,7 +32,7 @@ type FinishedGame = {
 
 /**
  * 名場面の札(docs/design/highlight-card-design.md)の、対局中の控えと終局の記録。
- * 神の一手と逆転は、やこび姫がほめたときに手数を控えておき、終局のときに残す札を決める(新しい読みはしない)。
+ * 神の一手・見つけにくい最善手・羽生マジック・逆転は、やこび姫がほめたときに手数を控えておき、終局のときに残す札を決める(新しい読みはしない)。
  */
 export function useHighlightCards(input: { storage: () => Storage | null; homeShown: () => boolean }) {
   const state = shallowRef(loadHighlights(input.storage()));
@@ -39,14 +40,15 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
   const saved = ref<string[]>([]);
   let notes: Note[] = [];
 
-  function note(kind: Note["kind"], ply: number, look?: { sacrifice?: boolean; ugly?: readonly unknown[] }) {
+  /** revealは、羽生マジックで形勢が良くなった手数。 */
+  function note(kind: Note["kind"], ply: number, look?: { sacrifice?: boolean; ugly?: readonly unknown[] } | null, reveal?: number) {
     notes = [...notes.filter((item) => item.ply !== ply || item.kind !== kind), {
-      kind, ply, how: look?.sacrifice ? "sacrifice" : look?.ugly?.length ? "ugly" : "deep",
+      kind, ply, how: look?.sacrifice ? "sacrifice" : look?.ugly?.length ? "ugly" : "deep", ...(reveal ? { reveal } : {}),
     }];
   }
   /** 待ったで消えた手の控えを消す。 */
   function trim(ply: number) {
-    notes = notes.filter((item) => item.ply <= ply);
+    notes = notes.filter((item) => (item.reveal ?? item.ply) <= ply);
   }
   function reset() {
     notes = [];
@@ -57,7 +59,7 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
   function restore(value: unknown, plies: number) {
     saved.value = [];
     notes = (Array.isArray(value) ? value : []).filter((item) => (
-      (item?.kind === "god" || item?.kind === "reversal") && Number.isInteger(item.ply) && item.ply >= 1 && item.ply <= plies
+      NOTE_KINDS.includes(item?.kind) && (item.kind !== "magic" || (Number.isInteger(item.reveal) && item.reveal <= plies)) && Number.isInteger(item.ply) && item.ply >= 1 && item.ply <= plies
     ));
   }
 

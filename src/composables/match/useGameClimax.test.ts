@@ -44,6 +44,19 @@ describe("対局中の山場", () => {
     expect(calls.reversal).toEqual([33, 41]);
     expect(climax.band.value).toBeNull();
   });
+  it("羽生マジック: 逆転の帯より先に出し、すぐあとの逆転の帯は重ねない(札には残す)。音と光は対局画面が出す", () => {
+    const { climax, game, calls, lose } = setup();
+    lose();
+    game.moves = Array.from({ length: 32 }, () => "7g7f");
+    climax.showMagic("☗9八角");
+    expect(climax.band.value).toMatchObject({ kind: "magic", lead: "☗9八角は", name: "羽生マジック", small: false });
+    expect(calls).toMatchObject({ glow: 0, chime: [] });
+    vi.advanceTimersByTime(1400);
+    climax.after(33, GOOD, false);
+    climax.showReversal(33, false);
+    expect(climax.band.value).toBeNull();
+    expect(calls.reversal).toEqual([33]);
+  });
   it("神の一手・助言なし・読み切り中・技の演出なしでは帯を出さず、逆転だけ控える", () => {
     for (const change of [{ tells: false }, { quiet: true }, { effect: "off" as const }, { live: false }, {}]) {
       const { climax, flags, calls, lose } = setup();

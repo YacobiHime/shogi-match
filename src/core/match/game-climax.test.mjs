@@ -43,6 +43,10 @@ describe('勝率の線と逆転', () => {
     expect(canShowClimax(back, 'reversal')).toBe(false);
     expect(canShowClimax(back, 'siege')).toBe(true);
     expect(canShowClimax({ ...back, shown: ['reversal', 'clock'] }, 'siege')).toBe(false);
+    // 羽生マジックは、数の上限とは別に1局に1回。
+    expect(canShowClimax({ ...back, shown: ['reversal', 'clock'] }, 'magic')).toBe(true);
+    expect(canShowClimax({ ...back, shown: ['magic'] }, 'magic')).toBe(false);
+    expect(canShowClimax({ ...back, shown: ['magic', 'clock'] }, 'reversal')).toBe(true);
   });
   it('保存から戻しても同じ。壊れた値は捨てる', () => {
     const state = { ...withRates([[20, 50], [30, 40]]), reversals: [31], clock: [29], shown: /** @type {('clock')[]} */ (['clock']), name: 'comeback' };

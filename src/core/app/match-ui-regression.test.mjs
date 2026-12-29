@@ -1270,6 +1270,20 @@ describe("match screen regressions", () => {
     expect(source.match(/data-result-highlight/g)).toHaveLength(2);
     expect(source.match(/v-if="highlights\.saved\.value\.length && !climax\.name\.value"/g)).toHaveLength(2);
   });
+  it("対局中の神の一手と羽生マジックは、悪手判定の読みを使い、CPUの探索の前に終える(docs/design/magic-move-design.mdの11章)", () => {
+    expect(source).toMatch(/void rareMoves\.read\(historyLength, moveJudgeBefore\.score\);/);
+    expect(source).toMatch(/judged = await judgePlayerMove\([\s\S]{0,700}?rareFind = await rareMoves\.judge\(playerMoveHistoryLength/);
+    // 神の一手を、評価値が下がっただけで悪手と言わない。閃きで指した手は神の一手にしない。
+    expect(source).toMatch(/if \(judged && scored && !rareFind\?\.god\) \{/);
+    expect(source).toMatch(/decided: moveFlair\.fromHint \|\| moveFlair\.trivial/);
+    // 明かすところ。札に残し、読み切り中は光と音を控え、保存する。
+    expect(source).toMatch(/reveal\(magic\) \{[\s\S]*?highlights\.note\("magic", magic\.ply, null, magic\.revealPly\);[\s\S]*?if \(!readOut\.quiet\.value\) \{[\s\S]*?climax\.showMagic\(label\);\s*showCoachAdvice\(magicReveal\([\s\S]*?persistMatchState\(\);/);
+    // 待った・始め直し・中断とリロードで、控えがずれない。
+    expect(source).toMatch(/rareMoves\.trim\(moveHistory\.length\);/);
+    expect(source).toMatch(/climax\.reset\(\);\s*rareMoves\.reset\(\);/);
+    expect(source).toMatch(/rare: rareMoves\.snapshot\(\) \}\)/);
+    expect(source).toMatch(/rareMoves\.restore\(tally\.rare, plies\);/);
+  });
   it("1局を画像にする窓は、押したときだけ読み込み、結果の窓の名前の行から開く(docs/design/highlight-card-design.mdの8章)", () => {
     expect(source).toContain('const ShareCardSheet = lazyScreen(() => import("../parts/ShareCardSheet.vue"));');
     expect(source.match(/<GameNameLine [^>]*@share="openShareCard" \/>/g)).toHaveLength(2);
@@ -1287,7 +1301,7 @@ describe("match screen regressions", () => {
     // 待った・始め直し・中断とリロードで、控えがずれない。
     expect(source).toMatch(/climax\.trim\(moveHistory\.length\);/);
     expect(source).toMatch(/readOut\.reset\(\);\s*climax\.reset\(\);/);
-    expect(source).toMatch(/climax: climax\.snapshot\(\) \}\)/);
+    expect(source).toMatch(/climax: climax\.snapshot\(\), rare/);
     expect(source).toMatch(/climax\.restore\(tally\.climax, plies\);/);
     // 神の一手には譲り、技の帯とは重ねない。
     expect(source).toMatch(/climax\.showReversal\(playerMoveHistoryLength, moveFeedback\?\.key === "praise-god-move"\);/);

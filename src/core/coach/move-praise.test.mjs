@@ -51,6 +51,18 @@ describe('classifyMoveQuality', () => {
     })?.kind).toBe('god');
   });
 
+  it('人の予測を使えるときは、強い人がまず選ばない最善手だけが神の一手。強い人でもあまり選ばない手は「見つけにくい最善手」、多くが選ぶ手は好手', () => {
+    const base = { move: '5c5d', deepCandidates: deep, shallowCandidates: [{ rank: 1, move: '7g7f', score: cp(300) }] };
+    const god = { probability: 0.0004, gain: 30, unseen: true };
+    expect(classifyMoveQuality({ ...base, human: { god, chance: 0.0004, score: cp(900) } })).toMatchObject({ kind: 'god', probability: 0.0004, score: cp(900) });
+    expect(classifyMoveQuality({ ...base, human: { god: null, chance: 0.1 } })?.kind).toBe('hard');
+    expect(classifyMoveQuality({ ...base, human: { god: null, chance: 0.9 } })?.kind).toBe('good');
+    // 予測が間に合わなかった手は、名前を甘くしない。
+    expect(classifyMoveQuality({ ...base, human: { god: null } })?.kind).toBe('good');
+    // 前の判定では神の一手にならない手(勝っている局面の▲5二銀など)も、予測で決められる。
+    expect(classifyMoveQuality({ move: '5c5d', human: { god } })?.kind).toBe('god');
+  });
+
   it('駒を取る・逃げるといった当たり前の手は、浅い読みで見落としても神の一手にしない', () => {
     expect(classifyMoveQuality({
       move: '5c5d',
@@ -170,6 +182,18 @@ describe('getMovePraise', () => {
     }
   });
 
+  it('人の予測で決めた神の一手は、どれくらい珍しいかを言う。勝っている局面で評価値が下がっても取り消さない', () => {
+    const praise = getMovePraise({ level: 'detailed', beforeScore: cp(4000), afterScore: cp(2500), quality: { kind: 'god', score: cp(2500), gap: 20, ugly: ['sacrifice'], probability: 0.0004, unseen: true } });
+    expect(praise.key).toBe('praise-god-move');
+    expect(coachPlainText(praise.text)).toContain('強い人でも、選ぶ人は1000人に1人もいない手。正に神の一手だよ！');
+    expect(praise.evalText).toBe('+2500');
+    expect(coachExpressionForText(praise.text)).toBe('neutral');
+  });
+  it('見つけにくい最善手は、神の一手と言わずにほめる', () => {
+    const praise = getMovePraise({ level: 'detailed', beforeScore: cp(900), afterScore: cp(900), quality: { kind: 'hard', score: cp(900), gap: 40 } });
+    expect(praise).toEqual({ key: 'praise-hard-move', text: '深く読まないと見えない最善手だよ！ よく見つけたね！' });
+    expect(coachExpressionForText(praise.text)).toBe('neutral');
+  });
   it('神の一手は評価値とルビ付きで伝える', () => {
     const praise = getMovePraise({ ...base, quality: { kind: 'god', score: cp(1234), gap: 800 } });
     expect(praise).toEqual({ key: 'praise-god-move', text: '評価値+1234、｜正《まさ》に神の一手だよ！', lead: '', evalText: '+1234' });

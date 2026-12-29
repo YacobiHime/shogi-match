@@ -277,6 +277,16 @@ export function getMoveJudgeSearchSettings(mobile = false) {
     : { nodes: 200000, maxTimeMs: 2000 };
 }
 
+/**
+ * 強い人がまず選ばない手を指したときだけ、人が指しそうな手と並べて読む(神の一手の判定。docs/design/magic-move-design.mdの11章)。
+ * 1局に1回あるかないかなので、悪手判定と同じく、相手の思考時間として読む。
+ */
+export function getRareMoveSearchSettings(mobile = false) {
+  return mobile
+    ? { nodes: 200000, maxTimeMs: 1500 }
+    : { nodes: 500000, maxTimeMs: 1500 };
+}
+
 /** 戦法完成後の自動3候補。メインスレッドを止めない短時間探索に限定する。 */
 export function getOpeningFollowupSearchSettings(mobile = false) {
   return mobile

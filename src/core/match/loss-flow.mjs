@@ -52,12 +52,13 @@ export function winFlow(rates) {
 }
 
 /**
- * 心に残る自分の手の駒の名前(「角」)。対局中に控えた神の一手と逆転の手から選ぶ(神の一手＞逆転。同じならあとの手)。なければ空。
+ * 心に残る自分の手の駒の名前(「角」)。対局中に控えた手から選ぶ(神の一手と羽生マジック＞逆転＞見つけにくい最善手。同じならあとの手)。なければ空。
  * @param {ReadonlyArray<{ ply: number, side: string, piece: string }>} moves gameFactsの手
  * @param {ReadonlyArray<{ kind: string, ply: number }>} notes 名場面の札の控え
  */
 export function keyMovePiece(moves, notes) {
-  const best = [...notes].sort((a, b) => Number(a.kind === 'god') - Number(b.kind === 'god') || a.ply - b.ply).at(-1);
+  const weight = (/** @type {string} */ kind) => (kind === 'god' || kind === 'magic' ? 2 : kind === 'hard' ? 0 : 1);
+  const best = [...notes].sort((a, b) => weight(a.kind) - weight(b.kind) || a.ply - b.ply).at(-1);
   const move = best && moves[best.ply - 1];
   return move?.side === 'user' ? PIECE_NAME[move.piece] ?? '' : '';
 }

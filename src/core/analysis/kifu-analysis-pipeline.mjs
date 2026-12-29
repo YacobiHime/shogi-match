@@ -7,11 +7,11 @@ import {
 } from "./kifu-analysis.mjs";
 import {
   GOD_HUMAN_PROBABILITY, GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP, STRONG_HUMAN_RATING,
-  capGodMoves, judgeGodMove, judgeGodMoveByHuman, moveContext, winRate,
+  capGodMoves, humanJudgeFrom, judgeGodMove, judgeGodMoveByHuman, moveContext, winRate,
 } from "../coach/god-move.mjs";
 import { HABU_MAGIC_LIMIT, HABU_MAGIC_NAME, MAGIC_LOOSE, judgeHabuMagic, magicShape } from "../coach/habu-magic.mjs";
 import { Position } from "tsshogi";
-import { enumerateLegalMoves, STANDARD_SFEN } from "../../board/game-state";
+import { enumerateLegalMoves } from "../../board/game-state";
 import { uglyMove } from "../coach/ugly-move.mjs";
 
 /** 指した手の文脈(当たり前の手・捨て駒)と、人の目に悪く見える手の種類(docs/design/magic-move-design.mdの4章)。 */
@@ -156,8 +156,6 @@ async function unlessCancelled(promise, isCancelled) {
   }
 }
 
-/** 予測を使わない序盤の手数(平手の初めから指した対局だけ)。定跡の珍しい手を、神の一手と呼ばないため。 */
-const HUMAN_OPENING_PLIES = 20;
 /** scanの浅い読みのぶれを見込んで、最善手との勝率の差がこれ以内の手を、神の一手の候補として予測にかける。 */
 const GOD_SCAN_MARGIN = 10;
 const GOD_SCAN_MIN_RATE = 30;
@@ -173,7 +171,7 @@ const humanChance = (results, ply) => results[ply - 1]?.human?.played;
 export function selectHumanPlies(steps, results, contexts) {
   const plies = new Set();
   const factsAt = (ply) => (ply < steps.length ? moveFacts(steps, results, ply) : null);
-  const from = steps[0]?.sfen === STANDARD_SFEN ? HUMAN_OPENING_PLIES + 1 : 1;
+  const from = humanJudgeFrom(steps[0]?.sfen ?? "");
   for (let ply = from; ply < steps.length; ply += 1) {
     const facts = factsAt(ply);
     if (!facts || contexts[ply]?.trivial) continue;
