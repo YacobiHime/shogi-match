@@ -489,7 +489,7 @@ describe('羽音から取った夜・羽音の挑戦を退けた夜(docs/design/
     expect(hananeBeatId({ kind: 'take', shape: 'plain', beats: 5, series: 2 })).toBe('pro-beat-hanane');
   });
 
-  it('台本: 羽音は慰めも応援も言わず、差し込みが残らず、物語のサブで読み直せる', () => {
+  it('台本: 羽音は他人事の応援を言わず、差し込みが残らず、物語のサブで読み直せる', () => {
     expect(sceneIds(/^pro-beat-hanane-(?!2$)/).length).toBeGreaterThanOrEqual(15);
     for (const id of sceneIds(/^pro-beat-hanane-(?!2$)/)) {
       expect(storyEpisode(`pro:${id}`)?.scene, id).toBe(id);
@@ -526,7 +526,7 @@ describe('羽音に取られた夜・羽音に挑んで届かなかった夜(doc
     expect(hananeLostId({ kind: 'miss', shape: 'plain', losses: 5, series: 4, missRun: 1 })).toBe('pro-lost-hanane-long');
   });
 
-  it('台本: 羽音は慰めも応援も言わず、百花は笑顔を使わず、差し込みが残らず、物語のサブで読み直せる', () => {
+  it('台本: 羽音は他人事の応援を言わず、百花は笑顔を使わず、差し込みが残らず、物語のサブで読み直せる', () => {
     expect(sceneIds(/^pro-lost-hanane-(?!2$)/).length).toBeGreaterThanOrEqual(15);
     for (const id of sceneIds(/^pro-lost-hanane-(?!2$)/)) {
       expect(storyEpisode(`pro:${id}`)?.scene, id).toBe(id);

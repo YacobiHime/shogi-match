@@ -79,8 +79,8 @@ summary: 放課後の空き教室で、羽音と少し話す。
 
 | id | 台本の名前 | 立ち絵 | 表情 | 口調のきまり |
 | --- | --- | --- | --- | --- |
-| `hanane` | 羽音・天鷺羽音 | あり | `neutral`（ふつう）・`smile`（笑顔）・`gentle`（やさしい）・`worried`（心配） | **敬語を使わない**（です・ます・ください・お願いします・ありがとうございます）。**「！」を使わない**。淡々としていて、「〜でしょ」「どう？」と問いかける。プレイヤーを`{name}`と呼び捨てにする（`docs/guide/characters.md`） |
-| `momoka` | 百花・桜乃百花 | あり | `neutral`（ふつう）・`wry`（苦笑い）・`worried`（心配） | 明るく、「！」を使う。プレイヤーを`{you}`と呼ぶ |
+| `hanane` | 羽音・天鷺羽音 | あり | `neutral`（ふつう）・`smile`（笑顔）・`gentle`（やさしい）・`worried`（心配） | `docs/guide/characters.md`を最優先。**敬語を使わない**（です・ます・ください・お願いします・ありがとうございます）。**「！」を使わない**。淡々としていて、「〜でしょ」「どう？」と問いかける。プレイヤーを`{name}`と呼び捨てにする。落ち込む相手には定型文の慰めではなく、不器用な話しかけ・飲み物・誘いなどで「もしかして慰めてくれているのか……？」と感じさせる寄り添い方をする（裏目に出ることもある。慰めを一切言わないわけではない） |
+| `momoka` | 百花・桜乃百花 | あり | `neutral`（ふつう）・`wry`（苦笑い）・`worried`（心配） | 明るく、「！」を使う。プレイヤーを`{you}`と呼び、羽音は呼び捨て（「羽音」。メインストーリー最序盤の「天鷺さん」だけは例外） |
 | `you` | あなた・プレイヤー | なし | `neutral` | プレイヤーの気持ちを決めつけないよう、台詞は少なめに |
 | `host` | 司会 | なし | `neutral` | 声だけ |
 | `narration` | （地の文。`: `で書く） | なし | `neutral` | 「{name}は〜」のように三人称で書く |
@@ -301,7 +301,7 @@ npm run novel-editor
 | `pro-defense-eve` | 防衛する番勝負の前夜 | プレイヤーは受けて立つ側 |
 | `pro-seal` | 二日制の1日目の夜（封じ手の夜）。`tie`互角・`lead`リード・`oute`あと1勝・`final`最終局・`kado`あと1敗・`defense`防衛戦 | 封じ手の中身の話はしない |
 | `pro-series`・`pro-title-lost`・`pro-first-title`・`pro-defense-streak`・`pro-eternal` | 番勝負のあとの夜。`sweep`ストレート・`comeback`逆転・`fullset`最終局まで・`collapse`逆転負け。最終局まで行った夜は、最終局の流れで分かれる（`pro-series-fullset-win`は`-close`終盤まで互角・`-turned`逆転勝ち・`-ahead`中盤からリード、`pro-series-close-loss`は`-close`・`-slipped`優勢から逆転負け・`-behind`中盤から苦しい。名前だけのものは分からないとき） | 番勝負の長さはタイトルで違うので「7局」「4局」と決めて書かない |
-| `pro-beat-hanane`・`pro-lost-hanane` | 羽音との番勝負に勝った夜・敗れた夜 | 羽音は慰めも応援も言わない。敗れた夜の百花は気づかう側 |
+| `pro-beat-hanane`・`pro-lost-hanane` | 羽音との番勝負に勝った夜・敗れた夜 | 相手が羽音なので他人事の応援はしない。敗れた相手には不器用ながら寄り添い、飲み物や誘いなどで元気づけようとする（裏目に出ることもある）。敗れた夜の百花は気づかう側 |
 | `pro-beat-yoshihiko`・`pro-lost-yoshihiko` | 善彦との番勝負のあとの夜 | 善彦は声だけ。丁寧語で、言い切らずに話す（「〜かなという気がします」）。羽音は娘として父の話をする |
 | `pro-slump`・`pro-hot-streak`・`pro-anniversary` | 連敗・連勝・節目の年の夜 | |
 
@@ -347,7 +347,7 @@ npm run novel-editor
 
 いまある台本の書き直しは`docs/guide/novel-rewrite-agent.md`の指示書を使います。新しい場面を頼むときは、次のとおりです。
 
-ほかのAIに頼むときは、この文書と、使う人物の設定（`docs/guide/characters.md`・`docs/guide/novel-reference.md`）を読ませてから、次のように頼みます。
+ほかのAIに頼むときは、この文書と、使う人物の設定（`docs/guide/characters.md`を最優先し、補助として`docs/guide/novel-reference.md`）を読ませてから、次のように頼みます。既存の台本を直すときは、元文の文体や内容にとらわれず白紙から大きく書き直してかまいません。
 
 ```
 docs/guide/novel-authoring-guide.md のきまりに従って、src/story/scenes/<id>.md に台本を書いてください。
