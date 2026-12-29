@@ -355,6 +355,54 @@ describe('番勝負のあとの夜を、指した内容で分ける(43章)', asy
     expect(seriesNightId({ kind: 'miss', shape: 'sweep', flow: 'close' })).toBe('pro-series-sweep-loss');
   });
 
+  it('羽音・善彦との最終局の夜も、最終局の流れで選ぶ。分からなければ接戦と言わない(44章)', async () => {
+    const { rivalFullsetId } = await import('./pro-year-story.mjs');
+    for (const [base, flows] of [
+      ...['hanane-take', 'hanane-defend', 'yoshihiko'].map((name) => [`pro-beat-${name}-fullset`, ['close', 'turned', 'ahead']]),
+      ...['hanane-lost', 'hanane-miss', 'yoshihiko'].map((name) => [`pro-lost-${name}-fullset`, ['close', 'slipped', 'behind']]),
+    ]) {
+      for (const flow of flows) {
+        expect(rivalFullsetId(base, flow)).toBe(`${base}-${flow}`);
+        expect(PRO_YEAR_SCENES[`${base}-${flow}`], `${base}-${flow}`).toBeTruthy();
+      }
+      expect(rivalFullsetId(base, '')).toBe(base);
+      expect(text(base), base).not.toMatch(/死闘|互角|優勢|逆転|ぎりぎり|わずか|一手ぶん|おかしくな/);
+    }
+    expect(rivalFullsetId('pro-lost-hanane-miss-first', 'close')).toBe('pro-lost-hanane-miss-first');
+  });
+
+  it('番勝負が最終局で決まると、羽音との夜がその流れの台本になる', () => {
+    for (const [last, flow, id] of [['win', 'ahead', 'pro-beat-hanane-take-fullset-ahead'], ['loss', 'behind', 'pro-lost-hanane-miss-fullset-behind'], ['loss', '', 'pro-lost-hanane-miss-fullset']]) {
+      let state = start();
+      let lead = null;
+      for (let step = 0; step < 400; step += 1) {
+        state = advanceToNextGame(state);
+        if (state.yearDone) break;
+        const series = state.pending.kind === 'finals' ? state.pending.series : null;
+        if (series && !lead) {
+          lead = [0, 0];
+          for (const player of Object.values(state.players)) if ([HANANE, YOSHIHIKO].includes(player.story)) player.story = '';
+          state.players[state.pending.opponentId].story = HANANE;
+          state.user.seriesLog = [{ event: 'other', opponentId: state.pending.opponentId, won: false, kind: 'miss' }, { event: 'other', opponentId: state.pending.opponentId, won: true, kind: 'take' }];
+          // 羽音がほかのタイトルも持っていることにする(無冠の夜にしない)。
+          const other = Object.keys(state.titles).find((title) => title !== state.games[state.pending.gameId].event);
+          state.titles[other] = state.pending.opponentId;
+        }
+        let outcome = 'win';
+        if (series) {
+          // 勝つときは先に、負けるときは後に、1局ずつ交互に星を分けて最終局へ。
+          const final = lead[0] === series.need - 1 && lead[1] === series.need - 1;
+          outcome = final ? last : (lead[0] + lead[1]) % 2 === (last === 'win' ? 0 : 1) ? 'win' : 'loss';
+          lead[outcome === 'win' ? 0 : 1] += 1;
+        }
+        state = clearProYearResults(recordProGame(state, outcome, { flow }).state);
+        if (state.user.seriesLog?.length > 2 && lead) break;
+      }
+      expect(state.user.seriesLog.at(-1).shape).toBe('fullset');
+      expect(state.sceneQueue.map((item) => item.id), id).toContain(id);
+    }
+  });
+
   it('心に残る手がある番勝負だけ、第何局のどの駒かを言う', () => {
     for (const id of KEY_MOVE_SCENES) {
       expect(keyMoveId(id, { game: 3, piece: '桂' })).toBe(`${id}-move`);

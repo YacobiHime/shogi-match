@@ -404,7 +404,11 @@ export const KEY_MOVE_SCENES = Object.freeze(['pro-lost-hanane-miss-3', 'pro-los
 export const keyMoveId = (id, keyMove) => (keyMove && KEY_MOVE_SCENES.includes(id) ? `${id}-move` : id);
 
 /** 最終局まで行った番勝負の夜は、最終局の流れで分ける(43章)。言い切れないときは、形勢に触れない台本。 */
+const WIN_FLOWS = ['close', 'turned', 'ahead'];
+const LOSS_FLOWS = ['close', 'slipped', 'behind'];
 const fullsetNight = (base, flows, flow) => (flows.includes(flow) ? `${base}-${flow}` : base);
+/** 羽音・善彦との番勝負が最終局まで行った夜も、同じ流れで分ける(44章)。ほかの夜のidはそのまま。 @param {string} id @param {string} flow 最後の1局の流れ */
+export const rivalFullsetId = (id, flow) => (id.endsWith('-fullset') ? fullsetNight(id, id.startsWith('pro-beat-') ? WIN_FLOWS : LOSS_FLOWS, flow) : id);
 
 /**
  * 番勝負のあとの夜(羽音・善彦が相手でないとき。31-3・32-3)。取ったとき、初タイトル・永世称号・連覇の節目の夜は別に積むのでnull。
@@ -420,14 +424,14 @@ export function seriesNightId({ kind, shape, special = false, longHeld = false, 
     if (shape === 'comeback') return 'pro-series-comeback-win';
     // 格上から取った(33-2)。
     if (gap >= UPSET_GAP) return 'pro-series-upset-win';
-    if (shape === 'fullset') return fullsetNight('pro-series-fullset-win', ['close', 'turned', 'ahead'], flow);
+    if (shape === 'fullset') return fullsetNight('pro-series-fullset-win', WIN_FLOWS, flow);
     return 'pro-series-win';
   }
   if (shape === 'sweep') return 'pro-series-sweep-loss';
   if (shape === 'collapse') return 'pro-series-collapse-loss';
   // 格下に取られた・届かなかった(33-2)。
   if (gap <= -UPSET_GAP) return 'pro-series-upset-loss';
-  const lostFullset = fullsetNight('pro-series-close-loss', ['close', 'slipped', 'behind'], flow);
+  const lostFullset = fullsetNight('pro-series-close-loss', LOSS_FLOWS, flow);
   if (kind === 'lost') {
     if (longHeld) return 'pro-title-lost-long';
     if (shape === 'fullset') return lostFullset;

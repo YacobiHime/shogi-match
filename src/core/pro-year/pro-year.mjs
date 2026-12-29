@@ -35,7 +35,7 @@ import {
   ETERNAL_RULES, applyTitleResult, crownsLabel, emptyTitleRecord, eternalProgress, eternalRuleText, isTitleWin, seriesStatusText,
   titleCoachLine, titleKind, titleResultText,
 } from './pro-title.mjs';
-import { hananeBeatId, hananeLostId, keyMoveId, isStreakSceneMark, yoshihikoBeatId, yoshihikoLostId, proYearRival, queueProYearScene, rivalRecordText, rivalResultText, careerYears, rotateScene, seriesNightId, seriesShape } from './pro-year-story.mjs';
+import { hananeBeatId, hananeLostId, keyMoveId, rivalFullsetId, isStreakSceneMark, yoshihikoBeatId, yoshihikoLostId, proYearRival, queueProYearScene, rivalRecordText, rivalResultText, careerYears, rotateScene, seriesNightId, seriesShape } from './pro-year-story.mjs';
 import {
   BOND_DEFS, BOND_MEET, BOND_ROLES, BOND_SMALL, addBond, bondLevel, bondNext, emptyBonds, hasPerk, markBondScene, peerPerk, pickPeople, roleOf,
 } from './pro-bonds.mjs';
@@ -938,6 +938,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
       streakWord = String(id.endsWith('-long') ? withRival.length + 1 : missRun);
       id = keyMoveId(id, keyMove);
     }
+    id = rivalFullsetId(id, flow);
     queueProYearScene(state, {
       key: `${id}:${event.id}:${state.fy}`,
       id,

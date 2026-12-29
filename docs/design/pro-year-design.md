@@ -1903,3 +1903,13 @@ Cをおすすめする理由は1つの仕組みで次の3つが解けるから�
 - 文章：`-close`と`-move`は外部のAIが前に書いた文のまま。ほかの8本も外部のAIが書いた（`docs/guide/novel-rewrite-agent.md`の組31）。
 - 確かめたこと：テスト（`loss-flow.test.mjs`・`pro-year-story.test.mjs`）、`npm test`・`npm run typecheck`・`npm run build`・`npm run novel:check`。
 - 未確認：実際の対局で、流れと手の見立てが手ざわりと合うか。心に残る手がどのくらいの割合で出るか。
+
+## 44. 羽音・善彦との最終局の夜も、最終局の流れで書き分ける（2026-12-29、実装・自動テスト済み）
+
+- ユーザーの依頼（2026-12-29）：「羽音・善彦との最終局の夜の台詞も同じ仕組みで直して。」
+- 直した理由：最終局が一方的でも、「最後の一手ぶんだけ、私が先だった」「どちらに転んでもおかしくなかった」と言っていた（D:3-1 したことに必ず返す）。
+- 決めたこと：最終局まで行った夜の6つの場面（羽音から取る`pro-beat-hanane-take-fullset`・羽音を退ける`-defend-fullset`・羽音に取られる`pro-lost-hanane-lost-fullset`・羽音に届かない`-miss-fullset`・善彦に勝つ`pro-beat-yoshihiko-fullset`・善彦に敗れる`pro-lost-yoshihiko-fullset`）を、43章と同じ流れで4本ずつに分ける。勝った夜は`-close`・`-turned`・`-ahead`、敗れた夜は`-close`・`-slipped`・`-behind`、言い切れないときは名前だけの台本で、形勢に触れない。
+- どの場面を選ぶかの順（はじめて・続けて・無冠などが先。34〜36章）は変えない。選んだ場面が`-fullset`のときだけ、`pro-year-story.mjs`の`rivalFullsetId`が流れの名前を足す。
+- 文章：前からの文は、接戦と言っている5本を`-close`に移し、羽音から取った夜の1本は形勢に触れていないので名前だけの台本のまま使う。ほかの18本は仮の文で、`docs/guide/novel-rewrite-agent.md`の組32で書いてもらう。
+- 確かめたこと：テスト（`pro-year-story.test.mjs`。最終局まで指して、その流れの台本が出ることも）、`npm test`・`npm run typecheck`・`npm run build`・`npm run novel:check`。
+- 未確認：実際の対局で、流れの見立てが手ざわりと合うか。
