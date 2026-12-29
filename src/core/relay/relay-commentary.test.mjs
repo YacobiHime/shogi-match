@@ -141,6 +141,8 @@ describe('createRelayScript', () => {
     // 言い回しは決めない(外部で書き直す)。珍しさと、AIも見落としたことを言うかだけを見る。
     const rarity = said.find(({ role, text }) => role === 'host' && text.includes('1000人に1人もいない'));
     expect(rarity.text).toContain('AI');
+    // 何の割合かが分かるように、選ぶ人の少なさだと言う。
+    expect(rarity.text).toMatch(/強い人.*選/);
     const seen = scriptFor(spec, moves, { evals, rare: { 6: { k: 'god', p: 0.0002 } } }).lines.find(({ text }) => text.includes('1000人に1人もいない'));
     expect(rarity.text.startsWith(seen.text)).toBe(true);
     expect(rarity.text.length).toBeGreaterThan(seen.text.length);

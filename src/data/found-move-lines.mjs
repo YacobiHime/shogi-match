@@ -2,7 +2,7 @@
 
 /** ほめる一言。1局のうちで同じ言葉を続けない。小さいスマホの吹き出し(2行)に収める。 */
 export const FIND_LINES = Object.freeze([
-  (/** @type {string} */ label) => `${label}、よく見つけたね！ なかなか気づけない好手だよ！`,
-  (/** @type {string} */ label) => `${label}が見えてたんだね！ 見落としやすい好手だよ！`,
-  (/** @type {string} */ label) => `${label}に気づくなんてすごい！ これ、いい手だよ！`,
+  (/** @type {string} */ label) => `${label}、すごい発見だね！ パッと目につかない好手だよ！`,
+  (/** @type {string} */ label) => `おおっ、${label}に目が届いたね！ 隠れた好手を見つけたよ！`,
+  (/** @type {string} */ label) => `${label}を選ぶなんてお見事！ 気づきにくい一手だったね！`,
 ]);
