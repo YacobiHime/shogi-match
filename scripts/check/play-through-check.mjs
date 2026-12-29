@@ -776,8 +776,13 @@ async function seeMyRelay(walk) {
 /** 自分の対局の中継で、名前の付いた手の解説・札・見どころを見る。棋譜は読み直しながら出るので、その手が来るまで待つ。 */
 async function seeNamedRelay(walk, ply, name) {
   await walk.tap('[data-my-relay]', { must: true, wait: 1500 });
+  await seeNamedMove(walk, ply, name);
+  await walk.tap('[data-relay-close]', { must: true, wait: 900 });
+}
+/** 開いている中継で、その手の札と解説を見る。sayは、解説の欄に出るはずの言葉。 */
+async function seeNamedMove(walk, ply, name, { place = name, say = name } = {}) {
   const ready = await walk.page.waitForFunction((at) => Number(document.querySelector('[data-relay-seek]')?.max) >= at, ply, { timeout: 90000 }).catch(() => null);
-  if (!ready) throw new Error(`中継の${name}: ${ply}手目まで来ない`);
+  if (!ready) throw new Error(`中継の${place}: ${ply}手目まで来ない`);
   await walk.page.evaluate((at) => {
     const seek = document.querySelector('[data-relay-seek]');
     seek.value = String(at);
@@ -787,12 +792,11 @@ async function seeNamedRelay(walk, ply, name) {
   const playing = await walk.page.evaluate(() => document.querySelector('[data-relay-play]')?.getAttribute('aria-pressed') === 'true');
   if (!playing) await walk.tap('[data-relay-play]', { must: true, wait: 0 });
   const card = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-card]')?.textContent.includes(word), name, { timeout: 30000 }).catch(() => null);
-  if (!card) walk.note(`中継の${name}`, '道 札が出ない');
-  await walk.see(`中継の${name}の札`);
-  const told = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-talk-scroll]')?.textContent.includes(word), name, { timeout: 20000 }).catch(() => null);
-  if (!told) walk.note(`中継の${name}`, '道 聞き手が名前を言わない');
-  await walk.see(`中継の${name}の解説`);
-  await walk.tap('[data-relay-close]', { must: true, wait: 900 });
+  if (!card) walk.note(`中継の${place}`, '道 札が出ない');
+  await walk.see(`中継の${place}の札`);
+  const told = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-talk-scroll]')?.textContent.includes(word), say, { timeout: 20000 }).catch(() => null);
+  if (!told) walk.note(`中継の${place}`, `道 解説に「${say}」が出ない`);
+  await walk.see(`中継の${place}の解説`);
 }
 
 /** 40手まで反則なく進む手順(同じ局面にならない)。勝負メシ(20手)と封じ手(41手目)の札を出すのに使う。 */
@@ -990,7 +994,7 @@ const ROUTES = {
     await seeBand(walk, 'magic', 30000);
     await walk.wait(1500);
     await walk.see('明かしたあと', { match: true });
-    const told = await walk.page.evaluate(() => ({ text: document.querySelector('.shogi-game')?.textContent.includes('は羽生マジック！'), marks: document.querySelectorAll('.square-mark--key').length }));
+    const told = await walk.page.evaluate(() => ({ text: document.querySelector('.shogi-game')?.querySelector('.shogi-game__dialogue')?.textContent.includes('羽生マジック'), marks: document.querySelectorAll('.square-mark--key').length }));
     if (!told.text) walk.note('羽生マジック', '道 やこび姫が明かしていない');
     if (told.marks !== 1) walk.note('羽生マジック', `道 指した駒の升の印が${told.marks}個`);
     const kept = (await walk.snapshotOf()).value;
@@ -1045,6 +1049,39 @@ const ROUTES = {
   },
 
   /**
+   * 中継の神の一手(1回目・2回目)と羽生マジックを、解説が羽音・善彦・ふつうの棋士の3人で見る(docs/design/magic-move-design.mdの13章)。
+   * めったに出ない場面なので、名前の付いた自分の対局を控えに入れておく。羽音の対局は善彦が、善彦の対局は羽音が解説する。
+   */
+  async 中継の名前の付いた手(walk) {
+    await seedPlayed(walk);
+    const moves = COMEBACK.white.moves.slice(0, 36);
+    const people = [
+      ['羽音', { id: 'yoshihiko', name: '天鷺善彦', dan: '九段', story: 'yoshihiko' }],
+      ['善彦', { id: 'hanane', name: '天鷺羽音', dan: '四段', story: 'hanane' }],
+      ['棋士', { id: 'check-opponent', name: '石田太郎', dan: '五段', story: null }],
+    ];
+    const games = people.map(([, opponent], index) => ({
+      id: `ryuo:${index + 1}`, at: index + 1, event: 'ryuo', eventText: '第1期竜王戦', label: '6組ランキング戦', venue: '', weight: 'plain', userColor: 'white',
+      user: { name: 'ひめ', dan: '四段', rating: 210 }, opponent: { rating: 900, level: null, kind: 'pro', age: null, character: null, repertoire: null, ...opponent },
+      winner: 'white', reason: 'resign', moves, times: moves.map(() => 2), mate: null,
+      rare: [{ ply: 18, k: 'god', p: 0.0004, u: 1 }, { ply: 24, k: 'god', p: 0.03 }, { ply: 31, k: 'magic', from: 30 }],
+    }));
+    await walk.page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [`${PREFIX}my-games:v1`, games]);
+    await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
+    await seeEntry(walk, 'ryuo');
+    for (const [index, [who]] of people.entries()) {
+      // 中継を閉じると、一覧へ戻る。
+      if (!await walk.has('[data-relay-list]')) await walk.tap('[data-relay-open]', { must: true, wait: 900 });
+      if (!await walk.has(`[data-relay-entry="mine:ryuo:${index + 1}"]`)) await walk.tap('[data-relay-section="mine"]', { must: true, wait: 500 });
+      await walk.tap(`[data-relay-entry="mine:ryuo:${index + 1}"]`, { must: true, wait: 1500 });
+      await seeNamedMove(walk, 18, '神の一手', { place: `${who}の神の一手` });
+      await seeNamedMove(walk, 24, '神の一手', { place: `${who}の2回目の神の一手`, say: '100人に3人' });
+      await seeNamedMove(walk, 31, '羽生マジック', { place: `${who}の羽生マジック` });
+      await walk.tap('[data-relay-close]', { must: true, wait: 900 });
+    }
+  },
+
+  /**
    * 対局中の神の一手。用語集の「羽生マジック」と同じ、NHK杯の5二銀を打つ局面で、読みと予測を本当に動かして確かめる。
    * PCの深さでは、ほかの手でも勝てると読まれて境目をまたぐので(docs/design/magic-move-design.mdの11-4)、出るはずとするのはスマホの大きさだけ。
    */
@@ -1077,17 +1114,27 @@ const ROUTES = {
     await walk.tap('.shogi-game__pregame-start', { must: true });
     await walk.wait(3200);
     const moves = '3i4h 8c8d 5i6h 5a5b 7g7f 5b4b 8h7g 3a3b 7i7h 2c2d 4i5h 3b2c 5g5f 1c1d 5f5e 4a3b 5e5d 3b3a 6h7i 5c5d 5h5i 5d5e 4h5g 3c3d 2h6h 5e5f 5g5f 6c6d 6g6f 8b5b 5i5h 5b5f 5h5g'.split(' ');
-    await walk.jump((saved) => ({ ...saved, startSfen: START_SFEN, moves, suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white', coachLevel: 'detailed' }));
-    walk.board = null;
-    // 指す前の読みは、相手が指したあとか待ったのあとに走る(飛んだ直後には走らない)。1往復先へ飛んで、待ったで戻す。
-    await walk.tap('=待った', { must: true, wait: 900 });
-    // 指す前の局面の読みと、予測の読み込みを待つ。
-    await walk.wait(9000);
-    await playUsi(walk, '5b5f');
-    const shown = await walk.page.waitForFunction((praise) => document.querySelector('.shogi-game')?.textContent.includes(praise), FIND_LINES[0]('☖5六飛'), { timeout: 15000 }).catch(() => null);
-    if (!shown) walk.note('気づきにくい好手', '道 ほめない');
-    await walk.see('気づきにくい好手', { match: true });
-    await myTurn(walk);
+    // 待ったの残りの回数を使い切らないよう、いつも始めの保存から飛ぶ。
+    const { value: first } = await walk.snapshotOf();
+    /** turn回目のほめ言葉を見る。前にほめた手は、控えに入れておく。 */
+    const seePraise = async (turn, place) => {
+      await walk.jump(() => ({
+        ...first, startSfen: START_SFEN, moves, suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white', coachLevel: 'detailed',
+        tally: { ...first.tally, rare: { reads: [], chances: [], magic: null, finds: [2, 4].slice(0, turn) } },
+      }));
+      walk.board = null;
+      // 指す前の読みは、相手が指したあとか待ったのあとに走る(飛んだ直後には走らない)。1往復先へ飛んで、待ったで戻す。
+      await walk.tap('=待った', { must: true, wait: 900 });
+      // 指す前の局面の読みと、予測の読み込みを待つ。
+      await walk.wait(9000);
+      await playUsi(walk, '5b5f');
+      const shown = await walk.page.waitForFunction((praise) => document.querySelector('.shogi-game')?.textContent.includes(praise), FIND_LINES[turn]('☖5六飛'), { timeout: 15000 }).catch(() => null);
+      if (!shown) walk.note(place, '道 ほめない');
+      await walk.see(place, { match: true });
+      await myTurn(walk);
+    };
+    // 1局のうちで言い方が変わる。最後に1回目の言葉を見て、控えを確かめる。
+    for (const turn of [1, 2, 0]) await seePraise(turn, turn ? `気づきにくい好手の${turn + 1}回目` : '気づきにくい好手');
     const finds = async () => JSON.stringify((await walk.snapshotOf()).value.tally?.rare?.finds);
     if (await finds() !== '[32]') walk.note('気づきにくい好手', `道 控えが違う ${await finds()}`);
     await walk.page.reload();

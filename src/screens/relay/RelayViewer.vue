@@ -2133,6 +2133,11 @@ onBeforeUnmount(() => {
   .shogi-game .relay__close-text { display: none; }
   .shogi-game .relay__chips { display: none; }
 }
+/* 幅の狭いスマホでは、名前の長い棋士の「天鷺善彦やや有利」が勝率の札にくっつくので、字と余白を詰める。 */
+@media (max-width: 380px) {
+  .shogi-game .relay__rate-name { padding-inline: 0.3rem; gap: 0.2rem; }
+  .shogi-game .relay__rate-verdict { font-size: 0.76rem; }
+}
 /*
  * 大盤解説会の帯がある札は、背の低い画面(スマホの横・小さなスマホ)では、問いとボタンの行をまとめ、いまの手の行まで重ねて全部見せる。
  * 高さは、重ねる段の高さに合わせる(札の中身で段が伸びると、盤が縮んで動くため)。
