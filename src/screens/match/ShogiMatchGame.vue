@@ -5009,6 +5009,7 @@ function saveOwnGame(matchResult: MatchResult) {
     opponent: ryuoOpponent.value ? { ...ryuoOpponent.value, id: game.opponentId } : { id: game.opponentId, name: "相手" },
     winner: matchResult.winner === Color.BLACK ? "black" : "white", reason: matchResult.reason === "checkmate" ? "mate" : "resign",
     moves, times, mate: finishMate.value ? { plies: finishMate.value.plies, from: finishMate.value.from } : null,
+    rare: highlights.named(),
   });
   saveMyGame(browserStorage(), record);
   lastOwnGame = record;

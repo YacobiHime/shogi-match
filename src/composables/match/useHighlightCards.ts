@@ -63,6 +63,11 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
     ));
   }
 
+  /** 自分の対局の中継に引き継ぐ、神の一手と羽生マジック(羽生マジックは、形勢が良くなった手のところ)。 */
+  const named = (): { ply: number; k: "god" | "magic"; from?: number }[] => notes.flatMap<{ ply: number; k: "god" | "magic"; from?: number }>(({ kind, ply, reveal }) => (
+    kind === "god" ? [{ ply, k: kind }] : kind === "magic" && reveal ? [{ ply: reveal, k: kind, from: ply }] : []
+  ));
+
   /** 終局したら札を残す。大会の節目が決まってから呼ぶ。 */
   function finish(match: FinishedGame) {
     saved.value = [];
@@ -91,5 +96,5 @@ export function useHighlightCards(input: { storage: () => Storage | null; homeSh
     if (shown) state.value = loadHighlights(input.storage());
   });
 
-  return { state, note, trim, reset, snapshot, restore, finish, saved, coverTopic };
+  return { state, note, trim, reset, snapshot, restore, named, finish, saved, coverTopic };
 }

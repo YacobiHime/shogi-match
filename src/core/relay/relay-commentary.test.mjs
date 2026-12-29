@@ -3,6 +3,7 @@ import { appendUsiMove, createGameRecord, enumerateLegalMoves, STANDARD_SFEN } f
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { resignStyleOf } from '../ai/resign-style.mjs';
 import { relaySeed, relayTimeControl, relayTimeline } from './relay-game.mjs';
+import { withRare } from './relay-rare.mjs';
 import {
   callName, createRelayScript, kingGuard, materialSwap, materialText, moveFacts, moveMeaning, moveTextOf, pvTextOf, relayAudience, relayCast,
 } from './relay-commentary.mjs';
@@ -74,11 +75,11 @@ describe('手の事実と表記', () => {
 });
 
 /** 決まった手順の棋譜から、台本を作る。 */
-function scriptFor(spec, moves, { evals = null, times = null, end = null } = {}) {
-  const cast = { id: 'c', name: '佐藤誠', dan: '九段', story: null, voice: 'polite' };
+function scriptFor(spec, moves, { evals = null, times = null, end = null, rare = {}, voice = 'polite' } = {}) {
+  const cast = { id: 'c', name: '佐藤誠', dan: '九段', story: null, voice };
   const script = createRelayScript({ spec, cast });
   const record = createGameRecord();
-  const entries = moves.map((move, index) => ({ move, eval: evals?.[index] ?? 0, pv: '', best: index === 5 ? '8c8d' : '', loss: index === 5 ? 600 : 0, time: times?.[index] ?? 60, mark: index === 5 ? 'error' : '' }));
+  const entries = moves.map((move, index) => withRare({ move, eval: evals?.[index] ?? 0, pv: '', best: index === 5 ? '8c8d' : '', loss: index === 5 ? 600 : 0, time: times?.[index] ?? 60, mark: index === 5 ? 'error' : '' }, rare[index + 1]));
   const timeline = relayTimeline({ entries }, relayTimeControl({ event: spec.event, kind: spec.kind }));
   let previousEval = 40;
   entries.forEach((entry, index) => {
@@ -131,6 +132,45 @@ describe('createRelayScript', () => {
     expect(swing.some(({ text }) => /AIの推奨は△8四歩/.test(text) && /疑問手|痛い一手/.test(text))).toBe(true);
     expect(swing.some(({ text }) => /勝率が/.test(text))).toBe(true);
     expect(script.lines.every(({ text }) => !/ひどい|大悪手|ミス/.test(text))).toBe(true);
+  });
+
+  it('神の一手は、名前と珍しさを言い、疑問手とは言わない(magic-move-design.mdの13章)', () => {
+    const script = scriptFor(spec, moves, { evals, rare: { 6: { k: 'god', p: 0.0002, u: 1 } } });
+    const said = script.lines.filter(({ at }) => at === 6);
+    expect(said.some(({ role, text }) => role === 'commentator' && text.includes('△3三角') && text.includes('神の一手'))).toBe(true);
+    expect(said.find(({ role, text }) => role === 'host' && /強い人でも/.test(text)).text).toBe('強い人でも、選ぶ人は1000人に1人もいない手なんだって！ AIも、軽く読んだだけだと見落としたよ！');
+    expect(said.every(({ text }) => !/疑問手|痛い|推奨/.test(text))).toBe(true);
+    expect(script.cards.filter(({ at }) => at === 6)).toContainEqual({ at: 6, when: 'move', kind: 'trait', tier: 'gold', title: '鈴木蓮『神の一手』', text: '△3三角' });
+    // 名前は、その手より前では言わない。
+    expect(script.lines.some(({ at, text }) => at < 6 && /神の一手/.test(text))).toBe(false);
+    // 自分の対局の中継では、確率がないので珍しさを数で言わない。2回目は言い方を替える。
+    const mine = scriptFor(spec, moves, { evals, rare: { 4: { k: 'god' }, 6: { k: 'god' } } });
+    expect(mine.lines.some(({ text }) => /強い人でも|NaN|undefined/.test(text))).toBe(false);
+    expect(mine.lines.some(({ at, text }) => at === 6 && /またしても神の一手/.test(text))).toBe(true);
+  });
+
+  it('羽生マジックは、形勢が良くなった手で、前の手の名前を言って明かす。間違えた側を責めない', () => {
+    const rare = { 6: { k: 'magic', from: 5, p: 0.004 } };
+    const script = scriptFor(spec, moves, { evals, rare });
+    const told = script.lines.filter(({ text }) => /羽生マジック|損な手/.test(text));
+    expect(told.map(({ at }) => at)).toEqual([6, 6]);
+    expect(told[0].text).toBe('さっきの▲2五歩、AIの読みでは損な手でした。それなのに、形勢は中村さんに傾いています。');
+    expect(script.cards.some(({ at, title, text }) => at === 6 && title === '中村大輔『羽生マジック』' && text.includes('▲2五歩'))).toBe(true);
+    expect(script.lines.every(({ text }) => !/ひどい|大悪手|ミス/.test(text))).toBe(true);
+    expect(script.comments.every(({ text }) => !/[{}]/.test(text))).toBe(true);
+  });
+
+  it('羽音と善彦も、神の一手と羽生マジックを自分の口調で言う', () => {
+    for (let index = 0; index < 8; index += 1) {
+      const key = `rare:${index}`;
+      const rare = { 4: { k: 'god', p: 0.004 }, 6: { k: 'magic', from: 5, p: 0.004 } };
+      const said = (voice) => scriptFor({ ...spec, key, seed: relaySeed(key) }, moves, { evals, rare, voice }).lines
+        .filter(({ role, text }) => role === 'commentator' && /神の一手|さっきの|効いて/.test(text)).map(({ text }) => text);
+      expect(said('hanane').length).toBeGreaterThanOrEqual(2);
+      expect(said('hanane').every((text) => !/です|ます|！|!/.test(text))).toBe(true);
+      expect(said('yoshihiko').length).toBeGreaterThanOrEqual(2);
+      expect(said('yoshihiko').every((text) => !/！|!/.test(text))).toBe(true);
+    }
   });
 
   it('長考・休憩・投了を、時間と結果から言う', () => {

@@ -323,6 +323,16 @@ describe('指し終えた棋譜を読み直す(自分の対局の中継。docs/d
     expect(game.end).toEqual({ winner: 'white', reason: 'resign', plies: 10 });
   });
 
+  it('対局中に付いた神の一手と羽生マジックの名前を引き継ぐ。神の一手は疑問手にしない', async () => {
+    const engine = fakeSearch();
+    const moves = await kifuOf(engine.search);
+    const rare = [{ ply: 6, k: 'god' }, { ply: 9, k: 'magic', from: 8 }];
+    const { entries } = await replayKifuGame({ spec: specOf({ key: 'mine:ryuo:3', kifu: { moves, times: [], reason: 'resign', rare } }), search: engine.search });
+    expect(entries[5]).toMatchObject({ mark: '', loss: 0, best: '', rare: { k: 'god' } });
+    expect(entries[8].rare).toEqual({ k: 'magic', from: 8 });
+    expect(entries.filter((entry) => entry.rare)).toHaveLength(2);
+  });
+
   it('詰みで終わった棋譜は詰み、止めたらnull', async () => {
     const engine = fakeSearch();
     const moves = await kifuOf(engine.search, { length: 4 });

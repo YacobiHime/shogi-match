@@ -22,15 +22,16 @@ function playerCopy(player, fallback) {
 
 /**
  * 残す1局。userColorはプレイヤーの側、winnerは勝った側、reasonは終わり方(詰み・投了)。
- * timesは各手の考えた時間(秒)。足りない分は1秒にする。
+ * timesは各手の考えた時間(秒)。足りない分は1秒にする。rareは、対局中に付いた神の一手と羽生マジック(中継の解説が同じ名前で呼ぶ)。
  * @param {{
  *   at: number, event: string, eventText?: string, label?: string, venue?: string, weight?: string,
  *   userColor: 'black' | 'white', user: { name: string, dan?: string, rating?: number }, opponent: any,
  *   winner: 'black' | 'white', reason: 'mate' | 'resign', moves: string[], times?: number[], mate?: { plies: number, from: number } | null,
+ *   rare?: { ply: number, k: 'god' | 'magic', from?: number }[],
  * }} input
  */
 export function myGameRecord({
-  at, event, eventText = '', label = '', venue = '', weight = 'plain', userColor, user, opponent, winner, reason, moves, times = [], mate = null,
+  at, event, eventText = '', label = '', venue = '', weight = 'plain', userColor, user, opponent, winner, reason, moves, times = [], mate = null, rare = [],
 }) {
   const seconds = moves.map((_, index) => {
     const value = Math.round(Number(times[index]));
@@ -42,6 +43,7 @@ export function myGameRecord({
     opponent: playerCopy(opponent, { id: 'opponent', name: '相手' }),
     winner, reason: reason === 'mate' ? 'mate' : 'resign', moves: [...moves], times: seconds,
     mate: mate && Number.isFinite(mate.plies) ? { plies: mate.plies, from: mate.from } : null,
+    ...(rare.length ? { rare } : {}),
   };
 }
 
@@ -89,6 +91,6 @@ export function myRelaySpec(game) {
     black, white, winner: game.winner, openings: { black: null, white: null }, castles: { black: null, white: null },
     story: null, how: 'ending',
     tags: { rival: false, father: false, oshi: false, next: false, self: false, mine: true, current: false },
-    kifu: { moves: game.moves, times: game.times, reason: game.reason }, mate: game.mate, at: game.at,
+    kifu: { moves: game.moves, times: game.times, reason: game.reason, ...(Array.isArray(game.rare) ? { rare: game.rare } : {}) }, mate: game.mate, at: game.at,
   };
 }

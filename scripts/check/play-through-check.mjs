@@ -772,6 +772,28 @@ async function seeMyRelay(walk) {
   await walk.see('中継を閉じた');
 }
 
+/** 自分の対局の中継で、名前の付いた手の解説・札・見どころを見る。棋譜は読み直しながら出るので、その手が来るまで待つ。 */
+async function seeNamedRelay(walk, ply, name) {
+  await walk.tap('[data-my-relay]', { must: true, wait: 1500 });
+  const ready = await walk.page.waitForFunction((at) => Number(document.querySelector('[data-relay-seek]')?.max) >= at, ply, { timeout: 90000 }).catch(() => null);
+  if (!ready) throw new Error(`中継の${name}: ${ply}手目まで来ない`);
+  await walk.page.evaluate((at) => {
+    const seek = document.querySelector('[data-relay-seek]');
+    seek.value = String(at);
+    seek.dispatchEvent(new Event('input', { bubbles: true }));
+  }, ply - 1);
+  // 前の手から再生して、その手の札が出るのを待つ。
+  const playing = await walk.page.evaluate(() => document.querySelector('[data-relay-play]')?.getAttribute('aria-pressed') === 'true');
+  if (!playing) await walk.tap('[data-relay-play]', { must: true, wait: 0 });
+  const card = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-card]')?.textContent.includes(word), name, { timeout: 30000 }).catch(() => null);
+  if (!card) walk.note(`中継の${name}`, '道 札が出ない');
+  await walk.see(`中継の${name}の札`);
+  const told = await walk.page.waitForFunction((word) => document.querySelector('[data-relay]')?.textContent.includes(`${word}だ`), name, { timeout: 20000 }).catch(() => null);
+  if (!told) walk.note(`中継の${name}`, '道 聞き手が名前を言わない');
+  await walk.see(`中継の${name}の解説`);
+  await walk.tap('[data-relay-close]', { must: true, wait: 900 });
+}
+
 /** 40手まで反則なく進む手順(同じ局面にならない)。勝負メシ(20手)と封じ手(41手目)の札を出すのに使う。 */
 const QUIET_MOVES = '6g6f 4c4d 9g9f 9c9d 1g1f 1c1d 7g7f 3c3d 5g5f 5c5d 4g4f 6c6d 3g3f 7c7d 7i7h 3a3b 7h6g 3b4c 3i4h 7a6b 4h4g 6b6c 6i7h 4a3b 4i5h 6a5b 5i6h 5a4b 6h6i 4b3a 6i7i 8a7c 2i3g 9a9b 8g8f 2a3c 9i9h 1a1b 1i1h 2c2d 2h2i 8c8d 8h7g'.split(' ');
 const START_SFEN = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
@@ -1001,7 +1023,7 @@ const ROUTES = {
     }
   },
 
-  /** 大会で羽生マジックを明かしたあとの、相手の一言(8章)。 */
+  /** 大会で羽生マジックを明かしたあとの、相手の一言(8章)。終局のあと、自分の対局の中継でも同じ名前で明かす(magic-move-design.mdの13章)。 */
   async 大会の羽生マジック(walk) {
     await seedPlayed(walk);
     await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
@@ -1015,6 +1037,10 @@ const ROUTES = {
     if (!spoke) walk.note('羽生マジックの一言', '道 相手が話さない');
     await walk.wait(250);
     await walk.see('羽生マジックの一言', { match: true });
+    const reveal = (await walk.snapshotOf()).value.moves.length;
+    await resign(walk);
+    await seeResult(walk);
+    await seeNamedRelay(walk, reveal, '羽生マジック');
   },
 
   /**

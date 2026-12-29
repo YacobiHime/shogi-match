@@ -13,6 +13,7 @@ import {
 import { pieceAt } from '../rules/sfen-piece.mjs';
 import { detectTesuji, TESUJI_NAMES } from '../coach/move-tesuji.mjs';
 import { formatHintMove } from '../coach/match-assists.mjs';
+import { rarityText } from '../coach/habu-magic.mjs';
 import { appendUsiMove, createGameRecord } from '../../board/game-state';
 import { mateStreak } from '../match/mate-finish.mjs';
 import { attackStyleLabel, isGoldTrait, traitById, traitLabel } from '../world/player-character.mjs';
@@ -248,6 +249,9 @@ const VIEWER = Object.freeze({
   byoyomiOn: ['30秒…', '40秒', '50秒…', '1、2、3…', '早く早く', 'ドキドキする', '秒読みの中でよく指す'],
   swing: ['あれ？', '形勢動いた？', '勝率が…', 'えっ', 'これは痛い？', 'ガクッときた', 'あっ'],
   only: ['すごい', 'うますぎる', 'これは見えない', '!!', '神の一手？', 'さすが', 'これほんとどうやってんだ？ｗ'],
+  // 神の一手と羽生マジック(docs/design/magic-move-design.mdの13章)。
+  godMove: ['神の一手きたー', 'これが神の一手か', '鳥肌たった', '見えるわけないｗ', '今の見た？', 'なんでこの手が見えるの', '歴史的瞬間', 'これは語り継がれる'],
+  magicMove: ['羽生マジックきたー', 'これが羽生マジックか', 'あの手がここで効くの？', '{move}、そういうことか', 'マジックだｗｗ', 'さっき損って言われてたのに', 'タネも仕掛けもありません', '何が起きた'],
   ending: ['終盤だ', '詰む？', '詰まない？', '手に汗にぎる', 'どっちだ', '見てられない'],
   winning: ['決まった？', 'これは寄った', 'もう勝ちかな', '受けがない？'],
   resign: ['投了', 'ありがとうございました', '8888888', 'おつかれさま', '名局だった', '888'],
@@ -553,7 +557,7 @@ const NEWBIE = Object.freeze({
 /** コメントの書き手の種類(色を決める)。 */
 const POOL_KIND = Object.freeze({
   start: 'hype', opening: 'theory', formation: 'theory', castle: 'theory', capture: 'play', major: 'play', bishop: 'play', check: 'play',
-  promote: 'play', longThink: 'clock', byoyomi: 'clock', byoyomiOn: 'clock', swing: 'hype', only: 'hype', ending: 'hype', winning: 'hype', resign: 'hype',
+  promote: 'play', longThink: 'clock', byoyomi: 'clock', byoyomiOn: 'clock', swing: 'hype', only: 'hype', ending: 'hype', winning: 'hype', resign: 'hype', godMove: 'hype', magicMove: 'hype',
   winner: 'cheer', lunch: 'neta', dinner: 'neta', seal: 'neta', idle: 'idle', rival: 'cheer', father: 'cheer', oshi: 'cheer', cheer: 'cheer',
   title: 'hype', play: 'play', drop: 'play', predict: 'predict', predictHit: 'predict', predictMiss: 'predict', ai: 'ai', aiEven: 'ai',
   aiBest: 'ai', battleKind: 'theory', castles: 'theory', specialty: 'theory', theory: 'theory', clock: 'clock', clockGap: 'clock', fast: 'clock',
@@ -590,6 +594,7 @@ const POOL_KIND = Object.freeze({
  */
 const UNDER = Object.freeze({
   god: ['神の一手！'],
+  magic: ['羽生マジック！'],
   judge: ['結論：非常に良かった'],
   bishop: ['角「ちょっと本気だすわ」'],
   sasshi: ['あー（察し）', 'あー（？）'],
@@ -1136,6 +1141,8 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
   }
 
   let previousUsi = '';
+  /** 各手の表記(手数-1の位置。羽生マジックを明かすとき、前の手の名前を言う。離れた手なので「同角」とは書かない)。 */
+  const moveTexts = [];
   /** 各手のあとに王手だったか(手数-1の位置)と、詰みで終わったときの寄せの手数。 */
   const checks = [];
   let endMate = 0;
@@ -1181,7 +1188,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
   /**
    * 1手を足す。
    * @param {{
-   *   index: number, entry: { move: string, eval: number, pv: string, best: string, loss: number, time: number, mark: string },
+   *   index: number, entry: { move: string, eval: number, pv: string, best: string, loss: number, time: number, mark: string, rare?: import('./relay-rare.mjs').RelayRare },
    *   previousEval: number, sfenBefore: string, sfenAfter: string,
    *   before: { remaining: { black: number, white: number }, byoyomi: { black: boolean, white: boolean }, clock?: number, day?: number },
    *   after: { remaining: { black: number, white: number }, byoyomi: { black: boolean, white: boolean }, clock: number, day: number, breaks: { kind: string, from: number, to: number, day: number }[] },
@@ -1196,6 +1203,8 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     checks[index] = givesCheck(sfenAfter);
     const facts = moveFacts(sfenBefore, entry.move);
     const text = moveTextOf(sfenBefore, entry.move, previousUsi);
+    moveTexts[index] = moveTextOf(sfenBefore, entry.move);
+    const rare = entry.rare ?? null;
     const rateBefore = blackWinRate(previousEval);
     const rateAfter = blackWinRate(entry.eval);
     const moverRate = (rate) => (side === 'black' ? rate : 1 - rate);
@@ -1581,7 +1590,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (entry.time <= 15 && at > 30 && at <= plan.middleEnd && rng.next() < 0.05 * density) comment(at, 'move', 'fast', { name: shortName(side) });
 
     // 形勢が動いた(分かれ目の手)。AIの推奨手と勝率の動きを添える。指した人を責めない。
-    if ((entry.mark === 'error' || entry.mark === 'decisive' || swing <= -SWING) && entry.best) {
+    if (rare?.k !== 'god' && (entry.mark === 'error' || entry.mark === 'decisive' || swing <= -SWING) && entry.best) {
       const bestText = moveTextOf(sfenBefore, entry.best, previousUsi);
       const heavy = entry.loss >= 500 || swing <= -0.25;
       const collapse = entry.mark === 'decisive' && has(players[side], 'endgame-collapse') && at > plan.middleEnd;
@@ -1647,8 +1656,39 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       pendingRegret = null;
     }
 
+    // 神の一手(magic-move-design.mdの13章)。名前と、どれくらい珍しい手かを言う。
+    if (rare?.k === 'god') {
+      const again = !once('god-move');
+      line(at, 'move', 'commentator', speak(cast, again ? `${text}。またしても神の一手です。` : `${text}……。これは、神の一手ですね。`,
+        again ? `${text}。また神の一手だね。` : ha(`${text}……。これ、神の一手だね。`, `${text}か。……神の一手だよ。私にも見えてなかった。`),
+        again ? `${text}。いやぁ、また、神の一手ですね。えぇ。` : yo(`……いやぁ、これは。${text}。まあ、神の一手、と言っていいんじゃないかなと思います。`, `あぁ～、${text}ですか。これは、あの、ちょっと指せないですよ。神の一手ですね。`)));
+      line(at, 'move', 'host', Number.isFinite(rare.p)
+        ? `強い人でも、選ぶ人は${rarityText(rare.p)}手なんだって！${rare.u ? ' AIも、軽く読んだだけだと見落としたよ！' : ''}`
+        : 'こんな手が見えるなんて、すごいね！');
+      comment(at, 'move', 'godMove', {}, 3, 'gold');
+      under(at, 'god');
+      maybe(0.45, at, 'move', 'roomOnly');
+      maybe(0.5, at, 'move', 'overseasWow');
+      hype(at, 2, 'gold');
+      cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[side].name}『神の一手』`, text });
+    }
+    // 羽生マジック。損に見えた手のときは何も予告せず、相手がつい間違えて形勢が良くなったこの手で明かす。間違えた側のことは言わない。
+    if (rare?.k === 'magic' && moveTexts[rare.from - 1]) {
+      const maker = other(side);
+      const trick = moveTexts[rare.from - 1];
+      line(at, 'move', 'commentator', speak(cast, `さっきの${trick}、AIの読みでは損な手でした。それなのに、形勢は${call(maker)}に傾いています。`,
+        ha(`さっきの${trick}、読みの上では損な手なんだけどね。気づいたら、${call(maker)}が良くなってる。`, `${trick}が効いてるね。損な手のはずなのに、不思議だよ。`),
+        yo(`あの、さっきの${trick}なんですけど。AIは損だと言ってたんですよね。……まあ、でも、${call(maker)}が良くなってるんですよ。`, `いやぁ、さっきの${trick}が、まあ、効いてるんですよね。損な手のはずなんですけど。えぇ。`)));
+      line(at, 'move', 'host', '損な手なのに形勢が良くなる……羽生マジックだ！');
+      comment(at, 'move', 'magicMove', { move: bareMove(trick) }, 3, 'gold');
+      under(at, 'magic');
+      maybe(0.45, at, 'move', 'overseasWow');
+      hype(at, 2, 'gold');
+      cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[maker].name}『羽生マジック』`, text: `損に見えた${trick}が効いた` });
+    }
+
     // 鋭い一手。
-    if (entry.mark === 'only' && onlyCount < ONLY_LIMIT && at >= 20) {
+    if (rare?.k !== 'god' && entry.mark === 'only' && onlyCount < ONLY_LIMIT && at >= 20) {
       onlyCount += 1;
       line(at, 'move', 'commentator', speak(cast, `${text}、お見事な一手です。ここはこの一手しかありませんでした。`, ha(`${text}。へえ、これしかないんだ。`, `${text}……。見えてたならすごいね。`),
         yo('……いやぁ、これは。まあ、これしか無いんですけど、なかなか指せない手だと思います。', `あぁ～、${text}。えぇ、ええ。これは、凄いですね。`)));
@@ -1937,7 +1977,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         maybe(0.3, at, 'move', 'nanda', { move: bare });
         if (ending) maybe(0.3, at, 'move', 'hmm');
       }
-      if (entry.mark === 'only') maybe(0.4, at, 'move', 'miseru');
+      if (entry.mark === 'only' && !rare) maybe(0.4, at, 'move', 'miseru');
 
       // 悪手の種類(打った手・手番を渡した手)、秒読みのミス。
       if (entry.mark === 'error' || entry.mark === 'decisive') {

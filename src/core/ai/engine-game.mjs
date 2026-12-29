@@ -26,6 +26,7 @@ import {
 } from '../relay/relay-game.mjs';
 import { winRate } from './move-selection.mjs';
 import { createFormationState, detectFormationSnapshot, formationMove, updateFormationState } from '../opening/formation-tracker.mjs';
+import { createRelayRare, withRare } from '../relay/relay-rare.mjs';
 import { packRelayGame, unpackRelayGame } from '../relay/relay-store.mjs';
 import { HANANE, YOSHIHIKO } from '../events/ryuo/ryuo-story.mjs';
 import { MAX_CPU_LEVEL, REAL_WORLD, WORLD_BASE_RATING, isRealWorld, worldCpuLevel } from '../events/ryuo/ryuo-strength.mjs';
@@ -185,11 +186,12 @@ export function shouldEngineResign({ ply, best, lastValue, style = resignStyleBy
  *   isCancelled?: () => boolean,
  *   resume?: import('../relay/relay-game.mjs').RelayMoveEntry[],
  *   predict?: Parameters<typeof tryHumanMove>[0]['predict'],
+ *   onRareWork?: (kind: 'predict' | 'read') => void,
  *   think?: (request: { sfen: string, levels: Record<string, number>, planMove: string | null, seed: number, budgetMs?: number, lastMove?: string | null, era?: string | null, rules?: { id: string, good: boolean, keys: string[], w: number }[] | null, history?: string[], magic?: number, ply?: number }) => Promise<any>,
  * }} options
  * @returns {Promise<import('../relay/relay-game.mjs').RelayGame | null>} 止めたらnull
  */
-export async function playEngineGame({ spec, search: baseSearch, formationMaster = null, onMove = () => {}, isCancelled = () => false, resume = [], think = thinkHere, predict = null }) {
+export async function playEngineGame({ spec, search: baseSearch, formationMaster = null, onMove = () => {}, isCancelled = () => false, resume = [], think = thinkHere, predict = null, onRareWork }) {
   // 駒落ちの局(spec.sfen。docs/design/disciple-mode-design.mdの37章)は、その局面から指す。上手(後手の側)が先に指す。
   const startSfen = spec.sfen || STANDARD_SFEN;
   const whiteFirst = startSfen.split(' ')[1] === 'w';
@@ -208,6 +210,10 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
   const record = createGameRecord(startSfen);
   const moves = [];
   const entries = [];
+  /** 手数ごとの合法手(神の一手と羽生マジックの予測に使う)。 */
+  const legals = new Map();
+  // 予測が使えるときだけ、棋士の神の一手と羽生マジックを見張る(docs/design/magic-move-design.mdの13章)。
+  const rare = predict && !base ? createRelayRare({ search, predict, onWork: onRareWork }) : null;
   const seen = new Map([[positionKey(record.position.sfen), 1]]);
   const blunderPlies = { black: [], white: [] };
   /** 人間らしいCPUの台無しの手(A級・B級を分けて1局の上限まで数える。docs/design/cpu-human-model-design.mdの14章)。 */
@@ -232,8 +238,10 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
   // 保存していた手を並べ直す(時計の残りも、使った時間だけ減らす)。
   for (const entry of resume) {
     const side = sideOf(moves.length);
+    if (rare) legals.set(moves.length + 1, enumerateLegalMoves(record.position).map(({ usi }) => usi));
     if (!play(entry.move)) break;
     entries.push(entry);
+    rare?.restore({ ply: moves.length, loss: entry.loss, evalCp: entry.eval * (side === 'black' ? 1 : -1), rare: entry.rare });
     clock.remaining[side] = Math.max(0, clock.remaining[side] - entry.time);
     lastEval = entry.eval;
   }
@@ -245,6 +253,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
     const side = sideOf(ply);
     const sign = side === 'black' ? 1 : -1;
     const legal = enumerateLegalMoves(record.position).map(({ usi }) => usi);
+    legals.set(ply + 1, legal);
     if (!legal.length) {
       end = { winner: other(side), reason: 'mate', plies: ply };
       break;
@@ -407,11 +416,16 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
     const evalCp = valueToCp(value) * sign;
     const gap = best && second ? Math.abs((winRate(best.score) ?? 50) - (winRate(second.score) ?? 50)) : 50;
     const seconds = clock.think({ side, ply, kind: mark, gap, surprise: Math.abs(evalCp - lastEval), rng, character: player?.character });
+    const named = rare ? await rare.note({
+      ply: ply + 1, moves: [...moves, usi], sfenBefore: sfen, best: best?.score, chosen: chosen?.score, second: second?.score, loss,
+      common: choice?.probability ?? 0, planned: usi === planMove, legalOf: (at) => legals.get(at) ?? [],
+    }) : null;
+    if (rare && isCancelled()) return null;
     if (!play(usi)) {
       end = { winner: other(side), reason: 'resign', plies: ply };
       break;
     }
-    const entry = {
+    const entry = withRare({
       move: usi,
       eval: Math.round(evalCp),
       pv: storedPv(chosen),
@@ -419,7 +433,7 @@ export async function playEngineGame({ spec, search: baseSearch, formationMaster
       loss: Math.round(loss),
       time: seconds,
       mark,
-    };
+    }, named);
     // 弟子の手は、観戦の見立て(崩れた理由。disciple-strength.mjsのcauseOf)のために、気づかなかったこと・詰みを逃したか・時計を残す。
     // 気づかなかったことの種類(hanging・free・mate)も残す(崩れ方の見立て。disciple-causes.mjs、33-5)。
     if (disciple && !reasoner) entry.d = { o: choice?.oversights?.length ? 1 : 0, m: choice?.ownMateMissed && !(chosen?.score?.type === 'mate' && chosen.score.value > 0) ? 1 : 0, c: pressure ?? '', k: [...new Set((choice?.oversights ?? []).map((item) => item?.kind).filter(Boolean))] };

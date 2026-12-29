@@ -21,9 +21,11 @@ export function emptyRelayStore() {
 export function packRelayGame(game) {
   const best = {};
   const loss = {};
+  const rare = {};
   game.entries.forEach((entry, index) => {
     if (entry.best) best[index] = entry.best;
     if (entry.loss) loss[index] = entry.loss;
+    if (entry.rare) rare[index] = entry.rare;
   });
   return {
     v: game.v ?? RELAY_VERSION,
@@ -34,8 +36,17 @@ export function packRelayGame(game) {
     k: game.entries.map((entry) => MARK_CODES[entry.mark] ?? '.').join(''),
     b: best,
     l: loss,
+    ...(Object.keys(rare).length ? { r: rare } : {}),
     end: game.end,
   };
+}
+
+/** 保存した神の一手・羽生マジックの名前。壊れた値は、名前のない手にする。 */
+function rareOf(value, ply) {
+  const p = value?.p >= 0 && value.p <= 1 ? { p: value.p } : {};
+  if (value?.k === 'god') return { rare: { k: value.k, ...p, ...(value.u ? { u: /** @type {1} */ (1) } : {}) } };
+  if (value?.k === 'magic' && Number.isInteger(value.from) && value.from >= 1 && value.from < ply) return { rare: { k: value.k, from: value.from, ...p } };
+  return null;
 }
 
 /** 保存の形を、棋譜に戻す。形が合わなければnull。 */
@@ -56,6 +67,7 @@ export function unpackRelayGame(key, packed) {
       loss: Number(packed.l?.[index]) || 0,
       time: Math.max(0, Number(packed.t[index]) || 0),
       mark: MARK_NAMES[packed.k?.[index]] ?? '',
+      ...(rareOf(packed.r?.[index], index + 1) ?? {}),
     })),
     end: { winner: end.winner, reason: end.reason === 'mate' ? 'mate' : 'resign', plies: Number(end.plies) || moves.length },
   };
