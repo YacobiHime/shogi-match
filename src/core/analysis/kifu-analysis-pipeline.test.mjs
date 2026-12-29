@@ -205,6 +205,17 @@ describe("人間の指し手の予測を使う解析(docs/design/magic-move-desi
     expect(careless.points[3].annotation).toMatchObject({ kind: "dubious" });
   });
 
+  it("読み直して初めて見えた相手の間違いにも、確率を足して羽生マジックと判定する(△3六歩)", async () => {
+    // 軽い読みでは自分が5手目にもう一度間違えたように見えて、6手目が候補から外れる。深く読むと間違えていない。
+    const shallow = steps.map((_, ply) => (ply < 3 ? 0 : ply < 5 ? -400 : ply < 6 ? -1000 : 900));
+    const deep = steps.map((_, ply) => (ply < 3 ? 0 : ply < 6 ? -400 : 900));
+    const [quick, slow] = [laneFor(shallow, []), laneFor(deep, [])];
+    const lane = (sfen, options) => (options.nodes > STAGED_ANALYSIS_PLANS.desktop.scan.nodes ? slow : quick)(sfen, options);
+    let contexts = [];
+    const results = await analyzeKifuStaged({ steps, lanes: [lane], predict: predictWith({ 3: 0.01, 6: 0.4 }), onResults: (_, latest) => { contexts = latest; } });
+    expect(analysisPointsFromResults(steps, results, contexts)[3].annotation).toMatchObject({ kind: "magic", revealPly: 6 });
+  });
+
   it("予測が使えない端末では、今までの判定のまま解析する", async () => {
     const values = steps.map(() => 0);
     const best = (ply) => steps[ply + 1]?.lastMove ?? "";

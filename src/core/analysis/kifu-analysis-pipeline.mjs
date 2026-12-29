@@ -519,13 +519,16 @@ export async function analyzeKifuStaged({
     await runQueue([...plies.keys()], lanes, search(budget, (ply) => plies.get(ply)));
   };
 
-  /** 候補の手に、強い人がその手を選ぶ確率を付ける。1手ずつ順に予測する(予測の窓口は1つなので)。 */
+  /**
+   * 候補の手に、強い人がその手を選ぶ確率を付ける。1手ずつ順に予測する(予測の窓口は1つなので)。
+   * 読み直すと形が変わり、確率の要る手も変わるので、読み直すたびに足りない手だけを足す(△3六歩のように、相手の間違いが後から見える手)。
+   */
+  let humanFailed = false;
   const humanPass = async () => {
     const moves = steps.slice(1).map((step) => step.lastMove);
     const wanted = new Set(selectHumanPlies(steps, results, contexts));
-    let failed = false;
     for (const ply of wanted) {
-      if (isCancelled()) return;
+      if (isCancelled() || humanFailed) return;
       if (results[ply - 1].human) continue;
       let predictions = null;
       try {
@@ -540,12 +543,12 @@ export async function analyzeKifuStaged({
       const played = predictions?.find(({ usi }) => usi === moves[ply - 1])?.probability;
       if (!Number.isFinite(played)) {
         // 予測が動かない端末では、全部の手を今までの判定にそろえる(1局の中で決め方を混ぜない)。
-        failed = true;
+        humanFailed = true;
         break;
       }
       results[ply - 1] = { ...results[ply - 1], human: { played, top: predictions.slice(0, HUMAN_READ_MOVES) } };
     }
-    for (const context of contexts) if (context) context.judge = failed ? undefined : "human";
+    for (const context of contexts) if (context) context.judge = humanFailed ? undefined : "human";
   };
 
   /** 神の一手の候補を、人が指しそうな手と並べて読む。 */
@@ -576,6 +579,7 @@ export async function analyzeKifuStaged({
     await deepen("review", selectReviewPlies(steps, results, contexts, plan.review), plan.review);
   }
   await predicting;
+  if (usesHuman && !isCancelled()) await humanPass();
   if (!isCancelled()) await shallowPass();
   if (stages.includes("focus") && !isCancelled()) {
     const points = analysisPointsFromResults(steps, results, contexts);
@@ -586,6 +590,7 @@ export async function analyzeKifuStaged({
     }
     if (human.god.length) await humanReadPass(human.god, plan.focus);
     if (!isCancelled()) await deepen("focus", plies, plan.focus);
+    if (human.magic.length && !isCancelled()) await humanPass();
     for (const { ply } of human.magic) contexts[ply].magicRead = true;
     if (!isCancelled()) await shallowPass();
   }
