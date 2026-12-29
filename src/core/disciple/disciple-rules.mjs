@@ -60,7 +60,7 @@ export const ruleText = (keys) => keysPhrase(keys);
 /** 弟子の言い直し(52-3の4。G:6-2)。 */
 export function ruleRestate(rule) {
   const text = ruleText(rule.keys);
-  return rule.good ? `つまり、${text}のがいいんですね` : `つまり、${text}のがよくないんですね`;
+  return rule.good ? `つまり、${text}のが大事なんですね` : `つまり、${text}のは避けたほうがいいんですね`;
 }
 
 /**
@@ -160,14 +160,14 @@ export function nearMisses(book, draft) {
 /** 広げたときの弟子の一言。 */
 export function widenSay(candidate, good) {
   const verb = good ? 'いい' : 'よくない';
-  if (!candidate.wider) return `前に教わった「${ruleText(candidate.rule.keys)}」と同じですね。${ruleText(candidate.keys)}のが${verb}んですね`;
-  return `前に教わった「${ruleText(candidate.rule.keys)}」と合わせると、つまり、${ruleText(candidate.keys)}のが${verb}んですね`;
+  if (!candidate.wider) return `前に教わった「${ruleText(candidate.rule.keys)}」と重なりますね。${ruleText(candidate.keys)}のが${verb}んですね`;
+  return `前の「${ruleText(candidate.rule.keys)}」と合わせると、${ruleText(candidate.keys)}のが${verb}んですね`;
 }
 
 /** ニアミスで狭めたときの弟子の一言。 */
 export function narrowSay(miss) {
-  if (miss.add) return `前の心得「${ruleText(miss.rule.keys)}」は、${ruleText([miss.add])}ときだけにします`;
-  return `前の心得「${ruleText(miss.rule.keys)}」と食いちがいます。前ほど自信がなくなりました`;
+  if (miss.add) return `前の心得「${ruleText(miss.rule.keys)}」は、${ruleText([miss.add])}ときに限るんですね`;
+  return `前の心得「${ruleText(miss.rule.keys)}」とぶつかりますね。少し迷いが出てきました`;
 }
 
 /**
@@ -372,10 +372,10 @@ function ruleLogOf(book) {
 
 /** 節目を越えたときの弟子の一言(52-8)。 */
 export function ruleMilestoneLine(mark) {
-  if (mark >= 50) return `心得どおりの手が${mark}手に。「教わったことは、もう考えなくても手が覚えています」`;
-  if (mark >= 30) return `心得どおりの手が${mark}手に。「迷ったときは、心得帳を思い出すようにしています」`;
-  if (mark >= 10) return `心得どおりの手が${mark}手に。「教わったことが、少しずつ指し手に出てきました」`;
-  return `心得どおりの手が${mark}手に。「教わった心得、ちゃんと使えました」`;
+  if (mark >= 50) return `心得どおりの手が${mark}手に。「教わったことは、考えなくても自然に手が動きます」`;
+  if (mark >= 30) return `心得どおりの手が${mark}手に。「迷ったときは、まず心得帳を思い出しています」`;
+  if (mark >= 10) return `心得どおりの手が${mark}手に。「教わった心得が、少しずつ実戦で出てきました」`;
+  return `心得どおりの手が${mark}手に。「教わった心得、ちゃんと活かせました」`;
 }
 
 /**

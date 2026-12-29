@@ -90,16 +90,16 @@ function compatibleOpponent(plan, opponentFormations) {
 /** 提案の理由。相手の戦型との相性 → 作戦のねらい → AIの読み、の順で1つ。 */
 export function planAdviceReason(plan, opponentFormations = []) {
   const opponent = compatibleOpponent(plan, opponentFormations);
-  if (opponent) return `相手の${opponent}と相性がいい形だよ！`;
+  if (opponent) return `相手の${opponent}に相性バッチリだよ！`;
   const aim = openingExplanation(plan.strategyId)?.aim?.replace(/[！!。]+$/, '');
   if (aim) return `狙いは「${aim}」だよ！`;
-  return 'AIの読みでも、いちばんの手だよ！';
+  return 'AIの読みでもトップの手だよ！';
 }
 
 /** 提案の台詞。筋の数字は盤に書いてある数字で言う。 */
 export function planAdviceText(swing, opponentFormations = []) {
   const verb = swing.reswing ? '振り直して' : '振って';
-  return `飛車を${swing.boardFile}筋に${verb}、${swing.label}にしたら？ ${planAdviceReason(swing, opponentFormations)}`;
+  return `飛車を${swing.boardFile}筋へ${verb}、${swing.label}はどう？ ${planAdviceReason(swing, opponentFormations)}`;
 }
 
 /**
@@ -179,7 +179,7 @@ export function planSwingPraise(advice, { sfen = '', usi = '', color = 'black' }
   if (!advice) return null;
   const played = rookSwing(sfen, usi, color);
   if (played?.planId !== advice.swing.planId) return null;
-  return { key: `plan-swing-done-${played.planId}`, text: `${played.label}だね！ AIの読みと同じ、いい判断だよ！` };
+  return { key: `plan-swing-done-${played.planId}`, text: `${played.label}にしたね！ AIと同じナイス判断だよ！` };
 }
 
 /** 作戦の助言で「にする」を押した作戦。まだ使えない段でも作戦カードで選べるようにする(戦法占いと同じ)。 */

@@ -44,50 +44,50 @@ export function opponentVoice({ character = null, story = null, disciple = null 
 /** 場面ごとの相手の一言。ahead/behind は相手から見た形勢。win/loss は相手から見た勝ち負け。 */
 const LINES = Object.freeze({
   attack: {
-    start: 'よろしくお願いします。今日も攻めますよ',
-    ahead: 'ここから一気にいきます',
-    behind: 'むむ…',
+    start: 'お願いします。今日は攻めていきますよ',
+    ahead: 'よし、ここから畳みかけます',
+    behind: 'むう、苦しい',
     win: 'ありがとうございました',
-    loss: '負けました。強かったです',
+    loss: '負けました。お見事でした',
   },
   defense: {
-    start: 'よろしくお願いします。じっくりいきましょう',
-    ahead: 'このまま、手厚く',
-    behind: 'まだまだ、ここからです',
+    start: 'お願いします。じっくり指しましょう',
+    ahead: '焦らず、手厚くまとめます',
+    behind: 'まだ土俵は残っていますよ',
     win: 'ありがとうございました',
     loss: '参りました',
   },
   balance: {
-    start: 'よろしくお願いします',
-    ahead: '良い流れですね',
-    behind: '……苦しいですね',
+    start: 'お願いします。いい一局に',
+    ahead: '少しペースがきましたね',
+    behind: '……なかなか難しいですね',
     win: 'ありがとうございました',
     loss: '負けました',
   },
   // 羽音は敬語を使わない。口調は docs/guide/characters.md(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
   hanane: {
-    start: 'よろしく。いい将棋にしよう',
-    ahead: 'このまま、決めるよ',
-    behind: 'へえ、やるね。でも、まだ終わってないよ',
-    win: 'ありがとう。また指そう',
-    loss: '私の負け。……悔しいけど',
+    start: 'よろしく。……楽しみにしてたよ',
+    ahead: 'そろそろ、決めようかな',
+    behind: 'へえ、そう来るんだ。……まだ終わってないよ',
+    win: 'ありがとう。また当たろうね',
+    loss: '私の負け。……ちょっと悔しいな',
   },
   // 善彦は、中継の解説と同じ口調(「そうですね」「ちょっと」「〜かなと思います」。モデルの羽生善治・藤井聡太の対局後の話し方。
   // docs/design/tournament-relay-design.mdの36・37・42・43章)。
   yoshihiko: {
     start: 'よろしくお願いします',
-    ahead: 'そうですね、少し、指しやすくなったかなという気はします',
-    behind: 'うーん……ちょっと、苦しくしてしまったかな、という',
-    win: 'ありがとうございました。……途中、ちょっと難しいところもあったかなと思います',
-    loss: '負けました。……そうですね、どこかで、ちょっと判断を誤ったかなという気がします',
+    ahead: 'そうですね……少しずつ、こちらの形になってきたかな、という気がします',
+    behind: 'うーん……どこかで少し、無理をしてしまったかな、と',
+    win: 'ありがとうございました。……中盤は、ちょっときわどい勝負だったかな、という気がします',
+    loss: '負けました。……はい、見事な手でした。こちらに少し、見落としがあったかなという気がします',
   },
   // 弟子(32章)。win/loss は弟子から見た勝ち負け。勝てば恩返し、負ければ師匠の壁。
   disciple: {
-    start: '先生、よろしくお願いします。今日は、教わったとおりには指しません',
-    ahead: '先生、この形は……一門の研究会で何度も考えました',
-    behind: 'さすが先生です。でも、まだ投げません',
-    win: 'ありがとうございました。……やっと、恩返しができました',
-    loss: '負けました。先生の壁は、まだ高いです',
+    start: '先生、よろしくお願いします。今日は、自分で考えた手を指してみます',
+    ahead: '先生、この局面……一門の研究会で調べた形に近いです',
+    behind: 'やっぱり先生は強いです。でも、最後まで指します',
+    win: 'ありがとうございました。……先生に勝てたなんて、信じられません',
+    loss: '負けました。……先生には、まだ届きませんでした',
   },
 });
 
@@ -116,7 +116,7 @@ export function midgameMoment(playerScore, said = []) {
 
 /** 苦手が出たときに、やこび姫が添える一言。 */
 const WEAKNESS_COACH = Object.freeze({
-  'endgame-collapse': 'チャンスだよ！ 相手の玉に詰みがないか探そう！',
+  'endgame-collapse': '今がチャンス！ 相手の玉、詰まないか見てみよう！',
 });
 /** 札の短い言葉(名鑑の札の名前をもとに、出た瞬間の言い方にする)。 */
 const CARD_TEXT = Object.freeze({
@@ -192,28 +192,28 @@ export function roundNews({ event = 'ryuo', season = null, oshiId = null } = {})
     const key = `news-${winner}-${loser}`;
     if (oshiId && (winner === oshiId || loser === oshiId)) {
       return winner === oshiId
-        ? { key, tone: 'oshi', text: `速報：推しの${name(winner)}、勝ち！` }
-        : { key, tone: 'oshi', text: `速報：推しの${name(loser)}は、${name(winner)}に敗れる…` };
+        ? { key, tone: 'oshi', text: `速報：推しの${name(winner)}が勝ったよ！` }
+        : { key, tone: 'oshi', text: `速報：推しの${name(loser)}、${name(winner)}に負けちゃった…` };
     }
     const rival = [winner, loser].find((pid) => players[pid]?.story === HANANE);
     if (rival) {
       return rival === winner
-        ? { key, tone: 'rival', text: `速報：${name(winner)}が勝った！ 勝ち上がってくるよ` }
-        : { key, tone: 'rival', text: `速報：${name(loser)}、まさかの負け…` };
+        ? { key, tone: 'rival', text: `速報：${name(winner)}が勝ったよ！ 上で待ってるかも` }
+        : { key, tone: 'rival', text: `速報：${name(loser)}、まさかの負けだって…` };
     }
     // 奨励会・研修会の同期(どちらが先に上がるかの競争)。
     const peer = [winner, loser].find((pid) => players[pid]?.peer);
     if (peer) {
       return peer === winner
-        ? { key, tone: 'peer', text: `速報：同期の${name(winner)}が勝った` }
-        : { key, tone: 'peer', text: `速報：同期の${name(loser)}は負け…` };
+        ? { key, tone: 'peer', text: `速報：同期の${name(winner)}、勝ったみたい` }
+        : { key, tone: 'peer', text: `速報：同期の${name(loser)}は負けたみたい…` };
     }
     if ((nextFrom && game.id === nextFrom) || (nextOpponent && (winner === nextOpponent || loser === nextOpponent))) {
-      return { key, tone: 'next', text: `速報：${name(winner)}が勝ちました。次に当たるかも？` };
+      return { key, tone: 'next', text: `速報：${name(winner)}が勝ったよ。次の相手になるかも！` };
     }
     const gap = (players[loser].rating ?? 0) - (players[winner].rating ?? 0);
-    if (gap >= NEWS_UPSET_GAP) return { key, tone: 'upset', text: `速報：大番狂わせ！ ${name(winner)}が${name(loser)}に勝ちました` };
-    return { key, tone: 'plain', text: `速報：${name(winner)}が${name(loser)}に勝ちました` };
+    if (gap >= NEWS_UPSET_GAP) return { key, tone: 'upset', text: `速報：大番狂わせ！ ${name(winner)}が${name(loser)}を破ったよ！` };
+    return { key, tone: 'plain', text: `速報：${name(winner)}が${name(loser)}に勝利！` };
   }
 }
 
@@ -235,8 +235,8 @@ export function teamNews(run) {
     if (board.won) wins += 1;
     else losses += 1;
     shown.set(board.seat, board.won);
-    const tally = wins === 1 && losses === 1 ? '1勝1敗。あなたの局が勝負を決める！'
-      : wins >= 2 ? 'チームの勝ちが決まった！' : losses >= 2 ? 'チームは負け…。あなたの勝ちは個人の成績に' : `チーム${wins}勝${losses}敗`;
+    const tally = wins === 1 && losses === 1 ? '1勝1敗！ この一局で勝負が決まるよ！'
+      : wins >= 2 ? 'チームの勝利が決まったよ！' : losses >= 2 ? 'チームは負け…。でも、あなたが勝てば個人の成績に残るよ' : `チーム${wins}勝${losses}敗`;
     return {
       key: `team-${board.seat}`,
       tone: board.won ? 'peer' : 'plain',
@@ -312,25 +312,25 @@ export function roomComment({
   if (done.size >= ROOM_LINES_PER_GAME) return null;
   const pick = (key, text) => (done.has(key) ? null : { key, text });
   if (ply <= 1) {
-    return weight === 'plain' ? null : pick('room-opening', '控室：注目の一局がまもなく始まります');
+    return weight === 'plain' ? null : pick('room-opening', '控室：注目の一番、いよいよ対局開始です');
   }
   if (Number.isFinite(winRate) && Number.isFinite(previousWinRate)) {
     const swing = winRate - previousWinRate;
     if (swing <= -ROOM_SWING && !lastMoverIsPlayer && lastMoveText) {
-      const line = pick('room-sharp', `控室：今の${lastMoveText}は鋭い一手と話題に`);
+      const line = pick('room-sharp', `控室：今の${lastMoveText}は鋭い手だと評判です`);
       if (line) return line;
     }
     if (swing >= ROOM_SWING) {
-      const line = pick('room-stir', lastMoverIsPlayer ? '控室：今の一手で、控室がどよめいています！' : '控室：形勢が動いた、との声が上がっています');
+      const line = pick('room-stir', lastMoverIsPlayer ? '控室：今の手で控室が大きく湧いています！' : '控室：流れが変わったのでは、と控室がざわついています');
       if (line) return line;
     }
   }
   if ((inCheck || ply > ROOM_ENDGAME_PLY) && Number.isFinite(winRate)) {
-    const line = pick('room-endgame', `控室：いよいよ終盤戦。勝率はあなた${formatWinRate(winRate)}です`);
+    const line = pick('room-endgame', `控室：終盤戦に入りました。勝率はあなた${formatWinRate(winRate)}です`);
     if (line) return line;
   }
   if (ply > ROOM_MIDDLE_PLY) {
-    const line = pick('room-middle', '控室：ここからが中盤戦。両者、作戦の方向が見えてきました');
+    const line = pick('room-middle', '控室：中盤の勝負どころ。お互いの狙いがぶつかりそうです');
     if (line) return line;
   }
   return null;

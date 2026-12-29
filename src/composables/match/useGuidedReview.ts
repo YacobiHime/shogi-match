@@ -196,12 +196,12 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
     guidedReviewScript = null;
     guidedRetryPly.value = null;
     analysisMenuOpen.value = false;
-    if (!reviewMode.value) enterAnalysisMode("対局を一緒に振り返ろう！");
+    if (!reviewMode.value) enterAnalysisMode("一緒にこの対局を振り返ろう！");
     analysisOpen.value = true;
     guidedReview.value = {
       phase: "waiting",
       cursor: 0,
-      text: "棋譜を解析しているよ。終わったら振り返りを始めるね！",
+      text: "棋譜を解析中だよ！ 終わったらすぐ振り返りを始めるね！",
       moveLabel: "",
       quiz: null,
       solved: 0,
@@ -217,7 +217,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
     const state = guidedReview.value;
     if (running || state?.phase !== "waiting") return;
     if (analyzedLevel.value >= 0) beginGuidedReview();
-    else guidedReview.value = { ...state, phase: "done", text: "解析が終わらなかったから、振り返りを始められなかったよ。" };
+    else guidedReview.value = { ...state, phase: "done", text: "解析が終わらなかったから、振り返りを始められなかったよ…" };
   });
 
   function beginGuidedReview() {
@@ -244,7 +244,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
       cursor: 0,
       moveLabel: "",
       quiz: null,
-      text: "対局を最初から振り返るよ！大事な場面では止まるから、一緒に考えよう。",
+      text: "最初から振り返るよ！ 勝負どころで止めるから、一緒に考えよう！",
     };
     scheduleGuidedStep(guidedReviewDelay(true, guidedReviewSpeed.value));
   }
@@ -293,7 +293,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
       const mate = quiz.type === "mate" && quiz.mateLength > 0
         ? { sfen: currentSfen.value, remaining: quiz.mateLength, played: [], onLine: true }
         : null;
-      const prompt = mate ? "盤で指してね。相手の手はわたしが指すよ。" : "盤で指してみてね。";
+      const prompt = mate ? "盤で指してね！ 相手の手はわたしが動かすよ！" : "盤で指してみてね！";
       guidedReview.value = { ...state, phase: "quiz", quiz, mate, text: `${quiz.question}${prompt}` };
       return;
     }
@@ -360,11 +360,11 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
     const playedLabel = quiz.playedMove ? formatHintMove(quiz.playedMove, currentSfen.value) : "";
     if (best) hintCandidates.value = [{ usi: best }];
     const answer = !bestLabel
-      ? "この局面の最善手は分からなかったよ。"
+      ? "この局面の最善手は読めなかったよ。"
       : quiz.type === "mate"
-        ? `${bestLabel}から詰ませられたよ。`
-        : `一番いい手は${bestLabel}だよ。`;
-    const played = playedLabel && quiz.playedMove !== best ? `実戦は${playedLabel}だったね。` : "";
+        ? `${bestLabel}から詰ませられたよ！`
+        : `一番いい手は${bestLabel}だよ！`;
+    const played = playedLabel && quiz.playedMove !== best ? `実戦は${playedLabel}だったね！` : "";
     guidedReview.value = { ...state, phase: "answer", text: `${prefix}${answer}${played}` };
   }
 
@@ -376,12 +376,12 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
       labels = formatPrincipalVariation(quiz.bestLine, sfen, quiz.bestLine.length);
     } catch { /* 表記できない手順は並べるだけにする */ }
     const played = quiz.playedMove ? formatHintMove(quiz.playedMove, sfen) : "";
-    const playedText = played && quiz.playedMove !== quiz.bestMove ? `実戦は${played}だったね。` : "";
+    const playedText = played && quiz.playedMove !== quiz.bestMove ? `実戦は${played}だったね！` : "";
     guidedReview.value = {
       ...state,
       phase: "answer",
       mate: null,
-      text: `${prefix}詰み手順は${labels || "盤のとおり"}だよ。盤に並べるね。${playedText}`,
+      text: `${prefix}詰み手順は${labels || "盤のとおり"}だよ！ 並べて見せるね！${playedText}`,
     };
     const start = reviewNavigation.value.cursor;
     const placed = previewReviewLine(reviewNavigation.value, quiz.bestLine);
@@ -415,7 +415,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
         phase: "answer",
         mate: null,
         solved: state.solved + 1,
-        text: index === 0 ? "正解！詰んだね！" : "正解！最後まで詰ませたね！",
+        text: index === 0 ? "正解！ 見事に詰んだよ！" : "大正解！ 最後まで詰ませたね！",
       };
       return;
     }
@@ -423,17 +423,17 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
     const reply = lineReply ?? (verdict.status === "continue" ? verdict.reply : undefined);
     if (!reply) {
       const reason = verdict.status === "unknown"
-        ? "その手で詰むかは、読み切れなかったよ。"
+        ? "その手で詰むかは読み切れなかったよ。"
         : verdict.status === "not-check"
-          ? "王手をかけないと、逃げる時間を与えちゃうね。"
-          : "その手だと逃げられちゃうね。";
-      revealGuidedReviewAnswer(`おしい！${reason}`);
+          ? "王手をかけないと相手に逃げられちゃうね！"
+          : "その手だと逃げられちゃうよ！";
+      revealGuidedReviewAnswer(`惜しい！${reason}`);
       return;
     }
     const remaining = verdict.status === "continue" && !lineReply
       ? verdict.plies - 1
       : Math.max(1, mate.remaining - 2);
-    guidedReview.value = { ...state, text: "いいね！相手はどう逃げるかな…" };
+    guidedReview.value = { ...state, text: "いいね！ 相手はどう逃げるかな…" };
     guidedMateReplyPending.value = true;
     guidedReviewTimer = setTimeout(() => {
       guidedReviewTimer = undefined;
@@ -449,7 +449,7 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
       guidedReview.value = {
         ...current,
         mate: { sfen: currentSfen.value, remaining, played: [...mate.played, usi, reply], onLine: Boolean(lineReply) },
-        text: `相手は${formatHintMove(reply, replySfen)}。続けて詰ませよう！`,
+        text: `相手は${formatHintMove(reply, replySfen)}だよ！ 続けて詰ませよう！`,
       };
     }, guidedReviewDelay(false, guidedReviewSpeed.value));
   }
@@ -475,9 +475,9 @@ export function useGuidedReview(deps: GuidedReviewDeps) {
       && Boolean(quiz.targetFrom?.includes(usi.slice(0, 2)));
     if (usi === quiz.bestMove || tookTarget) {
       guidedReview.value = { ...state, solved: state.solved + 1 };
-      revealGuidedReviewAnswer("正解！");
+      revealGuidedReviewAnswer("大正解！");
     } else {
-      revealGuidedReviewAnswer("おしい！");
+      revealGuidedReviewAnswer("惜しい！");
     }
   }
 

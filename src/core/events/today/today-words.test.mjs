@@ -47,7 +47,7 @@ describe('今日の対局の札の言葉', () => {
   it('「つぎはこれ」に出すのは、対局の日と「今日まで」の日だけ', () => {
     const state = start();
     expect(todayNext(state, '2026-12-25')).toBeNull();
-    expect(todayNext(state, '2026-12-26')).toMatchObject({ title: 'ランキング戦 1回戦', text: expect.stringMatching(/^今日は対局の日。相手は/) });
+    expect(todayNext(state, '2026-12-26')).toMatchObject({ title: 'ランキング戦 1回戦', text: expect.stringMatching(/^今日は対局の日だよ！ 相手は/) });
     expect(todayNext(state, '2026-12-29')).toBeNull();
     expect(todayNext(state, '2027-01-01').text).toMatch(/^指せるのは今日が最後/);
     const finals = play(state, ['win', 'win', 'win', 'win', 'win', 'win', 'win']).state;
@@ -88,8 +88,8 @@ describe('今日の対局の札の言葉', () => {
     const on = (day) => syncToday(start(), { today: day, seed: 3, ...season });
     expect(proxyNext(on('2027-01-02'), '2027-01-02')).toMatchObject({ view: 'prep', label: expect.stringMatching(/^今日は.+。準備する$/) });
     expect(proxyNext(on('2027-01-03'), '2027-01-03')).toEqual({ view: 'detail', label: '次は1月9日（土）。日程を見る' });
-    expect(proxyText({ phase: 'finals', marks: [true, false, false], step: '', win: false })).toBe('来られなかったあいだに、分身があなたの強さで指したよ。七番勝負は1勝2敗。まだ取り返せるよ！');
-    expect(proxyText({ phase: 'main', marks: [], step: 'main', win: true })).toBe('来られなかったあいだに、分身があなたの強さで指したよ。決勝トーナメントを勝ち抜いたよ。次は挑戦者決定三番勝負！');
+    expect(proxyText({ phase: 'finals', marks: [true, false, false], step: '', win: false })).toBe('お休みのあいだ、分身があなたの棋力で指してくれたよ！ 七番勝負は1勝2敗。まだ取り返せるよ！');
+    expect(proxyText({ phase: 'main', marks: [], step: 'main', win: true })).toBe('お休みのあいだ、分身があなたの棋力で指してくれたよ！ 決勝トーナメント突破だよ！ 次は挑戦者決定三番勝負！');
     for (const step of ['pass', 'main', 'challenger', 'crown', 'defend', 'out', 'finals-lost', 'title-lost', '']) expect(proxyText({ phase: 'finals', marks: [false], step, win: false })).not.toMatch(/サボ|残念|ダメ|休んだから/);
   });
 

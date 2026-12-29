@@ -39,7 +39,7 @@ function rankedCandidates(candidates = []) {
 /** 悪く見える手の一言(「駒をただで渡すのに、これが最善！ 」)。 */
 function uglyPraise(ugly) {
   const kind = ugly?.find((k) => UGLY_TEXT[k]);
-  return kind ? `${UGLY_TEXT[kind]}、これが最善！ ` : '';
+  return kind ? `${UGLY_TEXT[kind]}、これが最善だよ！ ` : '';
 }
 
 /**
@@ -126,7 +126,7 @@ export function advanceTurningPoints(state, { ply, afterScore, beforeScore } = {
   if (value >= REVERSAL_HIGH && reversalLows.length) {
     next.reversalFrom = ply;
     next.narrowingFrom = ply;
-    return { state: next, advice: { key: 'praise-reversal', text: '逆転！この調子だね。' } };
+    return { state: next, advice: { key: 'praise-reversal', text: '逆転だよ！ この勢いで！' } };
   }
 
   const narrowingWorst = Math.min(
@@ -136,7 +136,7 @@ export function advanceTurningPoints(state, { ply, afterScore, beforeScore } = {
     value < 0 && narrowingWorst <= NARROWING_LOW && value - narrowingWorst >= NARROWING_RECOVERY
   ) {
     next.narrowingFrom = ply;
-    return { state: next, advice: { key: 'praise-narrowing', text: '差が縮まってきたよ！まだやれる！' } };
+    return { state: next, advice: { key: 'praise-narrowing', text: 'ぐっと縮まったよ！ まだいける！' } };
   }
 
   const streak = entries.slice(-ENDURANCE_STREAK);
@@ -150,7 +150,7 @@ export function advanceTurningPoints(state, { ply, afterScore, beforeScore } = {
     next.enduranceAt = ply;
     return {
       state: next,
-      advice: { key: 'praise-endurance', text: '苦しい局面だけど、よく粘ってると思う！頑張って！' },
+      advice: { key: 'praise-endurance', text: '苦しいけど粘り強いね！ その調子で踏ん張ろう！' },
     };
   }
   return { state: next, advice: null };
@@ -164,15 +164,15 @@ function formatPraiseEvaluation(score) {
 
 /** 手筋の名前でほめる一言(5-8 情報としての称賛)。IDは move-tesuji.mjs と同じ。 */
 export const TESUJI_PRAISE = Object.freeze({
-  'head-gold': '頭金！ 玉の頭に金、きれいに決まったね！',
-  'double-check': '両王手！ 相手は玉を逃げるしかないよ！',
-  'knight-fork': 'ふんどしの桂！ 桂の両取りだね！',
-  'knight-check': '桂の王手！ 合駒では防げない王手だよ！',
-  'rook-cross-fork': '十字飛車！ 飛車の両取りが決まったね！',
-  'belly-silver': '腹銀！ 玉の横から、逃げ道をふさいだね！',
-  'tapping-pawn': '叩きの歩！ 相手の駒の頭を叩いたね！',
-  'gold-bottom-pawn': '金底の歩！ 守りがぐっと堅くなったよ！',
-  'tokin-on-53': '5三のと金！ 相手の玉に、ぐいぐい迫れるよ！',
+  'head-gold': '頭金だ！ 玉の頭に金、ピシャリと決まったね！',
+  'double-check': '両王手だよ！ 相手は玉を逃げるしかないね！',
+  'knight-fork': 'ふんどしの桂だ！ 鮮やかな両取りだよ！',
+  'knight-check': '桂の王手だね！ 合駒が利かない鋭い一手！',
+  'rook-cross-fork': '十字飛車だ！ 飛車の両取りが決まったよ！',
+  'belly-silver': '腹銀だよ！ 玉の横から逃げ道をふさいだね！',
+  'tapping-pawn': '叩きの歩！ 相手の駒の頭をピシッと叩いたね！',
+  'gold-bottom-pawn': '金底の歩だよ！ 守りがぐっと堅くなったね！',
+  'tokin-on-53': '5三のと金だ！ 相手玉へぐいぐい迫れるよ！',
 });
 /** 形そのものが強い手筋(両取り・合駒の利かない王手・詰み)。評価値の好手でなくてもほめる。 */
 const STRONG_TESUJI = Object.freeze(['head-gold', 'double-check', 'knight-fork', 'rook-cross-fork', 'knight-check']);
@@ -218,7 +218,7 @@ export function getMovePraise({
     return {
       key: 'praise-god-move',
       // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/design/magic-move-design.mdの4章)。
-      text: `${uglyPraise(quality.ugly)}評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だね！`,
+      text: `${uglyPraise(quality.ugly)}評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だよ！`,
       // 相棒が代わりにほめるとき、何が良かったか(悪く見える理由と評価値)を残す(docs/design/jantama-reference-design.mdの11章)。
       lead: uglyPraise(quality.ugly),
       evalText: formatPraiseEvaluation(quality.score),
@@ -226,7 +226,7 @@ export function getMovePraise({
   }
   if (turning?.key === 'praise-reversal') return turning;
   if (sound && defendedMateThreat) {
-    return { key: 'praise-mate-defense', text: '相手の詰めろを受けきったね！これで一安心。' };
+    return { key: 'praise-mate-defense', text: '相手の詰めろを受け切ったね！ これで一安心だよ！' };
   }
   // 手筋は、両取り・王手の形はいつも、ほかの形(叩きの歩など)は好手か駒得のときだけ、名前でほめる。
   const tesujiId = sound ? tesuji.find((id) => TESUJI_PRAISE[id] && (
@@ -235,13 +235,13 @@ export function getMovePraise({
   if (tesujiId) return { key: `praise-tesuji-${tesujiId}`, text: TESUJI_PRAISE[tesujiId] };
   if (sound && insight) return insight;
   if (sound && gaveMateThreat) {
-    return { key: 'praise-mate-threat', text: '詰めろを掛けたね。良い手だと思うよ！' };
+    return { key: 'praise-mate-threat', text: '詰めろをかけたよ！ すごくいい手！' };
   }
   if (sound && quality?.kind === 'good') {
-    return { key: 'praise-good-move', text: '好手だね、良い調子！' };
+    return { key: 'praise-good-move', text: 'ナイス好手！ 調子いいね！' };
   }
   if (sound && gain >= MATERIAL_GAIN_MIN) {
-    return { key: 'praise-material', text: '駒得ざっくざく～♪' };
+    return { key: 'praise-material', text: '駒得ザクザクだよ～♪' };
   }
   return turning ?? fallback ?? endurance ?? null;
 }

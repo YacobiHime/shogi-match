@@ -723,21 +723,21 @@ function handCount(sfen, side) {
 
 const THOUGHTS = Object.freeze({
   attack: {
-    start: '今日も攻めて勝つ', think: '踏み込むか……いや、もう一手深く', ahead: 'よし、一気に決める', behind: '攻め合いに持ち込むしかない',
-    byoyomi: '時間がない。直感でいく', regret: 'しまった……読み抜けだ', chance: '来た、ここがチャンスだ', resign: '……ここまでか', win: 'よし、勝ち切った',
+    start: '今日も前に出て攻める', think: '踏み込むか……いやもう一手読む', ahead: 'よし、ここから一気に決める', behind: '攻め合いに持ち込んで勝負だ',
+    byoyomi: '時間がない。直感を信じよう', regret: 'しまった……読み抜けた', chance: '来た、ここが勝負どころだ', resign: '……ここまでか', win: 'よし、攻め切った',
   },
   defense: {
-    start: 'じっくり、手厚く', think: '一番固い手は、どれだ', ahead: '焦らず、手厚く', behind: 'まだ粘れる。辛抱だ',
-    byoyomi: '落ち着け。受けは見えている', regret: '……甘かったか', chance: '相手が無理をした。じっくり咎めよう', resign: '……ここまでか', win: '最後まで、崩れずに済んだ',
+    start: '慌てず、手厚く組もう', think: 'いちばん堅い手はどれか', ahead: '急がず、厚みを保とう', behind: 'まだ粘れる。ここからだ',
+    byoyomi: '落ち着け。受けは見えてる', regret: '……少し甘かったか', chance: '無理をしてきたな。じっくり咎めよう', resign: '……ここまでか', win: '最後まで崩れずに指せた',
   },
   balance: {
-    start: '自分の将棋を指そう', think: 'ここは大事な局面だ', ahead: '良くなった。丁寧にいこう', behind: '苦しいが、何かあるはず',
-    byoyomi: '時間がない。落ち着いて', regret: 'しまった……', chance: '今の手は、甘いんじゃないか', resign: '……負けだ', win: '勝てた。いい将棋だった',
+    start: '落ち着いて自分の将棋を', think: 'ここが勝負の分かれ目だ', ahead: '良さそうだ。丁寧にまとめよう', behind: '苦しいが、勝負手を探そう',
+    byoyomi: '時間がない。落ち着こう', regret: 'しまった……', chance: '今の手は、少し緩くないか', resign: '……負けか', win: 'よし、いい将棋が指せた',
   },
   // 羽音は敬語を使わない。口調は docs/guide/characters.md(ノベルの設定から写した羽音の口調)。
   hanane: {
-    start: 'いつも通りでいい', think: 'もう少し、深く読もう', ahead: 'このまま、正確にいこう', behind: 'ふぅん……そう来るんだ',
-    byoyomi: '大丈夫。読めてる', regret: 'ああ……今の、甘かった', chance: 'え、見えた', resign: '私の負け、か', win: 'よし、勝った',
+    start: 'ふだん通りに指せばいい', think: 'もう少し深く読んでおこう', ahead: 'よし、このまま正確にいこう', behind: 'ふぅん……そう来るんだ',
+    byoyomi: '大丈夫、まだ読めてる', regret: 'うわ……今の甘かったな', chance: 'あ、見えたかも', resign: '……私の負けだね', win: 'よし、勝てた',
   },
   // 善彦の心の声も、解説と同じ口調(言い切らず、ぽつぽつ。モデルの羽生善治・藤井聡太の話し言葉の「ちょっと」「〜かな」。42・43章)。
   yoshihiko: {
@@ -1004,15 +1004,15 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
   {
     const black = players.black;
     const white = players.white;
-    line(0, 'move', 'host', `こんにちは、${RELAY_HOST}だよ。今日は${spec.label}、${black.name}${black.dan}と${white.name}${white.dan}の一局を見ていくよ。`);
+    line(0, 'move', 'host', `こんにちは、${RELAY_HOST}だよ！ 今日は${spec.label}、${black.name}${black.dan}と${white.name}${white.dan}の対局をお届けするよ。`);
     if (cast.voice === 'yoshihiko') {
       // 善彦の解説は、聞き手が肩書で紹介する(配信の例のまま)。
       line(0, 'move', 'host', `${cast.name}${cast.title || cast.dan}です。先生よろしくお願いします。`);
       line(0, 'move', 'commentator', 'あぁ、よろしくお願いします。');
     } else {
       line(0, 'move', 'commentator', cast.voice === 'hanane'
-        ? `解説の${cast.name}。よろしく。`
-        : `解説の${cast.name}${cast.dan}です。よろしくお願いします。`);
+        ? `解説の${cast.name}。よろしくね。`
+        : `解説を担当する${cast.name}${cast.dan}です。よろしくお願いします。`);
     }
     if (spec.black?.story === HANANE || spec.white?.story === HANANE) {
       if (cast.voice === 'yoshihiko') {
@@ -1020,19 +1020,19 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         line(0, 'move', 'commentator', 'そうですね……まあ、あの、親子なので。なかなか、言いにくいところはあるんですけど。えぇ。');
       }
     } else if ((spec.black?.story === YOSHIHIKO || spec.white?.story === YOSHIHIKO) && cast.voice === 'hanane') {
-      line(0, 'move', 'commentator', '父さんの将棋だね。いつも通り、隙がないと思うよ。');
+      line(0, 'move', 'commentator', '父さんの対局だね。今日もきっと隙がないと思うよ。');
     }
     line(0, 'move', 'host', `先手の${call('black')}は${playerHighlight(black)}。後手の${call('white')}は${playerHighlight(white)}。`);
     // 観戦の期の分身(あなたの対局から出した能力で戦う棋士)。
     const avatarSide = (['black', 'white']).find((side) => players[side]?.kind === 'avatar');
     // 自分の対局の中継(docs/design/mate-finish-design.md)。プレイヤー本人が指した局を振り返る。
     const userSide = (['black', 'white']).find((side) => players[side]?.kind === 'user');
-    if (userSide) line(0, 'move', 'host', `今日は、あなたの対局をふり返るよ。${SIDE_NAME[userSide]}が、あなた！ 解説つきで、もう一度見ていこう。`);
+    if (userSide) line(0, 'move', 'host', `今日はあなたの対局を振り返るよ！ ${SIDE_NAME[userSide]}があなた！ 解説といっしょに見ていこうね。`);
     // 分身の対局の相手は「次の相手」だが、いま戦っている相手なので「よく見ておこう」は言わない(34章)。自分の対局も同じ。
     const next = nextId && !avatarSide && !userSide ? (['black', 'white']).find((side) => players[side]?.id === nextId) : null;
-    if (next) line(0, 'move', 'host', `${call(next)}は、あなたの次の相手。どんな将棋を指すか、よく見ておこう！`);
+    if (next) line(0, 'move', 'host', `${call(next)}はあなたの次の相手だよ。どんな指し方をするか、しっかり見ておこう！`);
     if (avatarSide) {
-      line(0, 'move', 'host', `${SIDE_NAME[avatarSide]}は、あなたの分身！ あなたの対局から出した能力で戦うよ。`);
+      line(0, 'move', 'host', `${SIDE_NAME[avatarSide]}はあなたの分身だよ！ あなたの対局データから生まれた棋士なんだ。`);
       comment(0, 'move', 'avatar', { name: players[avatarSide].name }, 2, 'pink');
     }
     for (const side of ['black', 'white']) {
@@ -1044,7 +1044,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     const favorite = favoriteOpening(black);
     if (favorite) {
       if (cast.voice === 'yoshihiko') line(0, 'move', 'host', `${call('black')}の得意な形ですけれども。`);
-      line(0, 'move', 'commentator', speak(cast, `${call('black')}は${favorite}が得意です。${call('white')}がどう応じるか、注目ですね。`, ha(`${call('black')}は${favorite}が多いよね。${call('white')}が、どう外すか。`, `${favorite}でしょ。${call('black')}は、たぶん今日もそれだよ。`),
+      line(0, 'move', 'commentator', speak(cast, `${call('black')}は${favorite}がお得意です。${call('white')}がどう受けて立つか楽しみですね。`, ha(`${call('black')}は${favorite}が多いよね。${call('white')}がどう外すかな。`, `${favorite}でしょ。${call('black')}は今日もたぶんそれで来るよ。`),
         yo(`${call('black')}は${favorite}を、まあ、よく指されますよね。えぇ。`, `${favorite}が得意ということで。まあ、あの、今日も出るんでは無いかな…という感じはありますね。`)));
     }
     // 善彦の解説は、謙遜から始まる(視聴者がつっこむ。25章)。親子の対局は、上の親子のやりとりにする。
@@ -1241,7 +1241,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       longThinks += 1;
       if (once(`long:${side}`) || rng.next() < 0.5) {
         if (cast.voice === 'yoshihiko') line(at, 'think', 'host', 'ここで長考ですけれども。');
-        line(at, 'think', 'commentator', speak(cast, `${call(side)}、ここで長考に入りました。`, ha('長考だね。ここは、考える場面だよ。', `${call(side)}、止まったね。候補が多い局面だから。`),
+        line(at, 'think', 'commentator', speak(cast, `${call(side)}、ここで手が止まりましたね。`, ha('長考だね。ここは、考える場面だよ。', `${call(side)}、手が止まったね。候補が広い局面だし。`),
           yo('……まあ、考えますよね。ここは。', '長考ですね。まあ、ここは、なかなか難しいところだと思います。えぇ。')));
       }
       // 2回目の長考で、聞き手が対局者の表情をたずねる(25章)。善彦には最初の長考で、苗字と肩書(タイトルか段位)で丁寧にたずねる(36章)。
@@ -1249,7 +1249,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         line(at, 'think', 'host', cast.voice === 'yoshihiko'
           ? `${shortName(side)}${titleOf(players[side])}の対局中の表情とかは、どうですか？`
           : `${shortName(side)}${players[side]?.dan ?? ''}の対局中の表情とかは、どう？`);
-        line(at, 'think', 'commentator', speak(cast, '落ち着いていますね。表情からは何も読めません。', ha('いつも通りだよ。変わらない。', '表情は、見てない。盤を見てるから。'), '変わらない。いつも変わらないですね。'));
+        line(at, 'think', 'commentator', speak(cast, '落ち着いていますね。盤上以外はまったく読めません。', ha('いつも通りだよ。表情には出ない。', '表情より盤を見てるから、よく分からないな。'), '変わらない。いつも変わらないですね。'));
         if (cast.voice === 'yoshihiko') shout(at, 'think', `${castSurname}「変わらないｗｗｗいつも変わらないｗｗｗ」`, 'gold', SAY_LAG * 2);
       }
       comment(at, 'think', 'longThink', {}, 2);
@@ -1344,7 +1344,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       // 持ち駒が少ないときの歩打ち(攻め手が少ない。25章)。
       if (facts.kind === 'P' && at > plan.openingEnd && handCount(sfenAfter, side) <= 1 && once('shikata')) {
         line(at, 'move', 'host', 'これは……一体……？');
-        line(at, 'move', 'commentator', speak(cast, '持ち駒が少ないので、歩で手をつなぐ場面ですね。', ha('持ち駒が少ないから、歩でつなぐしかないよね。', '歩しかないでしょ。だから、歩。'), 'まぁ、しょうがないんですね。攻め手がちょっと少ないので。'));
+        line(at, 'move', 'commentator', speak(cast, '持ち駒が少ないので、歩で手をつなぐ辛抱ですね。', ha('持ち駒が足りないから、歩でつなぐしかないよね。', '歩しか持ってないでしょ。だから歩だよ。'), 'まぁ、しょうがないんですね。攻め手がちょっと少ないので。'));
         if (cast.voice === 'yoshihiko') {
           line(at, 'move', 'commentator', 'やっぱりちょっと、手駒を増やさないことには、仕方がないという…');
           reactAll(at, 'castShikata', 2);
@@ -1364,8 +1364,8 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (facts?.captured && MAJOR.has(facts.captured)) {
       if (facts.captured === 'B' && at - lastBishopCapture <= 2 && at < 50) {
         if (once('bishop-exchange')) {
-          line(at, 'move', 'host', '角交換になったね！');
-          line(at, 'move', 'commentator', speak(cast, '角を持ち合うと、打ち込みのすきに気をつける将棋になりますね。', ha('角が持ち駒になったね。ここからは、打ち込みの隙の探し合いだよ。', '角交換。隙を作ったほうが、損をするよ。'),
+          line(at, 'move', 'host', 'ここで角交換になったよ！');
+          line(at, 'move', 'commentator', speak(cast, '角を持ち合うと、お互いに打ち込みの隙に気を使う展開になりますね。', ha('角を持ち合ったね。ここからは打ち込みの隙を探し合う展開だよ。', '角交換か。先に隙を作ったほうが損をするよ。'),
             yo('角交換ですね。まあ、打ち込みには、お互い気をつけないといけないという…', 'えー、角が持ち駒になったので。まあ、あの、隙は作りにくいという感じは、ありますね。')));
         }
         comment(at, 'move', 'bishop', {}, 2);
@@ -1378,13 +1378,13 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         if (at > plan.middleEnd && once('uwaa')) {
           // 終盤の大駒の取り(うわぁ！ 25章)。
           line(at, 'move', 'host', 'うわぁ！');
-          line(at, 'move', 'commentator', speak(cast, 'これは大きいですね。どう受けるでしょうか。', ha('これは大きいね。受けが要るよ。', '取られたね。ここからは、受け方の問題でしょ。'), 'うわぁ～流石に……'));
+          line(at, 'move', 'commentator', speak(cast, 'これは大きいですね。どう立て直すでしょうか。', ha('これは痛いね。受け方を考えないと。', '大駒を取られたね。ここからは受け勝負でしょ。'), 'うわぁ～流石に……'));
           if (cast.voice === 'yoshihiko') {
             line(at, 'move', 'commentator', 'う～ん、どうするんでしょうか……');
             reactAll(at, 'castDousuru');
             shout(at, 'move', `${castSurname}「どうするんでしょうか？」`, 'gold', SAY_LAG * 3);
           }
-        } else if (rng.next() < 0.5) line(at, 'move', 'host', `${PIECE_NAMES[facts.captured]}を取った！`);
+        } else if (rng.next() < 0.5) line(at, 'move', 'host', `${PIECE_NAMES[facts.captured]}を取ったよ！`);
       }
       // 27章: 序盤に角を取って成る(「8八かくなり～」)。
       if (facts.captured === 'B' && facts.kind === 'B' && facts.promote && at < 30 && !bareMove(text).startsWith('同') && once('kakunari')) {
@@ -1398,7 +1398,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       // 続けて王手(なにがなんでも。25章)。
       if (lastCheckAt[side] === at - 2 && once('iji')) {
         line(at, 'move', 'host', 'あ、なにがなんでも……');
-        line(at, 'move', 'commentator', speak(cast, '攻めを続けますね。手を緩めません。', ha('続けて王手。止まる気はないみたいだね。', '王手の連続。攻めが切れたら、そこで終わりだよ。'), 'え～～～～～～、意地でも。'));
+        line(at, 'move', 'commentator', speak(cast, '緩めずに攻めを続けますね。', ha('連続王手だね。止まる気はないみたい。', '王手の連続か。攻めが切れたら終わりだよ。'), 'え～～～～～～、意地でも。'));
         reactAll(at, 'castIji');
         // 言った人の名前つきで、聞き手の言葉は赤、善彦の言葉は黄色の大きな字(49章)。
         shout(at, 'move', `${RELAY_HOST}「あ…何がなんでも…」`, 'red', SAY_LAG);
@@ -1411,13 +1411,13 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       comment(at, 'move', 'check', {}, at > plan.middleEnd ? 2 : 1, 'red');
       // 中盤からの最初の王手に、赤い下コメ(49章)。
       if (at > plan.openingEnd && once('semeru')) under(at, 'semeru', 0.4, 'red');
-      if (once(`check:${side}`)) line(at, 'move', 'host', `王手！ ${call(side)}が攻めかかったよ。`);
+      if (once(`check:${side}`)) line(at, 'move', 'host', `王手だよ！ ${call(side)}が攻めかかったね。`);
       newbie(at, 'move', 'check', {}, 0.4);
     }
     if (facts?.promote && (facts.after === '+R' || facts.after === '+B') && once(`promote:${side}:${facts.after}`)) {
       comment(at, 'move', 'promote', { piece: PIECE_NAMES[facts.after] });
       newbie(at, 'move', 'promote', {}, 0.5);
-      line(at, 'move', 'commentator', speak(cast, `${call(side)}、${PIECE_NAMES[facts.after]}を作りました。大きいですね。`, ha(`${call(side)}、${PIECE_NAMES[facts.after]}。へえ、大きいね。`, `${PIECE_NAMES[facts.after]}ができたね。この駒は、働くよ。`),
+      line(at, 'move', 'commentator', speak(cast, `${call(side)}、${PIECE_NAMES[facts.after]}ができました。これは大きいですね。`, ha(`${call(side)}、${PIECE_NAMES[facts.after]}か。へえ、大きいね。`, `${PIECE_NAMES[facts.after]}ができたよ。この駒はよく働くからね。`),
         yo(`${PIECE_NAMES[facts.after]}ができましたね。まあ、これは大きいんでは無いかな…`, `え～、${PIECE_NAMES[facts.after]}ですか。いやぁ、これは、えぇ、ええ。大きいですね。`)));
     }
 
@@ -1427,7 +1427,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       const castle = (color) => formations[color]?.castle ?? '';
       if (!formationsSeen.battle && formations.battle) {
         formationsSeen.battle = formations.battle;
-        line(at, 'move', 'commentator', speak(cast, `戦型は${formations.battle}になりました。`, ha(`${formations.battle}だね。よくある形だよ。`, `戦型は${formations.battle}。ここまでは、予定通りだと思う。`),
+        line(at, 'move', 'commentator', speak(cast, `戦型は${formations.battle}に落ち着きましたね。`, ha(`${formations.battle}だね。よくある展開だよ。`, `戦型は${formations.battle}か。ここまでは想定内じゃないかな。`),
           yo(`まあ、${formations.battle}ということで。えぇ。`, `${formations.battle}ですか。……まあ、最近よく指されている形ですね、はい。`)));
         comment(at, 'move', 'formation', { name: formations.battle });
         maybe(0.3, at, 'move', 'formationSure', { name: formations.battle, short: shortOpening(formations.battle), side: '' });
@@ -1452,7 +1452,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         if (!formationsSeen[color] && rook(color) && rook(color) !== formationsSeen.battle) {
           formationsSeen[color] = rook(color);
           if (once(`rook:${color}`) && at < 40) {
-            line(at, 'move', 'host', `${SIDE_NAME[color]}は${rook(color)}だね！`);
+            line(at, 'move', 'host', `${SIDE_NAME[color]}は${rook(color)}を選んだね！`);
             comment(at, 'move', 'formation', { name: rook(color) });
             if (isFuri(rook(color))) maybe(0.6, at, 'move', 'furi', { name: rook(color) });
             // 27章: 得意戦法どおりなら当然と受け止め、その側が苦しければ心配する(名詞は判定した戦法)。
@@ -1467,9 +1467,9 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         const castleKey = color === 'black' ? 'castleBlack' : 'castleWhite';
         if (!formationsSeen[castleKey] && castle(color) && at >= 10) {
           formationsSeen[castleKey] = castle(color);
-          line(at, 'move', 'host', `${SIDE_NAME[color]}の${call(color)}、${castle(color)}${starNote(castle(color))}が完成！`);
+          line(at, 'move', 'host', `${SIDE_NAME[color]}の${call(color)}、${castle(color)}${starNote(castle(color))}が完成したよ！`);
           if (rng.next() < 0.6) {
-            line(at, 'move', 'commentator', speak(cast, 'しっかり囲いましたね。これで戦いの準備ができました。', ha('囲いができたね。これで、戦えるよ。', `${castle(color)}。なるほど、堅いね。`),
+            line(at, 'move', 'commentator', speak(cast, 'きれいに囲いましたね。これで戦いの準備が整いました。', ha('囲いがまとまったね。これで戦えるよ。', `${castle(color)}か。なるほど、堅いね。`),
               yo('しっかり、囲いましたね。まあ、これで一応、準備はできたという感じで。', `えー、${castle(color)}が完成と。まあ、固いのは固いですよね、えぇ。`)));
           }
           comment(at, 'move', 'castle', { name: castle(color) });
@@ -1505,7 +1505,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (entry.mark !== 'book' && bookRun && at >= 12) {
       bookRun = false;
       if (once('theory')) {
-        line(at, 'move', 'commentator', speak(cast, 'ここで定跡を離れました。ここからが本当の勝負です。', ha('ここで、前例から外れたね。ここからが、本当の勝負だよ。', '知らない形だ。私も、読みながら見るよ。'),
+        line(at, 'move', 'commentator', speak(cast, 'ここで定跡を離れましたね。ここからが本当の勝負です。', ha('ここで前例から外れたね。ここからが本番だよ。', '知らない形だ。私も、読みながら見るよ。'),
           yo('この辺から、まあ、前例は無いんでは無いかな…という印象ですね。', 'ここからは、えー、ちょっと、分からないですね。前例も、あまり無いんじゃないかと思います。')));
         comment(at, 'move', 'opening');
         maybe(0.5, at, 'move', 'theory');
@@ -1551,8 +1551,8 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (at >= 6 && !entry.loss && rng.next() < (at < 40 ? 0.12 : 0.08)) {
       const meaning = moveMeaning(facts, { ply: at });
       if (meaning) {
-        line(at, 'move', 'host', `今の${text}は、どういう手？`);
-        line(at, 'move', 'commentator', speak(cast, `${meaning}です。`, ha(`${meaning}だね。`, `${meaning}でしょ。ほかの手も、あったけど。`),
+        line(at, 'move', 'host', `今の${text}って、どういう意味の手？`);
+        line(at, 'move', 'commentator', speak(cast, `${meaning}ですね。`, ha(`${meaning}だよ。`, `${meaning}でしょ。ほかの手もあったけど。`),
           yo(`まあ、${meaning}という感じですかね。えぇ。`, `えー、${meaning}……という、まあ、そういう手なんでは無いかな…`)));
       }
     }
@@ -1600,20 +1600,20 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         under(at, rng.next() < 0.5 ? 'sasshi' : 'oi', 0.5);
       }
       if (collapse) {
-        line(at, 'move', 'commentator', speak(cast, `……これは、${call(side)}の玉に危ない筋が残ったかもしれません。終盤の頓死の癖が出てしまったか。`, ha(`${call(side)}の玉、危ない筋が残ってるよ。`, '玉が薄いね。見落としがあったのかも。'),
+        line(at, 'move', 'commentator', speak(cast, `……おっと、${call(side)}の玉に危ない筋が残ったかもしれません。終盤の頓死の癖が出たか。`, ha(`${call(side)}の玉、ちょっと危ない筋が残ってるよ。`, '玉が薄いね。うっかり見落としたのかな。'),
           yo('あぁ～……玉が、ちょっと、危ないかもしれないですね。', 'これは、まあ、あの……見落としがあったかな、という。')));
         cards.push({ at, when: 'move', kind: 'trait', tier: 'red', title: `${players[side].name}『終盤での頓死』`, text: '自玉の危険を見落とした' });
       } else {
         line(at, 'move', 'commentator', heavy
-          ? speak(cast, `今の${text}は、${call(side)}にとって痛い一手になりそうです。AIの推奨は${bestText}でした。`,
-            ha(`AIの推奨は${bestText}。今の${text}は、少し痛いね。`, `${bestText}なら、まだ互角だったよ。`),
+          ? speak(cast, `今の${text}は、${call(side)}には痛い一手になりそうです。AIの推奨は${bestText}でした。`,
+            ha(`AIのおすすめは${bestText}。今の${text}は少し痛いね。`, `${bestText}ならまだ互角だったのにね。`),
             yo(`今の${text}は、まあ、痛かったかもしれないですね。AIは${bestText}と言ってるんですけど。`, `あの、AIは${bestText}らしいです。……人間には、ちょっと、難しいですよね。`))
-          : speak(cast, `今の${text}は、少し疑問手だったかもしれません。AIの推奨は${bestText}でした。`,
-            ha(`${bestText}のほうが、少し良かったね。`, `${bestText}もあった。でも、今の${text}も悪くはないよ。`),
+          : speak(cast, `今の${text}は、やや疑問手だったかもしれません。AIの推奨は${bestText}でした。`,
+            ha(`${bestText}のほうがちょっと良かったかな。`, `${bestText}もあったね。でも${text}も悪くはないよ。`),
             yo(`まあ、AIは${bestText}と言ってるんですけど。人間には、ちょっと、あの、難しいですよね。`, `あの、${bestText}が良かったらしいです。……まあ、言われてみれば、という感じですけど。`)));
       }
       const [fromRate, toRate] = [Math.round(moverRate(rateBefore) * 100), Math.round(moverRate(rateAfter) * 100)];
-      if (Math.abs(fromRate - toRate) >= 2) line(at, 'move', 'host', `勝率が、${SIDE_NAME[side]}${fromRate}%から${toRate}%に動いたよ。`);
+      if (Math.abs(fromRate - toRate) >= 2) line(at, 'move', 'host', `勝率が${SIDE_NAME[side]}${fromRate}%から${toRate}%に動いたよ！`);
       comment(at, 'move', 'swing', {}, heavy ? 3 : 2);
       // 勝っていた側の失着(ファンの不安。49章)。
       if (heavy && moverRate(rateBefore) >= 0.7 && once('kachidayona')) maybe(0.6, at, 'move', 'kachidayona');
@@ -1629,15 +1629,15 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       const opponent = other(side);
       if (opponent === winner) {
         if (at <= plan.openingEnd && has(players[opponent], 'research-demon') && once('trait:research-demon')) {
-          line(at, 'move', 'commentator', speak(cast, `これが${call(opponent)}の『研究の鬼』。序盤で差をつけました。`, ha(`${call(opponent)}の研究だね。序盤で、もう差がついてた。`, `序盤で差がついたね。${call(opponent)}は、よく調べてるよ。`),
+          line(at, 'move', 'commentator', speak(cast, `これが${call(opponent)}の『研究の鬼』ですね。序盤から差をつけました。`, ha(`${call(opponent)}の研究だね。序盤でリードを奪ってる。`, `序盤で差がついたね。${call(opponent)}はよく調べてるよ。`),
             yo(`まあ、${call(opponent)}は、研究が深いので。えぇ。ここで差がついたという感じはありますね。`, `この辺は、${call(opponent)}の、まあ、得意なところという印象は、あるんですけど。`)));
           cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[opponent].name}『研究の鬼』`, text: '序盤の研究で差をつけた' });
         } else if (at > plan.openingEnd && at <= plan.middleEnd && has(players[opponent], 'grand-view') && once('trait:grand-view')) {
-          line(at, 'move', 'commentator', speak(cast, `${call(opponent)}の『大局観』。中盤の形勢判断が正確です。`, ha(`${call(opponent)}は、形勢判断が正確だよ。ここで差がついたね。`, `${call(opponent)}、この辺の判断がうまいでしょ。`),
+          line(at, 'move', 'commentator', speak(cast, `${call(opponent)}の『大局観』が光りますね。中盤の判断が的確です。`, ha(`${call(opponent)}は形勢判断が正確だね。ここで差がついたよ。`, `${call(opponent)}、この辺のバランス感覚がうまいよね。`),
             yo(`まあ、${call(opponent)}は、形勢判断が正確なので。えぇ。この辺で差がついたという感じはありますね。`, `この辺は、${call(opponent)}の、まあ、得意なところという印象は、あるんですけど。`)));
           cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[opponent].name}『大局観』`, text: '中盤の形勢判断で上回った' });
         } else if (entry.mark === 'decisive' && spec.how === 'comeback' && has(players[opponent], 'comeback') && once('trait:comeback')) {
-          line(at, 'move', 'commentator', speak(cast, `${call(opponent)}の勝負手に、${call(side)}が間違えました。これが『逆転の名手』です。`, ha(`${call(opponent)}の勝負手。${call(side)}が、間違えたね。`, `逆転だね。${call(opponent)}は、こういう手を探すのがうまいよ。`),
+          line(at, 'move', 'commentator', speak(cast, `${call(opponent)}の勝負手に${call(side)}が崩れました。これが『逆転の名手』です。`, ha(`${call(opponent)}の勝負手だね。${call(side)}が少し間違えたよ。`, `逆転だ。${call(opponent)}はこういう勝負手を探すのがうまいね。`),
             yo(`まあ、${call(opponent)}は、こういうところで、あの、勝負手を出してくるので。えぇ。`, `この辺は、${call(opponent)}の、まあ、得意なところという印象は、あるんですけど。`)));
           cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[opponent].name}『逆転の名手』`, text: '劣勢から勝負手で逆転' });
         }
@@ -1650,7 +1650,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     // 鋭い一手。
     if (entry.mark === 'only' && onlyCount < ONLY_LIMIT && at >= 20) {
       onlyCount += 1;
-      line(at, 'move', 'commentator', speak(cast, `${text}、見事な一手です。ここはこれしかありませんでした。`, ha(`${text}。へえ、これしかないよ。`, `${text}……。見えてたなら、すごい。`),
+      line(at, 'move', 'commentator', speak(cast, `${text}、お見事な一手です。ここはこの一手しかありませんでした。`, ha(`${text}。へえ、これしかないんだ。`, `${text}……。見えてたならすごいね。`),
         yo('……いやぁ、これは。まあ、これしか無いんですけど、なかなか指せない手だと思います。', `あぁ～、${text}。えぇ、ええ。これは、凄いですね。`)));
       comment(at, 'move', 'only', {}, 2, 'gold');
       maybe(0.25, at, 'move', 'chi', { name: fan(other(side)) });
@@ -1660,12 +1660,12 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       maybe(0.3, at, 'move', 'overseasWow');
       hype(at, 1, 'gold');
       if (at > plan.middleEnd && has(players[side], 'demon-reading') && once('trait:demon-reading')) {
-        line(at, 'move', 'host', `${call(side)}の『鬼の読み』だね！`);
+        line(at, 'move', 'host', `${call(side)}の『鬼の読み』が出たね！`);
         cards.push({ at, when: 'move', kind: 'trait', tier: 'gold', title: `${players[side].name}『鬼の読み』`, text: '深く正確な読み' });
       }
     }
     if (entry.mark === 'mate' && side === winner && has(players[side], 'tsume') && once('trait:tsume')) {
-      line(at, 'move', 'commentator', speak(cast, `詰将棋が得意な${call(side)}、詰みを読み切っていますね。`, ha(`詰んでるよ。${call(side)}は、読み切ってる。`, `${call(side)}、もう最後まで見えてると思うよ。`),
+      line(at, 'move', 'commentator', speak(cast, `詰将棋が得意な${call(side)}、しっかり詰みを読み切っていますね。`, ha(`詰んでるよ。${call(side)}はもう読み切ってるね。`, `${call(side)}、たぶん最後まで見えてるよ。`),
         yo('これは、まあ、読み切ってるんでは無いかな…という感じですね。', 'えー、これは、詰んでいるんじゃないかなと思います。えぇ、ええ。')));
       cards.push({ at, when: 'move', kind: 'trait', tier: 'blue', title: `${players[side].name}『詰将棋が得意』`, text: '詰みを読み切った' });
     }
@@ -1697,8 +1697,8 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         shout(at, 'move', `${castSurname}「${remark.split('。')[0]}」`, 'red', SAY_LAG);
         comment(at, 'move', 'muri', {}, 1, '', { lag: SAY_LAG + 700 });
       } else {
-        line(at, 'move', 'host', 'ここで仕掛けたね！');
-        line(at, 'move', 'commentator', speak(cast, 'いよいよ仕掛けました。ここから本格的な戦いですね。', ha('仕掛けたね。悪くない判断だよ。', '仕掛けた。少し早いけど、悪くないよ。')));
+        line(at, 'move', 'host', 'おっ、ここで仕掛けたよ！');
+        line(at, 'move', 'commentator', speak(cast, 'いよいよ動きましたね。ここから本格的な戦いです。', ha('仕掛けたね。いいタイミングだよ。', '仕掛けたか。少し早いけど悪くないよ。'), 'いよいよ仕掛けました。ここから本格的な戦いですね。'));
       }
     }
     // 「行かざるを得ない」と言われた側が、次の手で駒を取らず王手もしない(49章)。
@@ -1711,7 +1711,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     const yoshihikoBalanced = cast.voice === 'yoshihiko';
     if (at > plan.openingEnd + 4 && at < plan.middleEnd && Math.abs(rateAfter - 0.5) < (yoshihikoBalanced ? 0.1 : 0.05)
       && once('balanced') && (yoshihikoBalanced || rng.next() < 0.7)) {
-      line(at, 'move', 'commentator', speak(cast, '形勢は互角。どちらも譲りませんね。', ha('互角だね。どっちも引かない。', '互角でしょ。どっちを持っても、指せるよ。'),
+      line(at, 'move', 'commentator', speak(cast, '形勢はまったくの互角。一歩も譲りませんね。', ha('互角だね。どっちも引かない。', '五分だね。どっちを持っても指せそう。'),
         'まあ非常に、えー拮抗しているというか。まあ、あと、大きなところでの対局が多いという印象が、ありますね。はい。'));
       if (yoshihikoBalanced) {
         line(at, 'move', 'commentator', 'え…');
@@ -1723,7 +1723,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     // 終盤に、形勢が大きく傾いた(1局に1回)。
     if (at > plan.middleEnd && swing <= -0.25 && once('taihen')) {
       line(at, 'move', 'host', 'あぁ～……');
-      line(at, 'move', 'commentator', speak(cast, '……これは大変な局面になりました。', ha('ああ……大変だね。', 'え、ここ、難しいよ。'), 'うーん……いやぁ、大変です。'));
+      line(at, 'move', 'commentator', speak(cast, '……これは一気に大変な局面になりました。', ha('うわ……大変だねこれ。', 'ここ、すごく難しいよ。'), 'うーん……いやぁ、大変です。'));
       if (cast.voice === 'yoshihiko') shout(at, 'move', `${castSurname}「うーん。いや、大変です。」`, 'gold', SAY_LAG);
     }
 
@@ -1735,13 +1735,13 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (at === plan.openingEnd && once('middle')) {
       if (cast.voice === 'yoshihiko') line(at, 'move', 'host', 'この辺りは、いかがですか？');
       if (cast.voice === 'hanane') line(at, 'move', 'host', '羽音さん、ここはどう見る？');
-      line(at, 'move', 'commentator', speak(cast, 'ここから中盤戦。両者、作戦の方向がはっきりしてきました。', ha('ここから中盤だね。作戦が、はっきりしてきたよ。', 'ここから、読み合いでしょ。'),
+      line(at, 'move', 'commentator', speak(cast, 'ここから中盤戦ですね。お互いの狙いが見えてきました。', ha('ここから中盤だね。お互いの方針がはっきりしてきたよ。', 'さあ、ここからが読み合いでしょ。'),
         yo('まあ、そろそろ中盤という感じですかね。えぇ。', '方針は、まあ、だいたい見えてきたかな…という印象は、あるんですけど。')));
     }
     if (at === plan.middleEnd && once('ending')) {
       const lead = rateAfter >= 0.5 ? 'black' : 'white';
       const leadRate = Math.round((lead === 'black' ? rateAfter : 1 - rateAfter) * 100);
-      line(at, 'move', 'commentator', speak(cast, `いよいよ終盤戦。勝率は${SIDE_NAME[lead]}${leadRate}%です。`, ha(`終盤だね。勝率は${SIDE_NAME[lead]}${leadRate}%。`, `終盤。${SIDE_NAME[lead]}${leadRate}%だけど、まだ終わってないよ。`),
+      line(at, 'move', 'commentator', speak(cast, `いよいよ終盤戦です。勝率は${SIDE_NAME[lead]}${leadRate}%ですね。`, ha(`終盤だよ。勝率は${SIDE_NAME[lead]}${leadRate}%。`, `終盤。${SIDE_NAME[lead]}${leadRate}%だけど、まだまだ分からないよ。`),
         yo(`まあ、ここからは終盤ですね。勝率は${SIDE_NAME[lead]}${leadRate}%と出てますけど。……そうですね、数字ほどの差は、ないんじゃないかという気もしますけど。`, `いよいよ、という感じですね。えぇ。勝率は${SIDE_NAME[lead]}${leadRate}%ですか。`)));
       comment(at, 'move', 'ending', {}, 2);
     }
@@ -1756,19 +1756,19 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
 
     // 秒読みに入った。
     if (!before.byoyomi[side] && after.byoyomi[side]) {
-      line(at, 'move', 'commentator', speak(cast, `${call(side)}、持ち時間を使い切りました。ここから1手60秒未満の秒読みです。`, ha(`${call(side)}、秒読みだね。ここから、1手1分。`, `${call(side)}、時間が切れたね。でも、読めてるなら、関係ないよ。`),
+      line(at, 'move', 'commentator', speak(cast, `${call(side)}、持ち時間を使い切りました。ここからは1手60秒未満の秒読みです。`, ha(`${call(side)}、秒読みに入ったね。ここから1手1分だよ。`, `${call(side)}、持ち時間がなくなったね。でも読めてるなら関係ないよ。`),
         yo(`${call(side)}、秒読みですね。まあ、ここからは、あの、大変なんでは無いかな…`, `${call(side)}、1分将棋に入りました。……ここからは、非常に大変だと思います。えぇ。`)));
       cards.push({ at, when: 'move', kind: 'byoyomi', tier: '', title: '秒読み', text: `${players[side].name}、1分将棋に` });
       comment(at, 'move', 'byoyomi', {}, 2);
       newbie(at, 'move', 'byoyomi', {}, 0.6);
       if (has(players[side], 'time-trouble') && once('trait:time-trouble')) {
-        line(at, 'move', 'host', `${call(side)}は、終盤で時間に追われやすいんだよね……。`);
+        line(at, 'move', 'host', `${call(side)}は終盤で時間に追われやすいんだよね……。`);
         cards.push({ at, when: 'move', kind: 'trait', tier: 'red', title: `${players[side].name}『時間に追われる』`, text: '早くも秒読みに' });
       }
     }
     // 長考のあとの一手。
     if (entry.time >= LONG_THINK_SECONDS) {
-      line(at, 'move', 'host', `${thinkTimeText(entry.time)}の長考で、${text}！`);
+      line(at, 'move', 'host', `${thinkTimeText(entry.time)}の長考の末、${text}！`);
     }
 
     // 休憩・封じ手。
@@ -1777,7 +1777,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         const food = meals[rest.kind];
         const title = rest.kind === 'lunch' ? '昼食休憩' : '夕食休憩';
         cards.push({ at, when: 'move', kind: rest.kind, tier: '', title, text: `${clockText(rest.from)}〜${clockText(rest.to)}` });
-        line(at, 'move', 'host', `${title}に入ったよ。${call('black')}は${food.black}、${call('white')}は${food.white}を注文したんだって。`);
+        line(at, 'move', 'host', `${title}だよ！ ${call('black')}は${food.black}、${call('white')}は${food.white}を頼んだんだって。`);
         comment(at, 'move', rest.kind, { meal: pick(rng, [food.black, food.white]) }, 2);
         official(at, 'move', `【お知らせ】${title}は${clockText(rest.to)}まで`);
         if (rest.kind === 'lunch') newbie(at, 'move', 'lunch', {}, 0.5);
@@ -1791,7 +1791,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       } else if (rest.kind === 'seal') {
         const sealer = other(side);
         cards.push({ at, when: 'move', kind: 'seal', tier: '', title: '封じ手', text: `${players[sealer].name}が封じ手を記入。1日目が終わりました` });
-        line(at, 'move', 'host', `1日目はここまで。${call(sealer)}が次の手を封じたよ。明日の朝、開封だね。`);
+        line(at, 'move', 'host', `1日目はここまでだよ。${call(sealer)}が次の手を封じたね。明日の朝の開封が楽しみ！`);
         comment(at, 'move', 'seal', {}, 2);
         official(at, 'move', '【お知らせ】1日目の対局は終了しました。続きは明日9時から');
         newbie(at, 'move', 'seal', {}, 0.8);
@@ -1800,7 +1800,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     }
     if (said.has(`unseal:${at}`)) {
       cards.push({ at, when: 'move', kind: 'unseal', tier: '', title: '2日目', text: `封じ手は${text}` });
-      line(at, 'move', 'host', `2日目の朝。封じ手は${text}だったよ！`);
+      line(at, 'move', 'host', `2日目の朝だよ！ 封じ手は${text}だったね！`);
       // 30章: 2日目の朝の視聴者(封じ手が最善なら「最善と言われていた」、相手も予想していた)。
       comment(at, 'move', 'resume');
       maybe(0.6, at, 'move', 'unsealMorning', { move: bareMove(text) });
@@ -2082,27 +2082,27 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       const loser = other(end.winner);
       if (end.reason === 'resign') {
         think(at, 'move', loser, 'resign');
-        line(at, 'move', 'host', `${players[loser].name}${players[loser].dan}が投了。${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`);
+        line(at, 'move', 'host', `${players[loser].name}${players[loser].dan}が投了したよ。${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`);
       } else {
         const plies = mateStreak(checks.slice(0, at));
         line(at, 'move', 'host', plies
-          ? `詰みました！ 最後は${plies}手詰め、${call(end.winner)}が寄せ切りました！ ${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`
-          : `詰みました！ ${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`);
+          ? `詰んだよ！ 最後は${plies}手詰め、${call(end.winner)}が見事に寄せ切ったよ！ ${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`
+          : `詰んだよ！ ${at}手まで、${players[end.winner].name}${players[end.winner].dan}の勝ち！`);
         endMate = plies;
       }
       think(at, 'move', end.winner, 'win');
       const how = HOW_LABELS[spec.how];
       if (how) {
-        line(at, 'move', 'commentator', speak(cast, `${call(end.winner)}が、${how}一局でした。`, ha(`${call(end.winner)}が、${how}一局だったね。`, `${how}。${call(end.winner)}の将棋だったよ。`),
+        line(at, 'move', 'commentator', speak(cast, `${call(end.winner)}が${how}見事な一局でした。`, ha(`${call(end.winner)}が${how}一局だったね。`, `${how}ね。${call(end.winner)}らしい将棋だったよ。`),
           yo(`まあ、${call(end.winner)}らしい、${how}一局だったという印象ですね。はい。`, `${call(end.winner)}が、${how}一局でしたね。えぇ、ええ。`)));
       }
       // 聞き手が一局をふり返ってたずね、解説者が答え、聞き手がお礼を言う(25章)。
-      line(at, 'move', 'host', cast.voice === 'yoshihiko' ? 'この一局振り返っていかがだったでしょうか。' : 'この一局、ふり返ってどうだった？');
+      line(at, 'move', 'host', cast.voice === 'yoshihiko' ? 'この一局振り返っていかがだったでしょうか。' : 'この一局、ふり返ってみてどうだった？');
       line(at, 'move', 'commentator', cast.voice === 'yoshihiko' && players[end.winner]?.story === HANANE
         ? 'そうですね……まあ、あの、強くなったなという気はしますね。はい。'
-        : speak(cast, '最後まで見ごたえのある将棋でした。', ha('最後まで見ごたえのある将棋だったよ。', 'いい将棋だったね。私も、指してみたい。'),
+        : speak(cast, '最後まで手に汗握る、見ごたえのある将棋でした。', ha('最後まで目が離せない将棋だったよ。', 'いい一局だったね。私も盤を並べてみたいな。'),
           '出だしから意外な将棋でしたけど、まあ、あのー、大熱戦だったと、思います。はい。'));
-      line(at, 'move', 'host', cast.voice === 'yoshihiko' ? 'はい、どうもありがとうございました。' : 'ありがとうございました！');
+      line(at, 'move', 'host', cast.voice === 'yoshihiko' ? 'はい、どうもありがとうございました。' : '解説ありがとう！');
       if (cast.voice === 'yoshihiko' && players[end.winner]?.story !== HANANE) reactAll(at, 'castIgai');
       cards.push({ at, when: 'move', kind: 'end', tier: spec.weight === 'title' ? 'gold' : '', title: `${at}手まで ${SIDE_NAME[end.winner]}の勝ち`, text: end.reason === 'resign' ? `${players[loser].name}の投了` : endMate ? `${endMate}手詰め` : '詰み' });
       comment(at, 'move', 'resign', {}, 5, spec.weight === 'title' ? 'gold' : '');
@@ -2116,7 +2116,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       const loserStyle = resignStyleOf(players[loser]);
       const loserName = call(loser).replace(/さん$/, '');
       if (end.reason === 'mate' && loserStyle.id === 'full') {
-        line(at, 'move', 'commentator', speak(cast, `${call(loser)}は、最後まで指す棋士なんです。`, ha(`${call(loser)}は、最後まで指す人だよ。そういうの、嫌いじゃない。`, `${call(loser)}は、投げないよね。最後まで。`),
+        line(at, 'move', 'commentator', speak(cast, `${call(loser)}は最後まで指し切る棋士なんですよね。`, ha(`${call(loser)}は最後まで投了しない人だよ。そういう姿勢、嫌いじゃないな。`, `${call(loser)}は最後まで指すんだよね。`),
           `${call(loser)}は、最後まで指すんですよね。まあ、それも一つの、あのー、美学かと。`));
         comment(at, 'move', 'fullMate', { name: loserName });
       } else if (end.reason === 'resign' && loserStyle.id === 'clean') {

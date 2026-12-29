@@ -216,16 +216,16 @@ export function skyPhase(ply) {
 function stageCoachLine({ weight, tone, title, label, stakesText, win, first, defense }) {
   if (weight === 'plain') return null;
   if (weight === 'title') {
-    if (tone === 'final') return `最終局。勝ったほうが${title}だよ。思いきりいこう！`;
-    if (tone === 'reach') return defense ? `あと1勝で防衛だよ。いつもどおりにね！` : `あと1勝で${title}！ 落ち着いていこう`;
-    if (tone === 'kadoban') return 'カド番だね。この1局だけに集中しよう！';
-    if (first) return `${label}。${title}をかけた大舞台だよ。いつもどおりにね！`;
-    return `${label}。${stakesText}だよ！`;
+    if (tone === 'final') return `いよいよ最終局！ 勝ったほうが${title}だよ、思い切りいこう！`;
+    if (tone === 'reach') return defense ? `あと1勝で防衛だよ！ いつも通りに指そう！` : `あと1勝で${title}だよ！ 落ち着いていこう！`;
+    if (tone === 'kadoban') return 'ここがカド番だよ！ この一局だけに集中しよう！';
+    if (first) return `${label}！ ${title}をかけた大舞台、いつも通りにいこう！`;
+    return `${label}！ ${stakesText}だよ！`;
   }
-  if (tone === 'reach') return `${stakesText}！ ここが大一番だよ`;
-  if (tone === 'kadoban') return 'カド番だね。この1局に集中しよう！';
-  if (win) return `大一番だね。${stakesText}だよ！`;
-  return `大一番だね。${stakesText}！`;
+  if (tone === 'reach') return `${stakesText}！ ここが大一番だよ！`;
+  if (tone === 'kadoban') return 'カド番だよ！ この一局に集中しよう！';
+  if (win) return `大一番だよ！ ${stakesText}だね！`;
+  return `ここが大一番！ ${stakesText}だよ！`;
 }
 
 /**

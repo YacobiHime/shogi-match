@@ -10,12 +10,12 @@ import { tesujiShape } from '../coach/tesuji-shape.mjs';
 
 /** 問いの文(種類ごと)。手筋は駒得の手筋と寄せの手筋で分ける。 */
 export const QUESTIONS = Object.freeze({
-  take: '得する駒取りがあるよ。見つけて指そう',
-  save: 'このままだと駒を取られちゃう！ 取られないように指そう',
-  tacticGain: '手筋で駒得できるよ。見つけて指そう',
-  tacticYose: '玉に迫る手筋があるよ。見つけて指そう',
-  defend: 'このままだと詰まされちゃう！ 詰まないように受けよう',
-  judge: 'いちばん良い手はどれ？ 3つから選ぼう',
+  take: '駒得できる一手があるよ！ 見つけて指そう！',
+  save: 'このままだと駒を取られちゃうよ！ 守る手を探そう！',
+  tacticGain: '手筋で駒得できるよ！ ビシッと決めよう！',
+  tacticYose: '玉に迫る鋭い手筋があるよ！ 見つけてみよう！',
+  defend: 'このままだと詰まされちゃう！ 詰まない受けを探そう！',
+  judge: '一番いい手はどれかな？ 3つから選ぼう！',
 });
 
 /**
@@ -31,7 +31,7 @@ export const QUESTIONS = Object.freeze({
  * @param {FeedbackItem} item
  */
 export function questionText(item) {
-  if (item.type === 'mate') return `${item.problem?.plies ?? ''}手で詰ませよう`;
+  if (item.type === 'mate') return `${item.problem?.plies ?? ''}手で詰ませよう！`;
   if (item.type === 'tactic') return tesujiShape(item.tesuji ?? '')?.family === 'yose' ? QUESTIONS.tacticYose : QUESTIONS.tacticGain;
   return /** @type {Record<string, string>} */ (QUESTIONS)[item.type] ?? '';
 }
@@ -73,7 +73,7 @@ export function answerFeedback(item, { correct, played = '' }) {
   if (item.type === 'take') {
     const note = captureNote(sfen, correct && played ? played : answer);
     const piece = note ? pieceName(note.kind) : '駒';
-    if (correct) return { ...feedback, speech: `いいね！ ${piece}を取って得したね。` };
+    if (correct) return { ...feedback, speech: `ナイス！ ${piece}を取って駒得だよ！` };
     return {
       ...feedback,
       speech: `${answerLabel}${note?.free ? `${piece}は、だれも守っていなかったよ。` : `取り返されても、${piece}を取って得だよ。`}`,
@@ -82,11 +82,11 @@ export function answerFeedback(item, { correct, played = '' }) {
   }
   if (item.type === 'save') {
     const piece = item.target ? pieceName(kindAt(sfen, item.target)) : '駒';
-    if (correct) return { ...feedback, speech: `いいね！ ${piece}を守ったね。` };
+    if (correct) return { ...feedback, speech: `ナイス！ ${piece}をしっかり守れたね！` };
     const threat = item.threat ? `${moveText(item.threat, passSfen(sfen))}で` : '';
     return {
       ...feedback,
-      speech: `${answerLabel}何もしないと、${threat}${piece}を取られていたよ。`,
+      speech: `${answerLabel}何もしないと${threat}${piece}を取られちゃうよ！`,
       riskSquares: item.target ? [item.target] : [],
       threatArrows: item.threat ? [{ usi: item.threat, color: opponentColor(sfen) }] : [],
     };
@@ -97,29 +97,29 @@ export function answerFeedback(item, { correct, played = '' }) {
     const line = [...(item.line ?? [])];
     if (correct) {
       // 読み筋の1手目を指したときだけ、続き(相手の手と、駒を取る手)を盤で動かして見せる。
-      return { ...feedback, speech: `${name}！ いいね。`, hold: 'tesuji', line: played === line[0] ? line.slice(1) : [] };
+      return { ...feedback, speech: `${name}だ！ お見事！`, hold: 'tesuji', line: played === line[0] ? line.slice(1) : [] };
     }
     return {
       ...feedback,
-      speech: `${answerLabel}手筋は「${name}」。${shape?.hint ?? ''}`,
+      speech: `${answerLabel}「${name}」の手筋だよ！ ${shape?.hint ?? ''}`,
       marks: (item.targets ?? []).map((square) => squareMark(square, 'target')),
       line,
     };
   }
   if (item.type === 'defend') {
-    if (correct) return { ...feedback, speech: 'いいね！ 詰めろを受けたね。' };
+    if (correct) return { ...feedback, speech: 'ナイス！ 詰めろを受け切ったね！' };
     const threat = item.threat ? `${moveText(item.threat, passSfen(sfen))}から` : '';
-    const more = (item.accepted?.length ?? 0) > 1 ? 'ほかにも受け方があったよ。' : '';
+    const more = (item.accepted?.length ?? 0) > 1 ? 'ほかにも受け方があるよ！' : '';
     return {
       ...feedback,
-      speech: `${answerLabel}何もしないと、${threat}詰んでいたよ。${more}`,
+      speech: `${answerLabel}何もしないと${threat}詰んじゃうよ！ ${more}`,
       threatArrows: item.threat ? [{ usi: item.threat, color: opponentColor(sfen) }] : [],
     };
   }
   if (item.type === 'judge') {
-    if (correct) return { ...feedback, speech: 'いいね！ そのとおり。' };
+    if (correct) return { ...feedback, speech: '大正解！ さすがだね！' };
     const letter = 'ABC'[item.choices?.indexOf(answer) ?? -1] ?? '';
-    return { ...feedback, speech: `答えは${letter}の${moveText(answer, sfen)}。そのあとの読み筋を盤で見せるね。`, line: [...(item.line ?? [])] };
+    return { ...feedback, speech: `答えは${letter}の${moveText(answer, sfen)}だよ！ 続きの読み筋を見せるね！`, line: [...(item.line ?? [])] };
   }
-  return { ...feedback, speech: correct ? 'いいね！ そのとおり。' : `${answerLabel}次の問題へ進もう。` };
+  return { ...feedback, speech: correct ? '大正解！ その調子！' : `${answerLabel}さあ次へ進もう！` };
 }

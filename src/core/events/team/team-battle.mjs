@@ -286,14 +286,14 @@ export function hananeDraftPick(candidates, myValues = null) {
   const known = myValues ? ABILITIES.filter(({ key }) => Number.isFinite(myValues[key])) : [];
   if (!known.length) {
     const best = candidates[0];
-    return { id: best.id, reason: `${best.name}さんにした。いま空いている中で、いちばん強いから。迷うより確かでしょ。` };
+    return { id: best.id, reason: `${best.name}さんにしたよ。残ってる中でいちばん強いし、迷うより確かでしょ。` };
   }
   const weakest = [...known].sort((a, b) => myValues[a.key] - myValues[b.key])[0];
   const chosen = [...candidates].sort((a, b) =>
     abilityValues(b)[weakest.key] - abilityValues(a)[weakest.key] || b.rating - a.rating)[0];
   return {
     id: chosen.id,
-    reason: `${chosen.name}さんにした。君は${weakest.label}が少し苦手そうだから、${weakest.label}の強い人がいいと思って。`,
+    reason: `${chosen.name}さんにしたよ。君は${weakest.label}がちょっと苦手そうだし、${weakest.label}が強い人がいいと思って。`,
   };
 }
 
@@ -1523,8 +1523,8 @@ function rivalLine(member, { next = false } = {}) {
   const best = sorted[0];
   const worst = sorted.at(-1);
   const head = next ? '君の次の相手。' : '';
-  if (member.story === YOSHIHIKO) return `羽音「${head}……父さんだね。${best.label}も${worst.label}も、全部が強い。正面からいくしかないでしょ」`;
-  return `羽音「${head}${member.name}さんは${best.label}が強い。${worst.label}が弱いから、そこを突けばいい」`;
+  if (member.story === YOSHIHIKO) return `羽音「${head}……父さんだね。${best.label}も${worst.label}も、隙がないよ。正面からいくしかないでしょ」`;
+  return `羽音「${head}${member.name}さんは${best.label}が鋭いよ。${worst.label}が弱点だから、そこを突こう」`;
 }
 
 /**
@@ -1627,9 +1627,9 @@ function strengthText(format, rating) {
  * @param {{ best?: { label: string } | null, worst?: { label: string } | null } | null} profile
  */
 export function teamUserLine(profile) {
-  if (profile?.best && profile?.worst) return `羽音「君は${profile.best.label}が得意。${profile.worst.label}は、私たちで補うから」`;
-  if (profile?.best) return `羽音「君は${profile.best.label}が得意。そこで勝負すればいい」`;
-  return '羽音「君の将棋は、これから見せてもらう」';
+  if (profile?.best && profile?.worst) return `羽音「君は${profile.best.label}が強いね。${profile.worst.label}は私たちで補うよ」`;
+  if (profile?.best) return `羽音「君は${profile.best.label}が強いね。そこで勝負していこう」`;
+  return '羽音「どんな将棋を指すか、これから見せてもらうよ」';
 }
 
 /** 仲間への一言(いちばん高い能力と低い能力から。羽音は敬語と「！」を使わない。羽音自身のことは百花が言う)。 */
@@ -1641,11 +1641,11 @@ function memberLine(run, member) {
   const worst = sorted.at(-1);
   if (member.story === HANANE) {
     return run.format === 'school'
-      ? `百花「羽音は${best.label}がすごいんだよ！ ……${worst.label}は、ちょっとだけ苦手みたい」`
-      : `羽音「私？ ${best.label}には自信がある。${worst.label}は……まあ、君がいるから」`;
+      ? `百花「羽音は${best.label}がほんとにすごいんだよ！ ……${worst.label}は、ちょっと苦手みたいだけど」`
+      : `羽音「私？ ${best.label}なら任せてよ。${worst.label}は……まあ、君がいるでしょ」`;
   }
-  if (member.id === TEAM_MOMOKA_ID) return `羽音「百花は${best.label}がいい。${worst.label}は、これから覚えればいい」`;
-  return `羽音「${member.name}さんは${best.label}が強い。${worst.label}は、ほかの2人で補えばいい」`;
+  if (member.id === TEAM_MOMOKA_ID) return `羽音「百花は${best.label}がいいんだよね。${worst.label}はこれから覚えていけばいいよ」`;
+  return `羽音「${member.name}さんは${best.label}が頼りになるよ。${worst.label}はほかの2人でカバーしよう」`;
 }
 
 /** 見た節目の場面を覚える(同じ大会で2回は出さない。docs/design/team-battle-design.mdの3章)。 */

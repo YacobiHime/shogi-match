@@ -5,7 +5,7 @@
   -->
   <section class="festival-kigou" aria-label="揮毫" data-festival-kigou>
     <template v-if="!word">
-      <p class="festival-kigou__lead">色紙に書く言葉を選んでね。</p>
+      <p class="festival-kigou__lead">色紙に書く言葉を選んでね！</p>
       <ul class="festival-kigou__words" aria-label="言葉">
         <li v-for="entry in words" :key="entry.word">
           <button type="button" class="festival-kigou__word" :disabled="!entry.open" :data-kigou-word="entry.word" @click="word = entry.word">
@@ -22,7 +22,7 @@
         <span v-if="done" class="festival-kigou__sign"><VerticalText :text="`${playerName} 四段`" /></span>
         <span v-if="done" class="festival-kigou__seal">印</span>
       </div>
-      <p class="festival-kigou__line" aria-live="polite" data-kigou-line>{{ done ? `「${word}」と書けたよ！ 揮毫帳に残そう。` : "ボタンを押し続けて、1字ずつ書こう。" }}</p>
+      <p class="festival-kigou__line" aria-live="polite" data-kigou-line>{{ done ? `「${word}」、ばっちり書けたよ！ 揮毫帳に残そう！` : "ボタンを押し続けて、一文字ずつ書いてみよう！" }}</p>
       <div class="festival-kigou__actions">
         <template v-if="!done">
           <button type="button" class="shogi-tournament__sub" data-kigou-rechoose @click="reset">言葉を選び直す</button>

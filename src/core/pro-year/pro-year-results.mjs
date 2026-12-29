@@ -111,7 +111,7 @@ export function resultPages(results, { dropped = 0 } = {}) {
     if (page) pages.push(page);
   }
   flush();
-  if (dropped > 0 && pages.length) pages[0] = { ...pages[0], note: `前の${dropped}局の札は省いたよ（勝ち負けは今年度の成績に入っているよ）` };
+  if (dropped > 0 && pages.length) pages[0] = { ...pages[0], note: `前の${dropped}局の札はまとめたよ（勝ち負けは今年度の成績に入ってるよ！）` };
   return pages.map((page, index) => ({ ...page, id: `${index}-${page.kind}`, index, last: index === pages.length - 1 }));
 }
 
@@ -122,16 +122,16 @@ function pageOf(item) {
     case 'eternal':
       return {
         kind: 'eternal', tone: 'gold', seal: '永', stamp: 'title', confetti: true, eyebrow: '永世称号', heading: item.name, sub: `${item.rule}に届いた`,
-        lines: [`${item.short} 通算${item.total}期`], facts: [], coach: `${item.name}！ 歴史に名前が残る記録だよ。ほんとうにおめでとう！`,
+        lines: [`${item.short} 通算${item.total}期`], facts: [], coach: `${item.name}おめでとう！ 歴史に名を刻む大記録だよ！`,
       };
     case 'crowns':
       return {
         kind: 'crowns', tone: 'gold', seal: '冠', stamp: 'title', confetti: true, eyebrow: 'タイトルを同時に', heading: item.count >= 8 ? '全冠制覇' : item.label,
         sub: item.count >= 8 ? '八冠' : `${item.count}つのタイトル`, lines: [item.titles.join('・')], facts: [],
-        coach: item.count >= 8 ? '八つのタイトルを全部持ったよ！ これ以上は、もうないんだね。' : `${item.label}だね！ 持っているタイトルを守りながら、次のタイトルも取りに行こう。`,
+        coach: item.count >= 8 ? '八冠ぜんぶ手に入れたよ！！ もうこれ以上の頂はないね！' : `${item.label}おめでとう！ 持ってる冠を守りつつ、次も狙いにいこう！`,
       };
     case 'cup':
-      return { kind: 'cup', tone: 'good', seal: '優', stamp: 'title', eyebrow: '棋戦優勝', heading: `${item.name} 優勝`, sub: '', lines: [], facts: [], coach: `${item.name}優勝！ 最後まで勝ち切ったね。` };
+      return { kind: 'cup', tone: 'good', seal: '優', stamp: 'title', eyebrow: '棋戦優勝', heading: `${item.name} 優勝`, sub: '', lines: [], facts: [], coach: `${item.name}優勝おめでとう！ 最後まで勝ち切ったね！` };
     case 'challenge':
       return {
         kind: 'challenge', tone: 'good', seal: '挑', stamp: 'title', eyebrow: `${item.name}`, heading: `${item.short}の挑戦者に`, sub: item.series,
@@ -148,9 +148,9 @@ function pageOf(item) {
         facts: opponentFacts(item), coach: item.line ?? '',
       };
     case 'dan':
-      return { kind: 'dan', tone: 'good', seal: '昇', stamp: 'title', eyebrow: '昇段', heading: `${item.to}に昇段`, sub: `${item.from} → ${item.to}`, lines: [], facts: [], coach: `${item.to}！ 積み上げてきた勝ちが、段になったね。` };
+      return { kind: 'dan', tone: 'good', seal: '昇', stamp: 'title', eyebrow: '昇段', heading: `${item.to}に昇段`, sub: `${item.from} → ${item.to}`, lines: [], facts: [], coach: `${item.to}昇段おめでとう！ 積み上げた白星が形になったね！` };
     case 'promote':
-      return { kind: 'promote', tone: 'good', seal: '昇', stamp: 'title', eyebrow: '昇級', heading: item.text, sub: item.sub ?? '', lines: [], facts: [], coach: '次の舞台でも、いつもの将棋でいこう！' };
+      return { kind: 'promote', tone: 'good', seal: '昇', stamp: 'title', eyebrow: '昇級', heading: item.text, sub: item.sub ?? '', lines: [], facts: [], coach: '新しい舞台でも、いつもの将棋でいこう！' };
     case 'goal':
       return { kind: 'goal', tone: 'good', seal: '達', stamp: 'nameplate', eyebrow: '今年の目標', heading: '目標達成', sub: `「${item.label}」`, lines: [], facts: [], coach: '' };
     case 'career':

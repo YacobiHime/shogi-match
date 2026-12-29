@@ -77,7 +77,7 @@
           <p v-if="message" class="opening-maker__message" aria-live="polite" data-maker-message>{{ message }}</p>
 
           <template v-if="view === 'board'">
-            <p class="opening-maker__hint">自分の駒だけを動かして、定跡の手順を指してね。相手の駒は動かないよ。</p>
+            <p class="opening-maker__hint">自分の駒だけを動かして定跡を指してね！ 相手の駒は動かないよ！</p>
             <ol class="opening-maker__moves" aria-label="手順" data-maker-moves>
               <li v-for="(label, index) in mainLabels" :key="index">
                 <button
@@ -88,7 +88,7 @@
                 >{{ label }}</button>
               </li>
             </ol>
-            <p v-if="draft.base && cursor < baseLength" class="opening-maker__hint">ここから指すと、{{ draft.base.label }}から枝分かれするよ。</p>
+            <p v-if="draft.base && cursor < baseLength" class="opening-maker__hint">ここから指すと、{{ draft.base.label }}から分岐するよ！</p>
             <div class="opening-maker__tools">
               <button type="button" :disabled="!cursor" @click="cursor = 0">最初へ</button>
               <button type="button" :disabled="!cursor" data-maker-undo @click="undoMain">1手戻す</button>
@@ -97,7 +97,7 @@
           </template>
 
           <template v-else-if="view === 'branch-edit' && editing">
-            <p class="opening-maker__hint">{{ branchTitle(editing) }}。自分の手を押すとそこへ戻り、盤で指し直せるよ。相手はよく指す手で応じるよ。</p>
+            <p class="opening-maker__hint">{{ branchTitle(editing) }}。自分の手を押すとそこまで戻って指し直せるよ！ 相手はよく指す手で応じるよ。</p>
             <ol class="opening-maker__moves" aria-label="分かれの手順" data-maker-branch-moves>
               <li v-for="(label, index) in editLabels" :key="index">
                 <button type="button" :class="{ 'opening-maker__move--now': index + 1 === editCursor }" @click="rewindBranch(index + 1)">{{ label }}</button>
@@ -122,7 +122,7 @@
             <label class="opening-maker__field">ひとこと<small>なくてもよい</small>
               <input v-model="draft.note" :maxlength="MY_OPENING_NOTE_MAX" data-maker-note placeholder="ねらい・コツなど">
             </label>
-            <p class="opening-maker__hint">緑のマスが完成形だよ。マスを押すと、そこを完成形から外したり戻したりできるよ。</p>
+            <p class="opening-maker__hint">緑のマスが完成形だよ！ マスを押すと完成形から外したり戻したりできるよ！</p>
             <p class="opening-maker__check" :class="{ 'opening-maker__check--bad': !check.ok }" data-maker-check>{{ check.ok ? "✓" : "!" }} {{ check.summary }}</p>
             <div class="opening-maker__tools">
               <button type="button" @click="view = 'branches'">分かれに戻る</button>
@@ -134,13 +134,13 @@
 
       <!-- 分かれ: 相手のよく指す手ごとの手順。自動で作り、手直しする。 -->
       <div v-else-if="view === 'branches'" class="opening-maker__body" data-maker-branches>
-        <p v-if="growing" class="opening-maker__note" aria-live="polite">相手がよく指す手を調べて、分かれを作っているよ…</p>
+        <p v-if="growing" class="opening-maker__note" aria-live="polite">相手がよく指す手を調べて分かれを作ってるよ…</p>
         <template v-else>
           <p class="opening-maker__note">
-            相手がよく指す手（プロの対局でよく出た手）と交互に指してみて、基本の手順のままでは指せない・駒を損する分かれを作ったよ。
-            気になる分かれは盤で直してね。
+            プロでよく指される相手の手と並べて、基本手順のままでは進めない・駒損する分かれを拾い出したよ！
+            気になるところは盤で直してね！
           </p>
-          <p v-if="!draft.branches.length" class="opening-maker__empty">分かれはいらないみたい。よく指す相手の手には、基本の手順のまま組めるよ。</p>
+          <p v-if="!draft.branches.length" class="opening-maker__empty">分かれはいらないみたい！ よくある相手の手には基本手順のまま組めるよ！</p>
           <ul class="opening-maker__items">
             <li v-for="(branch, index) in draft.branches" :key="`${branch.after}:${branch.reply}`" class="opening-maker__item" data-maker-branch>
               <div class="opening-maker__item-head">
@@ -267,7 +267,7 @@ function startFrom(base: { kind: "strategy" | "castle"; id: string; label: strin
   cursor.value = base.moves.length;
   baseLength.value = base.moves.length;
   view.value = "board";
-  message.value = `${base.label}の形から始めるよ。続きを指してね`;
+  message.value = `${base.label}の形からスタートだよ！ 続きを指してね！`;
 }
 if (props.initialBase) {
   const base = developableBases().find(({ kind, id }) => kind === props.initialBase?.kind && id === props.initialBase?.id);
@@ -450,8 +450,8 @@ function save() {
   const list = previous ? props.openings.map((entry) => (entry.id === saved.id ? saved : entry)) : [saved, ...props.openings];
   emit("change", list.slice(0, MY_OPENINGS_LIMIT));
   flash.value = check.value.ok
-    ? `「${saved.label}」を保存したよ。作戦カードの「自作の定跡」から選べるよ`
-    : `「${saved.label}」を保存したよ（${check.value.summary}）`;
+    ? `「${saved.label}」を保存したよ！ 作戦カードの「自作の定跡」から選べるよ！`
+    : `「${saved.label}」を保存したよ！（${check.value.summary}）`;
   resetDraft();
   view.value = "list";
 }
@@ -494,7 +494,7 @@ function onBoardMove(usi: string) {
   if (draft.base && before.length < baseLength.value) {
     draft.base = { ...draft.base, from: before.length };
     baseLength.value = before.length;
-    message.value = `${draft.base.label}の${before.length + 1}手目から枝分かれしたよ`;
+    message.value = `${draft.base.label}の${before.length + 1}手目から分岐したよ！`;
   } else {
     message.value = "";
   }

@@ -319,8 +319,8 @@ describe('知らせの言葉', () => {
   it('推しの棋士と、この期に指した棋士は、もう1文で伝える', () => {
     const state = sync(play(start(), ['win', 'loss']), '2027-01-03');
     const entry = publishedNews(state, '2027-01-03').at(-1);
-    expect(describeNews(state, '2027-01-03').lines[1]).toMatch(/とは、ランキング戦 1回戦で当たったね。$/);
-    expect(describeNews(state, '2027-01-03', { oshiId: entry.lose }).lines[1]).toMatch(/推しの棋士/);
+    expect(describeNews(state, '2027-01-03').lines[1]).toMatch(/とはランキング戦 1回戦で戦ったね！$/);
+    expect(describeNews(state, '2027-01-03', { oshiId: entry.lose }).lines[1]).toMatch(/推し棋士/);
     const { field } = describeNews(state, '2027-01-03');
     expect(field.people.map(({ note, state: at }) => `${note}:${at}`).sort()).toEqual(['0勝2敗:out', '1勝1敗:in', '2勝0敗:decided']);
   });

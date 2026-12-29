@@ -305,8 +305,8 @@ describe('相棒の一言', () => {
   });
   it('読みが合った話は、その対局で本当に合ったときだけ言う', () => {
     const said = (minds) => [0, 1, 2, 3].map((seed) => pairLine('hanane', 'win', { level: 5, seed, minds })).join('');
-    expect(said(0)).not.toContain('読みと何度か同じ');
-    expect(said(2)).toContain('読みと何度か同じ');
+    expect(said(0)).not.toContain('読みと何度か重なった');
+    expect(said(2)).toContain('読みと何度か重なった');
   });
   it('羽音は「！」と敬語を使わない。だれも、指す升や手を言わない', () => {
     const all = (partner) => Object.values(PAIR_LINES[partner]).flat().map(({ text }) => text);

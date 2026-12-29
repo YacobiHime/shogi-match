@@ -20,35 +20,35 @@ describe('pieceAt', () => {
 describe('mistakeReason', () => {
   it('says the moved piece gets taken by the reply', () => {
     expect(mistakeReason({ sfenAfter: SILVER, playedUsi: '4f5e', pv: ['5d5e'], playerColor: 'black' }))
-      .toBe('今動かした銀が、△5五歩で取られちゃう。');
+      .toBe('今動かした銀が△5五歩で取られちゃうよ！');
   });
   it('says another piece gets taken', () => {
     expect(mistakeReason({ sfenAfter: OPEN, playedUsi: '7g7f', pv: ['2b8h+'], playerColor: 'black' }))
-      .toBe('△8八角成で角を取られちゃう。');
+      .toBe('△8八角成で角を取られちゃうよ！');
   });
   it('does not call an even exchange a loss', () => {
     expect(mistakeReason({ sfenAfter: OPEN, playedUsi: '7g7f', pv: ['2b8h+', '7i8h'], playerColor: 'black' }))
-      .toBe('相手の△8八角成が厳しいよ。');
+      .toBe('相手の△8八角成が厳しいよ！');
   });
   it('names a rook or bishop promotion and falls back to the reply', () => {
     expect(mistakeReason({ sfenAfter: ROOK, playedUsi: '2g2f', pv: ['2h2g+'], playerColor: 'black' }))
-      .toBe('△2七飛成で飛車に成り込まれちゃう。');
+      .toBe('△2七飛成で飛車に成り込まれちゃうよ！');
     expect(mistakeReason({ sfenAfter: ROOK, playedUsi: '2g2f', pv: ['2h2i+'], playerColor: 'black' }))
-      .toBe('△2九飛成で桂を取られちゃう。');
+      .toBe('△2九飛成で桂を取られちゃうよ！');
     expect(mistakeReason({ sfenAfter: OPEN, playedUsi: '7g7f', pv: ['8c8d'], playerColor: 'black' }))
-      .toBe('相手の△8四歩が厳しいよ。');
+      .toBe('相手の△8四歩が厳しいよ！');
     expect(mistakeReason({ sfenAfter: OPEN, pv: [] })).toBeNull();
   });
 });
 
 describe('withMistakeReason', () => {
   it('rewrites only blunder and mistake lines and keeps the evaluation change', () => {
-    const blunder = { key: 'move-blunder--1200', text: 'あちゃ～。今の私たちの手、やっちゃった…評価値変動-1200だよ。' };
-    expect(withMistakeReason(blunder, '△8八角成で角を取られちゃう。').text)
-      .toBe('あちゃ～、やっちゃった…△8八角成で角を取られちゃう。（評価値変動-1200）');
-    const mistake = { key: 'move-mistake--600', text: '今の私たちの手は悪手だね…評価値変動-600だよ。' };
-    expect(withMistakeReason(mistake, '相手の△8四歩が厳しいよ。').text).toBe('今の手は悪手だね…相手の△8四歩が厳しいよ。（評価値変動-600）');
-    const other = { key: 'enter-enemy-camp', text: 'かち込むよ～！' };
+    const blunder = { key: 'move-blunder--1200', text: 'あちゃー…今の私たち、やっちゃったね。評価値変動-1200だよ。' };
+    expect(withMistakeReason(blunder, '△8八角成で角を取られちゃうよ！').text)
+      .toBe('あちゃー、やっちゃった…△8八角成で角を取られちゃうよ！（評価値変動-1200）');
+    const mistake = { key: 'move-mistake--600', text: '今の私たち、ちょっと悪手だったね…評価値変動-600だよ。' };
+    expect(withMistakeReason(mistake, '相手の△8四歩が厳しいよ！').text).toBe('今の手、ちょっと悪手だね…相手の△8四歩が厳しいよ！（評価値変動-600）');
+    const other = { key: 'enter-enemy-camp', text: '敵陣へかち込みだー！' };
     expect(withMistakeReason(other, 'x')).toBe(other);
     expect(withMistakeReason(blunder, null)).toBe(blunder);
   });
@@ -58,13 +58,13 @@ describe('threatAdvice', () => {
   const cp = (value) => ({ type: 'cp', value });
   it('names the opponent aim when it takes a big piece and gains enough', () => {
     expect(threatAdvice({ threatSfen: OPEN, threatMove: '2b8h+', threatScore: cp(900), playerScore: cp(0), playerColor: 'black' }))
-      .toEqual({ key: 'threat-capture-2b8h+', text: '相手の狙いは△8八角成だよ。角が取られそう！' });
+      .toEqual({ key: 'threat-capture-2b8h+', text: '相手の狙いは△8八角成だよ！ 角が危ないよ！' });
     expect(threatAdvice({ threatSfen: ROOK, threatMove: '2h2g+', threatScore: cp(500), playerScore: cp(0), playerColor: 'black' })?.text)
-      .toBe('相手の狙いは△2七飛成だよ。飛車に成り込まれそう！');
+      .toBe('相手の狙いは△2七飛成だよ！ 飛車に成り込まれそう！');
   });
   it('calls a recapturable exchange an attack, not a loss', () => {
     expect(threatAdvice({ threatSfen: OPEN, threatMove: '2b8h+', threatPv: ['2b8h+', '7i8h'], threatScore: cp(600), playerScore: cp(0), playerColor: 'black' })?.text)
-      .toBe('相手の狙いは△8八角成からの攻めだよ。先に備えよう！');
+      .toBe('相手は△8八角成からの攻めを狙ってるよ！ 先に備えよう！');
   });
   it('stays quiet for small gains, quiet moves and mate scores', () => {
     expect(threatAdvice({ threatSfen: OPEN, threatMove: '2b8h+', threatScore: cp(100), playerScore: cp(0), playerColor: 'black' })).toBeNull();

@@ -18,7 +18,7 @@ describe('人の目に悪く見える手(docs/design/magic-move-design.mdの3章
     expect(uglyMove('4k4/9/9/9/9/9/9/9/4K4 b G 1', 'G*5b').kinds).toContain('sacrifice');
   });
   it('一言は種類の初めの言葉', () => {
-    expect(uglyLine(['tempo'])).toBe('せっかく動かした駒を戻すのに、これが最善！');
+    expect(uglyLine(['tempo'])).toBe('わざわざ駒を引くのに、これが最善だよ！');
     expect(uglyLine([])).toBe('');
   });
 });

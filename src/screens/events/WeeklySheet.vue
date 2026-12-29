@@ -145,8 +145,8 @@ const sealClass = (id: string) => ({ "is-red": stampOf(id) === RED_STAMP, "is-go
 const sealText = (id: string) => (stampOf(id) === GOLD_STAMP ? "金の判子" : stampOf(id) === RED_STAMP ? "判子あり" : "判子はまだ");
 const prizeText = computed(() => {
   const stamp = stampOf(rule.value.id);
-  if (stamp === GOLD_STAMP) return "金の判子を持っているよ。何局でも指せるよ";
-  return stamp === RED_STAMP ? "手ごわい相手に勝つと、判子が金になるよ" : "だれに勝っても判子がもらえるよ。手ごわい相手なら、金の判子";
+  if (stamp === GOLD_STAMP) return "もう金の判子持ちだよ！ 何局でも遊べるからね！";
+  return stamp === RED_STAMP ? "手ごわい相手に勝つと、判子が金に輝くよ！" : "誰に勝っても判子ゲット！ 手ごわい相手なら金の判子だよ！";
 });
 const goals = [
   ...Object.entries(WEEKLY_EFFECTS).map(([id, count]) => ({ count, label: finishEffect(id)?.label ?? "" })),
@@ -154,9 +154,9 @@ const goals = [
 ];
 const goalText = computed(() => {
   const next = goals.find(({ count }) => count > stamps.value.count);
-  if (!next) return `判子がそろったよ！ 称号「${WEEKLY_TITLE}」`;
+  if (!next) return `判子コンプリート！ 称号「${WEEKLY_TITLE}」だよ！`;
   const what = next.count === WEEKLY_RULES.length ? `称号「${WEEKLY_TITLE}」` : `決め手の演出「${next.label}」`;
-  return `いま${stamps.value.count}種類。${next.count}種類で、${what}。逃した決まりも、また回ってくるよ`;
+  return `いま${stamps.value.count}種類だよ！ ${next.count}種類で${what}。逃した決まりもまた回ってくるよ！`;
 });
 
 // ---- 相手

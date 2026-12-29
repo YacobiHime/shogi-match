@@ -57,12 +57,12 @@ export function scouterGrade(ratio) {
 
 /** 段ごとの札の言葉と、やこび姫の一言。 */
 export const SCOUTER_TEXT = Object.freeze({
-  beyond: Object.freeze({ tag: '計測の限界', line: 'け、桁が違う……！ でも将棋は一手で逆転できるよ。相手の読みにない手を探そう！' }),
-  much: Object.freeze({ tag: '格上', line: 'かなりの格上だね。無理に攻めず、じっくり指して相手のミスを待とう！' }),
-  above: Object.freeze({ tag: 'やや格上', line: '少し相手のほうが上だね。序盤で互角を保てば、十分に戦えるよ！' }),
-  even: Object.freeze({ tag: '互角', line: 'ほぼ互角！ 勝負は最後の一手まで分からないよ。' }),
-  below: Object.freeze({ tag: 'やや格下', line: 'あなたのほうが少し上だよ。油断せず、いつもどおり指そう！' }),
-  'far-below': Object.freeze({ tag: '格下', line: 'あなたのほうがずっと上だね。でも油断は禁物。最後まで丁寧に！' }),
+  beyond: Object.freeze({ tag: '計測の限界', line: 'け、桁が違うよ……！ でも将棋は一手で大逆転できるから、意表を突く手を探そう！' }),
+  much: Object.freeze({ tag: '格上', line: 'かなりの格上だよ！ 無理に攻めずじっくり粘って、相手のミスを待とう！' }),
+  above: Object.freeze({ tag: 'やや格上', line: 'ちょっと相手のほうが上だね！ 序盤で互角を保てば十分戦えるよ！' }),
+  even: Object.freeze({ tag: '互角', line: 'ほぼ互角の好勝負だよ！ 最後の一手まで分からないね！' }),
+  below: Object.freeze({ tag: 'やや格下', line: 'あなたのほうが少しリードだよ！ 油断せずいつも通りに指そう！' }),
+  'far-below': Object.freeze({ tag: '格下', line: '実力はあなたがずっと上だよ！ でも油断大敵、最後まで丁寧にいこう！' }),
 });
 
 /**
@@ -97,11 +97,11 @@ function compare(opponentPower, youPower) {
 
 /** 対局中の一言(4章)。盤の勢いの段ごと。負けを決めつけず、次の一手へ気持ちを向ける。 */
 export const MATCH_SCOUTER_LINES = Object.freeze({
-  none: '盤の勢いは、設定の「中継」と助言をつけると測れるよ。いまは棋力だけだね。',
-  waiting: '盤の勢いは、もう少し指すと測れるよ。まずは、いつもどおりに！',
-  up: '盤の勢いはあなたにあるよ。このまま、ていねいに！',
-  even: '盤の上は互角だよ。ここからの一手で、数が動くよ！',
-  down: 'いまは相手に勢いがあるね。でも、粘れば数は動くよ！',
+  none: '盤の勢いは設定の「中継」と助言をオンにすると測れるよ！ 今は棋力だけだね。',
+  waiting: 'もう少し進んだら盤の勢いも測れるよ！ まずはいつも通りに指そう！',
+  up: '盤の勢いはこっちのものだよ！ このまま丁寧に押し切ろう！',
+  even: '盤上はまさに互角！ ここからの一手で数字がグンと動くよ！',
+  down: '今は相手に勢いがあるね。でも粘っていれば数字は動くよ！',
 });
 
 /**

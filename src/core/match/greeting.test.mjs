@@ -116,7 +116,7 @@ describe('返事', () => {
 
   it('相棒への「いい手」は相棒の口調で返す', () => {
     const now = { who: attacker, rival: plain(8), call: 'あゆむさん' };
-    expect(talk(newGreeting(), 'mate', { ...now, mate: 'momoka' }).reply.text).toBe('やったあ！ あゆむさんにほめられた！');
+    expect(talk(newGreeting(), 'mate', { ...now, mate: 'momoka' }).reply.text).toBe('やったー！ あゆむさんにほめられた！');
     expect(talk(newGreeting(), 'mate', { ...now, mate: 'hanane' }).reply.text).toBe(MATE_REPLIES.hanane.lines[0]);
     expect(talk({ ...newGreeting(), counts: { mate: 2 } }, 'mate', { ...now, mate: 'yakobihime' }).reply.nod).toBe(true);
   });

@@ -44,7 +44,7 @@ describe('Yakobihime speech for the Ryuo screens', () => {
     expect(entryDifficultyLine({ ...base, difficulty: 3, usual: true })).toContain('いつもの世界');
     expect(entryDifficultyLine({ ...base, difficulty: 3, usual: true, review: { kind: 'grown', delta: 3 } })).toContain('前よりLv.3強く');
     expect(entryDifficultyLine({ ...base, difficulty: 3, usual: true, review: { kind: 'struggling', delta: 0 } })).toContain('難易度を2にして');
-    expect(entryScaleLine('中', '6組は32名。')).toBe('規模は「中」。6組は32名。');
+    expect(entryScaleLine('中', '6組は32名。')).toBe('規模は「中」だね。6組は32名。');
     expect(entryRevivalLine(true)).toContain('もう一度チャンス');
     expect(entryRevivalLine(false)).toContain('一発勝負');
     // 6組には降級がなく、負けても昇級者決定戦で昇級をねらえる(案B)。
@@ -95,7 +95,7 @@ describe('Yakobihime speech for the Ryuo screens', () => {
     expect(tough.join('')).toContain('強敵');
     expect(tough.join('')).toContain('対振り飛車');
     expect(opponentLines({ ...opponent, level: 31 }, 28, { kind: 'game' }).join('')).toContain('手ごわい');
-    expect(opponentLines({ ...opponent, level: 20 }, 28, { kind: 'game' }).join('')).toContain('油断は禁物');
+    expect(opponentLines({ ...opponent, level: 20 }, 28, { kind: 'game' }).join('')).toContain('油断だけは禁物');
     expect(opponentLines({ ...opponent, level: 28 }, 28, { kind: 'game' }).join('')).toContain('いい勝負');
     expect(opponentLines({ ...opponent, style: { label: '矢倉', rook: 'static' } }, 28, { kind: 'game' }).join('')).toContain('居飛車の相手');
     expect(opponentLines(null, 28, null)).toEqual([]);
@@ -105,16 +105,16 @@ describe('Yakobihime speech for the Ryuo screens', () => {
   it('reacts to every kind of result, with promotion and relegation', () => {
     const base = { startGroup: 6, newGroup: 6, promoted: false, relegated: false, challenger: false, exitLabel: '', standing: null };
     expect(resultLines({ ...base, outcome: 'champion', challenger: true, newGroup: 1 }).join('')).toContain('竜王だよ');
-    expect(resultLines({ ...base, outcome: 'defense-lost', newGroup: 1 }).join('')).toContain('防衛、できなかった');
+    expect(resultLines({ ...base, outcome: 'defense-lost', newGroup: 1 }).join('')).toContain('防衛、届かなかった');
     expect(resultLines({ ...base, outcome: 'finals-lost', challenger: true, newGroup: 1 }).join('')).toContain('惜しかった');
     expect(resultLines({ ...base, outcome: 'playoff-lost' }).join('')).toContain('あと一歩');
     expect(resultLines({ ...base, outcome: 'main-out' }).join('')).toContain('立派');
     const out = resultLines({ ...base, outcome: 'ranking-out', exitLabel: '6組ランキング戦 準決勝', standing: 3, promoted: true, newGroup: 5 });
     expect(out.join('')).toContain('6組ランキング戦 準決勝で敗退');
-    expect(out.join('')).toContain('5組へ、昇級');
+    expect(out.join('')).toContain('5組へ昇級');
     expect(out.join('')).toContain('3位');
     expect(resultLines({ ...base, outcome: 'ranking-out', startGroup: 5, relegated: true, newGroup: 6 }).join('')).toContain('降級');
-    expect(resultLines({ ...base, outcome: 'ranking-out' }).join('')).toContain('次の期も、6組');
+    expect(resultLines({ ...base, outcome: 'ranking-out' }).join('')).toContain('来期も6組');
     expect(resultLines(null)).toEqual([]);
   });
 });

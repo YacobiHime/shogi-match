@@ -46,16 +46,16 @@ describe('竜王戦の応援', () => {
 
   it('推しの棋士の勝ち負けを、表の進む順に数える', () => {
     expect(oshiSeasonStatus(rankingView(), 'p2')).toEqual({ games: [], wins: 0, losses: 0, alive: true, champion: false, next: '1回戦' });
-    expect(oshiSeasonLine(oshiSeasonStatus(rankingView(), 'p2'), '佐藤')).toContain('まだ対局前');
+    expect(oshiSeasonLine(oshiSeasonStatus(rankingView(), 'p2'), '佐藤')).toContain('これから対局');
     const won = oshiSeasonStatus(rankingView({ r1a: 'user', r1b: 'p2' }), 'p2');
     expect(won).toMatchObject({ wins: 1, losses: 0, alive: true });
-    expect(oshiSeasonLine(won, '佐藤')).toBe('推しの佐藤さん、5組ランキング戦 1回戦で鈴木さんに勝ったよ！（今期1勝0敗）');
+    expect(oshiSeasonLine(won, '佐藤')).toBe('推しの佐藤さん、5組ランキング戦 1回戦で鈴木さんに勝利！（今期1勝0敗）');
     const lost = oshiSeasonStatus(rankingView({ r1a: 'user', r1b: 'p2', final: 'user' }), 'p2');
     expect(lost).toMatchObject({ wins: 1, losses: 1, alive: false });
-    expect(oshiSeasonLine(lost, '佐藤')).toBe('推しの佐藤さんは、5組ランキング戦 決勝であなたに敗れて、今期はここまで…。また来期を応援しよう！');
+    expect(oshiSeasonLine(lost, '佐藤')).toBe('推しの佐藤さん、5組ランキング戦 決勝であなたに負けて今期はここまで…。来期また応援しようね！');
     // 出ていない棋士はnullで、ほかの組で戦っていると伝える。
     expect(oshiSeasonStatus(rankingView(), 'p9')).toBeNull();
-    expect(oshiSeasonLine(null, '田中')).toContain('ほかの組');
+    expect(oshiSeasonLine(null, '田中')).toContain('別組で戦ってる');
   });
 
   it('推しの棋士のいまの段を、帯に出す短い文字にする', () => {
@@ -100,10 +100,10 @@ describe('竜王戦の応援', () => {
 describe('期の終わりの、推しの棋士の結果', () => {
   it('組の順位と昇級・降級を伝える', async () => {
     const { oshiSeasonResultLine } = await import('./ryuo-oshi.mjs');
-    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 2, rank: 0 })).toBe('推しの佐藤さんは、3組で優勝。2組へ昇級したよ！ おめでとう！');
-    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 4, rank: 15 })).toContain('3組で16位。4組へ降級');
-    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 3, rank: null })).toBe('推しの佐藤さんは、3組で戦い。来期も3組で戦うよ。');
-    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: null, rank: 5 })).toContain('名鑑から外れちゃった');
+    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 2, rank: 0 })).toBe('推しの佐藤さんは3組で優勝、2組へ昇級だよ！ おめでとう！');
+    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 4, rank: 15 })).toContain('3組で16位、4組へ降級');
+    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: 3, rank: null })).toBe('推しの佐藤さんは3組で戦い。来期も3組で戦うよ！');
+    expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 3, afterGroup: null, rank: 5 })).toContain('名鑑から卒業しちゃった');
     expect(oshiSeasonResultLine({ name: '佐藤', beforeGroup: 1, afterGroup: 1, rank: 0, champion: true })).toContain('竜王になった');
   });
 });

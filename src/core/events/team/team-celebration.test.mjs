@@ -80,7 +80,7 @@ describe('優勝インタビュー(21章の3の2)', () => {
   it('段階の優勝は質問1つ、全国優勝は2つ。答えは3つずつで、羽音の返しは敬語と「！」なし、百花は「！」あり', () => {
     const district = interviewScene(playUntilCeremony(school(5), 'win').run, 'district', { playerName: 'やこび' });
     expect(district.lines.filter((line) => line.choices)).toHaveLength(1);
-    expect(district.lines[1].text).toBe('地区大会優勝、おめでとうございます。やこびさん、今のお気持ちは？');
+    expect(district.lines[1].text).toBe('地区大会優勝おめでとうございます！ やこびさん、今のお気持ちは？');
     const national = interviewScene(playToNational().run, 'national', { playerName: 'やこび' });
     const asks = national.lines.filter((line) => line.choices);
     expect(asks).toHaveLength(2);

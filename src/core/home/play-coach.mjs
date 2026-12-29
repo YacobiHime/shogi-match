@@ -152,10 +152,10 @@ export function recommendPlay(state, context = {}) {
 export const PRACTICE_EVERY = 2;
 
 const PRACTICE_TEXT = Object.freeze({
-  mate: { title: '詰みを解き直そう', reason: (count) => (count > 1 ? `詰みを逃した局面が${count}つ。解き直そう` : '詰みを逃した局面があったね。解き直そう') },
-  ending: { title: '自分の対局の終盤から', reason: () => '終盤で損が増えているね。自分の対局の終盤から指してみよう' },
-  free: { title: '駒の利きを見ながら対局', reason: () => '駒をタダで取られる手が多め。利きを見ながら指そう' },
-  opening: { title: '作戦カードで組み方を練習', reason: () => '序盤で押されたね。作戦カードで組み方を練習しよう' },
+  mate: { title: '詰みを解き直そう', reason: (count) => (count > 1 ? `詰みを逃した場面が${count}つあったよ。解き直そう！` : '詰みを逃した局面があったよ。解き直そう！') },
+  ending: { title: '自分の対局の終盤から', reason: () => '終盤で少し押されたね。自分の対局の終盤から指し直そう！' },
+  free: { title: '駒の利きを見ながら対局', reason: () => '駒をタダで取られがちだね。利きを見ながら指そう！' },
+  opening: { title: '作戦カードで組み方を練習', reason: () => '序盤で押されちゃったね。作戦カードで組み方を練習しよう！' },
 });
 
 /**
@@ -181,11 +181,11 @@ const DRILL_MAX_PLIES = 5;
 /** 弱点ごとの、理由の1行(大会へのつながりを添える)。pliesは逃した詰みの手数。 */
 const DESTINATION_REASON = Object.freeze({
   mate: (weakness) => (weakness.plies
-    ? `前の対局で、${weakness.plies}手で詰む局面を見逃したよ。詰みが見えると、竜王戦の終盤で勝ちきれる`
-    : '前の対局で、詰みを見逃したよ。詰みが見えると、竜王戦の終盤で勝ちきれる'),
-  free: () => '駒をタダで取られる手が多め。三手先が読めると、竜王戦で崩れにくくなる',
-  opening: () => '序盤で押されたね。戦法と囲いを覚えると、竜王戦でも互角に組める',
-  ending: () => '終盤で損が増えているね。終盤の力をつけて、竜王戦で勝ちきろう',
+    ? `前の対局、${weakness.plies}手で詰む筋を逃しちゃったね。詰みが見えると竜王戦の終盤で強いよ！`
+    : '前の対局、詰みを見逃しちゃったね。詰みが見えると竜王戦の終盤で勝ちきれるよ！'),
+  free: () => 'タダ取りが多めだね。三手先まで読めると、竜王戦でも崩れにくくなるよ！',
+  opening: () => '序盤で押されちゃったね。戦法と囲いを覚えれば、竜王戦でも互角に戦えるよ！',
+  ending: () => '終盤で少し押されたね。終盤力を鍛えて、竜王戦で勝ちきろう！',
 });
 
 /** 自分の戦法(レーティングの対局の戦法の記録で、振り飛車が半分より多ければ振り飛車)。 */
@@ -280,7 +280,7 @@ export function detectHabits(state) {
         found.push({
           kind: 'matchup', rook,
           title: `${ROOK_NAME[rook]}党と対局`,
-          reason: `対${ROOK_NAME[rook]}は${weak.wins}勝${weak.losses}敗。${ROOK_NAME[rook]}を指す相手で慣れよう`,
+          reason: `対${ROOK_NAME[rook]}は${weak.wins}勝${weak.losses}敗。${ROOK_NAME[rook]}の相手と指して慣れよう！`,
         });
       }
     }
@@ -297,7 +297,7 @@ export function detectHabits(state) {
       found.push({
         kind: 'widen', rook,
         title: `${ROOK_NAME[rook]}を試そう`,
-        reason: `これまでの${games}局は、ほとんど${ROOK_NAME[other]}。作戦カードで${ROOK_NAME[rook]}を指してみよう`,
+        reason: `ここまで${games}局、ほとんど${ROOK_NAME[other]}だね。作戦カードで${ROOK_NAME[rook]}も試してみよう！`,
       });
     }
   }
@@ -312,7 +312,7 @@ function recommendPractice(state, { insight = null, reviewDueId = null, problemI
   const last = insight?.practice;
   if (last && (state?.games ?? 0) - last.games < PRACTICE_EVERY) return null;
   if (reviewDueId) {
-    const reason = isReviewProblemId(reviewDueId) ? '前に逃した詰み、今日は見つけられるかな' : '前に苦労した問題、今日は解けるかな';
+    const reason = isReviewProblemId(reviewDueId) ? '前に逃した詰みだよ。今日は見つけられるかな？' : '前に手こずった問題だよ。今日は解けるかな？';
     return { title: 'やこび姫からの1問', reason, practice: { kind: 'review', problemId: reviewDueId } };
   }
   for (const weakness of detectWeaknesses(insight?.games ?? [])) {
@@ -348,7 +348,7 @@ function recommendMatch(state, content, insightGames = [], reward = null) {
 
   if (last.outcome === 'win' && (state.levels?.[played]?.wins ?? 0) === 1 && played < MAX_LEVEL) {
     const level = played + 1;
-    return { level, kind: 'first-win', title: `Lv.${level}に挑戦`, reason: `Lv.${played}に初勝利！ 次は1つ上へ`, base, cap, handicapLevel: null };
+    return { level, kind: 'first-win', title: `Lv.${level}に挑戦`, reason: `Lv.${played}に初勝利！ さあ1つ上へ！`, base, cap, handicapLevel: null };
   }
   if (losses >= 3) {
     // いちばん下の24級(Lv1)に勝てないときは、Lv0(練習相手。レーティングに数えない)と飛車落ち(docs/design/level-ladder-design.mdの3-4)。
@@ -357,14 +357,14 @@ function recommendMatch(state, content, insightGames = [], reward = null) {
       return {
         level, kind: 'warmup', title: `Lv.${level}で腕ならし`, base, cap, handicapLevel: played, handicapId: handicapForLevel(played),
         reason: level === 0
-          ? `Lv.${played}に${losses}連敗。Lv.0で肩ならししよう（レーティングには数えないよ）`
-          : `Lv.${played}に${losses}連敗。${played - level}つ下で、勝つ感覚を取り戻そう`,
+          ? `Lv.${played}に${losses}連敗中。Lv.0で肩ならししよう！（レーティングには入らないよ）`
+          : `Lv.${played}に${losses}連敗中。${played - level}つ下で勝ちの感触を取り戻そう！`,
       };
     }
   }
   if (wins >= 2 && played < MAX_LEVEL && played + 1 <= cap) {
     const level = played + 1;
-    return { level, kind: 'challenge', title: `Lv.${level}に挑戦`, reason: `Lv.${played}に${wins}連勝中。1つ上でも勝てるはず`, base, cap, handicapLevel: null };
+    return { level, kind: 'challenge', title: `Lv.${level}に挑戦`, reason: `Lv.${played}に${wins}連勝中！ 1つ上でも勝てるよ！`, base, cap, handicapLevel: null };
   }
   let level = losses === 2 ? Math.min(base, played - 1) : base;
   level = within(Math.min(level, cap));
@@ -378,7 +378,7 @@ function withPromotion(state, plan) {
   if (!goal || goal.remaining > PROMOTION_MARGIN || (state?.games ?? 0) < 1) return plan;
   return {
     ...plan, kind: 'promotion', title: '昇級をかけた一局',
-    reason: `${gradeName(goal.label)}まであとR${goal.remaining}。Lv.${plan.level}に勝てば昇級だよ`,
+    reason: `${gradeName(goal.label)}まであとR${goal.remaining}！ Lv.${plan.level}に勝てば昇級だよ！`,
   };
 }
 
@@ -389,21 +389,21 @@ function withPromotion(state, plan) {
 export function normalReason(state, games, level, insightGames = [], reward = null) {
   const head = `Lv.${level} ${presetLabel(level)}の相手と。`;
   const recentText = recentRecordText(games);
-  if (!games.length) return `${head}振り駒ですぐ始めるよ`;
+  if (!games.length) return `${head}振り駒ですぐ始めよう！`;
   const candidates = [`${head}${recentText}`];
   const last = games.at(-1);
-  if (last.outcome === 'win') candidates.push(`前の対局はLv.${last.opponentLevel}に勝ち。次はLv.${level}で`);
-  else if (last.outcome === 'loss') candidates.push(`前の対局は惜しかったね。Lv.${level}でもう一度`);
+  if (last.outcome === 'win') candidates.push(`前の局はLv.${last.opponentLevel}に勝利！ 次はLv.${level}と`);
+  else if (last.outcome === 'loss') candidates.push(`前の局は惜しかったね。Lv.${level}でもう一回！`);
   const tally = state?.levels?.[level];
   const played = (tally?.wins ?? 0) + (tally?.losses ?? 0) + (tally?.draws ?? 0);
-  if (!played) candidates.push(`Lv.${level}とは初めての対局。どんな相手かな`);
-  else if ((tally?.wins ?? 0) > (tally?.losses ?? 0)) candidates.push(`Lv.${level}とは通算${tally.wins}勝${tally.losses}敗。勝ち越しを伸ばそう`);
-  else if (!(tally?.wins)) candidates.push(`Lv.${level}とは${played}局指して、まだ勝ちなし。まずは1勝`);
-  else candidates.push(`Lv.${level}とは通算${tally.wins}勝${tally.losses}敗。ここで勝ち越そう`);
+  if (!played) candidates.push(`Lv.${level}とは初顔合わせだよ！ どんな将棋かな`);
+  else if ((tally?.wins ?? 0) > (tally?.losses ?? 0)) candidates.push(`Lv.${level}とは${tally.wins}勝${tally.losses}敗。勝ち越しを伸ばそう！`);
+  else if (!(tally?.wins)) candidates.push(`Lv.${level}とは${played}局してまだ勝ちなし。まず1勝！`);
+  else candidates.push(`Lv.${level}とは${tally.wins}勝${tally.losses}敗。ここで勝ち越そう！`);
   const goal = nextRatingGoal(state?.rating);
-  if (goal) candidates.push(`${gradeName(goal.label)}まであとR${goal.remaining}。Lv.${level}で一歩ずつ`);
+  if (goal) candidates.push(`${gradeName(goal.label)}まであとR${goal.remaining}。Lv.${level}で一歩ずつ！`);
   const good = goodContentLine(insightGames);
-  if (good) candidates.push(`${good}その調子でLv.${level}と`);
+  if (good) candidates.push(`${good}この調子でLv.${level}と！`);
   // あと少しのご褒美(★・着せ替え。docs/design/home-next-adaptive-design.mdの15章)。
   if (reward) candidates.push(...nearRewardLines({ level, ...reward }));
   return candidates[(state?.games ?? 0) % candidates.length];
@@ -458,20 +458,20 @@ export function resultNextStep({ won, rated, level, lanceHandicap = false, handi
   if (!won || !Number.isFinite(level)) return null;
   const handicap = handicapLabel || (lanceHandicap ? '香落ち' : '');
   if (handicap) {
-    return { kind: 'even', level, title: `平手でLv.${level}に挑む`, reason: `${handicap}で勝ったね。次は平手で`, sameTitle: `${handicap}でもう一局` };
+    return { kind: 'even', level, title: `平手でLv.${level}に挑む`, reason: `${handicap}で勝てたね！ 次は平手で`, sameTitle: `${handicap}でもう一局` };
   }
   if (level === 0) {
-    return { kind: 'up', level: 1, title: 'Lv.1に挑戦', reason: `Lv.0に勝ったね。次は${gradeName(presetLabel(1))}のLv.1へ`, sameTitle: '同じLv.0でもう一局' };
+    return { kind: 'up', level: 1, title: 'Lv.1に挑戦', reason: `Lv.0に勝てたね！ 次は${gradeName(presetLabel(1))}のLv.1へ`, sameTitle: '同じLv.0でもう一局' };
   }
   if (!rated) return null;
   if (level >= MAX_LEVEL) {
-    return { kind: 'top', level, title: 'もう一局', reason: `Lv.${MAX_LEVEL}（${presetLabel(MAX_LEVEL)}）に勝った！`, sameTitle: '' };
+    return { kind: 'top', level, title: 'もう一局', reason: `Lv.${MAX_LEVEL}（${presetLabel(MAX_LEVEL)}）に勝ったよ！`, sameTitle: '' };
   }
   return {
     kind: 'up',
     level: level + 1,
     title: `Lv.${level + 1}に挑戦`,
-    reason: firstWin ? `Lv.${level}に初勝利！ 次は1つ上へ` : `Lv.${level}に勝ったね。次は1つ上へ`,
+    reason: firstWin ? `Lv.${level}に初勝利！ さあ1つ上へ！` : `Lv.${level}に勝ったね！ 次は1つ上へ`,
     sameTitle: `同じLv.${level}でもう一局`,
   };
 }
@@ -499,11 +499,11 @@ export function tournamentInvite({ ryuoEntered, ryuoSeasons, meijinEntered, meas
     const level = Number.isFinite(difficulty) ? `難易度${difficulty}の` : '';
     return {
       id: 'ryuo', title: '竜王戦に出よう',
-      reason: grade ? `あなたは${gradeName(grade)}くらい。${level}6組なら、勝ち上がれるよ` : `${level}6組から、竜王をめざそう`,
+      reason: grade ? `あなたは${gradeName(grade)}くらいだね。${level}6組なら勝ち上がれるよ！` : `${level}6組から、竜王を目指そう！`,
     };
   }
   if (ryuoSeasons >= 1 && !meijinEntered) {
-    return { id: 'meijin', title: '名人戦に出よう', reason: '順位戦のC級2組から、名人をめざそう' };
+    return { id: 'meijin', title: '名人戦に出よう', reason: '順位戦のC級2組から、名人を目指そう！' };
   }
   return null;
 }

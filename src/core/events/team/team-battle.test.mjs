@@ -397,7 +397,7 @@ describe('仲間のステータス(docs/design/team-battle-design.mdの16章)', 
     expect(hanane.line).toMatch(/^百花「羽音は/);
     const momoka = view.members[TEAM_MOMOKA_ID];
     // 百花は楽しそうに攻める初心者(いちばん得意は寄せ)。どの大会でも同じ。
-    expect(momoka.line).toBe('羽音「百花は寄せがいい。大局観は、これから覚えればいい」');
+    expect(momoka.line).toBe('羽音「百花は寄せがいいんだよね。大局観はこれから覚えていけばいいよ」');
     expect(momoka.line).not.toMatch(/です|ます|！/);
     const user = view.members[TEAM_USER_ID];
     expect(user).toMatchObject({ seat: '副将', you: true, profile: null, line: '' });
@@ -441,9 +441,9 @@ describe('仲間のステータス(docs/design/team-battle-design.mdの16章)', 
   });
 
   it('自分への一言は、自分の能力のいちばん得意と苦手から', () => {
-    expect(teamUserLine({ best: { label: '読み' }, worst: { label: '受け' } })).toBe('羽音「君は読みが得意。受けは、私たちで補うから」');
-    expect(teamUserLine({ best: { label: '読み' }, worst: null })).toBe('羽音「君は読みが得意。そこで勝負すればいい」');
-    expect(teamUserLine(null)).toBe('羽音「君の将棋は、これから見せてもらう」');
+    expect(teamUserLine({ best: { label: '読み' }, worst: { label: '受け' } })).toBe('羽音「君は読みが強いね。受けは私たちで補うよ」');
+    expect(teamUserLine({ best: { label: '読み' }, worst: null })).toBe('羽音「君は読みが強いね。そこで勝負していこう」');
+    expect(teamUserLine(null)).toBe('羽音「どんな将棋を指すか、これから見せてもらうよ」');
     for (const text of [teamUserLine(null), teamUserLine({ best: { label: '読み' }, worst: { label: '受け' } })]) expect(text).not.toMatch(/です|ます|！/);
   });
 });

@@ -491,14 +491,14 @@ export function summarizeTraitMoments(moves) {
 }
 
 const MOMENT_TEXT = Object.freeze({
-  'endgame-collapse': '終盤での頓死の癖が出ていたよ。',
-  careless: 'うっかりの癖が出ていたよ。',
-  tsume: '詰将棋の得意な人らしく、詰みをしっかり読み切っていたね。',
-  'fast-attack': '寄せの速さが出ていたよ。',
-  'endgame-defense': '終盤の正確な受けが出ていたよ。',
-  tenacious: '劣勢でも崩れない粘りが出ていたよ。',
-  comeback: '劣勢から勝負手を放ってきたね。「逆転の名手」らしい一手だったよ。',
-  'defense-master': '「受けの達人」らしい、手厚い受けだったよ。',
+  'endgame-collapse': '終盤の頓死のクセが出ちゃったみたいだね！',
+  careless: 'うっかりのクセが出たみたいだよ！',
+  tsume: '詰将棋が得意なだけあって、詰みをバッチリ読み切ってたね！',
+  'fast-attack': '持ち味の速い寄せが光ってたよ！',
+  'endgame-defense': '終盤の正確な受けが冴えてたね！',
+  tenacious: '苦しくても崩れない粘りが出たよ！',
+  comeback: '劣勢から勝負手を放ってきたね！ 「逆転の名手」らしい一手だよ！',
+  'defense-master': '「受けの達人」らしい、分厚い受けだったね！',
 });
 
 /** 特徴が出た場面の、やこび姫の一言(手数は1から数える)。 */

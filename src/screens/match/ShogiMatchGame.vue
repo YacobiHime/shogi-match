@@ -2098,7 +2098,7 @@
         :aria-label="openingGuideShown || !phaseGuide ? 'やこび姫補助' : phaseGuide.title"
       >
         <h2>{{ openingGuideShown || !phaseGuide ? "定跡の案内" : phaseGuide.title }}</h2>
-        <p v-if="openingGuideShown && !openingGuideAvailable" class="shogi-game__opening-guide-note">駒落ちや完成形からの対局では、定跡の道しるべはお休みだよ。</p>
+        <p v-if="openingGuideShown && !openingGuideAvailable" class="shogi-game__opening-guide-note">駒落ちや完成形スタートの対局では、定跡ガイドはお休みだよ！</p>
         <!--
           定跡の案内が終わったら、同じ欄の中身を、中盤は作戦ボード、終盤は寄せの速度計に替える(docs/design/phase-guide-design.md)。
           答えの手は言わず、考える場所だけを出す。欄の大きさと位置は変えない。
@@ -2163,7 +2163,7 @@
           @click="openPlanSheet('game')"
         >
           <span>戦法・囲いを選ぶ</span>
-          <small>選ぶと、組み上がるまでの指し手を盤の矢印で教えるよ</small>
+          <small>選ぶと、組み上がるまでの手を矢印で案内するよ！</small>
         </button>
         <div v-else-if="planCardShown" class="shogi-game__opening-plan">
           <button
@@ -2245,7 +2245,7 @@
         </div>
         <!-- この先の形(docs/design/opening-guide-ux-design.mdの14-5)。囲いが完成したら、上の囲いへ続けられる。 -->
         <div v-if="castleEvolveOffer" class="shogi-game__plan-interrupt shogi-game__castle-evolve" data-castle-evolve role="status">
-          <p><b>この先の形</b>{{ castleEvolveOffer.from }}から、もっと堅い形へ組めるよ。</p>
+          <p><b>この先の形</b>{{ castleEvolveOffer.from }}から、もっと堅い囲いへ進めるよ！</p>
           <div>
             <button
               v-for="option in castleEvolveOffer.options"
@@ -2294,7 +2294,7 @@
           @close="partnerHelp.close"
         />
         <div v-if="rangingRookChoiceRequired" class="shogi-game__rook-choice">
-          <span>この囲いでは、先に飛車を振る場所を選んでね</span>
+          <span>この囲いでは、先に飛車を振る筋を選んでね！</span>
           <div>
             <button
               v-for="choice in rangingRookChoices"
@@ -2736,7 +2736,7 @@
           aria-hidden="true"
         >
         <h2 id="measure-start-title">棋力を測ろう</h2>
-        <p>ちょうどいい強さを、16問のテストで見つけるよ。どのくらい指せる？ その近くの問題から出して、答えに合わせて難しさを変えるね。</p>
+        <p>ぴったりの強さを16問のテストで見つけるよ！ どのくらい指せる？ 答えに合わせて難しさを調整するね！</p>
         <ul class="shogi-welcome__choices">
           <li v-for="choice in measureStartOptions" :key="choice.id">
             <button type="button" :data-measure-start-choice="choice.id" @click="chooseMeasureStart(choice)">
@@ -3271,18 +3271,18 @@
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-research-return @click="returnToResearch">研究に戻る</button>
           </div>
           <div v-else-if="ryuoCounter && !tutorialMatch && !measureSession" class="shogi-game__result-step" data-counter-next>
-            <p>{{ ryuoCounterOpponent?.name ?? "" }}さんの対策、おつかれさま。本番は{{ ryuoCounter.label }}</p>
+            <p>{{ ryuoCounterOpponent?.name ?? "" }}さんの対策、おつかれさま！ 本番は{{ ryuoCounter.label }}</p>
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-counter-go @click="goToRyuoFromCounter">本番へ</button>
             <button type="button" class="shogi-game__result-step-same" data-counter-again @click="startEventCounter(ryuoCounter.event ?? 'ryuo')">もう一度対策</button>
           </div>
           <!-- 負けた相手に教わった局面の指し直し(docs/design/opponent-memory-design.mdの10章)。終わったら、いつもの出口で大会へ戻る。 -->
           <div v-else-if="lesson.practice.value" class="shogi-game__result-step" data-lesson-next>
-            <p>{{ lesson.practice.value.name }}さんに教わった局面、おつかれさま</p>
+            <p>{{ lesson.practice.value.name }}さんに教わった局面、おつかれさま！</p>
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-lesson-back @click="leaveFinishedMatch()">{{ lessonBackLabel }}</button>
             <button type="button" class="shogi-game__result-step-same" data-lesson-again @click="lesson.again">もう一度</button>
           </div>
           <div v-else-if="!tutorialMatch && !measureSession && resultRetrySuggestion" class="shogi-game__result-retry" data-retry-suggestion>
-            <p>Lv.{{ resultRetrySuggestion.level }}、手強いね。どうする？</p>
+            <p>Lv.{{ resultRetrySuggestion.level }}、手ごわいね！ どうする？</p>
             <div class="shogi-game__result-retry-choices">
               <button type="button" class="shogi-game__rematch" data-rematch @click="rematch()">もう一度挑む</button>
               <button
@@ -3295,7 +3295,7 @@
           </div>
           <!-- 初めて勝ったら、次は大会へ(docs/design/first-play-design.mdの14章)。もう一局は小さく残す。 -->
           <div v-else-if="resultTournamentInvite" class="shogi-game__result-step" data-next-step>
-            <p>初めて勝てたね！次は大会で、竜王をめざそう</p>
+            <p>初勝利おめでとう！ 次は大会で竜王を目指そう！</p>
             <button type="button" class="shogi-game__rematch shogi-game__rematch--primary" data-result-tournament @click="goToTournamentFromResult">竜王戦に出る</button>
             <button type="button" class="shogi-game__result-step-same" data-rematch @click="rematch()">もう一局</button>
           </div>
@@ -4276,8 +4276,8 @@ function prefetchScreens() {
   else setTimeout(run, 2000);
 }
 
-const INITIAL_GUIDE_TEXT = "一緒に頑張ろう！";
-const UNDO_GUIDE_TEXT = "もう一度、落ち着いて考えてみよう！";
+const INITIAL_GUIDE_TEXT = "さあ、一緒に頑張ろう！";
+const UNDO_GUIDE_TEXT = "もう一回、落ち着いて考えよう！";
 
 let cancelDeferredCoachPortraitPreload: (() => void) | undefined;
 
@@ -4687,7 +4687,7 @@ function startResearchMatch(request: { sfen: string; playerColor: "black" | "whi
   homeOpen.value = false;
   void initializeEngine();
   startPositionMatch(request.sfen, request.playerColor, "研究の局面");
-  guideText.value = coachLevel.value === "off" ? "" : "研究の局面から指そう！ 閃きも待ったも、何回でも使えるよ。";
+  guideText.value = coachLevel.value === "off" ? "" : "研究の局面からスタート！ 閃きも待ったも何回でも使えるよ！";
 }
 /** 研究の対局から研究へ戻る。指した手は、始めた局面からの分岐として研究の棋譜に入る。 */
 function returnToResearch() {
@@ -5084,7 +5084,7 @@ function showFinishStamp(win: boolean, { event, weight }: { event: string; weigh
   const upset = rankTag(cpuStrengthLevel(), ratingLevel(ratingState.value.rating)) === "格上";
   const stamp = finishStamp({ win, milestone: finishMilestone, event, crowned: finishCrowned, weight, upset, mateTier: win ? finishMate.value?.tier ?? null : null });
   if (!stamp) {
-    if (coachLevel.value !== "off") showCoachAdvice({ key: "tournament-loss-review", text: "悔しいね…。感想戦で、どこが分かれ目だったか見てみよう！" });
+    if (coachLevel.value !== "off") showCoachAdvice({ key: "tournament-loss-review", text: "悔しいね…！ 感想戦で分かれ目を一緒に見よう！" });
     return;
   }
   finishStampShown.value = { id: Date.now(), ...stamp };
@@ -5404,10 +5404,10 @@ const measureStepText = computed(() => {
 const measureWaitHidden = ref(false);
 /** 測定中に、やこび姫が話すこと(何を測っているか)。順番に替える。 */
 const MEASURE_WAIT_TIPS = Object.freeze([
-  "1手ごとに、いちばん良い手と比べて、評価値をどれだけ損したかを調べているよ。",
-  "損が小さい手が多いほど、強いっていう目安になるんだ。勝ち負けも、相手の強さと合わせて少しだけ見るよ。",
-  "形勢に大きな差がついたあとの手は、数えないよ。勝負が決まった後の手は、比べにくいからね。",
-  "結果は目安だよ。何局か測ると、だんだん本当の棋力に近づくよ。",
+  "1手ごとに一番いい手と比べて、評価値をどれだけ損したか調べてるよ！",
+  "損が少ない手が多いほど強い目安になるんだ！ 勝ち負けも少し合わせて見るよ！",
+  "大差がついたあとの手は数えないよ！ 勝負が決まった後は比べにくいからね。",
+  "結果は目安だよ！ 何局か測るほど本当の棋力に近づいていくよ！",
 ]);
 const MEASURE_TIP_MS = 6000;
 const measureTipIndex = ref(0);
@@ -5451,7 +5451,7 @@ const measureBand = computed(() => {
   const game = (measureCarry.value?.games ?? 0) + 1;
   return {
     title: game === 1 ? "指導対局：ふだんどおり指してね" : `${game}局目：確かめの1局`,
-    detail: game === 1 ? "いい勝負になるよう加減して指すよ。指し手から棋力を測るね" : "今度は本気で指すよ。勝ち負けも合わせて測るね",
+    detail: game === 1 ? "いい勝負になるよう加減して指すよ！ 指し手から棋力を測るね！" : "今度は本気で指すよ！ 勝ち負けも合わせて測るね！",
     note: "閃き・待った・作戦の案内はお休み",
   };
 });
@@ -6106,8 +6106,8 @@ watch(sideToMoveInCheck, (inCheck) => {
   const explain = explained >= CHECK_EXPLAIN_LIMIT
     ? ""
     : checkedIsHuman
-      ? "玉がねらわれているよ。逃げるか、守ろう"
-      : "相手の玉をねらったよ";
+      ? "玉が狙われてるよ！ 逃げるか守ろう！"
+      : "相手の玉を狙ったよ！";
   checkCallout.value = { id: Date.now(), checkedIsHuman, explain };
   if (!checkedIsHuman && cpuColor.value !== null) partnerOnCheck();
   clearTimeout(checkCalloutTimer);
@@ -6395,7 +6395,7 @@ const sealBreakView = ref<{ goBack: () => boolean } | null>(null);
 const sealMorning = ref(false);
 /** 休憩の画面を出すとき(封じ手のあと、2日目を始めるまで)。 */
 const sealBreakShown = computed(() => sealPending.value && !sealMorning.value);
-const SEAL_TURN_LINE = "この手は封筒にしまうよ。相手は一晩この局面を考えるから、じっくり選んでね。";
+const SEAL_TURN_LINE = "この手は封筒にしまうよ！ 相手は一晩考えるから、じっくり選んでね！";
 // 封じ手の番になったら、やこび姫が一言(助言が「なし」でも、進行の知らせなので出す)。
 watch(sealTurn, (now) => {
   if (!now) return;
@@ -6732,7 +6732,7 @@ const matchClock = useMatchClock({
 const matchClocks = computed(() => (matchKind.value === "tournament" ? matchClock.clocks.value : null));
 /** 相手が秒読みに入ったことを、1局に1回だけ言う。 */
 let cpuByoyomiAnnounced = false;
-const CPU_BYOYOMI_LINE = "相手が秒読みに入ったよ。ここからは手が荒くなりやすいよ！";
+const CPU_BYOYOMI_LINE = "相手が秒読みに入ったよ！ ここからは手が荒れやすいチャンス！";
 /** 棋風のない相手に、持ち時間の重圧だけを効かせるための空の棋風。 */
 const NO_CHARACTER = { attack: 0, traits: [] };
 const { byoyomiState } = useByoyomi({
@@ -6816,8 +6816,8 @@ const resultPresentation = computed(() => {
   // 負けたときは責めずに次にすることを、指し直して勝ったときは何を越えたかを一言添える。
   const retried = [RETRY_START_LABEL, LESSON_START_LABEL].includes(learningStartLabel.value);
   return playerWon
-    ? { tone: "victory", title: "勝利", cheer: retried ? "さっきの分かれ道、今度は越えたね！" : finishInsightLine, ...common }
-    : { tone: "defeat", title: "敗北", cheer: climax.name.value && !quietResult.value ? "" : "どこで分かれたか、いっしょに見てみよう。", ...common };
+    ? { tone: "victory", title: "勝利", cheer: retried ? "さっきの分かれ道、みごと乗り越えたね！" : finishInsightLine, ...common }
+    : { tone: "defeat", title: "敗北", cheer: climax.name.value && !quietResult.value ? "" : "どこが分かれ目だったか、一緒に振り返ろう！", ...common };
 });
 
 /** 終局画面の「次の目標」。レーティングが動いた対局(平手の自由対局と竜王戦)だけ出す。 */
@@ -7139,7 +7139,7 @@ const nearCompletionChoiceRequired = computed(() => Boolean(nearCompletionPrompt
 watch(nearCompletionChoiceRequired, (required) => {
   const near = nearCompletionPrompt.value;
   if (!required || !near || coachLevel.value === "off") return;
-  guideText.value = `${near.label}までできたよ！${near.definitionLabel}まで続ける？それともここで終える？`;
+  guideText.value = `${near.label}まで組めたよ！ ${near.definitionLabel}まで続ける？ ここで終える？`;
 });
 const openingPlanCandidates = computed(() => {
   // currentSfen is intentionally read here so the non-ref move history is reconsidered after every move.
@@ -7252,52 +7252,52 @@ const openingGuideStatus = computed(() => {
   if (!selectedStrategy.value && !selectedCastle.value) return "";
   if (rangingRookChoiceRequired.value) {
     return rangingRookChoices.value.length
-      ? "四間飛車が基本だよ。三間・中・向かい飛車も、今の局面から選べるよ！"
-      : "この局面から選べる振り先がないみたい。別の囲いを選び直そう。";
+      ? "四間飛車が王道だよ！ 三間・中・向かい飛車も今の局面から選べるよ！"
+      : "この局面から選べる振り先がないみたい！ 別の囲いを選び直そう！";
   }
   if (strategyCompletionChoiceRequired.value) {
     return strategyCompletionChoices.value.length
       ? strategyCompletionPrompt.value
-      : "この局面から続けられる派生戦法がないみたい。別の戦法を選び直そう。";
+      : "この局面から続けられる派生戦法がないみたい！ 別の戦法を選び直そう！";
   }
   if (nearCompletionPrompt.value) {
-    return `${nearCompletionPrompt.value.label}までできたよ。${nearCompletionPrompt.value.definitionLabel}まで続けるか選んでね`;
+    return `${nearCompletionPrompt.value.label}まで組めたよ！ ${nearCompletionPrompt.value.definitionLabel}まで続けるか選んでね！`;
   }
-  if (reviewMode.value) return "道しるべは対局中に表示するよ。";
-  if (!canMove.value) return "あなたの手番になったら、次の一手を矢印で示すよ。";
+  if (reviewMode.value) return "定跡ガイドは対局中に表示するよ！";
+  if (!canMove.value) return "あなたの手番になったら、次の手を矢印で教えるよ！";
   if (openingGuideAbandoned.value) {
-    return "この形へ戻るのは難しそう。別の戦法や囲いを選び直そう！";
+    return "この形へ戻るのは難しそう！ 別の戦法や囲いを選び直そう！";
   }
-  if (openingGuideSafetyLoading.value) return "予定手が安全か確認しているよ…";
+  if (openingGuideSafetyLoading.value) return "予定手が安全かチェックしてるよ…";
   if (openingGuideDecision.value?.source === "urgent") {
     return `先に受けよう：${formatHintMove(openingGuideDecision.value.usi, currentSfen.value)}`;
   }
   if (openingGuideDecision.value?.source === "ai") {
     return openingGuideDetourCandidates.value.length >= 4
-      ? "黄色は危険な定跡手、赤色は安全を優先したAI候補3手だよ。"
+      ? "黄色は危ない定跡手、赤色が安全優先のAI候補3手だよ！"
       : `安全な寄り道：${formatHintMove(openingGuideDecision.value.usi, currentSfen.value)}`;
   }
   if (openingCanonicalFollowupCandidates.value.length) {
     return openingCanonicalFollowupCandidates.value[0]?.kind === "silver-advance"
-      ? "棒銀が完成したね！AI候補に加え、1五銀・3五銀の定跡手から歩交換まで案内するよ。"
-      : "AI候補に加え、定跡手で飛車先の歩交換まで案内するよ。";
+      ? "棒銀完成だよ！ AI候補に加えて1五銀・3五銀から歩交換まで案内するね！"
+      : "AI候補に加えて、定跡で飛車先の歩交換まで案内するよ！";
   }
   if (openingFollowupCandidates.value.length) {
     return openingFollowupRemaining.value > 0
       ? `完成後の候補手を3手表示中（あと${openingFollowupRemaining.value}回）`
       : "完成後の候補手を3手表示中（今回で最後）";
   }
-  if (openingPlanExpired.value) return "形作りはここまで。ここからは局面に合わせて指そう！";
+  if (openingPlanExpired.value) return "形作りはここまでだよ！ ここからは局面を見て自由に指そう！";
   if (openingFollowupEligible.value && openingFollowupLoading) {
-    return "戦法が完成したね。次の3手を考えているよ…";
+    return "戦法が完成したよ！ 次の3手を考えてるね…";
   }
-  if (openingFollowupEligible.value && openingFollowupStarted.value) return "戦法が完成したね！";
+  if (openingFollowupEligible.value && openingFollowupStarted.value) return "戦法が完成したよ！";
   if (openingPlanComplete.value && (selectedCastle.value || castleSelectLocked.value)) {
     return selectedStrategy.value || strategySelectLocked.value
-      ? "戦法と囲いが完成したね！"
-      : "囲いが完成したね！";
+      ? "戦法と囲いが両方完成したよ！"
+      : "囲いが完成したよ！";
   }
-  if (!openingGuideDecision.value) return "形が完成したか、今の局面では予定手を指せないみたい。";
+  if (!openingGuideDecision.value) return "形が完成したか、今の局面では予定手が指せないみたいだよ！";
   const phase = openingGuideDecision.value.phase === "strategy" ? "戦法" : "囲い";
   return `${phase}の次の一手：${formatHintMove(openingGuideDecision.value.usi, currentSfen.value)}`;
 });
@@ -7338,7 +7338,7 @@ function announceOpeningGuide() {
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
   const label = selectedOpeningLabel();
   if (label && coachLevel.value !== "off") {
-    guideText.value = `${label}を目指そう。盤の矢印を参考にしてね！`;
+    guideText.value = `${label}を目指そう！ 盤の矢印を頼りにしてね！`;
   }
   scheduleOpeningGuideSafety();
   scheduleOpeningFollowupCandidates();
@@ -7351,7 +7351,7 @@ function chooseRangingRookStrategy(strategyId: string) {
   announceOpeningGuide();
   if (coachLevel.value !== "off") {
     const castle = OPENING_CASTLES.find(({ id }) => id === selectedCastle.value)?.label;
-    guideText.value = `${choice.label}に振ってから、${castle ?? "囲い"}を組もう！`;
+    guideText.value = `${choice.label}へ振ってから${castle ?? "囲い"}を組もう！`;
   }
 }
 
@@ -7367,7 +7367,7 @@ function continueToFullForm() {
   if (coachLevel.value !== "off") {
     guideText.value = near.remaining
       ? `よし、${near.definitionLabel}まであと${near.remaining}手だよ！`
-      : `${near.definitionLabel}を目指そう！`;
+      : `${near.definitionLabel}までいこう！`;
   }
   scheduleOpeningGuideSafety();
   persistMatchState();
@@ -7381,8 +7381,8 @@ function finishAtNearForm() {
   else castleCompletionLocked.value = true;
   if (coachLevel.value !== "off") {
     guideText.value = near.kind === "strategy"
-      ? `${near.label}で戦法は完成にしよう！`
-      : `${near.label}で囲いは完成にしよう！ここからは局面に合わせて指そう。`;
+      ? `${near.label}で戦法完成にしよう！`
+      : `${near.label}で囲い完成だよ！ ここからは自由に指そう！`;
   }
   scheduleOpeningGuideSafety();
   scheduleOpeningFollowupCandidates();
@@ -7416,7 +7416,7 @@ function chooseStrategyCompletion(strategyId: string) {
   selectedStrategy.value = strategyId;
   announceOpeningGuide();
   if (coachLevel.value !== "off") {
-    guideText.value = `${previous ?? "基本の形"}ができたね。次は${choice.label}を目指そう！`;
+    guideText.value = `${previous ?? "基本の形"}が完成だよ！ 次は${choice.label}を目指そう！`;
   }
 }
 
@@ -8436,7 +8436,7 @@ const gaugeMomentRows = computed(() => {
   });
 });
 function openGaugeMoment(ply: number) {
-  enterAnalysisMode("ここが寄せの分かれ道だよ。この局面から考えてみよう");
+  enterAnalysisMode("ここが寄せの分かれ道だよ！ この局面から考えてみよう！");
   goToReviewLinePly(ply);
 }
 /** 寄せの速度計で、相手玉の段が上がったときだけ目盛りを光らせる(5章)。 */
@@ -8704,7 +8704,7 @@ function clearPlan() {
   selectedCastle.value = "";
   if (context === "game") {
     announceOpeningGuide();
-    if (coachLevel.value !== "off") guideText.value = "作戦なしで指そう。困ったら、いつでも作戦を選べるよ！";
+    if (coachLevel.value !== "off") guideText.value = "作戦なしで自由に指そう！ 迷ったらいつでも選べるよ！";
   }
 }
 /** CPUの作戦を、大まかな方針(おまかせ・居飛車・振り飛車・奇襲戦法)にする。細かい戦法はCPUが局面を見て選ぶ。 */
@@ -8802,10 +8802,10 @@ const planInterruption = computed(() => {
   ].slice(0, 3);
   if (!suggestions.length && !openingGuideAbandoned.value) return null;
   const reason = openingGuideAbandoned.value
-    ? "この形へ戻るのは難しそう。"
+    ? "この形へ戻るのは難しそうだよ！"
     : strategySuggestions.value.length
-      ? "この戦法は続けられなくなったよ。"
-      : "この囲いは組めなくなったよ。";
+      ? "この戦法は続けられなくなったよ！"
+      : "この囲いは組めなくなったよ！";
   return { reason, suggestions };
 });
 /**
@@ -10008,7 +10008,7 @@ function advanceProYear() {
 const PRO_YEAR_CUT_LABEL = "勝負どころから";
 /** 勝負どころから指すとき、持ち時間をそこまで使ったとみなす手数(勝負どころは36〜44手目。pro-cut.mjs)。 */
 const PRO_YEAR_CUT_USED_PLIES = 40;
-const PRO_YEAR_CUT_LINE = "分身が指した局面から、勝負どころを指そう。ここからが本番だよ！";
+const PRO_YEAR_CUT_LINE = "分身が指した勝負どころからスタートだよ！ ここからが本番！";
 /** 局面を作るのを待つ上限(作れなかったら最初から指す)。 */
 const PRO_YEAR_CUT_TIMEOUT_MS = 30000;
 /** 控室で局面を作っているあいだ(大会の画面に「控室で準備しています」)。 */
@@ -10055,7 +10055,7 @@ async function prepareProYearCut() {
   if (ticket !== proYearCutTicket || proYearState.value !== state || !state.pending) return;
   proYearCutStart = sfen ? { sfen } : null;
   startTournamentGameNow("pro-year");
-  if (!sfen && coachLevel.value !== "off") guideText.value = "勝負どころの局面を作れなかったから、最初から指そう。";
+  if (!sfen && coachLevel.value !== "off") guideText.value = "勝負どころが作れなかったから、最初から指そうね！";
 }
 /** 「控室で準備しています」の「やめる」。 */
 function cancelProYearCut() {
@@ -11144,7 +11144,7 @@ function startHighlightMatch(scene: { sfen: string; color: "black" | "white"; le
     homeOpen.value = false;
     void initializeEngine();
     startPositionMatch(scene.sfen, scene.color, HIGHLIGHT_START_LABEL);
-    guideText.value = coachLevel.value === "off" ? "" : `「${scene.title}」の場面だよ。同じ手でも、ちがう手でも、好きに指してみよう！`;
+    guideText.value = coachLevel.value === "off" ? "" : `「${scene.title}」の場面だよ！ 同じ手でも別の手でも自由に試そう！`;
   });
 }
 
@@ -12311,22 +12311,22 @@ function onLazyLoadError(error: unknown) {
 /** やこび姫の吹き出し。「つぎはこれ」に合わせて一言かける。 */
 const homeGreeting = computed(() => {
   if (loadNotice.value) return loadNotice.value;
-  if (homeNext.value.id === "resume") return "さっきの対局、続きをしよう！";
-  if (homeNext.value.id === "today") return `今日は、${todayMatch.described.value?.pending?.opponent?.name ?? "棋士"}さんとの対局の日だね！`;
+  if (homeNext.value.id === "resume") return "さっきの続きを指そう！";
+  if (homeNext.value.id === "today") return `今日は${todayMatch.described.value?.pending?.opponent?.name ?? "棋士"}さんとの対局日だよ！`;
   const nextName = homeEventPlan.value?.opponent?.name ?? "";
-  if (homeNext.value.id.endsWith("-counter")) return `${nextName}さんの対策、いっしょにしよう！`;
-  if (homeNext.value.id.endsWith("-season")) return `次は${nextName}さんとの一局だね！`;
-  if (homeNext.value.id === "practice") return "いっしょに練習しよう！";
-  if (homeNext.value.id === "discover") return "ほかにも遊べるよ！";
-  if (homeNext.value.id === "ryuo-entry") return "腕だめしに、竜王戦に出てみよう！";
-  if (homeNext.value.id === "meijin-entry") return "次は名人戦！ 順位戦を勝ち抜こう";
-  if (homeNext.value.label === "今日の1局") return homeStreak.value.current >= 1 ? "今日も1局、指そう！" : "おかえり！ 待ってたよ";
+  if (homeNext.value.id.endsWith("-counter")) return `${nextName}さんの対策をしよう！`;
+  if (homeNext.value.id.endsWith("-season")) return `次は${nextName}さんと勝負だよ！`;
+  if (homeNext.value.id === "practice") return "一緒に練習しよう！";
+  if (homeNext.value.id === "discover") return "ほかにも遊びがあるよ！";
+  if (homeNext.value.id === "ryuo-entry") return "腕試しに竜王戦へ挑もう！";
+  if (homeNext.value.id === "meijin-entry") return "次は名人戦！ 順位戦を勝ち抜こう！";
+  if (homeNext.value.label === "今日の1局") return homeStreak.value.current >= 1 ? "今日も1局指そうよ！" : "おかえり！ 待ってたよ！";
   switch (homeRoadmapState.value.current) {
-    case 1: return homeLessonsDone.value ? "今日も教室で練習しよう！" : "はじめまして！ いっしょに覚えよう";
-    case 2: return "駒の動き、覚えたね！ CPUと指してみよう";
-    case 3: return "次は、玉のつかまえ方を覚えよう！";
-    case 4: return "腕だめしに、竜王戦に出てみよう！";
-    default: return streakGreeting(homeStreak.value) || "今日はなにをする？";
+    case 1: return homeLessonsDone.value ? "今日も教室で練習しよう！" : "はじめまして！ 一緒に覚えよう！";
+    case 2: return "駒の動きバッチリ！ CPUと指そう！";
+    case 3: return "次は玉のつかまえ方を覚えよう！";
+    case 4: return "腕試しに竜王戦へ挑もう！";
+    default: return streakGreeting(homeStreak.value) || "今日はなにを指す？";
   }
 });
 /*
@@ -13380,7 +13380,7 @@ function restorePersistedMatch({ resume = false } = {}): boolean {
     homeOpen.value = false;
     active.value = snapshot.active === true && !restoredResult;
     thinking.value = false;
-    guideText.value = coachLevel.value === "off" ? "" : "前の局面から対局を再開したよ！";
+    guideText.value = coachLevel.value === "off" ? "" : "さっきの局面から再開したよ！";
     if (matchKind.value === "tournament" && ryuoGame.value) {
       // 封じ手の休憩の途中なら、まとめから(④まで進んでいたら④から)出す(docs/design/seal-break-design.mdの3章)。
       sealMorning.value = false;
@@ -13839,7 +13839,7 @@ function scheduleOpeningGuideSafety() {
         openingGuideUnsafeCountedPly = historyLength;
         openingGuideUnsafeTurns.value = choice.source === "ai" ? openingGuideUnsafeTurns.value + 1 : 0;
         if (openingGuideUnsafeTurns.value >= OPENING_GUIDE_MAX_UNSAFE_TURNS) {
-          abandonCastleGuide("安全に囲いを進められる手が続けて見つからなかったね。");
+          abandonCastleGuide("安全に囲いを進める手が続けて見つからなかったよ！");
           return;
         }
       }
@@ -13867,7 +13867,7 @@ function scheduleOpeningGuideSafety() {
         && openingGuideBranchNoticePly.value !== historyLength
       ) {
         if (planBlocked || !unsafePlanUsi) {
-          guideText.value = `予定の形へすぐ進めないから、まずは${formatHintMove(choice.usi, currentSfen.value)}で局面を整えよう。`;
+          guideText.value = `すぐには予定の形へ進めないね！ まずは${formatHintMove(choice.usi, currentSfen.value)}で整えよう！`;
         } else {
           const plannedText = formatHintMove(unsafePlanUsi, currentSfen.value);
           const scoreLoss = typeof choice.scoreLoss === "number" && Number.isFinite(choice.scoreLoss)
@@ -13876,7 +13876,7 @@ function scheduleOpeningGuideSafety() {
           const riskText = scoreLoss !== undefined
             ? `AI最善手より評価が約${(scoreLoss / 100).toFixed(1)}点下がり`
             : "AIの上位候補にも入らず";
-          guideText.value = `黄色の${plannedText}が定跡手だよ。でも今はその手だと${riskText}、形作りを続ける間に駒損や攻め込みを許す危険があるよ。赤いAI候補3手から安全な寄り道を選ぼう！`;
+          guideText.value = `黄色の${plannedText}が定跡手だけど、今は${riskText}、駒損や攻め込みを許しちゃう危険があるよ！ 赤いAI候補3手から安全に寄り道しよう！`;
         }
       }
     })
@@ -13941,7 +13941,7 @@ function scheduleOpeningFollowupCandidates() {
       }));
       openingFollowupRemaining.value -= 1;
       if (coachLevel.value !== "off") {
-        guideText.value = "戦法が完成したね！この先はAIの候補手を3手示すよ。";
+        guideText.value = "戦法完成だよ！ この先はAI候補3手を見せるね！";
       }
     })
     .catch(() => undefined)
@@ -14367,7 +14367,7 @@ function acceptCastleSwitch() {
   selectedCastle.value = offer.to;
   castleAuto.value = true;
   announceOpeningGuide();
-  if (coachLevel.value !== "off") guideText.value = `${offer.label}に組み替えよう！ 盤の矢印と薄い駒を目指して指そう。`;
+  if (coachLevel.value !== "off") guideText.value = `${offer.label}に組み替えよう！ 盤の矢印と薄い駒を目指してね！`;
 }
 function dismissCastleSwitch() {
   castleSwitchOffer.value = null;
@@ -14399,7 +14399,7 @@ function acceptCastleEvolve(castleId: string) {
   selectedCastle.value = castleId;
   castleAuto.value = false;
   announceOpeningGuide();
-  if (coachLevel.value !== "off") guideText.value = `${label}へ続けよう！ 盤の矢印と薄い駒を目指して指そう。`;
+  if (coachLevel.value !== "off") guideText.value = `${label}へ進もう！ 盤の矢印と薄い駒を目指してね！`;
 }
 /** 「◯◯にする」。作戦カードに入れ、まだ使えない段でも使えるようにする。 */
 function acceptCoachPlanOffer() {
@@ -14410,7 +14410,7 @@ function acceptCoachPlanOffer() {
   const entry = planEntries("game").find(({ plan }) => plan.id === offer.planId);
   if (!entry) return;
   applyPlan(entry.plan.id, entry.castles[0] ?? "", "game");
-  if (coachLevel.value !== "off") guideText.value = `${offer.label}でいこう！ 盤の矢印と薄い駒を目指して指そう。`;
+  if (coachLevel.value !== "off") guideText.value = `${offer.label}でいこう！ 盤の矢印と薄い駒を目指してね！`;
 }
 function dismissCoachPlanOffer() {
   coachPlanOffer.value = null;
@@ -15057,8 +15057,8 @@ const measureTournamentLine = computed(() => {
   const grade = diagnosis && !diagnosis.insufficient ? gradeName(diagnosis.label ?? "") : "";
   const difficulty = ryuoDefaultDifficulty.value;
   return grade
-    ? `あなたは${grade}くらい。竜王戦は難易度${difficulty}がちょうどいいよ`
-    : `測りきれなかったけど、竜王戦は難易度${difficulty}から始められるよ`;
+    ? `あなたは${grade}くらいだよ！ 竜王戦は難易度${difficulty}がぴったり！`
+    : `測り切れなかったけど、竜王戦は難易度${difficulty}から始められるよ！`;
 });
 /** 棋力測定の結果から、竜王戦の入口を開く(難易度は、測った棋力に合わせた初期値)。 */
 function enterTournamentFromMeasure() {
@@ -15391,7 +15391,7 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
       openingGuideDetourCount.value += 1;
       if (shouldAbandonOpeningGuide(openingGuideDetourCount.value)) {
         const castleLabel = OPENING_CASTLES.find(({ id }) => id === selectedCastle.value)?.label ?? "囲い";
-        abandonCastleGuide(`${OPENING_GUIDE_MAX_DETOURS}手続けて${castleLabel}が近づかなかったね。`);
+        abandonCastleGuide(`${OPENING_GUIDE_MAX_DETOURS}手続けて${castleLabel}へ近づけなかったね！`);
       }
     }
   }
@@ -15440,7 +15440,7 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
         openingGuideAbandoned.value = true;
         guideText.value = coachLevel.value === "off"
           ? ""
-          : "3手寄り道したけれど、この形へ戻るのは難しそうだね。ここで中断して、別の戦法や囲いを選び直そう！";
+          : "3手寄り道したから、元の形へ戻すのは難しそう！ ここで切り替えて別の戦法や囲いを選ぼう！";
       }
     } else if (!castleDistanceBefore && followedOpeningDecision?.source === "plan") {
       // 予定手へ復帰できたら、寄り道の連続数を数え直す。
@@ -15702,7 +15702,7 @@ async function reviewPositionLine(): Promise<{ bestMove: string; pv: string[] } 
   if (!canAnalyzeReviewPosition.value || !engine) return null;
   const sfen = currentSfen.value;
   thinking.value = true;
-  hintText.value = "やこび姫がこの局面を読んでいるよ…";
+  hintText.value = "やこび姫がこの局面を読んでるよ…";
   try {
     const budget = positionAnalysisBudget(props.mobile || boardLayout.value === "portrait");
     const candidates = await enqueueReviewSearch(() => (
@@ -15711,7 +15711,7 @@ async function reviewPositionLine(): Promise<{ bestMove: string; pv: string[] } 
     if (currentSfen.value !== sfen) return null;
     const best = candidates.find(({ rank }) => rank === 1);
     if (!best?.move) {
-      hintText.value = "この局面はうまく読めなかったよ。";
+      hintText.value = "この局面はうまく読めなかったよ…";
       return null;
     }
     return { bestMove: best.move, pv: best.pv?.length ? best.pv : [best.move] };
@@ -15743,7 +15743,7 @@ function placeReviewLine() {
   reviewNavigation.value = previewReviewLine(reviewNavigation.value, line.pv);
   rebuildRecord(visibleReviewMoves(reviewNavigation.value));
   clearHintMarks();
-  hintText.value = "読み筋を盤に並べたよ。▶で1手ずつ進めてみてね。";
+  hintText.value = "読み筋を盤に並べたよ！ ▶で1手ずつ進めてみてね！";
   refreshReviewCoachAdvice();
 }
 const canPlaceReviewLine = computed(() => (
@@ -15889,8 +15889,8 @@ async function startReviewCpu() {
   guideText.value = coachLevel.value === "off"
     ? ""
     : cpuTurn
-      ? `感想戦を始めるよ。${props.cpuPlayerName}ならどう指すかな？`
-      : `感想戦を始めるよ。指してみてね、${props.cpuPlayerName}ならどう応えるか見せるよ！`;
+      ? `感想戦スタート！ ${props.cpuPlayerName}ならどう指すかな？`
+      : `感想戦スタート！ 好きに指してみて、${props.cpuPlayerName}の応手を見せるよ！`;
   scheduleReviewCpuMove();
 }
 
@@ -15906,7 +15906,7 @@ function stopReviewCpu() {
   }
   if (thinking.value) engine?.stop();
   thinking.value = false;
-  guideText.value = coachLevel.value === "off" ? "" : "感想戦を終えたよ。";
+  guideText.value = coachLevel.value === "off" ? "" : "感想戦おしまい！";
 }
 
 function scheduleReviewCpuMove() {
@@ -15974,12 +15974,12 @@ function scheduleReviewCpuMove() {
       const usi = choice?.move ?? "";
       if (!usi) {
         reviewCpuEnabled.value = false;
-        guideText.value = coachLevel.value === "off" ? "" : "この局面はもう指せる手がないね。";
+        guideText.value = coachLevel.value === "off" ? "" : "この局面はもう指せる手がないよ！";
         return;
       }
       if (applyMove(usi, "cpu")) {
         reviewNavigation.value = appendReviewMove(reviewNavigation.value, usi);
-        guideText.value = coachLevel.value === "off" ? "" : `${props.cpuPlayerName}ならこう指すよ。次はあなたの番！`;
+        guideText.value = coachLevel.value === "off" ? "" : `${props.cpuPlayerName}の応手はこれだよ！ 次はあなたの番！`;
       }
     } catch (error) {
       if (generation !== reviewCpuGeneration) return;
@@ -16738,7 +16738,7 @@ function leaveFinishedMatch({ toHome = false }: { toHome?: boolean } = {}) {
   }
 }
 
-function enterAnalysisMode(message = "棋譜を一緒に振り返ってみよう！") {
+function enterAnalysisMode(message = "一緒に棋譜を振り返ろう！") {
   if (cpuTimer) clearTimeout(cpuTimer);
   lesson.cancel();
   cancelPlayerIdleAdvice();
@@ -16760,7 +16760,7 @@ function enterAnalysisMode(message = "棋譜を一緒に振り返ってみよう
 }
 
 async function startKifuAnalysis() {
-  enterAnalysisMode("棋譜を最初から調べてみるね！");
+  enterAnalysisMode("棋譜を最初から調べていくよ！");
   analysisOpen.value = true;
   await initializeEngine();
   await runKifuAnalysis();
@@ -16857,7 +16857,7 @@ async function runKifuAnalysis() {
       if (!showRecordedCoachAdvice()) {
         guideText.value = coachLevel.value === "off"
           ? ""
-          : "棋譜解析が終わったよ。グラフから気になる局面を選んでね！";
+          : "棋譜解析が完了したよ！ グラフから気になる局面を選んでね！";
       }
     }
   } catch (error) {
@@ -16878,7 +16878,7 @@ function cancelKifuAnalysis() {
   analysisGeneration += 1;
   engine?.stop();
   releaseAnalysisEngines();
-  guideText.value = coachLevel.value === "off" ? "" : "棋譜解析を中止したよ。";
+  guideText.value = coachLevel.value === "off" ? "" : "棋譜解析を止めたよ！";
 }
 
 function goToAnalysisPly(ply: number) {

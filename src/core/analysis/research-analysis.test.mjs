@@ -41,11 +41,11 @@ describe("検討の見せ方", () => {
 
   it("やこび姫の一言は1位の手と形勢、詰みは詰みと言う", () => {
     const rows = candidateRows(STUDY, [{ rank: 1, move: "4i5h", score: { type: "cp", value: 300 } }]);
-    expect(himeLine(rows).text).toBe("▲5八金右がいちばんだって。先手やや有利だよ。");
-    expect(himeLine(rows, { settled: false }).text).toContain("まだ読んでいる");
+    expect(himeLine(rows).text).toBe("一番いいのは▲5八金右だよ！ 先手やや有利だよ。");
+    expect(himeLine(rows, { settled: false }).text).toContain("まだ深く読んでる");
     const mate = candidateRows(STUDY, [{ rank: 1, move: "4i5h", score: { type: "mate", value: 7 } }]);
-    expect(himeLine(mate)).toEqual({ text: "7手詰めがあるよ！ ▲5八金右から詰ませられる。", tone: "notice" });
-    expect(himeLine([]).text).toBe("いまの局面を読んでいるよ。");
+    expect(himeLine(mate)).toEqual({ text: "7手詰めを発見！ ▲5八金右から詰ませられるよ！", tone: "notice" });
+    expect(himeLine([]).text).toBe("今の局面を読んでるよ！");
   });
 });
 

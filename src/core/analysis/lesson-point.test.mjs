@@ -118,7 +118,7 @@ describe('何を教わるか', () => {
 describe('感想戦の言葉', () => {
   it('相手の口調で、手数と手を言う', () => {
     expect(lessonWords({ kind: 'middle', ply: 62 }, { voice: 'balance', move: '4五桂' })).toEqual({
-      text: '62手目、4五桂なら、私が困っていました', spoken: true, note: '中盤の分かれ目は、4五桂だった',
+      text: '62手目に4五桂と指されたら、こちらが困っていました', spoken: true, note: '中盤の分かれ目は、4五桂だった',
     });
     expect(lessonWords({ kind: 'tesuji', tesuji: '割り打ちの銀', ply: 62 }, { voice: 'disciple', move: '4一銀' }).note).toBe('割り打ちの銀の形を探す');
     expect(lessonWords({ kind: 'missed-mate', ply: 98 }, { voice: 'attack', move: '2二金' }).text).toContain('詰みがありました');

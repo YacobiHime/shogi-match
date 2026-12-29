@@ -62,7 +62,7 @@ describe('planAdvice', () => {
   it('proposes the strategy when the swing is best by the margin', () => {
     const advice = planAdvice(options());
     expect(advice).toMatchObject({ topic: 'plan-right-shiken', swingMove: '2h4h', otherMove: '2g2f' });
-    expect(advice?.text).toMatch(/^飛車を4筋に振って、右四間飛車にしたら？ /);
+    expect(advice?.text).toMatch(/^飛車を4筋へ振って、右四間飛車はどう？ /);
   });
   it('needs the swing to be the best move and clearly better than not swinging', () => {
     expect(planAdvice(options({ candidates: [{ rank: 1, move: '2g2f', score: cp(150) }, { rank: 2, move: '2h4h', score: cp(140) }] }))).toBeNull();
@@ -99,19 +99,19 @@ describe('planAdvice', () => {
       moveCount: 50,
       candidates: [{ rank: 1, move: '6h8h', score: cp(90) }, { rank: 2, move: '3g3f', score: cp(-10) }],
     }));
-    expect(advice?.text).toMatch(/^飛車を8筋に振り直して、向かい飛車にしたら？/);
+    expect(advice?.text).toMatch(/^飛車を8筋へ振り直して、向かい飛車はどう？/);
   });
 });
 
 describe('planAdviceReason', () => {
   it('prefers compatibility with the opponent formation, then the aim, then the AI', () => {
     const rightShiken = rookSwing(START, '2h4h', 'black');
-    expect(planAdviceReason(rightShiken, ['金矢倉'])).toBe('相手の金矢倉と相性がいい形だよ！');
+    expect(planAdviceReason(rightShiken, ['金矢倉'])).toBe('相手の金矢倉に相性バッチリだよ！');
     expect(planAdviceReason(rightShiken, [])).toMatch(/^狙いは「4筋に攻め駒を集めて、正面突破すること」だよ！$/);
     // 右四間飛車を勧める台詞は、四間飛車の相性にしない。
     const shiken = rookSwing(START, '2h6h', 'black');
     expect(planAdviceReason(shiken, ['金矢倉'])).not.toMatch(/金矢倉/);
-    expect(planAdviceReason({ ...shiken, strategyId: 'unknown' }, [])).toBe('AIの読みでも、いちばんの手だよ！');
+    expect(planAdviceReason({ ...shiken, strategyId: 'unknown' }, [])).toBe('AIの読みでもトップの手だよ！');
   });
 });
 
@@ -125,7 +125,7 @@ describe('confirmPlanAdvice and praise', () => {
   });
   it('praises a swing to the proposed strategy', () => {
     const advice = planAdvice(options());
-    expect(planSwingPraise(advice, { sfen: START, usi: '2h4h', color: 'black' })?.text).toBe('右四間飛車だね！ AIの読みと同じ、いい判断だよ！');
+    expect(planSwingPraise(advice, { sfen: START, usi: '2h4h', color: 'black' })?.text).toBe('右四間飛車にしたね！ AIと同じナイス判断だよ！');
     expect(planSwingPraise(advice, { sfen: START, usi: '2h6h', color: 'black' })).toBeNull();
   });
 });

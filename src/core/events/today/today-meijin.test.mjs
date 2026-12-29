@@ -264,7 +264,7 @@ describe('名人戦の期', () => {
     const { finals } = defense.run.opponents;
     expect(shown.at(-1)).toMatchObject({ decides: true, champ: finals });
     expect(newsText(shown.at(-1))).toMatch(/が挑戦者に決定$/);
-    expect(describeNews(defense, eve).lines[0]).toMatch(/^名人のあなたに挑戦するのは、/);
+    expect(describeNews(defense, eve).lines[0]).toMatch(/^名人のあなたに挑むのは/);
     // 名人を失うと、次の名人戦は1位から。挑戦してきた人が名人。
     const lost = play(defense, LOSSES(4));
     expect(lost.meijin).toMatchObject({ champion: false, rank: 1, holderId: finals });
@@ -295,7 +295,7 @@ describe('名人戦の期', () => {
     expect(past[0].win).toBe(junniFirst(before.run.league, Array(5).fill(false)));
     expect(past[1]).toMatchObject({ event: 'meijin', no: 1, win: before.run.opponents.finals, lose: past[0].win });
     expect(describeNews(state, past[1].day)).toMatchObject({ winner: { dan: '名人' } });
-    expect(describeNews(state, past[1].day).lines[0]).toMatch(/^前の期の名人戦は、天鷺善彦名人の防衛で終わったよ。/);
+    expect(describeNews(state, past[1].day).lines[0]).toMatch(/^前の期の名人戦は天鷺善彦名人が防衛したよ。/);
     expect(todayNewsBanner(sync(state, past[0].day), past[0].day)).toMatchObject({ big: '名人に挑戦' });
     expect(play(state, LOSSES(2)).run.opponents.finals).toBe(before.run.opponents.finals);
   });

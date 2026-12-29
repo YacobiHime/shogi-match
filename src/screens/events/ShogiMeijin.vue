@@ -605,12 +605,12 @@ const entryRounds = computed(() => {
 const entryGoal = computed(() => meijinGoalLine(props.entryClass === "meijin" ? null : props.entryClass, entryRounds.value));
 const entryTalk = computed(() => {
   // 羽音が本当に同じクラスにいるときだけ、一言添える(羽音が昇級したあとも「同じクラス」と言わない)。
-  const rival = props.rivalClass && props.rivalClass === props.entryClass ? "。羽音さんも同じクラスだよ" : "";
+  const rival = props.rivalClass && props.rivalClass === props.entryClass ? "！ 羽音さんも同じクラスだよ！" : "";
   switch (props.entryClass) {
-    case "C2": return `新四段は、C級2組から。同じ勝ち数なら順位が上の人が上になるから、1つでも多く勝とうね${rival}`;
-    case "A": return `A級は10人の総当たり。1位になれば名人への挑戦！ 将棋界でいちばん長い1年だよ${rival}`;
-    case "meijin": return props.rivalClass === "A" ? "名人として、A級を勝ち抜いた挑戦者を迎え撃とう。A級には羽音さんもいるよ" : "名人として、A級を勝ち抜いた挑戦者を迎え撃とう";
-    default: return `${CLASS_LABELS[props.entryClass]}。1つずつ上がっていけば、いつか名人に届くよ${rival}`;
+    case "C2": return `新四段はC級2組からスタートだよ！ 同じ勝ち数なら順位が上の人が有利、1勝でも多く積もう${rival}`;
+    case "A": return `A級は10人の総当たりだよ！ 1位で名人挑戦、将棋界でいちばん熱い1年だね${rival}`;
+    case "meijin": return props.rivalClass === "A" ? "名人としてA級を制した挑戦者を迎え撃とう！ A級には羽音さんもいるよ！" : "名人として、A級を制した挑戦者を迎え撃とう！";
+    default: return `${CLASS_LABELS[props.entryClass]}だよ！ 1つずつ登っていけば、きっと名人に届くよ${rival}`;
   }
 });
 const careerText = computed(() => {
@@ -759,12 +759,12 @@ const tipLine = computed(() => {
   const memory = props.memoryTip(pending);
   if (memory) return memory;
   if (between.value.tip) return between.value.tip;
-  if (pending.opponent.story === "hanane") return "羽音さんとの一局。昇級争いの大事な相手だよ。序盤でリードを取ろう";
-  if (pending.kind === "playoff") return "プレーオフは1局勝負。勝てば名人への挑戦だよ";
-  if (pending.kind === "finals") return "名人戦七番勝負。1局ずつ、自分の将棋を指そう";
+  if (pending.opponent.story === "hanane") return "羽音さんとの対決だよ！ 昇級争いの大事な一番、序盤でリードしよう！";
+  if (pending.kind === "playoff") return "プレーオフは一発勝負だよ！ 勝てば名人挑戦が決まるよ！";
+  if (pending.kind === "finals") return "名人戦七番勝負だよ！ 一局ずつ、自分の将棋を出し切ろう！";
   if (between.value.ahead) return between.value.ahead;
   const status = props.view?.outlook.status;
-  const aim = status === "self" ? "勝ち続ければ、自力で昇級！" : status === "clinched" ? "昇級は決まった。順位を上げて、来期に弾みをつけよう" : status === "out" ? "1局でも多く勝って、来期の順位を上げよう" : "まずは目の前の1勝。ほかの結果は、あとからついてくるよ";
+  const aim = status === "self" ? "このまま勝ち続ければ自力昇級だよ！" : status === "clinched" ? "昇級はもう決まってるよ！ 順位を上げて来期に弾みをつけよう！" : status === "out" ? "1勝でも多く取って、来期の順位を上げておこう！" : "まずは目の前の1勝だよ！ ほかの結果はあとからついてくるよ！";
   return `${favorite.value ? `相手の得意は${favorite.value.split(" ")[0]}。` : ""}${aim}`;
 });
 const playText = computed(() => (props.view?.pending?.kind === "finals" && props.view.series ? `第${props.view.series.nextNo}局を指す` : "対局する"));

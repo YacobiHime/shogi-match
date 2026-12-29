@@ -124,17 +124,17 @@ export function statsText(stats) {
  */
 export function himeLine(rows, { settled = true } = {}) {
   const best = rows?.[0];
-  if (!best) return { text: "いまの局面を読んでいるよ。", tone: "normal" };
-  if (!settled) return { text: `いまは${best.label}が候補の1番。まだ読んでいるよ。`, tone: "normal" };
+  if (!best) return { text: "今の局面を読んでるよ！", tone: "normal" };
+  if (!settled) return { text: `今は${best.label}が1番手！ まだ深く読んでるよ！`, tone: "normal" };
   if (best.score?.type === "mate") {
     const moves = Math.abs(best.score.value);
     const mover = best.label.startsWith("▲") ? "black" : "white";
     const winner = best.score.value >= 0 ? "black" : "white";
-    if (mover === winner) return { text: `${moves}手詰めがあるよ！ ${best.label}から詰ませられる。`, tone: "notice" };
-    return { text: `${best.label}がいちばんだけど、${moves}手で詰まされちゃう形だよ。`, tone: "notice" };
+    if (mover === winner) return { text: `${moves}手詰めを発見！ ${best.label}から詰ませられるよ！`, tone: "notice" };
+    return { text: `${best.label}が一番粘れるけど、${moves}手で詰まされちゃう形だよ…`, tone: "notice" };
   }
   const verdict = verdictText(best.score);
-  return { text: `${best.label}がいちばんだって。${verdict ? `${verdict}だよ。` : ""}`, tone: "normal" };
+  return { text: `一番いいのは${best.label}だよ！ ${verdict ? `${verdict}だよ。` : ""}`, tone: "normal" };
 }
 
 /**

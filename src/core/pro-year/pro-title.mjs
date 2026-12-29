@@ -122,14 +122,14 @@ export const TITLE_SEALS = Object.freeze({
  */
 export function titleCoachLine({ kind, short, streak = 0, total = 0, first = false }) {
   if (kind === 'defend') {
-    if (streak >= 5) return `${streak}連覇！ ${short}は、もうあなたの代名詞だね。`;
-    if (streak >= 2) return `${streak}連覇！ 勢いに乗った挑戦者を、しっかり受け止めたね。`;
-    return `初防衛！ 取るより守るほうが難しいって言うけど、守り切ったね。`;
+    if (streak >= 5) return `${streak}連覇だよ！ ${short}といえば、もうあなただね！`;
+    if (streak >= 2) return `${streak}連覇おめでとう！ 勢いのある挑戦者をしっかり受け止めたね！`;
+    return `初防衛おめでとう！ 獲るより守るほうが大変なのに、やり切ったね！`;
   }
-  if (kind === 'take') return first ? 'はじめてのタイトル！ 今日からあなたは、タイトルホルダーだよ。' : `${short}も獲得！ タイトルがまた1つ増えたね。`;
-  if (kind === 'retake') return `${short}を取り返したね！ 一度失ったものを取り返すのは、ほんとうに強い人だけだよ。`;
-  if (kind === 'lost') return total >= 2 ? `${total}期のあいだ、${short}を守ってきたね。次の期は挑戦者決定の終盤から出られるよ。取り返しに行こう。` : `${short}は手放したけど、次の期は挑戦者決定の終盤から出られるよ。取り返しに行こう。`;
-  return 'ここまで来たことが、まずすごいよ。次の挑戦の権利を取りに行こう。';
+  if (kind === 'take') return first ? '初タイトルおめでとう！ 今日から堂々のタイトルホルダーだよ！' : `${short}も獲得だよ！ タイトルがまた1つ増えたね！`;
+  if (kind === 'retake') return `${short}の奪還おめでとう！ 失った冠を取り返すのは、本当に強い証だよ！`;
+  if (kind === 'lost') return total >= 2 ? `${total}期も${short}を守ってきたんだもん。来期は挑戦者決定の終盤から出られるよ、また取り返そう！` : `${short}は手放したけど、来期は挑戦者決定の終盤から出られるよ！ また取り返しにいこう！`;
+  return 'ここまで登り詰めたこと自体がすごいよ！ 次の挑戦権をつかみに行こう！';
 }
 
 /**

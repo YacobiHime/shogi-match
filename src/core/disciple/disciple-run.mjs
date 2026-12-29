@@ -624,7 +624,7 @@ export function learnPlan(state, cardId) {
   // 候補はひとつ覚えたら閉じる(残りは次の作戦の勉強でまた出る)。
   delete next.planBook.offer;
   next.log.push({ turn: next.turn, text: `${label}を覚えた` });
-  return { state: next, text: `${label}を覚えました。次の対局で使ってみます` };
+  return { state: next, text: `${label}を覚えました！ 次の対局で試してみます` };
 }
 
 /**
@@ -642,7 +642,7 @@ export function teachMasterOpening(state, openingId) {
   if (!label) return { state, text: '' };
   next.log.push({ turn: next.turn, text: `師匠の定跡「${label}」を教わった` });
   const { branches: known = 0, branchesAll: all = 0, line = 0, moves = 0 } = bookRows(next.planBook, currentStrength(next).levels?.plan).find(({ id }) => id === cardId) ?? {};
-  return { state: next, text: `${label}を教わりました。まずは${Math.min(line, moves)}手目まで指してみます${known ? `。よく来る分かれも${known}つ覚えました` : all ? '。分かれは、指しこんで覚えます' : ''}` };
+  return { state: next, text: `${label}、教わりました！ まずは${Math.min(line, moves)}手目まで指してみます${known ? `。よく来る分かれも${known}つ覚えました` : all ? '。分かれは、指しこんで覚えます' : ''}` };
 }
 
 /**
@@ -1261,9 +1261,9 @@ export function applyFindings(state, marks, guesses, { praised = '' } = {}) {
 
 /** 好手をほめたときの弟子の一言(33-6。仮の台詞)。 */
 const PRAISE_LINES = Object.freeze({
-  minato: (name) => `あの${name}、見ててくれたんですね。ちょっと自信がつきました`,
-  tsumugi: (name) => `あの${name}は、ちゃんと読んで指しました。気づいてもらえてうれしいです`,
-  ao: (name) => `あの${name}、すごかった？　やったー、次もねらってみる！`,
+  minato: (name) => `あの${name}、見ててくれたんですね！ なんだか自信が出てきました`,
+  tsumugi: (name) => `あの${name}は、狙って読んだ手です。気づいていただけてうれしいです`,
+  ao: (name) => `あの${name}、よかったですか？ ……うれしいです、次も狙います`,
 });
 /** @param {string} discipleId @param {string} name */
 export function praiseLine(discipleId, name) {
@@ -1295,9 +1295,9 @@ export function chooseWords(state, wordId) {
 /** 言葉のあとの弟子の一言(仮の台詞。段階2で場面にする)。 */
 function wordLine(state, wordId, effect) {
   const happy = (effect.mood ?? 0) > 0 || (effect.aim ?? 0) >= 1.5;
-  if (wordId === 'review') return happy ? 'はい。もう一度、最初から並べてみます' : '……はい。どこが悪かったんだろう';
-  if (wordId === 'praise') return happy ? '先生にそう言ってもらえると、次もがんばれます' : 'ありがとうございます。でも、まだまだです';
-  return happy ? '少し休んだら、また指したくなってきました' : '今日は早めに寝ます';
+  if (wordId === 'review') return happy ? 'はい！ もう一度、初めから並べてみます' : '……はい。どこで間違えたんだろう';
+  if (wordId === 'praise') return happy ? '先生にそう言ってもらえると、次も頑張れます' : 'ありがとうございます。でも、まだ足りません';
+  return happy ? '少し休んだら、また盤に向かいたくなってきました' : '今日は早めに休みます';
 }
 
 function finish(state, kind) {

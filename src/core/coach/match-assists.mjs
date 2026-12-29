@@ -101,14 +101,14 @@ export function settleMultiPvCandidates(candidates = [], completed = []) {
  *   score: 最善手の評価(手番側=プレイヤーから見た値)。byChecks: 詰みの読み筋が王手の連続か(分からなければnull)。
  */
 export function hintMoveText({ moveText, score = null, givesCheck = false, byChecks = null }) {
-  const head = `最善手は${moveText}だよ！`;
+  const head = `一番いい手は${moveText}だよ！`;
   if (score?.type !== 'mate' || !Number.isFinite(score.value) || score.value === 0) return head;
   const plies = Math.abs(score.value);
-  if (score.value < 0) return `${head} もう受けが無いけど、いちばん長く粘れる手だよ。諦めずに指し続けよう！`;
-  if (plies === 1) return `${head} これで詰みだよ！`;
-  if (byChecks === true) return `${head} ここから${plies}手詰めだよ！`;
-  if (!givesCheck) return `${head} 王手じゃないけど、これで相手はもう受けが無いよ。${plies}手で詰むよ！`;
-  return `${head} ${plies}手で詰ませられるよ！`;
+  if (score.value < 0) return `${head} 受けはないけど一番長く粘れるよ！ 最後まで諦めないで！`;
+  if (plies === 1) return `${head} これで詰みだー！`;
+  if (byChecks === true) return `${head} ${plies}手詰めが見えるよ！`;
+  if (!givesCheck) return `${head} 王手じゃないけど相手は受けなしだよ！ ${plies}手で詰むよ！`;
+  return `${head} ${plies}手で寄せ切れるよ！`;
 }
 
 /** 従来どおり最善手だけ必要な呼び出し向け。 */

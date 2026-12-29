@@ -43,8 +43,8 @@ describe('turning points', () => {
   });
 
   it('words the losing move for the player side', () => {
-    expect(turningPointText('decisive')).toBe('この手が勝負の決め手になったね！');
-    expect(turningPointText('losing')).toBe('この手が敗着みたい。悔しい～！');
+    expect(turningPointText('decisive')).toBe('この一手が勝負の決め手だったよ！');
+    expect(turningPointText('losing')).toBe('ここが敗着みたいだね…悔しいよー！');
     expect(turningPointText('losing', { playerWon: true })).toContain('相手の敗着');
   });
 });

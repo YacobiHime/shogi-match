@@ -105,19 +105,19 @@ const random = () => {
 const line = computed(() => {
   const board = current.value;
   if (phase.value === "intro") {
-    if (!partnerCount.value) return "3人と同時に指すよ。1手指すと、相手が指し返して、次の盤へ回るよ。あなたが上手で、先に指そう！";
+    if (!partnerCount.value) return "3人と同時対局だよ！ 1手指して相手が返したら次の盤へ回るよ。あなたが上手、さあ先に指そう！";
     const names = props.partners.slice(0, partnerCount.value).map((partner) => `${partner.name}${partner.dan}`).join("・");
-    return `${names}とあなたで、盤を回りながら1手ずつ指し継ぐよ。前の人の作戦は変えられないから、来た盤の流れに乗って指そう！`;
+    return `${names}とあなたで盤を回って1手ずつリレーだよ！ 前の作戦は変えられないから、来た流れに乗っていこう！`;
   }
   if (phase.value === "done") {
-    return tally.value.wins === boards.value.length ? "全員に勝ったね！ さすがプロ、会場が沸いてるよ！" : "おつかれさま！ みんな楽しそうだったよ。";
+    return tally.value.wins === boards.value.length ? "全員に勝っちゃった！ さすがプロ、会場が大盛り上がりだよ！" : "おつかれさま！ みんなとっても楽しそうだったよ！";
   }
   if (!board) return "";
-  if (thinking.value) return `${board.guest.name}が考えているよ…`;
+  if (thinking.value) return `${board.guest.name}が長考中だよ…！`;
   const base = `${board.guest.name}（${board.guest.handicapLabel}）の盤。`;
-  if (board.ranged && board.rangedBy) return `${base}${board.rangedBy}さんが${board.ranged}に振ってる……！ この盤は${board.ranged}で指し継ごう。`;
-  if (board.lastBy) return `${base}${board.lastBy}さんから回ってきた盤。あなたの番だよ。`;
-  return `${base}あなたの番だよ。`;
+  if (board.ranged && board.rangedBy) return `${base}${board.rangedBy}さんが${board.ranged}にしてる……！ この盤は${board.ranged}で引き継ごう！`;
+  if (board.lastBy) return `${base}${board.lastBy}さんからバトンタッチ！ あなたの番だよ！`;
+  return `${base}さあ、あなたの番だよ！`;
 });
 
 function tableState(board: Board, index: number) {

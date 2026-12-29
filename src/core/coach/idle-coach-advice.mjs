@@ -28,24 +28,24 @@ export function getIdleCoachAdvice({
     pieceType === 'pawn' && capturedPieceType && destination
     && destination === lastDestination
   ) {
-    return { key: 'idle-recapture-pawn', text: 'ここは同歩で良さそうじゃない？' };
+    return { key: 'idle-recapture-pawn', text: 'ここは同歩が自然じゃない？' };
   }
   if (insight) return { key: `idle-${insight.key.replace(/^candidate-evaluation-cliff-/, '')}`, text: insight.text, ...(insight.reason ? { reason: insight.reason } : {}), ...(insight.reasonDex ? { reasonDex: insight.reasonDex } : {}) };
   if (/^[A-Z]\*/.test(usi)) {
-    return { key: 'idle-drop', text: '持ち駒は何があるかな？ 使えそうな駒を探してみよう！' };
+    return { key: 'idle-drop', text: '持ち駒をチェックしてみよう！ いい所に打てる駒があるかも！' };
   }
   if (givesCheck) {
-    return { key: 'idle-check', text: 'とりあえず王手してみる？ 相手の応手を読んでみよう！' };
+    return { key: 'idle-check', text: '王手をかけてみる？ 相手の受け方を読んでみよう！' };
   }
   const inOwnCamp = color === 'black' ? toRank >= 7 : color === 'white' ? toRank <= 3 : false;
   if (!capturedPieceType && inOwnCamp && ['king', 'gold', 'silver'].includes(pieceType)) {
-    return { key: 'idle-castle', text: 'あんまりできること無いし、自玉でも囲っておく？' };
+    return { key: 'idle-castle', text: '手が広いね！ 今のうちに自玉を固めておく？' };
   }
   if (capturedPieceType) {
-    return { key: 'idle-capture', text: '取れそうな駒はないかな？ 駒得できる手を探してみよう！' };
+    return { key: 'idle-capture', text: '取れる駒がないか見てみよう！ 駒得のチャンスかも！' };
   }
   if (formattedMove) {
-    return { key: 'idle-candidate', text: `${formattedMove}あたりを考えてみる？` };
+    return { key: 'idle-candidate', text: `${formattedMove}あたり、どうかな？` };
   }
-  return { key: 'idle-plan', text: '相手の狙いを見ながら、次に使いたい駒を考えてみよう！' };
+  return { key: 'idle-plan', text: '相手の狙いに気を付けつつ、次に動かす駒を選ぼう！' };
 }

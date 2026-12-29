@@ -8,10 +8,10 @@ import { HANANE } from './ryuo/ryuo-story.mjs';
 
 /** 最終局の、見通しごとの1行。 */
 const FINAL_LINES = Object.freeze({
-  self: (target) => `最終局！ 勝てば${target}が決まるよ`,
-  others: (target) => `最終局！ 勝って、${target}の知らせを待とう`,
-  clinched: (target) => `最終局。${target}はもう決まっているから、のびのび指そう`,
-  out: () => '最終局。勝って、来期の順位を上げよう',
+  self: (target) => `いよいよ最終局！ 勝てば${target}だよ！`,
+  others: (target) => `いよいよ最終局！ 勝って${target}の知らせを待とう！`,
+  clinched: (target) => `最終局だよ！ ${target}はもう決まってるから、のびのび指そう！`,
+  out: () => '最終局だよ！ 勝って来期の順位を上げよう！',
 });
 
 /**
@@ -40,18 +40,18 @@ export function meijinNextPlan({ view, seasonId, lastGame = null, counterDone = 
   const favoriteText = favoriteWord(favorite);
 
   let reason;
-  if (counterDone) reason = `対策はばっちり。本番の${name}へ`;
+  if (counterDone) reason = `対策バッチリ！ 本番の${name}へ挑もう！`;
   else if (final) reason = (FINAL_LINES[status] ?? FINAL_LINES.out)(target);
-  else if (pending.kind === 'playoff') reason = `プレーオフは1局勝負。勝てば名人挑戦に近づくよ`;
-  else if (lostLast) reason = `前の局は落としたけど、まだ${(view.series?.need ?? 4) - (view.series?.wins?.me ?? 0)}勝すればいい。${name}へ`;
-  else if (opponent.story === HANANE) reason = `ライバル・${opponent.name}との一局。負けられない`;
-  else if (finals) reason = view.mode === 'defense' ? `${name}を迎えて、名人を守ろう` : `${name}に挑む七番勝負。先に4勝で名人`;
+  else if (pending.kind === 'playoff') reason = `プレーオフは一発勝負！ 勝って名人挑戦に近づこう！`;
+  else if (lostLast) reason = `前の局は落としたけど、あと${(view.series?.need ?? 4) - (view.series?.wins?.me ?? 0)}勝でいけるよ！ ${name}へ！`;
+  else if (opponent.story === HANANE) reason = `ライバル・${opponent.name}との勝負！ 負けられないね！`;
+  else if (finals) reason = view.mode === 'defense' ? `${name}を迎えて、名人の座を守ろう！` : `${name}との七番勝負！ 先に4勝で名人だよ！`;
   else {
     const left = view.rounds - pending.round;
     const candidates = [
-      status === 'self' ? `残り${left}局を全部勝てば${target}。次は${name}` : `${opponent.name} ${opponent.dan}と。1局ずつ、上へ登ろう`,
-      lastGame?.win ? `前の局は勝ち！ この勢いで${name}へ` : `${name}は${favoriteText}。作戦を立てて挑もう`,
-      `${name}の${favoriteText}に注意。${view.me?.wins ?? 0}勝${view.me?.losses ?? 0}敗で、残り${left}局`,
+      status === 'self' ? `残り${left}局、全勝で${target}だよ！ 次は${name}！` : `${opponent.name} ${opponent.dan}と勝負！ 一局ずつ登ろう！`,
+      lastGame?.win ? `前の局は勝利！ この勢いで${name}へいこう！` : `${name}は${favoriteText}だよ。作戦を練って挑もう！`,
+      `${name}の${favoriteText}に注意！ ${view.me?.wins ?? 0}勝${view.me?.losses ?? 0}敗、残り${left}局！`,
     ];
     reason = candidates[pending.round % candidates.length];
   }
@@ -63,7 +63,7 @@ export function meijinNextPlan({ view, seasonId, lastGame = null, counterDone = 
     continue: { title: league ? `順位戦 ${short}` : label, reason, sub: `続きを指す（${short}）` },
     counter: {
       title: `${opponent.name}対策`,
-      reason: counterDone ? `${favoriteText}を、もう一度。記録には残らないよ` : `${favoriteText}を、本番と同じ${colorText}で試そう。記録には残らないよ`,
+      reason: counterDone ? `${favoriteText}をもう一回試そう！ 記録には残らないよ` : `${favoriteText}を本番と同じ${colorText}で練習しよう！ 記録には残らないよ`,
       sub: counterDone ? 'もう一度対策する' : `${name}の対策をする`,
     },
     style: favorite?.style ?? null,
@@ -79,7 +79,7 @@ export function meijinNextSeasonPlan({ inSeason, lastRatedEvent = '', seasons, n
   if (inSeason || lastRatedEvent !== 'meijin' || seasons < 1) return null;
   return {
     title: `第${no}期 名人戦へ`,
-    reason: cls === 'meijin' ? '名人として、防衛戦に挑もう' : `${CLASS_LABELS[cls] ?? ''}から、名人をめざそう`,
+    reason: cls === 'meijin' ? '名人として防衛戦に挑もう！' : `${CLASS_LABELS[cls] ?? ''}から名人を目指そう！`,
   };
 }
 

@@ -38,7 +38,7 @@
       </button>
     </div>
     <p class="shogi-tournament__live-count" data-live-count>
-      対局中 {{ panel.count.playing }}局・終局 {{ panel.count.done }}局。{{ panel.multiple ? `${panel.tableWord}の札を押すと、その対局の中継を見られるよ。` : "押すと、その対局の中継を見られるよ。" }}
+      対局中 {{ panel.count.playing }}局・終局 {{ panel.count.done }}局。{{ panel.multiple ? `${panel.tableWord}の札を押すと中継が見られるよ！` : "押すとその対局の中継が見られるよ！" }}
     </p>
     <!-- 勝敗の予想(24-1)。序盤のうちに勝つ側を選び、終局したら当たり外れ。 -->
     <p v-if="panel.predict" class="relay-live__predict" data-live-predict>
@@ -66,7 +66,7 @@
     <div v-if="predictOpen && panel.predict" class="shogi-tournament__sheet" role="dialog" aria-modal="true" aria-label="勝敗の予想" data-live-predict-sheet @click.self="predictOpen = false">
       <div class="shogi-tournament__sheet-panel shogi-tournament__detail relay-live__predict-sheet">
         <h2>勝敗の予想</h2>
-        <p class="shogi-tournament__text">勝つと思うほうを選んでね。予想できるのは{{ untilPly }}手目まで。終局したら、当たったかが分かるよ。</p>
+        <p class="shogi-tournament__text">勝つと思うほうを選んでね！ 予想できるのは{{ untilPly }}手目まで。終局したら結果がわかるよ！</p>
         <ul class="relay-live__predict-list">
           <li v-for="game in panel.predict.games" :key="game.key" :data-live-predict-game="game.key">
             <button

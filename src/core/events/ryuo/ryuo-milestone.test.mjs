@@ -70,12 +70,12 @@ describe('大番狂わせ', () => {
     expect(latestUpsetLine(season)).toBe('');
     season = recordUserGame(season, 'win');
     const line = latestUpsetLine(season);
-    expect(line).toMatch(/^大番狂わせ！ .+が、.+を破ったよ。$/);
+    expect(line).toMatch(/^大番狂わせだよ！ .+が.+を破ったよ！$/);
     expect(describeSeason(season).upset).toBe(line);
   });
 
   it('期のできたことは、レーダーチャートのいちばん高い項目', () => {
-    expect(bestAxisLine([{ label: '序盤', value: 40 }, { label: '終盤', value: 72.4 }, { label: '詰将棋', value: null }])).toBe('この期いちばん光っていたのは「終盤」（72点）だよ。');
+    expect(bestAxisLine([{ label: '序盤', value: 40 }, { label: '終盤', value: 72.4 }, { label: '詰将棋', value: null }])).toBe('今期いちばん光ったのは「終盤」（72点）だよ！');
     expect(bestAxisLine([{ label: '序盤', value: null }])).toBe('');
   });
 });

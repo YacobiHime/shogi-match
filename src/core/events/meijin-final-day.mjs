@@ -108,11 +108,11 @@ function dayEnd(season) {
   }
   if (relegate) lines.push({ label: '降級', names: table.slice(-relegate).map(({ id }) => name(id)) });
   const outcome = classOutcome(season.cls, table, season.league)[USER_ID].outcome;
-  if (stamp?.seal === '挑戦') line = `${me.wins}勝${me.losses}敗で1位だよ。いよいよ、名人に挑戦だね！`;
-  else if (stamp?.seal === '一位') line = `${me.wins}勝${me.losses}敗で1位に並んだよ。もう少しで名人戦だね！`;
-  else if (stamp) line = `${me.wins}勝${me.losses}敗。1年がんばったね！`;
-  else if (outcome === 'demote') line = '降級になったけど、また登ればいいよ。来期は上位から始まるよ。';
-  else if (outcome === 'point' || outcome === 'reset') line = '降級点がついたよ。来期、勝ち越せば消せるからね。';
-  else line = `${me.wins}勝${me.losses}敗。来期は、ここからもう一度上をねらおう。`;
+  if (stamp?.seal === '挑戦') line = `${me.wins}勝${me.losses}敗で堂々の1位！ いよいよ名人に挑戦だよ！`;
+  else if (stamp?.seal === '一位') line = `${me.wins}勝${me.losses}敗で1位タイ！ 名人戦まであと少しだよ！`;
+  else if (stamp) line = `${me.wins}勝${me.losses}敗！ 1年間よくがんばったね！`;
+  else if (outcome === 'demote') line = '降級になっちゃったけど、また登ればいいよ！ 来期は上位スタートだしね！';
+  else if (outcome === 'point' || outcome === 'reset') line = '降級点がついちゃったけど、来期勝ち越せば消せるからね！';
+  else line = `${me.wins}勝${me.losses}敗だね！ 来期はここからもう一回上を狙おう！`;
   return { lines, stamp, line };
 }

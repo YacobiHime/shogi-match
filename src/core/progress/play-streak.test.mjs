@@ -54,10 +54,10 @@ describe('続けて遊んだ日', () => {
 
   it('やこび姫は2日目から話し、休みの日があっても責めない', () => {
     expect(streakLine({ current: 1, rested: 0, playedToday: true })).toBe('');
-    expect(streakLine({ current: 3, rested: 0, playedToday: true })).toBe('3日、将棋を続けてるね！');
-    expect(streakLine({ current: 5, rested: 1, playedToday: false })).toContain('おやすみの日もあったけど');
+    expect(streakLine({ current: 3, rested: 0, playedToday: true })).toBe('3日続けて将棋！ すごいよ！');
+    expect(streakLine({ current: 5, rested: 1, playedToday: false })).toContain('おやすみを挟んでも');
     // タイトル画面の吹き出しは短くする。
-    expect(streakGreeting({ current: 3, rested: 1, playedToday: true })).toBe('3日つづけてるね！');
+    expect(streakGreeting({ current: 3, rested: 1, playedToday: true })).toBe('3日続いてるよ！');
     expect(streakGreeting({ current: 1, rested: 0, playedToday: true })).toBe('');
   });
 

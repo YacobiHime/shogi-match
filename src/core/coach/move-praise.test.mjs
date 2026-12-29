@@ -153,7 +153,7 @@ describe('getMovePraise', () => {
   const base = { level: 'detailed', beforeScore: cp(300), afterScore: cp(280) };
 
   it('手筋の名前でほめる(両取り・王手の形はいつも、ほかは好手か駒得のとき)', () => {
-    expect(getMovePraise({ ...base, tesuji: ['knight-fork'] })).toEqual({ key: 'praise-tesuji-knight-fork', text: 'ふんどしの桂！ 桂の両取りだね！' });
+    expect(getMovePraise({ ...base, tesuji: ['knight-fork'] })).toEqual({ key: 'praise-tesuji-knight-fork', text: 'ふんどしの桂だ！ 鮮やかな両取りだよ！' });
     expect(getMovePraise({ ...base, tesuji: ['tapping-pawn'] })).toBeNull();
     expect(getMovePraise({ ...base, tesuji: ['tapping-pawn'], quality: { kind: 'good', score: cp(300), gap: 400 } })?.key).toBe('praise-tesuji-tapping-pawn');
     expect(getMovePraise({ ...base, tesuji: ['gold-bottom-pawn'], materialGain: 3 })?.key).toBe('praise-tesuji-gold-bottom-pawn');
@@ -166,28 +166,28 @@ describe('getMovePraise', () => {
 
   it('見分けるすべての手筋に、ほめる一言がある', () => {
     for (const id of Object.keys(TESUJI_NAMES)) {
-      expect(TESUJI_PRAISE[id], id).toMatch(new RegExp(`^${TESUJI_NAMES[id]}！ `));
+      expect(TESUJI_PRAISE[id], id).toMatch(new RegExp(`^${TESUJI_NAMES[id]}(?:|だ|だよ|だね)！ `));
     }
   });
 
   it('神の一手は評価値とルビ付きで伝える', () => {
     const praise = getMovePraise({ ...base, quality: { kind: 'god', score: cp(1234), gap: 800 } });
-    expect(praise).toEqual({ key: 'praise-god-move', text: '評価値+1234、｜正《まさ》に神の一手だね！', lead: '', evalText: '+1234' });
-    expect(coachPlainText(praise.text)).toBe('評価値+1234、正に神の一手だね！');
+    expect(praise).toEqual({ key: 'praise-god-move', text: '評価値+1234、｜正《まさ》に神の一手だよ！', lead: '', evalText: '+1234' });
+    expect(coachPlainText(praise.text)).toBe('評価値+1234、正に神の一手だよ！');
   });
 
   it('要望どおりの台詞を優先度順に返す', () => {
     expect(getMovePraise({ ...base, quality: { kind: 'good', score: cp(300), gap: 400 } })?.text)
-      .toBe('好手だね、良い調子！');
+      .toBe('ナイス好手！ 調子いいね！');
     expect(getMovePraise({ ...base, gaveMateThreat: true })?.text)
-      .toBe('詰めろを掛けたね。良い手だと思うよ！');
+      .toBe('詰めろをかけたよ！ すごくいい手！');
     expect(getMovePraise({ ...base, defendedMateThreat: true, gaveMateThreat: true })?.text)
-      .toBe('相手の詰めろを受けきったね！これで一安心。');
-    expect(getMovePraise({ ...base, materialGain: 5 })?.text).toBe('駒得ざっくざく～♪');
+      .toBe('相手の詰めろを受け切ったね！ これで一安心だよ！');
+    expect(getMovePraise({ ...base, materialGain: 5 })?.text).toBe('駒得ザクザクだよ～♪');
     expect(getMovePraise({
       ...base,
       materialGain: 5,
-      turningAdvice: { key: 'praise-reversal', text: '逆転！この調子だね。' },
+      turningAdvice: { key: 'praise-reversal', text: '逆転だよ！ この勢いで！' },
     })?.key).toBe('praise-reversal');
   });
 
@@ -201,14 +201,14 @@ describe('getMovePraise', () => {
   });
 
   it('かち込みは好手系より後、粘りより前', () => {
-    const fallback = { key: 'enter-enemy-camp', text: 'かち込むよ～！' };
-    const endurance = { key: 'praise-endurance', text: '苦しい局面だけど、よく粘ってると思う！頑張って！' };
+    const fallback = { key: 'enter-enemy-camp', text: '敵陣へかち込みだー！' };
+    const endurance = { key: 'praise-endurance', text: '苦しいけど粘り強いね！ その調子で踏ん張ろう！' };
     expect(getMovePraise({ ...base, fallback, turningAdvice: endurance })).toBe(fallback);
     expect(getMovePraise({ ...base, turningAdvice: endurance })).toBe(endurance);
   });
 
   it('応援のみでは形勢の転換点だけを伝える', () => {
-    const turningAdvice = { key: 'praise-narrowing', text: '差が縮まってきたよ！まだやれる！' };
+    const turningAdvice = { key: 'praise-narrowing', text: 'ぐっと縮まったよ！ まだいける！' };
     expect(getMovePraise({ ...base, level: 'encourage', materialGain: 5 })).toBeNull();
     expect(getMovePraise({ ...base, level: 'encourage', turningAdvice })).toBe(turningAdvice);
     expect(getMovePraise({ ...base, level: 'off', turningAdvice })).toBeNull();
@@ -240,19 +240,22 @@ describe('movePraiseNeedsMateThreatCheck', () => {
 
 describe('褒め言葉の表示', () => {
   it('ルビ指定を区切る', () => {
-    expect(coachTextSegments('評価値+1、｜正《まさ》に神の一手だね！')).toEqual([
+    expect(coachTextSegments('評価値+1、｜正《まさ》に神の一手だよ！')).toEqual([
       { text: '評価値+1、' },
       { text: '正', ruby: 'まさ' },
-      { text: 'に神の一手だね！' },
+      { text: 'に神の一手だよ！' },
     ]);
     expect(coachTextSegments('ふつうの台詞')).toEqual([{ text: 'ふつうの台詞' }]);
   });
 
   it('「苦しい」「詰めろ」を含む褒め言葉でも心配顔にしない', () => {
-    expect(coachExpressionForText('苦しい局面だけど、よく粘ってると思う！頑張って！')).toBe('neutral');
-    expect(coachExpressionForText('詰めろを掛けたね。良い手だと思うよ！')).toBe('neutral');
-    expect(coachExpressionForText('相手の詰めろを受けきったね！これで一安心。')).toBe('neutral');
+    expect(coachExpressionForText('苦しいけど粘り強いね！ その調子で踏ん張ろう！')).toBe('neutral');
+    expect(coachExpressionForText('詰めろをかけたよ！ すごくいい手！')).toBe('neutral');
+    expect(coachExpressionForText('相手の詰めろを受け切ったね！ これで一安心だよ！')).toBe('neutral');
     expect(coachExpressionForText('詰めろだね。受けないと負けちゃう…')).toBe('worried');
+    expect(coachExpressionForText('自玉が詰めろだよ！ まずはしっかり受けよう！')).toBe('worried');
+    expect(coachExpressionForText('相手の銀が飛車を狙ってるよ！ 安全な升へ逃がそう！')).toBe('worried');
+    expect(coachExpressionForText('読みが深い相手だよ！ 焦らずじっくり戦おう！')).toBe('neutral');
   });
 
   it('褒め言葉は通常助言に上書きされない優先度を持つ', () => {

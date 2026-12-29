@@ -24,32 +24,32 @@ export function lastGameMilestone(season, { promote = 1, revivalPromotes = undef
   const defense = season.mode === 'defense';
   if (season.phase === 'done' && season.champion === USER_ID) {
     return defense
-      ? { kind: 'crown', weight: 'max', seal: '防衛', title: '竜王を防衛！', sub: '七番勝負を制した', line: '防衛おめでとう！ 竜王の座を守りきったね。' }
-      : { kind: 'crown', weight: 'max', seal: '竜王', title: '竜王になった！', sub: '七番勝負を制した', line: '竜王だよ！ 本当に、てっぺんまで登ったね……！' };
+      ? { kind: 'crown', weight: 'max', seal: '防衛', title: '竜王を防衛！', sub: '七番勝負を制した', line: '防衛おめでとう！ 竜王の座を守り抜いたね！' }
+      : { kind: 'crown', weight: 'max', seal: '竜王', title: '竜王になった！', sub: '七番勝負を制した', line: 'やったね、竜王だよ！ てっぺんまで登りきったね……！' };
   }
   if (game.phase === 'playoff' && season.playoff?.winner === USER_ID) {
-    return { kind: 'challenger', weight: 'big', seal: '挑戦', title: '竜王への挑戦権を獲得！', sub: '七番勝負へ', line: '挑戦者だよ！ 次は竜王との七番勝負。道のてっぺんが見えてきたね！' };
+    return { kind: 'challenger', weight: 'big', seal: '挑戦', title: '竜王への挑戦権を獲得！', sub: '七番勝負へ', line: '挑戦者だよ！ 次はいよいよ七番勝負、てっぺんが見えてきたね！' };
   }
   if (game.phase === 'ranking' && season.ranking && game.round === season.ranking.rounds) {
     const sub = group === 1 ? '決勝トーナメントへ' : `${group - 1}組へ昇級`;
-    return { kind: 'group', weight: 'big', seal: '優勝', title: `${group}組優勝！`, sub, line: `${group}組優勝、おめでとう！ ${sub}が決まったよ。次は決勝トーナメント！` };
+    return { kind: 'group', weight: 'big', seal: '優勝', title: `${group}組優勝！`, sub, line: `${group}組優勝おめでとう！ ${sub}が決まったよ！ 次は決勝トーナメント！` };
   }
   if (game.phase === 'revival') {
     const block = (season.revival ?? []).find((entry) => Object.values(entry.nodes).some((node) => sidePid(entry, node.a) === USER_ID || sidePid(entry, node.b) === USER_ID));
     if (block && rootOf(block)?.winner === USER_ID) {
       // 小さな規模の敗者復活戦は、勝ち抜いても降級をまぬがれるだけ(core/events/ryuo/ryuo-stakes.mjs)。
       const promotes = revivalPromotes ?? (group === 1 || promote - 2 > 0);
-      if (group === 1) return { kind: 'revival', weight: 'big', seal: '突破', title: '決勝トーナメントへ！', sub: '敗者復活戦を勝ち抜いた', line: '敗者復活戦を勝ち抜いたよ！ 決勝トーナメントへ行こう！' };
+      if (group === 1) return { kind: 'revival', weight: 'big', seal: '突破', title: '決勝トーナメントへ！', sub: '敗者復活戦を勝ち抜いた', line: '敗者復活戦を突破したよ！ さあ決勝トーナメントへ行こう！' };
       return promotes
-        ? { kind: 'revival', weight: 'big', seal: '昇級', title: `${group - 1}組へ昇級！`, sub: `${group === 6 ? '昇級者決定戦' : '敗者復活戦'}を勝ち抜いた`, line: `負けても、あきらめなかったね！ ${group - 1}組へ昇級だよ。` }
-        : { kind: 'revival', weight: 'mid', seal: '残留', title: '降級をまぬがれた！', sub: '敗者復活戦を勝ち抜いた', line: `${group}組に残れたよ！ 来期はここから昇級をねらおう。` };
+        ? { kind: 'revival', weight: 'big', seal: '昇級', title: `${group - 1}組へ昇級！`, sub: `${group === 6 ? '昇級者決定戦' : '敗者復活戦'}を勝ち抜いた`, line: `最後まで諦めなかったね！ ${group - 1}組へ昇級だよ！` }
+        : { kind: 'revival', weight: 'mid', seal: '残留', title: '降級をまぬがれた！', sub: '敗者復活戦を勝ち抜いた', line: `${group}組を守り抜いたよ！ 来期はここから昇級を狙おう！` };
     }
   }
   if (game.phase === 'main' && season.playoff && (season.playoff.a === USER_ID || season.playoff.b === USER_ID) && !season.playoff.games.length) {
-    return { kind: 'main', weight: 'mid', seal: '突破', title: '決勝トーナメントを勝ち抜いた！', sub: '挑戦者決定三番勝負へ', line: 'あと2勝で、竜王への挑戦者だよ！' };
+    return { kind: 'main', weight: 'mid', seal: '突破', title: '決勝トーナメントを勝ち抜いた！', sub: '挑戦者決定三番勝負へ', line: 'あと2勝で竜王への挑戦者だよ！' };
   }
   if (season.players?.[game.opponentId]?.story === HANANE) {
-    return { kind: 'rival', weight: 'mid', seal: '突破', title: 'ライバルに勝った！', sub: game.label ?? '', line: '羽音さんに勝ったね！ 次の一局も、この調子でいこう。' };
+    return { kind: 'rival', weight: 'mid', seal: '突破', title: 'ライバルに勝った！', sub: game.label ?? '', line: '羽音さんに勝てたよ！ この勢いで次もいこう！' };
   }
   return null;
 }
@@ -100,7 +100,7 @@ export function latestUpsetLine(season) {
   const loser = season.players[upset.loser];
   if (!winner || !loser) return '';
   const how = upset.comeback ? '終盤の逆転で' : '';
-  return `大番狂わせ！ ${winner.name}${winner.dan}が、${how}${loser.name}${loser.dan}を破ったよ。`;
+  return `大番狂わせだよ！ ${winner.name}${winner.dan}が${how}${loser.name}${loser.dan}を破ったよ！`;
 }
 
 /**
@@ -109,5 +109,5 @@ export function latestUpsetLine(season) {
  */
 export function bestAxisLine(radar) {
   const best = (radar ?? []).filter(({ value }) => typeof value === 'number').sort((a, b) => b.value - a.value)[0];
-  return best ? `この期いちばん光っていたのは「${best.label}」（${Math.round(best.value)}点）だよ。` : '';
+  return best ? `今期いちばん光ったのは「${best.label}」（${Math.round(best.value)}点）だよ！` : '';
 }

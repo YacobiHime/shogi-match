@@ -85,8 +85,8 @@ export function originText(origin) {
     // 入口の札の1行と、季節の一言(秋は1年目が半年)。
     chip: [number, `${season.label}デビュー`].filter(Boolean).join('・'),
     note: origin.season === 'autumn'
-      ? '1年目は10月から3月までの半年。最初の公式戦は12月の竜王戦で、順位戦は次の4月から指すよ。'
-      : '4月1日から、1年度まるごと指すよ。',
+      ? '1年目は10月から3月までの半年だよ！ 初公式戦は12月の竜王戦で、順位戦は次の4月からだね。'
+      : '4月1日から1年度まるごと戦うよ！',
     // 棋士の歩みの奨励会の行。
     road: `${[origin.entry ? `${origin.entry}で入会` : '', leagueText(origin)].filter(Boolean).join(' → ')}${number ? `（${number}）` : ''}`,
     detail: [record ? `奨励会 ${record}` : '', origin.mentor ? `師匠 ${origin.mentor}` : ''].filter(Boolean).join('・'),

@@ -55,8 +55,8 @@ export const WAZA_TESUJI = Object.freeze([
   tesuji('focal-pawn', '焦点の歩', 'normal', shapeHint('focal-pawn')),
   tesuji('edge-king-edge-pawn', '端玉には端歩', 'normal', shapeHint('edge-king-edge-pawn')),
   tesuji('one-gap-dragon', '一間竜', 'rare', shapeHint('one-gap-dragon')),
-  tesuji('tare-fu', '垂れ歩', 'normal', '相手の陣の1つ手前に歩を打って、次にと金を作るねらいだよ！'),
-  tesuji('shiri-kin', '尻金', 'rare', '玉の真後ろに金を打って、玉を前へ追い出す手筋だよ！'),
+  tesuji('tare-fu', '垂れ歩', 'normal', '敵陣の1つ手前に歩を垂らして、次にと金を作る狙いだよ！'),
+  tesuji('shiri-kin', '尻金', 'rare', '玉の真後ろに金を打って、前へ追い出す手筋だよ！'),
 ]);
 /** 手筋のIDから名前(コレクションに渡す)。 */
 export const WAZA_TESUJI_NAMES = Object.freeze(Object.fromEntries(WAZA_TESUJI.map(({ id, name }) => [id, name])));

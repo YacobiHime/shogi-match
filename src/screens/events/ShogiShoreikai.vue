@@ -283,7 +283,7 @@
         <template v-if="view.phase === 'failed'">
           <p class="shogi-tournament__tip-line shoreikai__tip">
             <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
-            <span class="shogi-tournament__tip-text">惜しかったね。すぐに受け直せるよ。研修会でA2に上がれば、試験なしで6級に編入する道もあるよ</span>
+            <span class="shogi-tournament__tip-text">惜しかったね…！ すぐ受け直せるし、研修会でA2に上がれば試験なしで6級編入もできるよ！</span>
           </p>
           <button type="button" class="shogi-tournament__start" data-shoreikai-retry @click="emit('retry', view.exam?.rank ?? 0)">{{ view.rankLabel }}で受け直す</button>
           <div class="shoreikai__next">
@@ -306,7 +306,7 @@
         <template v-else>
           <p class="shogi-tournament__tip-line shoreikai__tip">
             <img class="shogi-tournament__tip-face" :src="charaUrl" alt="" draggable="false">
-            <span class="shogi-tournament__tip-text">ここまで、本当によく頑張ったね。指した将棋は、ぜんぶあなたの力になってるよ</span>
+            <span class="shogi-tournament__tip-text">ここまで本当によくがんばったね！ 指してきた将棋は全部あなたの力になってるよ！</span>
           </p>
           <button type="button" class="shogi-tournament__start" data-shoreikai-again @click="emit('close-run')">もう一度、受験から</button>
         </template>
@@ -480,14 +480,14 @@ const careerText = computed(() => {
 /** 研修会からの編入の資格(あれば、入口は受験ではなく編入の形)。 */
 const transfer = computed(() => props.career.transfer ?? null);
 const entryLine = computed(() => (transfer.value
-  ? `${transfer.value.label}からの編入だね。試験なしで6級から！ 師匠を選んでね`
+  ? `${transfer.value.label}からの編入だよ！ 試験なしで6級スタート、師匠を選んでね！`
   : entryTalk({ pro: props.career.pro, runs: props.career.history.length })));
 const settingTalk = computed(() => {
   if (settingTopic.value === "rank") return examRankTalk(examRank.value, props.recommendedRank);
   if (settingTopic.value === "mentor" && mentor.value) return `${mentor.value.name}${mentor.value.dan}は${mentor.value.partyLabel}。${mentorLine(mentor.value, "enter")}`;
-  if (settingTopic.value === "age") return ageLimit.value ? "年齢制限ありだね。21歳までに初段、26歳までに四段。最後のリーグで勝ち越せば延長だよ" : "年齢制限はなし。自分のペースで、四段をめざそう";
-  if (settingTopic.value === "scale") return `${shoreikaiScale(scale.value).label}は、${shoreikaiScale(scale.value).note}が目安だよ`;
-  return "師匠と受験級を選んでね。受験級は、上の級ほど四段に近いけど、試験の相手が強くなるよ";
+  if (settingTopic.value === "age") return ageLimit.value ? "年齢制限ありだね！ 21歳までに初段、26歳までに四段。最終リーグで勝ち越せば延長だよ！" : "年齢制限なしだね！ 自分のペースで四段を目指そう！";
+  if (settingTopic.value === "scale") return `${shoreikaiScale(scale.value).label}は、${shoreikaiScale(scale.value).note}くらいが目安だよ！`;
+  return "師匠と受験級を選んでね！ 上の級ほど四段に近いぶん、試験の相手も強いよ！";
 });
 const settingsSummary = computed(() => [
   transfer.value ? "6級に編入" : `${RANKS[examRank.value]}受験`,
@@ -735,9 +735,9 @@ const endSub = computed(() => {
 const endStamp = computed(() => ({ pro: "四段昇段", failed: "不合格", retired: "退会" } as Record<string, string>)[props.view?.phase ?? ""] ?? "");
 /** 四段の画面のやこび姫の一言。免状のあと棋士の1年へ。前期(9月)なら10月1日、後期(3月)なら4月1日のデビュー(18章)。 */
 const debutTip = computed(() => {
-  if (props.proYearBusy) return "免状を受け取ったら、大会の選択へ戻るよ。棋士の1年は、いまの年度の続きから遊べるよ";
+  if (props.proYearBusy) return "免状を受け取ったら大会の選択へ戻るよ！ 棋士の1年は今の年度の続きから遊べるよ！";
   const season = DEBUT_SEASONS[seasonOfTerm(props.view?.lastTerm?.term)];
-  return `免状を受け取ったら、棋士の1年へ。${season.term}の三段リーグで上がったから、${season.label}にデビューだよ！`;
+  return `免状を受け取ったらいよいよ棋士の1年へ！ ${season.term}の三段リーグ突破で、${season.label}デビューだよ！`;
 });
 const endHeadline = computed(() => {
   const view = props.view;

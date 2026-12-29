@@ -1408,7 +1408,7 @@ const tsumeDefenseText = computed(() => {
   return found ? moveTextOf(found.start, found.defense, entries.value.at(-1)?.move ?? "") : "";
 });
 const tsumeOfferText = computed(() => (tsumeFound.value
-  ? `投了図から${tsumeDefenseText.value}と受けたら、${players.value[tsumeFound.value.attacker].name}の${tsumeFound.value.plies}手詰め。解いてみる？`
+  ? `投了図から${tsumeDefenseText.value}と受けたら${players.value[tsumeFound.value.attacker].name}の${tsumeFound.value.plies}手詰めだよ！ 解いてみる？`
   : ""));
 watch(atResignation, (reached) => {
   if (!reached || tsumeSearched) return;
@@ -1433,7 +1433,7 @@ function startTsume() {
   activeCard.value = null;
   tsume.value = {
     sfen: found.sfen, line: [...found.line], remaining: found.plies, lastMove: found.defense, status: "play", saved: false,
-    message: `${tsumeDefenseText.value}と受けた局面だよ。王手の連続で${found.plies}手で詰ませよう！`,
+    message: `${tsumeDefenseText.value}と受けた局面だよ！ 連続王手で${found.plies}手詰めを決めよう！`,
   };
 }
 function playTsumeSound(sfen: string, usi: string) {
@@ -1458,7 +1458,7 @@ function onTsumeMove(usi: string) {
     const text = moveTextOf(current.sfen, usi, current.lastMove);
     if (verdict.status === "mated") {
       playTsumeSound(current.sfen, usi);
-      tsume.value = { ...current, sfen: sfenAfterMove(current.sfen, usi), lastMove: usi, status: "solved", message: `${text}で詰み！ ${tsumeFound.value?.plies}手詰めを解いたね！` };
+      tsume.value = { ...current, sfen: sfenAfterMove(current.sfen, usi), lastMove: usi, status: "solved", message: `${text}で詰み！ ${tsumeFound.value?.plies}手詰め、お見事！` };
       return;
     }
     if (verdict.status === "continue") {
@@ -1467,15 +1467,15 @@ function onTsumeMove(usi: string) {
       const next = sfenAfterMove(middle, verdict.reply);
       tsume.value = {
         ...current, sfen: next, line: verdict.line, remaining: verdict.remaining, lastMove: verdict.reply, status: "play",
-        message: `${text}、${moveTextOf(middle, verdict.reply, usi)}。続けて王手！（残り${verdict.remaining}手）`,
+        message: `${text}に${moveTextOf(middle, verdict.reply, usi)}！ 続けて王手だよ！（残り${verdict.remaining}手）`,
       };
       return;
     }
     const messages: { [status: string]: string } = {
-      "not-check": "詰将棋は王手の連続だよ。王手をかけよう。",
-      escapes: `${text}だと逃げられちゃう。別の王手を探そう。`,
-      unknown: "その手は読み切れなかったよ。別の王手で試してみて。",
-      illegal: "その手は指せないよ。",
+      "not-check": "詰将棋は連続王手だよ！ 王手をかけてみよう！",
+      escapes: `${text}だと逃げられちゃうよ！ 別の王手を探そう！`,
+      unknown: "その手は読み切れなかったよ！ 別の王手を試してみて！",
+      illegal: "その手は指せないよ！",
     };
     tsume.value = { ...current, status: "play", message: messages[verdict.status] ?? "" };
   }, 30);
@@ -1484,7 +1484,7 @@ function tsumeShowHint() {
   const current = tsume.value;
   if (!current) return;
   const hint = tsumeHint(current);
-  tsume.value = { ...current, message: hint ? `ヒント：${moveTextOf(current.sfen, hint, current.lastMove)}から考えてみよう。` : "いまは手が見つからないよ。やめて、もう一度始めてみて。" };
+  tsume.value = { ...current, message: hint ? `ヒント：${moveTextOf(current.sfen, hint, current.lastMove)}から考えてみよう！` : "今は手が見つからないよ！ 一度やめてやり直してみて！" };
 }
 /** 答えを見る: いまの局面からの詰み手順を、盤で1手ずつ進めて見せる。 */
 function tsumeShowAnswer() {
@@ -1492,7 +1492,7 @@ function tsumeShowAnswer() {
   if (!current) return;
   const line = current.line.length ? current.line : shortestMate(current.sfen, { maxPlies: Math.max(1, current.remaining) }) ?? [];
   if (!line.length) {
-    tsume.value = { ...current, message: "答えを読み切れなかったよ。" };
+    tsume.value = { ...current, message: "答えを読み切れなかったよ…" };
     return;
   }
   const text = pvTextOf(current.sfen, line, current.lastMove, line.length);
@@ -1519,13 +1519,13 @@ function tsumeSave() {
   const problem = buildReviewProblem({
     sfen: found.sfen, mateLength: found.plies, line: found.line,
     title: `観戦から（${found.plies}手詰め）`,
-    question: `${props.spec.label}の投了図から、${tsumeDefenseText.value}と受けた局面だよ。${found.plies}手で詰ませよう！`,
-    explanation: '観戦した対局の投了図の先の詰みだよ。プロの読み筋を見つけられたね！',
+    question: `${props.spec.label}の投了図から${tsumeDefenseText.value}と受けた局面だよ！ ${found.plies}手で詰ませよう！`,
+    explanation: '観戦した投了図の先の詰みだよ！ プロの読み筋をしっかり見つけたね！',
   });
   if (!problem) return;
   saveReviewProblems(storage, addReviewProblems(loadReviewProblems(storage), [problem]));
   tsume.value = { ...current, saved: true };
-  noteToast.value = "問題集の「あなたの対局」に残したよ";
+  noteToast.value = "問題集の「あなたの対局」に残したよ！";
   clearTimeout(noteTimer);
   noteTimer = setTimeout(() => { noteToast.value = ""; }, 2600);
 }

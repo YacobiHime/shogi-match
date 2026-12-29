@@ -7,64 +7,64 @@ export const CASTLE_TIPS = [
   {
     key: 'elmo',
     names: ['エルモ囲い', '振り飛車エルモ'],
-    text: '相手はエルモ囲いだね。横からは堅いけど、金の頭を狙う上からの攻めが有効だよ！',
+    text: '相手はエルモ囲いだよ！ 横に堅いから、金の頭を上から攻めるのが効くよ！',
   },
   {
     key: 'renmei-mino',
     names: ['連盟美濃'],
-    text: '相手は連盟美濃だね。ネタとして知られる形で、金銀が本美濃より低く連携が悪いよ。飛車を横から利かせて守り駒をはがすのが狙い目だよ！',
+    text: '相手は連盟美濃だよ！ ネタ囲いで本美濃より金銀の連携が低いんだ。飛車を横から利かせて守りをはがそう！',
   },
   {
     key: 'muteki',
     names: ['無敵囲い'],
-    text: '相手は無敵囲いだね。名前は強そうだけど、ネタとして知られる形だよ。玉が居玉のままだから、5筋や角のラインから攻めてみよう！',
+    text: '相手は無敵囲いだよ！ 名前は強そうだけどネタ囲いなんだ。居玉のままだから、5筋や角道から攻めよう！',
   },
   {
     key: 'mino',
     names: ['銀冠', '高美濃', 'ダイヤモンド美濃', '四枚美濃', '大山美濃', 'ちょんまげ美濃', '坊主美濃', '本美濃', '木村美濃', '金美濃', '銀美濃', '片美濃', '金立美濃', 'ずれ美濃', '早美濃'],
-    text: '相手は美濃囲い系だね。横からは堅いけど、端攻めや玉頭からの攻めが急所だよ！',
+    text: '相手は美濃囲い系だよ！ 横に強いから、端攻めや玉頭からの攻めが急所だよ！',
   },
   {
     key: 'ibisha-anaguma',
     names: ['居飛車穴熊', '松尾流穴熊', 'ビッグ4', '銀冠穴熊'],
-    text: '相手は居飛車穴熊だね。玉は遠いから、端を絡めて外側の金銀を一枚ずつはがしていこう！',
-    furibisha: '相手は居飛車穴熊だね。穴熊が完成する前に、藤井システムのように玉頭や端から先に仕掛けるのが相性いいよ。組まれたら、外側の金銀から一枚ずつはがそう！',
+    text: '相手は居飛車穴熊だよ！ 玉が遠いから、端を絡めて外側の金銀を1枚ずつはがそう！',
+    furibisha: '相手は居飛車穴熊だよ！ 組まれる前に藤井システムのように端や玉頭から仕掛けよう！ 完成したら外側の金銀から1枚ずつはがしてね！',
   },
   {
     key: 'anaguma',
     names: ['振り飛車穴熊', '四枚穴熊'],
-    text: '相手は穴熊系だね。玉は遠いから、端を絡めて外側の金銀を一枚ずつはがしていこう！',
+    text: '相手は穴熊系だよ！ 玉が遠いから、端を絡めて外側の金銀を1枚ずつはがしていこう！',
   },
   {
     key: 'yagura',
     names: ['菱矢倉', '総矢倉', '金矢倉', '銀矢倉', '菊水矢倉', '土居矢倉', '天野矢倉', '銀立ち矢倉', '矢倉', '右矢倉'],
-    text: '相手は矢倉系だね。正面は厚いから、端攻めや右四間飛車の形で角筋を生かすのが狙い目だよ！',
+    text: '相手は矢倉系だよ！ 上から厚いから、端攻めや右四間飛車で角筋を生かすのが狙い目だよ！',
   },
   {
     key: 'funagakoi',
     names: ['舟囲い', '箱入り娘'],
-    text: '相手は舟囲い系だね。組み上がりは速いけど薄めだから、玉頭や横から大駒を近づけると攻めやすいよ！',
+    text: '相手は舟囲い系だよ！ 組み上がりが速いぶん薄めだから、玉頭や横から大駒を近づけよう！',
   },
   {
     key: 'king-head',
     names: ['左美濃', '天守閣美濃', '端玉銀冠', '銀冠金無双', '金無双', '片金無双', '離れ金無双', '居飛車金無双'],
-    text: '相手の囲いは横からの攻めに強い形だね。端と玉頭に歩や桂を集めて攻めるのが急所だよ！',
-    furibisha: '相手の囲いは横からの攻めに強い形だね。振り飛車なら、端歩を突き越して端攻めや、玉頭へ銀と桂を集める攻めが相性いいよ！',
+    text: '横からの攻めに強い囲いだよ！ 端と玉頭に歩や桂を集めて攻めるのが急所だね！',
+    furibisha: '横からの攻めに強い囲いだよ！ 振り飛車なら端歩を突き越して端攻めや、玉頭に銀と桂を集める攻めが効くよ！',
   },
   {
     key: 'right-king',
     names: ['右玉'],
-    text: '相手は右玉だね。広さはあるけど玉が戦場に近いから、端攻めと飛車交換を絡めて逃げ道を狭めよう！',
+    text: '相手は右玉だよ！ 広いけど戦場に近いから、端攻めと飛車交換で逃げ道を狭めよう！',
   },
   {
     key: 'gangi',
     names: ['雁木'],
-    text: '相手は雁木だね。中央は厚いから、飛車角を使って端や玉側から攻めるのが狙い目だよ！',
+    text: '相手は雁木だよ！ 中央が厚いから、飛車角で端や玉側から攻めるのが狙い目だよ！',
   },
   {
     key: 'central-king',
     names: ['中住まい', '中原囲い', 'カニ囲い', 'イチゴ囲い'],
-    text: '相手玉は中央寄りで広いけど、囲いは薄めだね。大駒交換のあとに飛車や角を打ち込む攻めが有効だよ！',
+    text: '相手玉は中央寄りで広いけど薄めだよ！ 大駒交換のあとに飛車や角を打ち込もう！',
   },
 ];
 
@@ -152,9 +152,9 @@ function comparableScore(score) {
  */
 export function mateWinAdvice(plies, { byChecks = null } = {}) {
   const key = `mate-win-${plies}`;
-  if (byChecks === true) return { key, text: `${plies}手詰めだね、頑張って！` };
-  if (byChecks === false) return { key, text: `${plies}手で勝ちきれるよ。王手じゃない手から迫る形だよ！` };
-  return { key, text: `${plies}手で詰ませられるよ、頑張って！` };
+  if (byChecks === true) return { key, text: `${plies}手詰めだよ！ 決めちゃおう！` };
+  if (byChecks === false) return { key, text: `${plies}手で勝ち切れるよ！ 王手以外から迫る形だよ！` };
+  return { key, text: `${plies}手で詰ませられるよ！ 決めよう！` };
 }
 
 /**
@@ -166,8 +166,8 @@ export function noDefenseAdvice(value, { inCheck = false } = {}) {
   return {
     key: `forced-mate-loss-${Math.abs(value)}`,
     text: inCheck
-      ? '王手だね…もう受けが無いけど、いちばん長く逃げよう。諦めずに指し続けよう！'
-      : 'もう受けが無いね…でも、諦めずに指し続けよう！ 相手が間違えるかもしれないよ。',
+      ? '王手だ…受けはないけど、一番長く逃げよう！ 最後まで諦めないよ！'
+      : '受けがないね…でも最後まで指し続けよう！ 相手が間違うこともあるよ！',
   };
 }
 
@@ -208,20 +208,20 @@ export function getCandidateRiskAdvice(candidates = [], {
     // 大差で負けている相手が、投了の前に記念に掛ける王手。
     const bestValue = comparableScore(best?.score);
     if (bestValue !== undefined && bestValue >= MEMORIAL_CHECK_SCORE) {
-      return { key: 'king-in-check-memorial', text: '思い出王手きた～！' };
+      return { key: 'king-in-check-memorial', text: '思い出王手がきたよ～！' };
     }
     return bestMoveIsKingMove
-      ? { key: 'king-in-check-escape', text: 'う～ん、王手だね…ここは逃げるべきかも。' }
-      : { key: 'king-in-check', text: '王手きたーっ！！' };
+      ? { key: 'king-in-check-escape', text: 'うーん、王手だね…ここは玉を逃がそう！' }
+      : { key: 'king-in-check', text: '王手がきたーっ！！' };
   }
   if (mateThreat) {
-    return { key: 'mate-risk-top3', text: '間違えたら詰みだよ。慎重に受けよう。' };
+    return { key: 'mate-risk-top3', text: '間違えると詰みだよ！ 慎重に受けよう！' };
   }
   if (ranked.some((candidate) => (
     candidate.rank >= 4 && candidate.rank <= 5
     && candidate.score?.type === 'mate' && candidate.score.value < 0
   ))) {
-    return { key: 'mate-risk-top5', text: '指す手によっては詰まされちゃう局面だよ。玉のまわりに気を付けて！' };
+    return { key: 'mate-risk-top5', text: '手によっては詰まされちゃうよ！ 玉のまわりに注意！' };
   }
   const bestValue = comparableScore(best?.score);
   // 最善手が2番目よりはっきり良い(ほかに良い手がない)とき、最善手の種類を、答えを言わずに言う(N1)。
@@ -237,22 +237,22 @@ export function getCandidateRiskAdvice(candidates = [], {
     const value = comparableScore(candidate.score);
     return value !== undefined && bestValue - value >= 700;
   })) {
-    return { key: 'candidate-evaluation-cliff', text: '何かあるよ、気を付けて！' };
+    return { key: 'candidate-evaluation-cliff', text: 'ここ勝負どころだよ、気を付けて！' };
   }
   if (rookUnderThreat && bestMoveSavesRook) {
     return {
       key: 'save-threatened-rook',
-      text: '次に飛車を取られそうだね……先に逃がしておこう。',
+      text: '次で飛車が取られそうだよ……先に逃がそう！',
     };
   }
   if (bestValue !== undefined && bestValue <= -1200 && bestMoveGivesCheck) {
     return {
       key: 'countercheck-while-losing',
-      text: '受け切るのは難しいから、王手で手番を握ろう！',
+      text: '受け切るのは大変だから、王手で手番を奪おう！',
     };
   }
   if (bestValue !== undefined && bestValue <= 200 && bestMoveIsDefensive) {
-    return { key: 'prefer-defense', text: '今は攻めるより守った方が良いかも。' };
+    return { key: 'prefer-defense', text: '今は攻めるより守っておくのが安心だよ！' };
   }
   if (
     mateThreatChecked && bestValue !== undefined && bestValue >= -600 && moveCount >= 35
@@ -260,11 +260,11 @@ export function getCandidateRiskAdvice(candidates = [], {
   ) {
     return {
       key: 'not-mate-threat-keep-attacking',
-      text: '詰めろじゃないから、受けなくてもまだ耐えられるよ！',
+      text: '詰めろじゃないから大丈夫！ 受けずに攻めていけるよ！',
     };
   }
   if (bestValue !== undefined && bestValue >= -3000 && bestValue <= -700) {
-    return { key: 'still-resilient', text: 'まだ耐えられるよ！頑張ろう！' };
+    return { key: 'still-resilient', text: 'まだまだ粘れるよ！ 踏ん張ろう！' };
   }
   return null;
 }
@@ -298,17 +298,17 @@ export function getMoveFeedback({
   if (loss >= 1000 && afterScore?.type === 'cp') {
     return {
       key: `move-blunder-${Math.trunc(change)}`,
-      text: `あちゃ～。今の私たちの手、やっちゃった…評価値変動${formatEvaluation(change)}だよ。`,
+      text: `あちゃー…今の私たち、やっちゃったね。評価値変動${formatEvaluation(change)}だよ。`,
     };
   }
   if (loss >= 500 && afterScore?.type === 'cp') {
     return {
       key: `move-mistake-${Math.trunc(change)}`,
-      text: `今の私たちの手は悪手だね…評価値変動${formatEvaluation(change)}だよ。`,
+      text: `今の私たち、ちょっと悪手だったね…評価値変動${formatEvaluation(change)}だよ。`,
     };
   }
   if ((wasPromotion || wasEnemyCampDrop) && after >= -500 && change >= -300) {
-    return { key: 'enter-enemy-camp', text: 'かち込むよ～！' };
+    return { key: 'enter-enemy-camp', text: '敵陣へかち込みだー！' };
   }
   return null;
 }
@@ -329,16 +329,16 @@ export const POLICY_MATERIAL_MARGIN = 300;
 /** 形勢と駒の損得の組み合わせごとの、次にすること(勝っていれば単純に、負けていれば複雑に、の定跡の考え方)。 */
 const SITUATION_POLICIES = Object.freeze({
   middle: {
-    'ahead-up': '駒得してるね！ 駒を交換して、局面を単純にしていこう！',
-    'ahead-down': '駒損だけど、攻めの勢いで勝ってるよ！ 手を緩めずにいこう！',
-    'behind-down': '駒損してるね…。駒の交換は避けて、局面を複雑にして粘ろう！',
-    'behind-up': '駒得はしてるよ！ 玉の守りを固めて、攻めをしのごう！',
+    'ahead-up': '駒得してるよ！ 駒を交換して局面をさっぱりさせよう！',
+    'ahead-down': '駒損でも攻めの勢いが上だよ！ 手を緩めずいこう！',
+    'behind-down': '駒損してるね…。駒交換を避けて、複雑にして粘ろう！',
+    'behind-up': '駒得はあるよ！ 玉をしっかり固めて攻めをしのぼう！',
   },
   endgame: {
-    'ahead-up': '駒得を生かして、確実に寄せよう！ 無理に急がなくても大丈夫だよ。',
-    'ahead-down': '駒損でも、寄せはこっちが速いよ！ 一気に迫ろう！',
+    'ahead-up': '駒得を生かして堅実に寄せよう！ 慌てなくて大丈夫だよ！',
+    'ahead-down': '駒損でも寄せはこっちが速いよ！ 一気に決めよう！',
     'behind-down': '駒損だけど、相手玉に迫る勝負手を探そう！',
-    'behind-up': '駒得はしてるから、まず自分の玉の安全を確かめよう！',
+    'behind-up': '駒得してるから、まず自玉の安全を確かめよう！',
   },
 });
 
@@ -388,21 +388,21 @@ export function getCoachAdvice({
 
   if (score?.type !== 'cp' || !Number.isFinite(score.value)) return null;
   if (moveCount <= 30) {
-    if (score.value >= 180) return { key: 'opening-good', text: '良い出だしだね！' };
+    if (score.value >= 180) return { key: 'opening-good', text: '最高の出だしだよ！' };
     if (score.value <= -180) {
-      return { key: 'opening-behind', text: '少し押されているけど、まだまだやれるよ！' };
+      return { key: 'opening-behind', text: '少し押され気味だけど、ここから巻き返せるよ！' };
     }
-    return { key: 'opening-even', text: '互角の出だしだね。じっくり指していこう！' };
+    return { key: 'opening-even', text: '互角の出だしだね！ じっくり組んでいこう！' };
   } else if (moveCount <= 80) {
     const policy = situationPolicy('middle', score.value, materialBalance, 300);
     if (policy) return policy;
-    if (score.value >= 300) return { key: 'middle-good', text: '良い流れだね！' };
-    if (score.value <= -300) return { key: 'middle-behind', text: 'まだまだやれるよ！' };
-    return { key: 'middle-even', text: 'まだ互角だよ。焦らずいこう！' };
+    if (score.value >= 300) return { key: 'middle-good', text: 'いい流れだよ！' };
+    if (score.value <= -300) return { key: 'middle-behind', text: 'まだまだこれからだよ！' };
+    return { key: 'middle-even', text: 'まだ互角だよ！ 焦らずいこう！' };
   }
   const policy = situationPolicy('endgame', score.value, materialBalance, 500);
   if (policy) return policy;
-  if (score.value >= 500) return { key: 'endgame-good', text: '終盤は私たちが良さそうだよ！' };
-  if (score.value <= -500) return { key: 'endgame-behind', text: '苦しい終盤だけど、最後まで手を探そう！' };
-  return { key: 'endgame-even', text: '勝負どころだね。慎重に読もう！' };
+  if (score.value >= 500) return { key: 'endgame-good', text: '終盤は私たちのペースだよ！' };
+  if (score.value <= -500) return { key: 'endgame-behind', text: '苦しい終盤だけど、最後まで諦めず探そう！' };
+  return { key: 'endgame-even', text: 'ここが勝負どころ！ 慎重に読もう！' };
 }

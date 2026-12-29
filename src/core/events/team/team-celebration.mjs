@@ -29,15 +29,15 @@ export const INTERVIEW_QUESTIONS = Object.freeze([
     answers: Object.freeze([
       Object.freeze({
         id: 'thanks', label: '仲間のおかげです', say: '仲間のおかげです。2人がいなかったら、ここまで来られませんでした。',
-        momoka: ['wry', 'えへへ……そんなこと言われたら、泣いちゃうよ！'], hanane: ['gentle', '……そういうこと、さらっと言えるんだね。私も、同じ気持ちだよ。'],
+        momoka: ['wry', 'えへへ……そんなこと言われたら泣いちゃうよ！'], hanane: ['gentle', '……そういうの、さらっと言うんだね。私も同じ気持ちだよ。'],
       }),
       Object.freeze({
         id: 'joy', label: '最高にうれしいです', say: '最高にうれしいです！',
-        momoka: ['neutral', '私も！ 今日はずっと笑っちゃう！'], hanane: ['smile', '顔に全部出てる。……まぁ、私もだけど。'],
+        momoka: ['neutral', '私もだよ！ 今日はずっと笑ってられそう！'], hanane: ['smile', '顔に全部出てるよ。……まあ、私もだけど。'],
       }),
       Object.freeze({
         id: 'unreal', label: 'まだ実感がありません', say: 'まだ実感がありません。夢みたいです。',
-        momoka: ['neutral', 'ほっぺ、つねってあげようか！'], hanane: ['neutral', '夢じゃないよ。賞状、ちゃんと君の名前だったでしょ。'],
+        momoka: ['neutral', 'ほっぺ、つねってみようか！'], hanane: ['neutral', '夢じゃないよ。賞状にちゃんと君の名前が載ってたでしょ。'],
       }),
     ]),
   }),
@@ -46,15 +46,15 @@ export const INTERVIEW_QUESTIONS = Object.freeze([
     answers: Object.freeze([
       Object.freeze({
         id: 'repeat', label: '次も優勝します', say: '次も、このチームで優勝します。',
-        momoka: ['neutral', '連覇だね！ がんばろう！'], hanane: ['smile', '言ったね。……付き合うよ。'],
+        momoka: ['neutral', '連覇だね！ 一緒にがんばろう！'], hanane: ['smile', '大きく出たね。……付き合うよ。'],
       }),
       Object.freeze({
         id: 'stronger', label: 'もっと強くなります', say: 'もっと強くなります。まだ勝てない相手がいるので。',
-        momoka: ['neutral', 'えっ、もっと！？ すごいなぁ……！'], hanane: ['neutral', 'うん。……君なら、まだ伸びる。'],
+        momoka: ['neutral', 'えっ、まだ強くなるの！？ すごいなあ……！'], hanane: ['neutral', 'うん。……君なら、まだまだ伸びるよ。'],
       }),
       Object.freeze({
         id: 'party', label: 'みんなでお祝いがしたいです', say: 'まずは、みんなでお祝いがしたいです。',
-        momoka: ['neutral', 'やったー！ ケーキ食べよう、ケーキ！'], hanane: ['gentle', '果物のケーキなら、いいよ。'],
+        momoka: ['neutral', 'やったー！ ケーキ食べようよ、ケーキ！'], hanane: ['gentle', '果物が乗ったケーキなら、いいよ。'],
       }),
     ]),
   }),
@@ -81,9 +81,9 @@ export function interviewScene(run, stage, { playerName = '', callName = '', mom
   const team = run.teams?.[USER_TEAM]?.name ?? '';
   const asks = {
     feeling: school
-      ? `${label}優勝、おめでとうございます。${call}、今のお気持ちは？`
-      : `${team}、優勝おめでとうございます。リーダーの${you}さん、今のお気持ちは？`,
-    goal: '最後に、次の目標を教えてください。',
+      ? `${label}優勝おめでとうございます！ ${call}、今のお気持ちは？`
+      : `${team}、優勝おめでとうございます。リーダーの${you}さん、お気持ちは？`,
+    goal: '最後に、これからの目標を聞かせてください。',
   };
   /** @type {{ who: string, face: string, name: string, text: string, choices?: any[] }[]} */
   const lines = [
@@ -103,7 +103,7 @@ export function interviewScene(run, stage, { playerName = '', callName = '', mom
       })),
     });
   }
-  lines.push({ who: 'host', face: 'neutral', name: reporter, text: school ? 'ありがとうございました。号外、すぐに出しますね。' : 'ありがとうございました。明日の紙面に載せます。' });
+  lines.push({ who: 'host', face: 'neutral', name: reporter, text: school ? 'ありがとうございました！ 号外、すぐに出しますね。' : 'ありがとうございました。明日の紙面に大きく載せます。' });
   const summary = `${label}の優勝のあと、${reporter}のインタビュー。答えは号外に載る。`;
   return { id: `interview-${run.id}-${stage}`, title: '優勝インタビュー', summary, background: school ? 'venue' : 'hall', cast: school ? ['hanane', 'momoka'] : ['hanane'], lines };
 }
@@ -190,10 +190,10 @@ export function championNewspaper(run, stage, { playerName = '', answers = [], s
     quotes: interviewQuotes(answers),
     comments: school
       ? [
-        { who: 'hanane', name: shortName(run.players.hanane?.name ?? '天鷺羽音'), text: grand ? '3人で取った優勝。……ちゃんと書いておいて。' : 'まだ通過点。次も勝つよ。' },
-        { who: 'momoka', name: shortName(run.players.momoka?.name ?? '桜乃百花'), text: grand ? 'みんなのおかげです！ 優勝旗、部室に飾ります！' : '優勝杯、ぴかぴかです！ 次も3人でがんばります！' },
+        { who: 'hanane', name: shortName(run.players.hanane?.name ?? '天鷺羽音'), text: grand ? '3人で取った優勝。……ちゃんと記事に書いておいて。' : 'ここは通過点だよ。次も勝つから。' },
+        { who: 'momoka', name: shortName(run.players.momoka?.name ?? '桜乃百花'), text: grand ? 'みんなのおかげです！ 優勝旗、部室に大事に飾ります！' : '優勝杯、ぴかぴかです！ 次も3人でがんばります！' },
       ]
-      : [{ who: 'hanane', name: shortName(run.players.hanane?.name ?? '天鷺羽音'), text: 'このチームで取れてよかった。リーダーの采配、悪くなかったよ。' }],
+      : [{ who: 'hanane', name: shortName(run.players.hanane?.name ?? '天鷺羽音'), text: 'この3人で取れてよかったよ。リーダーの采配、悪くなかったね。' }],
     playerName: you,
   };
 }

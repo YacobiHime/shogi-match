@@ -63,7 +63,7 @@ export function dangerSensor({ sfen, previousSfen = '', color }) {
   const [top, second] = shown;
   const name = (kind) => PIECE_NAMES[kind] ?? '駒';
   const text = second
-    ? `${name(top.kind)}と${name(second.kind)}が狙われてるよ！`
+    ? `${name(top.kind)}と${name(second.kind)}が危ないよ！`
     : top.attacker
       ? `${name(top.kind)}が${name(top.attacker)}に狙われてるよ！`
       : `${name(top.kind)}が狙われてるよ！`;

@@ -97,7 +97,7 @@ const OPENING_STRATEGY_DEFINITIONS = [
     guideSelectable: true,
     // 大きな方針を完成させてから、銀の使い方を派生戦法として選ばせる。
     completionChoices: {
-      prompt: "居飛車の形ができたよ。次に目指す攻め方を選んでね",
+      prompt: "居飛車の形が整ったよ！ 次はどの攻め方にする？",
       strategyIds: ["bougin", "hayaguri-gin", "koshikake-gin"],
     },
     detectionNames: [],
@@ -1976,12 +1976,12 @@ export function nearestOpeningCastles({
 /** 囲いに届かなくなったときのやこび姫の台詞。 */
 export function openingCastleReselectionMessage(castleLabel, suggestions = []) {
   if (!suggestions.length) {
-    return `${castleLabel}の形にはもう届かないみたい。今の局面からできる別の囲いを選ぼう！`;
+    return `${castleLabel}の形には届かなくなったみたい！ 今の局面から組める別の囲いを選ぼう！`;
   }
   const [first, ...rest] = suggestions;
   const others = rest.map(({ label, distance }) => `${label}（あと${distance}手）`).join("、");
   return `${castleLabel}は難しくなったけど、${first.label}ならあと${first.distance}手だよ！`
-    + (others ? `${others}も選べるよ。` : "");
+    + (others ? `${others}も組めるよ！` : "");
 }
 
 /** 距離の縮まない手番が続いたときの、囲いの補助の打ち切り基準。 */
@@ -2320,7 +2320,7 @@ export function openingStrategyReselection({
   return {
     strategySuggestions,
     message: `${strategy?.label ?? "この戦法"}は難しくなったけど、${first.label}ならあと${first.distance}手だよ！`
-      + (others ? `${others}も選べるよ。` : ""),
+      + (others ? `${others}も組めるよ！` : ""),
   };
 }
 
@@ -2489,7 +2489,7 @@ export function openingPlanInterruption({
       requiresReselection: true,
       clearStrategy: !routineInCastle || castleBelongsToStrategy,
       clearCastle: routineInCastle,
-      message: `角換わり手順はここで失敗だね。${routineStatus.reason} 今の局面からできる別の${routineInCastle ? "囲い" : "戦法"}を選ぼう！`,
+      message: `角換わり手順はここまでだね！ ${routineStatus.reason} 今の局面から組める別の${routineInCastle ? "囲い" : "戦法"}を選ぼう！`,
     };
   };
 
@@ -2503,7 +2503,7 @@ export function openingPlanInterruption({
       requiresReselection: true,
       clearStrategy: true,
       clearCastle: true,
-      message: "あー！角換わりされちゃった。横歩取りできないから、角換わり腰掛け銀や右玉に切り替えよう！",
+      message: "あっ、角換わりになっちゃった！ 横歩取りはできないから、角換わり腰掛け銀や右玉に切り替えよう！",
     };
   }
 
@@ -2516,7 +2516,7 @@ export function openingPlanInterruption({
       requiresReselection: true,
       clearStrategy: true,
       clearCastle: true,
-      message: "あっ、こちらから角交換したので横歩取りの定跡には進めないね。ここで中断して、角換わり腰掛け銀や右玉に切り替えよう！",
+      message: "こっちから角交換したから横歩取りはここまでだね！ 角換わり腰掛け銀や右玉に切り替えよう！",
     };
   }
 
@@ -2531,7 +2531,7 @@ export function openingPlanInterruption({
       fallbackStrategyId: "right-shiken",
       requiresReselection: true,
       clearStrategy: true,
-      message: `${closingMove}で相手が角道を閉じたね。角交換ができないから角換わりはここで中断して、閉じた角道を狙いやすい右四間飛車へ切り替えよう！`,
+      message: `${closingMove}で角道を止められたね！ 角交換できないから、閉じた角道を狙える右四間飛車に切り替えよう！`,
     };
   }
 
@@ -2547,7 +2547,7 @@ export function openingPlanInterruption({
       fallbackStrategyId: "shiken",
       requiresReselection: true,
       clearStrategy: true,
-      message: "うわー！相手が角道を閉じちゃった。うぅ～やばボーズ流はできないね。普通の四間飛車で攻めよっか。",
+      message: "あっ、相手が角道を止めちゃった！ やばボーズ流は使えないから、普通の四間飛車でいこう！",
     };
   }
 
@@ -2558,7 +2558,7 @@ export function openingPlanInterruption({
         fallbackStrategyId: "shiken",
         requiresReselection: true,
         clearStrategy: true,
-        message: "あっ、相手は歩を取らなかったね。パックマンは不成立だから、普通の四間飛車に切り替えよっか。",
+        message: "相手は歩を取らなかったね！ パックマンは不成立だから、普通の四間飛車に切り替えよう！",
       };
     }
   }
@@ -2572,7 +2572,7 @@ export function openingPlanInterruption({
       fallbackStrategyId: "ibisha",
       requiresReselection: true,
       clearStrategy: true,
-      message: "角交換の受け方が想定と違うね。筋違い角を無理に続けず、角の打ち込みに気を付けて居飛車で戦おう。",
+      message: "角交換の受け方が予想と違ったね！ 無理に筋違い角にせず、角の打ち込みに気をつけて居飛車でいこう！",
     };
   }
   }
@@ -2605,7 +2605,7 @@ export function openingPlanInterruption({
             clearStrategy: true,
             clearCastle: true,
             reason: distance.unreachable ? "unreachable" : "too-far",
-            message: `${strategy.label}の${castle.label}にはもう届かないみたい。今の局面からできる別の戦法を選ぼう！`,
+            message: `${strategy.label}の${castle.label}には届かなくなったみたい！ 今の局面から組める別の戦法を選ぼう！`,
           };
         }
         return {
@@ -2628,7 +2628,7 @@ export function openingPlanInterruption({
             playedMoves,
             moveHistory,
             currentSfen,
-            fallbackMessage: `${strategy.label}の形にはもう届かないみたい。今の局面からできる別の戦法を選ぼう！`,
+            fallbackMessage: `${strategy.label}の形には届かなくなったみたい！ 今の局面から組める別の戦法を選ぼう！`,
           }),
         };
       }
@@ -2652,8 +2652,8 @@ export function openingPlanInterruption({
             clearStrategy: castleBelongsToStrategy,
             clearCastle: true,
             message: castleBelongsToStrategy
-              ? `${strategy.label}の${castle.label}へ戻るための駒が元の位置にないね。寄り道はせずここで中断して、今の局面からできる別の戦法を選ぼう！`
-              : `${castle.label}の形へ戻るための駒が元の位置にないね。寄り道はせずここで中断して、今の局面からできる別の囲いを選ぼう！`,
+              ? `${strategy.label}の${castle.label}へ戻す駒が動いちゃったね！ ここで切り替えて、今の局面から組める戦法を選ぼう！`
+              : `${castle.label}へ戻す駒が動いちゃったね！ ここで切り替えて、今の局面から組める囲いを選ぼう！`,
           };
         }
         // 駒組みの区間なら、駒が元の位置になくても目標形まで届く限り続ける。
@@ -2678,7 +2678,7 @@ export function openingPlanInterruption({
             playedMoves,
             moveHistory,
             currentSfen,
-            fallbackMessage: `${strategy.label}の定跡へ戻るための駒が元の位置にないね。寄り道はせずここで中断して、今の局面からできる別の戦法を選ぼう！`,
+            fallbackMessage: `${strategy.label}へ戻す駒が動いちゃったね！ ここで切り替えて、今の局面から組める戦法を選ぼう！`,
           }),
         };
       }
@@ -2703,14 +2703,14 @@ export function openingPlanBranchMessage({
   const { variant } = openingStrategyPlan(strategy, { color, playedMoves, opponentMoves });
   if (variant === "superSpeedSilver") {
     return color === "white"
-      ? "相手は超速3七銀を狙っているね。4二銀から5三銀、4四銀へ進めて銀対抗で受けよう！"
-      : "相手は超速7三銀を狙っているね。6八銀から5七銀、6六銀へ進めて銀対抗で受けよう！";
+      ? "相手は超速3七銀を狙ってるよ！ 4二銀→5三銀→4四銀の銀対抗で受けよう！"
+      : "相手は超速7三銀を狙ってるよ！ 6八銀→5七銀→6六銀の銀対抗で受けよう！";
   }
   if (variant === "maruyamaVaccine") {
-    return "丸山ワクチンだね。同銀から銀を一つ進め、向かい飛車へ切り替えてゆっくり囲おう！";
+    return "丸山ワクチンだね！ 同銀から銀を1つ進めて、向かい飛車でじっくり囲おう！";
   }
   if (variant === "avoidUltraRapid") {
-    return "5八金右は超急戦の合図だよ。今回は5五歩を急がず、先に美濃囲いへ入って乱戦を避けよう。";
+    return "5八金右は超急戦の合図だよ！ 5五歩は急がず、先に美濃囲いへ組んで備えよう！";
   }
   return "";
 }
@@ -3317,7 +3317,7 @@ export function openingUrgentResponse({
   ) {
     return {
       usi: "6i7h",
-      reason: "相手が8五歩まで伸ばしたから、先に7八金で角頭を守ろう！",
+      reason: "相手が8五歩まで伸ばしたよ！ 先に7八金で角頭を守ろう！",
     };
   }
   if (
@@ -3328,7 +3328,7 @@ export function openingUrgentResponse({
   ) {
     return {
       usi: "4a3b",
-      reason: "相手が2五歩まで伸ばしたから、先に3二金で角頭を守ろう！",
+      reason: "相手が2五歩まで伸ばしたよ！ 先に3二金で角頭を守ろう！",
     };
   }
   return null;

@@ -12,10 +12,10 @@ export const UGLY_KINDS = Object.freeze(['sacrifice', 'tempo', 'idle-drop', 'bad
 
 /** 種類ごとの、なぜ悪く見えるかの言葉(称賛と解析の一言に使う)。 */
 export const UGLY_TEXT = Object.freeze({
-  sacrifice: '駒をただで渡すのに',
-  tempo: 'せっかく動かした駒を戻すのに',
-  'idle-drop': '何にも当たらない升へ打つのに',
-  'bad-shape': '形を崩すのに',
+  sacrifice: '駒をタダで差し出すのに',
+  tempo: 'わざわざ駒を引くのに',
+  'idle-drop': '何にも当たらない場所へ打つのに',
+  'bad-shape': 'わざと形を崩すのに',
 });
 
 /** 悪形に数える自然さのタグ。 */
@@ -124,5 +124,5 @@ export function uglyMove(beforeSfen, usi, { history = null, context = null } = {
 /** 悪く見える手の一言(「駒をただで渡すのに、これが最善！」)。種類がなければ空。 */
 export function uglyLine(kinds) {
   const first = kinds?.find((kind) => UGLY_TEXT[kind]);
-  return first ? `${UGLY_TEXT[first]}、これが最善！` : '';
+  return first ? `${UGLY_TEXT[first]}、これが最善だよ！` : '';
 }

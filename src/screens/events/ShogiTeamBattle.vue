@@ -668,7 +668,7 @@ function chooseFormat(id: Format) {
   if (id === "pro" && !props.career.invited?.pro) sceneId.value = "invite-pro";
   entryStep.value = "entry";
 }
-const formatIntro = "出る団体戦を選んでください。羽音と同じチームで出ます。";
+const formatIntro = "出る団体戦を選んでね。羽音と同じチームで戦うよ！";
 const formatPeople = computed(() => (format.value === "school"
   ? [{ who: "hanane", face: "neutral" }, { who: "momoka", face: "neutral" }]
   : [{ who: "hanane", face: "smile" }]));
@@ -710,10 +710,10 @@ const orderText = computed(() => {
     + (userSeat.value === RECOMMENDED_SCHOOL_SEAT ? "（羽音のおすすめ）" : "");
 });
 const entryLine = computed(() => {
-  if (format.value === "pro") return "3人目は君が選んで。迷ったら、私に任せて。";
-  if (userSeat.value === 0) return "君が主将。相手のいちばん強い人と当たるよ。私は副将で1つ取る。";
-  if (userSeat.value === 2) return "三将でいいの？ じゃあ百花が副将。私が主将で1つ取るよ。";
-  return "主将は私。君は副将、百花は三将。3局のうち2つ取れば勝ちだよ。";
+  if (format.value === "pro") return "3人目は君が決めていいよ。迷うなら私に任せて。";
+  if (userSeat.value === 0) return "君が主将なんだ。相手のエースと当たるよ。私は副将で1勝取るね。";
+  if (userSeat.value === 2) return "三将にするの？ じゃあ百花が副将だね。私が主将で1つ取るよ。";
+  return "主将は私で、君が副将、百花が三将。3局のうち2つ取れば勝ちだよ。";
 });
 
 // ドラフト
@@ -916,19 +916,19 @@ const usedText = (id: string) => {
 const runLine = computed(() => {
   const view = props.view;
   if (!view) return "";
-  if (view.phase === "done") return view.result?.place === 1 ? "優勝。……3人で取った優勝だね。" : "悔しいけど、いい大会だった。次は勝つから。";
+  if (view.phase === "done") return view.result?.place === 1 ? "優勝だね。……3人で取った優勝だよ。" : "悔しいけど、いい大会だったよ。次は勝つから。";
   if (view.draftReason && view.format === "pro" && (next.value?.games ?? []).length === 0 && view.leagues?.[0]?.table?.every((row: { w: number; l: number }) => !row.w && !row.l)) return view.draftReason;
   const match = next.value;
   if (!match) return "";
   if (view.format === "pro") {
-    if (match.score.us === match.need - 1 || match.score.them === match.need - 1) return "ここが勝負どころ。君が指すのがいいと思う。";
-    return "誰を出すか、局ごとに選べるよ。1人3局まで。";
+    if (match.score.us === match.need - 1 || match.score.them === match.need - 1) return "ここが勝負どころだよ。君が出るのがいちばんだと思う。";
+    return "誰を出すか、局ごとに決められるよ。1人3局までね。";
   }
   const decided = match.games.filter((game: { result: string | null; user: boolean }) => !game.user && game.result);
-  if (decided.length) return "仲間の局は、対局の途中で知らせるね。";
-  if (view.stage === "district") return "地区大会は、決勝まで行けば県大会。目の前の1局に集中して。";
-  if (view.stage === "prefecture") return "県大会は、負けたら終わり。仲間の結果は、君の対局の途中で届くよ。";
-  return "仲間の結果は、君の対局の途中で届くよ。目の前の1局に集中して。";
+  if (decided.length) return "仲間の対局は、途中で知らせるからね。";
+  if (view.stage === "district") return "地区大会は決勝まで行けば県大会だよ。まずは目の前の1局に集中して。";
+  if (view.stage === "prefecture") return "県大会は負けたら終わりだよ。仲間の結果は対局の途中で届くから。";
+  return "仲間の結果は対局の途中で届くよ。今は目の前の1局に集中して。";
 });
 const lastNews = computed(() => props.news);
 

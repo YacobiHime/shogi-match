@@ -831,7 +831,7 @@
                 肩入れする理由にする。自分自身に賭けてもよい。
               -->
               <section v-else-if="sheet === 'predict' && predictionOptions" class="shogi-tournament__predict-box" data-prediction>
-                <p class="shogi-tournament__hint">{{ view.startGroup }}組ランキング戦を勝ち抜くのは誰かな？ 当たると、やこびノートのコレクションに記録されるよ。</p>
+                <p class="shogi-tournament__hint">{{ view.startGroup }}組ランキング戦、勝ち抜くのは誰かな？ 当たるとやこびノートに記録されるよ！</p>
                 <div class="shogi-tournament__predict">
                   <select v-model="predictionPick" aria-label="組優勝の予想">
                     <option value="" disabled>棋士を選んでね</option>
@@ -2685,8 +2685,8 @@ function openGuide() {
 }
 const guideLines = computed(() => [
   entry.value.mode === "defense"
-    ? "竜王として、防衛戦に臨もう！ 挑戦者との七番勝負だよ。"
-    : "竜王戦のこと、順に説明するね。知りたいところだけ、目次から読んでもいいよ。",
+    ? "竜王として防衛戦に挑もう！ 挑戦者との七番勝負だよ！"
+    : "竜王戦のことを順に案内するね！ 気になるところだけ目次から見てもいいよ！",
   ...ryuoGuideLines(),
 ]);
 const difficultyLine = computed(() => entryDifficultyLine({
@@ -2710,15 +2710,15 @@ const talkLines = computed(() => {
 /** 入口のやこび姫のひとこと。目標(上の1行)を、気持ちの言葉で言い直す。 */
 const introLine = computed(() => {
   // 世界の物差しを決める前の、前から遊んでいる人には、上の組が強くなったことを一度だけ先に伝える(4-6)。
-  const notice = !props.world && props.career.seasons ? "棋士の強さの差を、本物の棋界に近づけたよ。上の組ほど、ぐっと強くなるよ！ " : "";
+  const notice = !props.world && props.career.seasons ? "棋士の強さの違いを本物の棋界に近づけたよ！ 上の組ほどぐっと強くなるよ！ " : "";
   return `${notice}${introGoalLine.value}`;
 });
 const introGoalLine = computed(() => {
   const { no, mode, group } = entry.value;
-  if (mode === "defense") return `第${no}期は、竜王として防衛戦！ 挑戦者を迎え撃とう！`;
-  if (group === 1) return `第${no}期は1組から。決勝トーナメントに出て、竜王への挑戦者をめざそう！`;
-  if (!props.career.seasons) return `第${no}期竜王戦、${group}組からのスタートだね！ まずは昇級をめざそう。いっしょにがんばろう！`;
-  return `第${no}期は${group}組から。めざせ昇級！ 一局ずつ、勝ち上がろう！`;
+  if (mode === "defense") return `第${no}期は竜王の防衛戦だよ！ 挑戦者を迎え撃とう！`;
+  if (group === 1) return `第${no}期は1組スタートだよ！ 決勝トーナメントを抜けて挑戦者になろう！`;
+  if (!props.career.seasons) return `第${no}期竜王戦、${group}組からスタートだね！ まずは昇級を目指してがんばろう！`;
+  return `第${no}期は${group}組からだよ！ 目指せ昇級、一局ずつ勝ち上がろう！`;
 });
 /** 入口の、この期の目標(1行)。 */
 const entryGoal = computed(() => entryGoalLine({ mode: entry.value.mode, group: entry.value.group, scale: scale.value, revival: revival.value }));

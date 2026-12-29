@@ -112,12 +112,12 @@ export function oshiStepText(status, name) {
  * @param {string} name
  */
 export function oshiSeasonLine(status, name) {
-  if (!status) return `推しの${name}さんは、ほかの組で戦っているよ。期が終わったら、結果を知らせるね！`;
-  if (status.champion) return `推しの${name}さんが、竜王になったよ！ ずっと応援してきたかいがあったね！`;
+  if (!status) return `推しの${name}さんは別組で戦ってるよ！ 期が終わったら結果を伝えるね！`;
+  if (status.champion) return `推しの${name}さんが竜王になったよ！ 応援してきた甲斐があったね！`;
   const last = status.games.at(-1);
-  if (!last) return `推しの${name}さんは、まだ対局前だよ。いっしょに応援しよう！`;
-  if (!status.alive) return `推しの${name}さんは、${last.label}で${last.opponent}に敗れて、今期はここまで…。また来期を応援しよう！`;
-  return `推しの${name}さん、${last.label}で${last.opponent}に勝ったよ！（今期${status.wins}勝${status.losses}敗）`;
+  if (!last) return `推しの${name}さんはこれから対局だよ！ 一緒に応援しようね！`;
+  if (!status.alive) return `推しの${name}さん、${last.label}で${last.opponent}に負けて今期はここまで…。来期また応援しようね！`;
+  return `推しの${name}さん、${last.label}で${last.opponent}に勝利！（今期${status.wins}勝${status.losses}敗）`;
 }
 
 // ---- 組優勝の予想
@@ -187,9 +187,9 @@ export function predictionOutcome(view, prediction) {
 /** やこび姫が話す、予想の一言。 */
 export function predictionLine(prediction, outcome) {
   const who = prediction.pid === 'user' ? 'あなた自身' : `${prediction.name}さん`;
-  if (outcome === 'hit') return `組優勝の予想、${who}で大当たり！ 見る目があるね！`;
-  if (outcome === 'miss') return `組優勝の予想（${who}）は、はずれちゃった。来期こそ当てよう！`;
-  return `組優勝は${who}と予想したね。どうなるかな？`;
+  if (outcome === 'hit') return `組優勝の予想、${who}で大当たり！ さすが、見る目あるね！`;
+  if (outcome === 'miss') return `組優勝の予想（${who}）はハズレちゃった！ 来期こそ当てようね！`;
+  return `組優勝は${who}と予想したんだね！ 結果が楽しみ！`;
 }
 
 /**
@@ -198,10 +198,10 @@ export function predictionLine(prediction, outcome) {
  *   rankは組のランキング戦の順位(0が優勝)。afterGroupがnullなら、名簿から外れた(引退など)。
  */
 export function oshiSeasonResultLine({ name, beforeGroup, afterGroup, rank, champion = false }) {
-  if (champion) return `推しの${name}さんが、竜王になったよ！ ずっと応援してきたかいがあったね！`;
-  if (afterGroup === null) return `推しの${name}さんは、今期で名鑑から外れちゃった。おつかれさまでした！ 新しい推しを探してみよう。`;
+  if (champion) return `推しの${name}さんが竜王になったよ！ 応援してきた甲斐があったね！`;
+  if (afterGroup === null) return `推しの${name}さん、今期で名鑑から卒業しちゃった…。おつかれさま！ 新しい推しも探してみようね！`;
   const place = rank === 0 ? `${beforeGroup}組で優勝` : Number.isInteger(rank) ? `${beforeGroup}組で${rank + 1}位` : `${beforeGroup}組で戦い`;
-  if (afterGroup < beforeGroup) return `推しの${name}さんは、${place}。${afterGroup}組へ昇級したよ！ おめでとう！`;
-  if (afterGroup > beforeGroup) return `推しの${name}さんは、${place}。${afterGroup}組へ降級しちゃった…。来期の巻き返しを応援しよう！`;
-  return `推しの${name}さんは、${place}。来期も${afterGroup}組で戦うよ。`;
+  if (afterGroup < beforeGroup) return `推しの${name}さんは${place}、${afterGroup}組へ昇級だよ！ おめでとう！`;
+  if (afterGroup > beforeGroup) return `推しの${name}さんは${place}、${afterGroup}組へ降級…。来期の巻き返しを応援しよう！`;
+  return `推しの${name}さんは${place}。来期も${afterGroup}組で戦うよ！`;
 }

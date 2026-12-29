@@ -86,7 +86,7 @@ export function todayNext(state, today) {
   const { kind } = todayStatus(state, today);
   if (kind !== 'day' && kind !== 'last') return null;
   const { pending, players } = state.run;
-  return { title: gameShort(pending), text: `${kind === 'last' ? '指せるのは今日が最後' : '今日は対局の日'}。相手は${players[pending.opponentId]?.name ?? '棋士'}。${pending.stakes.goal}` };
+  return { title: gameShort(pending), text: `${kind === 'last' ? '指せるのは今日が最後' : '今日は対局の日'}だよ！ 相手は${players[pending.opponentId]?.name ?? '棋士'}。${pending.stakes.goal}` };
 }
 
 /** 日程のシートの、いまの対局の1行。 @param {any} state @param {string} today */
@@ -150,7 +150,7 @@ export function proxyText(proxy) {
   const { marks, step, win } = proxy;
   const { score: name } = phaseOf(proxy);
   const score = name ? `${name}${scoreText(marks)}。` : '';
-  return `来られなかったあいだに、分身があなたの強さで指したよ。${score}${eventOf(proxy).proxyLines[step] ?? (win ? 'このまま行こう！' : 'まだ取り返せるよ！')}`;
+  return `お休みのあいだ、分身があなたの棋力で指してくれたよ！ ${score}${eventOf(proxy).proxyLines[step] ?? (win ? 'このまま行こう！' : 'まだ取り返せるよ！')}`;
 }
 /**
  * 分身の結果を見たあとの、いちばん大きなボタン。今日が次の対局の日なら、そのまま準備へ。

@@ -60,19 +60,19 @@ export function mistakeReason({ sfenAfter = '', playedUsi = '', pv = [], playerC
     const captured = pieceAt(sfenAfter, parts.to);
     // 取り返して同じくらい取り返せる交換は、損の中身とは言わない。
     const recaptured = moveParts(pv[1])?.to === parts.to;
-    if (captured && pieceOwner(captured) === playerColor && recaptured) return `相手の${replyText}が厳しいよ。`;
+    if (captured && pieceOwner(captured) === playerColor && recaptured) return `相手の${replyText}が厳しいよ！`;
     if (captured && pieceOwner(captured) === playerColor && PIECE_WORTH[pieceKey(captured)] >= 3) {
       const name = PIECE_NAMES[pieceKey(captured)];
       return moveParts(playedUsi)?.to === parts.to
-        ? `今動かした${name}が、${replyText}で取られちゃう。`
-        : `${replyText}で${name}を取られちゃう。`;
+        ? `今動かした${name}が${replyText}で取られちゃうよ！`
+        : `${replyText}で${name}を取られちゃうよ！`;
     }
     const mover = pieceAt(sfenAfter, parts.from);
     if (parts.promote && mover && ['B', 'R'].includes(pieceKey(mover))) {
-      return `${replyText}で${PIECE_NAMES[pieceKey(mover)]}に成り込まれちゃう。`;
+      return `${replyText}で${PIECE_NAMES[pieceKey(mover)]}に成り込まれちゃうよ！`;
     }
   }
-  return `相手の${replyText}が厳しいよ。`;
+  return `相手の${replyText}が厳しいよ！`;
 }
 
 /**
@@ -104,15 +104,15 @@ export function threatAdvice({ threatSfen = '', threatMove = '', threatPv = [], 
   const captured = pieceAt(threatSfen, parts.to);
   // 取り返せる交換(角交換など)は「取られそう」ではなく、その先の攻めが狙い。
   if (captured && pieceOwner(captured) === playerColor && moveParts(threatPv[1])?.to === parts.to) {
-    return { key: `threat-attack-${threatMove}`, text: `相手の狙いは${text}からの攻めだよ。先に備えよう！` };
+    return { key: `threat-attack-${threatMove}`, text: `相手は${text}からの攻めを狙ってるよ！ 先に備えよう！` };
   }
   if (captured && pieceOwner(captured) === playerColor && PIECE_WORTH[pieceKey(captured)] >= THREAT_MIN_WORTH) {
     const name = PIECE_NAMES[pieceKey(captured)];
-    return { key: `threat-capture-${threatMove}`, text: `相手の狙いは${text}だよ。${name}が取られそう！` };
+    return { key: `threat-capture-${threatMove}`, text: `相手の狙いは${text}だよ！ ${name}が危ないよ！` };
   }
   const mover = pieceAt(threatSfen, parts.from);
   if (parts.promote && mover && ['B', 'R'].includes(pieceKey(mover))) {
-    return { key: `threat-promote-${threatMove}`, text: `相手の狙いは${text}だよ。${PIECE_NAMES[pieceKey(mover)]}に成り込まれそう！` };
+    return { key: `threat-promote-${threatMove}`, text: `相手の狙いは${text}だよ！ ${PIECE_NAMES[pieceKey(mover)]}に成り込まれそう！` };
   }
   return null;
 }
@@ -121,6 +121,6 @@ export function threatAdvice({ threatSfen = '', threatMove = '', threatPv = [], 
 export function withMistakeReason(feedback, reason) {
   if (!feedback || !reason || !/^move-(blunder|mistake)/.test(feedback.key)) return feedback;
   const change = /評価値変動([+-]\d+)/.exec(feedback.text)?.[1] ?? '';
-  const head = feedback.key.startsWith('move-blunder') ? 'あちゃ～、やっちゃった…' : '今の手は悪手だね…';
+  const head = feedback.key.startsWith('move-blunder') ? 'あちゃー、やっちゃった…' : '今の手、ちょっと悪手だね…';
   return { ...feedback, text: `${head}${reason}${change ? `（評価値変動${change}）` : ''}` };
 }

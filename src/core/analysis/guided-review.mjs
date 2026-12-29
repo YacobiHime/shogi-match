@@ -256,26 +256,26 @@ export function buildGuidedReview(points, {
     const previous = moveInfos.find((entry) => entry.ply === info.ply - 1);
     const tacticComment = tacticCommentFor(info, isPlayer, previous);
     if (info === decisiveMove) {
-      step.comment = isPlayer ? 'この手が勝負の決め手になったね！' : '相手のこの手が決め手になっちゃった…';
+      step.comment = isPlayer ? 'この一手が勝負の決め手だったよ！' : '相手のこの手が決め手になっちゃった…';
       step.pause = true;
     } else if (info === losingMove) {
-      step.comment = isPlayer ? 'この手が敗着だったみたい…。' : '相手のこの手が敗着だったみたい。ここからチャンスをつかんだね！';
+      step.comment = isPlayer ? 'ここが敗着だったみたいだね…。' : '相手のここが敗着だったみたい！ ここから一気にチャンスをつかんだよ！';
       step.pause = !isPlayer;
     } else if (kind === 'brilliant') {
-      step.comment = isPlayer ? '神の一手！すごい手を見つけたね！' : '相手の神の一手…これは見えにくい手だね。';
+      step.comment = isPlayer ? '神の一手だよ！ すごい手を見つけたね！' : '相手の神の一手だね…これは見えにくいよ。';
       step.pause = true;
     } else if (info.missedMate) {
-      step.comment = isPlayer ? '詰みを逃しちゃったね。' : `相手は${info.missedMate}手詰めを見逃してくれたよ！`;
+      step.comment = isPlayer ? 'ここで詰みを逃しちゃったね…。' : `相手が${info.missedMate}手詰めを見逃してくれたよ！`;
     } else if (tacticComment) {
       step.comment = tacticComment;
     } else if (kind === 'good') {
-      step.comment = isPlayer ? '好手だね！' : '相手の好手だね。';
+      step.comment = isPlayer ? 'ナイス好手だよ！' : '相手の好手だね！';
     } else if (kind === 'blunder') {
-      step.comment = isPlayer ? 'ここは大悪手だったね。' : '相手の大悪手！チャンスだよ。';
+      step.comment = isPlayer ? 'ここ、痛い大悪手だったね…。' : '相手の大悪手！ 大チャンスだよ！';
     } else if (kind === 'mistake') {
-      step.comment = isPlayer ? 'ここは悪手だったね。' : '相手の悪手だよ。';
+      step.comment = isPlayer ? 'ここが悪手だったね…。' : '相手の悪手だよ！';
     } else if (kind === 'dubious') {
-      step.comment = isPlayer ? 'ちょっと疑問手だったかも。' : '相手の疑問手だね。';
+      step.comment = isPlayer ? 'ちょっと疑問手だったかもね。' : '相手の疑問手だよ！';
     }
     // 相手(CPU)が間違えた理由。記録と盤の事実が合うときだけ足す(13-4)。
     const reason = !isPlayer && step.comment ? oversightReason(info, previous, cpuNotes[info.ply] ?? [], opponent) : '';
@@ -299,20 +299,20 @@ export function buildGuidedReview(points, {
 
 /** 考えさせる問題の文。駒をタダで取られる形や、詰みが生まれた手は、何が起きたかを具体的に言う。 */
 function quizQuestion(type, info) {
-  if (type === 'mate') return `ここに${info.missedMate}手詰めがあったね。詰ませてみよう！`;
+  if (type === 'mate') return `ここに${info.missedMate}手詰めがあったよ！ 詰ませてみよう！`;
   if (type === 'free-capture') {
-    return `ここでは、相手の${info.missedFree.name}がタダで取れたよ。どの手で取れるかな？`;
+    return `ここで相手の${info.missedFree.name}がタダで取れたよ！ どの手かな？`;
   }
   const lead = type === 'losing' ? '次の手が敗着だったみたい…。' : '';
-  if (info.allowedMate) return `${lead}次の手で、相手に詰みが生まれちゃったよ。詰まされない手を探そう！`;
+  if (info.allowedMate) return `${lead}次の手で相手に詰みが生じちゃったよ！ 詰まない手を探そう！`;
   if (info.leftFree) {
-    return `${lead}次の手で、${info.leftFree.name}をタダで取られる形になっちゃったよ。取られない手を考えてみよう！`;
+    return `${lead}次の手で${info.leftFree.name}をタダで取られちゃう形になったよ！ 取られない手を探そう！`;
   }
-  if (info.missedFree) return `${lead}ここでは、相手の${info.missedFree.name}がタダで取れたよ。どの手で取れるかな？`;
-  if (type === 'losing') return '次の手が敗着だったみたい…。他の手は無かったかな？';
+  if (info.missedFree) return `${lead}ここで相手の${info.missedFree.name}がタダで取れたよ！ どの手かな？`;
+  if (type === 'losing') return '次の手が敗着だったみたい…。ほかにいい手はなかったかな？';
   return type === 'blunder'
-    ? '次の手は大きな悪手だったみたい。もっと良い手を探してみよう！'
-    : '次の手は悪手だったみたい。もっと良い手があるよ、探してみよう！';
+    ? '次の手はやっちゃった大悪手だったよ！ もっといい手を探そう！'
+    : '次の手は悪手だったみたい！ もっといい手を探してみよう！';
 }
 
 /**
@@ -323,25 +323,25 @@ function quizQuestion(type, info) {
  */
 function tacticCommentFor(info, isPlayer, previous) {
   if (isPlayer) {
-    if (info.tookFree && previous?.leftFree?.square === info.tookFree.square) return `タダの${info.tookFree.name}をしっかり取ったね！`;
-    if (info.leftFree) return `この手で、${info.leftFree.name}がタダで取られる形になっちゃった…。`;
-    if (info.missedFree) return `相手の${info.missedFree.name}がタダで取れたのに、見逃しちゃったね。`;
-    if (info.tookFree && info.tookFree.value >= 3) return `タダの${info.tookFree.name}をゲット！`;
+    if (info.tookFree && previous?.leftFree?.square === info.tookFree.square) return `タダの${info.tookFree.name}をきっちり取ったね！`;
+    if (info.leftFree) return `この手で${info.leftFree.name}がタダ取られの形になっちゃった…。`;
+    if (info.missedFree) return `相手の${info.missedFree.name}がタダで取れたのに惜しかったね！`;
+    if (info.tookFree && info.tookFree.value >= 3) return `タダの${info.tookFree.name}をしっかりゲット！`;
     return '';
   }
-  if (info.leftFree) return `相手の${info.leftFree.name}がタダで取れる形になったよ！`;
+  if (info.leftFree) return `相手の${info.leftFree.name}がタダ取りできる形になったよ！`;
   if (info.tookFree && previous?.leftFree?.square === info.tookFree.square) return '';
   if (info.tookFree) return `${info.tookFree.name}をタダで取られちゃった…。`;
   if (previous?.leftFree && !info.tookFree) {
-    return `相手は、タダの${previous.leftFree.name}を見逃してくれたね。`;
+    return `相手はタダの${previous.leftFree.name}を見逃してくれたよ！`;
   }
   return '';
 }
 
 /** 振り返りの最後に話す一言。 */
 export function guidedReviewSummary({ quizCount = 0, solved = 0 } = {}) {
-  if (!quizCount) return '振り返りおしまい！大きなミスのない、いい将棋だったね！';
-  return `振り返りおしまい！考えた${quizCount}問のうち、${solved}問で一番いい手を見つけたよ。次の対局に生かそうね！`;
+  if (!quizCount) return '振り返り完了！ 大きなミスのないナイス対局だったよ！';
+  return `振り返り完了！ ${quizCount}問のうち${solved}問で一番いい手を見つけたよ！ 次の対局に生かそう！`;
 }
 
 /**
@@ -405,7 +405,7 @@ export function oversightReason(info, previous, notes, opponent = null) {
   if (!line.text || !opponent?.name) return line.text;
   const rank = opponent.ranks?.[line.ability];
   const label = { vision: '視野', defense: '受け', attack: '寄せ' }[line.ability];
-  return rank && label && LOW_RANKS.has(rank) ? `${line.text}${opponent.name}さんは${label}が${rank}だからね。` : line.text;
+  return rank && label && LOW_RANKS.has(rank) ? `${line.text}${opponent.name}さんは${label}が${rank}なんだよね！` : line.text;
 }
 
 /**
@@ -421,20 +421,20 @@ function oversightLine(info, previous, notes) {
   if (hanging && hanging.kind === 'hanging') {
     const vision = (text) => ({ text, ability: /** @type {'vision'} */ ('vision') });
     if (hanging.hard.includes('far') && hanging.attacker) {
-      return vision(`相手は、遠くの${FAR_PIECE_NAMES[hanging.attacker] ?? pieceName(hanging.attacker)}の利きに気づかなかったみたい。`);
+      return vision(`遠くの${FAR_PIECE_NAMES[hanging.attacker] ?? pieceName(hanging.attacker)}の利きに気づかなかったみたいだよ！`);
     }
-    if (hanging.hard.includes('away')) return vision(`相手は、離れた場所の${info.leftFree.name}の当たりに気づかなかったみたい。`);
-    return vision(`相手は、${info.leftFree.name}の当たりに気づかなかったみたい。`);
+    if (hanging.hard.includes('away')) return vision(`離れた所の${info.leftFree.name}の当たりに気づかなかったみたい！`);
+    return vision(`相手は${info.leftFree.name}の当たりに気づかなかったみたい！`);
   }
   // 相手に詰みが生まれた: 詰めろに気づかなかった。
-  if (info.allowedMate && find('mate')) return { text: '相手は、詰みの筋に気づかなかったみたい。', ability: 'defense' };
+  if (info.allowedMate && find('mate')) return { text: '相手は詰み筋に気づかなかったみたいだよ！', ability: 'defense' };
   // 自分の詰みを見逃した(長い詰みだけ。短い詰みは見逃しの一言で足りる)。
-  if (info.missedMate >= 5 && find('own-mate')) return { text: '長い詰みは、相手にも見えにくかったみたい。', ability: 'attack' };
+  if (info.missedMate >= 5 && find('own-mate')) return { text: '長い詰みは相手にも見えにくかったみたいだね！', ability: 'attack' };
   // タダの駒を取らなかった: 取る手が見えにくかった(見えにくさの理由があるときだけ)。
   const free = previous?.leftFree && !info.tookFree && find('free', previous.leftFree.square);
   if (free && free.kind === 'free') {
-    if (free.hard.includes('back')) return { text: '後ろに下がって取る手は、見えにくいんだ。', ability: 'vision' };
-    if (free.hard.includes('far')) return { text: '遠くから取る手は、見えにくいんだ。', ability: 'vision' };
+    if (free.hard.includes('back')) return { text: '後ろに下がって取る手は見落としやすいんだよね！', ability: 'vision' };
+    if (free.hard.includes('far')) return { text: '遠くから取る手は見落としやすいんだよね！', ability: 'vision' };
   }
   return none;
 }

@@ -1525,7 +1525,7 @@ const runLine = computed(() => {
   if (!current) return "";
   const pending = current.pending;
   if (pending?.hananeLine) return pending.hananeLine;
-  if (pending?.kind === "study") return `研究会の日だよ。今日は${nameText(pending.opponent)}と練習対局。公式戦には数えないから、試したい作戦を指してみよう！`;
+  if (pending?.kind === "study") return `今日は研究会だよ！ ${nameText(pending.opponent)}と練習対局、公式戦じゃないから試したい作戦をぶつけてみよう！`;
   if (pending?.kind === "shidou") return pending.coachLine ?? "";
   if (pending) return pending.kind === "finals" ? (pending.defense ? PRO_YEAR_TEXT.titleDefense : PRO_YEAR_TEXT.titleGame) : pending.stakes?.boss ? PRO_YEAR_TEXT.bigGame : PRO_YEAR_TEXT.game;
   if (current.study?.talk) return current.study.talk;

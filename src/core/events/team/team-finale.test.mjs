@@ -150,11 +150,11 @@ describe('羽音と百花の一言(19章の7)', () => {
     const rows = [row(TEAM_HANANE_ID, true), row('user', true), row(TEAM_MOMOKA_ID, false)];
     const byUser = finaleLines({ format: 'school', teamWon: true, rows, decisive: rows[1], userWon: true, playerName: 'やこび' });
     expect(byUser[0].text).toMatch(/決めたのは君/);
-    expect(byUser[1].text).toMatch(/やこびさん、すごい/);
+    expect(byUser[1].text).toMatch(/やこびさん、すごーい/);
     const byMomoka = finaleLines({ format: 'school', teamWon: true, rows: [row(TEAM_HANANE_ID, false), row('user', true), row(TEAM_MOMOKA_ID, true)], decisive: { us: { id: TEAM_MOMOKA_ID } }, userWon: true });
-    expect(byMomoka[1].text).toMatch(/私の勝ちで決まった/);
+    expect(byMomoka[1].text).toMatch(/私の白星で決まった/);
     const lost = finaleLines({ format: 'school', teamWon: false, rows, decisive: rows[2], userWon: false });
-    expect(lost[0].text).toMatch(/次の一局/);
+    expect(lost[0].text).toMatch(/次は絶対に取り返そう/);
     const all = [byUser, byMomoka, lost].flat();
     for (const line of all.filter(({ who }) => who === 'hanane')) expect(line.text).not.toMatch(NO_KEIGO);
     for (const line of all.filter(({ who }) => who === 'momoka')) expect(line.text).toMatch(/！/);

@@ -152,18 +152,18 @@ describe('「つぎはこれ」の名人戦(17-6)', () => {
   });
   it('最終局は対策が主役で、見通しに合わせた1行。対策のあとは続きが主役', () => {
     const self = find('C2', 'wwwwwwwlw', (item) => promotionOutlook(item).status === 'self');
-    expect(plan(self)).toMatchObject({ main: 'counter', continue: { title: '順位戦 最終局', reason: '最終局！ 勝てば昇級が決まるよ' } });
+    expect(plan(self)).toMatchObject({ main: 'counter', continue: { title: '順位戦 最終局', reason: 'いよいよ最終局！ 勝てば昇級だよ！' } });
     const done = plan(self, { counterDone: true });
     expect(done.main).toBe('continue');
-    expect(done.continue.reason).toContain('対策はばっちり');
+    expect(done.continue.reason).toContain('対策バッチリ');
   });
   it('七番勝負で前の局を落としたら、対策が主役', () => {
     const lost = play(start('meijin'), 'wl');
     expect(plan(lost)).toMatchObject({ main: 'counter', continue: { title: '名人戦七番勝負 第3局', sub: '続きを指す（第3局）' } });
-    expect(plan(lost).continue.reason).toContain('まだ3勝すればいい');
+    expect(plan(lost).continue.reason).toContain('あと3勝でいけるよ');
   });
   it('期のあとの「次の期へ」は、直前に名人戦を指していたときだけ', () => {
-    expect(meijinNextSeasonPlan({ inSeason: false, lastRatedEvent: 'meijin', seasons: 1, no: 4, cls: 'C1' })).toEqual({ title: '第4期 名人戦へ', reason: 'C級1組から、名人をめざそう' });
+    expect(meijinNextSeasonPlan({ inSeason: false, lastRatedEvent: 'meijin', seasons: 1, no: 4, cls: 'C1' })).toEqual({ title: '第4期 名人戦へ', reason: 'C級1組から名人を目指そう！' });
     expect(meijinNextSeasonPlan({ inSeason: false, lastRatedEvent: 'ryuo', seasons: 1, no: 4, cls: 'C1' })).toBeNull();
     expect(meijinNextSeasonPlan({ inSeason: true, lastRatedEvent: 'meijin', seasons: 1, no: 4, cls: 'C1' })).toBeNull();
   });

@@ -106,7 +106,7 @@ describe.each(['black', 'white'])('完成形までの距離: %s', (color) => {
       `舟囲いは難しくなったけど、${first.label}ならあと${first.distance}手だよ！`
       + interruption.castleSuggestions.slice(1)
         .map(({ label, distance }) => `${label}（あと${distance}手）`).join('、')
-      + (interruption.castleSuggestions.length > 1 ? 'も選べるよ。' : ''),
+      + (interruption.castleSuggestions.length > 1 ? 'も組めるよ！' : ''),
     );
     // 提案は残り手数の少ない順。
     const distances = interruption.castleSuggestions.map(({ distance }) => distance);

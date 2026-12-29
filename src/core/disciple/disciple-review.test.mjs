@@ -58,8 +58,8 @@ describe('弟子の棋譜帳(33-4)', () => {
 
 describe('弟子の考えの一言(34-17)', () => {
   it('思考の記録の理由から一言にする。記録がなければ空', () => {
-    expect(thoughtLine({ d: { r: 'edge-pawn' } })).toBe('端歩を突いて様子を見ます');
-    expect(thoughtLine({ d: { r: 'follow' } })).toBe('研究してきた手です');
+    expect(thoughtLine({ d: { r: 'edge-pawn' } })).toBe('端歩を突いて様子をみます');
+    expect(thoughtLine({ d: { r: 'follow' } })).toBe('研究してきた手順です');
     expect(thoughtLine({})).toBe('');
   });
 });

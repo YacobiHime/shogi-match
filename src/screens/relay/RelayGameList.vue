@@ -38,7 +38,7 @@
           </button>
         </li>
       </ul>
-      <p v-else class="shogi-tournament__text">まだ、見られる対局がないよ。回戦が進むと、ここに並ぶよ。</p>
+      <p v-else class="shogi-tournament__text">まだ見られる対局がないよ！ 回戦が進んだらここに並ぶよ！</p>
       <div class="shogi-tournament__hud-row">
         <button v-if="focusPlayer" type="button" class="shogi-tournament__sub" data-relay-all @click="emit('all')">すべての対局</button>
         <button type="button" class="shogi-tournament__sub shogi-tournament__sheet-close" data-relay-list-close @click="emit('close')">閉じる</button>
@@ -73,8 +73,8 @@ const activeSection = computed(() => sections.value.find((section) => section.id
 const shown = computed(() => (props.focusId ? relayGamesOf(props.entries, props.focusId) : activeSection.value?.entries ?? []));
 const heading = computed(() => (focusPlayer.value ? `${focusPlayer.value.name}さんの対局` : "対局中継"));
 const hint = computed(() => (focusPlayer.value
-  ? "この期の対局を、解説つきで見られるよ。得意な戦法や、終盤の指し方を見て、対策を考えよう。"
-  : "決着した対局を、解説と視聴者のコメントつきで見られるよ。「あなたの対局」では、自分の対局をふり返れるよ。"));
+  ? "この期の対局を解説つきで観戦できるよ！ 得意戦法や終盤の指し方を見て対策を練ろう！"
+  : "終わった対局を解説とコメントつきで観戦できるよ！ 「あなたの対局」で自分の棋譜も振り返れるよ！"));
 
 function metaText(entry: any) {
   const black = openingLabel(entry.openings?.black);

@@ -97,24 +97,24 @@ export function finaleLines({ format, teamWon, rows, decisive, userWon, playerNa
   const lines = [];
   // 羽音
   let h;
-  if (teamWon && by === 'user') h = '決めたのは君だよ。……ちょっと、悔しいくらい';
-  else if (teamWon && by === TEAM_HANANE_ID) h = '私の勝ちで決まった。……でも、3人で取った勝ちだよ';
-  else if (teamWon && hanane && !hanane.won) h = '私が落としたのに、勝てた。二人のおかげだね';
-  else if (teamWon && userWon) h = '君の白星、ちゃんと見てた。いい将棋だったね';
-  else if (teamWon) h = '大丈夫。団体戦は、3人で勝てばいいでしょ';
-  else if (userWon) h = '君は勝ったのに……ごめん。次は私が取り返す';
-  else h = '負けは負け。……次の一局は、もう始まってるよ';
-  if (format === 'pro') h = teamWon ? (by === 'user' ? h : 'いい試合だった。次も、このチームでいこう') : '負けた。……次は、もっと上手く回そう';
+  if (teamWon && by === 'user') h = '決めたのは君だね。……ちょっと悔しいくらいだよ';
+  else if (teamWon && by === TEAM_HANANE_ID) h = '私が決めたけど……3人で取った勝ちだよ';
+  else if (teamWon && hanane && !hanane.won) h = '私が負けたのに勝てたんだ。二人のおかげだね';
+  else if (teamWon && userWon) h = '君の勝ち、ちゃんと見てたよ。いい将棋だった';
+  else if (teamWon) h = '気にしないで。団体戦は3人で勝てばいいでしょ';
+  else if (userWon) h = '君は勝ったのに……ごめんね。次は取り返すよ';
+  else h = '負けは負けだね。……次は絶対に取り返そう';
+  if (format === 'pro') h = teamWon ? (by === 'user' ? h : 'いい試合だったね。次もこの3人でいこう') : '負けちゃったね。……次はもう少し上手く回そう';
   lines.push({ who: 'hanane', text: h });
   if (format !== 'school') return lines;
   // 百花
   let m;
-  if (teamWon && by === TEAM_MOMOKA_ID) m = 'えっ、私の勝ちで決まったの！？ やった……！';
-  else if (teamWon && by === 'user') m = `${name}、すごい！ 決めちゃった！`;
-  else if (teamWon && momoka && !momoka.won) m = '私は負けちゃったけど……二人とも、ありがとう！';
-  else if (teamWon) m = 'やったー！ 3人の勝ちだね！';
-  else if (momoka?.won) m = '私は勝てたのに……うう、悔しい！ 次は3人で勝とう！';
-  else m = 'うう、悔しい……！ でも、次はきっと勝てるよ！';
+  if (teamWon && by === TEAM_MOMOKA_ID) m = 'えっ、私の白星で決まったの！？ やったー……！';
+  else if (teamWon && by === 'user') m = `${name}、すごーい！ 決めちゃったね！`;
+  else if (teamWon && momoka && !momoka.won) m = '私、負けちゃったのに……二人とも本当にありがとう！';
+  else if (teamWon) m = 'やったー！ 3人の勝利だね！';
+  else if (momoka?.won) m = '私は勝てたのに……悔しいよ！ 次は3人で勝とうね！';
+  else m = 'うう、悔しい……！ でも次はきっと勝てるよ！';
   lines.push({ who: 'momoka', text: m });
   return lines;
 }

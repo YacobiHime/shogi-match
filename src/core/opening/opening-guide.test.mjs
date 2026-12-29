@@ -387,7 +387,7 @@ describe("opening guide", () => {
     })).toMatchObject({
       requiresReselection: true,
       clearStrategy: true,
-      message: expect.stringContaining("角換わり手順はここで失敗"),
+      message: expect.stringContaining("角換わり手順はここまで"),
     });
   });
 
@@ -1061,7 +1061,7 @@ describe("opening guide", () => {
     ]);
     expect(openingPlanBranchMessage({
       strategyId: "gokigen", color: "white", ...context,
-    })).toContain("4二銀から5三銀、4四銀");
+    })).toContain("4二銀→5三銀→4四銀");
   });
 
   it("switches Gokigen through recapture and Opposing Rook against Maruyama Vaccine", () => {
@@ -1312,7 +1312,7 @@ describe("opening guide", () => {
       moveHistory: ["7g7f", "3c3d", "6g6f"],
     })).toMatchObject({
       fallbackStrategyId: "shiken",
-      message: expect.stringContaining("角道を閉じちゃった"),
+      message: expect.stringContaining("角道を止めちゃった"),
     });
   });
 
@@ -1369,7 +1369,7 @@ describe("opening guide", () => {
         requiresReselection: true,
         clearStrategy: true,
         clearCastle: true,
-        message: "あー！角換わりされちゃった。横歩取りできないから、角換わり腰掛け銀や右玉に切り替えよう！",
+        message: "あっ、角換わりになっちゃった！ 横歩取りはできないから、角換わり腰掛け銀や右玉に切り替えよう！",
       });
     },
   );
@@ -1394,7 +1394,7 @@ describe("opening guide", () => {
     })).toMatchObject({
       requiresReselection: true,
       clearStrategy: true,
-      message: expect.stringContaining("こちらから角交換"),
+      message: expect.stringContaining("こっちから角交換"),
     });
   });
 
@@ -1751,7 +1751,7 @@ describe("opening guide", () => {
       legalMoves: ["6i7h", "7g7f"],
     })).toEqual({
       usi: "6i7h",
-      reason: "相手が8五歩まで伸ばしたから、先に7八金で角頭を守ろう！",
+      reason: "相手が8五歩まで伸ばしたよ！ 先に7八金で角頭を守ろう！",
     });
   });
 

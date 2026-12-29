@@ -51,8 +51,8 @@ describe('終盤戦の開始局面', () => {
 
   it('やこび姫の一言で、持つ側と実戦の勝ち負けを伝える', () => {
     expect(endgameIntro({ title: 'A 対 B', playerColor: 'black', winner: 'black' }))
-      .toBe('「A 対 B」の終盤から、あなたは先手を持つよ。実戦では、この局面を持った側が勝ったよ。勝ち切れるかな？');
-    expect(endgameIntro({ title: 'A 対 B', playerColor: 'white', winner: 'black' })).toContain('ひっくり返せるかな？');
+      .toBe('「A 対 B」の終盤から、あなたは先手だよ！ 実戦ではこっちを持った側が勝ったよ！ 勝ち切れるかな？');
+    expect(endgameIntro({ title: 'A 対 B', playerColor: 'white', winner: 'black' })).toContain('逆転できるかな？');
   });
 });
 

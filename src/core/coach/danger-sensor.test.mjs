@@ -14,7 +14,7 @@ describe('危機感知センサー', () => {
     const before = '4k4/9/9/9/9/9/3G1S3/9/K8 w n 1';
     const after = '4k4/9/9/9/4n4/9/3G1S3/9/K8 b - 2';
     const sensed = dangerSensor({ sfen: after, previousSfen: before, color: 'black' });
-    expect(sensed?.text).toBe('金と銀が狙われてるよ！');
+    expect(sensed?.text).toBe('金と銀が危ないよ！');
     expect(sensed?.squares).toEqual(['6g', '4g']);
   });
 

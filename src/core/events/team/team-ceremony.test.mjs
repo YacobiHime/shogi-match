@@ -66,7 +66,7 @@ describe('表彰式(20章の3の2)', () => {
     expect(run.ceremony).toEqual({ stage: 'district', seen: false });
     const view = teamCeremonyView(run, { playerName: 'やこび' });
     expect(view.title).toBe('地区大会 表彰式');
-    expect(view.host).toBe('ただいまより、全国高校将棋団体戦 地区大会の表彰式を行います。');
+    expect(view.host).toBe('これより、全国高校将棋団体戦 地区大会の表彰式を始めます。');
     expect(view.places.map((place) => place.label)).toEqual(['第3位', '準優勝', '優勝']);
     expect(view.places[0].teams).toHaveLength(2);
     expect(view.places[2].teams[0]).toMatchObject({ id: USER_TEAM, you: true });
@@ -82,7 +82,7 @@ describe('表彰式(20章の3の2)', () => {
     expect(view.awards.map((award) => [award.kind, award.prize, award.grade])).toEqual([
       ['team', '地区大会 優勝', 'red'], ['player', '地区大会 副将賞', 'red'],
     ]);
-    expect(view.lines[0].text).toMatch(/^副将賞は君。おめでとう。地区大会優勝/);
+    expect(view.lines[0].text).toMatch(/^副将賞なんだ、おめでとう。地区大会優勝/);
     expect(markTeamCeremonySeen(run).ceremony.seen).toBe(true);
     expect(teamCeremonyView(markTeamCeremonySeen(run))).toBeNull();
   });
@@ -136,7 +136,7 @@ describe('表彰式(20章の3の2)', () => {
         if (school) expect(lines[1].text).toMatch(/！/);
       }
     }
-    expect(ceremonyLines({ outcome: 'placed', school: true, stageName: '県大会', myPrize: null, placeLabel: '準優勝' })[0].text).toMatch(/^準優勝。/);
+    expect(ceremonyLines({ outcome: 'placed', school: true, stageName: '県大会', myPrize: null, placeLabel: '準優勝' })[0].text).toMatch(/^準優勝か。/);
   });
 
   it('段取りは約8秒まで(押せばすぐ出る)', () => {

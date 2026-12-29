@@ -9,12 +9,12 @@ import { levelGradeName } from '../../world/tournament-world.mjs';
 /** 竜王戦の説明。やこび姫が、順に話す。 */
 export function ryuoGuideLines() {
   return [
-    '竜王戦はね、将棋界に8つあるタイトル戦の1つだよ！',
-    '全棋士のほかに、女流棋士や奨励会員、アマチュアも出られるんだ。',
-    'まずは6組のランキング戦。上位に入ると昇級だよ！ 負けても昇級者決定戦で優勝すれば、昇級できるの。5組から上は、負け続けると降級しちゃうから気をつけてね。',
-    '各組の上位の人が決勝トーナメントへ。上の組ほど、有利な位置から始まるの。',
-    '決勝は三番勝負で、2勝すれば竜王への挑戦者！ そして七番勝負で4勝すれば、竜王だよ！',
-    '連続5期か通算7期、竜王になれば、永世竜王！ ちなみに、出てくる棋士は、みんな架空の人だからね。',
+    '竜王戦は、将棋界に8つあるタイトル戦のひとつだよ！',
+    'プロ棋士だけじゃなく、女流棋士や奨励会員、アマチュアも出られるんだ！',
+    'まずは6組のランキング戦！ 上位に入れば昇級だし、負けても昇級者決定戦で優勝すれば上がれるよ。5組より上は負け続けると降級しちゃうから気をつけてね。',
+    '各組の上位が決勝トーナメントへ進むよ。上の組にいるほど有利な位置から始められるんだ！',
+    '決勝は三番勝負で、2勝すれば竜王への挑戦者！ そして七番勝負で4勝すれば、いよいよ竜王だよ！',
+    '連続5期か通算7期、竜王になれば永世竜王！ ちなみに登場する棋士はみんな架空の人物だからね。',
   ];
 }
 
@@ -36,33 +36,33 @@ export function entryDifficultyLine({ group, meanLevel, difficulty, recommended,
   const head = mountain
     ? `${group}組の相手は、平均で${at(mean)}くらい。上の組ほど強くて、1組の平均は${at(mountain.one)}、竜王は${at(mountain.top)}くらいだよ。`
     : `${group}組の相手は、平均で${at(mean)}くらいだよ。`;
-  if (difficulty < recommended) return `${head}${usual ? 'いつもより' : 'おすすめより'}やさしい世界。どの棋士も、少しずつ弱くなるよ。選んだ世界は、次の期からも使うよ。`;
-  if (difficulty > recommended) return `${head}${usual ? 'いつもより' : 'おすすめより'}手ごわい世界！ 強い相手と指したいときにどうぞ。選んだ世界は、次の期からも使うよ。`;
-  if (!usual) return `${head}いまのあなたなら、6組の平均に7割くらい勝てる世界だよ。この世界で、上をめざそう！`;
-  if (review?.kind === 'grown') return `${head}前よりLv.${review.delta}強くなったね！ 同じ世界だから、上の組にも勝てるようになっているはずだよ。`;
+  if (difficulty < recommended) return `${head}${usual ? 'いつもより' : 'おすすめより'}やさしい世界だよ。どの棋士も少しずつ弱くなるよ。選んだ世界は来期も使うよ。`;
+  if (difficulty > recommended) return `${head}${usual ? 'いつもより' : 'おすすめより'}手ごわい世界！ 強い相手と戦いたいときにどうぞ！ 選んだ世界は来期も使うよ。`;
+  if (!usual) return `${head}いまのあなたなら、6組の平均に7割くらい勝てる世界だよ。この世界で上を目指そう！`;
+  if (review?.kind === 'grown') return `${head}前よりLv.${review.delta}強くなったね！ 同じ世界だから、上の組でもきっと勝てるよ！`;
   if (review?.kind === 'dropped' || review?.kind === 'struggling') {
-    return `${head}苦しい期が続いたね。難易度を${Math.max(1, difficulty - 1)}にして、ひとつやさしい世界にしてもいいよ。`;
+    return `${head}苦しい期が続いたね。難易度を${Math.max(1, difficulty - 1)}にして、1つやさしい世界にするのもアリだよ。`;
   }
-  return `${head}いつもの世界だよ。強くなるほど、上の組で勝てるようになるよ。`;
+  return `${head}いつもの世界だね。強くなるほど、上の組でも勝ち上がれるようになるよ！`;
 }
 
 /** 規模についての一言。noteは、組の人数などの説明(画面に表示するもの)。 */
 export function entryScaleLine(scaleLabel, note) {
-  return `規模は「${scaleLabel}」。${note}`;
+  return `規模は「${scaleLabel}」だね。${note}`;
 }
 
 export function entryRevivalLine(revival, group = 0) {
   // 6組には降級がない。敗者復活ありなら、昇級者決定戦で昇級をねらえる(2026-12-11の案B)。
-  if (revival && group === 6) return '敗者復活戦ありだね。6組で負けても、もう一度チャンスがあるよ。昇級者決定戦で優勝すれば、昇級できる！';
+  if (revival && group === 6) return '敗者復活戦ありだね！ 6組で負けてもまだチャンスがあるよ。昇級者決定戦で優勝すれば昇級だ！';
   return revival
-    ? '敗者復活戦ありだね。負けても、もう一度チャンスがあるよ。ただ、負け続けると降級しちゃうから気をつけて！'
-    : '敗者復活戦なし。一発勝負だから、気合いを入れていこう！';
+    ? '敗者復活戦ありだね！ 負けてももう一度チャンスがあるよ。ただ負け続けると降級しちゃうから気をつけて！'
+    : '敗者復活戦なしだね！ 一発勝負だから、気合いを入れていこう！';
 }
 
 const COACH_TEXT = Object.freeze({
-  off: '助言なしで、自分の力だけで勝負するんだね。かっこいい！',
-  encourage: '応援だけするね。がんばれー！',
-  detailed: '詳しく助言するよ。いっしょに考えようね！',
+  off: '助言なしで自分の力だけで勝負するんだね。かっこいい！',
+  encourage: '応援に専念するね！ がんばれー！',
+  detailed: '詳しく助言するよ！ いっしょに考えようね！',
 });
 
 /** やこび姫の助言・閃き・待ったについての一言。 */
@@ -74,8 +74,8 @@ export function entryCoachLine({ coachLevel, hintLimit, undoLimit }) {
 /** 秒読みの演出についての一言。時間切れで負けにはしないことを、先に伝える。 */
 export function entryByoyomiLine(seconds) {
   return seconds > 0
-    ? `1手${seconds}秒の秒読みだよ。10秒から音で知らせるね。0秒になっても負けにはならないから、安心してね。`
-    : '秒読みはなし。じっくり考えて指そう！';
+    ? `1手${seconds}秒の秒読みだよ！ 10秒から音で知らせるね。0秒でも負けにはならないから安心してね。`
+    : '秒読みはなしだよ。じっくり考えて指そう！';
 }
 
 /** 段階に応じた、いまの状況の一言。 */
@@ -87,26 +87,26 @@ export function seasonPhaseLines(view) {
   switch (view.phase) {
     case 'ranking':
       // 昇級の枠(何位まで)は規模で変わるので、「上位」と言う。1組の上位は、昇級ではなく決勝トーナメント。
-      return [`${view.startGroup}組のランキング戦だよ。勝てば次の回戦、上位に入れば${view.startGroup === 1 ? '決勝トーナメントへ' : '昇級'}！ 一局ずつ大事にいこう。`];
+      return [`${view.startGroup}組のランキング戦だよ！ 勝てば次の回戦、上位に入れば${view.startGroup === 1 ? '決勝トーナメントへ' : '昇級'}！ 1局ずつ大事にいこう。`];
     case 'revival': {
       // 小さな規模では、勝ち抜いても降級をまぬがれるだけ(ryuo-stakes.mjs)。
       const goal = pending?.stakes?.goal ?? '';
       const reward = view.startGroup === 1 ? '決勝トーナメントに出られる' : goal.startsWith('残留') ? '降級をまぬがれる' : 'まだ昇級できる';
       // 6組の敗者復活戦は、昇級者決定戦(2026-12-11の案B)。
-      return [`${view.startGroup === 6 ? '昇級者決定戦' : '敗者復活戦'}だよ！ ここで勝ち上がれば、${reward}よ。`];
+      return [`${view.startGroup === 6 ? '昇級者決定戦' : '敗者復活戦'}だよ！ 勝ち上がれば${reward}よ！`];
     }
     case 'main':
     case 'main-setup':
-      return ['決勝トーナメントに進めたんだね、すごい！ ここを勝ち上がれば、挑戦者決定戦だよ。'];
+      return ['決勝トーナメントに進めたね、すごい！ ここを勝ち抜けば挑戦者決定戦だよ！'];
     case 'playoff':
-      return [pending ? `挑戦者決定三番勝負！ あと${remaining}勝で、竜王への挑戦者だよ。` : '挑戦者決定三番勝負だよ。2勝で挑戦者！'];
+      return [pending ? `挑戦者決定三番勝負！ あと${remaining}勝で竜王への挑戦者だよ！` : '挑戦者決定三番勝負だよ！ 2勝で挑戦者！'];
     case 'finals':
       if (view.mode === 'defense') {
-        return [pending ? `竜王の防衛戦！ あと${remaining}勝で防衛だよ。${behind === 1 ? '負けられない一局だね…！' : ''}` : '竜王の防衛戦だよ。'];
+        return [pending ? `竜王の防衛戦だよ！ あと${remaining}勝で防衛だね。${behind === 1 ? '負けられない一局だね…！' : ''}` : '竜王の防衛戦だよ！'];
       }
-      return [pending ? `竜王戦七番勝負！ あと${remaining}勝で、竜王だよ！${behind === 1 ? ' あと1敗で終わっちゃうから、踏ん張ろう！' : ''}` : '竜王戦七番勝負だよ。'];
+      return [pending ? `竜王戦七番勝負！ あと${remaining}勝で竜王だよ！${behind === 1 ? ' あと1敗で終わっちゃうから、踏ん張ろう！' : ''}` : '竜王戦七番勝負だよ！'];
     case 'prepare-defense':
-      return ['防衛戦の準備をしているよ。'];
+      return ['防衛戦の準備を進めているよ！'];
     default:
       return [];
   }
@@ -123,26 +123,26 @@ export function opponentLines(opponent, userLevel, pending) {
       ? opponent.repertoire.styles.slice(0, 2).map((id) => styleEntry(id).label)
       : [opponent.style?.label].filter(Boolean);
   const styleText = styles.map((label) => `「${label}」`).join('や');
-  const lines = [`${opponent.name}${opponent.dan}との一局だね。${styleText ? `得意は${styleText}だよ。` : ''}`];
+  const lines = [`${opponent.name}${opponent.dan}との勝負だよ。${styleText ? `得意は${styleText}だよ。` : ''}`];
   const gap = opponent.level - userLevel;
-  if (gap >= 6) lines.push('今までで一番の強敵かも…！ 全力でいこう！');
-  else if (gap >= 3) lines.push('手ごわい相手だよ。慎重にね。');
-  else if (gap <= -4) lines.push('落ち着いて指せば大丈夫。でも、油断は禁物だよ！');
-  else lines.push('いい勝負になりそう！ がんばってね。');
+  if (gap >= 6) lines.push('今までで一番の強敵かも…！ 全力でぶつかろう！');
+  else if (gap >= 3) lines.push('手ごわい相手だよ。丁寧にいこうね！');
+  else if (gap <= -4) lines.push('落ち着いて指せば大丈夫！ 油断だけは禁物だよ！');
+  else lines.push('いい勝負になりそう！ がんばろうね！');
   // 実績(タイトル)と、プレイヤーとの対戦成績。
   const career = opponent.profile;
   if (career?.held?.length) {
     const crowns = career.held.length >= 2 ? `${career.held.join('・')}の${['', '', '二', '三', '四', '五', '六', '七', '八'][career.held.length]}冠` : career.held[0];
     lines.push(`相手は${crowns}だよ！ タイトル通算${career.totalTitles}期${career.held.length >= 2 ? 'の第一人者' : ''}だね。`);
   } else if (career?.former?.length) {
-    lines.push(`${career.former[0]}で、タイトル通算${career.totalTitles}期の実力者だよ。`);
+    lines.push(`${career.former[0]}で、タイトル通算${career.totalTitles}期の実力者だよ！`);
   }
   const vs = opponent.vsUser;
   if (vs) {
-    if (vs.streak <= -2) lines.push(`この人には${-vs.streak}連敗中…。今度こそ勝とう！`);
-    else if (vs.streak >= 2) lines.push(`この人には${vs.streak}連勝中！ 相性がいいのかも。`);
-    else if (vs.lastWin === false) lines.push('前に負けた相手だよ。リベンジしよう！');
-    else lines.push(`前に勝ったことのある相手だね。通算であなたの${vs.wins}勝${vs.losses}敗だよ。`);
+    if (vs.streak <= -2) lines.push(`この人には${-vs.streak}連敗中…。今度こそ白星をつかもう！`);
+    else if (vs.streak >= 2) lines.push(`この人には${vs.streak}連勝中！ 相性バッチリかもね！`);
+    else if (vs.lastWin === false) lines.push('前に負けた相手だよ。雪辱を果たそう！');
+    else lines.push(`前に勝った相手だね！ 通算であなたの${vs.wins}勝${vs.losses}敗だよ。`);
   }
   const profile = describeCharacter(opponent.character ?? null);
   // 能力のいちばんの武器と、いちばんの穴(作戦の手がかり)。
@@ -186,26 +186,26 @@ export function resultLines(result) {
   const lines = [];
   switch (result.outcome) {
     case 'champion':
-      lines.push('やったーー！ 竜王だよ！！ おめでとう！！', '次の期は、防衛戦だね。連続で防衛して、永世竜王を目指そう！');
+      lines.push('やったーー！ 竜王だよ！！ おめでとう！！', '来期は防衛戦だね！ 連続で守って、永世竜王を目指そう！');
       break;
     case 'defense-lost':
-      lines.push('防衛、できなかったね…。残念だけど、竜王を守る戦いは本当に大変なんだよ。', '次の期は、また1組から挑戦しよう！');
+      lines.push('防衛、届かなかったね…。竜王を守り続けるのは本当に大変なんだよ。', '来期はまた1組から挑戦しよう！');
       break;
     case 'finals-lost':
-      lines.push('七番勝負、惜しかった…！ でも、挑戦者になれたのは、本当にすごいことだよ。', '次の期は1組から。もう一度、竜王を目指そう！');
+      lines.push('七番勝負、惜しかった…！ でも挑戦者になれたのは本当にすごいよ！', '来期は1組から！ もう一回竜王を目指そう！');
       break;
     case 'playoff-lost':
-      lines.push('挑戦者決定戦、あと一歩だったね…。ここまで来られたのは、立派だよ。');
+      lines.push('挑戦者決定戦、本当にあと一歩だったね…。ここまで来たのは立派だよ！');
       break;
     case 'main-out':
-      lines.push('決勝トーナメントまで来られたんだね。立派な成績だよ！');
+      lines.push('決勝トーナメントまで来られたんだね！ 立派な成績だよ！');
       break;
     default:
-      lines.push(`今回は、${result.exitLabel ? `${result.exitLabel}で` : ''}敗退だったね…。お疲れさま！`);
+      lines.push(`今回は${result.exitLabel ? `${result.exitLabel}で` : ''}敗退だったね…。おつかれさま！`);
   }
-  if (result.promoted) lines.push(`${result.startGroup}組から${result.newGroup}組へ、昇級だよ！ おめでとう！`);
-  else if (result.relegated) lines.push(`${result.startGroup}組から${result.newGroup}組へ、降級しちゃった…。次で取り返そう！`);
-  else if (result.outcome !== 'champion' && result.outcome !== 'defense-lost' && !result.challenger) lines.push(`次の期も、${result.newGroup}組だね。`);
-  if (result.standing) lines.push(`組の最終順位は、${result.standing}位だったよ。`);
+  if (result.promoted) lines.push(`${result.startGroup}組から${result.newGroup}組へ昇級だよ！ おめでとう！`);
+  else if (result.relegated) lines.push(`${result.startGroup}組から${result.newGroup}組へ降級しちゃった…。来期で取り返そう！`);
+  else if (result.outcome !== 'champion' && result.outcome !== 'defense-lost' && !result.challenger) lines.push(`来期も${result.newGroup}組からだね！`);
+  if (result.standing) lines.push(`組の最終順位は${result.standing}位だったよ。`);
   return lines;
 }

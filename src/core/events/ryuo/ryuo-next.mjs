@@ -96,22 +96,22 @@ export function ryuoNextPlan({ pending, seasonId, gamesPlayed, lastGame = null, 
 
   const counterTitle = `${opponent.name}対策`;
   const counterReason = counterDone
-    ? `${favoriteText}を、もう一度。記録には残らないよ`
-    : `${favoriteText}を、本番と同じ${colorText}で試そう。記録には残らないよ`;
+    ? `${favoriteText}をもう一回試そう！ 記録には残らないよ`
+    : `${favoriteText}を本番と同じ${colorText}で練習しよう！ 記録には残らないよ`;
 
   const winText = stakes.win ? `勝てば${stakes.win}` : '';
   const left = series ? Math.max(0, (pending.need ?? 0) - (pending.wins?.user ?? 0)) : 0;
   /** 続きの1行の候補。山場・羽音戦・対策のあとは、決まった1行を先に使う。 */
   const lines = [];
-  if (counterDone) lines.push(`対策はばっちり。本番の${san(opponent)}へ${winText ? `。${winText}` : ''}`);
-  else if (opponent.story === HANANE) lines.push(`ライバル・${opponent.name}との一局。${winText || '負けられない'}`);
-  else if (boss) lines.push(`山場の一局！ ${winText || `${san(opponent)}との大一番`}`);
-  else if (lostLast) lines.push(`前の局は落としたけど、まだ${left}勝あるよ。${san(opponent)}へ`);
+  if (counterDone) lines.push(`対策バッチリ！ 本番の${san(opponent)}へ${winText ? `。${winText}` : ''}`);
+  else if (opponent.story === HANANE) lines.push(`ライバル・${opponent.name}との勝負！ ${winText || '負けられない'}`);
+  else if (boss) lines.push(`ここが山場だよ！ ${winText || `${san(opponent)}との大一番`}`);
+  else if (lostLast) lines.push(`前の局は落としたけど、まだ${left}勝あるよ！ ${san(opponent)}へ`);
   if (!lines.length) {
     const candidates = [
-      `${opponent.name} ${opponent.dan}と。${winText || '1局ずつ勝ち上がろう'}`,
-      lastGame?.win ? `前の局は勝ち！ この勢いで${san(opponent)}へ` : `${san(opponent)}は${favoriteText}。作戦を立てて挑もう`,
-      `${san(opponent)}の${favoriteText}に注意。${winText}`.replace(/。$/, ''),
+      `${opponent.name} ${opponent.dan}と勝負！ ${winText || '1局ずつ勝ち上がろう'}`,
+      lastGame?.win ? `前の局は勝利！ この勢いで${san(opponent)}へ！` : `${san(opponent)}は${favoriteText}。作戦を練って挑もう！`,
+      `${san(opponent)}の${favoriteText}に気をつけて！ ${winText}`.replace(/。$/, ''),
     ];
     lines.push(candidates[Math.abs(gamesPlayed) % candidates.length]);
   }
@@ -142,6 +142,6 @@ export function ryuoNextSeasonPlan({ inSeason, lastRatedEvent = '', seasons, gro
   if (inSeason || lastRatedEvent !== 'ryuo' || seasons < 1) return null;
   return {
     title: `第${seasons + 1}期 竜王戦へ`,
-    reason: ryuo ? '竜王として、防衛戦に挑もう' : `${group}組から、竜王をめざそう`,
+    reason: ryuo ? '竜王として防衛戦に挑もう！' : `${group}組から竜王を目指そう！`,
   };
 }

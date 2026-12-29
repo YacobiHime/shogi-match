@@ -94,11 +94,11 @@ export function proRoad({ kenshukai = {}, shoreikai = {}, proYear = null, discip
 
 /** やこび姫のひとこと(いまの記録で変える)。 */
 function roadSays({ going, next, last }) {
-  if (going.length === 1) return `${going[0].label}の途中だね。つづきから行こう！`;
-  if (going.length > 1) return '途中の駅が、いくつかあるね。好きなほうから進めよう！';
-  if (last < 0) return 'どこから始めてもいいよ。研修会から歩くと、奨励会、プロの棋士へと続くよ！';
-  if (next?.id === 'shoreikai') return '研修会でA2に上がったね。奨励会の6級から始められるよ！';
-  if (next?.id === 'pro-year') return '四段になったね。このまま棋士の1年にデビューできるよ！';
-  if (next?.id === 'disciple') return '次は、弟子を育ててみない？';
-  return '弟子がプロになったね。棋士の1年で会えるかも！';
+  if (going.length === 1) return `${going[0].label}の途中だね！ 続きから進もう！`;
+  if (going.length > 1) return '途中の駅がいくつかあるよ！ 好きなほうから進もう！';
+  if (last < 0) return 'どの駅から始めてもOKだよ！ 研修会から歩けば、奨励会、プロ棋士へとつながるよ！';
+  if (next?.id === 'shoreikai') return '研修会でA2まで上がったね！ 奨励会の6級から始められるよ！';
+  if (next?.id === 'pro-year') return '四段おめでとう！ そのまま棋士の1年へデビューできるよ！';
+  if (next?.id === 'disciple') return '次は弟子を育ててみない？';
+  return '弟子がプロになったね！ 棋士の1年で対局できるかも！';
 }

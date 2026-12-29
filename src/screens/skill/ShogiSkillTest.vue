@@ -191,7 +191,7 @@ function showNext() {
   boardSfen.value = next.sfen;
   lastMove.value = "";
   arrows.value = next.choices ? next.choices.map((usi) => ({ usi, guideKind: "move" as const })) : [];
-  speech.value = answered.value === 0 ? "ふだんどおり考えてね。わからなかったら「わからない」で次へ進めるよ。" : "落ち着いて、盤をよく見てね。";
+  speech.value = answered.value === 0 ? "いつも通り考えてね！ 迷ったら「わからない」で次に進めるよ！" : "落ち着いて盤を見渡してみよう！";
   phase.value = "question";
   startedAt = performance.now();
 }
@@ -240,14 +240,14 @@ function finishItem(correct: boolean, { skipped = false, played = "" } = {}) {
   if (current.type === "mate") {
     const answer = current.problem?.line?.[step.value];
     if (correct) {
-      speech.value = "いいね！ 詰ませたね。";
+      speech.value = "ナイス！ ピシッと詰ませたね！";
       timer = setTimeout(advance, FEEDBACK_MS.correct);
     } else {
       // 責めずに、答えの手を盤に見せる(U:4-3)。
       boardSfen.value = stepSfen.value;
       lastMove.value = "";
       arrows.value = answer ? [{ usi: answer, guideKind: "move" }] : [];
-      speech.value = answer ? `答えは${moveText(answer, stepSfen.value)}だったよ。` : "次の問題へ進もう。";
+      speech.value = answer ? `答えは${moveText(answer, stepSfen.value)}だよ！` : "さあ次の問題へいこう！";
     }
     return;
   }
@@ -312,7 +312,7 @@ function onBoardMove(usi: string) {
         lastMove.value = result.line[result.line.length - 1];
         stepSfen.value = result.next!.sfen;
         step.value = result.next!.step;
-        speech.value = "いいね！ 続けて詰ませよう。";
+        speech.value = "いいね！ 続けて詰ませよう！";
         phase.value = "question";
       }, REPLY_MS);
       return;

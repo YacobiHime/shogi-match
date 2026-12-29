@@ -30,7 +30,7 @@ describe('崩れ方の見立て(33-5)', () => {
     const evals = [30, 20, 30, 20, -300, -320];
     const follow = classifyMove(game(moves, evals, { 4: { d: { s: 'follow', r: 'follow' } } }), 'black', 5);
     expect(follow).toMatchObject({ cause: 'plan', sub: 'research' });
-    expect(follow.facts[0]).toBe('弟子の考え「研究してきた手です」');
+    expect(follow.facts[0]).toBe('弟子の考え「研究してきた手順です」');
     expect(classifyMove(game(moves, evals, { 4: { d: { s: 'book', r: 'book' } } }), 'black', 5)).toMatchObject({ cause: 'plan', sub: 'book' });
     expect(classifyMove(game(moves, evals, { 4: { d: { s: 'quiet', r: 'edge-pawn' } } }), 'black', 5)).toMatchObject({ cause: 'policy', sub: 'quiet' });
     expect(causeExplain({ cause: 'plan', sub: 'research' })).toContain('戦法熟練度');

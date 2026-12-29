@@ -66,16 +66,16 @@ export function castleSwitch({ auto, current, castles, opponentRook = '', bishop
 /** やこび姫の一言(14-4)。{castle}は囲いの名前。 */
 export const CASTLE_ADVICE_TEXT = Object.freeze({
   switch: Object.freeze({
-    ranging: '振り飛車だね。囲いは{castle}にするよ！',
-    exchanged: '角換わりになったね。囲いは{castle}にするよ！',
-    static: '相手は居飛車だね。囲いは{castle}にするよ！',
+    ranging: '相手は振り飛車だよ！ 囲いは{castle}にいこう！',
+    exchanged: '角換わりになったね！ 囲いは{castle}にいこう！',
+    static: '相手は居飛車だね！ 囲いは{castle}にいこう！',
   }),
   ask: Object.freeze({
-    ranging: '相手が飛車を振ったよ。{castle}に組み替える？',
-    exchanged: '角換わりになったよ。{castle}に組み替える？',
-    static: '相手は居飛車みたい。{castle}に組み替える？',
+    ranging: '相手が飛車を振ったよ！ {castle}に組み替える？',
+    exchanged: '角換わりになったよ！ {castle}に組み替える？',
+    static: '相手は居飛車みたいだよ！ {castle}に組み替える？',
   }),
-  done: '相手を見て組めたね！',
+  done: '相手を見てバッチリ組めたね！',
   auto: 'おすすめ',
 });
 

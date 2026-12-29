@@ -137,6 +137,6 @@ describe('弟子が分かれまで覚える', () => {
     expect(learnedBranches(book, id, 0, 19)).toEqual(['相手が3二へ来る分かれを覚えた']);
     expect(learnedBranches(book, id, 0, 20)).toEqual([]);
     expect(thoughtLine({ d: { r: 'book', n: 1 } })).toMatch(/分かれ/);
-    expect(thoughtLine({ d: { r: 'book' } })).toBe('定跡どおりに指します');
+    expect(thoughtLine({ d: { r: 'book' } })).toBe('定跡どおりに進めます');
   });
 });

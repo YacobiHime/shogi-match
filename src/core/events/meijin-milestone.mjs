@@ -16,12 +16,12 @@ export function meijinMilestone(season) {
   if (game.kind === 'finals') {
     if (season.phase !== 'done' || season.finals?.winner !== USER_ID) return null;
     return season.mode === 'defense'
-      ? { kind: 'crown', weight: 'max', seal: '防衛', title: '名人を防衛！', sub: '七番勝負を制した', line: '防衛おめでとう！ 名人の座を守りきったね。' }
-      : { kind: 'crown', weight: 'max', seal: '名人', title: '名人になった！', sub: '七番勝負を制した', line: '名人だよ！ 五重塔のてっぺんまで、登りきったね……！' };
+      ? { kind: 'crown', weight: 'max', seal: '防衛', title: '名人を防衛！', sub: '七番勝負を制した', line: '防衛おめでとう！ 名人の座、しっかり守り抜いたね！' }
+      : { kind: 'crown', weight: 'max', seal: '名人', title: '名人になった！', sub: '七番勝負を制した', line: 'やった、名人だよ！ 五重塔のてっぺんまで登り切ったね……！' };
   }
   if (game.kind === 'playoff') {
     if (season.challenger !== USER_ID) return null;
-    return { kind: 'challenger', weight: 'big', seal: '挑戦', title: '名人への挑戦権を獲得！', sub: '七番勝負へ', line: '挑戦者だよ！ 次は名人との七番勝負。塔のてっぺんが見えてきたね！' };
+    return { kind: 'challenger', weight: 'big', seal: '挑戦', title: '名人への挑戦権を獲得！', sub: '七番勝負へ', line: '挑戦権ゲット！ 次はいよいよ七番勝負、てっぺんが見えてきたよ！' };
   }
   if (game.round < season.rounds - 1) {
     const now = promotionOutlook(season).status;
@@ -29,16 +29,16 @@ export function meijinMilestone(season) {
     if (now === 'clinched' && before !== 'clinched') {
       const upper = upperClass(season.cls);
       return upper
-        ? { kind: 'promote', weight: 'big', seal: '昇級', title: `${CLASS_LABELS[upper]}へ昇級！`, sub: '最終局を待たずに決めた', line: `昇級が決まったよ、おめでとう！ 来期は${CLASS_LABELS[upper]}だね。` }
-        : { kind: 'promote', weight: 'big', seal: '一位', title: 'プレーオフ以上が決まった！', sub: '名人戦まで、あと少し', line: 'A級の1位が決まったよ！ 名人戦が見えてきたね。' };
+        ? { kind: 'promote', weight: 'big', seal: '昇級', title: `${CLASS_LABELS[upper]}へ昇級！`, sub: '最終局を待たずに決めた', line: `昇級決定おめでとう！ 来期は${CLASS_LABELS[upper]}の舞台だよ！` }
+        : { kind: 'promote', weight: 'big', seal: '一位', title: 'プレーオフ以上が決まった！', sub: '名人戦まで、あと少し', line: 'A級1位が決まったよ！ 名人戦まであと一歩だね！' };
     }
     if (now === 'self' && before === 'others') {
       const target = season.cls === 'A' ? '名人挑戦' : '昇級';
-      return { kind: 'self', weight: 'mid', seal: '自力', title: '自力に戻った！', sub: `残りを全部勝てば${target}`, line: `これで自力だよ。残りを全部勝てば${target}！` };
+      return { kind: 'self', weight: 'mid', seal: '自力', title: '自力に戻った！', sub: `残りを全部勝てば${target}`, line: `自力に戻ったよ！ 残り全部勝てば${target}だね！` };
     }
   }
   if (season.players?.[game.opponentId]?.story === HANANE) {
-    return { kind: 'rival', weight: 'mid', seal: '突破', title: 'ライバルに勝った！', sub: game.label ?? '', line: '羽音さんに勝ったね！ 次の一局も、この調子でいこう。' };
+    return { kind: 'rival', weight: 'mid', seal: '突破', title: 'ライバルに勝った！', sub: game.label ?? '', line: '羽音さんに勝ったよ！ この勢いで次の一局もいこう！' };
   }
   return null;
 }

@@ -38,7 +38,7 @@ describe('振り返りの台本', () => {
     const quiz = review.steps.get(2)?.quiz;
     expect(quiz?.type).toBe('losing');
     expect(quiz?.question).toContain('敗着');
-    expect(quiz?.question).toContain('他の手は無かったかな');
+    expect(quiz?.question).toContain('ほかにいい手はなかったかな');
     expect(quiz?.bestMove).toBe('best2');
     expect(review.steps.get(3)?.comment).toContain('敗着');
   });
@@ -48,7 +48,7 @@ describe('振り返りの台本', () => {
     const review = buildGuidedReview(points, { playerColor: 'black', winner: 'black', moves: movesOf(4) });
     const quiz = review.steps.get(2)?.quiz;
     expect(quiz?.type).toBe('mate');
-    expect(quiz?.question).toBe('ここに5手詰めがあったね。詰ませてみよう！');
+    expect(quiz?.question).toBe('ここに5手詰めがあったよ！ 詰ませてみよう！');
   });
 
   test('最善手で詰ませたなら詰みの見逃しにしない', () => {
@@ -64,7 +64,7 @@ describe('振り返りの台本', () => {
     ];
     const review = buildGuidedReview(points, { playerColor: 'black', winner: 'black', moves: movesOf(5) });
     expect(review.decisivePly).toBe(3);
-    expect(review.steps.get(3)).toMatchObject({ comment: 'この手が勝負の決め手になったね！', pause: true });
+    expect(review.steps.get(3)).toMatchObject({ comment: 'この一手が勝負の決め手だったよ！', pause: true });
   });
 
   test('相手の手では考えさせず、説明だけする', () => {
@@ -74,7 +74,7 @@ describe('振り返りの台本', () => {
     const review = buildGuidedReview(points, { playerColor: 'black', winner: 'black', moves: movesOf(3) });
     expect(review.steps.get(1)?.quiz).toBeUndefined();
     expect(review.steps.get(2)).toMatchObject({ pause: true });
-    expect(review.steps.get(2)?.comment).toContain('相手のこの手が敗着');
+    expect(review.steps.get(2)?.comment).toContain('相手のここが敗着');
   });
 
   test('考えさせる局面は上限までに絞り、敗着は必ず残す', () => {
@@ -103,8 +103,8 @@ describe('振り返りの台本', () => {
   });
 
   test('最後の一言', () => {
-    expect(guidedReviewSummary({ quizCount: 0 })).toContain('いい将棋');
-    expect(guidedReviewSummary({ quizCount: 3, solved: 1 })).toContain('3問のうち、1問');
+    expect(guidedReviewSummary({ quizCount: 0 })).toContain('ナイス対局');
+    expect(guidedReviewSummary({ quizCount: 3, solved: 1 })).toContain('3問のうち1問');
   });
 });
 
@@ -142,32 +142,32 @@ describe('CPUが間違えた理由(13-4)', () => {
   );
 
   test('駒をタダで取られる形にした手に、気づかなかった当たりの理由を足す', () => {
-    expect(reviewWith({}).steps.get(1)?.comment).toBe('相手の金がタダで取れる形になったよ！');
-    expect(reviewWith({ 1: [hanging] }).steps.get(1)?.comment).toBe('相手の金がタダで取れる形になったよ！相手は、遠くの飛車の利きに気づかなかったみたい。');
+    expect(reviewWith({}).steps.get(1)?.comment).toBe('相手の金がタダ取りできる形になったよ！');
+    expect(reviewWith({ 1: [hanging] }).steps.get(1)?.comment).toBe('相手の金がタダ取りできる形になったよ！遠くの飛車の利きに気づかなかったみたいだよ！');
     // 記録の升が盤の事実と合わなければ、言わない。
-    expect(reviewWith({ 1: [{ ...hanging, square: '5h' }] }).steps.get(1)?.comment).toBe('相手の金がタダで取れる形になったよ！');
+    expect(reviewWith({ 1: [{ ...hanging, square: '5h' }] }).steps.get(1)?.comment).toBe('相手の金がタダ取りできる形になったよ！');
   });
 
   test('見えにくさごとの言い方', () => {
     const info = { leftFree: { square: '4h', name: '金' } };
-    expect(oversightReason(info, null, [{ ...hanging, hard: ['away'] }])).toBe('相手は、離れた場所の金の当たりに気づかなかったみたい。');
-    expect(oversightReason(info, null, [{ ...hanging, hard: [] }])).toBe('相手は、金の当たりに気づかなかったみたい。');
-    expect(oversightReason({ allowedMate: true }, null, [{ kind: 'mate', plies: 7 }])).toBe('相手は、詰みの筋に気づかなかったみたい。');
-    expect(oversightReason({ missedMate: 7 }, null, [{ kind: 'own-mate', plies: 7 }])).toBe('長い詰みは、相手にも見えにくかったみたい。');
+    expect(oversightReason(info, null, [{ ...hanging, hard: ['away'] }])).toBe('離れた所の金の当たりに気づかなかったみたい！');
+    expect(oversightReason(info, null, [{ ...hanging, hard: [] }])).toBe('相手は金の当たりに気づかなかったみたい！');
+    expect(oversightReason({ allowedMate: true }, null, [{ kind: 'mate', plies: 7 }])).toBe('相手は詰み筋に気づかなかったみたいだよ！');
+    expect(oversightReason({ missedMate: 7 }, null, [{ kind: 'own-mate', plies: 7 }])).toBe('長い詰みは相手にも見えにくかったみたいだね！');
     // 短い詰みの見逃しは、見逃しの一言で足りる。
     expect(oversightReason({ missedMate: 3 }, null, [{ kind: 'own-mate', plies: 3 }])).toBe('');
     const previous = { leftFree: { square: '5e', name: '銀' } };
-    expect(oversightReason({ tookFree: null }, previous, [{ kind: 'free', square: '5e', piece: 'S', hard: ['back'] }])).toBe('後ろに下がって取る手は、見えにくいんだ。');
+    expect(oversightReason({ tookFree: null }, previous, [{ kind: 'free', square: '5e', piece: 'S', hard: ['back'] }])).toBe('後ろに下がって取る手は見落としやすいんだよね！');
     expect(oversightReason({ tookFree: null }, previous, [{ kind: 'free', square: '5e', piece: 'S', hard: [] }])).toBe('');
   });
 
   test('大会の相手なら、その間違いに当たる能力が低いとき(D以下)だけ、ランクを添える', () => {
     const info = { leftFree: { square: '4h', name: '金' } };
     const low = { name: '中村', ranks: { vision: 'D', defense: 'B', attack: 'E' } };
-    expect(oversightReason(info, null, [hanging], low)).toBe('相手は、遠くの飛車の利きに気づかなかったみたい。中村さんは視野がDだからね。');
-    expect(oversightReason({ allowedMate: true }, null, [{ kind: 'mate', plies: 7 }], low)).toBe('相手は、詰みの筋に気づかなかったみたい。');
-    expect(oversightReason({ missedMate: 7 }, null, [{ kind: 'own-mate', plies: 7 }], low)).toBe('長い詰みは、相手にも見えにくかったみたい。中村さんは寄せがEだからね。');
-    expect(oversightReason(info, null, [hanging], { name: '中村', ranks: { vision: 'C' } })).toBe('相手は、遠くの飛車の利きに気づかなかったみたい。');
+    expect(oversightReason(info, null, [hanging], low)).toBe('遠くの飛車の利きに気づかなかったみたいだよ！中村さんは視野がDなんだよね！');
+    expect(oversightReason({ allowedMate: true }, null, [{ kind: 'mate', plies: 7 }], low)).toBe('相手は詰み筋に気づかなかったみたいだよ！');
+    expect(oversightReason({ missedMate: 7 }, null, [{ kind: 'own-mate', plies: 7 }], low)).toBe('長い詰みは相手にも見えにくかったみたいだね！中村さんは寄せがEなんだよね！');
+    expect(oversightReason(info, null, [hanging], { name: '中村', ranks: { vision: 'C' } })).toBe('遠くの飛車の利きに気づかなかったみたいだよ！');
   });
 
   test('保存から戻す記録は、形をそろえ、待ったで戻した手を捨てる', () => {

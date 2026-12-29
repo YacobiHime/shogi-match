@@ -112,7 +112,7 @@ function planFor(plans, color) {
 export function buildFormationStart({ black = null, white = null, maxPlies = 200 } = {}) {
   const plans = { black, white };
   if (!planFor(plans, "black") && !planFor(plans, "white")) {
-    return { ok: false, message: "完成させる戦法か囲いを選んでね。" };
+    return { ok: false, message: "完成させたい戦法か囲いを選んでね！" };
   }
   const record = createGameRecord(STANDARD_START_SFEN);
   const moveHistory = [];
@@ -190,7 +190,7 @@ export function buildFormationStart({ black = null, white = null, maxPlies = 200
     if (planFor(plans, color) && !complete(color)) {
       const interruption = openingPlanInterruption(options(color, legalMoves));
       if (interruption) {
-        return { ok: false, message: `${color === "black" ? "先手" : "後手"}の作戦を完成できない組み合わせだよ。${interruption.message}` };
+        return { ok: false, message: `${color === "black" ? "先手" : "後手"}の作戦が完成できない組み合わせだよ！ ${interruption.message}` };
       }
       usi = nextOpeningPlanMove(options(color, legalMoves))?.usi;
     }
@@ -201,12 +201,12 @@ export function buildFormationStart({ black = null, white = null, maxPlies = 200
     const destination = usi && /^[1-9][a-i][1-9][a-i]/.test(usi) ? usi.slice(2, 4) : "";
     const captures = Boolean(destination && parseSfenBoard(record.position.sfen).get(destination));
     if (!usi || !appendUsiMove(record, usi)) {
-      return { ok: false, message: "この組み合わせでは完成形まで指し進められなかったよ。" };
+      return { ok: false, message: "この組み合わせは完成形まで進められなかったよ！" };
     }
     lastCaptureSquare = captures ? destination : "";
     moveHistory.push(usi);
   }
-  return { ok: false, message: "この組み合わせでは完成形まで指し進められなかったよ。" };
+  return { ok: false, message: "この組み合わせは完成形まで進められなかったよ！" };
 }
 
 /** 盤上の各升に利いている先手・後手の駒数を返す。 */

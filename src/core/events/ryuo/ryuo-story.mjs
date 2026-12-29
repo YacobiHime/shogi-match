@@ -236,14 +236,14 @@ export function hananeGrudgeBonus(member, vsUser) {
  * 勝敗と対戦歴だけで選ぶので、個別の指し手・読み筋・研究内容を決めつけない。
  */
 export const HANANE_LINES = Object.freeze({
-  first: ['天鷺羽音。はじめまして、よろしく。', 'はじめまして、天鷺羽音。君と指すの、楽しみにしてたよ。'],
-  againAhead: ['また当たったね。今日もよろしく。', '今日も、勝つつもりで来たよ。'],
-  againGrudge: ['前に負けたの、忘れてないよ。今日は勝つから。', 'また指せるね。今度は、私が勝つよ。'],
-  won: ['ありがとう。また指そう。', '今日は私の勝ちだね。次も、いい将棋にしよう。'],
-  firstLoss: ['私の負け。……へえ、君、強いんだね。この対局、忘れないよ。次は勝つから。'],
-  lost: ['私の負け。……なるほど、そういうことか。もう一回、考え直さないと。', '悔しいけど、今日は君の勝ち。また指してくれる？'],
-  champion: ['ここまで来たんだね。……私も、すぐ追いつくから。'],
-  father: ['父さんと指すと、いつも考えさせられる。簡単には勝たせてくれないよ。'],
+  first: ['天鷺羽音。はじめまして。……よろしくね。', 'はじめまして、羽音だよ。どんな将棋を指すのかな。'],
+  againAhead: ['あ、また当たったんだ。よろしく。', '今日も手は抜かないよ。'],
+  againGrudge: ['この前の借り、覚えてるからね。今日は勝つよ。', '待ってたんだ。次は負けないよ。'],
+  won: ['ありがとう。……面白かったよ。', '今日は私の勝ちかな。また当たったら指そうね。'],
+  firstLoss: ['……私の負け。へえ、けっこうやるんだね。この一局、覚えておくよ。'],
+  lost: ['私の負け。……そっか、そこを見落としてたんだ。帰って並べ直さなきゃ。', '負けか……ちょっと悔しいな。また指そうね。'],
+  champion: ['へえ、そこまで行ったんだ。……待ってて、すぐ追いつくから。'],
+  father: ['父さんの将棋は、ちょっと読めないところがあるんだ。簡単には勝てないよ。'],
 });
 
 const pick = (lines, count) => lines[Math.abs(count) % lines.length];
@@ -330,10 +330,10 @@ export function yoshihikoIntro({ held = [], totalTitles = 0 } = {}) {
  */
 export function hananeCoachIntro(vsUser, standing = {}) {
   if (!vsUser || !(vsUser.wins + vsUser.losses)) {
-    return `次の相手は天鷺羽音さん。天鷺善彦さんの娘で、${hananeStanding(standing)}だよ。読みがすごく深くて、力戦でも崩れない。終盤ほど強くなるから、序盤のうちにリードを取ろう。`;
+    return `次は天鷺羽音さん！ 天鷺善彦さんの娘で、${hananeStanding(standing)}だよ。終盤の読みがすごく鋭いから、序盤で主導権を握っておきたいね。`;
   }
-  if (typeof vsUser.lastWin === 'boolean' ? vsUser.lastWin : vsUser.wins > 0) return '羽音さん、前の負けが悔しかったみたい。今日も本気で来るよ。序盤でリードを取って、終盤は1手ずつ確かめよう。';
-  return 'また羽音さんだね。終盤の正確さは折り紙つき。勝負は序盤だよ。';
+  if (typeof vsUser.lastWin === 'boolean' ? vsUser.lastWin : vsUser.wins > 0) return '羽音さん、前の負けを覚えてるみたい。今日は本気でぶつかってくるよ。序盤で差をつけて、終盤は丁寧に指そう！';
+  return 'また羽音さんとの勝負だね！ 終盤の鋭さは本物だから、序盤から攻めていこう！';
 }
 
 /**
@@ -343,6 +343,6 @@ export function hananeCoachIntro(vsUser, standing = {}) {
  */
 export function yoshihikoCoachIntro(metHanane, held = []) {
   const crown = held.length ? `${crownText(held)}の` : '';
-  const lines = `${crown}天鷺善彦さんは、羽音さんのお父さん。史上最強って言われる人だよ。形勢判断と読みに穴がなくて、劣勢からでもひっくり返してくる。最後まで気をゆるめないで。`;
-  return metHanane ? `${lines}羽音さんは「${HANANE_LINES.father[0]}」って言ってた。` : lines;
+  const lines = `${crown}天鷺善彦さんは羽音さんのお父さんで、史上最強と言われる棋士だよ。読みに隙がなくて、苦しくても粘り強いんだ。最後の一手まで集中していこう！`;
+  return metHanane ? `${lines}羽音さんも「${HANANE_LINES.father[0]}」って言ってたよ。` : lines;
 }

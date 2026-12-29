@@ -25,17 +25,17 @@ import {
  * 並びは判定の順(先に当たった形の名前にする)。
  */
 export const TESUJI_SHAPES = Object.freeze([
-  Object.freeze({ id: 'knight-fork', name: 'ふんどしの桂', family: 'gain', dex: 'tesuji', hint: '桂馬で2枚の駒を同時にねらう、両取りの形だよ！' }),
-  Object.freeze({ id: 'waruuchi', name: '割り打ちの銀', family: 'gain', dex: 'glossary', hint: '銀を斜め後ろの利きで、2枚の駒の両取りにする手筋だよ！' }),
-  Object.freeze({ id: 'rook-cross-fork', name: '十字飛車', family: 'gain', dex: 'tesuji', hint: '飛車は縦と横の十字に利くから、両取りをかけやすいよ！' }),
-  Object.freeze({ id: 'ote-bisha', name: '王手飛車', family: 'gain', dex: 'glossary', hint: '王手と飛車取りを同時にかける、強烈な両取りだよ！' }),
-  Object.freeze({ id: 'ryodori', name: '両取り', family: 'gain', dex: 'glossary', hint: '1つの手で、相手の駒2枚を同時にねらうことだよ！' }),
-  Object.freeze({ id: 'dengaku', name: '田楽刺し', family: 'gain', dex: 'tesuji', hint: 'まっすぐ並んだ2枚の駒を、香や飛車・角で串刺しにする手筋だよ！' }),
-  Object.freeze({ id: 'focal-pawn', name: '焦点の歩', family: 'gain', dex: 'tesuji', hint: '相手の駒の利きが集まるマスに歩を打つと、好手になりやすいよ！' }),
-  Object.freeze({ id: 'tapping-pawn', name: '叩きの歩', family: 'gain', dex: 'tesuji', hint: '相手の駒の頭に歩を打って、動かしたり取らせたりする手筋だよ！' }),
-  Object.freeze({ id: 'edge-king-edge-pawn', name: '端玉には端歩', family: 'yose', dex: 'tesuji', hint: '端に逃げた玉には、端の歩を突いて攻めよう！' }),
+  Object.freeze({ id: 'knight-fork', name: 'ふんどしの桂', family: 'gain', dex: 'tesuji', hint: '桂馬で2枚の駒をいっぺんに狙う、爽快な両取りだよ！' }),
+  Object.freeze({ id: 'waruuchi', name: '割り打ちの銀', family: 'gain', dex: 'glossary', hint: '銀の斜め後ろの利きで2枚の駒を両取りにする手筋だよ！' }),
+  Object.freeze({ id: 'rook-cross-fork', name: '十字飛車', family: 'gain', dex: 'tesuji', hint: '飛車は縦横に十字で利くから、両取りが決めやすいよ！' }),
+  Object.freeze({ id: 'ote-bisha', name: '王手飛車', family: 'gain', dex: 'glossary', hint: '王手と飛車取りを同時に決める、強烈な両取りだよ！' }),
+  Object.freeze({ id: 'ryodori', name: '両取り', family: 'gain', dex: 'glossary', hint: '1手で相手の駒2枚を同時に狙う手筋だよ！' }),
+  Object.freeze({ id: 'dengaku', name: '田楽刺し', family: 'gain', dex: 'tesuji', hint: '一直線に並んだ2枚の駒を、香・飛・角で串刺しにするよ！' }),
+  Object.freeze({ id: 'focal-pawn', name: '焦点の歩', family: 'gain', dex: 'tesuji', hint: '相手の利きが集まるマスに歩を打つと、鋭い好手になりやすいよ！' }),
+  Object.freeze({ id: 'tapping-pawn', name: '叩きの歩', family: 'gain', dex: 'tesuji', hint: '相手の駒の頭に歩を叩いて、形を崩す手筋だよ！' }),
+  Object.freeze({ id: 'edge-king-edge-pawn', name: '端玉には端歩', family: 'yose', dex: 'tesuji', hint: '端に逃げた玉には端の歩を突いて迫ろう！' }),
   Object.freeze({ id: 'belly-silver', name: '腹銀', family: 'yose', dex: 'tesuji', hint: '玉の真横（腹）に銀を打って、逃げ道をふさぐ手筋だよ！' }),
-  Object.freeze({ id: 'one-gap-dragon', name: '一間竜', family: 'yose', dex: 'tesuji', hint: '玉と竜の間を1マスあけた「一間竜」は、とっても強い形だよ！' }),
+  Object.freeze({ id: 'one-gap-dragon', name: '一間竜', family: 'yose', dex: 'tesuji', hint: '玉と竜の間を1マスあけた「一間竜」は、とびきり強い形だよ！' }),
 ]);
 
 /** idから形の情報。 */

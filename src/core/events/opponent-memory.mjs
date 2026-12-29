@@ -322,7 +322,7 @@ const formText = (research) => `${research.sameSeries && research.gameNo ? `第$
 /** 札の1行。研究してくるなら研究、なければ前の感想戦の覚え書き。どちらもなければ空。 @param {any} pending @param {OpponentMemory} memory */
 export function memoryTip(pending, memory) {
   const research = repairResearch(pending?.research);
-  if (research) return `${formText(research)}を研究してきたらしい`;
+  if (research) return `${formText(research)}を研究してきたみたい！`;
   const lesson = memory[pending?.opponentId]?.lesson;
   return lesson ? `前の感想戦: ${lesson.text}` : '';
 }
@@ -334,12 +334,12 @@ export const researchChip = (pending) => {
 };
 
 /** 対局の始めの一言の頭。 @param {Research} research */
-export const researchOpening = (/** @type {Research} */ research) => `${formText(research)}を研究してきたみたい。`;
+export const researchOpening = (/** @type {Research} */ research) => `${formText(research)}を研究してきたみたいだよ！`;
 
 /** 判定が決まったときの、対局中の一言。鍵は助言の順番待ちの「作戦の話」の重さ。 @param {Research} research @param {Verdict} verdict */
 export const verdictAdvice = (research, verdict) => (verdict.kind === 'hit'
-  ? { key: 'strategy-research-hit', text: `やっぱり、${verdict.form}を研究してきたね。序盤はあわてずいこう` }
-  : { key: 'strategy-research-miss', text: `${research.form}の研究、外したね！ 相手は考え直してるみたい` });
+  ? { key: 'strategy-research-hit', text: `やっぱり${verdict.form}を研究してきたね！ 序盤は慌てずいこう！` }
+  : { key: 'strategy-research-miss', text: `${research.form}の研究を外したよ！ 相手も考え直してるみたい！` });
 
 /** 結果の窓の1行。出すことがなければnull。 @param {Research | null} research @param {Verdict | null} verdict @param {boolean} win */
 export function researchResult(research, verdict, win) {
@@ -347,7 +347,7 @@ export function researchResult(research, verdict, win) {
   if (verdict.kind === 'hit') {
     return win
       ? { title: '研究を破った', text: `${verdict.form}で、用意ごと` }
-      : { title: '相手の用意', text: `${verdict.form}を研究されていた。次は形を変えてみる手もあるよ` };
+      : { title: '相手の用意', text: `${verdict.form}を研究されてたね。次は形を変える手もあるよ！` };
   }
   return win ? { title: '研究を外した', text: `${research.form}の用意を空振りにした` } : null;
 }

@@ -37,7 +37,7 @@ describe("礼とひとこと", () => {
     expect(greeting.opened.value).toBe(false);
     expect(greeting.line.value).toMatchObject({ from: "you", name: "あなた", text: "「よろしくお願いします」" });
     vi.advanceTimersByTime(GREETING_MS.mine);
-    expect(greeting.line.value).toMatchObject({ from: "reply", name: "岡本", text: "「はい。手加減はしませんよ」" });
+    expect(greeting.line.value).toMatchObject({ from: "reply", name: "岡本", text: "「はい、今日も手は抜きませんよ」" });
     vi.advanceTimersByTime(GREETING_MS.reply);
     expect(greeting.line.value).toBeNull();
     expect(changed).toHaveBeenCalledTimes(1);
@@ -84,11 +84,11 @@ describe("礼とひとこと", () => {
     expect(greeting.opened.value).toBe(false);
     expect(greeting.ending.value).toEqual({ mine: "あなた「参りました」", text: "岡本「ありがとうございました」", done: false });
     greeting.giveThanks();
-    expect(greeting.ending.value).toEqual({ mine: "あなた「ありがとうございました」", text: "岡本「またやりましょう。次も攻めます」", done: true });
+    expect(greeting.ending.value).toEqual({ mine: "あなた「ありがとうございました」", text: "岡本「また指しましょう。次も攻めます」", done: true });
     // 終局のまま読み直しても、お礼は済んだまま。
     const saved = JSON.parse(JSON.stringify(greeting.snapshot()));
     greeting.restore(saved, ply.value);
-    expect(greeting.ending.value).toMatchObject({ text: "岡本「またやりましょう。次も攻めます」", done: true });
+    expect(greeting.ending.value).toMatchObject({ text: "岡本「また指しましょう。次も攻めます」", done: true });
   });
 
   it("ペア将棋は、始めの礼を2人が並んで返し、「いい手」は相棒が返す", async () => {
@@ -101,7 +101,7 @@ describe("礼とひとこと", () => {
     greeting.press();
     greeting.say("mate");
     vi.advanceTimersByTime(GREETING_MS.mine);
-    expect(greeting.line.value).toMatchObject({ name: "百花", text: "「やったあ！ あゆむさんにほめられた！」" });
+    expect(greeting.line.value).toMatchObject({ name: "百花", text: "「やったー！ あゆむさんにほめられた！」" });
   });
 
   it("次の対局では、また始めの礼から", async () => {

@@ -4,44 +4,44 @@
 
 export const HALL_GUEST_LINES = Object.freeze({
   'a-sora': Object.freeze({
-    own: Object.freeze(['やっぱり、ここは攻めだよね', '玉に近いほうだと思った']),
-    hit: Object.freeze(['攻めたい気持ち、がまんしてよかった', 'お、当たった']),
-    miss: Object.freeze(['攻めたかったなあ', '次も玉をねらいます']),
+    own: Object.freeze(['やっぱりここは攻めだよね！', '玉に近い手だと思ったんだ']),
+    hit: Object.freeze(['攻めたい気持ちをこらえてよかった！', 'おっ、当たったよ！']),
+    miss: Object.freeze(['攻めたかったのになあ', '次こそ玉をねらうぞ']),
   }),
   'a-riku': Object.freeze({
-    own: Object.freeze(['取れる駒は、まず取る', 'ほら、取ったでしょ']),
-    hit: Object.freeze(['今のは取らないほうだと思った', '当たった、当たった']),
-    miss: Object.freeze(['取らないんだ……', '取りたくなるんだけどな']),
+    own: Object.freeze(['取れる駒はまず取るんだよ', 'ほらね、取ったでしょ']),
+    hit: Object.freeze(['ここは取らない手だと思ったんだ', 'やった、当たったよ']),
+    miss: Object.freeze(['えっ、取らないんだ……', 'つい取りたくなるんだけどな']),
   }),
   'a-yui': Object.freeze({
-    own: Object.freeze(['読みどおりでした', 'ここはこの一手だと思います']),
-    hit: Object.freeze(['読みどおりでした', '本筋の手ですね']),
-    miss: Object.freeze(['そんな手があるんですね', '帰ったら並べ直します']),
+    own: Object.freeze(['読みどおりの一手でした', 'ここはこの手しかないと思いました']),
+    hit: Object.freeze(['読みどおりでしたね', 'やっぱり本筋の手ですね']),
+    miss: Object.freeze(['そんな手があったんですね', '帰って棋譜を並べ直します']),
   }),
   'a-takumi': Object.freeze({
-    own: Object.freeze(['前に出る手が好きなんだ', '行けると思ったら行く']),
-    hit: Object.freeze(['たまには引いて考えました', '当たった、うれしい']),
-    miss: Object.freeze(['前に行くと思ったのにな', '次も前に出ます']),
+    own: Object.freeze(['前に出る手が好きなんだよね', '行けそうなら行くしかない！']),
+    hit: Object.freeze(['たまには引いて考えてみたんだ', '当たった、うれしいな']),
+    miss: Object.freeze(['前に出ると思ったのになあ', '次も前向きに読むぞ']),
   }),
   'a-okajima': Object.freeze({
-    own: Object.freeze(['大駒は動いてこそだよ', '飛車と角を見ていれば分かる']),
-    hit: Object.freeze(['道場に40年通ったかいがあった', '小駒も見てるんだよ、これでも']),
-    miss: Object.freeze(['大駒が泣いてるよ', 'いやあ、プロは違うね']),
+    own: Object.freeze(['大駒は動かしてナンボだよ', '飛車と角を見てりゃ分かるんだ']),
+    hit: Object.freeze(['道場に40年通ったかいがあったよ', '小駒もちゃんと見てるんだよ']),
+    miss: Object.freeze(['大駒が泣いてるぞ', 'いやあ、プロの目は違うね']),
   }),
   'a-midori': Object.freeze({
-    own: Object.freeze(['まず玉のまわりを固めないとね', 'あわてない、あわてない']),
-    hit: Object.freeze(['サークルのみんなに自慢しなくちゃ', '今日はさえてるわ']),
-    miss: Object.freeze(['あら、強気なのね', '私なら一回受けておくわ']),
+    own: Object.freeze(['まず玉の周りを固めないとね', '慌てない、慌てない']),
+    hit: Object.freeze(['サークルのみんなに自慢しようっと', '今日はなんだか冴えてるわ']),
+    miss: Object.freeze(['あら、ずいぶん強気なのね', '私なら一手受けておくわ']),
   }),
   'a-sugimoto': Object.freeze({
-    own: Object.freeze(['持ち駒は打つためにある', '詰将棋で鍛えた手です']),
-    hit: Object.freeze(['盤の駒も使わないとね', '詰将棋より先に解けました']),
-    miss: Object.freeze(['打ちたくなるのは、くせですね', 'まだ温存ですか']),
+    own: Object.freeze(['持ち駒は打ってこそ活きますよ', '詰将棋で鍛えた手です']),
+    hit: Object.freeze(['盤上の駒も使わないとね', '詰将棋より早く見えました']),
+    miss: Object.freeze(['すぐ打ちたくなるのは癖ですね', 'まだ温存するんですね']),
   }),
   'a-noguchi': Object.freeze({
-    own: Object.freeze(['歩の使い方が、いちばん大事なの', '教室でも、いつも歩から教えるのよ']),
-    hit: Object.freeze(['生徒さんにも話してあげましょう', 'あら、当たったわ']),
-    miss: Object.freeze(['歩では間に合わなかったのね', '次の教室の宿題にするわ']),
+    own: Object.freeze(['歩の使い方がいちばん大切なのよ', '教室でもいつも歩から教えるの']),
+    hit: Object.freeze(['生徒さんにも話してあげなくちゃ', 'あら、当たったわね']),
+    miss: Object.freeze(['歩では間に合わなかったのね', '今度の教室の宿題にしましょう']),
   }),
 });
 
@@ -56,7 +56,7 @@ export const HALL_DRAW_TEXT = Object.freeze({
 
 /** 色紙が当たったときの、やこび姫の一言。perfectは3問とも当てたとき。 */
 export const SHIKISHI_LINES = Object.freeze({
-  perfect: '3問とも当てちゃった！ 抽選なしで、あなたの色紙だよ！',
-  draw: '抽選で、あなたに決まったよ！',
-  only: '当てたのは、あなただけ！ 色紙をもらえるよ！',
+  perfect: '3問ぜんぶ当てちゃった！ 抽選なしで色紙ゲットだよ！',
+  draw: 'やったね、抽選であなたに決まったよ！',
+  only: '当てたのはあなただけ！ 色紙をもらえるよ！',
 });

@@ -32,8 +32,8 @@ describe('相手の表情と一言', () => {
     expect(opponentVoice({ character: { attack: 0.7 }, disciple: { ichimonId: '1' } })).toBe('disciple');
     expect(opponentLine('start', { disciple: { ichimonId: '1' } })).toMatch(/^先生/);
     expect(opponentVoice({ story: HANANE, character: { attack: 0.7 } })).toBe('hanane');
-    expect(opponentLine('start', { character: { attack: 0.7 } })).toBe('よろしくお願いします。今日も攻めますよ');
-    expect(opponentLine('loss', { story: HANANE })).toBe('私の負け。……悔しいけど');
+    expect(opponentLine('start', { character: { attack: 0.7 } })).toBe('お願いします。今日は攻めていきますよ');
+    expect(opponentLine('loss', { story: HANANE })).toBe('私の負け。……ちょっと悔しいな');
     // 羽音は敬語を使わない。
     for (const moment of ['start', 'ahead', 'behind', 'win', 'loss']) expect(opponentLine(moment, { story: HANANE })).not.toMatch(/です|ます|ました|ません|ございます|お願い/);
     // 善彦は、中継の解説と同じ口調(「まあ」「あの」「あぁ～」をはさむ。大物ぶった言い方をしない。42章)。
@@ -60,7 +60,7 @@ describe('特殊能力の札', () => {
       .toEqual({ id: 'comeback', tier: 'gold', text: '中村さんの『逆転の名手』！', coach: '' });
     expect(traitCard({ kind: 'mate', traits: ['tsume'] }, { character })).toMatchObject({ tier: 'blue', text: '詰将棋がとても得意！' });
     expect(traitCard({ kind: 'oversight', traits: ['endgame-collapse'] }, { character }))
-      .toMatchObject({ tier: 'red', text: '頓死の癖が出た！', coach: 'チャンスだよ！ 相手の玉に詰みがないか探そう！' });
+      .toMatchObject({ tier: 'red', text: '頓死の癖が出た！', coach: '今がチャンス！ 相手の玉、詰まないか見てみよう！' });
   });
   it('出ていない・出した・持っていない特殊能力は札にしない', () => {
     expect(traitCard({ kind: 'style', traits: ['tsume'] }, { character })).toBeNull();
@@ -79,7 +79,7 @@ describe('ほかの対局の速報', () => {
     // 推しにした棋士の試合は、いちばん先に出る。
     const winnerId = plain.at(-1).key.split('-')[1];
     const withOshi = roundNews({ event: 'ryuo', season, oshiId: winnerId });
-    expect(withOshi[0]).toMatchObject({ tone: 'oshi', text: `速報：推しの${season.players[winnerId].name}さん、勝ち！` });
+    expect(withOshi[0]).toMatchObject({ tone: 'oshi', text: `速報：推しの${season.players[winnerId].name}さんが勝ったよ！` });
     // プレイヤーは速報に出ない。
     for (const item of withOshi) expect(item.key).not.toContain(USER_ID);
   });
@@ -114,9 +114,9 @@ describe('中継(勝率と控室)', () => {
     expect(roomComment({ ply: 0, winRate: 0.5, weight: 'big' })?.key).toBe('room-opening');
     expect(roomComment({ ply: 0, winRate: 0.5, weight: 'plain' })).toBeNull();
     expect(roomComment({ ply: 20, winRate: 0.35, previousWinRate: 0.5, lastMoveText: '△4五歩' }))
-      .toEqual({ key: 'room-sharp', text: '控室：今の△4五歩は鋭い一手と話題に' });
-    expect(roomComment({ ply: 20, winRate: 0.65, previousWinRate: 0.5, lastMoverIsPlayer: true })?.text).toBe('控室：今の一手で、控室がどよめいています！');
-    expect(roomComment({ ply: 85, winRate: 0.62, previousWinRate: 0.6 })?.text).toBe('控室：いよいよ終盤戦。勝率はあなた62%です');
+      .toEqual({ key: 'room-sharp', text: '控室：今の△4五歩は鋭い手だと評判です' });
+    expect(roomComment({ ply: 20, winRate: 0.65, previousWinRate: 0.5, lastMoverIsPlayer: true })?.text).toBe('控室：今の手で控室が大きく湧いています！');
+    expect(roomComment({ ply: 85, winRate: 0.62, previousWinRate: 0.6 })?.text).toBe('控室：終盤戦に入りました。勝率はあなた62%です');
     expect(roomComment({ ply: 31, winRate: 0.5, previousWinRate: 0.5 })?.key).toBe('room-middle');
     expect(roomComment({ ply: 31, winRate: 0.5, previousWinRate: 0.5, said: ['room-middle'] })).toBeNull();
     expect(roomComment({ ply: 50, winRate: 0.5, said: ['a', 'b', 'c', 'd', 'e'] })).toBeNull();

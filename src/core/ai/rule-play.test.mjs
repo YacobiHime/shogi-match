@@ -77,7 +77,7 @@ describe('心得を本局で使う(52-3のK4)', () => {
     const tally = noteRuleGame(book, entries);
     expect(tally).toEqual({ used: 1, hits: 1, changed: 1, backfired: 1, milestone: null });
     expect(ruleRows(book)[0]).toMatchObject({ used: 1, hits: 1, backfired: 1 });
-    expect(thoughtLine(entries[0])).toBe('心得どおりに指します');
+    expect(thoughtLine(entries[0])).toBe('心得どおりに指してみます');
     const note = ruleNote(entries, 1, book.rules, ruleText, { start: S });
     expect(note?.backfire).toBe(true);
     expect(note?.text).toContain('心得が裏目に');

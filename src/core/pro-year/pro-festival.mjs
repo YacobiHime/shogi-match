@@ -161,51 +161,51 @@ export const REACTIONS = Object.freeze({
 /** 司会の質問と、3つの答え(会場の反応・羽音の返し)。 */
 export const TALK_QUESTIONS = Object.freeze([
   {
-    q: 'プロになって、いちばん変わったことは何ですか？',
+    q: 'プロになってから、いちばん変わったことは何ですか？',
     answers: [
-      { text: '朝ごはんを食べるようになりました', reaction: 'laugh', hanane: 'へえ、前は食べてなかったんだ。', face: 'smile' },
-      { text: '一局の重さです。負けると、次の日まで考えます', reaction: 'applause', hanane: '分かる。私も、そういう日はずっと盤の前にいる。', face: 'neutral' },
-      { text: '羽音さんに勝つことしか考えていません', reaction: 'stir', hanane: '……それ、ここで言うこと？ まぁ、受けて立つけど。', face: 'gentle' },
+      { text: '朝ごはんを食べるようになりました', reaction: 'laugh', hanane: 'へえ、今まで食べてなかったんだ。', face: 'smile' },
+      { text: '一局の重さです。負けると、次の日まで考えます', reaction: 'applause', hanane: '分かるよ。私も負けた日は、ずっと盤を思い返してる。', face: 'neutral' },
+      { text: '羽音さんに勝つことしか考えていません', reaction: 'stir', hanane: '……ここで言うことかな、それ。まあ、受けて立つよ。', face: 'gentle' },
     ],
   },
   {
-    q: 'お休みの日は、何をしていますか？',
+    q: 'オフの日は、どんなふうに過ごしていますか？',
     answers: [
-      { text: '詰将棋を解いています', reaction: 'applause', hanane: '休みの日まで。君らしいね。', face: 'smile' },
-      { text: 'ひたすら寝ています', reaction: 'laugh', hanane: 'それも大事でしょ。頭は寝てるあいだに整理されるから。', face: 'gentle' },
-      { text: '羽音さんと研究会です', reaction: 'stir', hanane: '休みの日に呼んでるつもりはないけど。……まぁ、来るなら来て。', face: 'neutral' },
+      { text: '詰将棋を解いています', reaction: 'applause', hanane: '休みの日まで将棋？ らしいね。', face: 'smile' },
+      { text: 'ひたすら寝ています', reaction: 'laugh', hanane: '寝るの、大事だよ。頭って寝てるあいだに整理されるし。', face: 'gentle' },
+      { text: '羽音さんと研究会です', reaction: 'stir', hanane: '休みの日まで呼んでないけど。……まあ、来たいなら来ていいよ。', face: 'neutral' },
     ],
   },
   {
-    q: '好きな戦法を教えてください。',
+    q: 'お気に入りの戦法はありますか？',
     answers: [
-      { text: '居飛車の本格派です', reaction: 'applause', hanane: '正統派だね。私は、ちょっと崩したほうが楽しいけど。', face: 'neutral' },
-      { text: 'その日の気分で決めます', reaction: 'laugh', hanane: '気分で指して勝てるなら、いちばん強いよ。', face: 'smile' },
-      { text: '言ったら研究されるので、秘密です', reaction: 'stir', hanane: '研究会で全部見てるから、私には意味ないよ。', face: 'gentle' },
+      { text: '居飛車の本格派です', reaction: 'applause', hanane: '王道だね。私は少し外した将棋のほうが好きかな。', face: 'neutral' },
+      { text: 'その日の気分で決めます', reaction: 'laugh', hanane: '気分で勝てるなら、それが一番強いんじゃない？', face: 'smile' },
+      { text: '言ったら研究されるので、秘密です', reaction: 'stir', hanane: '研究会でだいたい見てるから、私に隠しても無駄だよ。', face: 'gentle' },
     ],
   },
   {
-    q: '将棋を始めたきっかけは？',
+    q: '将棋と出会ったきっかけは？',
     answers: [
-      { text: '家の押し入れで、古い盤を見つけて', reaction: 'applause', hanane: 'へえ。私は気づいたら、もう家に盤があった。', face: 'neutral' },
-      { text: '友達に負けたのが悔しくて', reaction: 'laugh', hanane: '負けず嫌いなんだ。……私もだけど。', face: 'smile' },
-      { text: '覚えていません。気づいたら指していました', reaction: 'stir', hanane: 'それ、私と同じだ。', face: 'gentle' },
+      { text: '家の押し入れで、古い盤を見つけて', reaction: 'applause', hanane: 'へえ、そうなんだ。うちは物心ついた時から盤があったよ。', face: 'neutral' },
+      { text: '友達に負けたのが悔しくて', reaction: 'laugh', hanane: '負けず嫌いだね。……私も同じだけど。', face: 'smile' },
+      { text: '覚えていません。気づいたら指していました', reaction: 'stir', hanane: 'あ、それ私と同じだ。', face: 'gentle' },
     ],
   },
   {
-    q: '会場の子どもたちに、ひとことお願いします。',
+    q: '会場の子どもたちに、メッセージをお願いします。',
     answers: [
-      { text: '負けた日は、たくさん悔しがってください', reaction: 'applause', hanane: 'いいこと言うね。悔しいのは、強くなる途中ってことだから。', face: 'gentle' },
-      { text: '将棋は、おやつを食べながらでも強くなれます', reaction: 'laugh', hanane: '果物なら、私も賛成。', face: 'smile' },
-      { text: 'いつか、プロの対局室で待っています', reaction: 'stir', hanane: '……ちょっと格好つけすぎじゃない？ でも、いいと思う。', face: 'neutral' },
+      { text: '負けた日は、たくさん悔しがってください', reaction: 'applause', hanane: 'いいこと言うね。悔しがれるうちは、まだ強くなれるよ。', face: 'gentle' },
+      { text: '将棋は、おやつを食べながらでも強くなれます', reaction: 'laugh', hanane: '果物なら、私も賛成だよ。', face: 'smile' },
+      { text: 'いつか、プロの対局室で待っています', reaction: 'stir', hanane: '……ちょっと格好つけすぎじゃない？ でも、悪くないね。', face: 'neutral' },
     ],
   },
   {
-    q: '羽音さんの印象を教えてください。',
+    q: '天鷺羽音さんの印象を聞かせてください。',
     answers: [
-      { text: '読みが速くて、いつも驚かされます', reaction: 'applause', hanane: '褒めても、手加減はしないよ。', face: 'neutral' },
-      { text: 'マヨネーズが苦手な人です', reaction: 'laugh', hanane: 'それ、ここで言うこと？ ……事実だけど。', face: 'worried' },
-      { text: 'いちばんのライバルです', reaction: 'stir', hanane: 'そう。だから、次も負けない。', face: 'gentle' },
+      { text: '読みが速くて、いつも驚かされます', reaction: 'applause', hanane: 'いくら褒めても、手は抜かないからね。', face: 'neutral' },
+      { text: 'マヨネーズが苦手な人です', reaction: 'laugh', hanane: '……それ、今ここで言うこと？ 事実だけどさ。', face: 'worried' },
+      { text: 'いちばんのライバルです', reaction: 'stir', hanane: 'そっか。……じゃあ、次も負けないよ。', face: 'gentle' },
     ],
   },
 ].map((entry) => Object.freeze(entry)));
@@ -224,8 +224,8 @@ export function talkScene(festival, playerName) {
   const you = playerName || 'あなた';
   const lines = [
     { who: 'narration', face: 'neutral', name: '', text: `${festival.name}のステージ。客席はいっぱいだ。` },
-    { who: 'host', face: 'neutral', name: '司会', text: `それでは、トークショーを始めます。${you}四段と、ゲストの天鷺羽音四段です。` },
-    { who: 'hanane', face: 'neutral', name: '羽音', text: 'よろしく。……こういうの、あんまり慣れてないけど。' },
+    { who: 'host', face: 'neutral', name: '司会', text: `それではトークショーの始まりです。${you}四段と、ゲストの天鷺羽音四段です。` },
+    { who: 'hanane', face: 'neutral', name: '羽音', text: 'よろしくね。……人前で話すの、ちょっと落ち着かないな。' },
   ];
   for (const index of order) {
     const question = TALK_QUESTIONS[index];
@@ -242,8 +242,8 @@ export function talkScene(festival, playerName) {
       })),
     });
   }
-  lines.push({ who: 'host', face: 'neutral', name: '司会', text: 'おふたり、ありがとうございました。もう一度、大きな拍手を。' });
-  lines.push({ who: 'hanane', face: 'smile', name: '羽音', text: '……楽しかった。君、話すの上手いね。' });
+  lines.push({ who: 'host', face: 'neutral', name: '司会', text: 'おふたりとも、ありがとうございました。大きな拍手をお送りください。' });
+  lines.push({ who: 'hanane', face: 'smile', name: '羽音', text: '……案外、楽しかったよ。話すの上手いんだね。' });
   const summary = `${festival.name}のステージで、羽音とトークショー。司会の質問${TALK_COUNT}つに答え、答え方で客席の盛り上がりが変わる。`;
   return { id: `talk-${festival.seed}`, title: `${festival.name} トークショー`, summary, background: 'venue', cast: ['hanane'], lines };
 }

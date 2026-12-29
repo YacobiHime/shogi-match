@@ -112,8 +112,8 @@ export function crossedTiers(marks, tracks) {
 
 /** 達成の札のやこび姫の一言。 */
 export function careerCoachLine(id, target) {
-  if (id === 'wins') return target >= 1000 ? `${target}勝！ 将棋の歴史に残る数だよ。` : `${target}勝！ 1局ずつ積み上げた数だね。`;
-  if (id === 'titles') return target >= 100 ? 'タイトル100期！ だれも届いたことのない場所だよ。' : `タイトル${target}期！ 次の大台も見えてきたね。`;
-  if (id === 'cups') return `優勝${target}回！ 勝ち切る強さが身についてきたね。`;
+  if (id === 'wins') return target >= 1000 ? `${target}勝だよ！ 歴史に残る大記録だね！` : `${target}勝おめでとう！ 1局ずつの積み重ねだね！`;
+  if (id === 'titles') return target >= 100 ? 'タイトル100期！！ 前人未到の領域に届いたよ！' : `タイトル${target}期おめでとう！ 次の大台も見えてきたね！`;
+  if (id === 'cups') return `優勝${target}回おめでとう！ 勝ち切る強さが本物だね！`;
   return '';
 }

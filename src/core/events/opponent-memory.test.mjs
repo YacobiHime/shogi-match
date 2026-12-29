@@ -108,8 +108,8 @@ describe('研究してくるか', () => {
     const season = seasonOf();
     const pending = pendingOf({ kind: 'finals', phase: 'finals', gameNo: 3, label: '七番勝負 第3局' });
     const same = rememberGame({}, 'p1', game({ series: seriesOf('ryuo', season, pending), gameNo: 2 }));
-    expect(memoryTip(withResearch(pending, { event: 'ryuo', season, memory: same }), same)).toBe('第2局の四間飛車を研究してきたらしい');
-    expect(memoryTip(withResearch(pending, { event: 'ryuo', season, memory: memory() }), {})).toBe('前の四間飛車を研究してきたらしい');
+    expect(memoryTip(withResearch(pending, { event: 'ryuo', season, memory: same }), same)).toBe('第2局の四間飛車を研究してきたみたい！');
+    expect(memoryTip(withResearch(pending, { event: 'ryuo', season, memory: memory() }), {})).toBe('前の四間飛車を研究してきたみたい！');
   });
 
   it('選び直す作戦は、その棋士の使う戦法と囲いから出ない', () => {
@@ -181,9 +181,9 @@ describe('言葉', () => {
   const miss = /** @type {const} */ ({ kind: 'miss', ply: 8, form: '四間飛車' });
 
   it('始め・対局中・結果・観戦記', () => {
-    expect(researchOpening(research)).toBe('前の四間飛車を研究してきたみたい。');
+    expect(researchOpening(research)).toBe('前の四間飛車を研究してきたみたいだよ！');
     expect(verdictAdvice(research, hit).text).toContain('四間飛車を研究してきた');
-    expect(verdictAdvice(research, miss).text).toContain('外したね');
+    expect(verdictAdvice(research, miss).text).toContain('外したよ');
     expect(researchResult(research, hit, true)?.title).toBe('研究を破った');
     expect(researchResult(research, hit, false)?.title).toBe('相手の用意');
     expect(researchResult(research, miss, true)?.title).toBe('研究を外した');
@@ -200,7 +200,7 @@ describe('言葉', () => {
     const lesson = { kind: 'left-free', text: '動かす前に、離れる駒を見る', ply: 40, move: '5三銀', label: '3組準決勝', at: 5 };
     const memory = rememberLesson({}, 'p1', lesson);
     expect(memoryTip(pendingOf(), memory)).toBe('前の感想戦: 動かす前に、離れる駒を見る');
-    expect(memoryTip(pendingOf({ research }), memory)).toBe('前の四間飛車を研究してきたらしい');
+    expect(memoryTip(pendingOf({ research }), memory)).toBe('前の四間飛車を研究してきたみたい！');
     expect(memoryTip(pendingOf(), {})).toBe('');
     expect(researchChip(pendingOf({ research }))).toBe('四間飛車を研究');
     expect(researchChip(pendingOf())).toBe('');

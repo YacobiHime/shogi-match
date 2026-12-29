@@ -144,7 +144,7 @@ export function teamCeremonyView(run, { playerName = '' } = {}) {
     eventName,
     stageName,
     title,
-    host: `ただいまより、${eventName}${school ? ` ${stageName}` : ''}の表彰式を行います。`,
+    host: `これより、${eventName}${school ? ` ${stageName}` : ''}の表彰式を始めます。`,
     places,
     trophy: stage === 'national' ? '優勝旗' : '優勝杯',
     you: { place: userPlace, label: userPlaceLabel, team: usTeam?.name ?? '' },
@@ -193,22 +193,22 @@ function ceremonyAwards(run, { stage, stageName, eventName, userPlace, myPrize, 
  */
 export function ceremonyLines({ outcome, school, stageName, myPrize, placeLabel = '第3位' }) {
   const hanane = {
-    grand: school ? '全国優勝。……ねえ、これ、本当に私たちが取ったんだよね' : '優勝。このチームで取れてよかった',
-    champion: `${stageName}優勝。でも、ここはまだ通過点でしょ`,
-    advance: '通過は通過。次で取り返せばいい',
-    second: school ? '準優勝。……悔しいけど、次はあの旗を取りに行くよ' : '準優勝。次は、いちばん上だね',
-    placed: `${placeLabel.replace(/^第/, '')}。……あと一歩だった。君の将棋は、ちゃんと通用してた`,
-    out: school ? 'ここで終わり。でも、君と組めてよかった。……次は、もっと上まで行こう' : 'ここまで。……でも、いい団体戦だった',
+    grand: school ? '全国優勝。……これ、本当に私たちが取ったんだね' : '優勝だね。このチームで取れてよかったよ',
+    champion: `${stageName}優勝か。でもまだ通過点でしょ`,
+    advance: '通過はできたね。次で取り返せばいいよ',
+    second: school ? '準優勝か。……悔しいね、次はあの旗を取りに行こう' : '準優勝。次はてっぺんを取ろう',
+    placed: `${placeLabel.replace(/^第/, '')}か。……あと一歩だったね。君の将棋、ちゃんと通用してたよ`,
+    out: school ? 'ここで終わりか。でも組めてよかったよ。……次はもっと上へ行こう' : 'ここまでだね。……でも、いいチーム戦だった',
   }[outcome] ?? '';
-  const lines = [{ who: 'hanane', text: myPrize ? `${myPrize.label}は君。おめでとう。${hanane}` : hanane }];
+  const lines = [{ who: 'hanane', text: myPrize ? `${myPrize.label}なんだ、おめでとう。${hanane}` : hanane }];
   if (!school) return lines;
   const momoka = {
-    grand: '優勝……！ 夢みたい！ 3人で取った優勝だよ！',
-    champion: '表彰台のいちばん上だよ！ 次も3人で頑張ろうね！',
-    advance: '次の大会にも行けるんだ！ わくわくするね！',
-    second: '全国で2番目……！ すごいよ、私たち！',
-    placed: '賞状、もらっちゃった！ 部室に飾ろうね！',
-    out: '悔しいけど……楽しかった！ また3人で出ようね！',
+    grand: '全国優勝……！ 夢みたい！ 3人でつかんだ優勝だよ！',
+    champion: 'いちばん上に立てたよ！ 次も3人で頑張ろうね！',
+    advance: '次の大会に進めるんだね！ なんだかワクワクするよ！',
+    second: '全国で2位だよ……！ 私たち、すごいね！',
+    placed: '賞状もらっちゃった！ さっそく部室に飾ろうね！',
+    out: '悔しいけど……すごく楽しかった！ また3人で出ようね！',
   }[outcome] ?? '';
   lines.push({ who: 'momoka', text: momoka });
   return lines;

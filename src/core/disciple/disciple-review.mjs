@@ -167,15 +167,15 @@ export function addBookGame(state, entry) {
 export const bookList = (state) => [...(state?.games ?? [])].reverse();
 
 /** 教わった定跡の、覚えた分かれの手を指したときの一言(docs/design/custom-opening-design.mdの14章)。 */
-export const BRANCH_LINE = '教わった分かれの形です。覚えた手順で指します';
+export const BRANCH_LINE = '教わった分かれの形です。覚えたとおりに指してみます';
 
 /** 弟子の考えの一言(思考の記録の理由から。34-17)。 */
 export const THOUGHT_LINES = Object.freeze({
-  magic: '駒を捨てる手ですが、読み切りました。これが妙手です', book: '定跡どおりに指します', follow: '研究してきた手です', rule: '心得どおりに指します', 'rule-avoid': '心得を守って、ほかの手にします', memo: '前にも指した形です。研究メモどおりに指します', mate: '詰みが見えました', 'mate-threat': '詰みまで読み切りました',
-  material: '駒得になります', promote: '成れるところは成ります', check: '王手をかけます', attack: '攻め駒を玉に近づけます',
-  castle: '囲いを固めます', mobility: '駒を働かせます', read: '読んで決めました', develop: '銀を繰り出します', knight: '桂を跳ねて攻めに使います',
-  'rook-pawn': '飛車先の歩を伸ばします', 'edge-pawn': '端歩を突いて様子を見ます', wait: '手待ちして相手の出方を見ます',
-  save: '取られそうな駒を逃がします', 'defend-mate': '詰まされないように受けます', connect: '駒どうしをつなぎます', natural: '自然な手を指します',
+  magic: '駒を捨てる手ですが、読み切りました。ここが勝負手です', book: '定跡どおりに進めます', follow: '研究してきた手順です', rule: '心得どおりに指してみます', 'rule-avoid': '心得を思い出して、別の手にします', memo: '前にも現れた形です。研究メモどおりにいきます', mate: '詰みが見えました！', 'mate-threat': '詰みまで読み切れました',
+  material: '駒得できそうです', promote: '成れるうちに成っておきます', check: '王手をかけます', attack: '攻め駒を玉へ近づけます',
+  castle: '玉の囲いを固めます', mobility: '駒を活かしにいきます', read: 'しっかり読んで決めました', develop: '銀を前へ繰り出します', knight: '桂を跳ねて攻めにつなげます',
+  'rook-pawn': '飛車先の歩を伸ばしてみます', 'edge-pawn': '端歩を突いて様子をみます', wait: '手待ちして相手の出方を見ます',
+  save: '取られそうな駒を逃がします', 'defend-mate': '詰まされないように受けます', connect: '駒どうしを連携させます', natural: '自然な一手を選びました',
 });
 
 /**

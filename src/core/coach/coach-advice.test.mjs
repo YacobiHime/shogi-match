@@ -17,45 +17,45 @@ describe('候補手ごとの危険度助言', () => {
       { rank: 1, score: { type: 'mate', value: -7 } },
     ]);
     expect(advice?.key).toBe('forced-mate-loss-7');
-    expect(advice?.text).toContain('もう受けが無いね');
-    expect(advice?.text).toContain('諦めずに指し続けよう');
+    expect(advice?.text).toContain('受けがないね');
+    expect(advice?.text).toContain('最後まで指し続けよう');
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'mate', value: -6 } },
-    ], { inCheck: true })?.text).toContain('いちばん長く逃げよう');
+    ], { inCheck: true })?.text).toContain('一番長く逃げよう');
   });
 
   test('王手と厳密な詰めろを区別して警告する', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 20 } },
-    ], { inCheck: true })?.text).toBe('王手きたーっ！！');
+    ], { inCheck: true })?.text).toBe('王手がきたーっ！！');
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 20 } },
-    ], { mateThreat: true })?.text).toBe('間違えたら詰みだよ。慎重に受けよう。');
+    ], { mateThreat: true })?.text).toBe('間違えると詰みだよ！ 慎重に受けよう！');
   });
 
   test('4～5番手で被詰みになる場合は詰みの気配を伝える', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 20 } },
       { rank: 4, score: { type: 'mate', value: -5 } },
-    ])?.text).toBe('指す手によっては詰まされちゃう局面だよ。玉のまわりに気を付けて！');
+    ])?.text).toBe('手によっては詰まされちゃうよ！ 玉のまわりに注意！');
   });
 
   test('上位候補に大きな評価差があれば注意を促す', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 500 } },
       { rank: 2, score: { type: 'cp', value: -250 } },
-    ])?.text).toBe('何かあるよ、気を付けて！');
+    ])?.text).toBe('ここ勝負どころだよ、気を付けて！');
   });
 
   test('最善手が2番目よりはっきり良ければ、「何かあるよ」の代わりに中身を言う(N1)', () => {
-    const insight = { key: 'candidate-evaluation-cliff-free-capture', text: 'タダで取れる駒があるよ！ 探してみて' };
+    const insight = { key: 'candidate-evaluation-cliff-free-capture', text: 'タダで取れる駒があるよ！ 探してみよう！' };
     const cliff = [
       { rank: 1, score: { type: 'cp', value: 500 } },
       { rank: 2, score: { type: 'cp', value: -250 } },
     ];
     expect(getCandidateRiskAdvice(cliff, { bestMoveInsight: insight, insightAllowed: true })).toBe(insight);
     // 教える助言の間隔が空いていなければ、今までの知らせにする。
-    expect(getCandidateRiskAdvice(cliff, { bestMoveInsight: insight, insightAllowed: false })?.text).toBe('何かあるよ、気を付けて！');
+    expect(getCandidateRiskAdvice(cliff, { bestMoveInsight: insight, insightAllowed: false })?.text).toBe('ここ勝負どころだよ、気を付けて！');
     const gap = [
       { rank: 1, score: { type: 'cp', value: 500 } },
       { rank: 2, score: { type: 'cp', value: 150 } },
@@ -67,7 +67,7 @@ describe('候補手ごとの危険度助言', () => {
       { rank: 1, score: { type: 'cp', value: 500 } },
       { rank: 2, score: { type: 'cp', value: 450 } },
       { rank: 5, score: { type: 'cp', value: -400 } },
-    ], { bestMoveInsight: insight, insightAllowed: true })?.text).toBe('何かあるよ、気を付けて！');
+    ], { bestMoveInsight: insight, insightAllowed: true })?.text).toBe('ここ勝負どころだよ、気を付けて！');
   });
 });
 
@@ -92,9 +92,9 @@ describe('対局中の応援・助言', () => {
 
   test('序盤の有利・不利に応じて応援する', () => {
     expect(getCoachAdvice({ score: { type: 'cp', value: 300 }, moveCount: 20 })?.text)
-      .toBe('良い出だしだね！');
+      .toBe('最高の出だしだよ！');
     expect(getCoachAdvice({ score: { type: 'cp', value: -300 }, moveCount: 20 })?.text)
-      .toContain('まだまだやれるよ');
+      .toContain('ここから巻き返せるよ');
   });
 
   test('互角の局面と81手目以降にも助言する', () => {
@@ -110,14 +110,14 @@ describe('対局中の応援・助言', () => {
 
   test('詳しい助言では、詰みの読み筋が王手の連続のときだけ「N手詰め」と言う', () => {
     expect(getCoachAdvice({ level: 'detailed', score: { type: 'mate', value: 7 }, mateByChecks: true })?.text)
-      .toBe('7手詰めだね、頑張って！');
+      .toBe('7手詰めだよ！ 決めちゃおう！');
     expect(getCoachAdvice({ level: 'detailed', score: { type: 'mate', value: 19 }, mateByChecks: false })?.text)
-      .toBe('19手で勝ちきれるよ。王手じゃない手から迫る形だよ！');
+      .toBe('19手で勝ち切れるよ！ 王手以外から迫る形だよ！');
     expect(getCoachAdvice({ level: 'detailed', score: { type: 'mate', value: 9 } })?.text)
-      .toBe('9手で詰ませられるよ、頑張って！');
+      .toBe('9手で詰ませられるよ！ 決めよう！');
     // 負けの詰みは、どう受けても詰まされる(詰めろではない)。
     const loss = getCoachAdvice({ level: 'detailed', score: { type: 'mate', value: -5 } });
-    expect(loss?.text).toContain('もう受けが無いね');
+    expect(loss?.text).toContain('受けがないね');
     expect(coachAdvicePriority(loss)).toBe(100);
   });
 
@@ -129,7 +129,7 @@ describe('対局中の応援・助言', () => {
   test('エルモ囲いの助言は未案内のときだけ返す', () => {
     expect(getCoachAdvice({
       level: 'detailed', opponentFormations: ['エルモ囲い'], advisedTopics: [],
-    })?.text).toContain('上からの攻め');
+    })?.text).toContain('上から攻める');
     expect(getCoachAdvice({
       level: 'detailed', opponentFormations: ['エルモ囲い'], advisedTopics: ['castle-elmo'],
     })).toBeNull();
@@ -139,15 +139,15 @@ describe('対局中の応援・助言', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 2500 } },
     ], { inCheck: true, bestMoveIsKingMove: true })).toEqual({
-      key: 'king-in-check-memorial', text: '思い出王手きた～！',
+      key: 'king-in-check-memorial', text: '思い出王手がきたよ～！',
     });
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'mate', value: 9 } },
-    ], { inCheck: true })?.text).toBe('思い出王手きた～！');
+    ], { inCheck: true })?.text).toBe('思い出王手がきたよ～！');
     // 勝っていても大差でなければ、普通の王手として受け方を考える。
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 1500 } },
-    ], { inCheck: true })?.text).toBe('王手きたーっ！！');
+    ], { inCheck: true })?.text).toBe('王手がきたーっ！！');
     // 思い出王手も、王手の助言と同じ最優先で表示する。
     expect(coachAdvicePriority({ key: 'king-in-check-memorial' })).toBe(100);
     // 相手の狙いは評価の崖より先、作戦の提案は形勢の一言より先、相手の棋風の一言は対策の台詞と同じ。
@@ -160,14 +160,14 @@ describe('対局中の応援・助言', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: -20 } },
     ], { inCheck: true, bestMoveIsKingMove: true })?.text)
-      .toBe('う～ん、王手だね…ここは逃げるべきかも。');
+      .toBe('うーん、王手だね…ここは玉を逃がそう！');
   });
 
   test('最善手で狙われた飛車を救える場合だけ逃がすよう勧める', () => {
     const candidates = [{ rank: 1, score: { type: 'cp', value: 50 } }];
     expect(getCandidateRiskAdvice(candidates, {
       rookUnderThreat: true, bestMoveSavesRook: true,
-    })?.text).toBe('次に飛車を取られそうだね……先に逃がしておこう。');
+    })?.text).toBe('次で飛車が取られそうだよ……先に逃がそう！');
     expect(getCandidateRiskAdvice(candidates, {
       rookUnderThreat: true, bestMoveSavesRook: false,
     })?.key).not.toBe('save-threatened-rook');
@@ -177,20 +177,20 @@ describe('対局中の応援・助言', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: -1500 } },
     ], { bestMoveGivesCheck: true })?.text)
-      .toBe('受け切るのは難しいから、王手で手番を握ろう！');
+      .toBe('受け切るのは大変だから、王手で手番を奪おう！');
   });
 
   test('評価値と最善手の性質に応じて守備・攻め継続・励ましを選ぶ', () => {
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: -100 } },
     ], { bestMoveIsDefensive: true })?.text)
-      .toBe('今は攻めるより守った方が良いかも。');
+      .toBe('今は攻めるより守っておくのが安心だよ！');
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 100 } },
     ], {
       mateThreatChecked: true,
       bestMoveIsAttacking: true, opponentHasCheckingMove: true, moveCount: 50,
-    })?.text).toBe('詰めろじゃないから、受けなくてもまだ耐えられるよ！');
+    })?.text).toBe('詰めろじゃないから大丈夫！ 受けずに攻めていけるよ！');
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: 100 } },
     ], {
@@ -198,7 +198,7 @@ describe('対局中の応援・助言', () => {
     })?.key).not.toBe('not-mate-threat-keep-attacking');
     expect(getCandidateRiskAdvice([
       { rank: 1, score: { type: 'cp', value: -900 } },
-    ])?.text).toBe('まだ耐えられるよ！頑張ろう！');
+    ])?.text).toBe('まだまだ粘れるよ！ 踏ん張ろう！');
   });
 
   test('連盟美濃には横から攻める助言を返す', () => {
@@ -263,12 +263,12 @@ describe('対局中の応援・助言', () => {
       level: 'detailed',
       beforeScore: { type: 'cp', value: 100 },
       afterScore: { type: 'cp', value: -500 },
-    })?.text).toBe('今の私たちの手は悪手だね…評価値変動-600だよ。');
+    })?.text).toBe('今の私たち、ちょっと悪手だったね…評価値変動-600だよ。');
     expect(getMoveFeedback({
       level: 'detailed',
       beforeScore: { type: 'cp', value: 200 },
       afterScore: { type: 'cp', value: -1235 },
-    })?.text).toBe('あちゃ～。今の私たちの手、やっちゃった…評価値変動-1435だよ。');
+    })?.text).toBe('あちゃー…今の私たち、やっちゃったね。評価値変動-1435だよ。');
   });
 
   test('着手後もプラス評価の場合も絶対値ではなく変動量を表示する', () => {
@@ -276,7 +276,7 @@ describe('対局中の応援・助言', () => {
       level: 'detailed',
       beforeScore: { type: 'cp', value: 2200 },
       afterScore: { type: 'cp', value: 1000 },
-    })?.text).toBe('あちゃ～。今の私たちの手、やっちゃった…評価値変動-1200だよ。');
+    })?.text).toBe('あちゃー…今の私たち、やっちゃったね。評価値変動-1200だよ。');
   });
 
   test('着手直後の評価だけでは勝敗を断定せず相対的な悪化を伝える', () => {
@@ -289,7 +289,7 @@ describe('対局中の応援・助言', () => {
       level: 'detailed',
       beforeScore: { type: 'cp', value: 1000 },
       afterScore: { type: 'cp', value: -3500 },
-    })?.text).toBe('あちゃ～。今の私たちの手、やっちゃった…評価値変動-4500だよ。');
+    })?.text).toBe('あちゃー…今の私たち、やっちゃったね。評価値変動-4500だよ。');
   });
 
   test('不利でも評価を改善した手は悪手扱いしない', () => {
@@ -306,7 +306,7 @@ describe('対局中の応援・助言', () => {
       beforeScore: { type: 'cp', value: 100 },
       afterScore: { type: 'cp', value: 50 },
       wasPromotion: true,
-    })?.text).toBe('かち込むよ～！');
+    })?.text).toBe('敵陣へかち込みだー！');
     expect(getMoveFeedback({
       level: 'detailed',
       beforeScore: { type: 'cp', value: 0 },
@@ -330,12 +330,12 @@ describe('相手の戦法への対策助言', () => {
   test('角換わりの銀の三すくみを教える', () => {
     expect(advise(['棒銀'])?.text).toContain('早繰り銀が相性');
     expect(advise(['腰掛け銀'])?.text).toContain('棒銀が相性');
-    expect(advise(['角換わり'])?.text).toContain('棒銀は腰掛け銀に');
+    expect(advise(['角換わり'])?.text).toContain('棒銀→腰掛け銀→早繰り銀→棒銀の三すくみ');
   });
 
   test('奇襲戦法には受け方を教える', () => {
-    expect(advise(['鬼殺し'])?.text).toContain('角の頭を守');
-    expect(advise(['パックマン'])?.text).toContain('飛びつかず');
+    expect(advise(['鬼殺し'])?.text).toContain('金銀で守って');
+    expect(advise(['パックマン'])?.text).toContain('確かめてから取ろう');
     expect(advise(['筋違い角'])?.text).toContain('歩を1枚');
   });
 
@@ -346,7 +346,7 @@ describe('相手の戦法への対策助言', () => {
   });
 
   test('居飛車穴熊には振り飛車側の攻略法を教える', () => {
-    expect(advise(['居飛車穴熊'], ['四間飛車'])?.text).toContain('完成する前');
+    expect(advise(['居飛車穴熊'], ['四間飛車'])?.text).toContain('組まれる前');
     expect(advise(['居飛車穴熊'])?.text).toContain('外側の金銀');
   });
 
@@ -360,9 +360,9 @@ describe('形勢に合わせた方針', () => {
   const cp = (value) => ({ type: 'cp', value });
   const advice = (value, moveCount, materialBalance) => getCoachAdvice({ level: 'detailed', score: cp(value), moveCount, materialBalance });
   test('中盤は、勝っていて駒得なら単純に、負けていて駒損なら複雑に', () => {
-    expect(advice(500, 50, 400)).toEqual({ key: 'middle-ahead-up', text: '駒得してるね！ 駒を交換して、局面を単純にしていこう！' });
+    expect(advice(500, 50, 400)).toEqual({ key: 'middle-ahead-up', text: '駒得してるよ！ 駒を交換して局面をさっぱりさせよう！' });
     expect(advice(500, 50, -400)?.key).toBe('middle-ahead-down');
-    expect(advice(-500, 50, -400)?.text).toBe('駒損してるね…。駒の交換は避けて、局面を複雑にして粘ろう！');
+    expect(advice(-500, 50, -400)?.text).toBe('駒損してるね…。駒交換を避けて、複雑にして粘ろう！');
     expect(advice(-500, 50, 400)?.key).toBe('middle-behind-up');
   });
   test('終盤は500点の差から言う', () => {

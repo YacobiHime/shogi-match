@@ -487,7 +487,7 @@ describe('研究会(10-2の5)', () => {
     const view = proYearView(fresh);
     expect(view.study.members).toHaveLength(3);
     expect(view.study.members[0].story).toBe(HANANE);
-    expect(view.study.talk).toContain('研究会やらない？');
+    expect(view.study.talk).toContain('研究会に入らない？');
     expect(view.study.talk).not.toMatch(/[！!]|です|ます/);
     // カレンダーに「研」の印(デビューの日より後)。
     const april = monthView(fresh, 2026, 4).weeks.flat();

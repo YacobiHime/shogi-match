@@ -184,9 +184,9 @@ describe('判子', () => {
   it('終局の窓: 判子の札と1行。9つそろうと称号を言う', () => {
     const first = weeklyPart.record(begin(weekState('shiken'), 'soft'), 'win');
     expect(first.milestone).toMatchObject({ seal: '四', title: WEEKLY_TEXT.first, weight: 'mid' });
-    expect(first.line).toBe('「四間飛車の週」の判子をもらったよ（1/9）');
+    expect(first.line).toBe('「四間飛車の週」の判子をゲット！（1/9）');
     const gold = weeklyPart.record(begin(first.state, 'hard'), 'win');
-    expect(gold.line).toContain('金になったよ');
+    expect(gold.line).toContain('金に輝いたよ');
     expect(weeklyPart.record(begin(gold.state, 'hard'), 'win')).toMatchObject({ milestone: null, line: '' });
     let state = emptyWeekly();
     let line = '';

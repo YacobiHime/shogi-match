@@ -5,18 +5,18 @@ import { A2, TOP, classLabel } from './kenshukai.mjs';
 
 /** 入口のやこび姫の一言。 */
 export function entryTalk({ best = null, runs = 0, shoreikaiFailed = false } = {}) {
-  if (shoreikaiFailed) return '奨励会の試験、惜しかったね。研修会でA2まで上がれば、試験なしで6級に編入できるよ';
-  if (best !== null && best >= A2) return `前は${classLabel(best)}まで上がったね。もう一度、クラスを上げていこう！`;
-  if (runs > 0) return 'もう一度、入会試験から。今度はA2まで行こうね！';
-  return '研修会は、プロを目指す子たちの会。クラスを上げて、A2に上がったら奨励会に入れるよ';
+  if (shoreikaiFailed) return '奨励会試験、惜しかったね！ 研修会でA2まで上がれば、試験なしで6級に編入できるよ！';
+  if (best !== null && best >= A2) return `前は${classLabel(best)}まで行ったんだよね！ もう一回クラスを上げていこう！`;
+  if (runs > 0) return 'もう一度、入会試験からだね！ 今度はA2まで駆け上がろう！';
+  return '研修会はプロを目指すみんなの会だよ！ クラスを上げてA2になれば奨励会に入れるよ！';
 }
 
 /** 受験クラスを選んだときの一言(近道と、試験の相手の強さ)。 */
 export function entryClassTalk(cls, recommended) {
   const label = classLabel(cls);
-  if (cls === recommended) return `${label}受験がおすすめ。あなたの棋力にちょうどいいよ`;
-  if (cls > recommended) return `${label}から受けるんだね。上のクラスほどA2に近いけど、試験の相手も強いよ`;
-  return `${label}から、じっくり上がっていくんだね。試験で全勝すれば、1つ上から入れるよ`;
+  if (cls === recommended) return `${label}受験がおすすめだよ！ 今の棋力にぴったり！`;
+  if (cls > recommended) return `${label}から挑むんだね！ 上ほどA2に近いぶん、試験の相手も手ごわいよ！`;
+  return `${label}からじっくり上がろう！ 試験で全勝すれば1つ上から入れるよ！`;
 }
 
 /**
@@ -30,29 +30,29 @@ export function pendingTip(view) {
   if (pending.kind === 'exam') {
     const exam = view.exam;
     const left = exam.games - exam.results.length;
-    if (exam.results.length === 0) return `入会試験は${exam.games}局。落ちることはないよ。成績しだいで、入るクラスが上下するんだ`;
-    if (exam.wins >= exam.up) return `もう${exam.upLabel}から入れるよ！ 残りもいつもどおりに`;
-    if (exam.wins + left >= exam.up) return `全部勝てば、${exam.upLabel}から入れるよ。あと${left}局！`;
-    return `あと${left}局。1つでも多く勝って、いいクラスから始めよう`;
+    if (exam.results.length === 0) return `入会試験は${exam.games}局だよ！ 落ちないから安心してね、成績で最初のクラスが決まるよ！`;
+    if (exam.wins >= exam.up) return `もう${exam.upLabel}スタート確定だよ！ 残りもいつも通りに指そう！`;
+    if (exam.wins + left >= exam.up) return `全勝なら${exam.upLabel}から入れるよ！ あと${left}局がんばろう！`;
+    return `あと${left}局だよ！ 1勝でも多く取って、いいクラスから始めよう！`;
   }
   if (pending.kind === 'shido') {
-    if (!pending.handicap) return `${opponent?.name}先生との指導対局。平手だよ！ 胸を借りるつもりで、思いきり指そう`;
-    return `${opponent?.name}先生との指導対局（${pending.handicapLabel}）。上手は駒が少ないぶん、こちらが先に攻めよう！`;
+    if (!pending.handicap) return `${opponent?.name}先生と平手の指導対局だよ！ 胸を借りて思いっきり指そう！`;
+    return `${opponent?.name}先生の指導対局（${pending.handicapLabel}）だよ！ 駒が少ないぶん先に攻めちゃおう！`;
   }
-  if (opponent?.peer) return `同期の${opponent.name}さんとの対決！ 先に上がるのはどっち？`;
+  if (opponent?.peer) return `同期の${opponent.name}さんと対決だよ！ 先に昇級するのはどっちかな！`;
   if (pending.stakes.warning) return view.point
-    ? '降級点があるから、ここは踏んばりどころ。勝てば流れが変わるよ'
-    : `${pending.stakes.warning}。でも、勝てば大丈夫。落ち着いて！`;
-  if (pending.stakes.win) return `この一局に勝てば、${pending.stakes.win}！`;
-  if (view.progress?.streak >= 2) return `${view.progress.streak}連勝中！ この調子で${view.nextClassLabel}まで行こう`;
-  return `${view.nextClassLabel}まであと${view.progress?.winsLeft ?? '?'}勝。1局ずつね`;
+    ? '降級点があるから踏んばりどころだよ！ ここで勝って流れを変えよう！'
+    : `${pending.stakes.warning}。でも勝てば大丈夫だよ、落ち着いていこう！`;
+  if (pending.stakes.win) return `この一局に勝ったら、${pending.stakes.win}だよ！`;
+  if (view.progress?.streak >= 2) return `${view.progress.streak}連勝中だよ！ この勢いで${view.nextClassLabel}へ行こう！`;
+  return `${view.nextClassLabel}まであと${view.progress?.winsLeft ?? '?'}勝！ 一局ずつね！`;
 }
 
 /** 編入の札の一言(A2以上)。 */
 export function transferTalk(view) {
   if (!view?.qualified) return '';
-  if (view.phase === 'top') return 'Sクラス、研修会のいちばん上だよ！ 奨励会6級に、いつでも編入できるよ';
-  return '奨励会6級に、試験なしで編入できるよ。研修会でSクラスを目指してもいいんだ';
+  if (view.phase === 'top') return '研修会の頂点、Sクラスだよ！ 奨励会6級にいつでも編入できるよ！';
+  return '試験なしで奨励会6級に編入できるよ！ このままSクラスを目指してもいいよ！';
 }
 
 /**

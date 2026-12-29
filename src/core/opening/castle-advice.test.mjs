@@ -46,7 +46,7 @@ describe('対局中の組み替え', () => {
     expect(castleSwitch({ ...base, opponentRook: 'static' }).action).toBe('none');
   });
   it('やこび姫の一言に囲いの名前が入る', () => {
-    expect(castleAdviceLine('switch', 'ranging', '左美濃')).toBe('振り飛車だね。囲いは左美濃にするよ！');
-    expect(castleAdviceLine('ask', 'exchanged', '金矢倉')).toBe('角換わりになったよ。金矢倉に組み替える？');
+    expect(castleAdviceLine('switch', 'ranging', '左美濃')).toBe('相手は振り飛車だよ！ 囲いは左美濃にいこう！');
+    expect(castleAdviceLine('ask', 'exchanged', '金矢倉')).toBe('角換わりになったよ！ 金矢倉に組み替える？');
   });
 });

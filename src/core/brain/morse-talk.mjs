@@ -150,26 +150,26 @@ export function talkReplyCount(talk) {
 
 /** 自由に話すで、やこび姫が中身で返す言葉(18-5)。sendは送り返す文、meanは訳、sayは一言。 */
 const FREE_WORDS = Object.freeze({
-  HI: { send: 'HI', mean: 'やあ', say: 'やあ！ 聞こえてるよ。' },
-  HELLO: { send: 'HI', mean: 'やあ', say: 'やあ！ 聞こえてるよ。' },
-  SOS: { send: 'R', mean: '受け取った', say: 'SOS、受け取った！ すぐ行くね。' },
-  SHOGI: { send: 'FB', mean: 'いいね', say: '将棋、指そう！' },
+  HI: { send: 'HI', mean: 'やあ', say: 'やあ！ ちゃんと聞こえてるよ！' },
+  HELLO: { send: 'HI', mean: 'やあ', say: 'やあ！ ちゃんと聞こえてるよ！' },
+  SOS: { send: 'R', mean: '受け取った', say: 'SOS受け取ったよ！ すぐ行くね！' },
+  SHOGI: { send: 'FB', mean: 'いいね', say: '将棋しようよ！' },
   YES: { send: 'FB', mean: 'いいね', say: 'うん！' },
-  NO: { send: 'OK', mean: 'わかった', say: 'わかった。' },
+  NO: { send: 'OK', mean: 'わかった', say: 'わかったよ。' },
   OK: { send: 'R', mean: '受け取った', say: 'オッケー！' },
-  R: { send: 'R', mean: '受け取った', say: 'こっちも受け取ったよ。' },
+  R: { send: 'R', mean: '受け取った', say: 'こっちも受け取ったよ！' },
   TU: { send: 'FB', mean: 'いいね', say: 'どういたしまして！' },
   GM: { send: 'GM', mean: 'おはよう', say: 'おはよう！' },
   GA: { send: 'GA', mean: 'こんにちは', say: 'こんにちは！' },
   GE: { send: 'GE', mean: 'こんばんは', say: 'こんばんは！' },
-  GN: { send: 'GN', mean: 'おやすみ', say: 'おやすみ。また明日ね。' },
+  GN: { send: 'GN', mean: 'おやすみ', say: 'おやすみ！ また明日ね。' },
   GB: { send: 'GB', mean: 'さようなら', say: 'またね！' },
-  CQ: { send: 'R K', mean: '受け取った、どうぞ', say: '呼んだ？ ここにいるよ。' },
+  CQ: { send: 'R K', mean: '受け取った、どうぞ', say: '呼んだ？ ここにいるよ！' },
   FB: { send: 'TU', mean: 'ありがとう', say: 'ありがとう！' },
-  AGN: { send: '{LAST}', mean: '（さっきの言葉）', say: 'もう一度送るね。' },
+  AGN: { send: '{LAST}', mean: '（さっきの言葉）', say: 'もう一回送るね！' },
   HIME: { send: 'HI', mean: 'やあ', say: '呼んだ？' },
   YACOBI: { send: 'HI', mean: 'やあ', say: '呼んだ？' },
-  HANANE: { send: 'FB', mean: 'いいね', say: '羽音は、モールスもすごく速いんだよ。' },
+  HANANE: { send: 'FB', mean: 'いいね', say: '羽音はモールスもすごく速いんだよ！' },
   FU: { send: 'FB FU', mean: 'いいね、歩', say: '歩、いいね！' },
   KIN: { send: 'FB KIN', mean: 'いいね、金', say: '金、いいね！' },
   GIN: { send: 'FB GIN', mean: 'いいね、銀', say: '銀、いいね！' },
@@ -186,10 +186,10 @@ const FREE_WORDS = Object.freeze({
 export function freeAnswer(text, last = 'HI') {
   const normal = normalizeReply(text);
   if (!normal) return null;
-  if (normal.includes('?')) return { send: 'AGN', mean: 'もう一度', say: '「？」の文字が読めなかった。もう一度送って！', known: false };
+  if (normal.includes('?')) return { send: 'AGN', mean: 'もう一度', say: '「？」の文字が読めなかったよ。もう一回送ってね！', known: false };
   const known = FREE_WORDS[normal.replace(/ /g, '')];
   if (known) return { send: known.send.replace('{LAST}', last), mean: known.mean, say: known.say, known: true };
-  return { send: `R ${normal}`.slice(0, 24), mean: `受け取った、${normal}`, say: `「${normal}」って届いたよ！`, known: false };
+  return { send: `R ${normal}`.slice(0, 24), mean: `受け取った、${normal}`, say: `「${normal}」、ちゃんと届いたよ！`, known: false };
 }
 
 // ===== 一覧と進み具合 =====

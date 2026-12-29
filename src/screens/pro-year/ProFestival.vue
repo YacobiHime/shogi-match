@@ -115,9 +115,9 @@ const talkEl = ref<{ goBack: () => boolean } | null>(null);
 
 const doneCount = computed(() => props.festival.events.filter((event: { done: unknown }) => event.done).length);
 const coachLine = computed(() => {
-  if (doneCount.value >= props.festival.events.length) return "4つ全部やったね！ みんな大喜びだよ。謝礼を受け取って帰ろう！";
-  if (!doneCount.value) return "将棋まつりだよ！ 好きな催しからやってみよう。どれをやっても、飛ばしてもいいよ。";
-  return `${doneCount.value}つ終わったね！ ほかの催しもやる？ 終えるときは「まつりを終える」だよ。`;
+  if (doneCount.value >= props.festival.events.length) return "4つ全部こなしたね！ 会場も大盛り上がりだよ、謝礼を受け取って帰ろう！";
+  if (!doneCount.value) return "将棋まつりだよ！ 好きな催しからどうぞ！ どれをやっても、飛ばしてもOKだよ！";
+  return `${doneCount.value}つ終わったよ！ ほかの催しも回る？ 帰るときは「まつりを終える」を押してね！`;
 });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

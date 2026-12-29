@@ -19,13 +19,13 @@ describe('長考中の軽い助言', () => {
       .toContain('王手');
     expect(getIdleCoachAdvice({
       usi: '5i6h', pieceType: 'king', toRank: 8, color: 'black',
-    })?.text).toContain('囲って');
+    })?.text).toContain('自玉を固めて');
   });
 
   test('その他の最善手は読みやすい表記で軽く提案する', () => {
     expect(getIdleCoachAdvice({
       usi: '7g7f', formattedMove: '７六歩', pieceType: 'pawn', toRank: 6, color: 'black',
-    })?.text).toBe('７六歩あたりを考えてみる？');
+    })?.text).toBe('７六歩あたり、どうかな？');
   });
 });
 
@@ -33,7 +33,7 @@ describe('考えているあいだの一言を、最善手の種類で言う(N1)
   test('種類が分かれば、一般論の代わりにこの局面の中身を言う', () => {
     expect(getIdleCoachAdvice({
       usi: 'N*5f',
-      insight: { key: 'candidate-evaluation-cliff-tesuji-knight-fork', text: '「ふんどしの桂」の両取りがありそう！' },
-    })).toEqual({ key: 'idle-tesuji-knight-fork', text: '「ふんどしの桂」の両取りがありそう！' });
+      insight: { key: 'candidate-evaluation-cliff-tesuji-knight-fork', text: '「ふんどしの桂」で両取りできそう！' },
+    })).toEqual({ key: 'idle-tesuji-knight-fork', text: '「ふんどしの桂」で両取りできそう！' });
   });
 });

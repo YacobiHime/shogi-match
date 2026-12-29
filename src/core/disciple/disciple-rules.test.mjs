@@ -11,7 +11,7 @@ describe('心得帳(52-5 K2)', () => {
     const draft = draftRule({ sfen: EDGE, usi: '8i9g', good: false, picked: [0] });
     expect(draft?.keys).toEqual(['block:L']);
     expect(draft?.picked).toBe(true);
-    expect(ruleRestate(/** @type {any} */ (draft))).toBe('つまり、香の通り道をふさぐのがよくないんですね');
+    expect(ruleRestate(/** @type {any} */ (draft))).toBe('つまり、香の通り道をふさぐのは避けたほうがいいんですね');
   });
 
   it('札を選ばなければ、全部を合わせたいちばん狭い心得にする', () => {
@@ -84,7 +84,7 @@ describe('心得を広げる・狭める(52-6 K3)', () => {
     const wide = widenCandidate(book, draft);
     expect(wide?.keys).toEqual(['block', 'piece']);
     expect(wide?.wider).toBe(true);
-    expect(widenSay(wide, false)).toContain('と合わせると、つまり、自分の香・飛車・角の通り道をふさぐ');
+    expect(widenSay(wide, false)).toContain('と合わせると、自分の香・飛車・角の通り道をふさぐ');
     const rule = widenRule(book, /** @type {any} */ (wide).rule.id, wide.keys, { sfen: ROOK, usi: '7i8h', game: 'g2' });
     expect(rule?.keys).toEqual(['block', 'piece']);
     expect(rule?.n).toBe(2);
@@ -108,7 +108,7 @@ describe('心得を広げる・狭める(52-6 K3)', () => {
     addRule(book, { good: false, keys: ['edge', 'piece:N'], sfen: EDGE, usi: '8i9g' });
     const misses = nearMisses(book, { good: true, sfen: NOLANCE, usi: '8i9g' });
     expect(misses.map((miss) => miss.add)).toEqual(['block']);
-    expect(narrowSay(misses[0])).toBe('前の心得「端の筋へ動かす、しかも桂を動かす」は、自分の香・飛車・角の通り道をふさぐときだけにします');
+    expect(narrowSay(misses[0])).toBe('前の心得「端の筋へ動かす、しかも桂を動かす」は、自分の香・飛車・角の通り道をふさぐときに限るんですね');
     expect(narrowRule(book, misses[0].rule.id, misses[0].add)?.keys).toEqual(['edge', 'piece:N', 'block']);
     // 狭めたあとは、香のいない端の桂に当てはまらない。
     expect(nearMisses(book, { good: true, sfen: NOLANCE, usi: '8i9g' })).toEqual([]);

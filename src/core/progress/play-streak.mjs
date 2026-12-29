@@ -83,13 +83,13 @@ export function recordPlay(state, today = localDay()) {
  */
 export function streakLine(streak) {
   if (streak.current < 2) return '';
-  const rest = streak.rested ? '（おやすみの日もあったけど、ちゃんと続いてるよ）' : '';
-  return `${streak.current}日、将棋を続けてるね！${rest}`;
+  const rest = streak.rested ? '（おやすみを挟んでもちゃんと続いてるよ！）' : '';
+  return `${streak.current}日続けて将棋！ すごいよ！${rest}`;
 }
 
 /** タイトル画面の吹き出し用の、短い一言。2日目から。 */
 export function streakGreeting(streak) {
-  return streak.current >= 2 ? `${streak.current}日つづけてるね！` : '';
+  return streak.current >= 2 ? `${streak.current}日続いてるよ！` : '';
 }
 
 export function loadPlayStreak(storage) {

@@ -55,18 +55,18 @@ export function explainResignation({ sfen, candidates = [], loser, names = {} })
   if (best.score.type === "mate") {
     const plies = Math.abs(value);
     if (value < 0) {
-      return result("mate", `AIが読むと、${loserName}はどう受けても${plies}手で詰まされてしまうんだ。だから投了したんだね。`);
+      return result("mate", `AIの読みでは、${loserName}はどう受けても${plies}手で詰んじゃうんだ。だから投了したんだね！`);
     }
-    return result("missed", `実はAIが読むと、${loserName}に${plies}手で詰ませる筋があったよ！投了するのは早かったみたい。`);
+    return result("missed", `実はAIの読みでは、${loserName}に${plies}手の勝ち筋があったよ！ 投了はちょっと早かったかも！`);
   }
   if (value <= RESIGNATION_HOPELESS) {
-    return result("hopeless", `AIの評価値は${loserName}から見て${evaluation}。駒の損や玉の危なさで、ここから逆転するのはとても難しい形だよ。`);
+    return result("hopeless", `AIの評価値は${loserName}から見て${evaluation}だよ。駒損や玉の薄さで、ここからひっくり返すのはかなり厳しいね。`);
   }
   if (value <= RESIGNATION_CLEAR) {
-    return result("clear", `AIの評価値は${loserName}から見て${evaluation}で、${winnerName}がはっきり優勢。この先の展開を読んで、勝ち目がないと判断したんだね。`);
+    return result("clear", `AIの評価値は${loserName}から見て${evaluation}で、${winnerName}がはっきり優勢だよ。先を読んで勝ち目なしと判断したんだね！`);
   }
   if (value > 0) {
-    return result("early", `AIから見ると、むしろ${loserName}のほうが指しやすい（${loserName}から見て${evaluation}）。投了するのは早かったかもしれないね。`);
+    return result("early", `AIから見ると、むしろ${loserName}が指しやすいんだって（${loserName}から見て${evaluation}）！ 投了は早かったかもね！`);
   }
-  return result("early", `AIから見ると、まだ大差ではない（${loserName}から見て${evaluation}）。人間には先の苦しい展開が見えていたのかもしれないね。`);
+  return result("early", `AIから見るとまだ大差じゃないよ（${loserName}から見て${evaluation}）。人間には先の苦しい筋が見えていたのかもね！`);
 }

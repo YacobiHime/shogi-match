@@ -125,7 +125,7 @@ describe('入会試験', () => {
   });
   it('試験の一言は、落ちないことと、全部勝てば上から入れることを伝える', () => {
     const run = run0();
-    expect(pendingTip(describeKenshukai(run))).toContain('落ちることはない');
+    expect(pendingTip(describeKenshukai(run))).toContain('落ちないから安心');
     const after = playAll(run, ['win', 'win']);
     expect(pendingTip(describeKenshukai(after))).toContain('D1から入れる');
     expect(after.pending.stakes.goal).toBe('あと2勝でD1から');
@@ -153,7 +153,7 @@ describe('例会と指導対局', () => {
     const teacher = run.players[pending.opponentId];
     expect(teacher.kind).toBe('teacher');
     expect(Object.values(roster.players).some((member) => member.name === teacher.name)).toBe(true);
-    expect(pendingTip(describeKenshukai(run))).toContain('先生との指導対局');
+    expect(pendingTip(describeKenshukai(run))).toContain('先生の指導対局');
     // 指導対局の勝ちも、昇級の成績に数える。
     const before = run.record.wins;
     run = play(run, 'win');
@@ -262,7 +262,7 @@ describe('保存と、挑戦を終える', () => {
     expect(career.run).toBeNull();
     expect(career.best).toBe(A2);
     expect(career.history[0]).toMatchObject({ result: 'transfer', best: 'A2', entry: 'C1' });
-    expect(entryTalk({ best: career.best, runs: 1 })).toContain('A2まで上がった');
+    expect(entryTalk({ best: career.best, runs: 1 })).toContain('A2まで行った');
   });
   it('資格がないまま閉じると、編入にはならない', () => {
     const career = closeKenshukaiRun({ ...createKenshukaiCareer(), run: joined() }, { transfer: true });

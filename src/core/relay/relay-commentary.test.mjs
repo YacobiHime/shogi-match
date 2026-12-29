@@ -136,7 +136,7 @@ describe('createRelayScript', () => {
   it('長考・休憩・投了を、時間と結果から言う', () => {
     const times = moves.map((_, index) => (index === 3 ? 7200 : index === 4 ? 4000 : 900));
     const script = scriptFor(spec, moves, { evals, times, end: { winner: 'black', reason: 'resign' } });
-    expect(script.lines.some(({ when, text }) => when === 'think' && text.includes('長考'))).toBe(true);
+    expect(script.lines.some(({ when, text }) => when === 'think' && /長考|手が止ま/.test(text))).toBe(true);
     expect(script.cards.some(({ kind }) => kind === 'lunch')).toBe(true);
     expect(script.cards.some(({ kind }) => kind === 'end')).toBe(true);
     expect(script.thoughts.some(({ text }) => text.startsWith('（'))).toBe(true);
@@ -405,7 +405,7 @@ describe('解説の掛け合いと、コメントの例の取り込み(25章)', 
     expect(host).toContain('この辺りは、いかがですか？');
     // ほかの解説者の台本は、善彦の案を足しても変わらない(言い方は丁寧語のまま)。
     const plain = longScript({ cast: { id: 'c', name: '佐藤誠', dan: '九段', story: null, voice: 'polite' }, white: player('s', '鈴木蓮') });
-    expect(plain.lines.some(({ text }) => /ここから中盤戦。両者、作戦の方向がはっきりしてきました。/.test(text))).toBe(true);
+    expect(plain.lines.some(({ text }) => /ここから中盤戦ですね。お互いの狙いが見えてきました。/.test(text))).toBe(true);
     expect(plain.lines.some(({ text }) => /この辺りは、いかがですか/.test(text))).toBe(false);
   });
 
@@ -432,8 +432,8 @@ describe('解説の掛け合いと、コメントの例の取り込み(25章)', 
     // 前の言い換えの文(ほかの解説者の文をため口にしただけ)は出さない。
     for (const stock of [/見どころ。$/, /意地でも攻める気だ/, /ここで長考に入った/, /両者の作戦の方向/]) expect(said.some((text) => stock.test(text)), String(stock)).toBe(false);
     // 同じ場面の2つの言い方が、局によってどちらも出る。
-    expect(said).toContain('ここから中盤だね。作戦が、はっきりしてきたよ。');
-    expect(said).toContain('ここから、読み合いでしょ。');
+    expect(said).toContain('ここから中盤だね。お互いの方針がはっきりしてきたよ。');
+    expect(said).toContain('さあ、ここからが読み合いでしょ。');
     // ノベルのキャラクター性を参考にした口調(docs/guide/characters.md): 「よ」「でしょ」「ね」で終える行が多く、「……」で始めてばかりにしない。
     const friendly = said.filter((text) => /(よ|でしょ|ね)[。？]?$/.test(text)).length;
     expect(friendly / said.length).toBeGreaterThan(0.5);
@@ -622,7 +622,7 @@ describe('投了の早さの終局(29章)', () => {
   it('詰みまで指した人には、解説者が一言添え、視聴者が「最後まで」と反応する', () => {
     const loser = player(idOf('full'), '鈴木蓮');
     const script = scriptFor({ ...base, black: player('a', '中村大輔'), white: loser }, moves, { end: { winner: 'black', reason: 'mate', plies: 4 } });
-    expect(script.lines.some(({ role, text }) => role === 'commentator' && text.includes('最後まで指す棋士'))).toBe(true);
+    expect(script.lines.some(({ role, text }) => role === 'commentator' && text.includes('最後まで指し切る棋士'))).toBe(true);
     expect(script.comments.some(({ text }) => /最後まで|詰みまで/.test(text))).toBe(true);
   });
 
@@ -803,7 +803,7 @@ describe('自分の対局と寄せの手数(docs/design/mate-finish-design.md)',
     expect(script.lines.some(({ text }) => text.includes('最後は3手詰め'))).toBe(true);
     expect(script.cards.find(({ kind }) => kind === 'end')?.text).toBe('3手詰め');
     // 自分の対局は「あなたの対局」と紹介し、相手が次の相手でも「よく見ておこう」と言わない。
-    expect(script.lines.some(({ text }) => text.includes('あなたの対局をふり返る'))).toBe(true);
+    expect(script.lines.some(({ text }) => text.includes('あなたの対局を振り返る'))).toBe(true);
     expect(script.lines.some(({ text }) => text.includes('あなたの次の相手'))).toBe(false);
   });
 

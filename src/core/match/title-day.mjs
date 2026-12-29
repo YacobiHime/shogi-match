@@ -124,8 +124,8 @@ export function mealNote(meal) {
 export function lunchCoachLine(meal, { auto = false } = {}) {
   if (!meal) return '';
   const note = mealNote(meal);
-  const head = auto ? `おまかせで${meal}が来たよ。` : `${meal}、`;
-  return note ? `${head}${note}だね！ 午後もがんばろう！` : `${head}おいしそう！ 午後もがんばろう！`;
+  const head = auto ? `おまかせは${meal}だったよ。` : `${meal}、`;
+  return note ? `${head}${note}だね！ 午後もいこう！` : `${head}おいしそう！ 午後も頑張ろう！`;
 }
 
 /**
@@ -135,13 +135,13 @@ export function lunchCoachLine(meal, { auto = false } = {}) {
  */
 export function lunchOpponentLine(meal, voice) {
   if (!meal) return '';
-  if (voice === 'attack') return `${meal}で腹ごしらえ。午後は攻めますよ`;
-  if (voice === 'defense') return `${meal}で、じっくり力をためます`;
+  if (voice === 'attack') return `${meal}で力をつけて、午後も攻めますよ`;
+  if (voice === 'defense') return `${meal}をいただいて、午後も腰を据えます`;
   // 羽音は敬語を使わない(ryuo-story.mjsのHANANE_LINESと同じ書き方)。
-  if (voice === 'hanane') return `${meal}にした。午後も、負けないよ`;
+  if (voice === 'hanane') return `${meal}にしたよ。午後もちゃんと指すから`;
   // 善彦は丁寧語でやわらかく言う(match-presence.mjsのLINES.yoshihikoと同じ口調)。
-  if (voice === 'yoshihiko') return `${meal}にしました。ここの名物なんですよね`;
-  return `${meal}、いただきます`;
+  if (voice === 'yoshihiko') return `${meal}をお願いしました。ここの名物だそうで`;
+  return `${meal}、いただきますね`;
 }
 
 /**
@@ -161,12 +161,12 @@ export function lunchCard({ meal, opponentName, opponentMeal: theirMeal, auto = 
 
 /** 選んでから少したって、控室が勝負メシで湧く(中継の1行)。 */
 export function lunchRushLine(meal) {
-  return meal ? `控室：${meal}の注文が相次いでいます` : '';
+  return meal ? `控室：${meal}の注文が次々に入っています` : '';
 }
 
 /** 午後の最初の好手のほめ言葉に添える一言。 */
 export function mealPowerLine(meal) {
-  return meal ? `${meal}パワーだね！` : '';
+  return meal ? `${meal}が効いたね！` : '';
 }
 
 /** 選ばずに指し続けて、おまかせを運ぶときか(札が出てからLUNCH_WAIT_PLIES手)。 */
@@ -416,27 +416,27 @@ export function roomVoices({
   const state = balance(summary.rate, userColor);
   const lunch = moment === 'lunch';
   if (members.witness) {
-    const text = !state ? (lunch ? 'じっくりした午前でしたね。勝負は午後からです' : 'じっくりした1日目でしたね。勝負は2日目です')
-      : state.diff < 8 ? (lunch ? 'ほぼ互角で午前を終えました。午後に注目ですね' : 'ほぼ互角で1日目を終えました。勝負は2日目ですね')
-        : state.diff < 20 ? `${state.lead}が少し指しやすいでしょうか。ただ、まだまだ長い将棋です`
-          : `${state.lead}がはっきり良くなりました。${state.trail}がどう粘るか、${lunch ? '午後' : '2日目'}に注目です`;
+    const text = !state ? (lunch ? '落ち着いた午前中でしたね。勝負は午後からです' : '静かな立ち上がりでしたね。勝負は2日目からです')
+      : state.diff < 8 ? (lunch ? 'ほぼ互角で折り返しました。午後が見どころですね' : 'ほぼ互角のまま1日目が終わりました。2日目が楽しみです')
+        : state.diff < 20 ? `${state.lead}が少し良さそうでしょうか。もっとも、まだまだ長い勝負です`
+          : `${state.lead}が大きく抜け出しました。${state.trail}の粘りに、${lunch ? '午後' : '2日目'}は注目ですね`;
     voices.push({ role: '立会人', name: `${members.witness.name}${members.witness.dan}`, text });
   }
   if (members.commentator) {
     // 羽音が解説のときは、敬語を使わない(ryuo-story.mjsのHANANE_LINESと同じ書き方。「よ」「ね」で親しみを込める)。
     const plain = members.commentator.story === 'hanane';
     const known = formations.black && formations.white;
-    const parts = [known ? `戦型は${formations.black}対${formations.white}。` : plain ? '定跡を離れた力戦になったね。' : '定跡を離れた力戦になりました。'];
+    const parts = [known ? `戦型は${formations.black}対${formations.white}。` : plain ? 'もう定跡から外れたね。力戦だよ。' : '早々に定跡を離れ、力戦になりました。'];
     const materialSide = sideName(material >= 0 ? userColor : other(userColor));
     const degree = Math.abs(material) >= MATERIAL_BIG ? '大きく' : '少し';
     parts.push(Math.abs(material) < MATERIAL_EVEN
-      ? (plain ? '駒の損得は、ほとんどないよ。' : '駒の損得はほとんどありません。')
-      : (plain ? `${materialSide}が${degree}駒得してるね。` : `${materialSide}が${degree}駒得しています。`));
+      ? (plain ? '駒の損得は、だいたい互角かな。' : '駒の損得はほぼありませんね。')
+      : (plain ? `${materialSide}が${degree}駒得してるよ。` : `${materialSide}が${degree}駒得ですね。`));
     const rates = summary.rates;
     const recent = rates.at(-1);
     const earlier = recent ? [...rates].reverse().find(({ ply }) => ply <= recent.ply - 14) : null;
     if (recent && earlier && Math.abs(recent.rate - earlier.rate) >= 10) {
-      parts.push(`ここ十数手で${sideName(recent.rate > earlier.rate ? userColor : other(userColor))}が盛り返し${plain ? 'たね' : 'ました'}。`);
+      parts.push(`この十数手で${sideName(recent.rate > earlier.rate ? userColor : other(userColor))}が押し返し${plain ? 'たね' : 'ました'}。`);
     }
     voices.push({ role: '解説', name: `${members.commentator.name}${members.commentator.dan}`, text: parts.join('') });
   }
@@ -476,7 +476,7 @@ export function unsealCard({ witness, moveText, predictedText }) {
   return {
     opener: witness ? `立会人の${witness}が封筒を開けた` : '立会人が封筒を開けた',
     move: `封じ手は${moveText}`,
-    verdict: !predictedText ? '' : matched ? '控室の予想どおり！' : `控室の予想は${predictedText}。控室もうなる一手`,
+    verdict: !predictedText ? '' : matched ? '控室の読みどおり！' : `控室の予想は${predictedText}。意表を突く一手！`,
     matched,
   };
 }
@@ -580,21 +580,21 @@ export function sealGrade(rate) {
 }
 
 const SEAL_GRADE_TEXT = Object.freeze({
-  good: '良い形だよ', slight: '少し良い形だよ', even: '互角だよ', hard: '少し苦しい形だよ', unknown: '',
+  good: 'いい形だよ', slight: 'ちょっと有利だよ', even: 'ほぼ互角だよ', hard: 'すこし苦しい形だよ', unknown: '',
 });
 const SEAL_PLAN_TEXT = Object.freeze({
-  good: '2日目は無理に決めに行かず、相手の攻めの芽を先に摘みながら、少しずつ差を広げよう。',
-  slight: '2日目は玉の守りを確かめてから、働いていない駒を戦いに参加させよう。',
-  even: '2日目は、どちらの駒がよく働いているかを比べて、先に働く駒を増やした方が有利になるよ。',
-  hard: '2日目は、相手の玉に近いところで手を作って、粘り強く勝負どころを探そう。',
-  unknown: '2日目は、玉の固さと駒の働きを比べながら、落ち着いて指そう。',
+  good: '2日目は焦らずにいこう。相手の反撃の筋を先に消しながら、じわっと差を広げたいね。',
+  slight: '2日目はまず玉の守りを確かめて、眠っている駒を戦いに引き出していこう。',
+  even: '2日目は駒の働きの勝負だよ。休んでいる駒を先に動かせたほうが流れをつかめるよ。',
+  hard: '2日目は相手の玉の近くで手を作って、粘り強く逆転のきっかけを探ろう。',
+  unknown: '2日目は玉の固さと駒の働きを比べながら、落ち着いて指していこう。',
 });
 const SEAL_CHEER_TEXT = Object.freeze({
-  good: 'ここまで本当によく指せているよ。一晩ゆっくり休んで、明日も同じ気持ちでいこう！',
-  slight: 'いい流れだよ。明日もこの調子で、一手ずつ大事にいこう！',
-  even: 'まだまだここからだよ。明日の朝、盤の前に座るのが楽しみだね！',
-  hard: '苦しい時間を耐えてきたのは立派だよ。勝負は最後の一手まで分からないからね！',
-  unknown: '1日目、おつかれさま！ 明日も一緒にがんばろう！',
+  good: 'ここまでバッチリ指せてるよ！ 今夜はゆっくり休んで、明日も同じ調子でいこう！',
+  slight: 'いいペースだよ！ 明日もこの流れで、一手ずつ丁寧に指そうね！',
+  even: '勝負はまだまだこれから！ 明日の朝、また盤の前に座るのが楽しみだね！',
+  hard: '苦しい局面をよく耐えたね。将棋は最後の一手まで何が起きるか分からないよ！',
+  unknown: '1日目、おつかれさま！ 明日もふたりでがんばろうね！',
 });
 
 /**
@@ -610,12 +610,12 @@ export function sealAdvice({ rate, startRate = null, material = 0, policy = '' }
   let flow = '';
   if (grade !== 'unknown' && typeof startRate === 'number' && Number.isFinite(startRate)) {
     const delta = rate - startRate;
-    flow = delta >= 8 ? '少しずつ形勢を良くしてきたね' : delta <= -8 ? '途中から押し返された1日だったね' : 'ほぼ平らに進んだ1日だったね';
+    flow = delta >= 8 ? 'じわじわ形勢を引き寄せてきたね' : delta <= -8 ? '途中から少し押された1日だったね' : 'ずっと互角のまま進んだ1日だったね';
   }
   const verdict = grade === 'unknown'
-    ? '1日目はここまで。形勢の読みはまだないけど、ふりかえりで流れを確かめておこう。'
+    ? '1日目はここまで！ 形勢の数字はないけど、ふりかえりで流れを見ておこうね。'
     : `封じ手の局面は${SEAL_GRADE_TEXT[grade]}。${flow ? `${flow}。` : ''}`;
-  const materialNote = typeof material === 'number' && material <= -3 && grade !== 'good' ? '駒損は、駒の働きで取り返せるよ。' : '';
+  const materialNote = typeof material === 'number' && material <= -3 && grade !== 'good' ? '駒の損は、働きで取り返していこうね。' : '';
   const plan = (policy || SEAL_PLAN_TEXT[grade]) + (materialNote ? ` ${materialNote}` : '');
   return [verdict, plan, SEAL_CHEER_TEXT[grade]];
 }

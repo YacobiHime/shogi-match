@@ -397,9 +397,9 @@ const careerText = computed(() => {
 const entryLine = computed(() => entryTalk({ best: props.career.best ?? null, runs: props.career.history.length, shoreikaiFailed: props.shoreikaiFailed }));
 const settingTalk = computed(() => {
   if (settingTopic.value === "class") return entryClassTalk(entryClass.value, props.recommendedClass);
-  if (settingTopic.value === "shido") return shido.value ? "2回に1回の例会で、プロの先生と駒落ちで指すよ。勝ち負けも昇級に数えるんだ" : "指導対局はなし。4局とも研修会の子たちと指すよ";
-  if (settingTopic.value === "scale") return `${kenshukaiScale(scale.value).label}は、${kenshukaiScale(scale.value).note}が目安だよ`;
-  return "受験するクラスを選んでね。上のクラスほどA2に近いけど、試験の相手が強くなるよ";
+  if (settingTopic.value === "shido") return shido.value ? "例会2回に1回、プロの先生と駒落ちで指すよ！ 勝敗も昇級に数えるんだ！" : "指導対局なしだね！ 4局ぜんぶ研修会の仲間と指すよ！";
+  if (settingTopic.value === "scale") return `${kenshukaiScale(scale.value).label}は、${kenshukaiScale(scale.value).note}くらいが目安だよ！`;
+  return "受験するクラスを選んでね！ 上ほどA2に近いぶん、試験の相手も手ごわいよ！";
 });
 const settingsSummary = computed(() => [
   `${CLASSES[entryClass.value]}受験`,
@@ -543,7 +543,7 @@ function startPlay() {
   emit("play");
 }
 const topTalk = computed(() => (props.shoreikaiBusy
-  ? "Sクラス、研修会のいちばん上だよ！ 奨励会の挑戦を終えたら、編入できるよ"
+  ? "研修会の頂点、Sクラスだよ！ 奨励会の挑戦を終えたら編入できるよ！"
   : transferTalk(props.view)));
 
 // ---- 対局から戻ったとき(判子・名札の掛け替え)

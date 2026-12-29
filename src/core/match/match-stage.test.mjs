@@ -46,7 +46,7 @@ describe('対局の舞台(大会の1局を見分ける形)', () => {
     expect(stage.sides[0]).toEqual({ role: '名人', name: 'あなた', you: true });
     expect(stage.score).toBe('');
     expect(stage.stakes).toBe('防衛まであと4勝');
-    expect(stage.coachLine).toBe('名人戦七番勝負 第1局。名人をかけた大舞台だよ。いつもどおりにね！');
+    expect(stage.coachLine).toBe('名人戦七番勝負 第1局！ 名人をかけた大舞台、いつも通りにいこう！');
   });
 
   it('あと1勝・カド番・最終局を見分ける', () => {
@@ -56,7 +56,7 @@ describe('対局の舞台(大会の1局を見分ける形)', () => {
     expect(seriesStakes({ ...base, winsUser: 3, winsOpponent: 3 })).toEqual({ tone: 'final', text: '最終局・勝ったほうが竜王' });
     expect(seriesStakes({ ...base, winsUser: 0, winsOpponent: 2 })).toEqual({ tone: '', text: '竜王まであと4勝' });
     const reach = describeMatchStage({ event: 'ryuo', season: finalsSeason({ wins: { p1: 2, user: 3 }, played: ['user', 'p1', 'user', 'p1', 'user'] }) });
-    expect(reach.coachLine).toBe('あと1勝で竜王！ 落ち着いていこう');
+    expect(reach.coachLine).toBe('あと1勝で竜王だよ！ 落ち着いていこう！');
     const defense = describeMatchStage({ event: 'ryuo', season: finalsSeason({ a: 'user', b: 'p1', wins: { user: 3, p1: 0 }, played: ['user', 'user', 'user'] }) });
     expect(defense.stakes).toBe('勝てば竜王を防衛');
   });
@@ -76,7 +76,7 @@ describe('対局の舞台(大会の1局を見分ける形)', () => {
     expect(playoff.venue).toBe('');
     expect(playoff.stakes).toBe('勝てば挑戦者');
     expect(playoff.userRole).toBe('');
-    expect(playoff.coachLine).toBe('勝てば挑戦者！ ここが大一番だよ');
+    expect(playoff.coachLine).toBe('勝てば挑戦者！ ここが大一番だよ！');
     const boss = describeMatchStage({
       event: 'ryuo',
       season: { no: 3, players, pending: { kind: 'game', opponentId: 'p1' } },
@@ -86,7 +86,7 @@ describe('対局の舞台(大会の1局を見分ける形)', () => {
     expect(boss.weight).toBe('big');
     expect(boss.stakes).toBe('勝てば5組優勝・昇級');
     expect(boss.shortLabel).toBe('5組ランキング戦 決勝');
-    expect(boss.coachLine).toBe('大一番だね。勝てば5組優勝・昇級だよ！');
+    expect(boss.coachLine).toBe('大一番だよ！ 勝てば5組優勝・昇級だね！');
     const plain = describeMatchStage({
       event: 'meijin',
       season: { no: 2, players, pending: { kind: 'league', opponentId: 'p1', label: 'C級2組 3回戦' } },

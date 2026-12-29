@@ -29,14 +29,14 @@ describe('勝負メシのその後(8章)', () => {
   it('どの献立にも料理の一言があり、やこび姫はそれを使って話す', () => {
     for (const menu of Object.values(STAGE_MEALS)) for (const meal of menu) expect(MEAL_NOTES[meal], meal).toBeTruthy();
     for (const meal of lunchMenu('どこか')) expect(MEAL_NOTES[meal], meal).toBeTruthy();
-    expect(lunchCoachLine('海鮮丼')).toBe('海鮮丼、海の幸たっぷりだね！ 午後もがんばろう！');
-    expect(lunchCoachLine('海鮮丼', { auto: true })).toBe('おまかせで海鮮丼が来たよ。海の幸たっぷりだね！ 午後もがんばろう！');
+    expect(lunchCoachLine('海鮮丼')).toBe('海鮮丼、海の幸たっぷりだね！ 午後もいこう！');
+    expect(lunchCoachLine('海鮮丼', { auto: true })).toBe('おまかせは海鮮丼だったよ。海の幸たっぷりだね！ 午後もいこう！');
     expect(lunchCoachLine('')).toBe('');
   });
   it('相手の一言は棋風で言い分け、羽音は敬語を使わない', () => {
-    expect(lunchOpponentLine('天ぷらそば', 'attack')).toBe('天ぷらそばで腹ごしらえ。午後は攻めますよ');
-    expect(lunchOpponentLine('天ぷらそば', 'defense')).toContain('じっくり');
-    expect(lunchOpponentLine('天ぷらそば', 'balance')).toBe('天ぷらそば、いただきます');
+    expect(lunchOpponentLine('天ぷらそば', 'attack')).toBe('天ぷらそばで力をつけて、午後も攻めますよ');
+    expect(lunchOpponentLine('天ぷらそば', 'defense')).toContain('腰を据えます');
+    expect(lunchOpponentLine('天ぷらそば', 'balance')).toBe('天ぷらそば、いただきますね');
     expect(lunchOpponentLine('天ぷらそば', 'hanane')).not.toMatch(/ます|です/);
     expect(lunchOpponentLine('天ぷらそば', 'yoshihiko')).toContain('名物');
   });
@@ -47,8 +47,8 @@ describe('勝負メシのその後(8章)', () => {
     expect(lunchCard({ meal: '海鮮丼', opponentName: '天鷺善彦九段', opponentMeal: '海鮮丼', auto: true })).toMatchObject({
       title: 'お昼の休憩・おまかせ', other: '天鷺善彦九段も 同じ海鮮丼！', same: true,
     });
-    expect(lunchRushLine('海鮮丼')).toBe('控室：海鮮丼の注文が相次いでいます');
-    expect(mealPowerLine('海鮮丼')).toBe('海鮮丼パワーだね！');
+    expect(lunchRushLine('海鮮丼')).toBe('控室：海鮮丼の注文が次々に入っています');
+    expect(mealPowerLine('海鮮丼')).toBe('海鮮丼が効いたね！');
   });
   it('選ばずに指し続けたらおまかせ、選んだら少しして控室の声、午後のパワーは封じ手まで1回', () => {
     const day = emptyDay();
@@ -156,10 +156,10 @@ describe('控室', () => {
       userName: 'やこび', opponentName: '相手', meal: 'うな重', opponentMeal: '親子丼', longestText: '29手目 △4五歩',
     });
     expect(voices.map(({ role }) => role)).toEqual(['立会人', '解説', '記者']);
-    expect(voices[0].text).toContain('後手がはっきり良く');
+    expect(voices[0].text).toContain('後手が大きく抜け出し');
     expect(voices[1].text).toContain('戦型は矢倉対雁木');
     expect(voices[1].text).toContain('後手が少し駒得');
-    expect(voices[1].text).toContain('後手が盛り返し');
+    expect(voices[1].text).toContain('後手が押し返し');
     expect(voices[2].text).toContain('5分の長考');
     expect(voices[2].text).toContain('うな重');
     expect(voices.map(({ text }) => text).join('')).not.toMatch(/指そう|指すべき|がいい手/);
@@ -170,11 +170,11 @@ describe('控室', () => {
       summary, members, userColor: 'white', formations: { black: '', white: '' }, material: 0,
       userName: 'やこび', opponentName: '相手', meal: 'うな重', opponentMeal: '親子丼', moment: 'lunch',
     });
-    expect(lunch[0].text).toContain('午後に注目');
+    expect(lunch[0].text).toContain('午後は注目');
     expect(lunch.map(({ text }) => text).join('')).not.toMatch(/1日目|2日目/);
   });
   it('開封は予想と同じなら「予想どおり」', () => {
-    expect(unsealCard({ witness: '老九段', moveText: '▲4五歩', predictedText: '▲4五歩' })).toMatchObject({ matched: true, verdict: '控室の予想どおり！' });
+    expect(unsealCard({ witness: '老九段', moveText: '▲4五歩', predictedText: '▲4五歩' })).toMatchObject({ matched: true, verdict: '控室の読みどおり！' });
     expect(unsealCard({ witness: '', moveText: '▲4五歩', predictedText: '▲3五歩' }).verdict).toContain('控室の予想は▲3五歩');
     expect(unsealCard({ witness: '', moveText: '▲4五歩', predictedText: '' }).verdict).toBe('');
   });
@@ -257,7 +257,7 @@ describe('封じ手のあとの休憩の助言(docs/design/seal-break-design.md�
 
   it('流れ(はじめとの差)と方針の文を入れる。苦しいときも責めない', async () => {
     const { sealAdvice } = await import('./title-day.mjs');
-    expect(sealAdvice({ rate: 66, startRate: 50 })[0]).toMatch(/良くしてきた/);
+    expect(sealAdvice({ rate: 66, startRate: 50 })[0]).toMatch(/引き寄せてきた/);
     expect(sealAdvice({ rate: 50, startRate: 50, policy: '玉を固めてから攻めよう。' })[1]).toBe('玉を固めてから攻めよう。');
     expect(sealAdvice({ rate: 30, startRate: 55, material: -5 }).join('')).not.toMatch(/ダメ|失敗|ミス/);
   });

@@ -93,7 +93,7 @@ describe('振り返りの駒のタダ取り', () => {
       { ply: 1, score: { type: 'mate', value: -3 }, bestMove: '5a4b', pv: ['5a4b'], annotation: { kind: 'blunder', label: '大悪手', mover: 'black' } },
     ];
     const review = buildGuidedReview(points, { playerColor: 'black', moves: ['5i5h'], initialSfen: FREE_GOLD });
-    expect(review.steps.get(0)?.quiz?.question).toContain('相手に詰みが生まれちゃった');
+    expect(review.steps.get(0)?.quiz?.question).toContain('相手に詰みが生じちゃった');
   });
 
   test('取り返される駒は、見逃しても問題にしない', () => {
@@ -114,8 +114,8 @@ describe('振り返りの駒のタダ取り', () => {
     const review = buildGuidedReview(points, {
       playerColor: 'black', moves: ['3h2h', '2a2h+'], initialSfen: ROOK_FILE,
     });
-    expect(review.steps.get(0)?.quiz?.question).toContain('金をタダで取られる形');
-    expect(review.steps.get(1)?.comment).toContain('金がタダで取られる形');
+    expect(review.steps.get(0)?.quiz?.question).toContain('金をタダで取られちゃう形');
+    expect(review.steps.get(1)?.comment).toContain('金がタダ取られの形');
     // 取られたことは、直前に言ったので繰り返さない。
     expect(review.steps.get(2)?.comment ?? '').toBe('');
   });

@@ -160,9 +160,9 @@ export function pickEndgameStart(sources, { random = Math.random, excludeSfen = 
 export function endgameIntro({ title, playerColor, winner }) {
   const side = playerColor === 'black' ? '先手' : '後手';
   if (title.startsWith('あなたの対局')) {
-    const result = winner === playerColor ? 'この局面を持った側が勝ったよ。今度も勝ち切ろう！' : 'この局面を持った側が負けちゃったんだ。今度はひっくり返せるかな？';
-    return `${title}の終盤から、あなたは${side}を持つよ。前の対局では、${result}`;
+    const result = winner === playerColor ? 'こっちを持った側が勝ったんだよ！ 今度も勝ち切ろう！' : 'こっちを持った側が負けちゃったんだ。今度こそひっくり返そう！';
+    return `${title}の終盤だよ！ あなたは${side}。前の対局では${result}`;
   }
-  const result = winner === playerColor ? 'この局面を持った側が勝ったよ。勝ち切れるかな？' : '相手の側が勝ったよ。ひっくり返せるかな？';
-  return `「${title}」の終盤から、あなたは${side}を持つよ。実戦では、${result}`;
+  const result = winner === playerColor ? 'こっちを持った側が勝ったよ！ 勝ち切れるかな？' : '相手の側が勝ったんだって！ 逆転できるかな？';
+  return `「${title}」の終盤から、あなたは${side}だよ！ 実戦では${result}`;
 }

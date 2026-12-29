@@ -22,7 +22,7 @@ export const OPENING_FORTUNE_KEY = "yacobihime:shogi-match:opening-fortune:v1";
 export const FORTUNE_NODES = Object.freeze({
   rook: {
     id: "rook",
-    question: "飛車を横に動かして、戦ってみたい？",
+    question: "飛車を横に振って戦ってみたい？",
     answers: [
       { label: "動かしてみたい！", next: "ranging" },
       { label: "動かさずに戦う", next: "static" },
@@ -30,7 +30,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   static: {
     id: "static",
-    question: "相手より先に、攻めたい？",
+    question: "相手より先に仕掛けたい？",
     answers: [
       { label: "先に攻めたい！", next: "static-attack" },
       { label: "準備してから", next: "static-build" },
@@ -38,7 +38,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   "static-attack": {
     id: "static-attack",
-    question: "好きな攻め方は？",
+    question: "どんな攻め方が好き？",
     answers: [
       { label: "まっすぐ一直線！", result: "bougin" },
       { label: "とにかく速く！", result: "hayaguri-gin" },
@@ -46,7 +46,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   "static-build": {
     id: "static-build",
-    question: "先に作りたいのは？",
+    question: "最初に作りたいのはどっち？",
     answers: [
       { label: "がっちりした守り", result: "yagura" },
       { label: "どっしりした攻めの土台", result: "koshikake-gin" },
@@ -54,7 +54,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   ranging: {
     id: "ranging",
-    question: "相手の攻めを受け止めるのは好き？",
+    question: "相手の攻めを受け止めるのは得意？",
     answers: [
       { label: "受け止めて反撃！", next: "ranging-defense" },
       { label: "自分から攻めたい", next: "ranging-attack" },
@@ -62,7 +62,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   "ranging-defense": {
     id: "ranging-defense",
-    question: "まずは定番の形から覚えたい？",
+    question: "まずは王道の形から試したい？",
     answers: [
       { label: "定番から！", result: "shiken" },
       { label: "ちょっと変わった形も", result: "sangen" },
@@ -70,7 +70,7 @@ export const FORTUNE_NODES = Object.freeze({
   },
   "ranging-attack": {
     id: "ranging-attack",
-    question: "どこから攻めたい？",
+    question: "どこから攻め込みたい？",
     answers: [
       { label: "ど真ん中から！", result: "nakabisha" },
       { label: "相手の飛車の正面から", result: "mukai" },
@@ -82,14 +82,14 @@ export const FORTUNE_ROOT = "rook";
 
 /** 結果のやこび姫の一言。「君は◯◯タイプ！」と言い切り、なぜ合うかを1文で添える(D:5-8 情報として伝える)。 */
 export const FORTUNE_RESULTS = Object.freeze({
-  bougin: { type: "棒銀タイプ", line: "まっすぐ攻めるのが好きな君には、銀を前に出して2筋を突破する棒銀がぴったり！" },
-  "hayaguri-gin": { type: "早繰り銀タイプ", line: "スピード勝負が好きな君には、右の銀を素早く4六へ出す早繰り銀がぴったり！" },
-  "koshikake-gin": { type: "腰掛け銀タイプ", line: "攻めの土台をどっしり作りたい君には、銀を5六に座らせる腰掛け銀がぴったり！" },
-  yagura: { type: "矢倉タイプ", line: "玉をがっちり守ってから戦いたい君には、居飛車の王道の矢倉がぴったり！" },
-  shiken: { type: "四間飛車タイプ", line: "受けてさばくのが好きな君には、振り飛車の基本の四間飛車がぴったり！" },
-  sangen: { type: "三間飛車タイプ", line: "受けてから反撃したい、ちょっと変わった形も好きな君には、三間飛車がぴったり！" },
-  nakabisha: { type: "中飛車タイプ", line: "ど真ん中から力強く攻めたい君には、中飛車がぴったり！" },
-  mukai: { type: "向かい飛車タイプ", line: "相手の攻めを逆手に取りたい君には、相手の飛車と向かい合う向かい飛車がぴったり！" },
+  bougin: { type: "棒銀タイプ", line: "まっすぐ攻めたいあなたには、銀を繰り出して2筋を破る棒銀がぴったり！" },
+  "hayaguri-gin": { type: "早繰り銀タイプ", line: "スピード勝負が好きなあなたには、右銀を素早く4六へ出す早繰り銀がぴったり！" },
+  "koshikake-gin": { type: "腰掛け銀タイプ", line: "どっしり土台を作りたいあなたには、銀を5六に構える腰掛け銀がぴったり！" },
+  yagura: { type: "矢倉タイプ", line: "玉を固めてから戦いたいあなたには、居飛車の王道・矢倉がぴったり！" },
+  shiken: { type: "四間飛車タイプ", line: "受けてさばきたいあなたには、振り飛車の王道・四間飛車がぴったり！" },
+  sangen: { type: "三間飛車タイプ", line: "反撃しつつ個性も出したいあなたには、三間飛車がぴったり！" },
+  nakabisha: { type: "中飛車タイプ", line: "ど真ん中から豪快に攻めたいあなたには、中飛車がぴったり！" },
+  mukai: { type: "向かい飛車タイプ", line: "相手の攻めを逆手に取りたいあなたには、飛車の正面で構える向かい飛車がぴったり！" },
 });
 
 /**

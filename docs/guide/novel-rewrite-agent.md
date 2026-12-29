@@ -490,111 +490,111 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 ## 組22: 羽音・百花・師匠・棋士の台詞
 
-- [ ] `src/core/events/ryuo/ryuo-story.mjs`
-- [ ] `src/core/match/match-presence.mjs`
-- [ ] `src/core/match/title-day.mjs`
-- [ ] `src/core/events/shoreikai-speech.mjs`
-- [ ] `src/core/pro-year/pro-life.mjs`
-- [ ] `src/core/pro-year/pro-festival.mjs`
-- [ ] `src/core/pro-year/pro-year.mjs`
-- [ ] `src/core/pro-year/pro-news.mjs`
-- [ ] `src/core/events/team/team-peek.mjs`
-- [ ] `src/core/events/team/team-finale.mjs`
-- [ ] `src/core/events/team/team-ceremony.mjs`
-- [ ] `src/core/events/team/team-celebration.mjs`
-- [ ] `src/core/events/team/team-battle.mjs`
-- [ ] `src/screens/events/ShogiTeamBattle.vue`
+- [x] `src/core/events/ryuo/ryuo-story.mjs`
+- [x] `src/core/match/match-presence.mjs`
+- [x] `src/core/match/title-day.mjs`
+- [x] `src/core/events/shoreikai-speech.mjs`
+- [x] `src/core/pro-year/pro-life.mjs`
+- [x] `src/core/pro-year/pro-festival.mjs`
+- [x] `src/core/pro-year/pro-year.mjs`
+- [x] `src/core/pro-year/pro-news.mjs`
+- [x] `src/core/events/team/team-peek.mjs`
+- [x] `src/core/events/team/team-finale.mjs`
+- [x] `src/core/events/team/team-ceremony.mjs`
+- [x] `src/core/events/team/team-celebration.mjs`
+- [x] `src/core/events/team/team-battle.mjs`
+- [x] `src/screens/events/ShogiTeamBattle.vue`
 
 ## 組23: 相棒・あいさつ・弟子・中継の台詞
 
-- [ ] `src/data/partner-lines.mjs`
-- [ ] `src/data/pair-lines.mjs`
-- [ ] `src/data/greeting-lines.mjs`
-- [ ] `src/data/morse-talks.mjs`
-- [ ] `src/core/brain/morse-talk.mjs`
-- [ ] `src/data/lesson-lines.mjs`
-- [ ] `src/data/hall-lines.mjs`
-- [ ] `src/core/disciple/disciple-run.mjs`
-- [ ] `src/core/disciple/disciple-rules.mjs`
-- [ ] `src/core/disciple/disciple-review.mjs`
-- [ ] `src/screens/disciple/ShogiDisciple.vue`
-- [ ] `src/core/relay/relay-commentary.mjs`
+- [x] `src/data/partner-lines.mjs`
+- [x] `src/data/pair-lines.mjs`
+- [x] `src/data/greeting-lines.mjs`
+- [x] `src/data/morse-talks.mjs`
+- [x] `src/core/brain/morse-talk.mjs`
+- [x] `src/data/lesson-lines.mjs`
+- [x] `src/data/hall-lines.mjs`
+- [x] `src/core/disciple/disciple-run.mjs`
+- [x] `src/core/disciple/disciple-rules.mjs`
+- [x] `src/core/disciple/disciple-review.mjs`
+- [x] `src/screens/disciple/ShogiDisciple.vue`
+- [x] `src/core/relay/relay-commentary.mjs`
 
 ## 組24: ホームと大会のやこび姫
 
-- [ ] `src/core/home/play-coach.mjs`
-- [ ] `src/core/home/home-extras.mjs`
-- [ ] `src/core/events/ryuo/ryuo-speech.mjs`
-- [ ] `src/core/events/ryuo/ryuo-milestone.mjs`
-- [ ] `src/core/events/ryuo/ryuo-next.mjs`
-- [ ] `src/core/events/ryuo/ryuo-oshi.mjs`
-- [ ] `src/core/events/meijin-milestone.mjs`
-- [ ] `src/core/events/meijin-final-day.mjs`
-- [ ] `src/core/events/meijin-next.mjs`
-- [ ] `src/core/events/kenshukai-speech.mjs`
-- [ ] `src/core/events/opponent-memory.mjs`
-- [ ] `src/core/events/today/today-events.mjs`
-- [ ] `src/core/events/today/today-words.mjs`
-- [ ] `src/data/today-news-lines.mjs`
-- [ ] `src/data/weekly-lines.mjs`
-- [ ] `src/data/gonin-lines.mjs`
-- [ ] `src/core/pro-year/pro-title.mjs`
-- [ ] `src/core/pro-year/pro-milestones.mjs`
-- [ ] `src/core/pro-year/pro-year-results.mjs`
-- [ ] `src/core/pro-year/pro-year-origin.mjs`
-- [ ] `src/core/pro-year/pro-road.mjs`
-- [ ] `src/screens/events/ShogiTournament.vue`
-- [ ] `src/screens/events/ShogiMeijin.vue`
-- [ ] `src/screens/events/ShogiKenshukai.vue`
-- [ ] `src/screens/events/ShogiShoreikai.vue`
-- [ ] `src/screens/events/WeeklySheet.vue`
-- [ ] `src/screens/pro-year/ShogiProYear.vue`
-- [ ] `src/screens/pro-year/ProFestival.vue`
-- [ ] `src/screens/pro-year/FestivalSimul.vue`
-- [ ] `src/screens/pro-year/FestivalKigou.vue`
+- [x] `src/core/home/play-coach.mjs`
+- [x] `src/core/home/home-extras.mjs`
+- [x] `src/core/events/ryuo/ryuo-speech.mjs`
+- [x] `src/core/events/ryuo/ryuo-milestone.mjs`
+- [x] `src/core/events/ryuo/ryuo-next.mjs`
+- [x] `src/core/events/ryuo/ryuo-oshi.mjs`
+- [x] `src/core/events/meijin-milestone.mjs`
+- [x] `src/core/events/meijin-final-day.mjs`
+- [x] `src/core/events/meijin-next.mjs`
+- [x] `src/core/events/kenshukai-speech.mjs`
+- [x] `src/core/events/opponent-memory.mjs`
+- [x] `src/core/events/today/today-events.mjs`
+- [x] `src/core/events/today/today-words.mjs`
+- [x] `src/data/today-news-lines.mjs`
+- [x] `src/data/weekly-lines.mjs`
+- [x] `src/data/gonin-lines.mjs`
+- [x] `src/core/pro-year/pro-title.mjs`
+- [x] `src/core/pro-year/pro-milestones.mjs`
+- [x] `src/core/pro-year/pro-year-results.mjs`
+- [x] `src/core/pro-year/pro-year-origin.mjs`
+- [x] `src/core/pro-year/pro-road.mjs`
+- [x] `src/screens/events/ShogiTournament.vue`
+- [x] `src/screens/events/ShogiMeijin.vue`
+- [x] `src/screens/events/ShogiKenshukai.vue`
+- [x] `src/screens/events/ShogiShoreikai.vue`
+- [x] `src/screens/events/WeeklySheet.vue`
+- [x] `src/screens/pro-year/ShogiProYear.vue`
+- [x] `src/screens/pro-year/ProFestival.vue`
+- [x] `src/screens/pro-year/FestivalSimul.vue`
+- [x] `src/screens/pro-year/FestivalKigou.vue`
 
 ## 組25: 対局中のやこび姫の助言
 
-- [ ] `src/core/coach/coach-advice.mjs`
-- [ ] `src/core/coach/coach-insight.mjs`
-- [ ] `src/core/coach/coach-opponent.mjs`
-- [ ] `src/core/coach/coach-plan-advice.mjs`
-- [ ] `src/core/coach/coach-reason.mjs`
-- [ ] `src/core/coach/counter-strategy.mjs`
-- [ ] `src/core/coach/danger-sensor.mjs`
-- [ ] `src/core/coach/idle-coach-advice.mjs`
-- [ ] `src/core/coach/match-assists.mjs`
-- [ ] `src/core/coach/move-praise.mjs`
-- [ ] `src/core/coach/move-tesuji.mjs`
-- [ ] `src/core/coach/tesuji-shape.mjs`
-- [ ] `src/core/coach/ugly-move.mjs`
-- [ ] `src/core/match/match-stage.mjs`
-- [ ] `src/core/match/endgame-start.mjs`
-- [ ] `src/core/match/learning-setup.mjs`
-- [ ] `src/core/events/power-scouter.mjs`
-- [ ] `src/data/read-out-lines.mjs`
-- [ ] `src/core/effects/move-waza.mjs`
-- [ ] `src/core/world/player-character.mjs`
+- [x] `src/core/coach/coach-advice.mjs`
+- [x] `src/core/coach/coach-insight.mjs`
+- [x] `src/core/coach/coach-opponent.mjs`
+- [x] `src/core/coach/coach-plan-advice.mjs`
+- [x] `src/core/coach/coach-reason.mjs`
+- [x] `src/core/coach/counter-strategy.mjs`
+- [x] `src/core/coach/danger-sensor.mjs`
+- [x] `src/core/coach/idle-coach-advice.mjs`
+- [x] `src/core/coach/match-assists.mjs`
+- [x] `src/core/coach/move-praise.mjs`
+- [x] `src/core/coach/move-tesuji.mjs`
+- [x] `src/core/coach/tesuji-shape.mjs`
+- [x] `src/core/coach/ugly-move.mjs`
+- [x] `src/core/match/match-stage.mjs`
+- [x] `src/core/match/endgame-start.mjs`
+- [x] `src/core/match/learning-setup.mjs`
+- [x] `src/core/events/power-scouter.mjs`
+- [x] `src/data/read-out-lines.mjs`
+- [x] `src/core/effects/move-waza.mjs`
+- [x] `src/core/world/player-character.mjs`
 
 ## 組26: 対局画面・作戦・振り返りのやこび姫
 
-- [ ] `src/screens/match/ShogiMatchGame.vue`
-- [ ] `src/core/opening/castle-advice.mjs`
-- [ ] `src/core/opening/opening-fortune.mjs`
-- [ ] `src/core/opening/opening-guide.mjs`
-- [ ] `src/core/analysis/guided-review.mjs`
-- [ ] `src/core/analysis/turning-points.mjs`
-- [ ] `src/core/analysis/resignation-explanation.mjs`
-- [ ] `src/core/analysis/research-analysis.mjs`
-- [ ] `src/composables/match/useGuidedReview.ts`
-- [ ] `src/core/skill/skill-test-feedback.mjs`
-- [ ] `src/core/progress/my-abilities.mjs`
-- [ ] `src/core/progress/play-streak.mjs`
-- [ ] `src/screens/skill/ShogiSkillTest.vue`
-- [ ] `src/screens/match/OpeningMaker.vue`
-- [ ] `src/screens/relay/RelayViewer.vue`
-- [ ] `src/screens/relay/RelayLivePanel.vue`
-- [ ] `src/screens/relay/RelayGameList.vue`
+- [x] `src/screens/match/ShogiMatchGame.vue`
+- [x] `src/core/opening/castle-advice.mjs`
+- [x] `src/core/opening/opening-fortune.mjs`
+- [x] `src/core/opening/opening-guide.mjs`
+- [x] `src/core/analysis/guided-review.mjs`
+- [x] `src/core/analysis/turning-points.mjs`
+- [x] `src/core/analysis/resignation-explanation.mjs`
+- [x] `src/core/analysis/research-analysis.mjs`
+- [x] `src/composables/match/useGuidedReview.ts`
+- [x] `src/core/skill/skill-test-feedback.mjs`
+- [x] `src/core/progress/my-abilities.mjs`
+- [x] `src/core/progress/play-streak.mjs`
+- [x] `src/screens/skill/ShogiSkillTest.vue`
+- [x] `src/screens/match/OpeningMaker.vue`
+- [x] `src/screens/relay/RelayViewer.vue`
+- [x] `src/screens/relay/RelayLivePanel.vue`
+- [x] `src/screens/relay/RelayGameList.vue`
 
 ## 組27: 将棋教室
 

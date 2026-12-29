@@ -151,22 +151,22 @@ export const proEvent = (id) => PRO_EVENTS.find((event) => event.id === id) ?? n
 /** 画面の言葉(U:4。羽音は敬語と「！」なし)。 */
 export const PRO_YEAR_TEXT = Object.freeze({
   entrySub: PLAY_TRAITS['pro-year'],
-  lead: '新四段として、4月1日から1年を過ごすよ。カレンダーの対局日に、12の棋戦を指していこう。',
+  lead: '新四段として4月1日から1年間を戦うよ！ カレンダーの対局日に、12の棋戦へ挑もうね。',
   goal: '予選を勝ち抜き、タイトル戦の舞台へ',
-  hananeEntry: '私も今年から四段。同じ予選から始まるよ。上の舞台で会おう。',
+  hananeEntry: '私も今年から四段だよ。同じ予選からのスタートだね。上で待ってるから。',
   // 奨励会から四段になってデビューする入口(18章)。羽音は奨励会で先に四段になっている。
   entrySubShoreikai: (date) => `奨励会から、${date}にデビュー`,
-  leadShoreikai: '三段リーグを抜けた四段として、棋士の日々を過ごすよ。カレンダーの対局日に、12の棋戦を指していこう。',
-  hananeEntryShoreikai: '三段リーグ、抜けたんだね。先に上で待ってた。ここからは同じ四段だよ。',
-  autoNote: '分身が、あなたの強さで指して、勝ち負けを決めるよ。早く進むけれど、この対局は自分では指せなくなるよ。レーティングには数えないよ。',
-  game: '目の前の1局に集中しよう。いってらっしゃい！',
-  bigGame: '勝てば次の舞台が見えてくる大一番だよ。落ち着いていこう！',
-  titleGame: 'タイトル戦の舞台だよ！ ここまで来たんだね。',
+  leadShoreikai: '三段リーグを抜けた新四段として歩み出すよ！ カレンダーの対局日に、12の棋戦を指していこうね。',
+  hananeEntryShoreikai: '三段リーグ、抜けてきたんだ。ちょっと待ってたよ。ここからは同じ四段だね。',
+  autoNote: '分身があなたの棋力で代わりに指してくれるよ。早く進むけど、この局は自分で指せないし、レーティングにも入らないからね。',
+  game: '目の前の1局に集中だよ！ いってらっしゃい！',
+  bigGame: 'ここを勝てば次の舞台が見えてくる大一番！ 落ち着いていこうね！',
+  titleGame: 'いよいよタイトル戦の舞台だね！ ここまで登ってきたんだよ！',
   // 防衛戦(19-3の9)。
-  titleDefense: '防衛戦だよ。挑戦者は勢いに乗ってくるけど、いつもの将棋で受けて立とう！',
-  yearDone: '1年おつかれさま！ 次の年度も、いっしょに勝ち上がろう。',
-  yearDoneTitle: 'タイトルを取った1年だね！ 次の年度は、防衛と次のタイトルだよ。',
-  noMore: '今年度の対局は、もうないよ。年度の終わりまで進もう。',
+  titleDefense: '防衛戦だね！ 挑戦者の勢いはすごいけど、いつもの将棋でどっしり受け止めよう！',
+  yearDone: '1年間おつかれさま！ 次の年度も、いっしょに勝ち上がろうね！',
+  yearDoneTitle: 'タイトルをつかんだ1年だね！ 来年度は防衛戦と、さらなる上を目指そう！',
+  noMore: '今年度の対局はぜんぶ終わったよ。年度の終わりまで進めようね！',
 });
 /** タイトル(番勝負のある棋戦)。 */
 export const TITLE_EVENTS = Object.freeze(PRO_EVENTS.filter((event) => event.kind === 'title').map((event) => event.id));
@@ -563,8 +563,8 @@ function seriesOpenItem(state, event, def, holder, challenger) {
     // 永世称号までの残り(left が1なら、この防衛で届く)。
     eternal: defense ? eternalProgress(event.id, titleRecord) : null,
     line: defense
-      ? `防衛戦の相手は${other.name ?? ''}${other.dan ?? ''}に決まったよ。挑戦者は勢いがあるけど、いつもの将棋で受けて立とう！`
-      : `${event.short}の挑戦者になったよ！ ${other.name ?? ''}${event.short}との${def.label}だね。`,
+      ? `防衛戦の相手は${other.name ?? ''}${other.dan ?? ''}だよ！ 挑戦者の勢いにのまれず、いつもの将棋で迎え撃とう！`
+      : `${event.short}の挑戦者だよ！ ${other.name ?? ''}${event.short}との${def.label}だね！`,
   };
 }
 
@@ -2812,9 +2812,9 @@ function applyWeek(state, view) {
 }
 
 const HANANE_NEWS_LINES = Object.freeze([
-  '記事、少し大げさね。次の対局で決着をつける。',
-  '新聞、見たよ。浮かれてる暇はないでしょ。',
-  'その記事、切り抜いておいた。追いつかれる前に、もっと上へ行くから。',
+  '記事、ちょっと大げさじゃない？ 次の対局で白黒つけようよ。',
+  '新聞、読んだよ。浮かれてる余裕なんてないでしょ。',
+  'その記事、一応とっておいたよ。追いつかれる前に、もっと先へ行くから。',
 ]);
 
 /** 週の将棋ニュースを作って残す。ファンレター・取材の依頼もここで決める(14-3の3・5・6)。 */
@@ -3683,9 +3683,9 @@ export function proYearTalk(view, preview) {
   const parts = [];
   const milestone = today.find((item) => item.kind === 'advance') ?? today[0];
   if (milestone) parts.push(milestone.kind === 'advance' ? `${milestone.text}！` : `${milestone.text}。`);
-  else if (last) parts.push(last.auto ? `分身が${last.won ? '勝った' : '負けちゃった'}よ。` : last.won ? '勝ったね！' : '負けちゃったね。');
-  const next = preview ? `次は${preview.dateText.replace(/\(.\)$/, '')}の${preview.label.replace(/ .*$/, '')}だよ。` : PRO_YEAR_TEXT.noMore;
-  if (!parts.length && preview) return `次の対局は${preview.dateText}の${preview.label}だよ。`;
+  else if (last) parts.push(last.auto ? `分身が${last.won ? '勝った' : '負けちゃった'}よ。` : last.won ? 'お見事、勝ち！' : '負けちゃったね。');
+  const next = preview ? `次は${preview.dateText.replace(/\(.\)$/, '')}の${preview.label.replace(/ .*$/, '')}だね！` : PRO_YEAR_TEXT.noMore;
+  if (!parts.length && preview) return `次の対局は${preview.dateText}、${preview.label}だよ！`;
   return `${parts.join('')}${next}`;
 }
 

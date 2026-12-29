@@ -54,7 +54,7 @@ export function findTurningPoints(points, winner) {
  * @param {{ playerWon?: boolean | null }} [options] playerWon: プレイヤーが勝ったか。対人・不明はnull。
  */
 export function turningPointText(kind, { playerWon = null } = {}) {
-  if (kind === 'decisive') return 'この手が勝負の決め手になったね！';
-  if (playerWon === true) return 'この手が相手の敗着みたい。ここで差がついたね！';
-  return 'この手が敗着みたい。悔しい～！';
+  if (kind === 'decisive') return 'この一手が勝負の決め手だったよ！';
+  if (playerWon === true) return 'ここが相手の敗着みたい！ 一気に差がついたね！';
+  return 'ここが敗着みたいだね…悔しいよー！';
 }

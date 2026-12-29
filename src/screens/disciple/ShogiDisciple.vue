@@ -1027,7 +1027,7 @@ vueWatch(() => state.value?.end, (end) => {
 function start() {
   const team = pool.value.length > TEAM_SIZE ? pickTeam(pool.value, teamIds.value) : pickTeam(pool.value, defaultTeam(pool.value));
   commit(createDiscipleRun({ seed: Date.now() >>> 0, discipleId: pickedId.value, team }));
-  say("先生、今日からよろしくお願いします");
+  say("先生、今日からよろしくお願いします！");
 }
 function again() {
   commit(null);
@@ -1169,7 +1169,7 @@ function train(cards: string[] = []) {
   lesson.value = null;
   commit(next);
   resultSound(result);
-  say(growthLine(result) || (result.failed ? "……ごめんなさい、今日は集中できませんでした" : result.text));
+  say(growthLine(result) || (result.failed ? "……すみません、今日はあまり集中できませんでした" : result.text));
 }
 function act(kind: "rest" | "outing" | "study" | "master") {
   const { state: next, result } = chooseAction(state.value, { kind });
@@ -1179,9 +1179,9 @@ function act(kind: "rest" | "outing" | "study" | "master") {
 }
 /** 覚えたスキルと、引き出しに増えたカードの知らせ(G:3 出来事の重さ。ふだんの一言より先に言う)。 */
 function growthLine(result: { newSkills?: string[]; newCards?: string[]; newCharms?: string[]; overcome?: boolean }) {
-  if (result.overcome) return "先生、勝てました。もう、大事な日もこわくないです";
+  if (result.overcome) return "先生、勝てました！ もう大事な日も怖くありません";
   const skills = (result.newSkills ?? []).map((id) => `「${skillById(id)?.name}」`).join("");
-  if (skills) return `先生、スキル${skills}を覚えました！`;
+  if (skills) return `先生、スキル${skills}が身につきました！`;
   const cards = (result.newCards ?? []).map((id) => `「${cardById(id)?.label}」`).join("");
   if (cards) return `指導の引き出しに${cards}が増えた`;
   const charms = (result.newCharms ?? []).map((id) => `「${charmById(id)?.name}」`).join("");
@@ -1278,7 +1278,7 @@ function confirmTeach() {
   commit(next);
   teach.value = null;
   uiSound("decide");
-  teachSaid.value = `次からは${draft.label.replace(/^[▲△☗☖]/, "")}ですね。覚えました`;
+  teachSaid.value = `次からは${draft.label.replace(/^[▲△☗☖]/, "")}ですね！ 覚えておきます`;
 }
 const adviceList = computed(() => (state.value ? adviceRows(planBookOf(state.value)) : []));
 const adviceRow = computed(() => (notesCard.value === ADVICE_SHEET ? adviceList.value[Math.min(noteIndex.value, Math.max(0, adviceList.value.length - 1))] ?? null : null));
@@ -1401,10 +1401,10 @@ function confirmRule() {
   if (!saved) return;
   commit(next);
   const widened = Boolean(merge && draft.widen?.wider);
-  const fixed = draft.misses.length ? "前の心得も直しておきます" : "";
+  const fixed = draft.misses.length ? "前の心得も書き直しておきます" : "";
   rule.value = null;
   uiSound("decide");
-  const head = widened ? "心得を広げました。前より多くの局面で気をつけます" : saved.n > 1 ? "前にも教わった心得です。もっと確かになりました" : "わかりました。心得帳に書いておきます";
+  const head = widened ? "心得を広げました。もっと色々な局面で気をつけます" : saved.n > 1 ? "前にも教わった心得ですね。しっかり頭に入りました" : "わかりました！ 心得帳に書いておきます";
   ruleSaid.value = fixed ? `${head}。${fixed}` : head;
 }
 const ruleList = computed(() => (state.value ? ruleRows(planBookOf(state.value)) : []));
@@ -1563,7 +1563,7 @@ function play() {
   resultSound(result);
   const grown = growthLine(result);
   if (grown) return say(grown);
-  say(result.losses === 0 ? `${result.wins}勝！ 先生、勝ちました` : result.wins === 0 ? "……全部負けてしまいました" : `${result.wins}勝${result.losses}敗でした`);
+  say(result.losses === 0 ? `${result.wins}勝！ 先生、全部勝ちました！` : result.wins === 0 ? "……全敗してしまいました" : `${result.wins}勝${result.losses}敗でした`);
 }
 function words(id: string) {
   resultSeen.value = false;
@@ -1863,7 +1863,7 @@ function finishWatchGame(current: Watch, end: { winner: string }) {
   saveToBook(current);
   watch.value = { ...current };
   resultSeen.value = true;
-  say(growthLine(result) || (current.win ? "勝ちました。先生、見ててくれましたか" : "負けてしまいました……"));
+  say(growthLine(result) || (current.win ? "勝ちました！ 先生、見ててくれましたか？" : "……負けてしまいました"));
   window.setTimeout(() => {
     showDayResult();
   }, current.day?.big ? END_CARD_BIG_MS : END_CARD_MS);
@@ -2084,7 +2084,7 @@ function closeWatch() {
     const { state: next, revealed, results } = applyFindings(state.value, current.marks, current.guesses, { praised: current.praised });
     commit(next);
     const right = results.filter((item) => item.right).length;
-    say(revealed ? `先生……弱点は「${revealed}」なんですね` : current.praised ? praiseLine(state.value?.discipleId ?? "", current.praised) : right ? "先生、よく見てますね。そこを稽古します" : "次は、そこに気をつけます");
+    say(revealed ? `先生……弱点は「${revealed}」なんですね` : current.praised ? praiseLine(state.value?.discipleId ?? "", current.praised) : right ? "先生、さすがですね。そこを重点的に稽古します" : "次は気をつけて指します");
   }
 }
 /** 弟子の考えの一言(34-17)。指しているあいだは弟子の最後の手、検討では今の手(弟子の手のとき)。 */

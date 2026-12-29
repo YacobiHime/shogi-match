@@ -14,7 +14,7 @@ describe("resignation explanation", () => {
       names: { black: "羽生善治", white: "加藤一二三" },
     });
     expect(explanation).toMatchObject({ kind: "mate", pv: ["3c3d", "2g2f"], value: -9 });
-    expect(explanation.text).toBe("AIが読むと、加藤一二三はどう受けても9手で詰まされてしまうんだ。だから投了したんだね。");
+    expect(explanation.text).toBe("AIの読みでは、加藤一二三はどう受けても9手で詰んじゃうんだ。だから投了したんだね！");
     expect(explanation.pvLabel).toBe("△3四歩 → ▲2六歩");
   });
 
@@ -34,7 +34,7 @@ describe("resignation explanation", () => {
     expect(explain({ type: "cp", value: -800 }).kind).toBe("clear");
     expect(explain({ type: "cp", value: -200 }).kind).toBe("early");
     // 投了した側が有利なら、投了が早かったと話す。
-    expect(explain({ type: "cp", value: 68 }).text).toContain("むしろ先手のほうが指しやすい（先手から見て+68）");
+    expect(explain({ type: "cp", value: 68 }).text).toContain("むしろ先手が指しやすいんだって（先手から見て+68）");
     expect(explain({ type: "mate", value: 5 })).toMatchObject({ kind: "missed" });
     expect(explain(undefined)).toBeNull();
   });

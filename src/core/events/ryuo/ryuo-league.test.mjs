@@ -199,7 +199,7 @@ describe('roster book and lines', () => {
     }, 30, null);
     expect(lines[0]).toContain('「相掛かり」や「角換わり腰掛け銀」');
     expect(lines.join('')).toContain('二冠');
-    expect(lines.join('')).toContain('リベンジ');
+    expect(lines.join('')).toContain('雪辱');
     const moments = summarizeTraitMoments([
       { ply: 10, kind: 'style', traits: ['middle-strong'] },
       { ply: 95, kind: 'oversight', traits: ['endgame-collapse'] },
