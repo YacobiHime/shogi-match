@@ -1791,7 +1791,7 @@
 }
 .shogi-game__dialogue-partner b {
   color: var(--amber);
-  font-size: 0.68em;
+  font-size: max(11px, 0.68em);
   font-weight: 900;
   white-space: nowrap;
 }

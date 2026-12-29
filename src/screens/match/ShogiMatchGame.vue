@@ -8131,8 +8131,8 @@ const climax = useGameClimax({
     const answer = () => { if (opponent) showPresence("speech", `${opponent.name}「${climaxOpponentLine(kind, opponent, ply)}」`); };
     if (speaker === "partner") {
       return () => {
-        // 詰みや危険の知らせが出ていたら相棒は譲り、大会なら相手が言う。
-        if (canPartnerSpeak(coachAdviceScheduler.displayed(), { sfen: currentSfen.value, ply: moveCount.value })) showCoachAdvice(siegeAdvice(ply));
+        // 詰みや危険の知らせが出ているか、盤が進んでいたら相棒は譲り、大会なら相手が言う。
+        if (canPartnerSpeak(coachAdviceScheduler.displayed(), { sfen: currentSfen.value, ply: moveCount.value }, ply)) showCoachAdvice(siegeAdvice(ply));
         else answer();
       };
     }

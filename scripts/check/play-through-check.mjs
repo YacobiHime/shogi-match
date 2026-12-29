@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { friendlyForms, friendlyPerson, emptyFriendly } from '../../src/core/events/friendly.mjs';
 import { createRoster } from '../../src/core/events/ryuo/ryuo-roster.mjs';
 import { CLIMAX_COACH_SIEGE, CLIMAX_OPPONENT_LINES } from '../../src/data/climax-voice-lines.mjs';
+import { PARTNER_LINES } from '../../src/data/partner-lines.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -865,6 +866,38 @@ async function seeBand(walk, kind, timeout = 20000) {
   await walk.see(`山場-${kind}`, { match: true });
 }
 
+/**
+ * 飛車に4回続けて王手され、最後にその飛車を金で取った手順(先手があなた)。次のCPUの手は王手にならないので、
+ * 対局と同じ流れ(CPUの手 → 助言の読み → 帯 → 一言)で「しのいだ」が出る。
+ */
+const SIEGE = {
+  sfen: 'lnsgkgsnl/7b1/ppppp1ppp/9/4r4/4G4/PPPP3PP/1B7/LNSG1K1NL b - 1',
+  moves: '4i3i 5e3e 3i4i 3e4e 4i3i 4e3e 3i4i 3e4e 5f4e'.split(' '),
+};
+/** 王手をしのいで、帯のあとの相棒の一言を見る。 */
+async function seeSiegeVoice(walk, label, lines) {
+  await walk.jump((saved) => ({
+    ...saved, startSfen: SIEGE.sfen, moves: SIEGE.moves, suspended: false, activePlayerColor: 'black', selectedPlayerColor: 'black',
+    searchNodes: 464000, coachLevel: 'detailed', tally: { ...saved.tally, climax: null },
+  }));
+  walk.board = null;
+  await seeBand(walk, 'siege', 30000);
+  const said = await walk.page.waitForFunction((all) => all.some((line) => document.querySelector('.shogi-game')?.textContent.includes(line)), lines, { timeout: 9000 }).catch(() => null);
+  if (!said) walk.note(label, '道 相棒が話さない');
+  await walk.wait(250);
+  await walk.see(label, { match: true });
+}
+/** 羽生マジックを明かす直前(CPUの手番)へ飛ぶ。角を引いた手で損をした、という控えを入れておく。 */
+async function jumpToMagic(walk) {
+  const cp = (value) => ({ type: 'cp', value });
+  await walk.jump((saved) => ({
+    ...saved, startSfen: START_SFEN, moves: COMEBACK.white.moves.slice(0, 68), suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white',
+    // 自然な取り返しを指す強さ(Lv44)にする。
+    searchNodes: 464000, coachLevel: 'detailed', tally: { ...saved.tally, rare: { reads: [[67, cp(0)], [68, cp(-600)]], chances: [[68, 0.004]], magic: null } },
+  }));
+  walk.board = null;
+}
+
 const ROUTES = {
   /** 対局準備 → 作戦カード → 対局(成る・打つ・待った・中断・リロード) → 詰ませる → 結果 → 振り返り → 棋譜解析 → ホーム。 */
   async 自由対局(walk) {
@@ -901,14 +934,7 @@ const ROUTES = {
     await playUsi(walk, move);
     await seeBand(walk, 'siege');
     // 帯のあとに、相棒(やこび姫)が一言いう(8章)。詰みや危険の知らせには譲り、負けている局面では帯も出ないので、互角の駒組みで見る。
-    const { value } = await walk.snapshotOf();
-    const total = COMEBACK[value.activePlayerColor === 'white' ? 'white' : 'black'].moves.length;
-    move = await jumpToComeback(walk, total - (total % 2 ? 8 : 23), (plies) => ({ siege: { ply: plies, checks: 5 } }));
-    await playUsi(walk, move);
-    await seeBand(walk, 'siege');
-    const cheered = await walk.page.waitForFunction((lines) => lines.some((line) => document.querySelector('.shogi-game')?.textContent.includes(line)), CLIMAX_COACH_SIEGE, { timeout: 9000 }).catch(() => null);
-    if (!cheered) walk.note('しのいだ一言', '道 相棒が話さない');
-    await walk.see('しのいだ一言', { match: true });
+    await seeSiegeVoice(walk, 'しのいだ一言', CLIMAX_COACH_SIEGE);
     move = await jumpToComeback(walk, 3);
     await walk.see('逆転の前', { match: true });
     await playUsi(walk, move);
@@ -937,13 +963,7 @@ const ROUTES = {
     await walk.enter('play', '[data-play-match]', '~自由対局');
     await walk.tap('.shogi-game__pregame-start', { must: true });
     await walk.wait(3200);
-    const cp = (value) => ({ type: 'cp', value });
-    await walk.jump((saved) => ({
-      ...saved, startSfen: START_SFEN, moves: COMEBACK.white.moves.slice(0, 68), suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white',
-      // 自然な取り返しを指す強さ(Lv44)にする。
-      searchNodes: 464000, coachLevel: 'detailed', tally: { ...saved.tally, rare: { reads: [[67, cp(0)], [68, cp(-600)]], chances: [[68, 0.004]], magic: null } },
-    }));
-    walk.board = null;
+    await jumpToMagic(walk);
     await seeBand(walk, 'magic', 30000);
     await walk.wait(1500);
     await walk.see('明かしたあと', { match: true });
@@ -963,6 +983,38 @@ const ROUTES = {
     if (back.moves.length !== 67 || back.tally?.rare?.magic || back.highlights?.length) walk.note('羽生マジック', '道 待ったで控えが消えない');
     await resign(walk);
     await seeResult(walk);
+  },
+
+  /** 羽音と百花が相棒のときの「しのいだ」の一言。顔と名前の付いた吹き出しで出る(docs/design/game-climax-design.mdの8章)。 */
+  async 相棒の一言(walk) {
+    await seedPlayed(walk);
+    await walk.enter('play', '[data-play-match]', '~自由対局');
+    await walk.tap('.shogi-game__pregame-start', { must: true });
+    await walk.wait(3200);
+    for (const [id, name] of [['hanane', '羽音'], ['momoka', '百花']]) {
+      // 相棒は、対局を戻すときに保存から読み直す。
+      await walk.page.evaluate(([key, selected]) => localStorage.setItem(key, JSON.stringify({ selected, met: { hanane: 1, momoka: 1 }, bonds: { hanane: 40, momoka: 40 } })), [`${PREFIX}partner:v1`, id]);
+      // 百花の呼び方({call})のところで切り、あとの部分で確かめる。
+      await seeSiegeVoice(walk, `${name}の一言`, PARTNER_LINES[id].siege.map(({ text }) => text.split('{call}').at(-1)));
+      const face = await walk.page.evaluate(() => document.querySelector('.shogi-game__dialogue-partner')?.textContent ?? '');
+      if (!face.includes(name)) walk.note(`${name}の一言`, `道 名前が出ていない「${face}」`);
+    }
+  },
+
+  /** 大会で羽生マジックを明かしたあとの、相手の一言(8章)。 */
+  async 大会の羽生マジック(walk) {
+    await seedPlayed(walk);
+    await walk.enter('play', '[data-tournament="ryuo"]', '~大会');
+    await seeEntry(walk, 'ryuo');
+    await walk.tap('[data-tournament-play]', { must: true, wait: 900 });
+    await startEventGame(walk);
+    await jumpToMagic(walk);
+    await seeBand(walk, 'magic', 30000);
+    const lines = Object.values(CLIMAX_OPPONENT_LINES).flatMap(({ magic }) => magic);
+    const spoke = await walk.page.waitForFunction((all) => all.some((line) => document.querySelector('[data-presence-line]')?.textContent.includes(line)), lines, { timeout: 4000 }).catch(() => null);
+    if (!spoke) walk.note('羽生マジックの一言', '道 相手が話さない');
+    await walk.wait(250);
+    await walk.see('羽生マジックの一言', { match: true });
   },
 
   /**

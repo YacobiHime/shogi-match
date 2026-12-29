@@ -42,10 +42,14 @@ export const siegeAdvice = (seed) => ({ key: SIEGE_ADVICE_KEY, text: pick(CLIMAX
 
 /**
  * 相棒が、いま「しのいだ」と言ってよいか。いまの局面の危険の知らせは隠さず、同じ手へのほめ言葉には重ねない。
+ * 帯を出してから盤が進んでいたら言わない(次の局面の助言にすぐ消され、読めないため)。
  * @param {{ key: string, sfen?: string, ply?: number } | null} displayed いま出ている助言
  * @param {{ sfen: string, ply: number }} now
+ * @param {number} bandPly 帯を出したときの手数
  */
-export function canPartnerSpeak(displayed, now) {
+export function canPartnerSpeak(displayed, now, bandPly) {
+  if (now.ply !== bandPly) return false;
   if (!displayed || isStaleAdvice(displayed, now)) return true;
-  return coachAdvicePriority(displayed) < URGENT_ADVICE_PRIORITY && !displayed.key.startsWith('praise-');
+  // ちょうど70の「評価の崖」は、指し手のヒント。危険ではないので譲らず、読み終えるのを順番待ち(scheduler)で待ってから言う。
+  return coachAdvicePriority(displayed) <= URGENT_ADVICE_PRIORITY && !displayed.key.startsWith('praise-');
 }

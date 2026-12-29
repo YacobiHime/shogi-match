@@ -22,11 +22,15 @@ describe('山場で話す人', () => {
   });
   it('相棒は、いまの局面の危険の知らせとほめ言葉には重ねない。過ぎた局面の話とふだんの助言には替わる', () => {
     const now = { sfen: 'now', ply: 40 };
-    expect(canPartnerSpeak(null, now)).toBe(true);
-    expect(canPartnerSpeak({ key: 'threat-capture', ...now }, now)).toBe(false);
-    expect(canPartnerSpeak({ key: 'threat-capture', sfen: 'old', ply: 38 }, now)).toBe(true);
-    expect(canPartnerSpeak({ key: 'praise-mate-defense', sfen: 'old', ply: 39 }, now)).toBe(false);
-    expect(canPartnerSpeak({ key: 'score-even', ...now }, now)).toBe(true);
+    expect(canPartnerSpeak(null, now, 40)).toBe(true);
+    expect(canPartnerSpeak({ key: 'threat-capture', ...now }, now, 40)).toBe(false);
+    expect(canPartnerSpeak({ key: 'threat-capture', sfen: 'old', ply: 38 }, now, 40)).toBe(true);
+    expect(canPartnerSpeak({ key: 'praise-mate-defense', sfen: 'old', ply: 39 }, now, 40)).toBe(false);
+    expect(canPartnerSpeak({ key: 'score-even', ...now }, now, 40)).toBe(true);
+    // 指し手のヒント(評価の崖)には譲らない(しのいだ直後は駒得でよく出る。順番待ちのあとに言う)。
+    expect(canPartnerSpeak({ key: 'candidate-evaluation-cliff-drop', ...now }, now, 40)).toBe(true);
+    // 帯のあとに盤が進んでいたら、すぐ次の助言に消されるので言わない。
+    expect(canPartnerSpeak(null, now, 39)).toBe(false);
   });
 });
 
