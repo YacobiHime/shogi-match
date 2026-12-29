@@ -29,6 +29,8 @@ const DEFAULT_VARS = Object.freeze({
   scenery: '窓の外は、もう暗い。', crowns: '2', total: '3',
   // 勝ち方・負け方と調子(32-3)。
   score: '4勝2敗', won: '獲得', run: '4', played: '6',
+  // 番勝負で心に残る手(43章)。
+  game: '2', piece: '角',
   // 何年目か・絆の深い人(33-2)。
   years: '5', bondName: '師匠',
   // 研究会で指したことがあるかで変える羽音の1行(23章。研究会に出ていないのに「何度も指した」と言わない)。
@@ -40,14 +42,14 @@ const DEFAULT_VARS = Object.freeze({
  * 棋戦の言葉を先に入れ、名前をあとで入れる(言葉の中に{name}を書けるように。22-3の6)。中身が空になった行は出さない(`{record}`だけの行)。
  * 声だけの人(善彦)の名前の札は、行の名前を使う。
  * @param {string} id
- * @param {{ playerName?: string, momokaCall?: string, vars?: { title?: string, holder?: string, event?: string, round?: string, date?: string, kishi?: string, mentor?: string, peers?: string, half?: string, challenger?: string, streak?: string, eternal?: string, series?: string, result?: string, record?: string, study?: string, studyBig?: string, scenery?: string, crowns?: string, total?: string, score?: string, won?: string, run?: string, played?: string, years?: string, bondName?: string } }} [options]
+ * @param {{ playerName?: string, momokaCall?: string, vars?: { title?: string, holder?: string, event?: string, round?: string, date?: string, kishi?: string, mentor?: string, peers?: string, half?: string, challenger?: string, streak?: string, eternal?: string, series?: string, result?: string, record?: string, study?: string, studyBig?: string, scenery?: string, crowns?: string, total?: string, score?: string, won?: string, run?: string, played?: string, years?: string, bondName?: string, game?: string, piece?: string } }} [options]
  */
 export function proYearScene(id, { playerName = '', momokaCall = '', vars = {} } = {}) {
   const scene = PRO_YEAR_SCENES[id];
   if (!scene) return null;
   const words = { ...DEFAULT_VARS, ...Object.fromEntries(Object.entries(vars).filter(([, value]) => value)) };
   const fill = (text) => sceneText(
-    String(text).replace(/\{(title|holder|event|round|date|kishi|mentor|peers|half|challenger|streak|eternal|series|result|record|study|studyBig|scenery|crowns|total|score|won|run|played|years|bondName)\}/g, (_, key) => words[key]),
+    String(text).replace(/\{(title|holder|event|round|date|kishi|mentor|peers|half|challenger|streak|eternal|series|result|record|study|studyBig|scenery|crowns|total|score|won|run|played|years|bondName|game|piece)\}/g, (_, key) => words[key]),
     playerName,
     momokaCall,
   );

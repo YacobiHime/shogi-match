@@ -35,7 +35,7 @@ import {
   ETERNAL_RULES, applyTitleResult, crownsLabel, emptyTitleRecord, eternalProgress, eternalRuleText, isTitleWin, seriesStatusText,
   titleCoachLine, titleKind, titleResultText,
 } from './pro-title.mjs';
-import { hananeBeatId, hananeLostId, isStreakSceneMark, yoshihikoBeatId, yoshihikoLostId, proYearRival, queueProYearScene, rivalRecordText, rivalResultText, careerYears, rotateScene, seriesNightId, seriesShape } from './pro-year-story.mjs';
+import { hananeBeatId, hananeLostId, keyMoveId, isStreakSceneMark, yoshihikoBeatId, yoshihikoLostId, proYearRival, queueProYearScene, rivalRecordText, rivalResultText, careerYears, rotateScene, seriesNightId, seriesShape } from './pro-year-story.mjs';
 import {
   BOND_DEFS, BOND_MEET, BOND_ROLES, BOND_SMALL, addBond, bondLevel, bondNext, emptyBonds, hasPerk, markBondScene, peerPerk, pickPeople, roleOf,
 } from './pro-bonds.mjs';
@@ -885,6 +885,10 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
   const played = stage.rounds.flat().map((id) => state.games[id]).filter((entry) => entry?.winner);
   const games = played.map((entry) => (entry.winner === 'a' ? entry.a : entry.b) === PRO_USER_ID);
   const shape = seriesShape(games, series.need ?? 0);
+  // 最後の1局の流れと、この番勝負で心に残る手(42・43章)。
+  const flow = played.at(-1)?.flow ?? '';
+  const keyMove = state.user.keyMove?.cycle === cycle.id && state.user.keyMove.stage === stage.index ? state.user.keyMove : null;
+  delete state.user.keyMove;
   if (rival) {
     const won = isTitleWin(kind);
     const base = `pro-${won ? 'beat' : 'lost'}-${rival}`;
@@ -932,6 +936,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
         longHeld: lostKind && (before.streak ?? 0) >= 3,
       });
       streakWord = String(id.endsWith('-long') ? withRival.length + 1 : missRun);
+      id = keyMoveId(id, keyMove);
     }
     queueProYearScene(state, {
       key: `${id}:${event.id}:${state.fy}`,
@@ -942,6 +947,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
         record: won ? rivalRecordText({ eternal: eternalName, streak: kind === 'defend' ? after.streak : 0 }) : '',
         score: `${score[0]}勝${score[1]}敗`, played: String(games.length),
         ...(streakWord ? { streak: streakWord } : {}),
+        ...(keyMove ? { game: String(keyMove.game), piece: keyMove.piece } : {}),
       },
     });
   }
@@ -953,7 +959,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
   // 番勝負の記録(雪辱・同じ挑戦者を見る)。flowは、落とした番勝負の最後の1局の流れ(42章)。
   state.user.seriesLog = [...(state.user.seriesLog ?? []), {
     event: event.id, fy: state.fy, opponentId: opponentId ?? '', won: isTitleWin(kind), kind, score, shape,
-    ...(!won && played.at(-1)?.flow ? { flow: played.at(-1).flow } : {}),
+    ...(!won && flow ? { flow } : {}),
   }].slice(-40);
   if (isTitleWin(kind)) {
     state.user.titleCounts = { ...counts, [event.id]: after.total };
@@ -980,7 +986,7 @@ function settleUserTitle(state, cycle, stage, event, won, holder) {
     const special = firstTitleNight || eternalNow || (kind === 'defend' && isStreakSceneMark(after.streak));
     // 相手の格(33-2)。相手のレーティングからあなたのレーティングを引いた差。
     const gap = Math.round((state.players[opponentId ?? '']?.rating ?? 0) - (state.players[PRO_USER_ID]?.rating ?? 0));
-    const night = seriesNightId({ kind, shape, special, longHeld: (before.streak ?? 0) >= 3, crownsOther, gap: opponentId ? gap : 0 });
+    const night = seriesNightId({ kind, shape, special, longHeld: (before.streak ?? 0) >= 3, crownsOther, gap: opponentId ? gap : 0, flow });
     if (night) {
       const wonWord = kind === 'defend' ? '防衛' : kind === 'retake' ? '奪還' : '獲得';
       const resultText = kind === 'lost' ? `${event.short}戦の番勝負が終わった。${event.short}の座は、${opponent}に移った。` : `${event.short}戦の番勝負が終わった。${event.short}には、届かなかった。`;
@@ -1675,11 +1681,11 @@ function checkDan(state) {
 }
 
 /**
- * 公式戦の1局を記録する。flowは負けた1局の流れ(match/loss-flow.mjs。画面で指した局だけ。分からなければ空)。
+ * 公式戦の1局を記録する。flowは1局の流れ、keyPieceは心に残る自分の手の駒の名前(どちらもmatch/loss-flow.mjs。画面で指した局だけ。分からなければ空)。
  * @param {any} source @param {'win' | 'loss' | 'draw' | 'auto'} outcome
- * @param {{ way?: 'full' | 'cut', flow?: import('../match/loss-flow.mjs').LossFlow }} [options]
+ * @param {{ way?: 'full' | 'cut', flow?: import('../match/loss-flow.mjs').LossFlow | import('../match/loss-flow.mjs').WinFlow, keyPiece?: string }} [options]
  */
-export function recordProGame(source, outcome, { way = 'full', flow = '' } = {}) {
+export function recordProGame(source, outcome, { way = 'full', flow = '', keyPiece = '' } = {}) {
   const state = structuredClone(source);
   const pending = state.pending;
   // 研究会・将棋まつりの対局(公式戦でない)は、それぞれの記録(`recordStudyGame`など)で。
@@ -1699,10 +1705,15 @@ export function recordProGame(source, outcome, { way = 'full', flow = '' } = {})
     game.auto = true;
   }
   game.winner = (game.a === PRO_USER_ID) === won ? 'a' : 'b';
-  // 番勝負を落とした局なら、この呼び出しの中でsettleUserTitleが番勝負の記録に写す(対局の行には保存しない)。
-  if (outcome === 'loss' && flow) game.flow = flow;
+  // 番勝負が決まった局なら、この呼び出しの中でsettleUserTitleが使う(対局の行には保存しない)。
+  if (outcome !== 'auto' && flow) game.flow = flow;
   const gameCycle = state.cycles[game.cycle];
   const gameStage = gameCycle.stages[game.stage];
+  // 番勝負のあいだ覚えておく、心に残る手(43章)。番勝負が終わったら消す。
+  if (outcome !== 'auto' && keyPiece && gameStage.series) {
+    const number = gameStage.rounds.flat().filter((id) => state.games[id]?.winner).length;
+    state.user.keyMove = { cycle: game.cycle, stage: game.stage, game: number, piece: keyPiece };
+  }
   // 対局料は、分身に任せた局にも出る(棋士として出た局のため。10-2の3)。
   const fee = feeOf(gameCycle, gameStage, gameStage.blocks?.[game.k ?? 0]?.group ?? null);
   const moneyBefore = state.user.money ?? 0;

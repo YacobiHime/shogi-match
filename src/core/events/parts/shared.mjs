@@ -5,8 +5,8 @@ export const TOURNAMENT_EVENTS = Object.freeze(['ryuo', 'meijin', 'shoreikai', '
 
 /**
  * 記録に使う、画面が知っていること。
- * plyは自分の局が終わった手数(団体戦の仲間の局の順番・申し込んだ1局の「受けて立った」)、wayは棋士の1年の指し方(fullは最初から、cutは勝負どころから)、todayは指し終えた日(今日の対局の日程)、pairはペア将棋の連携の数。
- * @typedef {{ playerName?: string, userLevel?: number, ply?: number, way?: 'full' | 'cut', flow?: import('../../match/loss-flow.mjs').LossFlow, today?: string, pair?: { links: number, minds: number } }} EventContext
+ * plyは自分の局が終わった手数(団体戦の仲間の局の順番・申し込んだ1局の「受けて立った」)、wayは棋士の1年の指し方(fullは最初から、cutは勝負どころから)、flowとkeyPieceは棋士の1年の1局の流れと心に残る自分の手の駒、todayは指し終えた日(今日の対局の日程)、pairはペア将棋の連携の数。
+ * @typedef {{ playerName?: string, userLevel?: number, ply?: number, way?: 'full' | 'cut', flow?: import('../../match/loss-flow.mjs').LossFlow | import('../../match/loss-flow.mjs').WinFlow, keyPiece?: string, today?: string, pair?: { links: number, minds: number } }} EventContext
  *
  * 1局を記録した結果。milestoneは終局の判子(なければnull)、lineは終局の窓に添える1行、awardsは賞状帳に足す賞状。
  * replayは千日手の指し直し(同じ相手ともう一度)、outcomeは終局の札の勝ち負け(公式戦でない対局の引き分けは空)。

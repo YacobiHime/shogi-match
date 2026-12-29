@@ -28,7 +28,7 @@ export const proYearPart = Object.freeze({
   practice: (pending) => !pending.gameId,
   season: (state) => proYearSeason(state),
   holder: (state) => (state && !state.yearDone ? state : null),
-  record(state, outcome, { playerName, way = 'full', flow = '' } = {}) {
+  record(state, outcome, { playerName, way = 'full', flow = '', keyPiece = '' } = {}) {
     // 将棋まつりの駒落ち指導対局(公式戦でない。勝っても負けてもファンが増える。10-2の6)。
     if (state.pending.kind === 'shidou') {
       const result = recordShidou(state, outcome);
@@ -41,7 +41,7 @@ export const proYearPart = Object.freeze({
     }
     if (outcome === 'draw') return { state: recordProGame(state, 'draw').state, replay: true };
     // 勝負どころから指した対局は、分身の育ち方が違う(14-3の2)。
-    const result = recordProGame(state, outcome, { way, flow });
+    const result = recordProGame(state, outcome, { way, flow, keyPiece });
     const milestones = result.milestones ?? [];
     const champions = result.champions ?? [];
     // 番勝負の途中なら「2勝1敗 防衛まであと1勝」(19-3の8)。この1局の対局料(と賞金)と、達した目標も添える(10-2の3)。

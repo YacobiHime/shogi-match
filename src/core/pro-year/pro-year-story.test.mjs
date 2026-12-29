@@ -329,12 +329,68 @@ describe('雪辱の前夜を、前の負け方で分ける(42章)', async () => 
     expect(dueWith({ shape: 'plain' }).id).toBe(base);
   });
 
-  it('勝った局の流れと、分身に任せた局の流れは残さない', () => {
+  it('分身に任せた局の流れは残さない', () => {
     const state = advanceToNextGame(start());
-    for (const outcome of ['win', 'auto']) {
-      const next = recordProGame(state, outcome, { flow: 'close' }).state;
-      expect(next.games[state.pending.gameId].flow, outcome).toBeUndefined();
+    expect(recordProGame(state, 'auto', { flow: 'close' }).state.games[state.pending.gameId].flow).toBeUndefined();
+  });
+});
+
+describe('番勝負のあとの夜を、指した内容で分ける(43章)', async () => {
+  const { KEY_MOVE_SCENES, keyMoveId, seriesNightId } = await import('./pro-year-story.mjs');
+  const { packProYear, unpackProYear } = await import('./pro-year.mjs');
+  const text = (id) => PRO_YEAR_SCENES[id].lines.map((line) => line.text).join('');
+
+  it('最終局まで行った夜は、最終局の流れで選ぶ。分からなければ形勢に触れない', () => {
+    for (const [kind, base, flows] of [
+      ['take', 'pro-series-fullset-win', ['close', 'turned', 'ahead']], ['lost', 'pro-series-close-loss', ['close', 'slipped', 'behind']], ['miss', 'pro-series-close-loss', ['close', 'slipped', 'behind']],
+    ]) {
+      for (const flow of flows) {
+        expect(seriesNightId({ kind, shape: 'fullset', flow })).toBe(`${base}-${flow}`);
+        expect(PRO_YEAR_SCENES[`${base}-${flow}`], flow).toBeTruthy();
+      }
+      for (const flow of ['', 'unknown']) expect(seriesNightId({ kind, shape: 'fullset', flow })).toBe(base);
+      expect(text(base)).not.toMatch(/死闘|互角|優勢|逆転/);
     }
+    expect(seriesNightId({ kind: 'take', shape: 'plain', flow: 'close' })).toBe('pro-series-win');
+    expect(seriesNightId({ kind: 'miss', shape: 'sweep', flow: 'close' })).toBe('pro-series-sweep-loss');
+  });
+
+  it('心に残る手がある番勝負だけ、第何局のどの駒かを言う', () => {
+    for (const id of KEY_MOVE_SCENES) {
+      expect(keyMoveId(id, { game: 3, piece: '桂' })).toBe(`${id}-move`);
+      expect(keyMoveId(id, null)).toBe(id);
+      expect(text(id)).not.toMatch(/第.局|あの(角|飛車|桂|銀|金|香|歩)/);
+      const said = proYearScene(`${id}-move`, { vars: { game: '3', piece: '桂' } }).lines.map((line) => line.text).join('');
+      expect(said).toContain('第3局のあの桂');
+    }
+    expect(keyMoveId('pro-lost-hanane', { game: 3, piece: '桂' })).toBe('pro-lost-hanane');
+  });
+
+  it('番勝負で指した心に残る手を、保存をまたいで覚え、番勝負のあとの夜に渡す。終わると消える', () => {
+    let state = start();
+    let kept = null;
+    let finals = false;
+    for (let step = 0; step < 400; step += 1) {
+      state = advanceToNextGame(state);
+      if (state.yearDone) break;
+      const first = !finals && state.pending.kind === 'finals';
+      if (first) {
+        // 相手を羽音にし、ほかの棋戦で3度届かなかったことにする(回す台本の3本目が、手の話をする)。
+        finals = true;
+        for (const player of Object.values(state.players)) if ([HANANE, YOSHIHIKO].includes(player.story)) player.story = '';
+        state.players[state.pending.opponentId].story = HANANE;
+        state.user.seriesLog = [1, 2, 3].map(() => ({ event: 'other', opponentId: state.pending.opponentId, won: false, kind: 'miss' }));
+      }
+      const outcome = finals && !first ? 'loss' : 'win';
+      state = clearProYearResults(recordProGame(state, outcome, { keyPiece: first ? '角' : '' }).state);
+      state = unpackProYear(JSON.parse(JSON.stringify(packProYear(state))), roster);
+      if (first) kept = structuredClone(state.user.keyMove);
+      if (state.user.seriesLog?.length > 3) break;
+    }
+    expect(kept).toMatchObject({ game: 1, piece: '角' });
+    expect(state.user.seriesLog.at(-1)).toMatchObject({ kind: 'miss', shape: 'plain' });
+    expect(state.sceneQueue.find(({ id }) => id === 'pro-lost-hanane-miss-3-move')?.vars).toMatchObject({ game: '1', piece: '角' });
+    expect(state.user.keyMove).toBeUndefined();
   });
 });
 

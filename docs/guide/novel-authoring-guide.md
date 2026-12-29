@@ -290,7 +290,7 @@ npm run novel-editor
 | フォルダ | 本数 | 出す時を決める所 |
 | --- | --- | --- |
 | `src/story/scenes/team/` | 12 | `src/core/events/team/team-story.mjs`の`momentScene` |
-| `src/story/scenes/pro-year/` | 141 | `src/core/pro-year/pro-year-story.mjs` |
+| `src/story/scenes/pro-year/` | 155 | `src/core/pro-year/pro-year-story.mjs` |
 
 ### 10-1. 棋士の1年の名前の頭と、いつの場面か
 
@@ -300,7 +300,7 @@ npm run novel-editor
 | `pro-title-eve`・`pro-eve` | 挑戦する番勝負の前夜。`-retake`奪還・`-again`2度目・`-crowned`冠を持って・`-revenge`雪辱（前の負け方で6本に分かれる。`-collapse`あと1勝から逆転負け・`-sweep`1つも勝てず・`-close`最後の1局は終盤まで互角・`-slipped`最後の1局は優勢から逆転負け・`-behind`最後の1局は中盤からずっと苦しい・`-fullset`最終局まで。名前だけのものは負け方が分からないとき）・`-slump`連敗のあと・`pro-eve-hot`連勝中・`pro-eve-bond-`絆の深い人から | |
 | `pro-defense-eve` | 防衛する番勝負の前夜 | プレイヤーは受けて立つ側 |
 | `pro-seal` | 二日制の1日目の夜（封じ手の夜）。`tie`互角・`lead`リード・`oute`あと1勝・`final`最終局・`kado`あと1敗・`defense`防衛戦 | 封じ手の中身の話はしない |
-| `pro-series`・`pro-title-lost`・`pro-first-title`・`pro-defense-streak`・`pro-eternal` | 番勝負のあとの夜。`sweep`ストレート・`comeback`逆転・`fullset`最終局まで・`collapse`逆転負け | 番勝負の長さはタイトルで違うので「7局」「4局」と決めて書かない |
+| `pro-series`・`pro-title-lost`・`pro-first-title`・`pro-defense-streak`・`pro-eternal` | 番勝負のあとの夜。`sweep`ストレート・`comeback`逆転・`fullset`最終局まで・`collapse`逆転負け。最終局まで行った夜は、最終局の流れで分かれる（`pro-series-fullset-win`は`-close`終盤まで互角・`-turned`逆転勝ち・`-ahead`中盤からリード、`pro-series-close-loss`は`-close`・`-slipped`優勢から逆転負け・`-behind`中盤から苦しい。名前だけのものは分からないとき） | 番勝負の長さはタイトルで違うので「7局」「4局」と決めて書かない |
 | `pro-beat-hanane`・`pro-lost-hanane` | 羽音との番勝負に勝った夜・敗れた夜 | 羽音は慰めも応援も言わない。敗れた夜の百花は気づかう側 |
 | `pro-beat-yoshihiko`・`pro-lost-yoshihiko` | 善彦との番勝負のあとの夜 | 善彦は声だけ。丁寧語で、言い切らずに話す（「〜かなという気がします」）。羽音は娘として父の話をする |
 | `pro-slump`・`pro-hot-streak`・`pro-anniversary` | 連敗・連勝・節目の年の夜 | |
@@ -319,6 +319,7 @@ npm run novel-editor
 | `{scenery}` | 季節の夜の1行（文がまるごと入る） |
 | `{crowns}`・`{total}`・`{streak}`・`{run}`・`{years}` | ほかに持つタイトルの数・通算期数・連覇や対戦の数・連勝や連敗の数・棋士になって何年目か |
 | `{eternal}` | 永世称号の名前 |
+| `{game}`・`{piece}` | その番勝負で心に残るあなたの手が、第何局の（「3」）どの駒か（「桂」）。名前の最後が`-move`の台本だけ |
 | `{study}`・`{studyBig}` | 羽音の台詞の1行。研究会で指したことがあるかで変わる |
 | `{date}`・`{kishi}`・`{mentor}`・`{peers}`・`{half}` | デビューの日・棋士番号の文・師匠・奨励会の同期・秋のデビューの一言（`pro-debut-shoreikai`だけ） |
 | `{bondName}` | 絆の深い人の名前（`voices:`にも書ける） |

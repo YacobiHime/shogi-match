@@ -174,7 +174,7 @@ export function useGameClimax(input: {
   const siege = () => longestSiege(facts());
 
   return {
-    band: computed(() => band.value), name: computed(() => name.value), read, after, showReversal, move, trim, reset, restore, finish, rates, reversal, siege, clear,
+    band: computed(() => band.value), name: computed(() => name.value), read, after, showReversal, move, trim, reset, restore, finish, rates, reversal, siege, facts, clear,
     snapshot: () => state.value,
   };
 }

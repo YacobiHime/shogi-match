@@ -398,33 +398,42 @@ export function yoshihikoLostId({ kind, shape, losses = 0, series = 0, retaken =
   return pool[(losses - 1) % pool.length];
 }
 
+/** 相手があなたの指した手の話をする台本。心に残る手がある番勝負では、名前の後ろに-moveの付く台本に替える(43章)。 */
+export const KEY_MOVE_SCENES = Object.freeze(['pro-lost-hanane-miss-3', 'pro-lost-yoshihiko-2']);
+/** @param {string} id @param {{ game: number, piece: string } | null} keyMove この番勝負で心に残る手 */
+export const keyMoveId = (id, keyMove) => (keyMove && KEY_MOVE_SCENES.includes(id) ? `${id}-move` : id);
+
+/** 最終局まで行った番勝負の夜は、最終局の流れで分ける(43章)。言い切れないときは、形勢に触れない台本。 */
+const fullsetNight = (base, flows, flow) => (flows.includes(flow) ? `${base}-${flow}` : base);
+
 /**
  * 番勝負のあとの夜(羽音・善彦が相手でないとき。31-3・32-3)。取ったとき、初タイトル・永世称号・連覇の節目の夜は別に積むのでnull。
- * @param {{ kind: string, shape: string, special?: boolean, longHeld?: boolean, crownsOther?: number, gap?: number }} input
+ * @param {{ kind: string, shape: string, special?: boolean, longHeld?: boolean, crownsOther?: number, gap?: number, flow?: string }} input
  *   kindは19章の結果(take・retake・defend・lost・miss)、specialは初タイトル・永世称号・連覇の節目の夜を積んだか。
- *   gapは相手のレーティングからあなたのレーティングを引いた差(33-2の大金星・まさかの夜)。
+ *   gapは相手のレーティングからあなたのレーティングを引いた差(33-2の大金星・まさかの夜)。flowは最後の1局の流れ(match/loss-flow.mjs)。
  * @returns {string | null}
  */
-export function seriesNightId({ kind, shape, special = false, longHeld = false, crownsOther = 0, gap = 0 }) {
+export function seriesNightId({ kind, shape, special = false, longHeld = false, crownsOther = 0, gap = 0, flow = '' }) {
   if (kind === 'take' || kind === 'retake' || kind === 'defend') {
     if (special) return null;
     if (shape === 'sweep') return 'pro-series-sweep-win';
     if (shape === 'comeback') return 'pro-series-comeback-win';
     // 格上から取った(33-2)。
     if (gap >= UPSET_GAP) return 'pro-series-upset-win';
-    if (shape === 'fullset') return 'pro-series-fullset-win';
+    if (shape === 'fullset') return fullsetNight('pro-series-fullset-win', ['close', 'turned', 'ahead'], flow);
     return 'pro-series-win';
   }
   if (shape === 'sweep') return 'pro-series-sweep-loss';
   if (shape === 'collapse') return 'pro-series-collapse-loss';
   // 格下に取られた・届かなかった(33-2)。
   if (gap <= -UPSET_GAP) return 'pro-series-upset-loss';
+  const lostFullset = fullsetNight('pro-series-close-loss', ['close', 'slipped', 'behind'], flow);
   if (kind === 'lost') {
     if (longHeld) return 'pro-title-lost-long';
-    if (shape === 'fullset') return 'pro-series-close-loss';
+    if (shape === 'fullset') return lostFullset;
     return crownsOther > 0 ? 'pro-title-lost-still' : 'pro-title-lost';
   }
-  return shape === 'fullset' ? 'pro-series-close-loss' : 'pro-series-miss';
+  return shape === 'fullset' ? lostFullset : 'pro-series-miss';
 }
 
 /**
