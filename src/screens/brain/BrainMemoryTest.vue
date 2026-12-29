@@ -5,11 +5,11 @@
   -->
   <section class="brain-game brain-memory-test" aria-label="記憶テスト" data-brain-memory-test>
     <template v-if="phase === 'intro'">
-      <p class="brain-game__prompt">{{ measure === 'after' ? "最初と同じテストで、いまの記憶を測ろう。" : "まず、いまの記憶を測ろう。" }}</p>
+      <p class="brain-game__prompt">{{ measure === 'after' ? "最初と同じテストで今の記憶を測ろう！" : "まずは今の記憶を測ってみよう！" }}</p>
       <p class="brain-memory-test__lead">
-        15個の言葉を{{ MEMORY_TEST_SECONDS }}秒見て、順番どおりに思い出すよ。
-        <template v-if="measure === 'before'">覚え方は、いつものやり方でいいよ。</template>
-        <template v-else>宮殿を使って覚えてみてね。</template>
+        15個の言葉を{{ MEMORY_TEST_SECONDS }}秒見て、順番どおりに思い出すよ！
+        <template v-if="measure === 'before'">覚え方はいつものやり方でOKだよ。</template>
+        <template v-else>宮殿を使って覚えてみてね！</template>
       </p>
       <div class="brain-game__actions">
         <button type="button" class="brain-game__primary" data-brain-start @click="startStudy">はじめる</button>
@@ -31,7 +31,7 @@
       v-else-if="phase === 'recall'"
       :pool="set.pool"
       :count="set.words.length"
-      prompt="覚えた順に、言葉を押してね。"
+      prompt="覚えた順に言葉を押してね！"
       label="順番どおり"
       @sound="emit('sound', 'place')"
       @done="finish"

@@ -206,10 +206,10 @@ describe('結果', () => {
   it('ほめる一言は手数と時間を言う', () => {
     let run = createChampRun({ division: 'beginner', seed: 1 });
     run = recordChampAnswer(run, 0, 0, { result: 'solved', ms: 1000 });
-    expect(champPraise(run, 0, 0, 1000)).toMatch(/^1手詰めを1\.0秒。いちばんに解けたよ！$/);
+    expect(champPraise(run, 0, 0, 1000)).toMatch(/^1手詰めを1\.0秒！ 1番乗りで解けたよ！$/);
     run = recordChampAnswer(run, 1, 0, { result: 'solved', ms: 1000 });
     run = recordChampAnswer(run, 1, 1, { result: 'solved', ms: 2000 });
-    expect(champPraise(run, 1, 1, 1000)).toContain('2問続けて正解、1問20点');
+    expect(champPraise(run, 1, 1, 1000)).toContain('2問連続正解で、1問20点');
   });
 });
 

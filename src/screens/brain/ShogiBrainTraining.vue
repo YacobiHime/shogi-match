@@ -29,7 +29,7 @@
         <section v-else class="brain-done" aria-label="今日の稽古はおしまい" data-brain-done>
           <p class="brain-done__seals" aria-hidden="true"><i class="brain-seal brain-seal--calc">計</i><i class="brain-seal brain-seal--memory"><span>記</span></i></p>
           <h2>今日の稽古はおしまい</h2>
-          <p>日をあけて続けると、長く身につくよ。</p>
+          <p>日をあけて続けるほど、しっかり身につくよ！</p>
           <button type="button" class="brain-game__secondary" data-brain-more @click="openRoom((record.room || 'calc') as RoomId)">もう少し練習する</button>
         </section>
         <p v-if="cueLine && !cueEditing" class="brain-cue-line" data-brain-cue-line>
@@ -151,7 +151,7 @@
 
     <!-- 将棋の棚(部屋ごと)。自由に遊ぶ将棋の種目(11-7・12章)。 -->
     <section v-else-if="view === 'shelf'" class="shogi-tutorial__shelf shogi-brain__shelf" aria-label="将棋の棚" data-brain-shelf-view>
-      <p class="shogi-brain__shelf-lead">将棋の力を、将棋の盤の上で練習する種目だよ。好きなものを選んでね。</p>
+      <p class="shogi-brain__shelf-lead">将棋の力を将棋盤の上で鍛える種目だよ！ 好きなのを選んでね。</p>
       <ul class="shogi-brain__cards shogi-brain__cards--grid">
         <li v-for="game in shelfGames(room)" :key="game.id">
           <button type="button" class="shogi-brain__card shogi-brain__card--shelf" :data-brain-game="game.id" @click="startSingle(game.id)">
@@ -354,7 +354,7 @@
           </tbody>
         </table>
       </div>
-        <BrainCueChooser :model-value="record.cue" :lead="cueLine ? `いつ稽古する？（いまは「${cueLine}」）` : 'いつ稽古する？ 決めておくと続けやすいよ。'" @choose="chooseCue" />
+        <BrainCueChooser :model-value="record.cue" :lead="cueLine ? `いつ稽古する？（いまは「${cueLine}」）` : 'いつ稽古する？ 決めておくと続けやすいよ！'" @choose="chooseCue" />
       </template>
       <template v-else-if="recordsTab === 'compare'">
       <div v-if="compareRows.length" class="shogi-brain__compare">
@@ -369,7 +369,7 @@
           </tbody>
         </table>
       </div>
-      <p v-else class="shogi-brain__records-empty">{{ room === 'calc' ? "最初の測定をすると、ここで「前」と「後」をくらべられるよ。" : "最初の記憶テストをすると、ここで「前」と「後」をくらべられるよ。" }}</p>
+      <p v-else class="shogi-brain__records-empty">{{ room === 'calc' ? "最初の測定をすると、ここで「前」と「後」を比べられるよ！" : "最初の記憶テストをすると、ここで「前」と「後」を比べられるよ！" }}</p>
       </template>
       <template v-else>
       <ul class="shogi-brain__lines">
@@ -605,18 +605,18 @@ const backLabel = computed(() => "戻る");
 /** 入口のやこび姫の一言。おすすめの理由を1つだけ言う(14-9)。毎日の連続は数えない(14-3のB30)。 */
 const homeMessage = computed(() => {
   const choice = pick.value;
-  if (!choice) return "今日は2つともできたね。また明日！ 日をあけて続けると、長く身につくよ。";
-  if (!record.value.program.calc.before && !record.value.program.memory.before) return "ようこそ、脳トレ道場へ！ はじめに計算力の測定から。5分くらいだよ。";
-  if (choice === "calc" && calcBoosterDue(record.value.program.calc, today)) return "おさらいの時期が来たよ。続けて追加の練習をした人ほど、長い期間で良い結果が出ているんだ。";
+  if (!choice) return "今日は2つともクリア！ また明日ね。日をあけて続けると長く身につくよ！";
+  if (!record.value.program.calc.before && !record.value.program.memory.before) return "脳トレ道場へようこそ！ まずは計算力の測定から、5分くらいだよ！";
+  if (choice === "calc" && calcBoosterDue(record.value.program.calc, today)) return "おさらいの時期だよ！ 追加の練習まで続けた人ほど、長い目でいい結果が出てるんだ。";
   if (choice === "memory" && dueBox.value) {
     const since = Math.max(1, daysBetween(dueBox.value.last || dueBox.value.added, today));
-    return `思い出しの箱に、${since === 1 ? "きのう" : `${since}日前`}の「${dueBox.value.title}」が届いてるよ。日をあけて思い出すと、長く残るんだ。`;
+    return `思い出しの箱に${since === 1 ? "きのう" : `${since}日前`}の「${dueBox.value.title}」が届いてるよ！ 日をあけて思い出すと定着するんだ。`;
   }
-  if (choice === "memory" && memoryDue.value) return "きのう置いた言葉を思い出す日だよ。日をあけて思い出すと、長く残るんだ。";
+  if (choice === "memory" && memoryDue.value) return "きのう置いた言葉を思い出す日だよ！ 日をあけて思い出すほど長く残るよ。";
   const counts = weekly.value[choice];
   const left = counts.target - counts.done;
   const label = roomLabel(choice);
-  return left > 0 ? `今日は${label}がおすすめ。今週の目安まで、あと${left}回だよ。` : `今日は${label}がおすすめ。今週の目安にはもう届いてるよ。`;
+  return left > 0 ? `今日は${label}がおすすめ！ 今週の目安まであと${left}回だよ。` : `今日は${label}がおすすめ！ 今週の目安はもう達成してるよ。`;
 });
 
 // ===== 計算力 =====
@@ -625,13 +625,13 @@ const calcMinutes = computed(() => Math.max(1, Math.round(calcPlan.value.games.r
 const calcNote = computed(() => {
   const plan = calcPlan.value;
   const program = record.value.program.calc;
-  if (plan.kind === "measure") return "はじめに、いまの力を測るよ。10回のコースの終わりに、同じ種目でもう一度測ってくらべよう。";
-  if (plan.kind === "free" && !plan.counted) return "今日の分はできた！ もう一度やると自由練習（記録は残るよ）。";
-  if (plan.kind === "course" && plan.session === 1) return "週3回ほどで十分。1日に何度やっても、コースは1日1回ぶん進むよ。";
-  if (plan.measure === "after") return "コースの最後。終わりにもう一度測って、最初とくらべよう。";
+  if (plan.kind === "measure") return "まずは今の力を測ろう！ 10回コースの終わりに同じ種目で測って比べるよ。";
+  if (plan.kind === "free" && !plan.counted) return "今日の分はおしまい！ もう一度やると自由練習になるよ（記録は残るよ）。";
+  if (plan.kind === "course" && plan.session === 1) return "週3回ほどで十分だよ！ 1日に何度やってもコースは1日1回ぶん進むよ。";
+  if (plan.measure === "after") return "いよいよコース最終回！ 最後にもう一度測って最初と比べよう！";
   if (plan.kind === "free") {
     const next = calcNextBoosterDay(program, today);
-    return next ? `おさらいは${Number(next.slice(5, 7))}月${Number(next.slice(8))}日ごろから。` : "";
+    return next ? `おさらいは${Number(next.slice(5, 7))}月${Number(next.slice(8))}日ごろからだよ！` : "";
   }
   return "";
 });
@@ -1102,12 +1102,12 @@ function showSummary() {
 }
 const summaryMessage = computed(() => {
   const best = results.value.find((row) => row.newBest);
-  if (runPlan?.kind === "measure") return "これが「前」の記録。10回のコースのあとに、同じ種目でもう一度測ってくらべよう。週3回ほどで十分だよ。";
-  if (runMemoryMeasure === "before") return "これが「前」の記録。次は、自分の宮殿を作って場所法を覚えよう。6週間のあとに、同じテストでくらべるよ。";
-  if (summaryCompare.value.length) return "最初の記録とくらべてみよう。続けた分だけ、ちゃんと伸びているよ。";
-  if (best) return `${best.label}で自己ベスト！ ${best.text}。`;
-  if (results.value.some((row) => row.grew)) return "前の日より伸びたよ。日をあけて続けると、もっと伸びるよ。";
-  return "おつかれさま！ また明日、同じ練習をしてみよう。";
+  if (runPlan?.kind === "measure") return "これが「前」の記録だよ！ 10回コースのあとに同じ種目で比べてみよう。週3回ほどで十分だよ。";
+  if (runMemoryMeasure === "before") return "これが「前」の記録だよ！ 次は自分の宮殿を作って場所法を覚えよう。6週間後に同じテストで比べるよ！";
+  if (summaryCompare.value.length) return "最初の記録と比べてみよう！ 続けた分だけちゃんと伸びてるよ！";
+  if (best) return `${best.label}で自己ベスト更新！ ${best.text}だよ！`;
+  if (results.value.some((row) => row.grew)) return "前の日より伸びたね！ 日をあけて続けるともっと伸びるよ！";
+  return "おつかれさま！ また明日もいっしょに練習しようね！";
 });
 function backToRoom() {
   view.value = "room";
@@ -1129,8 +1129,8 @@ function builtPalace(palaceId: string) {
   record.value = stampRoom(record.value, "memory", today);
   save();
   roomMessage.value = memory.value.lessons.length
-    ? `宮殿「${palace?.name ?? ""}」ができたよ。学校で「使う宮殿」を切り替えられるよ。`
-    : `宮殿「${palace?.name ?? ""}」ができた！ 次は学校の講1で、宮殿を歩いてみよう。`;
+    ? `宮殿「${palace?.name ?? ""}」が完成したよ！ 学校で「使う宮殿」を切り替えられるからね。`
+    : `宮殿「${palace?.name ?? ""}」が完成！ さあ学校の講1で宮殿を歩いてみよう！`;
   view.value = "room";
 }
 function openPalace(mode: "school" | "lesson" | "practice", lessonId = "") {
@@ -1248,7 +1248,7 @@ function finishPalace(result: PalaceFinish) {
   save();
   const lesson = PALACE_LESSONS.find(({ id }) => id === result.lessonId);
   if (palaceMode.value === "lesson") {
-    roomMessage.value = lesson ? `講${lesson.number}「${lesson.title}」を終えたね！${practiceOpen(memory.value.lessons) && lesson.id === "place5" ? " 毎日の練習が開いたよ。" : ""}` : "";
+    roomMessage.value = lesson ? `講${lesson.number}「${lesson.title}」クリア！${practiceOpen(memory.value.lessons) && lesson.id === "place5" ? " 毎日の練習が開いたよ。" : ""}` : "";
     view.value = "room";
   }
 }

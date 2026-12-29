@@ -144,7 +144,7 @@ export function replaySpeech(step, ply) {
   const note = step.notes?.[ply];
   if (note) return note;
   if (ply === (step.from ?? 0)) return step.speech;
-  return `${replayMoveLabel(step, ply)}と指したよ。`;
+  return `ここで${replayMoveLabel(step, ply)}！`;
 }
 
 /**
@@ -631,9 +631,9 @@ export function matchLessonComment({ outcome, reason } = {}, comments = {}) {
 function baseMatchComment(outcome, reason) {
   if (outcome === "win") {
     return reason === "checkmate"
-      ? "相手の玉を詰ませたね、おみごと！"
-      : "相手が投了したよ、勝ちだね！";
+      ? "しっかり詰ませたね！ おみごと！"
+      : "相手が投了したよ！ あなたの勝ち！";
   }
-  if (outcome === "draw") return "引き分けだったね。ねばり強く指せたよ！";
-  return "今回は負けちゃったね。でも、負けた対局からがいちばん強くなれるんだよ。";
+  if (outcome === "draw") return "引き分け！ 最後まで粘り強く指せたね。";
+  return "今回は負けちゃったか。でも大丈夫、負けた一局がいちばん強くなる種になるよ！";
 }

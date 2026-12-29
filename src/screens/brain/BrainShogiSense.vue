@@ -172,13 +172,13 @@ const prompt = computed(() => {
   if (message.value) return message.value;
   switch (props.kind) {
     case "intuition":
-      return phase.value === "intro" ? "3つの手から、いちばん良い手をぱっと選ぼう。考えすぎないのがコツだよ。" : "いちばん良い手はどれ？";
+      return phase.value === "intro" ? "3つの手から一番いい手をパッと選ぼう！ 考えすぎないのがコツだよ。" : "一番いい手はどれかな？";
     case "einstellung":
-      if (phase.value === "intro") return "目に付く手も良さそう。でも、もっと良い手があるよ。盤で指して答えよう。";
-      return problem.value ? `点線の${problem.value.temptingKind === "capture" ? "駒取り" : "王手"}（${choiceLabel(problem.value.tempting ?? "")}）も良さそう。でも、もっと良い手があるよ。盤で指してね。` : "";
+      if (phase.value === "intro") return "パッと目につく手も良さそうだけど、もっといい手があるよ！ 盤で指してね。";
+      return problem.value ? `点線の${problem.value.temptingKind === "capture" ? "駒取り" : "王手"}（${choiceLabel(problem.value.tempting ?? "")}）も良さそう。でも、もっといい手があるよ！ 盤で指してね。` : "";
     case "blind":
-      if (phase.value === "intro") return "盤は動かさずに、手順を頭の中で進めよう。最後に詰ませる手を選んでね。";
-      if (phase.value === "moves") return "頭の中で盤を動かしてね。";
+      if (phase.value === "intro") return "盤は動かさず頭の中で手順を進めよう！ 最後に詰ませる手を選んでね。";
+      if (phase.value === "moves") return "頭の中で盤を動かしてね！";
       return "この手順のあと、詰ませる手はどれ？";
     default:
       return "";
@@ -280,7 +280,7 @@ function onBoardMove(usi: string) {
   const verdict = judgeEinstellung(problem.value, usi);
   if (verdict === "tempting") {
     // 目に付く手は数えない。盤を戻して、もう一度探してもらう(D:7-1)。
-    message.value = "それは最初に目に付いた手。もっと良い手を探そう。";
+    message.value = "それは最初に目についた手だよ！ もっといい手を探そう！";
     emit("sound", "miss");
     const sfen = boardSfen.value;
     boardSfen.value = "";
@@ -309,7 +309,7 @@ function finishTrial(correct: boolean, prefix: string, played = "") {
     lastMove.value = current.shown.at(-1) ?? "";
     arrows.value = [{ usi: current.answer, guideKind: "move" }];
     const answer = `${mark(current.lastSfen)}${choiceLabel(current.answer)}`;
-    message.value = correct ? `正解！ ${answer}で詰み。頭の中の盤がよく見えているね。` : `${prefix}詰ませる手は${answer}。手順を進めた盤はこうなっていたよ。`;
+    message.value = correct ? `正解！ ${answer}で詰み！ 頭の中の盤がよく見えてるね！` : `${prefix}詰ませる手は${answer}だよ。手順を進めた盤はこうなってたんだ。`;
   } else if (problem.value) {
     const current = problem.value;
     const best = current.best ?? current.accepted?.[0] ?? "";
@@ -318,11 +318,11 @@ function finishTrial(correct: boolean, prefix: string, played = "") {
     const name = tesujiShape(current.tesuji ?? "")?.name ?? "";
     const bestText = `${mark(current.sfen)}${choiceLabel(best)}`;
     if (props.kind === "intuition") {
-      message.value = correct ? `正解！ ${name ? `${name}。` : ""}ぱっと良い手が見えたね。` : `${prefix}いちばん良い手は${bestText}${name ? `（${name}）` : ""}だよ。`;
+      message.value = correct ? `正解！ ${name ? `${name}。` : ""}パッといい手が見えたね！` : `${prefix}一番いい手は${bestText}${name ? `（${name}）` : ""}だよ。`;
     } else {
       message.value = correct
-        ? `正解！ ${name || "良い手"}。目に付く手で止まらずに、もっと良い手を見つけたね。`
-        : `答えは${bestText}${name ? `（${name}）` : ""}。目に付く手より、こちらのほうが良かったよ。`;
+        ? `正解！ ${name || "良い手"}！ 目につく手で止まらず、もっといい手を見つけたね！`
+        : `答えは${bestText}${name ? `（${name}）` : ""}だよ。目につく手より、こっちのほうがずっと良かったね。`;
     }
   }
   phase.value = "result";

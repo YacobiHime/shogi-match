@@ -127,12 +127,12 @@ const seedBase = Math.floor(Math.random() * 1e9);
 const levelLabel = computed(() => glanceLevelLabel(problem.value?.level ?? stair.value.level, symbols ? SYMBOL_NOUN : undefined));
 const prompt = computed(() => {
   switch (phase.value) {
-    case "intro": return symbols ? "真ん中の形と、★の場所を覚えてね。一瞬で消えるよ。" : "真ん中の駒と、玉の場所を覚えてね。盤は一瞬で消えるよ。";
+    case "intro": return symbols ? "真ん中の形と★の場所を覚えてね！ 一瞬で消えるよ！" : "真ん中の駒と玉の場所を覚えてね！ 盤は一瞬で消えるよ！";
     case "ready": return "見て！";
     case "show":
     case "mask": return "";
     case "answer": return symbols ? "真ん中は●？■？ ★はどっちにあった？" : "真ん中は金？銀？ 玉はどっちにあった？";
-    case "feedback": return lastCorrect.value ? "正解！" : "答えはここだよ。";
+    case "feedback": return lastCorrect.value ? "正解！" : "答えはここだよ！";
     default: return "";
   }
 });

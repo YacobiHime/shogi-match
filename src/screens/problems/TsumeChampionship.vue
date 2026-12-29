@@ -20,7 +20,7 @@
     <section v-if="stage === 'entry'" class="tsume-champ__entry" aria-label="部門を選ぶ">
       <div class="tsume-champ__intro">
         <img class="tsume-champ__chara" :src="charaUrl" alt="" aria-hidden="true">
-        <p>5人で同じ詰将棋を同時に解く大会だよ。区間ごとに決まりが変わるから、最後まで順位が入れ替わるよ！</p>
+        <p>5人で同じ詰将棋を同時に解く大会だよ！ 区間ごとにルールが変わるから、最後まで順位が入れ替わるよ！</p>
       </div>
       <ol class="tsume-champ__rules">
         <li v-for="item in CHAMP_SECTIONS" :key="item.id"><strong>{{ item.label }}</strong>{{ item.rule }}</li>
@@ -375,7 +375,7 @@ function loadProblem(id: string) {
   hintStep.value = null;
   phase.value = "question";
   problemStartedAt = clockNow();
-  speech.value = `${next.plies}手で後手玉を詰ませてみよう！`;
+  speech.value = `${next.plies}手で後手玉を詰ませよう！`;
 }
 
 const currentHint = computed(() => (problem.value ? problemHint(problem.value as any, stepSfen.value, step.value) : null));
@@ -421,7 +421,7 @@ function onBoardMove(usi: string) {
     step.value = result.next.step;
     stepSfen.value = result.next.sfen;
     stepLastMove.value = result.line[result.line.length - 1];
-    speech.value = "いいね、その調子！";
+    speech.value = "いいね、その勢い！";
     timers.push(setTimeout(() => { if (phase.value === "waiting") phase.value = "question"; }, replay));
     return;
   }
@@ -429,7 +429,7 @@ function onBoardMove(usi: string) {
     phase.value = "done";
     uiSound("decide");
     if (stage.value === "retry") {
-      speech.value = "解けたね！ 次の大会で同じ形が出たら、すぐ詰ませられるよ！";
+      speech.value = "ばっちり解けたね！ 次の大会で同じ形が出たらすぐ決められるよ！";
       return;
     }
     const at = clockNow();
@@ -444,13 +444,13 @@ function onBoardMove(usi: string) {
   if (stage.value === "play" && sectionDef.value.id === "exact") {
     phase.value = "done";
     answer({ result: "failed", ms: clockNow(), wrongs: wrongs.value, hint: hintUsed.value });
-    speech.value = "読み切りは、1手違うとそこまで。気持ちを切りかえて、次の問題へいこう！";
+    speech.value = "読み切りは1手ミスで終了！ すぐ切り替えて次の問題へいこう！";
     timers.push(setTimeout(nextProblem, replay + 1400));
     return;
   }
   phase.value = "waiting";
   speech.value = stage.value === "play" && sectionDef.value.id === "streak" && wrongs.value === 1
-    ? `${result.speech} 連続は0からになったけど、この問題を解けばまた積み上がるよ。`
+    ? `${result.speech} 連続は0に戻ったけど、ここからまた積み上げよう！`
     : result.speech;
   timers.push(setTimeout(() => {
     boardSfen.value = stepSfen.value;
@@ -466,7 +466,7 @@ function answer(entry: { result: "solved" | "failed" | "skipped"; ms: number; wr
 function skipProblem() {
   if (phase.value !== "question" || stage.value !== "play") return;
   answer({ result: "skipped", ms: clockNow() });
-  speech.value = "飛ばしたよ。次の問題へいこう！";
+  speech.value = "よし、飛ばして次へいこう！";
   nextProblem();
 }
 function nextProblem() {
@@ -509,9 +509,9 @@ const sectionEndRows = computed(() => {
 const sectionLead = computed(() => {
   const you = sectionEndRows.value.find((row) => row.you);
   if (!you) return "";
-  if (you.rank === 1) return `区間1位、ボーナス${you.bonus}点だよ！`;
-  if (you.points > 0) return `${you.points}点を取ったよ。${you.bonus ? `区間${you.rank}位でボーナス${you.bonus}点。` : ""}次の区間で取り返そう！`;
-  return "この区間は点が入らなかったね。次の区間は決まりが変わるよ！";
+  if (you.rank === 1) return `区間1位！ ボーナス${you.bonus}点ゲットだよ！`;
+  if (you.points > 0) return `${you.points}点ゲット！ ${you.bonus ? `区間${you.rank}位でボーナス${you.bonus}点。` : ""}次の区間で巻き返そう！`;
+  return "この区間は0点だったね。次の区間はルールが変わるから、ここからいこう！";
 });
 function endSection(timeUp: boolean) {
   if (stage.value !== "play") return;
@@ -578,11 +578,11 @@ const resultLead = computed(() => {
     .filter(({ event }) => event?.result === "solved")
     .map(({ s, p }) => ({ s, p, plies: (problemById(current.problems[s][p]) as Problem | null)?.plies ?? 0 }))
     .sort((a, b) => b.plies - a.plies)[0];
-  const solved = `${result.count}問中${result.solved}問を解いて${result.total}点`;
-  if (result.rank === 1) return `${solved}。${division.value.label}優勝、おめでとう！`;
-  if (result.rank <= 3) return `${solved}。表彰台だよ！`;
-  if (best) return `${solved}。${best.plies}手詰めも解けたね。次はもっと上を目指そう！`;
-  return "今回は解けなかったけど、解き直せば次の大会の力になるよ。";
+  const solved = `${result.count}問中${result.solved}問解いて${result.total}点`;
+  if (result.rank === 1) return `${solved}！ ${division.value.label}優勝おめでとう！`;
+  if (result.rank <= 3) return `${solved}！ 表彰台だよ！`;
+  if (best) return `${solved}！ ${best.plies}手詰めも解けたね。次はもっと上を狙おう！`;
+  return "今回は解けなかったけど大丈夫！ 解き直せば次の大会の力になるよ。";
 });
 
 // ---- 解き直す(点は入らない)
@@ -591,7 +591,7 @@ function openRetry(target: RetryTarget) {
   retryTarget.value = target;
   stage.value = "retry";
   loadProblem(target.id);
-  speech.value = `解き直しだよ。時間は気にせず、${problem.value?.plies ?? ""}手で詰ませてみよう！`;
+  speech.value = `解き直しだよ！ 時間は気にせず、${problem.value?.plies ?? ""}手で詰ませよう！`;
 }
 
 // ---- 戻る

@@ -43,7 +43,7 @@
             :aria-label="kind === 'kifu' ? '棋士を探す' : '用語を探す'"
             enterkeyhint="search"
           >
-          <p v-if="!groups.length" class="shogi-reference-dex__search-empty">見つからなかったよ。</p>
+          <p v-if="!groups.length" class="shogi-reference-dex__search-empty">見つからなかったよ……</p>
         </div>
         <section v-for="group in groups" :key="group.id" class="shogi-dex__group">
           <h2>{{ group.label }}</h2>
@@ -97,7 +97,7 @@
             ><span aria-hidden="true">⇅</span> 盤を反転</button>
           </div>
           <table v-if="selectedEntry.table" class="shogi-reference-dex__tiers">
-            <caption>点数は駒得の目安（局面によって変わるよ）。駒を押すと説明が見られるよ</caption>
+            <caption>点数は駒得の目安（局面で変わるよ）。気になる駒を押すと説明が見られるよ！</caption>
             <tbody>
               <tr v-for="row in selectedEntry.table" :key="row.tier">
                 <th scope="row" :class="`shogi-reference-dex__tier shogi-reference-dex__tier--${tierClass(row.tier)}`">
@@ -329,7 +329,7 @@
             <div v-if="branchPosition" class="shogi-reference-dex__branch" aria-live="polite">
               <h4>分岐の局面のAIの候補手</h4>
               <p v-if="!branchCandidateRows.length" class="shogi-reference-dex__analysis-note">
-                {{ positionAnalysis?.error || (analysisRunning ? "全体の解析が終わったら読むよ。" : "AIが読んでいるよ…") }}
+                {{ positionAnalysis?.error || (analysisRunning ? "全体の解析が終わったら読むね！" : "AIが読んでいるよ……") }}
               </p>
               <ol v-else>
                 <li v-for="row in branchCandidateRows" :key="row.rank">
@@ -357,7 +357,7 @@
                 class="shogi-reference-dex__analysis-start"
                 :disabled="resignation?.loading || analysisRunning"
                 @click="explainCurrentResignation"
-              >{{ resignation?.loading ? "AIが投了図を読んでいるよ…" : "投了の理由をAIに聞く" }}</button>
+              >{{ resignation?.loading ? "AIが投了図を読んでいるよ……" : "投了の理由をAIに聞く" }}</button>
             </div>
             <template v-if="analysisPoints.length">
               <div class="shogi-reference-dex__graph">
@@ -391,10 +391,10 @@
                   </dd>
                 </div>
               </dl>
-              <p v-else-if="onMainLine" class="shogi-reference-dex__analysis-note">この局面はまだ解析していないよ。</p>
+              <p v-else-if="onMainLine" class="shogi-reference-dex__analysis-note">この局面はまだ解析前だよ！</p>
             </template>
             <p v-else-if="!analysisRunning" class="shogi-reference-dex__analysis-note">
-              評価値のグラフと、局面ごとの最善手・読み筋が見られるよ。盤の駒を動かすと「こう指したら？」も試せるよ。
+              評価値のグラフや、局面ごとの最善手・読み筋が見られるよ！ 盤の駒を動かせば「こう指したら？」も試せるよ。
             </p>
           </section>
           <div class="shogi-dex__explanation">
@@ -694,7 +694,7 @@ function resetTsume() {
   tsumeHintShown.value = false;
   tsumeAnswerOpen.value = false;
   const note = tsumeEntries.value.find((entry) => entry.problem === problem)?.note ?? "";
-  tsumeMessage.value = problem ? `${problemQuestion(problem)}${note ? ` ${note}` : ""} 後手の手は自動で指されるよ。` : "";
+  tsumeMessage.value = problem ? `${problemQuestion(problem)}${note ? ` ${note}` : ""} 後手の手は自動で進むよ！` : "";
   tsumeTone.value = "info";
 }
 function selectTsume(id: string) {
@@ -918,15 +918,15 @@ const branchComment = computed(() => {
   if (!branchPosition.value) return "";
   const analysis = positionAnalysis.value;
   const start = branchStart.value ?? 0;
-  const lead = `${start + 1}手目から分岐した局面だよ。`;
-  if (!props.analysisEngine?.searchPosition) return `${lead}盤の駒を動かして、いろいろ試してみてね。`;
-  if (analysisRunning.value) return `${lead}全体の解析が終わったら、この局面もAIが読むよ。`;
-  if (!analysis || analysis.loading) return `${lead}AIがこの局面を読んでいるよ…`;
-  if (analysis.error) return `${lead}AIの読みに失敗したよ：${analysis.error}`;
+  const lead = `${start + 1}手目から分岐した局面だよ！`;
+  if (!props.analysisEngine?.searchPosition) return `${lead}盤の駒を動かして、どんどん試してみてね！`;
+  if (analysisRunning.value) return `${lead}全体の解析が終わったら、ここもAIが読むよ！`;
+  if (!analysis || analysis.loading) return `${lead}AIがこの局面を読んでいるよ……`;
+  if (analysis.error) return `${lead}AIの読みに失敗しちゃったよ：${analysis.error}`;
   const best = branchCandidateRows.value[0];
-  if (!best) return `${lead}この局面では指せる手がないみたい。`;
+  if (!best) return `${lead}この局面ではもう指せる手がないみたい。`;
   const side = branchSide.value === "black" ? "先手" : "後手";
-  return `${lead}AIの読みでは、ここで${side}は${best.move}が一番（${best.score}）。読み筋は ${best.line} だよ。`;
+  return `${lead}AIの読みでは、ここで${side}は${best.move}が最有力（${best.score}）！ 読み筋は ${best.line} だよ。`;
 });
 
 /*

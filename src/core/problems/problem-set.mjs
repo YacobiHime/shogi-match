@@ -43,10 +43,10 @@ export const PROBLEMS = Object.freeze([
     depth: 1,
     title: "金と銀、どっちで詰ます？",
     sfen: "4k4/9/4P4/9/9/9/9/9/9 b GS 1",
-    question: "後手玉を詰ますには、金銀どちらを使うかな？ 1手で詰ませてみよう！",
-    hint: "玉の真上（5二）に打つと、どうなるかな？ 金と銀の動ける方向を比べてみてね。",
+    question: "後手玉を詰ますのは金と銀どっちかな？ 1手で決めてみよう！",
+    hint: "玉の真上（5二）に打つとどうなるかな？ 金と銀が利く方向を比べてみてね。",
     hintSquare: "5b",
-    explanation: "金は真横にも動けるから、玉の逃げ道の4二と6二もふさげるんだ。5三の歩が金を守っているから、玉は金を取れないよ。玉の頭に金を打つこの形を「頭金」というよ！",
+    explanation: "金は真横にも動けるから、逃げ道の4二と6二もふさげるよ！ 5三の歩が金を守ってるから玉は取れないんだ。玉の頭に金を打つこの形を「頭金」って言うよ！",
   },
   {
     id: "escape-from-gold",
@@ -55,10 +55,10 @@ export const PROBLEMS = Object.freeze([
     depth: 3,
     title: "どこへ逃げる？",
     sfen: "9/9/9/9/9/4s4/4g4/2G1K1S2/9 b g 1",
-    question: "5七の金で王手をかけられちゃった！ 相手は持ち駒に金を持っているよ。どこへ逃げたら詰まないかな？",
-    hint: "玉は6九・5九・4九のどこかへ逃げるしかないよ。逃げた先で金を打たれたとき、味方の駒が助けてくれるのはどこかな？",
+    question: "5七の金で王手されちゃった！ 相手は持ち駒に金があるよ。どこへ逃げれば詰まないかな？",
+    hint: "逃げられるのは6九・5九・4九の3つだよ。金を打たれたときに味方の駒が助けてくれるのはどこかな？",
     hintSquare: "7h",
-    explanation: "6九なら、5八に金を打たれても7九へ逃げられるし、6八に打たれたら7八の金で取れるんだ。困ったときは、味方の駒がいる方へ逃げるのが基本だよ！",
+    explanation: "6九なら5八金には7九へ逃げられるし、6八金は7八の金で取れるよ！ ピンチのときは味方の駒がいるほうへ逃げるのが基本だよ。",
   },
   {
     id: "escape-twice",
@@ -68,10 +68,10 @@ export const PROBLEMS = Object.freeze([
     replies: ["G*4g"],
     title: "金2枚から逃げきれ！",
     sfen: "9/9/9/9/4s4/4g4/4K4/1S5G1/9 b 2g 1",
-    question: "5六の金で王手！ 相手は持ち駒に金を2枚持っているよ。どのように逃げる？",
-    hint: "5六の金は銀に守られているから取れないね。逃げた先で金を打たれても、味方の駒が助けてくれるのはどっちの方向かな？",
+    question: "5六の金で王手！ 相手は持ち駒に金を2枚持ってるよ。どう逃げきろう？",
+    hint: "5六の金は銀に守られてるから取れないよ。金を打たれても味方が助けてくれるのはどっち側かな？",
     hintSquare: "2h",
-    explanation: "4八から3九へ逃げておけば、4八に金を打たれても2九へ逃げられるし、3八に打たれたら2八の金で取れるんだ。何回王手されても、味方の金の近くへ逃げるのが正解だったね！",
+    explanation: "4八から3九へ逃げれば、4八金には2九へ逃げられるし、3八金は2八の金で取れるよ！ 何度王手されても味方の金のそばへ逃げるのが正解だね。",
   },
   {
     id: "block-with-pawn",
@@ -79,10 +79,10 @@ export const PROBLEMS = Object.freeze([
     depth: 3,
     title: "投了するしかない？",
     sfen: "9/9/9/1rb6/P8/K1P6/L8/9/9 b P 1",
-    question: "7四の角で王手！ 逃げ道は無いよ、どうする？ 投了するしかないのかな？",
-    hint: "玉が動けないときは、王手している駒と玉の間に駒を打って、王手をさえぎる方法があるよ。持ち駒をよく見てね。",
+    question: "7四の角で王手！ 玉の逃げ道がないよ、どうする？ もう投了するしかないのかな？",
+    hint: "玉が動けないときは、王手してる駒と玉の間に駒を打って止める手があるよ。持ち駒を見てみて！",
     hintSquare: "8e",
-    explanation: "角と玉の間に歩を打って、王手をさえぎったよ。このように間に駒を打つことを「合駒」というんだ。歩を角に取られても、今度はその角が8四の飛車の利きを止めるから、玉は8六や8七へ逃げられるよ。逃げ道が無くても、すぐにあきらめないでね！",
+    explanation: "角と玉の間に歩を打って王手をブロック！ これを「合駒」って言うよ。角で歩を取られても、その角が8四の飛車の利きを止めるから8六や8七へ逃げられるんだ。あきらめちゃダメだよ！",
   },
   {
     id: "take-knight-and-drop",
@@ -92,10 +92,10 @@ export const PROBLEMS = Object.freeze([
     replies: ["3b3c"],
     title: "取った桂をすぐ使おう",
     sfen: "3gkg3/6s2/2s1+Ppn2/9/4B4/9/9/9/9 b 2rb2g2s3n4l16p 1",
-    question: "後手玉は3手で詰むよ！ 最初の一手を考えてみよう。",
-    hint: "5五の角で、3三の桂を取って王手できるね。取った桂は、あとでどこに打てるかな？",
+    question: "後手玉は3手詰めだよ！ さあ、最初の一手を考えてみよう！",
+    hint: "5五の角で3三の桂を取って王手できるよ。手に入った桂を次はどこに打てるかな？",
     hintSquare: "3c",
-    explanation: "角で3三の桂を取って王手し、取り返されたら、手に入れた桂を6三に打って詰みだよ。5三のとが、玉の逃げ道の4二・5二・6二をふさいでいたんだ。取った駒をすぐに使うのが、詰ませるコツだよ！",
+    explanation: "角で3三の桂を取って王手、取り返されたら取った桂を6三に打って詰み！ 5三のとが4二・5二・6二をふさいでたんだね。取った駒をすぐ使うのが詰みのコツだよ！",
   },
   {
     id: "where-to-drop-bishop",
@@ -104,10 +104,10 @@ export const PROBLEMS = Object.freeze([
     replies: ["1a1b"],
     title: "角をどこに打つ？",
     sfen: "8k/9/7P1/9/6s2/9/9/9/9 b Br4g3s4n4l17p 1",
-    question: "角をどこに打てば詰むかな？ 3手で詰ませてみよう！",
-    hint: "遠くから角を打つと、3五の銀に間に入られたり、取られたりするよ。銀が届かない場所はどこかな？",
+    question: "角をどこに打てば詰むかな？ 3手で詰ませよう！",
+    hint: "遠くから角を打つと、3五の銀に間に入られたり取られたりしちゃうよ。銀が届かないマスはどこかな？",
     hintSquare: "3c",
-    explanation: "3三に角を打てば、3五の銀は届かないね。玉が逃げたら、2二で角を成って馬にすれば詰みだよ。2三の歩が馬を守っているんだ！",
+    explanation: "3三に角を打てば3五の銀は届かないよ！ 玉が逃げたら2二で馬に成って詰み。2三の歩が馬をしっかり守ってるんだね！",
   },
   {
     id: "two-rooks",
@@ -116,10 +116,10 @@ export const PROBLEMS = Object.freeze([
     replies: ["3b4a"],
     title: "二枚飛車で討ち取れ！",
     sfen: "1R3gknl/1R4s2/5p1pp/6p2/9/9/9/9/9 b 2b3g3s3n3l14p 1",
-    question: "飛車が二枚で攻めているね。これを二枚飛車というよ。一気に3手詰めで討ち取ろう！",
-    hint: "まずは8一の飛車で、4一の金を取ってみよう。取った金は、玉のすぐ近くに打てるよ。",
+    question: "飛車2枚の総攻撃、二枚飛車だよ！ 一気に3手詰めで決めよう！",
+    hint: "まず8一の飛車で4一の金を取ってみよう。取った金は玉のすぐそばに打てるよ！",
     hintSquare: "4a",
-    explanation: "4一の金を飛車で取って成り、取り返されたら、その金を2二に打って詰みだよ。8二の飛車が横から2二の金を守っているんだ。二枚飛車は横の利きがとっても強いね！",
+    explanation: "4一の金を飛車で取って成り、取り返されたらその金を2二に打って詰み！ 8二の飛車が横から2二の金を守ってるよ。二枚飛車の横利き、強力だね！",
   },
   {
     id: "rook-and-bishop",
@@ -127,10 +127,10 @@ export const PROBLEMS = Object.freeze([
     depth: 3,
     title: "飛車と角の連携",
     sfen: "8k/9/7p1/9/8B/9/9/8R/9 b rb4g4s4n4l17p 1",
-    question: "飛車と角で、3手で詰まそう！",
-    hint: "1五の角が動くと、1八の飛車の利きが玉まで通るね。角と飛車の両方で王手できる場所はどこかな？",
+    question: "飛車と角のコンビで3手詰めを決めよう！",
+    hint: "1五の角がどくと、1八の飛車の利きが玉まで通るよ！ 角と飛車の両方で王手できるマスはどこ？",
     hintSquare: "3c",
-    explanation: "角が3三で成ると、馬と飛車の両方で王手する「両王手」になるよ。両王手は間に駒を打っても防げないから、玉は逃げるしかないんだ。最後は飛車を1一で成って詰みだよ！",
+    explanation: "角が3三で成ると、馬と飛車の「両王手」！ 両王手は合駒できないから玉が逃げるしかないんだ。最後は飛車を1一に成り込んで詰みだよ！",
   },
   {
     id: "kings-face-to-face",
@@ -138,10 +138,10 @@ export const PROBLEMS = Object.freeze([
     depth: 3,
     title: "玉と玉が近いとき",
     sfen: "6r2/7k1/6+B2/9/6K2/9/9/9/9 b Gr2b3g4s4n4l18p 1",
-    question: "互いの玉が近くにいるね。詰ましてみよう！",
-    hint: "金を打つなら、3三の馬が守ってくれる場所がいいね。玉が逃げたら、その金をもう一度動かしてみよう。",
+    question: "おたがいの玉がすぐそばだね！ 詰ませてみよう！",
+    hint: "3三の馬が守ってくれるマスに金を打つといいよ。玉が逃げたら、その金をもう1回動かしてみよう！",
     hintSquare: "2c",
-    explanation: "2三に金を打って王手し、玉が2一へ逃げたら、金を2二へ寄って詰みだよ。2三でも2二でも、金は3三の馬に守られているから、玉は取れないんだ！",
+    explanation: "2三に金を打って王手、2一へ逃げたら金を2二へ寄って詰み！ 2三でも2二でも3三の馬が守ってるから玉は取れないんだね！",
   },
   {
     id: "mate-over-rook",
@@ -149,10 +149,10 @@ export const PROBLEMS = Object.freeze([
     depth: 1,
     title: "飛車を取る？",
     sfen: "6gnk/1r5sl/9/6ppp/4B4/9/9/9/9 b N 1",
-    question: "飛車は取れるけど、それでいいのかな？ もっと良い手は無い？",
-    hint: "持ち駒の桂を打って王手できる場所があるよ。2二の銀は、本当に動けるかな？",
+    question: "飛車は取れるけど、それでいいのかな？ もっといい手がないか探してみて！",
+    hint: "持ち駒の桂で王手できるマスがあるよ！ 2二の銀は本当に動けるかな？",
     hintSquare: "2c",
-    explanation: "2三に桂を打てば詰みだよ！ 2二の銀で桂を取ると、5五の角の利きが玉まで通ってしまうから、銀は動けないんだ。駒を取るより、詰ませるほうがずっと大事だね！",
+    explanation: "2三に桂を打って一発詰み！ 2二の銀が桂を取ると5五の角の利きが玉に直撃するから動けないんだ。駒得より詰みがいちばんだよ！",
   },
 ]);
 
@@ -415,15 +415,15 @@ function moveLabels(sfen, line) {
 export function judgeProblemMove(problem, usi, sfen = problem.sfen, step = 0) {
   if (problem.kind === "line") return judgeLineMove(problem, usi, sfen, step);
   const verdict = problemAnalysis(problem, sfen, step).verdicts.find((entry) => entry.usi === usi);
-  if (!verdict) return { correct: false, solved: false, speech: "その手は指せないよ。駒の動きをもう一度確かめてみよう！", line: [], next: null };
+  if (!verdict) return { correct: false, solved: false, speech: "そこへは指せないよ。駒の動きをもう一回確かめよう！", line: [], next: null };
   const reply = verdict.correct ? opponentReply(problem, sfen, step, verdict) : null;
   if (reply) {
     const line = [usi, reply];
     const [played, replied] = moveLabels(sfen, line);
     const answered = isAnswerStep(problem, step);
-    let speech = `いいね！ ${played}なら大丈夫。でも、相手は${replied}と王手してきたよ。次はどう逃げる？`;
-    if (problem.kind === "mate") speech = `いいね！ ${played}に、相手は${replied}。続けて詰ませてみよう！`;
-    if (answered) speech = `正解！ ${played}なら、もう詰まないよ。どうして大丈夫なのか、続きを指して確かめよう。相手が${replied}と王手してきたら、どう逃げる？`;
+    let speech = `いいね！ ${played}なら安全だよ。でも相手が${replied}と王手してきた！ 次はどう逃げる？`;
+    if (problem.kind === "mate") speech = `いいね！ ${played}に相手は${replied}。続けて詰ませよう！`;
+    if (answered) speech = `正解！ ${played}ならもう詰まないよ！ どうして大丈夫か続きを指してみよう。${replied}と王手されたらどう逃げる？`;
     return {
       correct: true,
       solved: answered,
@@ -435,7 +435,7 @@ export function judgeProblemMove(problem, usi, sfen = problem.sfen, step = 0) {
   const result = finalVerdict(problem, sfen, verdict);
   // 続きの1手を指し終えたときは、正解はもう伝えてあるので、逃げられたことと解説を伝える。
   if (result.correct && problem.kind === "escape" && step > (problem.replies?.length ?? 0)) {
-    result.speech = `そのとおり！ ${moveLabels(sfen, [usi])[0]}で逃げられるね。${problem.explanation}`;
+    result.speech = `そのとおり！ ${moveLabels(sfen, [usi])[0]}でばっちり逃げられたね。${problem.explanation}`;
   }
   return { ...result, solved: result.correct, line: verdict.line, next: null };
 }
@@ -447,29 +447,29 @@ function finalVerdict(problem, sfen, verdict) {
     case "mate":
       return {
         correct: true,
-        speech: `正解！ ${played}で詰みだよ。${problem.explanation}`,
+        speech: `正解！ ${played}で詰みだよ！ ${problem.explanation}`,
       };
     case "safe":
       return {
         correct: true,
-        speech: `正解！ ${played}なら、もう詰まないよ。${problem.explanation}`,
+        speech: `正解！ ${played}ならもう詰まないよ！ ${problem.explanation}`,
       };
     case "not-check":
-      return { correct: false, speech: `${played}は王手になっていないよ。相手の玉に王手をかけてみよう！` };
+      return { correct: false, speech: `${played}は王手になってないよ。相手の玉に王手をかけてみよう！` };
     case "escapes":
       return {
         correct: false,
         speech: rest.length
-          ? `${played}だと、${rest[0]}と逃げられちゃう…。もう一度考えてみよう！`
-          : `${played}では詰まないよ。もう一度考えてみよう！`,
+          ? `${played}だと${rest[0]}と逃げられちゃうよ！ もう一度考えてみよう。`
+          : `${played}では詰まないよ。別の手を考えてみよう！`,
       };
     case "mated":
       return {
         correct: false,
-        speech: `${played}だと、${rest.join("、")}で詰んじゃう…。もう一度考えてみよう！`,
+        speech: `${played}だと${rest.join("、")}で詰んじゃう！ もう一度考えてみよう。`,
       };
     default:
-      return { correct: false, speech: "ごめんね、この手は読み切れなかったよ。ほかの手を考えてみよう！" };
+      return { correct: false, speech: "ごめんね、この手は読み切れなかったよ。ほかの手を試してみて！" };
   }
 }
 
@@ -485,7 +485,7 @@ function isCheckmate(position) {
  */
 function judgeLineMove(problem, usi, sfen, step) {
   const position = positionAfter(sfen, [usi]);
-  if (!position) return { correct: false, solved: false, speech: "その手は指せないよ。駒の動きをもう一度確かめてみよう！", line: [], next: null };
+  if (!position) return { correct: false, solved: false, speech: "そこへは指せないよ。駒の動きをもう一回確かめよう！", line: [], next: null };
   const index = 2 * step;
   // 「あなたの対局から」で読み筋と違う詰み方に進んだあとは、読み筋の手順は使わない(詰み探索で判定する)。
   const onLine = problem.source !== "game" || lineSfens(problem.sfen, problem.line.slice(0, index))[index] === sfen;
@@ -493,9 +493,9 @@ function judgeLineMove(problem, usi, sfen, step) {
   const [played] = moveLabels(sfen, [usi]);
   const mated = isCheckmate(position);
   if (mated || (usi === expected && index === problem.line.length - 1)) {
-    const mate = mated ? `${played}で詰みだよ。` : `${played}で詰みだよ。間に駒を打っても、取れば詰むよ。`;
-    let speech = `正解！ ${mate}${problem.plies}手詰め、クリア！`;
-    if (problem.source === "zukou") speech = `お見事！ ${mate}伊藤看寿の${problem.title}を解ききったね！`;
+    const mate = mated ? `${played}で詰みだよ！ ` : `${played}で詰みだよ！ 合駒しても取れば詰むからね。`;
+    let speech = `正解！ ${mate}${problem.plies}手詰めクリア！`;
+    if (problem.source === "zukou") speech = `おみごと！ ${mate}伊藤看寿の${problem.title}を解ききったね！`;
     if (problem.source === "game") speech = `正解！ ${mate}${problem.explanation}`;
     return { correct: true, solved: true, speech, line: [usi], next: null };
   }
@@ -506,20 +506,20 @@ function judgeLineMove(problem, usi, sfen, step) {
     return {
       correct: true,
       solved: false,
-      speech: `いいね！ ${played}に、相手は${replied}${progress}。続けて詰ませてみよう！`,
+      speech: `いいね！ ${played}に相手は${replied}${progress}。続けて詰ませよう！`,
       line,
       next: { sfen: positionAfter(sfen, line).sfen, step: step + 1 },
     };
   }
   if (!position.checked) {
-    return { correct: false, solved: false, speech: `${played}は王手になっていないよ。詰将棋は、王手を続けて詰ませるよ！`, line: [usi], next: null };
+    return { correct: false, solved: false, speech: `${played}は王手じゃないよ！ 詰将棋は王手の連続で詰ませるよ。`, line: [usi], next: null };
   }
   if (problem.source === "game") return judgeGameDeviation(problem, usi, sfen, step, played);
   if (problem.source === "zukou") {
     return {
       correct: false,
       solved: false,
-      speech: `${played}は、作者の手順とは違う手だよ。もう一度考えてみよう！ 「答えを見る」で作者の手順も確かめられるよ。`,
+      speech: `${played}は作者の手順とは違うよ。もう一度考えてみて！ 「答えを見る」で作者の手順も確認できるよ。`,
       line: [usi],
       next: null,
     };
@@ -531,8 +531,8 @@ function judgeLineMove(problem, usi, sfen, step) {
     correct: false,
     solved: false,
     speech: escaped
-      ? `${played}だと、${escaped}と逃げられちゃう…。もう一度考えてみよう！`
-      : `${played}では詰まないよ。もう一度考えてみよう！`,
+      ? `${played}だと${escaped}と逃げられちゃうよ！ もう一度考えてみよう。`
+      : `${played}では詰まないよ。別の手を考えてみよう！`,
     line: reply ? [usi, reply] : [usi],
     next: null,
   };
@@ -552,7 +552,7 @@ function judgeGameDeviation(problem, usi, sfen, step, played) {
     return {
       correct: true,
       solved: false,
-      speech: `いいね！ 対局の読み筋とは違うけど、${played}でも詰むよ。相手は${replied}。続けて詰ませてみよう！`,
+      speech: `いいね！ 読み筋とは別ルートだけど${played}でも詰むよ！ 相手は${replied}、続けていこう！`,
       line,
       next: { sfen: positionAfter(sfen, line).sfen, step: step + 1 },
     };
@@ -561,7 +561,7 @@ function judgeGameDeviation(problem, usi, sfen, step, played) {
     return {
       correct: false,
       solved: false,
-      speech: `ごめんね、${played}は読み切れなかったよ。対局の読み筋で詰ませてみよう！ 困ったら「ヒント」を使ってね。`,
+      speech: `ごめんね、${played}は読み切れなかったよ。対局の読み筋で試してみて！ 迷ったら「ヒント」を使ってね。`,
       line: [usi],
       next: null,
     };
@@ -572,8 +572,8 @@ function judgeGameDeviation(problem, usi, sfen, step, played) {
     correct: false,
     solved: false,
     speech: escaped
-      ? `${played}だと、${escaped}と逃げられちゃう…。もう一度考えてみよう！`
-      : `${played}では、${remaining}手で詰まないよ。もう一度考えてみよう！`,
+      ? `${played}だと${escaped}と逃げられちゃうよ！ もう一度考えてみよう。`
+      : `${played}では${remaining}手で詰まないよ。もう一度考えてみよう！`,
     line: reply ? [usi, reply] : [usi],
     next: null,
   };
@@ -599,18 +599,18 @@ export function problemHint(problem, sfen = problem.sfen, step = 0) {
   const move = usi ? createGameRecord(sfen).position.createMoveByUSI(usi) : null;
   if (!move) return null;
   const name = PIECE_NAMES[move.pieceType] ?? "駒";
-  if (usi.includes("*")) return { text: `持ち駒の${name}を打つ手だよ。どこに打てば王手が続くかな？` };
-  return { text: `${name}を動かす手だよ。緑のマスの駒に注目してみよう！`, square: usi.slice(0, 2) };
+  if (usi.includes("*")) return { text: `持ち駒の${name}を打つよ！ どこに打てば王手が続くかな？` };
+  return { text: `${name}を動かすよ！ 緑のマスの駒に注目してみてね！`, square: usi.slice(0, 2) };
 }
 
 /** 出題の台詞。 */
 export function problemQuestion(problem) {
   if (problem.source === "zukou") {
-    return `詰将棋図巧 ${problem.title}。伊藤看寿の名作だよ。王手を続けて、後手玉を詰ませてみよう！`;
+    return `詰将棋図巧 ${problem.title}！ 伊藤看寿の名作だよ。連続王手で後手玉を詰ませよう！`;
   }
-  if (problem.source === "tsume") return `${problem.title}。後手玉を${problem.plies}手で詰ませてみよう！`;
+  if (problem.source === "tsume") return `${problem.title}！ ${problem.plies}手で後手玉を詰ませよう！`;
   if (problem.source === "jissen") {
-    return `${problem.title}。対局に出てきた局面だよ。後手玉を${problem.plies}手で詰ませてみよう！`;
+    return `${problem.title}！ 実戦に出た局面だよ。${problem.plies}手で後手玉を詰ませよう！`;
   }
   // 問題集の一覧にない問題(振り返りの局面から作った問題など)は、番号を付けない。
   const index = PROBLEMS.indexOf(problem);

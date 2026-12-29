@@ -60,7 +60,7 @@
           <small>{{ answerSummary }}</small>
         </div>
       </div>
-      <p v-if="unlockedNow" class="fortune__unlock"><em>NEW</em>占いのごほうびで、この作戦が使えるようになったよ</p>
+      <p v-if="unlockedNow" class="fortune__unlock"><em>NEW</em>占いのごほうび！ この作戦が使えるようになったよ！</p>
       <div class="fortune__actions">
         <button
           v-for="action in actionButtons"
@@ -131,9 +131,9 @@ const unlockedNow = ref(false);
 const actionButtons = computed(() => props.actions.map((kind) => ({ kind, label: ACTION_LABELS[kind] })));
 
 const sayLines = computed(() => {
-  if (result.value) return [`君は${result.value.type}！`, result.value.line];
-  if (!answers.value.length) return ["迷ったら、やこび姫が占ってあげる！", "3つの質問に、思ったとおりに答えてね。"];
-  return ["ふむふむ……", "次の質問だよ！"];
+  if (result.value) return [`あなたは${result.value.type}！`, result.value.line];
+  if (!answers.value.length) return ["迷ったら、わたしが占ってあげるよ！", "3つの質問に、ピンときた答えを選んでね！"];
+  return ["なるほど……", "さあ、次の質問！"];
 });
 
 function answer_(index: number) {

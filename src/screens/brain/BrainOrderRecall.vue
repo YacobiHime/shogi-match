@@ -66,7 +66,7 @@ type Place = { name: string; emoji?: string };
 const props = defineProps({
   pool: { type: Array as PropType<string[]>, required: true },
   count: { type: Number, required: true },
-  prompt: { type: String, default: "覚えた順に、札を押してね。" },
+  prompt: { type: String, default: "覚えた順に札を押してね！" },
   label: { type: String, default: "前から" },
   /** 場所の名前(あれば「次は○○」と出す)。backwardなら後ろの場所から。 */
   loci: { type: Array as PropType<string[]>, default: () => [] },
@@ -128,8 +128,8 @@ const lanterns = computed(() => {
 });
 const correctCount = computed(() => answer.value.filter((word, index) => word && word === props.expected[index]).length);
 const revealText = computed(() => (correctCount.value === props.count
-  ? `${props.count}個、全部の灯籠が灯った！`
-  : `${props.count}個のうち${correctCount.value}個の灯籠が灯ったよ。消えた灯籠の言葉を見ておこう。`));
+  ? `${props.count}個、全部の灯籠が灯ったよ！`
+  : `${props.count}個中${correctCount.value}個の灯籠が灯ったよ！ 消えた灯籠の言葉も確認しておこう。`));
 
 function push(word: string) {
   if (answer.value.length >= props.count || revealing.value || revealed.value) return;

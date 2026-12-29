@@ -8,7 +8,7 @@
     <template v-if="phase === 'home'">
       <div class="brain-morse__card" data-morse-home>
         <p class="brain-morse__title"><span aria-hidden="true">📡</span> モールス信号（A〜Z）</p>
-        <p class="brain-morse__lead">語呂と場所法で、26文字の符号を覚えよう。伸ばす音が「ツー」、ほかの1音が「トン」。</p>
+        <p class="brain-morse__lead">語呂と場所法で26文字の符号を覚えよう！ 伸ばす音が「ツー」、ほかの1音が「トン」だよ。</p>
         <ol class="brain-morse__road" aria-label="コースの道">
           <li v-for="(letters, index) in MORSE_SESSIONS" :key="index">
             <button
@@ -47,7 +47,7 @@
 
     <!-- 決まりの1枚(回1の始め。チーズケーキの例を音つきで) -->
     <template v-else-if="phase === 'rule'">
-      <p class="brain-game__prompt">言葉を拍ごとに言うと、そのまま符号になるよ。</p>
+      <p class="brain-game__prompt">言葉を拍ごとに唱えると、そのまま符号になるんだよ！</p>
       <div class="brain-morse__scene" data-morse-rule>
         <p class="brain-morse__rule"><b class="brain-morse__mark brain-morse__mark--dash" aria-hidden="true"></b>伸ばす音（ー）＝ツー<b class="brain-morse__mark brain-morse__mark--dot" aria-hidden="true"></b>ほかの1音＝トン</p>
         <strong class="brain-morse__letter">C</strong>
@@ -58,7 +58,7 @@
           </li>
         </ol>
         <p class="brain-morse__word"><span aria-hidden="true">{{ RULE_WORD.emoji }}</span>{{ RULE_WORD.word }}<small>{{ RULE_WORD.initial }}</small></p>
-        <p class="brain-morse__image">宮殿の3か所目にチーズケーキを置けば、「3番目＝C＝ツー・トン・ツー・トン」が、いっぺんに思い出せるよ。</p>
+        <p class="brain-morse__image">宮殿の3か所目にチーズケーキを置けば、「3番目＝C＝ツー・トン・ツー・トン」がいっぺんに出てくるよ！</p>
         <button type="button" class="brain-morse__play" data-morse-play @click="play(MORSE_CODES.C)"><span aria-hidden="true">♪</span> 鳴らす</button>
       </div>
       <div class="brain-game__actions">
@@ -94,7 +94,7 @@
       <div class="brain-morse__scene" data-morse-code>
         <span class="brain-morse__locus"><b aria-hidden="true">{{ codeLocus?.emoji }}</b>{{ letterIndex(codeLetter) + 1 }}か所目 {{ codeLocus?.name }}</span>
         <strong class="brain-morse__letter">{{ codeLetter }}</strong>
-        <p class="brain-morse__ask">{{ codeFeedback ? codeFeedbackText : "置いた絵を思い出して、トン・ツーを押そう。" }}</p>
+        <p class="brain-morse__ask">{{ codeFeedback ? codeFeedbackText : "置いた絵を思い出して、トン・ツーを押してみよう！" }}</p>
         <p class="brain-morse__input" :class="{ 'brain-morse__input--ok': codeFeedback === 'ok', 'brain-morse__input--miss': codeFeedback === 'miss' }" aria-live="polite" data-morse-input>
           <b v-for="(mark, index) in codeInput" :key="index" class="brain-morse__mark" :class="mark === '-' ? 'brain-morse__mark--dash' : 'brain-morse__mark--dot'"></b>
           <span v-if="!codeInput" class="brain-morse__placeholder">・・・</span>
@@ -123,7 +123,7 @@
           <span class="brain-morse__marks brain-morse__marks--live">
             <b v-for="(mark, index) in question.code" :key="index" class="brain-morse__mark" :class="[mark === '-' ? 'brain-morse__mark--dash' : 'brain-morse__mark--dot', { 'brain-morse__mark--hidden': !showMarks && !listenFeedback, 'brain-morse__mark--lit': lit === index }]"></b>
           </span>
-          <small>{{ listenFeedback ? listenFeedbackText : "押すと、もう一度鳴るよ" }}</small>
+          <small>{{ listenFeedback ? listenFeedbackText : "押すともう一度鳴るよ！" }}</small>
         </button>
         <button v-if="!showMarks && !listenFeedback" type="button" class="brain-morse__peek" data-morse-peek @click="showMarks = true">符号を見る</button>
       </div>
@@ -145,7 +145,7 @@
     <template v-else-if="phase === 'read' && readWord">
       <p class="brain-game__status"><span>{{ readWordIndex + 1 }} / {{ MORSE_READ_WORDS.length }}</span><span>読む</span></p>
       <div class="brain-morse__scene" data-morse-read>
-        <p class="brain-morse__ask">音を聞いて、1文字ずつ読もう。</p>
+        <p class="brain-morse__ask">音を聞いて1文字ずつ読んでみよう！</p>
         <p class="brain-morse__slots" :aria-label="`${readWord.word.length}文字の言葉`">
           <span v-for="(letter, index) in readWord.word" :key="index" class="brain-morse__slot" :class="{ 'brain-morse__slot--now': index === readLetterIndex && !readDone, 'brain-morse__slot--miss': readMisses.includes(index) }">{{ index < readLetterIndex || readDone ? letter : "" }}</span>
         </p>
@@ -192,7 +192,7 @@
 
     <!-- 符号の表(置いた文字だけ。まだの文字は「？」。D:5-1 存在だけ見せる) -->
     <template v-else-if="phase === 'table'">
-      <p class="brain-game__prompt">覚えた文字は、ここでいつでも見返せるよ。</p>
+      <p class="brain-game__prompt">覚えた文字はここでいつでも見返せるよ！</p>
       <ol class="brain-morse__table" data-morse-table-view>
         <li v-for="letter in MORSE_LETTERS" :key="letter" :class="{ 'brain-morse__cell--known': progress.known.includes(letter), 'brain-morse__cell--locked': !placed.includes(letter) }">
           <button type="button" class="brain-morse__cell" :disabled="!placed.includes(letter)" :data-morse-cell="letter" @click="play(MORSE_CODES[letter])">
@@ -205,7 +205,7 @@
           </button>
         </li>
       </ol>
-      <p class="brain-morse__note">数字は決まりで覚えられるよ：1〜5は「前からトンの数」（3＝・・・－－）、6〜9は「前からツーの数＋5」（7＝－－・・・）、0は－－－－－。</p>
+      <p class="brain-morse__note">数字は決まりで覚えられるよ！ 1〜5は「前からトンの数」（3＝・・・－－）、6〜9は「前からツーの数＋5」（7＝－－・・・）、0は－－－－－だよ。</p>
       <div class="brain-game__actions">
         <button type="button" class="brain-game__secondary" @click="phase = 'home'">もどる</button>
       </div>
@@ -290,11 +290,11 @@ const reviewStones = computed(() => {
 });
 const homeNote = computed(() => {
   const current = plan.value;
-  if (current.kind === "session" && current.number === 1) return "置く場所は、A＝1か所目、B＝2か所目…。宮殿をA〜Zの順に歩くよ。";
-  if (current.kind === "session") return "日をあけると長く残るよ。今日続けて受けてもいいよ。";
-  if (current.kind === "review" && current.due) return `${morseStageText(progress.value.stage)}の日。場所をたどって、26文字を思い出そう。`;
-  if (current.kind === "review") return `次のおさらいは${dateText(current.next)}。それまでは練習（段は進まない）。`;
-  return "1か月たっても思い出せた。モールス信号は、もう身についたね！";
+  if (current.kind === "session" && current.number === 1) return "置く場所はA＝1か所目、B＝2か所目…。宮殿をA〜Zの順に歩くよ！";
+  if (current.kind === "session") return "日をあけると長く残るよ！ 今日続けて進めてもOKだよ。";
+  if (current.kind === "review" && current.due) return `${morseStageText(progress.value.stage)}の日だよ！ 場所をたどって26文字を思い出そう！`;
+  if (current.kind === "review") return `次のおさらいは${dateText(current.next)}だよ！ それまでは練習（段は進まないよ）。`;
+  return "1か月たっても思い出せたね！ モールス信号はもう完璧だよ！";
 });
 
 // ===== 回の流れ =====
@@ -423,7 +423,7 @@ const codeFeedbackText = computed(() => {
   const word = morseWord(codeLetter.value);
   if (!word) return "";
   const spoken = morseSpoken(MORSE_CODES[codeLetter.value]);
-  return codeFeedback.value === "ok" ? `${codeLetter.value}は${word.chant.join("")}。${spoken}、ぴったり！` : `${codeLetter.value}は${word.chant.join("")}（${word.chant.join("・")}）。`;
+  return codeFeedback.value === "ok" ? `${codeLetter.value}は${word.chant.join("")}！ ${spoken}、ぴったり！` : `${codeLetter.value}は${word.chant.join("")}（${word.chant.join("・")}）だよ。`;
 });
 function pushMark(mark: "." | "-") {
   if (codeFeedback.value || codeInput.value.length >= 4) return;
@@ -576,25 +576,25 @@ function showResult() {
     nextProgress = completeMorseSession(progress.value, runNumber.value, codeAnswers.value, props.day, palace.value.id);
     title = `モールス信号 回${runNumber.value}（${runLetters.value[0]}〜${runLetters.value[runLetters.value.length - 1]}）`;
     const all = codeOk === codeAnswers.value.length;
-    resultMessage.value = all ? `${codeAnswers.value.length}文字、場所から全部言えた！` : `${codeAnswers.value.length}文字のうち${codeOk}文字、場所から言えたよ。まちがえた文字は、その場所の絵をもう一度思いうかべてね。`;
-    if (runNumber.value === MORSE_SESSIONS.length) resultMessage.value += " SOSもSHOGIも読めたね。これで26文字そろった！";
+    resultMessage.value = all ? `${codeAnswers.value.length}文字全部、場所から言えたね！` : `${codeAnswers.value.length}文字中${codeOk}文字言えたよ！ まちがえた文字はその場所の絵をもう一回浮かべてみてね。`;
+    if (runNumber.value === MORSE_SESSIONS.length) resultMessage.value += " SOSもSHOGIもばっちり！ これで26文字そろったね！";
     resultNext.value = nextProgress.done < MORSE_SESSIONS.length
-      ? `次は回${nextProgress.done + 1}（${MORSE_SESSIONS[nextProgress.done][0]}〜${MORSE_SESSIONS[nextProgress.done].at(-1)}）。日をあけると長く残るよ。`
-      : `次は${dateText(nextProgress.next)}に、26文字のおさらい。間をあけて思い出すと、長く覚えていられるよ。`;
+      ? `次は回${nextProgress.done + 1}（${MORSE_SESSIONS[nextProgress.done][0]}〜${MORSE_SESSIONS[nextProgress.done].at(-1)}）だよ！ 日をあけると長く残るよ。`
+      : `次は${dateText(nextProgress.next)}に26文字のおさらい！ 間をあけて思い出すとずっと残るよ。`;
   } else if (runKind.value === "review") {
     const outcome = completeMorseReview(progress.value, codeAnswers.value, { correct, total }, props.day);
     nextProgress = outcome.progress;
     title = `モールス信号 ${morseStageText(progress.value.stage)}`;
     resultMessage.value = outcome.mastered
-      ? "1か月たっても思い出せた。モールス信号は、もう身についたね！"
-      : outcome.passed ? `${total}問中${correct}問。次の段へ進むよ！` : `${total}問中${correct}問。もう一度、近いうちにおさらいしよう。`;
-    resultNext.value = outcome.mastered ? "" : `次のおさらいは${dateText(nextProgress.next)}。`;
+      ? "1か月たっても思い出せたね！ モールス信号はもう完璧だよ！"
+      : outcome.passed ? `${total}問中${correct}問正解！ 次の段へ進もう！` : `${total}問中${correct}問！ 近いうちにもう一度おさらいしようね。`;
+    resultNext.value = outcome.mastered ? "" : `次のおさらいは${dateText(nextProgress.next)}だよ！`;
   } else {
     // 練習: 段は進めず、覚えた文字だけ直す。
     nextProgress = completeMorseSession(progress.value, 0, codeAnswers.value, props.day, "");
     title = "モールス信号 練習";
-    resultMessage.value = `${total}問中${correct}問。練習は段に数えないよ。`;
-    resultNext.value = progress.value.next ? `次のおさらいは${dateText(progress.value.next)}。` : "";
+    resultMessage.value = `${total}問中${correct}問！ 練習は段に数えないからね。`;
+    resultNext.value = progress.value.next ? `次のおさらいは${dateText(progress.value.next)}だよ！` : "";
   }
   const store = { ...props.courses, morse: nextProgress };
   pending = {

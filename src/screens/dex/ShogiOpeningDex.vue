@@ -37,7 +37,7 @@
     <!-- 迷ったら、戦法占い。結果から、その作戦で指す・完成形から指す・図鑑で見るを選べる。 -->
     <button type="button" class="shogi-dex__fortune-open" data-fortune-open @click="fortuneOpen = true">
       <span>迷ったら、やこび姫に占ってもらう</span>
-      <small>3つの質問で、君に合う戦法が分かるよ</small>
+      <small>3つの質問で、あなたに合う戦法が分かるよ</small>
     </button>
 
     <!-- 小さい画面では定跡一覧をハンバーガーメニューにまとめる。 -->

@@ -338,10 +338,10 @@ export function champPraise(run, sectionIndex, problemIndex, solveMs) {
   const event = run.user[sectionIndex][problemIndex];
   const cell = sectionPoints(run, sectionIndex, event?.ms ?? Infinity).find((row) => row.id === 'you')?.cells[problemIndex];
   const section = CHAMP_SECTIONS[sectionIndex].id;
-  if (section === 'speed' && cell?.order === 1) return `${time}。いちばんに解けたよ！`;
-  if (section === 'streak' && (cell?.streak ?? 0) >= 2) return `${time}。${cell.streak}問続けて正解、1問${cell.points}点だよ！`;
-  if (section === 'exact') return `${time}。1手も間違えずに読み切ったね！`;
-  return `${time}。解けたね！`;
+  if (section === 'speed' && cell?.order === 1) return `${time}！ 1番乗りで解けたよ！`;
+  if (section === 'streak' && (cell?.streak ?? 0) >= 2) return `${time}！ ${cell.streak}問連続正解で、1問${cell.points}点だよ！`;
+  if (section === 'exact') return `${time}！ ノーミスで読み切ったね！`;
+  return `${time}！ ナイス解答！`;
 }
 
 /** 相手が解いた・間違えた知らせ(小さく出す)。 */

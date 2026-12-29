@@ -871,17 +871,17 @@ function unitWord(geometry, unitId) {
 /** 解き方の言葉(16-5)。stepは数字が決まる手順。viaは、その前に使った候補を消す手順。 */
 function hintText(geometry, step, via) {
   let main;
-  if (step.tech === 1) main = `${unitWord(geometry, step.unit)}で空いているのはここだけ。入るのは${step.digit}だよ。`;
-  else if (step.tech === 2) main = `${unitWord(geometry, step.unit)}で、${step.digit}が入れるのはここだけだよ。`;
-  else main = `このマスに入れる数字は、${step.digit}しか残っていないよ。`;
+  if (step.tech === 1) main = `${unitWord(geometry, step.unit)}の空きはここだけ！ 入るのは${step.digit}だよ。`;
+  else if (step.tech === 2) main = `${unitWord(geometry, step.unit)}で${step.digit}が入るのはここだけだよ！`;
+  else main = `このマスに入るのは${step.digit}しか残ってないよ！`;
   if (!via) return main;
   const digits = (via.digits ?? []).join('と');
   let reason = '';
-  if (via.kind === 'pointing') reason = `この枠の${via.digit}は、この${UNIT_WORD[unitKind(geometry, via.line)]}のどれか。だから${UNIT_WORD[unitKind(geometry, via.line)]}のほかのマスに${via.digit}は入らない。`;
-  else if (via.kind === 'claiming') reason = `${unitWord(geometry, via.unit)}の${via.digit}は、この枠のどれか。だから枠のほかのマスに${via.digit}は入らない。`;
-  else if (via.kind === 'naked-pair' || via.kind === 'naked-triple') reason = `光った${via.pattern.length}マスには${digits}しか入らない。だから${unitWord(geometry, via.unit)}のほかのマスに${digits}は入らない。`;
-  else if (via.kind === 'hidden-pair' || via.kind === 'hidden-triple') reason = `${digits}が入れるのは、${unitWord(geometry, via.unit)}の光った${via.pattern.length}マスだけ。だからそのマスには、ほかの数字は入らない。`;
-  else reason = `${via.digit}は、2つの${via.kind === 'x-wing-row' ? '行' : '列'}で同じ2つの${via.kind === 'x-wing-row' ? '列' : '行'}にしか入らない。だからその${via.kind === 'x-wing-row' ? '列' : '行'}のほかのマスに${via.digit}は入らない。`;
+  if (via.kind === 'pointing') reason = `この枠の${via.digit}はこの${UNIT_WORD[unitKind(geometry, via.line)]}のどれかだよ。だから${UNIT_WORD[unitKind(geometry, via.line)]}の他のマスには${via.digit}が入らないね。`;
+  else if (via.kind === 'claiming') reason = `${unitWord(geometry, via.unit)}の${via.digit}はこの枠のどれかだよ。だから枠の他のマスには${via.digit}が入らないね。`;
+  else if (via.kind === 'naked-pair' || via.kind === 'naked-triple') reason = `光った${via.pattern.length}マスには${digits}しか入らないよ。だから${unitWord(geometry, via.unit)}の他のマスには${digits}が入らないね。`;
+  else if (via.kind === 'hidden-pair' || via.kind === 'hidden-triple') reason = `${digits}が入るのは${unitWord(geometry, via.unit)}の光った${via.pattern.length}マスだけ！ だからそこに他の数字は入らないよ。`;
+  else reason = `${via.digit}は2つの${via.kind === 'x-wing-row' ? '行' : '列'}で同じ2つの${via.kind === 'x-wing-row' ? '列' : '行'}だけに入るよ。だからその${via.kind === 'x-wing-row' ? '列' : '行'}の他には${via.digit}が入らないね。`;
   return `${SUDOKU_TECHS[via.tech]}：${reason}すると、${main}`;
 }
 
@@ -893,7 +893,7 @@ function hintText(geometry, step, via) {
 export function sudokuHint(game) {
   const geometry = sudokuGeometry(specOf(game));
   const wrong = game.values.findIndex((value, cell) => value && value !== game.solution[cell]);
-  if (wrong >= 0) return { kind: 'mistake', cell: wrong, text: `${cellName(geometry, wrong)}の数字が、答えとちがうみたい。消してから考えてみて。` };
+  if (wrong >= 0) return { kind: 'mistake', cell: wrong, text: `${cellName(geometry, wrong)}の数字が違うみたいだよ。消してから考え直してみよう！` };
   if (isSolved(game)) return null;
   const state = initState(game.values, geometry);
   if (!state) return null;
@@ -923,7 +923,7 @@ export function sudokuHint(game) {
   const cell = game.values.findIndex((value) => !value);
   return {
     kind: 'step', tech: 0, techName: '', cell, digit: game.solution[cell], unitCells: [cell], via: null, patternCells: [], eliminationCells: [],
-    text: `${cellName(geometry, cell)}には${game.solution[cell]}が入るよ。`,
+    text: `${cellName(geometry, cell)}に入るのは${game.solution[cell]}だよ！`,
   };
 }
 
@@ -987,9 +987,9 @@ export function sudokuResult(game) {
 export function sudokuPraise(game, previousBest) {
   const level = sudokuLevel(game.level) ?? SUDOKU_LEVELS[0];
   const seconds = Math.max(1, Math.round(game.elapsedMs / 1000));
-  if (game.hints) return `${level.label}をクリア！ ${sudokuTimeText(seconds)}。次はヒントなしで挑戦してみよう。`;
-  if (previousBest && seconds < previousBest) return `${level.label}を${sudokuTimeText(seconds)}！ 前より${sudokuTimeText(previousBest - seconds)}速い。`;
-  return `ヒントなしで、${level.label}を${sudokuTimeText(seconds)}！`;
+  if (game.hints) return `${level.label}クリア！ ${sudokuTimeText(seconds)}だよ！ 次はヒントなしで挑んでみよう！`;
+  if (previousBest && seconds < previousBest) return `${level.label}を${sudokuTimeText(seconds)}！ 前より${sudokuTimeText(previousBest - seconds)}も速いよ！`;
+  return `ヒントなしで${level.label}を${sudokuTimeText(seconds)}！ すごい！`;
 }
 
 /**

@@ -61,7 +61,7 @@ describe('振り返りの局面から作る問題', () => {
     const problem = buildReviewProblem({ sfen: ALT_3, mateLength: 3, line: ['7d8d', '9d9e', '9g9f'] });
     const other = judgeProblemMove(problem, 'R*8d');
     expect(other).toMatchObject({ correct: true, solved: false });
-    expect(other.speech).toContain('対局の読み筋とは違うけど');
+    expect(other.speech).toContain('読み筋とは別ルートだけど');
     // 違う詰み方に進んだあとのヒントは、いまの局面から探す。
     expect(problemHint(problem, other.next.sfen, other.next.step)?.text).toBeTruthy();
     expect(other.line).toEqual(['R*8d', '9d9c']);
@@ -69,7 +69,7 @@ describe('振り返りの局面から作る問題', () => {
     expect(mate.solved).toBe(true);
     // 詰まない王手は、逃げ方を見せる。王手でない手は、王手を促す。
     expect(judgeProblemMove(problem, 'R*9b')).toMatchObject({ correct: false });
-    expect(judgeProblemMove(problem, '9g9f').speech).toContain('王手になっていない');
+    expect(judgeProblemMove(problem, '9g9f').speech).toContain('王手じゃない');
   });
 
   it('保存して読み直せ、壊れた保存や長い詰みは読まない', () => {

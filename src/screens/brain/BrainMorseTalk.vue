@@ -8,7 +8,7 @@
     <template v-if="phase === 'list'">
       <div class="brain-talk__intro">
         <p class="brain-talk__title"><span aria-hidden="true">📻</span> 無線で話す</p>
-        <p class="brain-talk__lead">覚えた符号で、本当に話そう。キーを短く押すとトン、長く押すとツー。</p>
+        <p class="brain-talk__lead">覚えた符号で本当に話そう！ キーを短く押すとトン、長く押すとツーだよ。</p>
       </div>
       <div class="brain-talk__settings" role="group" aria-label="設定">
         <button type="button" class="brain-talk__chip" data-talk-setting="speed" @click="cycleSetting('speed')">速さ<b>{{ speedLabel }}</b></button>
@@ -351,7 +351,7 @@ function startTalk(id: string) {
   phase.value = "chat";
   if (picked.free) {
     node.value = null;
-    lead.value = "なんでも送ってみて。知っている言葉なら、中身で返すよ。知らない言葉は「R（受け取った）」と送り返すね。";
+    lead.value = "なんでも送ってみて！ 知ってる言葉なら中身で返すよ。知らない言葉は「R（受け取った）」で返すね。";
     hintOpen.value = false;
     receive("HI", "やあ");
     return;
@@ -377,7 +377,7 @@ function endTalk(last: Node) {
   later(() => {
     doneSay.value = last.say;
     const result = completeTalk(talkProgress.value as Parameters<typeof completeTalk>[0], talk.value!.id, { ears: ears.value, total: replyCount.value, sent: sentLetters.value });
-    doneNote.value = result.opened.length ? `次の交信「${result.opened.map((item) => item.title).join("」「")}」が開いたよ。` : "";
+    doneNote.value = result.opened.length ? `次の交信「${result.opened.map((item) => item.title).join("」「")}」が開いたよ！` : "";
     saveTalk(result.progress as TalkProgress);
     brainAudio().play("finish");
     phase.value = "done";
@@ -445,7 +445,7 @@ function send() {
     brainAudio().play("correct");
     lead.value = "";
     later(() => {
-      if (result.kind === "near") sayLine(`${result.guess}のことだね。1文字ちがったけど、伝わったよ。`);
+      if (result.kind === "near") sayLine(`${result.guess}のことだね。1文字違ったけど、ちゃんと伝わったよ。`);
       sayLine(reply.react);
       goNode(reply.next);
     }, REPLY_DELAY_MS);
@@ -454,13 +454,13 @@ function send() {
   misses.value += 1;
   brainAudio().play("miss");
   later(() => {
-    const guess = result.kind === "miss" && result.guess ? `「${result.guess}」かな？` : result.kind === "unreadable" ? "「？」の文字が読めなかった。" : "";
+    const guess = result.kind === "miss" && result.guess ? `「${result.guess}」かな？` : result.kind === "unreadable" ? "「？」は読めなかった。" : "";
     sayLine(`${partner.value.agn}${guess ? ` ${guess}` : ""}`);
     if (misses.value >= CLUE_AFTER_MISSES) {
       hintOpen.value = true;
       clueMarks.value = true;
       peeked.value = true;
-      sayLine(current.clue || "返事の符号を出したよ。見ながら打ってみて。");
+      sayLine(current.clue || "返事の符号を出しておいた。見ながら打ってみて。");
     }
     receive("AGN", "もう一度", undefined, false).done = true;
   }, REPLY_DELAY_MS);

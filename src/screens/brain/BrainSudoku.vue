@@ -7,7 +7,7 @@
   <section class="brain-sudoku" :class="[`brain-sudoku--n${size}`, `brain-sudoku--${phase}`]" aria-label="数独" data-brain-sudoku>
     <!-- 段の札(16-3)。いちばん上に決まりの1行、つづきがあれば先に。 -->
     <div v-if="phase === 'pick'" class="brain-sudoku__pick" data-sudoku-pick>
-      <p class="brain-sudoku__lead">縦・横・太い枠に、同じ数字が1つずつ入るように埋めよう。</p>
+      <p class="brain-sudoku__lead">縦・横・太い枠に同じ数字が1つずつ入るように埋めよう！</p>
       <button v-if="saved" type="button" class="brain-sudoku__level brain-sudoku__level--continue" data-sudoku-continue @click="continueSaved">
         <strong><span aria-hidden="true">▶</span> つづきから</strong>
         <span>{{ levelOf(saved.level).label }}（{{ levelOf(saved.level).sub }}）・{{ sudokuClock(saved.elapsedMs) }}・残り{{ emptyCount(saved) }}マス</span>
@@ -21,7 +21,7 @@
           </button>
         </li>
       </ul>
-      <p v-if="saved" class="brain-sudoku__note">新しい問題を選ぶと、つづきの問題は消えるよ。</p>
+      <p v-if="saved" class="brain-sudoku__note">新しい問題を選ぶと、途中の問題は消えちゃうよ！</p>
     </div>
 
     <!-- 問題を作っているあいだ(達人は数秒かかることがある)。 -->
@@ -181,7 +181,7 @@ const geometry = computed(() => (game.value ? sudokuGeometry(game.value) : null)
 const recommended = computed(() => recommendSudokuLevel(props.bests));
 const remaining = computed(() => (game.value ? remainingDigits(game.value) : []));
 const clockText = computed(() => sudokuClock(elapsedNow()));
-const ruleText = computed(() => `縦・横・太い枠に、1〜${size.value}が1つずつ。`);
+const ruleText = computed(() => `縦・横・太い枠に1〜${size.value}を1つずつ！`);
 
 function levelOf(id: number) {
   return sudokuLevel(id) ?? SUDOKU_LEVELS[0];
@@ -288,7 +288,7 @@ type InputResult = { game: Game; event: string; completed: number[][]; solved: b
 function afterInput(result: InputResult) {
   if (result.event === "none") return;
   if (result.event === "given") {
-    messageText.value = "初めの数字は、変えられないよ。";
+    messageText.value = "最初からある数字は変えられないよ！";
     messageKind.value = "";
     return;
   }
@@ -299,7 +299,7 @@ function afterInput(result: InputResult) {
   messageText.value = ruleText.value;
   if (result.event === "mistake") {
     // まちがいは「不可」。責めずに、ちがうことだけ伝える(UD:5-3)。
-    messageText.value = "そのマスの数字は、ちがうみたい。同じ数字をもう一度押すと消せるよ。";
+    messageText.value = "そのマスの数字は違うみたい。同じ数字をもう一回押すと消せるよ！";
     messageKind.value = "miss";
     emit("sound", "miss");
   } else if (result.event === "placed") {
@@ -314,7 +314,7 @@ function pressDigit(digit: number) {
   if (!game.value || phase.value !== "play") return;
   brainAudio().play("tick");
   if (selected.value < 0) {
-    messageText.value = "先に、数字を入れるマスを押してね。";
+    messageText.value = "先に数字を入れるマスを押してね！";
     return;
   }
   afterInput(inputSudokuDigit(game.value, selected.value, digit, { note: memo.value }));

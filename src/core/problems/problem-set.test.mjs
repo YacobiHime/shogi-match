@@ -37,9 +37,9 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
     const silver = judgeProblemMove(headGold, "S*5b");
     expect(silver.correct).toBe(false);
     expect(["4a4b", "6a6b", "5a4b", "5a6b"]).toContain(silver.line[1]);
-    expect(silver.speech).toMatch(/^5二銀打だと、.+と逃げられちゃう/);
+    expect(silver.speech).toMatch(/^5二銀打だと.+と逃げられちゃう/);
     // 王手でない手は、そう伝える。
-    expect(judgeProblemMove(headGold, "G*9i").speech).toContain("王手になっていない");
+    expect(judgeProblemMove(headGold, "G*9i").speech).toContain("王手になってない");
     expect(judgeProblemMove(headGold, "G*5b")).toMatchObject({ correct: true, line: ["G*5b"] });
   });
 
@@ -49,9 +49,9 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
     // 5九・4九へ逃げると、金を打たれて1手で詰む。
     expect(verdicts["5h5i"]).toMatchObject({ correct: false, reason: "mated", line: ["5h5i", "G*5h"] });
     expect(verdicts["5h4i"]).toMatchObject({ correct: false, reason: "mated", line: ["5h4i", "G*4h"] });
-    expect(judgeProblemMove(escapeFromGold, "5h5i").speech).toBe("5九玉だと、5八金打で詰んじゃう…。もう一度考えてみよう！");
+    expect(judgeProblemMove(escapeFromGold, "5h5i").speech).toBe("5九玉だと5八金打で詰んじゃう！ もう一度考えてみよう。");
     expect(judgeProblemMove(escapeFromGold, "5h6i").speech).toBe(
-      "正解！ 6九玉なら、もう詰まないよ。どうして大丈夫なのか、続きを指して確かめよう。相手が5八金打と王手してきたら、どう逃げる？",
+      "正解！ 6九玉ならもう詰まないよ！ どうして大丈夫か続きを指してみよう。5八金打と王手されたらどう逃げる？",
     );
   });
 
@@ -59,7 +59,7 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
     // 第2問: 5九玉なら詰んでいた5八金打を、6九玉なら7九玉でかわせる。
     const results = playThrough(escapeFromGold, ["5h6i", "G*5h", "6i7i"]);
     expect(results.map(({ solved }) => solved)).toEqual([true, true]);
-    expect(results[1].speech).toMatch(/^そのとおり！ 7九玉で逃げられるね。6九なら、/);
+    expect(results[1].speech).toMatch(/^そのとおり！ 7九玉でばっちり逃げられたね。6九なら/);
   });
 
   /**
@@ -87,14 +87,14 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
   it("第3問は、4八玉・4七金打・3九玉と逃げきり、続きの4八金打も2九玉でかわす", () => {
     const problem = problemById("escape-twice");
     expect(problemAnswers(problem)).toEqual(["5g4h"]);
-    expect(judgeProblemMove(problem, "5g4h").speech).toBe("いいね！ 4八玉なら大丈夫。でも、相手は4七金打と王手してきたよ。次はどう逃げる？");
+    expect(judgeProblemMove(problem, "5g4h").speech).toBe("いいね！ 4八玉なら安全だよ。でも相手が4七金打と王手してきた！ 次はどう逃げる？");
     const { sfen, step } = judgeProblemMove(problem, "5g4h").next;
     expect(problemAnswers(problem, sfen, step)).toEqual(["4h3i"]);
     expect(judgeProblemMove(problem, "4h4i", sfen, step)).toMatchObject({ correct: false, next: null });
     const results = playThrough(problem, ["5g4h", "G*4g", "4h3i", "G*4h", "3i2i"]);
     // 正解は3九玉まで。そのあとの2九玉は、なぜ詰まないかを確かめる続き。
     expect(results.map(({ solved }) => solved)).toEqual([false, true, true]);
-    expect(results[1].speech).toMatch(/^正解！ 3九玉なら、もう詰まないよ。/);
+    expect(results[1].speech).toMatch(/^正解！ 3九玉ならもう詰まないよ！/);
   });
 
   it("第4問は、8五に歩を打って王手をさえぎり、歩を角に取られても逃げられる", () => {
@@ -117,7 +117,7 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
     for (const [id, moves] of Object.entries(lines)) {
       const problem = problemById(id);
       expect(problemAnswers(problem), id).toContain(moves[0]);
-      expect(playThrough(problem, moves).at(-1).speech, id).toMatch(/^正解！ .+で詰みだよ。/);
+      expect(playThrough(problem, moves).at(-1).speech, id).toMatch(/^正解！ .+で詰みだよ！/);
     }
     // 第6問は、3三以外に角を打つと、3五の銀に防がれる。
     expect(problemAnswers(problemById("where-to-drop-bishop"))).toEqual(["B*3c"]);
@@ -126,7 +126,7 @@ describe("将棋問題集の正誤判定（詰み探索）", () => {
   it("第10問は、飛車を取らずに2三桂打で詰ます", () => {
     const problem = problemById("mate-over-rook");
     expect(problemAnswers(problem)).toEqual(["N*2c"]);
-    expect(judgeProblemMove(problem, "5e8b+").speech).toContain("王手になっていない");
+    expect(judgeProblemMove(problem, "5e8b+").speech).toContain("王手になってない");
   });
 
   it("どの問題も、正解が1つ以上あり、探索の上限内で読み切れる", () => {
@@ -191,7 +191,7 @@ describe("将棋問題集の区分", () => {
     expect(JISSEN_SET[0].title).toBe("実戦1手詰め 第1問");
     expect(problemSectionId(JISSEN_SET[0])).toBe("tsume");
     expect(problemSectionId(ZUKOU_SET[0])).toBe("zukou");
-    expect(problemQuestion(JISSEN_SET[0])).toBe("実戦1手詰め 第1問。対局に出てきた局面だよ。後手玉を1手で詰ませてみよう！");
+    expect(problemQuestion(JISSEN_SET[0])).toBe("実戦1手詰め 第1問！ 実戦に出た局面だよ。1手で後手玉を詰ませよう！");
     expect(ZUKOU_SET).toHaveLength(100);
     expect(new Set(ZUKOU_SET.map(({ number }) => number)).size).toBe(100);
     // 図巧は原典の番号順。
@@ -226,7 +226,7 @@ describe("将棋問題集の区分", () => {
       if (result.next) ({ sfen, step } = result.next);
     }
     expect(result).toMatchObject({ solved: true, next: null });
-    expect(result.speech).toContain("間に駒を打っても、取れば詰むよ。");
+    expect(result.speech).toContain("合駒しても取れば詰むからね。");
   });
 
   it("実戦詰将棋は、両方の玉と多くの駒が盤にある対局の局面", () => {
@@ -274,12 +274,12 @@ describe("手順で判定する問題（詰将棋・図巧）", () => {
     expect(results.map(({ solved }) => solved)).toEqual([false, true]);
     expect(results[0].line).toEqual(problem.line.slice(0, 2));
     expect(results[0].speech).not.toContain("（2/3手）");
-    expect(results[1].speech).toMatch(/^正解！ .+で詰みだよ。3手詰め、クリア！$/);
+    expect(results[1].speech).toMatch(/^正解！ .+で詰みだよ！ 3手詰めクリア！$/);
 
     const longProblem = LONG_TSUME_SET[0];
     const longResults = playLine(longProblem);
     expect(longResults[0].speech).toContain("（2/9手）");
-    expect(longResults.at(-1).speech).toMatch(/^正解！ .+で詰みだよ。9手詰め、クリア！$/);
+    expect(longResults.at(-1).speech).toMatch(/^正解！ .+で詰みだよ！ 9手詰めクリア！$/);
   });
 
   it("図巧は、作意手順どおりに解ききれ、途中で何手目かを伝える", () => {
@@ -305,7 +305,7 @@ describe("手順で判定する問題（詰将棋・図巧）", () => {
       const result = judgeProblemMove(problem, other);
       expect(result).toMatchObject({ correct: false, solved: false, next: null });
       if (problem.source === "zukou") {
-        expect(result.speech).toContain("作者の手順とは違う手");
+        expect(result.speech).toContain("作者の手順とは違う");
       } else {
         expect(result.line).toHaveLength(2);
         expect(result.speech).toMatch(/と逃げられちゃう/);
@@ -317,7 +317,7 @@ describe("手順で判定する問題（詰将棋・図巧）", () => {
       const next = createGameRecord(tsume.sfen);
       return appendUsiMove(next, usi) && !next.position.checked;
     });
-    expect(judgeProblemMove(tsume, quiet).speech).toContain("王手になっていない");
+    expect(judgeProblemMove(tsume, quiet).speech).toContain("王手じゃない");
   });
 
   it("その場で詰ませる手は、作意手順と違っても正解にする", () => {
@@ -331,7 +331,7 @@ describe("手順で判定する問題（詰将棋・図巧）", () => {
 
   it("ヒントは、次に動かす駒を伝え、盤上の駒を動かすならそのマスを示す", () => {
     const drop = TSUME_SET.find(({ line }) => line[0].includes("*"));
-    expect(problemHint(drop).text).toMatch(/^持ち駒の.+を打つ手だよ。/);
+    expect(problemHint(drop).text).toMatch(/^持ち駒の.+を打つよ！/);
     expect(problemHint(drop).square).toBeUndefined();
     const move = TSUME_SET.find(({ line }) => !line[0].includes("*"));
     expect(problemHint(move)).toMatchObject({ square: move.line[0].slice(0, 2) });

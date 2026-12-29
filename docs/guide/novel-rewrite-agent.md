@@ -598,48 +598,48 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 ## 組27: 将棋教室
 
-- [ ] `src/core/school/tutorial-curriculum.mjs`
-- [ ] `src/core/school/tutorial-callout.mjs`
-- [ ] `src/core/school/tutorial-runner.mjs`
-- [ ] `src/core/school/tutorial-problem.mjs`
-- [ ] `src/core/school/tip-moments.mjs`
-- [ ] `src/screens/school/ShogiTutorial.vue`
+- [x] `src/core/school/tutorial-curriculum.mjs`
+- [x] `src/core/school/tutorial-callout.mjs`
+- [x] `src/core/school/tutorial-runner.mjs`
+- [x] `src/core/school/tutorial-problem.mjs`
+- [x] `src/core/school/tip-moments.mjs`
+- [x] `src/screens/school/ShogiTutorial.vue`
 
 ## 組28: 問題集と脳トレ
 
-- [ ] `src/core/problems/problem-set.mjs`
-- [ ] `src/core/problems/review-problems.mjs`
-- [ ] `src/core/problems/tsume-champ.mjs`
-- [ ] `src/screens/problems/ShogiProblemSet.vue`
-- [ ] `src/screens/problems/TsumeChampionship.vue`
-- [ ] `src/core/brain/brain-sudoku.mjs`
-- [ ] `src/screens/brain/ShogiBrainTraining.vue`
-- [ ] `src/screens/brain/BrainPalace.vue`
-- [ ] `src/screens/brain/BrainPalaceBuilder.vue`
-- [ ] `src/screens/brain/BrainMemoryBox.vue`
-- [ ] `src/screens/brain/BrainMemoryTest.vue`
-- [ ] `src/screens/brain/BrainMorse.vue`
-- [ ] `src/screens/brain/BrainMorseTalk.vue`
-- [ ] `src/screens/brain/BrainShogiSense.vue`
-- [ ] `src/screens/brain/BrainSudoku.vue`
-- [ ] `src/screens/brain/BrainBoardMemory.vue`
-- [ ] `src/screens/brain/BrainGlance.vue`
-- [ ] `src/screens/brain/BrainNBack.vue`
-- [ ] `src/screens/brain/BrainOrderRecall.vue`
-- [ ] `src/screens/brain/BrainMentalBoard.vue`
+- [x] `src/core/problems/problem-set.mjs`
+- [x] `src/core/problems/review-problems.mjs`
+- [x] `src/core/problems/tsume-champ.mjs`
+- [x] `src/screens/problems/ShogiProblemSet.vue`
+- [x] `src/screens/problems/TsumeChampionship.vue`
+- [x] `src/core/brain/brain-sudoku.mjs`
+- [x] `src/screens/brain/ShogiBrainTraining.vue`
+- [x] `src/screens/brain/BrainPalace.vue`
+- [x] `src/screens/brain/BrainPalaceBuilder.vue`
+- [x] `src/screens/brain/BrainMemoryBox.vue`
+- [x] `src/screens/brain/BrainMemoryTest.vue`
+- [x] `src/screens/brain/BrainMorse.vue`
+- [x] `src/screens/brain/BrainMorseTalk.vue`
+- [x] `src/screens/brain/BrainShogiSense.vue`
+- [x] `src/screens/brain/BrainSudoku.vue`
+- [x] `src/screens/brain/BrainBoardMemory.vue`
+- [x] `src/screens/brain/BrainGlance.vue`
+- [x] `src/screens/brain/BrainNBack.vue`
+- [x] `src/screens/brain/BrainOrderRecall.vue`
+- [x] `src/screens/brain/BrainMentalBoard.vue`
 
 ## 組29: 図鑑・解説・ノート
 
-- [ ] `src/core/opening/opening-explanations.mjs`
-- [ ] `src/data/shogi-glossary.mjs`
-- [ ] `src/core/dex/reference-dex.mjs`
-- [ ] `src/data/kifu-dex-games.mjs`
-- [ ] `src/core/analysis/reference-kifu-analysis.mjs`
-- [ ] `src/screens/dex/ShogiReferenceDex.vue`
-- [ ] `src/screens/dex/OpeningFortune.vue`
-- [ ] `src/data/highlight-text.mjs`
-- [ ] `src/screens/note/YakobiNote.vue`
-- [ ] `src/screens/research/ShogiResearch.vue`
+- [x] `src/core/opening/opening-explanations.mjs`
+- [x] `src/data/shogi-glossary.mjs`
+- [x] `src/core/dex/reference-dex.mjs`
+- [x] `src/data/kifu-dex-games.mjs`
+- [x] `src/core/analysis/reference-kifu-analysis.mjs`
+- [x] `src/screens/dex/ShogiReferenceDex.vue`
+- [x] `src/screens/dex/OpeningFortune.vue`
+- [x] `src/data/highlight-text.mjs`
+- [x] `src/screens/note/YakobiNote.vue`
+- [x] `src/screens/research/ShogiResearch.vue`
 
 ## 組30: 雪辱の前夜の書き分け（追加）
 

@@ -375,8 +375,8 @@
               <button type="button" aria-label="強くする" :disabled="playStrengthIndex >= strengthOptions.length - 1" @click="playStrengthIndex += 1">＋</button>
             </span>
           </div>
-          <p class="shogi-research__sheet-note">閃き・待ったは何回でも使えるよ。記録には数えない。指した手は研究の棋譜に分岐で入る。</p>
-          <p v-if="!engineReadyPosition" class="shogi-research__sheet-note is-ng">玉が片方にしかない局面では対局できないよ。局面編集で玉を置いてね。</p>
+          <p class="shogi-research__sheet-note">閃きも待ったも何回でも使えるよ！ 記録には残らず、指した手は研究棋譜の分岐に入るよ。</p>
+          <p v-if="!engineReadyPosition" class="shogi-research__sheet-note is-ng">玉が片方だけの局面では対局できないよ。局面編集で両方の玉を置いてね！</p>
           <div class="shogi-research__sheet-actions">
             <button type="button" @click="sheet = ''">やめる</button>
             <button type="button" class="is-primary" :disabled="!engineReadyPosition" data-research-play-start @click="startMatch">対局開始</button>
@@ -419,10 +419,10 @@
                     @click="formationCastle = castle.id"
                   >{{ index === 0 ? "◎" : "" }}{{ castle.label }}</button>
                 </div>
-                <small>{{ formationSide === "black" ? "▲先手" : "△後手" }}の駒を全部しまって、この形に並べ直すよ。相手の駒はそのまま。</small>
+                <small>{{ formationSide === "black" ? "▲先手" : "△後手" }}の駒をいったんしまって、この形に並べ直すよ！ 相手の駒はそのまま。</small>
               </div>
             </template>
-            <p v-else class="shogi-research__sheet-note">作戦を選ぶと、完成形がここに出るよ。</p>
+            <p v-else class="shogi-research__sheet-note">作戦を選ぶと、完成形がここに出るよ！</p>
             <div class="shogi-research__sheet-actions">
               <button type="button" @click="sheet = ''">やめる</button>
               <button type="button" class="is-primary" :disabled="!formationPick" data-research-formation-place @click="placeFormationNow">{{ formationSide === "black" ? "▲先手" : "△後手" }}に置く</button>
@@ -878,9 +878,9 @@ const emptyRowsText = computed(() => {
 });
 const settled = computed(() => (engine.stats.value.depth ?? 0) >= 12 || !engine.running.value);
 const hime = computed(() => {
-  if (replyPending.value) return { text: `${autoSideMark.value}の手を考えているよ。気に入らない手なら、◀で戻して指し直してね。`, tone: "normal" };
-  if (engine.error.value) return { text: "将棋AIが起動できなかったよ。もう一度開き直してみてね。", tone: "normal" };
-  if (!engineReadyPosition.value && !rows.value.length) return { text: mateSearching.value ? "詰みを探しているよ。" : "この局面は、玉を置くと読めるよ。", tone: "normal" };
+  if (replyPending.value) return { text: `${autoSideMark.value}の手を考えているよ！ 気に入らない手なら、◀で戻して指し直してね。`, tone: "normal" };
+  if (engine.error.value) return { text: "将棋AIが起動できなかったよ……もう一度開き直してみてね。", tone: "normal" };
+  if (!engineReadyPosition.value && !rows.value.length) return { text: mateSearching.value ? "詰みがないか探しているよ！" : "この局面は、玉を置くと読めるよ！", tone: "normal" };
   return himeLine(rows.value, { settled: settled.value });
 });
 const blackRate = computed(() => blackRateOf(bestScore.value) ?? 50);
@@ -1006,8 +1006,8 @@ const editMessage = computed(() => {
   const problem = editCheck.value.problems[0];
   if (problem) return problem.message;
   if (formationNotice.value && formationNotice.value.sfen === editSfen.value) return formationNotice.value.text;
-  if (!editCheck.value.engineReady) return "玉が片方だけの局面は、詰みを探して読むよ。完了を押してね。";
-  return "置けたら「完了」を押してね。この局面から読み始めるよ。";
+  if (!editCheck.value.engineReady) return "玉が片方だけの局面は、詰みを探して読むよ！ できたら完了を押してね。";
+  return "並べ終わったら「完了」を押してね！ この局面から読み始めるよ。";
 });
 const boardMarks = computed(() => {
   if (!editing.value || !boxPick.value) return [];
@@ -1098,9 +1098,9 @@ function placeFormationNow() {
   const result = placeFormation(editSfen.value, { strategyId: pick.strategyId, castleId: formationCastle.value, side });
   editSfen.value = result.sfen;
   const mark = side === "black" ? "▲先手" : "△後手";
-  const parts = [`${mark}に${formationTitle.value}を置いたよ。`];
-  if (result.skipped.length) parts.push(`相手の駒がいた${result.skipped.length}マス（${result.skipped.map((square) => squareName(square)).join("・")}）には置けなかったから、駒箱に入れたよ。`);
-  if (result.hand.length) parts.push(`交換した${[...new Set(result.hand)].map((type) => FORMATION_HAND_NAMES[type] ?? "").join("と")}は持ち駒にしたよ。`);
+  const parts = [`${mark}に${formationTitle.value}を並べたよ！`];
+  if (result.skipped.length) parts.push(`相手の駒がいた${result.skipped.length}マス（${result.skipped.map((square) => squareName(square)).join("・")}）は置けなかったから、駒箱にしまったよ。`);
+  if (result.hand.length) parts.push(`交換した${[...new Set(result.hand)].map((type) => FORMATION_HAND_NAMES[type] ?? "").join("と")}は持ち駒にしておいたよ！`);
   formationNotice.value = { sfen: result.sfen, text: parts.join("") };
   sheet.value = "";
 }
@@ -1348,7 +1348,7 @@ async function exportText(kind: "kif" | "sfen") {
     await navigator.clipboard.writeText(text);
     ioMessage.value = kind === "kif" ? "棋譜をコピーしました。" : "局面をコピーしました。";
   } catch {
-    ioMessage.value = "下の文字を選んでコピーしてね。";
+    ioMessage.value = "下の文字を選んでコピーしてね！";
   }
 }
 

@@ -58,9 +58,9 @@ describe("reference kifu analysis", () => {
   it("lets Yakobihime explain the turning point and the judged moves", () => {
     const names = { black: "小山怜央 アマ", white: "横山友紀 四段" };
     const point = { ply: 45, annotation: { kind: "mistake", label: "悪手", mover: "white" } };
-    expect(analysisComment(point, { moveLabel: "△３五歩", names })).toBe("AIの見立てでは、横山友紀 四段の△３五歩は「悪手」。ここで形勢が大きく動いたよ。");
+    expect(analysisComment(point, { moveLabel: "△３五歩", names })).toBe("AIの見立てでは横山友紀 四段の△３五歩が「悪手」！ ここで形勢が大きく動いたよ。");
     expect(analysisComment({ ply: 45, annotation: null }, { moveLabel: "▲４五桂", names, winner: "black", turningPly: 45 }))
-      .toContain("この▲４五桂から小山怜央 アマがはっきり優勢");
+      .toContain("この▲４五桂から小山怜央 アマが優勢になって");
     expect(analysisComment({ ply: 3, annotation: null }, { moveLabel: "▲２五歩", names })).toBe("");
     expect(analysisComment({ ply: 0, annotation: null }, {})).toBe("");
   });

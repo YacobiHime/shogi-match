@@ -519,7 +519,7 @@
         どちらが正しいとは言わないので、2つのボタンは同じ大きさにする。
       -->
       <div v-if="reviewOffer" class="shogi-tutorial__clear shogi-tutorial__review-offer" role="dialog" aria-labelledby="shogi-tutorial-review-offer" data-review-offer>
-        <p id="shogi-tutorial-review-offer" class="shogi-tutorial__review-offer-text">少しむずかしかったかな？<br>「{{ reviewOffer.title }}」から復習してみる？</p>
+        <p id="shogi-tutorial-review-offer" class="shogi-tutorial__review-offer-text">ちょっと難しかったかな？<br>「{{ reviewOffer.title }}」から復習してみる？</p>
         <div class="shogi-tutorial__review-offer-actions">
           <button ref="reviewOfferButton" type="button" data-review-offer-back @click="acceptReviewOffer">復習する</button>
           <button type="button" data-review-offer-continue @click="declineReviewOffer">このまま進む</button>
@@ -823,12 +823,12 @@ function toggleGlasses() {
   // 色の意味は、この画面で初めてかけたときだけ一言で伝える(UI_Nintendo_Design.mdの6-2)。
   if (glassesOn.value && !glassesExplained) {
     glassesExplained = true;
-    setFeedback("利きメガネ：青い数字は君の駒、赤い数字は相手の駒が見張っている数。赤い輪のマスへ動かすと取られるよ。", "info");
+    setFeedback("利きメガネ：青い数字はあなたの駒、赤い数字は相手の駒が見張る数だよ。赤い輪のマスは取られちゃうよ！", "info");
   }
 }
 
 // ===== 分かるところから始める(設計17章) =====
-const PLACEMENT_QUESTION = "将棋、どのくらい知ってる？";
+const PLACEMENT_QUESTION = "将棋はどのくらい知ってる？";
 const placements = TUTORIAL_PLACEMENTS;
 /** 「ルールは分かる」と答えた人は、札の代わりに1手詰めを1問解いて、始める場所を決める(docs/design/first-play-design.mdの4章)。 */
 const placementCheck = !props.startChapter && shouldCheckPlacement(progress.value, { welcomeChoice: props.welcomeChoice, storageAvailable: Boolean(storage) });
@@ -860,8 +860,8 @@ function finishPlacementCheck() {
   }
   startLesson(start);
   setFeedback(placement === "mate"
-    ? "1手詰め、解けたね！ 戦法と囲いから始めよう。"
-    : "ここから一緒にやろう！ 駒の利きと、タダで取れる駒から。", placement === "mate" ? "good" : "info");
+    ? "1手詰め、ばっちり解けたね！ 戦法と囲いから始めよう。"
+    : "ここから一緒に始めよう！ 駒の利きとタダの駒からだよ。", placement === "mate" ? "good" : "info");
 }
 /** 「地図から自分で選ぶ」。答えたことだけ残し、今までどおり地図を開く。 */
 function choosePlacementMap() {
@@ -1123,11 +1123,11 @@ const map = computed(() => tutorialMap(courseBook.value.volumes, courseBook.valu
 const medalCount = computed(() => map.value.rows.filter((row: any) => row.type === "chapter" && row.medal).length);
 const shelfMessage = computed(() => {
   if (course.value === "tips") {
-    return upcomingLesson.value ? "明日の対局ですぐ使えるコツだよ。どのカードからでも遊べるよ。" : "コツのカードを全部集めたね！ 対局で使ってみよう。";
+    return upcomingLesson.value ? "明日の対局ですぐ使えるコツばかり！ どのカードからでも遊べるよ。" : "コツのカードを全部そろえたね！ 対局でどんどん使ってみよう！";
   }
-  if (course.value === "siege") return "囲いの駒だけで、相手の猛攻を何手凌げるかな？ 固い囲いほど、目標の手数が長いよ。";
-  if (!Object.keys(progress.value.lessons).length) return "ようこそ、やこび姫の将棋教室へ！ 光っているマスから始めよう。";
-  return upcomingLesson.value ? "おかえり！ 光っているマスから続けよう。" : "全部のレッスンを終えたね！ 好きなマスで、もう一度遊べるよ。";
+  if (course.value === "siege") return "囲いの駒だけで相手の猛攻を何手凌げるかな？ 固い囲いほど目標も長いよ！";
+  if (!Object.keys(progress.value.lessons).length) return "ようこそ、わたしの将棋教室へ！ 光っているマスから始めよう！";
+  return upcomingLesson.value ? "おかえり！ 光っているマスから続けよう！" : "全部のレッスンをクリアしたね！ 好きなマスをいつでも遊び直せるよ。";
 });
 /** 閉じたマスを押したときなど、やこび姫が一言だけかける。 */
 const mapMessage = ref("");
@@ -1140,7 +1140,7 @@ function nodeStateText(row: { state: string; stars: number }) {
 }
 function onNodeClick(row: { id: string; state: string }) {
   if (row.state === "locked") {
-    mapMessage.value = "そのマスは、光っているマスを終えると遊べるよ。先の章の腕だめしに合格すると、飛び級もできるよ。";
+    mapMessage.value = "そのマスは光っているマスを終えると開くよ。先の章の腕だめしに合格すると飛び級もできるよ！";
     return;
   }
   startLesson(row.id);
@@ -1204,26 +1204,26 @@ const skipAheadRun = ref(false);
 const chapterClearMessage = computed(() => {
   const chapter = clearedChapter.value;
   if (!chapter) return "";
-  if (tipsStampShown.value) return `コツを${tipsLessons.length}枚、ぜんぶ覚えたね！ 対局で使うと、カードに回数が残るよ。`;
+  if (tipsStampShown.value) return `コツを${tipsLessons.length}枚ぜんぶ覚えたね！ 対局で使うとカードに回数が残るよ！`;
   const jump = skipAheadResult.value;
   if (jump) {
     const lessonsText = jump.tested ? `この章の${jump.tested}つのレッスンを「修了」にしたよ。` : "";
-    if (jump.jumped) return `飛び級、合格！ ${lessonsText}気になるレッスンは、札を押せばいつでも遊べるよ。`;
-    return `腕だめし、合格！ とばしていた${jump.tested}つのレッスンも「修了」にしたよ。`;
+    if (jump.jumped) return `飛び級合格！ ${lessonsText}気になるレッスンは札を押せばいつでも遊べるからね。`;
+    return `腕だめし合格！ とばしていた${jump.tested}つのレッスンも「修了」にしたよ！`;
   }
   const review = reviewResult.value;
   if (review) {
     if (!review.left) {
-      if (!review.cleared) return "この章の苦手はもうないよ。";
-      return `にがて克服！ ${review.cleared === 1 ? "まちがえずに解けたね" : `${review.cleared}問とも、まちがえずに解けたね`}。この章の苦手はもうないよ。`;
+      if (!review.cleared) return "この章の苦手はもう全部クリアだよ！";
+      return `にがて克服！ ${review.cleared === 1 ? "まちがえずに解けたね" : `${review.cleared}問とも、まちがえずに解けたね`}。この章の苦手はもうなし！`;
     }
-    return `${review.cleared}問克服！ あと${review.left}問。まちがえた問題は、もう一度挑戦できるよ。`;
+    return `${review.cleared}問克服！ あと${review.left}問だよ。まちがえた問題はまた挑戦できるからね。`;
   }
-  if (chapter.stars >= chapter.maxStars) return "全部★3つ！ 完ぺきだね。この章でできるようになったことを、見てみよう。";
+  if (chapter.stars >= chapter.maxStars) return "全部★3つ！ 完ぺきだよ！ この章でできるようになったことを見てみよう。";
   const medal = chapter.medal;
-  if (medal?.tier === "gold") return "腕だめしは、まちがいなしの金メダル！ この章でできるようになったことを並べたよ。";
-  if (medal) return `腕だめしは${medal.label}！ まちがえずに解けたら金メダルだよ。札を押すと、もう一度挑戦できるよ。`;
-  return "章クリア、おめでとう！ できるようになったことを並べたよ。★が足りないところは、「もう一度」で取り直せるよ。";
+  if (medal?.tier === "gold") return "腕だめしはノーミスの金メダル！ この章で身についたことを並べたよ。";
+  if (medal) return `腕だめしは${medal.label}！ ノーミスで解けたら金メダルだよ。札を押せばいつでも再挑戦できるよ！`;
+  return "章クリアおめでとう！ できるようになったことを並べたよ。★が足りないところはまた取り直せるよ！";
 });
 const nextChapterButton = ref<HTMLButtonElement | null>(null);
 function showChapterClear(chapterId: string) {
@@ -1348,7 +1348,7 @@ function showProverbCard(step: any, at: string) {
     id: entry.id,
     label: entry.label,
     overview: entry.overview,
-    line: step.proverbLine ?? "いま君が指した手が、これ！",
+    line: step.proverbLine ?? "いまあなたが指した手が、これ！",
     isNew,
     place: rank <= 4 ? "bottom" : "top",
   };
@@ -1640,7 +1640,7 @@ function peekBuildTarget() {
   hints.value += 1;
   stepMisses.value += 1;
   streak.value = 0;
-  setFeedback(`これが${currentStep.value.name}の完成形。薄く見えている駒のマスへ動かそう！`, "info");
+  setFeedback(`これが${currentStep.value.name}の完成形だよ。薄く見える駒のマスへ動かそう！`, "info");
 }
 /** 「やり直す」を押せるか。指したあとの課題の途中だけ。 */
 const canResetStep = computed(() => stepInteractive.value && !stepSolved.value && stepState.value.movesUsed + stepState.value.ply > 0);
@@ -1710,15 +1710,15 @@ function scheduleIdleHint() {
 onBeforeUnmount(() => clearTimeout(idleHintTimer));
 /** しばらく操作がないときのヒントの一言。答えではなく、見方を渡す。 */
 function idleHintText(step: any) {
-  if (isMateTask.value) return "玉の逃げ道（緑のマス）を、全部ふさぐ王手を考えてみよう。";
-  if (step?.type === "siege") return "緑のマスが玉の逃げ道。×のマスは相手の駒が利いているよ。逃げ道を残す手を考えよう。";
-  if (step?.type === "find-move") return "利きを見てみよう。青い数字が君の駒、赤い数字が相手の駒の利きだよ。";
+  if (isMateTask.value) return "玉の逃げ道（緑のマス）を全部ふさぐ王手を探してみよう！";
+  if (step?.type === "siege") return "緑のマスが逃げ道だよ。×は相手の利きがあるから、逃げ道を残す手を考えよう。";
+  if (step?.type === "find-move") return "利きを見てみよう。青い数字があなたの駒、赤い数字が相手の駒の利きだよ！";
   if (step?.type === "build") {
     return step.hideTarget && !peekTarget.value
-      ? "緑のマスが、囲いの駒の行き先だよ。形を忘れたら「完成形を見る」で確かめよう。"
-      : "緑のマスに、薄く見えている駒を動かそう。";
+      ? "緑のマスが囲いの駒の行き先だよ。忘れたら「完成形を見る」で確かめてね。"
+      : "緑のマスに、薄く見える駒を動かしてみよう！";
   }
-  return "光っているマスに注目してみてね。";
+  return "光っているマスに注目してみてね！";
 }
 // ===== その場の図鑑(16-4) =====
 const DEX_TITLES: Record<string, string> = { piece: "駒図鑑", tesuji: "手筋図鑑", opening: "定跡図鑑", glossary: "用語辞典", world: "将棋界図鑑" };
@@ -1872,7 +1872,7 @@ function startLesson(id: string) {
   view.value = "lesson";
   loadStep(0);
   if (skipAheadRun.value) {
-    setFeedback(`飛び級の挑戦！ まちがいとヒントが${SKIP_AHEAD_MIN_STARS}回までなら合格。合格すると、ここまでのレッスンを修了にするよ。`, "info");
+    setFeedback(`飛び級チャレンジ！ まちがいとヒントが${SKIP_AHEAD_MIN_STARS}回までなら合格だよ。合格するとここまでのレッスンが修了になるよ！`, "info");
   }
 }
 function resetStep() {
@@ -1949,8 +1949,8 @@ function onBoardMove(usi: string) {
     if (result.reason === "not-castle-piece") {
       setFeedback(
         step.drop
-          ? "持ち駒を選んで、薄く見えているマスに打とう。"
-          : targetHidden.value ? "囲いに使うのは、玉と金銀だよ。その駒を動かしてね。" : "囲いに使うのは、薄く見えている駒だよ。その駒を動かしてね。",
+          ? "持ち駒を選んで、薄く見えるマスに打ってみよう！"
+          : targetHidden.value ? "囲いに使うのは玉と金銀だよ。その駒を動かしてね！" : "囲いに使うのは薄く見える駒だよ。その駒を動かしてね！",
         "info",
       );
       return;
@@ -1958,8 +1958,8 @@ function onBoardMove(usi: string) {
     if (result.reason === "wrong-square") {
       countMiss();
       const name = PIECE_LABELS[usi[0]] ?? "その駒";
-      const where = result.expected ? `${name}は${squareLabel(result.expected)}に置こう。` : "";
-      setFeedback(where ? (targetHidden.value ? where : `${where}薄く見えている${name}のマスだよ。`) : `${name}はもう並べ終わったよ。`, "bad");
+      const where = result.expected ? `${name}は${squareLabel(result.expected)}に置こう！` : "";
+      setFeedback(where ? (targetHidden.value ? where : `${where}薄く見える${name}のマスだよ。`) : `${name}はもう並べ終わったよ！`, "bad");
       return;
     }
     countMiss();
@@ -1968,15 +1968,15 @@ function onBoardMove(usi: string) {
       return;
     }
     const reason = ({
-      illegal: "その手は指せないよ。駒の動きをもう一度確かめてみよう！",
-      "other-piece": step.type === "capture" ? "動かせるのは、最初に置いてあった駒だけだよ。" : "動かす駒がちがうよ。光っている駒を動かしてね。",
-      "too-many-moves": "手数を使い切っちゃった。最初からもう一度やってみよう！",
-      stuck: "残りの駒にもう届かないね。最初からもう一度やってみよう！",
-      "smaller-gain": "それも駒得だけど、もっと高い駒が取れるよ。ねらわれている駒をよく見てみよう！",
-      "no-gain": "いまは駒を取るチャンス！ 取って得をする駒を探そう。",
-      "no-threat": "その手だと、相手は何もしなくても詰まないよ。次に詰ませる形を作ろう！",
-      "check-not-threat": "王手は受けられちゃう。王手をしないで、次に詰ませる形（詰めろ）を作ろう！",
-    } as Record<string, string>)[result.reason ?? ""] ?? "おしい！ もう一度考えてみよう。";
+      illegal: "そこへは指せないよ。駒の動きをもう一度確かめよう！",
+      "other-piece": step.type === "capture" ? "動かせるのは最初に置いてあった駒だけだよ！" : "動かす駒がちがうよ。光っている駒を動かしてね。",
+      "too-many-moves": "手数を使い切っちゃった！ 最初からやり直そう。",
+      stuck: "残りの駒にもう届かないね。最初からやり直してみよう！",
+      "smaller-gain": "それも駒得だけど、もっと高い駒が取れるよ！ 盤をよく見てみよう。",
+      "no-gain": "いまは駒を取るチャンスだよ！ 取って得する駒を探そう。",
+      "no-threat": "その手だと相手が何もしなくても詰まないよ。次に詰む形を作ろう！",
+      "check-not-threat": "王手は受けられちゃうよ。王手せずに次で詰む形（詰めろ）を作ろう！",
+    } as Record<string, string>)[result.reason ?? ""] ?? "おしい！ もう一回考えてみよう！";
     setFeedback(reason, "bad");
     stepState.value = result.state;
     return;
@@ -1996,11 +1996,11 @@ function onBoardMove(usi: string) {
       const replyText = formatHintMove(reply, afterMine);
       setFeedback(
         step.type === "mate"
-          ? `相手は${replyText}と応じたよ。続けて詰ませよう！`
+          ? `相手は${replyText}で受けたよ。続けて詰ませよう！`
           : step.untilGain
             ? (result.next === "gain"
-              ? `相手は${replyText}。ねらっている駒を取って、駒得しよう！`
-              : `相手は${replyText}。手筋の続きを指そう！`)
+              ? `相手は${replyText}！ ねらってた駒を取って駒得しよう！`
+              : `相手は${replyText}。さあ、手筋の続きを指そう！`)
             : `相手は${replyText}と取り返したよ。続けて指そう！`,
         "info",
       );
@@ -2010,11 +2010,11 @@ function onBoardMove(usi: string) {
     if (result.reply) {
       // 台詞は上で出した。
     } else if (step.type === "capture") {
-      setFeedback(result.captured ? `取った！ のこり${result.left}枚。` : `${stepState.value.movesUsed}手目。赤いマスの駒をねらおう！`, "info");
+      setFeedback(result.captured ? `取った！ あと${result.left}枚だよ！` : `${stepState.value.movesUsed}手目。赤いマスの駒をねらおう！`, "info");
     } else if (step.type === "build") {
-      setFeedback(result.placed ? `カチッ！ のこり${result.left}マス。` : `${stepState.value.movesUsed}手目。薄く見えている駒のマスへ動かそう！`, "info");
+      setFeedback(result.placed ? `カチッ！ あと${result.left}マスだよ！` : `${stepState.value.movesUsed}手目。薄く見える駒のマスへ動かそう！`, "info");
     } else {
-      setFeedback("その調子！ 続けて動かそう。", "info");
+      setFeedback("いい調子！ 続けて動かそう！", "info");
     }
     hintLevel.value = 0;
     return;
@@ -2030,7 +2030,7 @@ function onBoardMove(usi: string) {
     const score = `全部で＋${materialTotal.value}！ `;
     const text = best
       ? `最短の${result.movesUsed}手！ ${score}${tutorialPraise(step)}`
-      : `全部取れたね！ ${score}${result.movesUsed}手かかったけど、最短は${result.par}手。もう一度やると、近道が見つかるかも。`;
+      : `全部取れたよ！ ${score}${result.movesUsed}手だったけど最短は${result.par}手。もう一回やると近道が見えるかも！`;
     solveStep(text, { stampText: best ? "最短！" : "正解", big: best, delay: best ? 1600 : 2600, at: usiDestination(usi), lead: false });
     return;
   }
@@ -2043,7 +2043,7 @@ function onBoardMove(usi: string) {
     }
     const text = best
       ? `最短の${result.movesUsed}手！ ${tutorialPraise(step)}`
-      : `${result.movesUsed}手で組めたね。最短は${result.par}手だよ。${tutorialPraise(step)}`;
+      : `${result.movesUsed}手で組めたよ！ 最短は${result.par}手だね。${tutorialPraise(step)}`;
     solveStep(text, { stampText: "完成！", big: true, delay: Math.max(1800, choiceAdvanceDelay(text)), at: usiDestination(usi), lead: false });
     return;
   }
@@ -2066,7 +2066,7 @@ function squareLabel(square: string) {
 }
 /** 駒を捨てて詰ませたとき(合計が駒損)に添える一言。格言「終盤は駒の損得より速度」につなぐ。 */
 function sacrificeNote() {
-  return materialSeen.value && materialTotal.value < 0 ? " 駒損でも、詰ませれば勝ち！ 終盤は駒の損得より速さだよ。" : "";
+  return materialSeen.value && materialTotal.value < 0 ? " 駒損しても詰ませれば勝ち！ 終盤は速さがいちばんだよ！" : "";
 }
 /**
  * 取り返しの再生。取られる場所へ動かしたまちがいで、指した手と相手の取り返しを見せてから、局面を戻す。
@@ -2091,9 +2091,9 @@ function playRefutation(before: string, usi: string, refutation: { reply: string
   const replyText = formatHintMove(refutation.reply, afterMine);
   setFeedback(
     refutation.kind === "drop"
-      ? `あっ、${replyText}と打たれて、両取りになっちゃう！ 打ち込まれる隙が残っていたね。`
+      ? `あっ、${replyText}と打たれて両取りだ！ 打ち込まれる隙が残ってたね。`
       : refutation.kind === "mate"
-        ? `あっ、${replyText}で詰まされちゃう！ 相手の次の手を考えて受けよう。`
+        ? `あっ、${replyText}で詰んじゃうよ！ 相手の次の手を考えて受けよう。`
         : `あっ、${replyText}と取られちゃう！ 相手の利きがあるマスだったね。`,
     "bad",
   );
@@ -2124,11 +2124,11 @@ function onAttackMove(step: any, usi: string) {
   if (result.outcome === "wrong") {
     // 王手でない手は、まちがいに数えず、王手で攻めるよう促す(不可の分類)。
     if (result.reason === "not-check") {
-      setFeedback("王手で攻めてみよう！ 王手は、次に玉を取れる手のことだよ。", "info");
+      setFeedback("王手で攻めてみよう！ 王手は次に玉を取れる手のことだよ。", "info");
       return;
     }
     countMiss();
-    setFeedback(result.reason === "escapes" ? "その王手だと、玉に逃げられちゃう。別の王手を探そう！" : "その手は指せないよ。", "bad");
+    setFeedback(result.reason === "escapes" ? "その王手だと逃げられちゃう！ 別の王手を探してみよう。" : "そこへは指せないよ。", "bad");
     return;
   }
   playMoveSoundFor(before, usi);
@@ -2143,7 +2143,7 @@ function onAttackMove(step: any, usi: string) {
     popCapture(afterMine, reply, 350);
   }
   if (result.outcome === "continue") {
-    setFeedback(`王手！ 相手は${formatHintMove(result.reply ?? "", afterMine)}。続けて王手しよう！`, "info");
+    setFeedback(`王手！ 相手は${formatHintMove(result.reply ?? "", afterMine)}。続けて王手いこう！`, "info");
     hintLevel.value = 0;
     return;
   }
@@ -2156,7 +2156,7 @@ function onAttackMove(step: any, usi: string) {
   attackOutcome.value = attackResultLabel({ mated: false, checks: result.state.checks });
   const compare = step.compareTo ? `${step.compareTo.label}は${step.compareTo.result}だったのに、` : "";
   solveStep(
-    `${step.label}は詰まなかった！ ${compare}同じ攻めでも、囲いがあるとびくともしないね。`,
+    `${step.label}は詰まなかったね！ ${compare}同じ攻めでも囲いがあるとびくともしないよ！`,
     { stampText: "詰まない！", big: true, delay: null },
   );
 }
@@ -2201,18 +2201,18 @@ async function siegeAttack() {
   const status = siegeStatus(after);
   if (status.mated) {
     mateShown.value = true;
-    setFeedback(`詰み！ ${stepState.value.held}手凌いだよ。`, "info");
+    setFeedback(`詰み！ ${stepState.value.held}手まで粘ったよ！`, "info");
     stepSolved.value = true;
     stepTimers.push(setTimeout(() => finishSiege(step, true), 1100));
     return;
   }
   if (status.check) {
-    setFeedback("王手！ 逃げる・合駒・取る、どれで凌ぐ？", "bad");
+    setFeedback("王手！ 逃げる・合駒・取る、どれで受ける？", "bad");
     return;
   }
   const threat = siegeThreat(after);
   setFeedback(
-    threat ? `詰めろ！ 次に${formatHintMove(threat, after.replace(" b ", " w "))}で詰んじゃう。受けよう！` : "相手のねらいを見て、守りを足そう。",
+    threat ? `詰めろ！ 次は${formatHintMove(threat, after.replace(" b ", " w "))}で詰むよ。しっかり受けよう！` : "相手のねらいを読んで、守りを足そう！",
     threat ? "bad" : "info",
   );
 }
@@ -2223,7 +2223,7 @@ function onSiegeMove(step: any, usi: string) {
   const before = stepState.value.sfen;
   const after = playSiegeMove(before, usi);
   if (!castle || !after) {
-    setFeedback("その手は指せないよ。", "info");
+    setFeedback("そこへは指せないよ。", "info");
     return;
   }
   playMoveSoundFor(before, usi);
@@ -2234,14 +2234,14 @@ function onSiegeMove(step: any, usi: string) {
   const reached = castle.goals.indexOf(held);
   if (reached === castle.goals.length - 1) {
     showStamp("凌ぎきった！", true);
-    setFeedback(`${held}手凌ぎきった！ ${castle.label}の固さを使いこなしたね。`, "good");
+    setFeedback(`${held}手凌ぎきった！ ${castle.label}の固さ、見事に使いこなしたね！`, "good");
     stepSolved.value = true;
     stepTimers.push(setTimeout(() => finishSiege(step, false), 1100));
     return;
   }
   if (reached >= 0) {
     showStamp(`★${reached + 1}`);
-    setFeedback(`${held}手凌いだ！ ★${reached + 1}。次は${castle.goals[reached + 1]}手を目指そう。`, "good");
+    setFeedback(`${held}手突破！ ★${reached + 1}！ 次は${castle.goals[reached + 1]}手を目指そう！`, "good");
   }
   void siegeAttack();
 }
@@ -2262,7 +2262,7 @@ function onProblemMove(step: any, usi: string) {
   const result = attemptProblemMove(step, stepState.value, usi);
   if (result.outcome === "wrong") {
     countMiss();
-    setFeedback(result.speech || "おしい！ もう一度考えてみよう。", "bad");
+    setFeedback(result.speech || "おしい！ もう一回考えてみよう！", "bad");
     return;
   }
   playMoveSoundFor(before, usi);
@@ -2307,7 +2307,7 @@ function choose(index: number) {
     stepMisses.value += 1;
     streak.value = 0;
     wrongChoices.value = [...wrongChoices.value, index];
-    setFeedback("ちがうみたい。ほかのを選んでみよう！", "bad");
+    setFeedback("ちがうみたい！ ほかのを選んでみよう！", "bad");
   }
 }
 function finishLesson() {
@@ -2343,7 +2343,7 @@ function finishSkipAhead(lesson: Lesson, stars: number) {
     if (!jumped) return false;
     const upcoming = nextLesson(lessons, progress.value) as Lesson | null;
     openMap();
-    mapMessage.value = `腕だめしクリア！ 飛び級は、まちがいとヒントが${SKIP_AHEAD_MIN_STARS}回までで合格だよ。${upcoming ? `「${upcoming.title}」から学んで、` : ""}また挑戦してね。`;
+    mapMessage.value = `腕だめしクリア！ 飛び級はまちがいとヒントが${SKIP_AHEAD_MIN_STARS}回までで合格だよ。${upcoming ? `「${upcoming.title}」から学んで、` : ""}また挑んでね！`;
     return true;
   }
   const result = recordSkipAhead(lessons, progress.value, lesson.id);
@@ -2525,20 +2525,20 @@ const resultMessage = computed(() => {
   if (siege) {
     const goal = nextSiegeGoal(siege.held, siege.goals);
     const best = siege.newBest && siege.held > 0 ? "自己ベスト更新！ " : "";
-    if (goal === null) return `${best}${siege.label}で${siege.held}手凌ぎきった！ 囲いの固さを、受けで生かせたね。`;
-    return `${best}次の目標は${goal}手。王手には、逃げ道の多いほうへ逃げると長くもつよ。`;
+    if (goal === null) return `${best}${siege.label}で${siege.held}手凌ぎきった！ 囲いの固さ、ばっちり生かせたね！`;
+    return `${best}次の目標は${goal}手だよ。王手には逃げ道が多いほうへ逃げると粘れるよ！`;
   }
   if (matchResult.value) {
-    if (matchResult.value.outcome !== "win") return "最後まで指したから★1つ！ 勝つと★2つ、閃きも待ったも使わずに勝つと★3つだよ。";
+    if (matchResult.value.outcome !== "win") return "最後まで指しきって★1つ！ 勝つと★2つ、閃きも待ったもなしなら★3つだよ！";
     return resultStars.value >= 3
-      ? "閃きも待ったも使わずに勝ったから★3つ！ 完ぺきだね！"
-      : "勝ったから★2つ！ 次は閃きも待ったも使わずに★3つを目指そう。";
+      ? "閃きも待ったもなしで勝って★3つ！ 完ぺきだよ！"
+      : "勝って★2つ！ 次は閃きも待ったもなしで★3つを狙おう！";
   }
   return ([
     "",
-    "クリアおめでとう！ まちがえたところは、もう一度やってみると覚えられるよ。",
-    "よくできました！ あと少しで満点だったね。",
-    "満点！ 完ぺきだね、すごい！",
+    "クリアおめでとう！ まちがえたところはもう一度やるとしっかり身につくよ！",
+    "よくできたね！ あとちょっとで満点だったよ！",
+    "満点！ 完ぺきだね、おみごと！",
   ])[resultStars.value];
 });
 </script>

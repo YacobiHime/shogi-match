@@ -23,18 +23,18 @@ export const TIP_CALLOUT_LIMIT = 3;
  * mateは、詰ませた手で決まるコツ(盤の札は出さず、結果の窓の行にだけ出す)。
  */
 export const TIP_MOMENTS = Object.freeze([
-  Object.freeze({ id: "tip-rook-pawn", short: "飛車先の歩の交換", title: "飛車先の歩を交換！", line: "コツどおり！ 歩が1枚手に入ったね" }),
-  Object.freeze({ id: "tip-castle-first", short: "囲ってから戦う", title: "囲ってから戦えた！", line: "コツどおり！ 玉が安全なまま戦えるね" }),
-  Object.freeze({ id: "tip-vs-ibisha", short: "7七銀・7八金", title: "7七銀・7八金の形！", whiteTitle: "3三銀・3二金の形！", line: "コツどおり！ 相手の飛車先を受けたね" }),
-  Object.freeze({ id: "tip-vs-furibisha", short: "振り飛車にエルモ囲い", title: "振り飛車にエルモ囲い！", line: "コツどおり！ 早くて堅い囲いだよ" }),
-  Object.freeze({ id: "tip-shiken", short: "四間飛車と美濃囲い", title: "四間飛車と美濃囲い！", line: "コツどおり！ 攻めと守りが分かれたね" }),
-  Object.freeze({ id: "tip-supported", short: "味方の利きの上へ", title: "味方の利きの上へ！", line: "コツどおり！ 取られても取り返せるね" }),
-  Object.freeze({ id: "tip-free-piece", short: "タダの駒を取る", title: "タダの駒を取った！", line: "コツどおり！ 駒得したね" }),
-  Object.freeze({ id: "tip-fork", short: "両取り", title: "両取り！", line: "コツどおり！ 次に駒得できるよ" }),
-  Object.freeze({ id: "tip-head-gold", short: "頭金", title: "頭金で詰み！", line: "コツどおり！", mate: true }),
-  Object.freeze({ id: "tip-bottom", short: "下段に落とす", title: "下段に落として詰み！", line: "コツどおり！", mate: true }),
-  Object.freeze({ id: "tip-pawn-hand", short: "垂れ歩でと金", title: "垂れ歩からと金！", line: "コツどおり！ 歩1枚でと金ができたね" }),
-  Object.freeze({ id: "tip-speed", short: "駒を捨てて詰ます", title: "駒を捨てて詰み！", line: "コツどおり！", mate: true }),
+  Object.freeze({ id: "tip-rook-pawn", short: "飛車先の歩の交換", title: "飛車先の歩を交換！", line: "コツどおり！ これで歩が1枚増えたよ" }),
+  Object.freeze({ id: "tip-castle-first", short: "囲ってから戦う", title: "囲ってから戦えた！", line: "コツどおり！ 玉を守ってから戦えたね" }),
+  Object.freeze({ id: "tip-vs-ibisha", short: "7七銀・7八金", title: "7七銀・7八金の形！", whiteTitle: "3三銀・3二金の形！", line: "コツどおり！ 飛車先をしっかり止めたよ" }),
+  Object.freeze({ id: "tip-vs-furibisha", short: "振り飛車にエルモ囲い", title: "振り飛車にエルモ囲い！", line: "コツどおり！ 速くて堅い囲いができたね" }),
+  Object.freeze({ id: "tip-shiken", short: "四間飛車と美濃囲い", title: "四間飛車と美濃囲い！", line: "コツどおり！ 攻めと守りの役割がはっきりしたね" }),
+  Object.freeze({ id: "tip-supported", short: "味方の利きの上へ", title: "味方の利きの上へ！", line: "コツどおり！ 取られても取り返せる形だね" }),
+  Object.freeze({ id: "tip-free-piece", short: "タダの駒を取る", title: "タダの駒を取った！", line: "コツどおり！ うまく駒得できたよ" }),
+  Object.freeze({ id: "tip-fork", short: "両取り", title: "両取り！", line: "コツどおり！ 次でしっかり駒得だよ" }),
+  Object.freeze({ id: "tip-head-gold", short: "頭金", title: "頭金で詰み！", line: "コツが生きたね！", mate: true }),
+  Object.freeze({ id: "tip-bottom", short: "下段に落とす", title: "下段に落として詰み！", line: "まさにコツどおり！", mate: true }),
+  Object.freeze({ id: "tip-pawn-hand", short: "垂れ歩でと金", title: "垂れ歩からと金！", line: "コツどおり！ 歩1枚からと金を作れたよ" }),
+  Object.freeze({ id: "tip-speed", short: "駒を捨てて詰ます", title: "駒を捨てて詰み！", line: "コツが決まったね！", mate: true }),
 ]);
 const TIP_IDS = new Set(TIP_MOMENTS.map(({ id }) => id));
 /** 両取りでねらう価値のある駒(銀より上と玉。move-tesuji.mjsと同じ)。 */
