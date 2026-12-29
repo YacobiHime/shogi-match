@@ -13,13 +13,20 @@ export type AnalysisPoint = {
   score?: { type: "cp" | "mate"; value: number };
   secondScore?: { type: "cp" | "mate"; value: number };
   annotation?: {
-    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant";
+    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant" | "magic";
     label: string;
     mover: "black" | "white";
+    /** 強い人がこの手を選ぶ確率(予測で決めた神の一手と羽生マジックだけ)。 */
+    probability?: number;
+    /** AIも見落とした神の一手。 */
+    unseen?: boolean;
+    /** 羽生マジックで、形勢が良くなった手数と、もとの種類。 */
+    revealPly?: number;
+    base?: string;
   } | null;
 };
 
-export type LaneOptions = { nodes: number; multiPv: number; maxTimeMs: number; fresh?: boolean };
+export type LaneOptions = { nodes: number; multiPv: number; maxTimeMs: number; fresh?: boolean; searchMoves?: string[] };
 
 /*
  * 棋譜解析の間だけ、局面を並行して読むエンジンを追加する。対局用のエンジンと合わせた数を返す。
@@ -72,7 +79,9 @@ export function engineLane(laneEngine: ShogiEngine, positionFor: (sfen: string, 
     }
     laneEngine.applyStrengthOptions({ multiPv: options.multiPv });
     laneEngine.setPosition(positionFor(sfen, ply));
-    return laneEngine.go({ nodes: options.nodes, maxTimeMs: options.maxTimeMs });
+    return laneEngine.go({
+      nodes: options.nodes, maxTimeMs: options.maxTimeMs, ...(options.searchMoves ? { searchMoves: options.searchMoves } : {}),
+    });
   };
 }
 

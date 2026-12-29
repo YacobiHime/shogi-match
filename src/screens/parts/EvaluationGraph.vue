@@ -49,6 +49,7 @@
     </svg>
     <div v-if="!hideLegend" class="evaluation-graph__legend" aria-label="評価記号の凡例">
       <span class="evaluation-graph__legend-brilliant">◆ 神の一手</span>
+      <span v-if="hasMagic" class="evaluation-graph__legend-magic">◆ 羽生マジック</span>
       <span class="evaluation-graph__legend-good">◆ 好手</span>
       <span class="evaluation-graph__legend-dubious">◆ 疑問手</span>
       <span class="evaluation-graph__legend-mistake">◆ 悪手</span>
@@ -59,6 +60,7 @@
       <strong>{{ selectedPoint?.label ?? `${currentPly}手目` }}</strong>
       <span>{{ selectedPoint?.scoreLabel ?? "解析中…" }}</span>
     </div>
+    <p v-if="selectedNote" class="evaluation-graph__note" data-move-note><strong>{{ selectedNote.label }}</strong> {{ selectedNote.text }}</p>
   </div>
 </template>
 
@@ -70,6 +72,7 @@ import {
   graphTickValues,
   nearestPlyFromPlotPoint,
 } from "../../core/analysis/evaluation-graph-selection.mjs";
+import { humanMoveNote } from "../../core/coach/habu-magic.mjs";
 
 type AnalysisPoint = {
   ply: number;
@@ -77,9 +80,12 @@ type AnalysisPoint = {
   label: string;
   scoreLabel: string;
   annotation?: {
-    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant";
+    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant" | "magic";
     label: string;
     mover: "black" | "white";
+    probability?: number;
+    unseen?: boolean;
+    revealPly?: number;
   } | null;
 };
 
@@ -93,6 +99,14 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [ply: number] }>();
 const hitArea = ref<SVGRectElement | null>(null);
 const svgElement = ref<SVGSVGElement | null>(null);
+
+const hasMagic = computed(() => props.points.some(({ annotation }) => annotation?.kind === "magic"));
+/** 神の一手と羽生マジックは、なぜそう呼ぶかを1行で添える。 */
+const selectedNote = computed(() => {
+  const annotation = props.points.find(({ ply }) => ply === props.currentPly)?.annotation;
+  const text = humanMoveNote(annotation);
+  return annotation && text ? { label: annotation.label, text } : null;
+});
 
 // 縦軸の上限は棋譜の評価値に合わせて広げる。詰みは端に置く。
 const axisLimit = computed(() => graphAxisLimit(props.points.map(({ graphValue }) => graphValue)));
@@ -186,12 +200,19 @@ function selectNearestPly(event: PointerEvent) {
   stroke-width: 2;
   filter: drop-shadow(0 0 2px #fffcf4);
 }
+.evaluation-graph__point--magic {
+  fill: #005aff;
+  stroke: #00245f;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px #fffcf4);
+}
 .evaluation-graph__point--current {
   filter: drop-shadow(0 0 1.5px #111827);
 }
 .evaluation-graph__hit-area { fill: transparent; }
-.evaluation-graph__legend { display: flex; gap: .55rem; align-items: center; min-height: 1.2rem; padding: .1rem .2rem 0; color: #2b465b; font: 11px Arial, "Yu Gothic", sans-serif; white-space: nowrap; }
+.evaluation-graph__legend { display: flex; flex-wrap: wrap; gap: 0 .55rem; align-items: center; min-height: 1.2rem; padding: .1rem .2rem 0; color: #2b465b; font: 11px Arial, "Yu Gothic", sans-serif; white-space: nowrap; }
 .evaluation-graph__legend-brilliant { color: #790079; }
+.evaluation-graph__legend-magic { color: #0046c7; }
 .evaluation-graph__legend-good { color: #007a55; }
 .evaluation-graph__legend-dubious { color: #665f00; }
 .evaluation-graph__legend-mistake { color: #8a5b00; }
@@ -199,4 +220,5 @@ function selectNearestPly(event: PointerEvent) {
 .evaluation-graph__legend small { margin-left: auto; color: #526878; }
 .evaluation-graph__selection { display: flex; gap: .8rem; justify-content: flex-end; min-height: 1.2rem; margin-top: .15rem; color: #1d303f; font-size: .78rem; }
 .evaluation-graph__selection span { color: #526878; }
+.evaluation-graph__note { margin: .1rem 0 0; color: #1d303f; font-size: .72rem; line-height: 1.35; text-align: right; }
 </style>

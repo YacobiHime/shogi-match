@@ -2229,6 +2229,8 @@
 }
 .shogi-game__analysis .evaluation-graph {
   display: grid;
+  /* 凡例の長さでグラフの幅が広がり、右端が切れないようにする。 */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
   overflow: hidden;
@@ -2364,6 +2366,18 @@
 .shogi-game .shogi-game__analysis--compact .shogi-game__analysis-close { grid-area: close; margin-left: 0; min-width: 44px; }
 .shogi-game__analysis--compact .shogi-game__skill { grid-area: skill; }
 .shogi-game__analysis--compact .evaluation-graph { grid-area: graph; grid-template-rows: minmax(0, 1fr); }
+/* 神の一手と羽生マジックの説明。スマホの低い帯ではグラフの上に重ね、欄の高さを変えない(docs/design/magic-move-design.mdの10章)。 */
+.shogi-game--narrow .shogi-game__analysis--compact .evaluation-graph { position: relative; }
+.shogi-game--narrow .shogi-game__analysis--compact .evaluation-graph__note {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  margin: 0;
+  padding: 0 0.4em;
+  background: rgba(255, 252, 244, 0.95);
+  text-align: left;
+  pointer-events: none;
+}
 .shogi-game__analysis--compact .shogi-game__analysis-progress,
 .shogi-game .shogi-game__analysis--compact .shogi-game__analysis-branch {
   z-index: 1;

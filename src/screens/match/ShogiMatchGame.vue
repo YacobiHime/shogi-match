@@ -785,6 +785,7 @@
       :asset-base-url="assetBaseUrl"
       :acquire-engine="acquireResearchEngine"
       :engine-factory="ensureEngineFactory"
+      :predict-human="humanPolicy.predictWhenReady"
       :open-request="researchOpenRequest"
       :match-return="researchMatchReturn"
       :strength-options="strengthOptions"
@@ -16674,6 +16675,7 @@ const dexAnalysisEngine = useDexAnalysisEngine({
   ]),
   engineFactory: () => engineFactory,
   compact: () => props.mobile || boardLayout.value === "portrait",
+  predictHuman: humanPolicy.predictWhenReady,
 });
 
 function resign() {
@@ -16839,6 +16841,8 @@ async function runKifuAnalysis() {
       plan: kifuAnalysisPlan(level, compact),
       results: previousResults,
       isCancelled: cancelled,
+      // 神の一手と羽生マジックは、強い人がその手を選ぶ確率で決める(docs/design/magic-move-design.mdの10章)。
+      predict: humanPolicy.predictWhenReady,
       onProgress: ({ stage, done, total }) => {
         if (cancelled()) return;
         analysisStage.value = stage;

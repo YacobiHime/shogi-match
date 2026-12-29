@@ -88,7 +88,7 @@
 | 序盤のあとの補助（作戦ボード・寄せの速度計） | `src/core/opening/phase-guide.mjs` | `phase-guide-design.md` |
 | 定跡エディターの上書きデータ・解説文 | `src/data/opening-guide-overrides.mjs`（生成物）・`src/core/opening/opening-explanations.mjs` | `guide/local-development.md` |
 | 戦型検出・★の演出 | `src/core/opening/formation-tracker.mjs`・`formation-catalog.mjs`、`src/data/formation-rules.mjs`・`formation-catalog.mjs` | `formation-detect-design.md` |
-| やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
+| やこび姫の助言・称賛・危機センサー | `src/core/coach/coach-advice.mjs`・`coach-insight.mjs`・`coach-reason.mjs`・`coach-advice-scheduler.mjs`・`danger-sensor.mjs`・`move-praise.mjs`・`god-move.mjs`・`habu-magic.mjs` | `coach-advice-expansion-design.md`・`coach-plan-advice-design.md`・`magic-move-design.md` |
 | CPUの強さ・選び方（Lv0〜44は人間の指し手の予測で指す） | `src/core/ai/human-policy-levels.mjs`・`human-move-choice.mjs`・`human-policy.mjs`・`src/composables/match/useHumanPolicy.ts`（重みは`vendor/human-policy.bin`、作り方は`scripts/human-policy/`）、予測が使えないときは`src/core/ai/strength-settings.mjs`・`level-ladder.mjs`・`logic-ai.mjs`・`aware-move-choice.mjs`・`human-model.mjs`・`cpu-opening-repertoire.mjs` | `results/difficulty-calibration.md`・`level-ladder-design.md`・`cpu-human-model-design.md`・`logic-ai-design.md` |
 | 将棋AI（論理）・理由で指す | `src/core/ai/reason-think.mjs`・`logic-search.mjs`・`reason-opponent.mjs` | `disciple-mode-design.md`（34・40・41章） |
 | 棋譜解析・振り返り | `src/core/analysis/kifu-analysis.mjs`・`guided-review.mjs`、`src/composables/match/analysisEngines.ts`・`useGuidedReview.ts` | — |
@@ -342,14 +342,14 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-29: 棋譜解析の「神の一手」を「強い人でもまず選ばない、いちばん良い手」に替え、「羽生マジック」（AIの読みでは損なのに形勢が良くなった手）を足した（`docs/design/magic-move-design.md`の10章）。対局中のほめ言葉はまだ前の判定。
 - 2026-12-29: 棋士の1年の「雪辱の前夜」を、前の負け方で7本に分けた（`docs/design/pro-year-design.md`の42章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組30）。
 - 2026-12-29: 直接編集する外部のAIに、キャラクターの台詞を全部（ノベルの台本198本と、コードの中の129ファイル）書き直してもらう指示書と検査を作った（`docs/guide/novel-rewrite-agent.md`。5回の指示で進む。3回目（ホーム・大会・対局中の台詞）まで済み、次は4回目。進み具合は7章）。文章はそのAIの感性に任せ、ゲームが壊れる所だけを検査で守る。前の台詞をそのまま探しているテストは、書き直しのあとでこちらが直す（`docs/design/novel-scene-design.md`の16章）。
 - 2026-12-28: 1Lvの差をそろえ、藤井聡太並みをLv50・54万ノードにした。同じ番号のCPUは前より強いので、遊んでいる人の段級位は同じ強さの番号へ1回だけ移して知らせる（`docs/design/level-ladder-design.md`の13章）。
 - 2026-12-28: 団体戦と棋士の1年の場面153本を、JavaScriptから台本のファイル（`src/story/scenes/team/`・`pro-year/`）へ移した。文章は変えていない（`docs/design/novel-scene-design.md`の14章）。
-- 2026-12-28: Lv0〜44のCPUを、人間の棋譜から学んだ公開モデルの予測で指すようにした（強さは前の同じLvにそろえた。いちばん下は「覚えたての子供」。`docs/design/cpu-human-model-design.md`の17章）。公開済み。
 
 ### 次の候補
 
-- 神の一手・羽生マジックの判定に「人がその手を選ぶ確率」を使う（検討は済み、作るのはこれから。`docs/design/magic-move-design.md`の9章）。
+- 神の一手と羽生マジックの続き: 対局中のやこび姫のほめ言葉と、羽生マジックを明かす演出、そのあと中継の解説と名場面の札（`docs/design/magic-move-design.md`の9-6の3と4・10-5）。
 - 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。

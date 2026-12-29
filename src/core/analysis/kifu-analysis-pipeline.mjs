@@ -5,7 +5,13 @@ import {
   scoreForBlack,
   scoreToGraphValue,
 } from "./kifu-analysis.mjs";
-import { GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP, capGodMoves, judgeGodMove, moveContext, winRate } from "../coach/god-move.mjs";
+import {
+  GOD_HUMAN_PROBABILITY, GOD_MOVE_SACRIFICE_MIN_WINRATE_GAP, STRONG_HUMAN_RATING,
+  capGodMoves, judgeGodMove, judgeGodMoveByHuman, moveContext, winRate,
+} from "../coach/god-move.mjs";
+import { HABU_MAGIC_LIMIT, HABU_MAGIC_NAME, MAGIC_LOOSE, judgeHabuMagic, magicShape } from "../coach/habu-magic.mjs";
+import { Position } from "tsshogi";
+import { enumerateLegalMoves, STANDARD_SFEN } from "../../board/game-state";
 import { uglyMove } from "../coach/ugly-move.mjs";
 
 /** 指した手の文脈(当たり前の手・捨て駒)と、人の目に悪く見える手の種類(docs/design/magic-move-design.mdの4章)。 */
@@ -31,6 +37,10 @@ function contextWithUgly(steps, ply) {
  * 浅い読みは、次善手との差が神の一手になりうる局面だけで行う。深い読みの結果が置換表に残っていると
  * 浅い読みでも良い手が見えてしまうため、浅い読みでは置換表を消して(fresh)から読ませる。
  *
+ * 人間の指し手の予測(predict)を渡すと、神の一手の判定を「強い人がその手を選ぶ確率」で行い、羽生マジックも選ぶ
+ * (docs/design/magic-move-design.mdの10章)。予測は、scanの結果から候補になった手だけに使い、reviewと同時に進める。
+ * 確率の低い候補は、focusで「人が指しそうな手」と並べて読む(humanRead)。予測できなかった手は、今までの判定で決める。
+ *
  * 局面ごとに、探索量の違う読み(reads)をすべて残す。グラフには最も深い読みを使い、
  * 指し手の損は、前後の局面に共通する最も深い探索量の読みどうしで比べる(深さの違う評価値を比べない)。
  *
@@ -51,14 +61,14 @@ export const STAGED_ANALYSIS_PLANS = Object.freeze({
   desktop: Object.freeze({
     scan: { nodes: 20000, maxTimeMs: 1500, multiPv: 2 },
     review: { nodes: 80000, maxTimeMs: 3000, lossThreshold: 80, gapThreshold: 4 },
-    focus: { nodes: 500000, maxTimeMs: 8000, godLimit: 3, badLimit: 2 },
+    focus: { nodes: 500000, maxTimeMs: 8000, godLimit: 3, badLimit: 2, magicLimit: 2 },
     shallow: { nodes: 1200, maxTimeMs: 150, multiPv: 3, fresh: true },
   }),
   // スマホは同時に読めるエンジンが1〜2つなので、読み直しを損の大きい手に絞る。
   mobile: Object.freeze({
     scan: { nodes: 6000, maxTimeMs: 1000, multiPv: 2 },
     review: { nodes: 15000, maxTimeMs: 2000, lossThreshold: 150, gapThreshold: 6 },
-    focus: { nodes: 150000, maxTimeMs: 6000, godLimit: 2, badLimit: 1 },
+    focus: { nodes: 150000, maxTimeMs: 6000, godLimit: 2, badLimit: 1, magicLimit: 2 },
     shallow: { nodes: 600, maxTimeMs: 100, multiPv: 3, fresh: true },
   }),
 });
@@ -126,9 +136,116 @@ export function moveFacts(steps, results, ply) {
   // afterは相手の手番から見た値なので、指した側から見ると符号が逆になる。
   return {
     loss: Math.max(0, before + after),
+    beforeRate: winRate(beforeBest.score),
+    afterRate: 100 - winRate(afterBest.score),
     playedBest: beforeBest.move === steps[ply].lastMove,
     mate: beforeBest.score?.type === "mate" || afterBest.score?.type === "mate",
   };
+}
+
+/** 予測の読み込みを待つあいだに解析をやめたら、待たずにnullで抜ける。 */
+async function unlessCancelled(promise, isCancelled) {
+  let timer;
+  const cancelled = new Promise((resolve) => {
+    timer = setInterval(() => { if (isCancelled()) resolve(null); }, 200);
+  });
+  try {
+    return await Promise.race([promise, cancelled]);
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+/** 予測を使わない序盤の手数(平手の初めから指した対局だけ)。定跡の珍しい手を、神の一手と呼ばないため。 */
+const HUMAN_OPENING_PLIES = 20;
+/** scanの浅い読みのぶれを見込んで、最善手との勝率の差がこれ以内の手を、神の一手の候補として予測にかける。 */
+const GOD_SCAN_MARGIN = 10;
+const GOD_SCAN_MIN_RATE = 30;
+/** 人が指しそうな手を並べて読むときの、手の数と探索量の上限(深い解析の段でも、ここまで)。 */
+const HUMAN_READ_MOVES = 6;
+const HUMAN_READ_MAX_NODES = 1500000;
+const HUMAN_READ_MAX_MS = 10000;
+
+/** 強い人がply手目の手を選ぶ確率。予測していなければundefined。 */
+const humanChance = (results, ply) => results[ply - 1]?.human?.played;
+
+/** 予測にかける手の手数。神の一手の候補(損の小さい手)と、羽生マジックの形をした手・そのあとの相手の間違い。 */
+export function selectHumanPlies(steps, results, contexts) {
+  const plies = new Set();
+  const factsAt = (ply) => (ply < steps.length ? moveFacts(steps, results, ply) : null);
+  const from = steps[0]?.sfen === STANDARD_SFEN ? HUMAN_OPENING_PLIES + 1 : 1;
+  for (let ply = from; ply < steps.length; ply += 1) {
+    const facts = factsAt(ply);
+    if (!facts || contexts[ply]?.trivial) continue;
+    const second = rankOf(deepestRead(results[ply - 1], true)?.candidates, 2);
+    // どの手でも勝つ局面(次善手でもほぼ勝ち)では、見つけた得がない。
+    const decided = second && winRate(second.score) >= 99;
+    if (!decided && facts.afterRate >= GOD_SCAN_MIN_RATE && facts.beforeRate - facts.afterRate <= GOD_SCAN_MARGIN) plies.add(ply);
+    const shape = magicShape(ply, factsAt, MAGIC_LOOSE);
+    if (shape) for (const at of [ply, ...shape.slips.map((slip) => slip.ply)]) plies.add(at);
+  }
+  return [...plies].sort((left, right) => left - right);
+}
+
+/** 確率が低くて、深く読む価値のある手。神の一手の候補は確率の低い順、羽生マジックの候補は形勢の動いた順。 */
+export function selectHumanFocus(steps, results, contexts, { godLimit = 3, magicLimit = 2 } = {}) {
+  const factsAt = (ply) => (ply < steps.length ? moveFacts(steps, results, ply) : null);
+  const byHuman = steps.map((_, ply) => ply).filter((ply) => ply > 0 && contexts[ply]?.judge === "human");
+  const magic = byHuman
+    .map((ply) => ({ ply, found: judgeHabuMagic(ply, factsAt, (at) => humanChance(results, at), MAGIC_LOOSE) }))
+    .filter(({ found }) => found)
+    .sort((left, right) => right.found.swing - left.found.swing)
+    .slice(0, magicLimit);
+  const god = byHuman
+    .filter((ply) => {
+      const facts = factsAt(ply);
+      return humanChance(results, ply) < GOD_HUMAN_PROBABILITY && facts
+        && facts.afterRate >= GOD_SCAN_MIN_RATE && facts.beforeRate - facts.afterRate <= GOD_SCAN_MARGIN;
+    })
+    .sort((left, right) => humanChance(results, left) - humanChance(results, right))
+    .slice(0, godLimit);
+  return { god, magic: magic.map(({ ply, found }) => ({ ply, revealPly: found.revealPly })) };
+}
+
+/** 予測を使った神の一手の判定。人が指しそうな手と並べて読むまでは、名前を付けない。 */
+function godByHuman(steps, results, ply) {
+  const before = results[ply - 1];
+  if (!before?.humanRead || !before.human) return null;
+  const after = rankOf(deepestRead(results[ply])?.candidates, 1);
+  return judgeGodMoveByHuman({
+    move: steps[ply].lastMove,
+    probability: before.human.played,
+    ownRate: after ? 100 - winRate(after.score) : undefined,
+    human: before.human.top,
+    candidates: before.humanRead,
+    engineBest: rankOf(deepestRead(before)?.candidates, 1),
+    firstLook: rankOf(readsOf(before).reduce((first, read) => (!first || read.nodes < first.nodes ? read : first), null)?.candidates, 1),
+  });
+}
+
+/** 羽生マジックの手に印を付ける。もとの種類(疑問手・悪手)はbaseに残し、悪手の数を数える所が使う。 */
+function markHabuMagic(points, steps, results, contexts) {
+  const factsAt = (ply) => (ply < steps.length ? moveFacts(steps, results, ply) : null);
+  const found = points
+    .filter(({ ply, annotation }) => annotation && contexts[ply]?.magicRead)
+    .map(({ ply }) => ({ ply, magic: judgeHabuMagic(ply, factsAt, (at) => humanChance(results, at)) }))
+    .filter(({ magic }) => magic)
+    .sort((left, right) => right.magic.swing - left.magic.swing)
+    .slice(0, HABU_MAGIC_LIMIT);
+  if (!found.length) return points;
+  return points.map((point) => {
+    // 形勢が良くなった手には、どの手が羽生マジックだったかを残す(名前はここで明かす)。
+    const reveal = found.find(({ magic }) => magic.revealPly === point.ply);
+    if (reveal) return { ...point, magicFrom: reveal.ply };
+    const hit = found.find(({ ply }) => ply === point.ply);
+    return hit ? {
+      ...point,
+      annotation: {
+        ...point.annotation, kind: "magic", label: HABU_MAGIC_NAME, base: point.annotation.kind,
+        probability: hit.magic.probability, revealPly: hit.magic.revealPly,
+      },
+    } : point;
+  });
 }
 
 /** 次善手との差が、神の一手(捨て駒の緩い基準)になりうる局面か。浅い読みが要るかを決める。 */
@@ -294,7 +411,7 @@ export function analysisPointsFromResults(steps, results, contexts = []) {
         beforeBestScore: scoreForBlack(rankOf(pair.before?.candidates, 1)?.score, beforeSide),
         beforeSecondScore: scoreForBlack(alignedSecondScore(pair.before, secondRead), beforeSide),
         afterScore: scoreForBlack(rankOf(pair.after?.candidates, 1)?.score, side),
-        godMove: judgeGodMove({
+        godMove: context.judge === "pending" ? null : context.judge === "human" ? godByHuman(steps, results, ply) : judgeGodMove({
           move: steps[ply].lastMove,
           deepCandidates: secondRead?.candidates ?? [],
           shallowCandidates: before.shallow ?? [],
@@ -319,7 +436,7 @@ export function analysisPointsFromResults(steps, results, contexts = []) {
       moveMeasure,
     });
   }
-  return capGodMoves(points);
+  return markHabuMagic(capGodMoves(points), steps, results, contexts);
 }
 
 /**
@@ -328,14 +445,16 @@ export function analysisPointsFromResults(steps, results, contexts = []) {
  * isCancelledが真になったら、読み終えた局面までで止める。
  * @param {{
  *   steps: { sfen: string, lastMove: string, label?: string }[],
- *   lanes: ((sfen: string, options: { nodes: number, multiPv: number, maxTimeMs: number }, ply: number) => Promise<{ candidates?: any[] }>)[],
+ *   lanes: ((sfen: string, options: { nodes: number, multiPv: number, maxTimeMs: number, fresh?: boolean, searchMoves?: string[] }, ply: number) => Promise<{ candidates?: any[] }>)[],
  *   plan?: typeof STAGED_ANALYSIS_PLANS.desktop,
  *   stages?: ("scan" | "review" | "focus")[],
  *   results?: any[],
  *   isCancelled?: () => boolean,
+ *   predict?: ((input: { initialSfen: string, moves: string[], rating: number, legalMoves: string[] }) => Promise<{ usi: string, probability: number }[] | null>) | null,
  *   onResults?: (results: any[], contexts: any[]) => void,
  *   onProgress?: (progress: { stage: string, done: number, total: number }) => void,
  * }} options
+ * predictは人間の指し手の予測。使えないときはnullを返す(その手は今までの判定で決める)。
  * resultsに前回の結果を渡すと、読み終えた探索量の局面は読み直さない(図鑑の「深く解析」)。
  */
 export async function analyzeKifuStaged({
@@ -345,12 +464,15 @@ export async function analyzeKifuStaged({
   stages = ["scan", "review", "focus"],
   results = [],
   isCancelled = () => false,
+  predict = null,
   onResults = () => {},
   onProgress = () => {},
 }) {
   if (!lanes?.length) throw new Error("探索関数がありません");
+  const usesHuman = Boolean(predict) && stages.includes("focus");
+  // judgeは神の一手の決め方。pendingは予測を待っている(名前を付けない)、humanは予測で決める、なければ今までの判定。
   const contexts = steps.map((step, ply) => (
-    ply > 0 ? contextWithUgly(steps, ply) : null
+    ply > 0 ? { ...contextWithUgly(steps, ply), ...(usesHuman ? { judge: "pending" } : {}) } : null
   ));
   let progress = { stage: "", done: 0, total: 0 };
   const report = () => onProgress({ ...progress });
@@ -365,7 +487,9 @@ export async function analyzeKifuStaged({
     if (isCancelled()) return false;
     if (rankOf(candidates, 1)) {
       const reads = readsOf(results[ply]).filter((read) => read.nodes !== budget.nodes);
-      results[ply] = { reads: [...reads, { nodes: budget.nodes, multiPv, candidates }], shallow: results[ply]?.shallow ?? null };
+      results[ply] = {
+        ...results[ply], reads: [...reads, { nodes: budget.nodes, multiPv, candidates }], shallow: results[ply]?.shallow ?? null,
+      };
     }
     progress.done += 1;
     report();
@@ -376,12 +500,12 @@ export async function analyzeKifuStaged({
   /** 神の一手になりうる局面だけ、褒め言葉と同じ浅い読みをする。 */
   const shallowPass = async () => {
     const plies = steps.map((_, ply) => ply)
-      .filter((ply) => results[ply] && !results[ply].shallow && needsShallow(steps, results, ply));
+      .filter((ply) => results[ply] && !results[ply].shallow && !contexts[ply + 1]?.judge && needsShallow(steps, results, ply));
     await runQueue(plies, lanes, async (lane, ply) => {
       if (isCancelled()) return false;
       const { candidates = [] } = await lane(steps[ply].sfen, plan.shallow, ply);
       if (isCancelled()) return false;
-      results[ply] = { reads: readsOf(results[ply]), shallow: candidates };
+      results[ply] = { ...results[ply], reads: readsOf(results[ply]), shallow: candidates };
       return true;
     });
     onResults(results, contexts);
@@ -395,6 +519,51 @@ export async function analyzeKifuStaged({
     await runQueue([...plies.keys()], lanes, search(budget, (ply) => plies.get(ply)));
   };
 
+  /** 候補の手に、強い人がその手を選ぶ確率を付ける。1手ずつ順に予測する(予測の窓口は1つなので)。 */
+  const humanPass = async () => {
+    const moves = steps.slice(1).map((step) => step.lastMove);
+    const wanted = new Set(selectHumanPlies(steps, results, contexts));
+    let failed = false;
+    for (const ply of wanted) {
+      if (isCancelled()) return;
+      if (results[ply - 1].human) continue;
+      let predictions = null;
+      try {
+        predictions = await unlessCancelled(predict({
+          initialSfen: steps[0].sfen, moves: moves.slice(0, ply - 1), rating: STRONG_HUMAN_RATING,
+          legalMoves: enumerateLegalMoves(Position.newBySFEN(steps[ply - 1].sfen)).map(({ usi }) => usi),
+        }), isCancelled);
+      } catch {
+        predictions = null;
+      }
+      if (isCancelled()) return;
+      const played = predictions?.find(({ usi }) => usi === moves[ply - 1])?.probability;
+      if (!Number.isFinite(played)) {
+        // 予測が動かない端末では、全部の手を今までの判定にそろえる(1局の中で決め方を混ぜない)。
+        failed = true;
+        break;
+      }
+      results[ply - 1] = { ...results[ply - 1], human: { played, top: predictions.slice(0, HUMAN_READ_MOVES) } };
+    }
+    for (const context of contexts) if (context) context.judge = failed ? undefined : "human";
+  };
+
+  /** 神の一手の候補を、人が指しそうな手と並べて読む。 */
+  const humanReadPass = async (plies, budget) => {
+    await runQueue(plies.map((ply) => ply - 1).filter((ply) => !results[ply].humanRead), lanes, async (lane, ply) => {
+      if (isCancelled()) return false;
+      const best = rankOf(deepestRead(results[ply])?.candidates, 1)?.move;
+      const searchMoves = [...new Set([steps[ply + 1].lastMove, ...results[ply].human.top.map(({ usi }) => usi), best])].filter(Boolean);
+      const { candidates = [] } = await lane(steps[ply].sfen, {
+        nodes: Math.min(budget.nodes, HUMAN_READ_MAX_NODES), maxTimeMs: Math.min(budget.maxTimeMs, HUMAN_READ_MAX_MS),
+        multiPv: searchMoves.length, searchMoves,
+      }, ply);
+      if (isCancelled()) return false;
+      results[ply] = { ...results[ply], humanRead: candidates.map(({ move, score }) => ({ move, score })) };
+      return true;
+    });
+  };
+
   if (stages.includes("scan")) {
     const multiPv = plan.scan.multiPv ?? 1;
     const plies = steps.map((_, ply) => ply).filter((ply) => !hasRead(ply, plan.scan.nodes, multiPv));
@@ -402,13 +571,22 @@ export async function analyzeKifuStaged({
     report();
     await runScan(plies, lanes, search(plan.scan, () => multiPv));
   }
+  const predicting = usesHuman && !isCancelled() ? humanPass() : null;
   if (stages.includes("review") && !isCancelled()) {
     await deepen("review", selectReviewPlies(steps, results, contexts, plan.review), plan.review);
   }
+  await predicting;
   if (!isCancelled()) await shallowPass();
   if (stages.includes("focus") && !isCancelled()) {
     const points = analysisPointsFromResults(steps, results, contexts);
-    await deepen("focus", selectFocusPlies(points, plan.focus, steps, results), plan.focus);
+    const plies = selectFocusPlies(points, plan.focus, steps, results);
+    const human = usesHuman ? selectHumanFocus(steps, results, contexts, plan.focus) : { god: [], magic: [] };
+    for (const ply of [...human.god, ...human.magic.flatMap((magic) => [magic.ply, magic.revealPly])]) {
+      for (const at of [ply - 1, ply]) plies.set(at, Math.max(plies.get(at) ?? 1, 1));
+    }
+    if (human.god.length) await humanReadPass(human.god, plan.focus);
+    if (!isCancelled()) await deepen("focus", plies, plan.focus);
+    for (const { ply } of human.magic) contexts[ply].magicRead = true;
     if (!isCancelled()) await shallowPass();
   }
   return results;

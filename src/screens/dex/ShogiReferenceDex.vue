@@ -522,7 +522,7 @@ type AnalysisPoint = {
   pv: string[];
   score?: { type: "cp" | "mate"; value: number };
   annotation: {
-    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant";
+    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant" | "magic";
     label: string;
     mover: "black" | "white";
     bestGap?: number;
@@ -1542,6 +1542,7 @@ defineExpose({ goBack });
   font-weight: 700;
 }
 .shogi-game .shogi-reference-dex__annotation--brilliant { background: #e9a6e9; }
+.shogi-game .shogi-reference-dex__annotation--magic { background: #a9c8ff; }
 .shogi-game .shogi-reference-dex__annotation--good { background: #6ee7b7; }
 .shogi-game .shogi-reference-dex__annotation--dubious { background: #fff38a; }
 .shogi-game .shogi-reference-dex__annotation--mistake { background: #f6c560; }
