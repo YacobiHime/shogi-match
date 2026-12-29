@@ -1,5 +1,7 @@
 # 立ち絵から素材を作る
 
+画面で色を直しながら作るときは、この処理をもとに作った「立ち絵工房」（https://github.com/YacobiHime/image_processing ）を使います。色の表（`colors.json`）は同じ形なので、どちらでも読めます。
+
 立ち絵を、紺と橙の基準の8色に塗り替えて、画面の素材を作る道具の使い方です。道具は`scripts/portrait/materials.py`、色の表は`scripts/portrait/colors.json`。元の絵は変えません。見本は`docs/mockups/handmade-ui-2/`、考え方は`docs/design/handmade-ui-design.md`の9章。
 
 ## 使い方
