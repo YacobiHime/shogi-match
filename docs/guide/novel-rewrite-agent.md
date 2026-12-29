@@ -343,150 +343,150 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 ## 組11: 封じ手の夜（挑戦）
 
-- [ ] `pro-year/pro-seal-tie`
-- [ ] `pro-year/pro-seal-tie-2`
-- [ ] `pro-year/pro-seal-tie-3`
-- [ ] `pro-year/pro-seal-lead`
-- [ ] `pro-year/pro-seal-lead-2`
-- [ ] `pro-year/pro-seal-oute`
-- [ ] `pro-year/pro-seal-oute-2`
-- [ ] `pro-year/pro-seal-final`
-- [ ] `pro-year/pro-seal-kado`
-- [ ] `pro-year/pro-seal-kado-2`
+- [x] `pro-year/pro-seal-tie`
+- [x] `pro-year/pro-seal-tie-2`
+- [x] `pro-year/pro-seal-tie-3`
+- [x] `pro-year/pro-seal-lead`
+- [x] `pro-year/pro-seal-lead-2`
+- [x] `pro-year/pro-seal-oute`
+- [x] `pro-year/pro-seal-oute-2`
+- [x] `pro-year/pro-seal-final`
+- [x] `pro-year/pro-seal-kado`
+- [x] `pro-year/pro-seal-kado-2`
 
 ## 組12: 封じ手の夜（防衛と、流れ）
 
-- [ ] `pro-year/pro-seal-defense-tie`
-- [ ] `pro-year/pro-seal-defense-tie-2`
-- [ ] `pro-year/pro-seal-defense-tie-3`
-- [ ] `pro-year/pro-seal-defense-lead`
-- [ ] `pro-year/pro-seal-defense-lead-2`
-- [ ] `pro-year/pro-seal-defense-oute`
-- [ ] `pro-year/pro-seal-defense-final`
-- [ ] `pro-year/pro-seal-defense-kado`
-- [ ] `pro-year/pro-seal-defense-kado-2`
-- [ ] `pro-year/pro-seal-after-losses`
-- [ ] `pro-year/pro-seal-momentum`
+- [x] `pro-year/pro-seal-defense-tie`
+- [x] `pro-year/pro-seal-defense-tie-2`
+- [x] `pro-year/pro-seal-defense-tie-3`
+- [x] `pro-year/pro-seal-defense-lead`
+- [x] `pro-year/pro-seal-defense-lead-2`
+- [x] `pro-year/pro-seal-defense-oute`
+- [x] `pro-year/pro-seal-defense-final`
+- [x] `pro-year/pro-seal-defense-kado`
+- [x] `pro-year/pro-seal-defense-kado-2`
+- [x] `pro-year/pro-seal-after-losses`
+- [x] `pro-year/pro-seal-momentum`
 
 ## 組13: 封じ手の夜（羽音・善彦が相手）
 
-- [ ] `pro-year/pro-seal-hanane-tie`
-- [ ] `pro-year/pro-seal-hanane-tie-2`
-- [ ] `pro-year/pro-seal-hanane-lead`
-- [ ] `pro-year/pro-seal-hanane-kado`
-- [ ] `pro-year/pro-seal-hanane-final`
-- [ ] `pro-year/pro-seal-yoshihiko`
-- [ ] `pro-year/pro-seal-yoshihiko-2`
-- [ ] `pro-year/pro-seal-yoshihiko-3`
+- [x] `pro-year/pro-seal-hanane-tie`
+- [x] `pro-year/pro-seal-hanane-tie-2`
+- [x] `pro-year/pro-seal-hanane-lead`
+- [x] `pro-year/pro-seal-hanane-kado`
+- [x] `pro-year/pro-seal-hanane-final`
+- [x] `pro-year/pro-seal-yoshihiko`
+- [x] `pro-year/pro-seal-yoshihiko-2`
+- [x] `pro-year/pro-seal-yoshihiko-3`
 
 ## 組14: 番勝負に勝った夜
 
-- [ ] `pro-year/pro-first-title`
-- [ ] `pro-year/pro-series-win`
-- [ ] `pro-year/pro-series-sweep-win`
-- [ ] `pro-year/pro-series-comeback-win`
-- [ ] `pro-year/pro-series-fullset-win`
-- [ ] `pro-year/pro-series-upset-win`
-- [ ] `pro-year/pro-defense-streak`
-- [ ] `pro-year/pro-defense-streak-long`
-- [ ] `pro-year/pro-eternal`
-- [ ] `pro-year/pro-all-crowns`
+- [x] `pro-year/pro-first-title`
+- [x] `pro-year/pro-series-win`
+- [x] `pro-year/pro-series-sweep-win`
+- [x] `pro-year/pro-series-comeback-win`
+- [x] `pro-year/pro-series-fullset-win`
+- [x] `pro-year/pro-series-upset-win`
+- [x] `pro-year/pro-defense-streak`
+- [x] `pro-year/pro-defense-streak-long`
+- [x] `pro-year/pro-eternal`
+- [x] `pro-year/pro-all-crowns`
 
 ## 組15: 番勝負に敗れた夜と、調子の夜
 
-- [ ] `pro-year/pro-title-lost`
-- [ ] `pro-year/pro-title-lost-still`
-- [ ] `pro-year/pro-title-lost-long`
-- [ ] `pro-year/pro-series-miss`
-- [ ] `pro-year/pro-series-sweep-loss`
-- [ ] `pro-year/pro-series-collapse-loss`
-- [ ] `pro-year/pro-series-close-loss`
-- [ ] `pro-year/pro-series-upset-loss`
-- [ ] `pro-year/pro-slump`
-- [ ] `pro-year/pro-slump-2`
-- [ ] `pro-year/pro-slump-end`
-- [ ] `pro-year/pro-hot-streak`
-- [ ] `pro-year/pro-anniversary`
+- [x] `pro-year/pro-title-lost`
+- [x] `pro-year/pro-title-lost-still`
+- [x] `pro-year/pro-title-lost-long`
+- [x] `pro-year/pro-series-miss`
+- [x] `pro-year/pro-series-sweep-loss`
+- [x] `pro-year/pro-series-collapse-loss`
+- [x] `pro-year/pro-series-close-loss`
+- [x] `pro-year/pro-series-upset-loss`
+- [x] `pro-year/pro-slump`
+- [x] `pro-year/pro-slump-2`
+- [x] `pro-year/pro-slump-end`
+- [x] `pro-year/pro-hot-streak`
+- [x] `pro-year/pro-anniversary`
 
 ## 組16: 羽音から取った夜
 
-- [ ] `pro-year/pro-beat-hanane`
-- [ ] `pro-year/pro-beat-hanane-2`
-- [ ] `pro-year/pro-beat-hanane-take-first`
-- [ ] `pro-year/pro-beat-hanane-take-3`
-- [ ] `pro-year/pro-beat-hanane-take-4`
-- [ ] `pro-year/pro-beat-hanane-take-sweep`
-- [ ] `pro-year/pro-beat-hanane-take-comeback`
-- [ ] `pro-year/pro-beat-hanane-take-fullset`
-- [ ] `pro-year/pro-beat-hanane-retake`
-- [ ] `pro-year/pro-beat-hanane-mukan`
+- [x] `pro-year/pro-beat-hanane`
+- [x] `pro-year/pro-beat-hanane-2`
+- [x] `pro-year/pro-beat-hanane-take-first`
+- [x] `pro-year/pro-beat-hanane-take-3`
+- [x] `pro-year/pro-beat-hanane-take-4`
+- [x] `pro-year/pro-beat-hanane-take-sweep`
+- [x] `pro-year/pro-beat-hanane-take-comeback`
+- [x] `pro-year/pro-beat-hanane-take-fullset`
+- [x] `pro-year/pro-beat-hanane-retake`
+- [x] `pro-year/pro-beat-hanane-mukan`
 
 ## 組17: 羽音の挑戦を退けた夜
 
-- [ ] `pro-year/pro-beat-hanane-defend-first`
-- [ ] `pro-year/pro-beat-hanane-defend-again`
-- [ ] `pro-year/pro-beat-hanane-defend-3`
-- [ ] `pro-year/pro-beat-hanane-defend-4`
-- [ ] `pro-year/pro-beat-hanane-defend-sweep`
-- [ ] `pro-year/pro-beat-hanane-defend-comeback`
-- [ ] `pro-year/pro-beat-hanane-defend-fullset`
-- [ ] `pro-year/pro-beat-hanane-eternal`
-- [ ] `pro-year/pro-beat-hanane-long`
+- [x] `pro-year/pro-beat-hanane-defend-first`
+- [x] `pro-year/pro-beat-hanane-defend-again`
+- [x] `pro-year/pro-beat-hanane-defend-3`
+- [x] `pro-year/pro-beat-hanane-defend-4`
+- [x] `pro-year/pro-beat-hanane-defend-sweep`
+- [x] `pro-year/pro-beat-hanane-defend-comeback`
+- [x] `pro-year/pro-beat-hanane-defend-fullset`
+- [x] `pro-year/pro-beat-hanane-eternal`
+- [x] `pro-year/pro-beat-hanane-long`
 
 ## 組18: 羽音に取られた夜
 
-- [ ] `pro-year/pro-lost-hanane`
-- [ ] `pro-year/pro-lost-hanane-2`
-- [ ] `pro-year/pro-lost-hanane-lost-first`
-- [ ] `pro-year/pro-lost-hanane-lost-3`
-- [ ] `pro-year/pro-lost-hanane-lost-4`
-- [ ] `pro-year/pro-lost-hanane-lost-sweep`
-- [ ] `pro-year/pro-lost-hanane-lost-collapse`
-- [ ] `pro-year/pro-lost-hanane-lost-fullset`
-- [ ] `pro-year/pro-lost-hanane-lost-long`
-- [ ] `pro-year/pro-lost-hanane-retaken`
-- [ ] `pro-year/pro-lost-hanane-mukan`
+- [x] `pro-year/pro-lost-hanane`
+- [x] `pro-year/pro-lost-hanane-2`
+- [x] `pro-year/pro-lost-hanane-lost-first`
+- [x] `pro-year/pro-lost-hanane-lost-3`
+- [x] `pro-year/pro-lost-hanane-lost-4`
+- [x] `pro-year/pro-lost-hanane-lost-sweep`
+- [x] `pro-year/pro-lost-hanane-lost-collapse`
+- [x] `pro-year/pro-lost-hanane-lost-fullset`
+- [x] `pro-year/pro-lost-hanane-lost-long`
+- [x] `pro-year/pro-lost-hanane-retaken`
+- [x] `pro-year/pro-lost-hanane-mukan`
 
 ## 組19: 羽音に届かなかった夜
 
-- [ ] `pro-year/pro-lost-hanane-miss-first`
-- [ ] `pro-year/pro-lost-hanane-miss-again`
-- [ ] `pro-year/pro-lost-hanane-miss-3`
-- [ ] `pro-year/pro-lost-hanane-miss-4`
-- [ ] `pro-year/pro-lost-hanane-miss-sweep`
-- [ ] `pro-year/pro-lost-hanane-miss-collapse`
-- [ ] `pro-year/pro-lost-hanane-miss-fullset`
-- [ ] `pro-year/pro-lost-hanane-long`
+- [x] `pro-year/pro-lost-hanane-miss-first`
+- [x] `pro-year/pro-lost-hanane-miss-again`
+- [x] `pro-year/pro-lost-hanane-miss-3`
+- [x] `pro-year/pro-lost-hanane-miss-4`
+- [x] `pro-year/pro-lost-hanane-miss-sweep`
+- [x] `pro-year/pro-lost-hanane-miss-collapse`
+- [x] `pro-year/pro-lost-hanane-miss-fullset`
+- [x] `pro-year/pro-lost-hanane-long`
 
 ## 組20: 善彦に勝った夜
 
-- [ ] `pro-year/pro-beat-yoshihiko`
-- [ ] `pro-year/pro-beat-yoshihiko-2`
-- [ ] `pro-year/pro-beat-yoshihiko-3`
-- [ ] `pro-year/pro-beat-yoshihiko-take-first`
-- [ ] `pro-year/pro-beat-yoshihiko-retake`
-- [ ] `pro-year/pro-beat-yoshihiko-defend-first`
-- [ ] `pro-year/pro-beat-yoshihiko-defend-again`
-- [ ] `pro-year/pro-beat-yoshihiko-sweep`
-- [ ] `pro-year/pro-beat-yoshihiko-comeback`
-- [ ] `pro-year/pro-beat-yoshihiko-fullset`
-- [ ] `pro-year/pro-beat-yoshihiko-mukan`
-- [ ] `pro-year/pro-beat-yoshihiko-eternal`
+- [x] `pro-year/pro-beat-yoshihiko`
+- [x] `pro-year/pro-beat-yoshihiko-2`
+- [x] `pro-year/pro-beat-yoshihiko-3`
+- [x] `pro-year/pro-beat-yoshihiko-take-first`
+- [x] `pro-year/pro-beat-yoshihiko-retake`
+- [x] `pro-year/pro-beat-yoshihiko-defend-first`
+- [x] `pro-year/pro-beat-yoshihiko-defend-again`
+- [x] `pro-year/pro-beat-yoshihiko-sweep`
+- [x] `pro-year/pro-beat-yoshihiko-comeback`
+- [x] `pro-year/pro-beat-yoshihiko-fullset`
+- [x] `pro-year/pro-beat-yoshihiko-mukan`
+- [x] `pro-year/pro-beat-yoshihiko-eternal`
 
 ## 組21: 善彦に敗れた夜
 
-- [ ] `pro-year/pro-lost-yoshihiko`
-- [ ] `pro-year/pro-lost-yoshihiko-2`
-- [ ] `pro-year/pro-lost-yoshihiko-3`
-- [ ] `pro-year/pro-lost-yoshihiko-lost-first`
-- [ ] `pro-year/pro-lost-yoshihiko-miss-first`
-- [ ] `pro-year/pro-lost-yoshihiko-miss-again`
-- [ ] `pro-year/pro-lost-yoshihiko-retaken`
-- [ ] `pro-year/pro-lost-yoshihiko-sweep`
-- [ ] `pro-year/pro-lost-yoshihiko-collapse`
-- [ ] `pro-year/pro-lost-yoshihiko-fullset`
-- [ ] `pro-year/pro-lost-yoshihiko-mukan`
-- [ ] `pro-year/pro-yoshihiko-long`
+- [x] `pro-year/pro-lost-yoshihiko`
+- [x] `pro-year/pro-lost-yoshihiko-2`
+- [x] `pro-year/pro-lost-yoshihiko-3`
+- [x] `pro-year/pro-lost-yoshihiko-lost-first`
+- [x] `pro-year/pro-lost-yoshihiko-miss-first`
+- [x] `pro-year/pro-lost-yoshihiko-miss-again`
+- [x] `pro-year/pro-lost-yoshihiko-retaken`
+- [x] `pro-year/pro-lost-yoshihiko-sweep`
+- [x] `pro-year/pro-lost-yoshihiko-collapse`
+- [x] `pro-year/pro-lost-yoshihiko-fullset`
+- [x] `pro-year/pro-lost-yoshihiko-mukan`
+- [x] `pro-year/pro-yoshihiko-long`
 
 ## 組22: 羽音・百花・師匠・棋士の台詞
 
