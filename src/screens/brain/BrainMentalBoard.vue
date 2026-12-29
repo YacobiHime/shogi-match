@@ -97,11 +97,11 @@ const marks = computed(() => {
 });
 const prompt = computed(() => {
   switch (phase.value) {
-    case "intro": return "駒を覚えたら、消えた駒を頭の中で動かそう。";
-    case "memorize": return "駒の場所を覚えてね。";
-    case "moves": return "頭の中で動かしてね。";
+    case "intro": return "駒を覚えたら、消えた盤を頭の中で動かしてみよう！";
+    case "memorize": return "駒の場所を覚えてね！";
+    case "moves": return "頭の中で動かしてね！";
     case "question": return problem.value?.question.text ?? "";
-    case "result": return lastCorrect.value ? "正解！ 頭の中の盤がよく見えているね。" : "指したあとの盤はこうなっていたよ。";
+    case "result": return lastCorrect.value ? "正解！ 頭の中の盤がよく見えてるね！" : "指したあとの盤はこうなってたよ！";
     default: return "";
   }
 });

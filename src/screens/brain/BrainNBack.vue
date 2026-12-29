@@ -12,7 +12,7 @@
         <span>{{ n }}つ前<template v-if="rounds > 1">・{{ roundIndex + 1 }}回目</template></span>
       </p>
       <template v-if="phase === 'intro'">
-        <p class="brain-paper__lead">式の答えを覚えておいて、<strong>{{ n }}つ前</strong>の式の答えを押してね。はじめの{{ n }}枚は覚えるだけだよ。</p>
+        <p class="brain-paper__lead">式の答えを覚えておいて、<strong>{{ n }}つ前</strong>の答えを押してね！ はじめの{{ n }}枚は覚えるだけだよ。</p>
         <div class="brain-nback__sample" data-nback-sample>
           <span class="brain-nback__card">2+1</span><span aria-hidden="true">→</span><span class="brain-nback__card brain-nback__card--now">4−3</span>
           <p>「4−3」が出たら、1つ前の「2+1」の答え <strong>3</strong> を押す</p>
@@ -23,7 +23,7 @@
           <li v-for="slot in trail" :key="slot.key" :class="{ 'brain-nback__slot--target': slot.target, 'brain-nback__slot--now': slot.now }">{{ slot.now ? "今" : slot.target ? "これ" : "" }}</li>
         </ol>
         <p class="brain-paper__problem">{{ round.items[index].text }}</p>
-        <p class="brain-paper__lead brain-nback__ask">{{ answering ? `${n}つ前の式の答えは？` : "この答えを覚えてね" }}</p>
+        <p class="brain-paper__lead brain-nback__ask">{{ answering ? `${n}つ前の式の答えは？` : "この答えを覚えてね！" }}</p>
         <p class="brain-paper__answer" :class="{ 'brain-paper__answer--miss': feedback === 'miss', 'brain-paper__answer--ok': feedback === 'ok' }" aria-live="polite">
           {{ feedback === 'miss' ? `答えは ${round.expected[index]}` : input || "　" }}<i v-if="feedback === 'ok'" class="brain-ok" aria-hidden="true"></i>
         </p>
@@ -160,7 +160,7 @@ function endRound() {
     : roundIndex.value + 1 >= props.rounds;
   if (!last) {
     n.value = props.mode === "measure" ? before + 1 : next;
-    betweenText.value = `${NBACK_ANSWERS}問中${roundCorrect}問。${next > before ? `つぎは${n.value}つ前にちょうせん！` : next < before ? `つぎは${n.value}つ前で、ていねいに。` : `つぎも${n.value}つ前だよ。`}`;
+    betweenText.value = `${NBACK_ANSWERS}問中${roundCorrect}問正解！ ${next > before ? `つぎは${n.value}つ前にちょうせん！` : next < before ? `つぎは${n.value}つ前で、ていねいに。` : `つぎも${n.value}つ前だよ。`}`;
     phase.value = "between";
     return;
   }

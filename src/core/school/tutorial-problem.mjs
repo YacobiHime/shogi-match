@@ -32,7 +32,7 @@ export function tutorialProblemSpeech(step) {
   const problem = tutorialProblem(step);
   if (!problem) return step?.speech ?? "";
   if (step.speech) return step.speech;
-  if (problem.kind === "line") return `後手玉を${problem.plies}手で詰ませてみよう！`;
+  if (problem.kind === "line") return `${problem.plies}手で後手玉を詰ませよう！`;
   return problem.question;
 }
 

@@ -113,7 +113,7 @@
 
     <!-- 講2: 絵にするコツと見本 -->
     <template v-else-if="phase === 'tips'">
-      <p class="brain-game__prompt">覚えたいものは、場所とからんで動く絵にすると忘れにくいよ。</p>
+      <p class="brain-game__prompt">覚えたいものは、場所と絡んで動く絵にすると忘れにくいよ！</p>
       <ul class="brain-palace__tips">
         <li v-for="tip in IMAGE_TIPS" :key="tip.title"><strong>{{ tip.title }}</strong>{{ tip.text }}</li>
       </ul>
@@ -127,7 +127,7 @@
 
     <!-- 講2: 自分でも1つ考える(書くのは任意) -->
     <template v-else-if="phase === 'think' && thinkScene">
-      <p class="brain-game__prompt">自分でも考えてみよう。「{{ thinkScene.locus.name }}」に「{{ thinkScene.item?.word }}」を置くなら？</p>
+      <p class="brain-game__prompt">自分でも考えてみて！「{{ thinkScene.locus.name }}」に「{{ thinkScene.item?.word }}」を置くなら？</p>
       <label class="brain-builder__field brain-palace__think">
         <span>思いうかべた絵（書かなくてもいいよ）</span>
         <input v-model="thinkText" type="text" maxlength="60" placeholder="例：ドアに大きな…" data-palace-think>
@@ -139,7 +139,7 @@
 
     <!-- 講6: 数字の絵 -->
     <template v-else-if="phase === 'digits-setup'">
-      <p class="brain-game__prompt">0〜9を、形の似たものの絵にしよう。押すと絵を変えられるよ。</p>
+      <p class="brain-game__prompt">0〜9を形の似たものの絵にしよう！ 押すと絵を変えられるよ。</p>
       <ol class="brain-palace__digit-table">
         <li v-for="digit in 10" :key="digit">
           <strong>{{ digit - 1 }}</strong>
@@ -156,7 +156,7 @@
     <!-- 数を思い出す(数字キー) -->
     <template v-else-if="phase === 'digits-recall'">
       <p class="brain-game__status"><span>{{ digitInput.length }} / {{ digitTarget.length }}</span><span>{{ stageTitle }}</span></p>
-      <p class="brain-game__prompt">場所をたどって、数を押してね。</p>
+      <p class="brain-game__prompt">場所をたどりながら数を押してね！</p>
       <ol class="brain-palace__digit-answer">
         <li v-for="(pair, index) in digitPairs" :key="index" :class="{ 'brain-palace__digit-answer--now': index === Math.floor(digitInput.length / 2) }">
           <small>{{ digitLoci[index]?.name }}</small><strong>{{ pair || "・・" }}</strong>
@@ -167,7 +167,7 @@
 
     <!-- 講9: 使ってみる -->
     <template v-else-if="phase === 'use-menu'">
-      <p class="brain-game__prompt">ふだんの暮らしで使ってみよう。どれにする？</p>
+      <p class="brain-game__prompt">ふだんの暮らしでも使ってみよう！ どれにする？</p>
       <ul class="brain-palace__lessons">
         <li v-for="use in USES" :key="use.id">
           <button type="button" class="shogi-brain__card" :data-palace-use="use.id" @click="startUse(use.id)">
@@ -180,7 +180,7 @@
 
     <!-- 将棋の手順の完成形 -->
     <template v-else-if="phase === 'board'">
-      <p class="brain-game__prompt">覚えた8手で、四間飛車と美濃囲いができたよ！</p>
+      <p class="brain-game__prompt">覚えた8手で、四間飛車と美濃囲いが完成したよ！</p>
       <BrainBoard :pieces="formationPieces" label="四間飛車と美濃囲い" />
       <div class="brain-game__actions">
         <button type="button" class="brain-game__primary" data-palace-next @click="afterInfo()">つぎは格言</button>
@@ -360,10 +360,10 @@ const courseOpen = computed(() => props.store.lessons.includes(COURSE_OPENS_AFTE
 const activePalace = computed(() => (findPalace(props.store, activeId.value) ?? palaces.value[0] ?? null) as Palace | null);
 const formationPieces = computed(() => openingFormation("shiken", "mino").pieces.map(({ square, kind }) => ({ square, kind, color: "black" })));
 const schoolMessage = computed(() => {
-  if (!activePalace.value) return "まず宮殿を作ろう。宮殿ができると、講1が開くよ。";
-  if (props.store.lessons.length >= PALACE_LESSONS.length) return "全部の講を終えたね！ 毎日の練習で、覚えられる数を伸ばそう。";
-  if (practiceOpen(props.store.lessons)) return "毎日の練習が開いているよ。講は自分のペースで進めよう。";
-  return "場所法は、よく知っている場所に、覚えたいものを順に置いていく覚え方。講を順番に受けよう。";
+  if (!activePalace.value) return "まず宮殿を作ろう！ 宮殿ができると講1が開くよ。";
+  if (props.store.lessons.length >= PALACE_LESSONS.length) return "全部の講をクリアしたね！ 毎日の練習で覚えられる数をどんどん伸ばそう！";
+  if (practiceOpen(props.store.lessons)) return "毎日の練習が開いてるよ！ 講は自分のペースで進めてね。";
+  return "場所法はよく知る場所に覚えたいものを順に置く技だよ！ 講を順番に受けてみよう。";
 });
 const imageCount = computed(() => scenes.value[studyIndex.value]?.imageOptions?.length ?? 1);
 const currentImage = computed(() => {
@@ -514,8 +514,8 @@ function completeLesson(id: string, extra: Partial<Store> = {}) {
 }
 
 function praise(correct: number, count: number) {
-  if (correct === count) return `${count}個、全部順番どおり！ 場所をたどると、ちゃんと出てくるでしょ？`;
-  return `${count}個のうち${correct}個。思い出せないところは、その場所の絵をもう一度思いうかべてみよう。`;
+  if (correct === count) return `${count}個全部順番どおり！ 場所をたどるとスッと出てくるでしょ？`;
+  return `${count}個中${correct}個できたよ！ 思い出せなかった場所の絵をもう一回浮かべてみてね。`;
 }
 
 // ===== 講 =====
@@ -532,17 +532,17 @@ function startLesson(id: string) {
   const names = palace.loci.map(({ name }) => name);
   if (lesson.kind === "walk") {
     const quiz = walkQuiz(seed, palace.loci);
-    startStudy(quiz.route.map((locus) => ({ locus, item: null, image: "" })), { title: "宮殿を歩く", tip: "目をとじて、1番目から歩くつもりで思いうかべてね。", done: "歩けた" }, () => {
-      askRecall({ pool: quiz.pool, count: quiz.forward.length, prompt: "1番目から順に、場所を押してね。", label: "前から", loci: [] }, (answer) => {
+    startStudy(quiz.route.map((locus) => ({ locus, item: null, image: "" })), { title: "宮殿を歩く", tip: "目を閉じて1番目から歩くつもりで浮かべてね！", done: "歩けた" }, () => {
+      askRecall({ pool: quiz.pool, count: quiz.forward.length, prompt: "1番目から順に場所を押してね！", label: "前から", loci: [] }, (answer) => {
         const forward = scoreRecall(quiz.forward, answer, names);
-        askRecall({ pool: quiz.pool, count: quiz.backward.length, prompt: "こんどは、いちばん後ろの場所から順に。", label: "後ろから", loci: [], backward: true }, (back) => {
+        askRecall({ pool: quiz.pool, count: quiz.backward.length, prompt: "今度は一番後ろの場所から逆順に！", label: "後ろから", loci: [], backward: true }, (back) => {
           const backward = scoreRecall(quiz.backward, back, names, true);
-          const jumps = quiz.jumps.map((jump) => ({ prompt: `${jump.number}番目の場所は？`, answer: jump.answer, options: jump.options, label: `${jump.number}番目` }));
+          const jumps = quiz.jumps.map((jump) => ({ prompt: `${jump.number}番目の場所はどこかな？`, answer: jump.answer, options: jump.options, label: `${jump.number}番目` }));
           askChoices(jumps, "飛び飛び", () => {
             completeLesson(id);
             const all = forward.score.correct + backward.score.correct;
             showResult(
-              all === quiz.forward.length * 2 ? "前からも後ろからも、まちがえずに歩けた！ この道順が、これからの宮殿だよ。" : "宮殿の道順を歩けたね。目をとじて歩く練習を、ときどきしてみよう。",
+              all === quiz.forward.length * 2 ? "前からも後ろからもノーミスで歩けたね！ この道順がこれからの宮殿だよ！" : "宮殿の道順を歩けたね！ 目を閉じて歩く練習もときどきやってみよう。",
               forward.rows,
             );
           });
@@ -555,7 +555,7 @@ function startLesson(id: string) {
     afterInfoStep = () => {
       const quiz = imageQuiz(seed, palace.loci);
       const questions = quiz.map((question) => ({
-        prompt: `「${question.locus.name}」に「${question.item.word}」を置くなら、どの絵がいちばん覚えやすい？`,
+        prompt: `「${question.locus.name}」に「${question.item.word}」を置くなら、どの絵が一番覚えやすい？`,
         answer: question.options.find(({ good }) => good)!.text,
         options: question.options.map(({ text }) => text),
         label: question.locus.name,
@@ -568,33 +568,33 @@ function startLesson(id: string) {
         phase.value = "think";
         afterInfoStep = () => {
           completeLesson(id);
-          showResult("場所とからんで、動いている絵。これが場所法のいちばんのコツだよ。大げさな絵は、ときどき混ぜるくらいでいいよ。次は、5個を置いてみよう。");
+          showResult("場所と絡んで動く絵、これが場所法の一番のコツだよ！ 大げさな絵はときどき混ぜるくらいでOK。次は5個置いてみよう！");
         };
       });
     };
   } else if (lesson.kind === "order") {
     const count = lesson.count ?? 5;
     if (palace.loci.length < count) {
-      showInfo(`この講は${count}か所の宮殿で受けるよ。いまの宮殿は${palace.loci.length}か所。場所を足すか、見本の宮殿（30か所）を使おう。`, "", () => {}, true);
+      showInfo(`この講は${count}か所の宮殿が必要だよ。いまは${palace.loci.length}か所だから、場所を足すか見本の宮殿（30か所）を使おう！`, "", () => {}, true);
       return;
     }
     const set = palaceWordSet(seed, count, palace.loci);
     const words = set.scenes.map(({ item }) => item.word);
     const pool = set.pool.map(({ word }) => word);
-    startStudy(set.scenes as Scene[], { title: lesson.title, hints: Boolean(lesson.hints), tip: lesson.hints ? "目をとじて、場所と言葉がぶつかって動く場面を思いうかべてね。" : "絵の文は隠してあるよ。場所とからむ絵を自分で作ってね（困ったら「絵のヒント」）。" }, () => {
-      askRecall({ pool, count, prompt: "場所の順に、置いた言葉を押してね。", label: "前から", loci: names, places: palace.loci, expected: words }, (answer) => {
+    startStudy(set.scenes as Scene[], { title: lesson.title, hints: Boolean(lesson.hints), tip: lesson.hints ? "目を閉じて、場所と言葉がぶつかって動く場面を浮かべてね！" : "絵の文は隠してあるよ。場所と絡む絵を自分で作ってみてね（困ったら「絵のヒント」）。" }, () => {
+      askRecall({ pool, count, prompt: "場所の順に置いた言葉を押してね！", label: "前から", loci: names, places: palace.loci, expected: words }, (answer) => {
         const forward = scoreRecall(words, answer, names);
         const done = (rows: typeof forward.rows) => {
           const extra = lesson.keep ? { lessonWords: { palace: palace.id, words, day: props.day } } : {};
           completeLesson(id, extra);
-          const message = praise(forward.score.correct, count) + (lesson.keep ? " この20個は、あしたの講7で思い出すよ。" : "");
+          const message = praise(forward.score.correct, count) + (lesson.keep ? " この20個は明日の講7で思い出すよ！" : "");
           showResult(message, rows);
         };
         if (!lesson.backward) {
           done(forward.rows);
           return;
         }
-        askRecall({ pool, count, prompt: "こんどは、いちばん後ろの場所から順に押してね。", label: "後ろから", loci: names, backward: true, places: palace.loci, expected: [...words].reverse() }, (back) => {
+        askRecall({ pool, count, prompt: "今度は一番後ろの場所から順に押してね！", label: "後ろから", loci: names, backward: true, places: palace.loci, expected: [...words].reverse() }, (back) => {
           scoreRecall([...words].reverse(), back, names, true);
           done(forward.rows);
         });
@@ -607,32 +607,32 @@ function startLesson(id: string) {
       emit("save", { digits: [...digitDraft.value] });
       const number = digitNumber(seed, DIGIT_LESSON_LENGTH);
       const list = digitScenes(number, palace.loci, digitDraft.value) as Scene[];
-      startStudy(list, { title: "10けたの数", tip: "1か所に2つずつ。2つの絵をぶつけて、1つの場面にしよう。" }, () => {
+      startStudy(list, { title: "10けたの数", tip: "1か所に2つずつ！ 2つの絵をぶつけて1つの場面にしよう！" }, () => {
         askDigits(number, list.map(({ locus }) => locus), "10けたの数", (answer) => {
           const score = scoreDigits(number, answer);
           total = { correct: score.correct, total: score.total };
           completeLesson(id, { digits: [...digitDraft.value] });
-          showResult(score.correct === score.total ? `${score.total}けた、全部合ってる！ 電話番号も覚えられそうだね。` : `${score.total}けたのうち${score.correct}けた。2つの絵がぶつかる場面を、大きく思いうかべてね。`, [{ label: "覚えた数", value: number.replace(/(\d{2})(?=\d)/g, "$1 "), ok: score.correct === score.total }]);
+          showResult(score.correct === score.total ? `${score.total}けた全部ぴったり！ 電話番号も覚えられちゃうね！` : `${score.total}けた中${score.correct}けた！ 2つの絵がぶつかる場面を大きく浮かべてみてね。`, [{ label: "覚えた数", value: number.replace(/(\d{2})(?=\d)/g, "$1 "), ok: score.correct === score.total }]);
         });
       });
     };
   } else if (lesson.kind === "nextday") {
     const state = nextDayState(props.store, props.day);
     if (state === "wait") {
-      showInfo("講5で置いた20個は、あした思い出そう。日をあけて思い出すと、長く残るよ。", "", () => {});
+      showInfo("講5で置いた20個は明日思い出そう！ 日をあけて思い出すと長く残るよ。", "", () => {});
       return;
     }
     if (state === "missing") {
-      showInfo("講5をもう一度受けると、次の日にここで思い出せるよ。", "", () => {});
+      showInfo("講5をもう一度受けると、次の日にここで思い出せるよ！", "", () => {});
       return;
     }
     const entry = props.store.lessonWords!;
     const where = findPalace(props.store, entry.palace) as Palace;
     const lociNames = where.loci.map(({ name }) => name);
-    askRecall({ pool: recallPool(seed, entry.words), count: entry.words.length, prompt: `「${where.name}」をたどって、講5で置いた言葉を順に押してね。`, label: "次の日", loci: lociNames, places: where.loci, expected: entry.words }, (answer) => {
+    askRecall({ pool: recallPool(seed, entry.words), count: entry.words.length, prompt: `「${where.name}」をたどって、講5の言葉を順に押してね！`, label: "次の日", loci: lociNames, places: where.loci, expected: entry.words }, (answer) => {
       const result = scoreRecall(entry.words, answer, lociNames);
       completeLesson(id);
-      showResult(`${recallLabel(entry.day, props.day)}を${result.score.correct}個思い出せた！ 日をあけて思い出すほど、記憶は長く残るよ。`, result.rows);
+      showResult(`${recallLabel(entry.day, props.day)}を${result.score.correct}個思い出せたね！ 日をあけるほど記憶は長く残るよ！`, result.rows);
     });
   } else if (lesson.kind === "two") {
     if (palace.loci.length < 5) return;
@@ -640,15 +640,15 @@ function startLesson(id: string) {
     const firstWords = first.scenes.map(({ item }) => item.word);
     const second = palaceWordSet(seed + 11, 5, palace.loci, firstWords);
     const secondWords = second.scenes.map(({ item }) => item.word);
-    showInfo("同じ宮殿に、続けて別のものを置くとどうなるか、ためしてみよう。まず5個。", "はじめる", () => {
+    showInfo("同じ宮殿に続けて別のものを置くとどうなるか試してみよう！ まず5個だよ。", "はじめる", () => {
       startStudy(first.scenes as Scene[], { title: "1回目", hints: true }, () => {
-        askRecall({ pool: first.pool.map(({ word }) => word), count: 5, prompt: "場所の順に押してね。", label: "1回目", loci: names, places: palace.loci, expected: firstWords }, (answer) => {
+        askRecall({ pool: first.pool.map(({ word }) => word), count: 5, prompt: "場所の順に押してね！", label: "1回目", loci: names, places: palace.loci, expected: firstWords }, (answer) => {
           scoreRecall(firstWords, answer, names);
-          showInfo("同じ場所に、すぐ別の5個を置くよ。", "置く", () => {
+          showInfo("同じ場所にすぐ別の5個を置くよ！", "置く", () => {
             startStudy(second.scenes as Scene[], { title: "2回目", hints: true, done: "置いた" }, () => {
               resultRows.value = [];
               const questions = firstWords.map((word, index) => ({
-                prompt: `${index + 1}番目の「${names[index]}」に、1回目に置いたのは？`,
+                prompt: `${index + 1}番目の「${names[index]}」に1回目に置いたのは？`,
                 answer: word,
                 options: fourChoices(seed + index, word, [secondWords[index], ...firstWords, ...secondWords]),
                 label: `${index + 1}. ${names[index]}`,
@@ -657,7 +657,7 @@ function startLesson(id: string) {
                 const ownCount = props.store.palaces.filter((item) => item.loci.length >= 10).length;
                 completeLesson(id);
                 showResult(
-                  "2回目の絵が、1回目の絵と混ざらなかった？ 同じ宮殿にすぐ置くと混ざりやすい。だから宮殿を2つ作って、日ごとに交互に使おう。",
+                  "2回目の絵と1回目の絵が混ざらなかった？ 同じ宮殿にすぐ置くと混ざりやすいんだ。宮殿を2つ作って日ごとに交互に使おう！",
                   resultRows.value,
                   ownCount < 2,
                 );
@@ -699,28 +699,28 @@ function startUse(kind: "shopping" | "todo" | "names" | "shogi" | "box" | "morse
     const set = listScenes(seed, kind, palace.loci);
     const words = set.scenes.map(({ item }) => item.word);
     startStudy(set.scenes as Scene[], { title: kind === "todo" ? "やること" : "買い物リスト", hints: true }, () => {
-      askRecall({ pool: set.pool, count: words.length, prompt: "場所の順に押してね。", label: "前から", loci: names, places: palace.loci, expected: words }, (answer) => {
+      askRecall({ pool: set.pool, count: words.length, prompt: "場所の順に押してね！", label: "前から", loci: names, places: palace.loci, expected: words }, (answer) => {
         const result = scoreRecall(words, answer, names);
-        finishUse(kind === "todo" ? "やることを、宮殿にしまえたね。出かける前に、宮殿をひと回りしてみよう。" : "これでメモがなくても買い物できるね。お店で宮殿をたどってみよう。", result.rows);
+        finishUse(kind === "todo" ? "やることを宮殿にしまえたね！ 出かける前に宮殿をひと回りしてみよう！" : "これでメモなしでも買い物できちゃうね！ お店で宮殿をたどってみてね。", result.rows);
       });
     });
   } else if (kind === "names") {
     const list = nameScenes(seed, palace.loci);
-    startStudy(list as Scene[], { title: "人の名前", hints: true, tip: "名前の音から絵を作ろう（さとう→砂糖）。" }, () => {
+    startStudy(list as Scene[], { title: "人の名前", hints: true, tip: "名前の音から絵を作ろう！（さとう→砂糖）" }, () => {
       const people = NAME_PEOPLE.map(({ word }) => word);
       askChoices(list.map((sceneItem, index) => ({
-        prompt: `${index + 1}番目の「${sceneItem.locus.name}」にいた${sceneItem.person.face}は、だれ？`,
+        prompt: `${index + 1}番目の「${sceneItem.locus.name}」にいた${sceneItem.person.face}はだれかな？`,
         answer: sceneItem.person.word,
         options: fourChoices(seed + index, sceneItem.person.word, people),
         label: `${index + 1}. ${sceneItem.locus.name}`,
-      })), "人の名前", () => finishUse("名前の音を絵にすると、顔と名前が結びつくよ。", resultRows.value));
+      })), "人の名前", () => finishUse("名前の音を絵にすると、顔と名前がピタッと結びつくよ！", resultRows.value));
     });
   } else {
     const moves = shogiScenes(seed, palace.loci, "moves") as Scene[];
     startStudy(moves, { title: "定跡の手順", hints: true }, () => {
       const labels = moves.map(({ item }) => item!.word);
       askChoices(moves.map((sceneItem, index) => ({
-        prompt: `${index + 1}番目の「${sceneItem.locus.name}」の手は？`,
+        prompt: `${index + 1}番目の「${sceneItem.locus.name}」の手はどれ？`,
         answer: labels[index],
         options: fourChoices(seed + index, labels[index], labels),
         label: `${index + 1}手目`,
@@ -736,7 +736,7 @@ function startUse(kind: "shopping" | "todo" | "names" | "shogi" | "box" | "morse
               options: fourChoices(seed + index, words[index], words),
               label: `${index + 1}. ${sceneItem.locus.name}`,
               long: true,
-            })), "格言", () => finishUse("定跡の手順も格言も、宮殿にしまえば順番どおりに出てくるね。", resultRows.value));
+            })), "格言", () => finishUse("定跡の手順も格言も、宮殿にしまえば順番どおりスッと出てくるね！", resultRows.value));
           });
         };
       });
@@ -757,7 +757,7 @@ function cycleDigit(digit: number) {
 function startPractice() {
   const plan = planPractice(props.store, props.day);
   if (!plan) {
-    showInfo("宮殿ができると、毎日の練習ができるよ。", "", () => {}, true);
+    showInfo("宮殿ができると毎日の練習が開くよ！", "", () => {}, true);
     return;
   }
   runLesson.value = "practice";
@@ -771,8 +771,8 @@ function startPractice() {
     const avoid = plan.recall?.words ?? [];
     const set = palaceWordSet(seedBase + 7, plan.count, palace.loci, avoid);
     const words = set.scenes.map(({ item }) => item.word);
-    startStudy(set.scenes as Scene[], { title: `「${palace.name}」に${plan.count}個`, tip: "1か所に1つ。場所とからんで動く絵にしてね（困ったら「絵のヒント」）。" }, () => {
-      askRecall({ pool: set.pool.map(({ word }) => word), count: words.length, prompt: "場所の順に、置いた言葉を押してね。", label: "宮殿に置く", loci: names, places: palace.loci, expected: words }, (answer) => {
+    startStudy(set.scenes as Scene[], { title: `「${palace.name}」に${plan.count}個`, tip: "1か所に1つ！ 場所と絡んで動く絵にしてね（困ったら「絵のヒント」）。" }, () => {
+      askRecall({ pool: set.pool.map(({ word }) => word), count: words.length, prompt: "場所の順に置いた言葉を押してね！", label: "宮殿に置く", loci: names, places: palace.loci, expected: words }, (answer) => {
         const { score } = scoreRecall(words, answer, names);
         const nextCount = nextPracticeCount(plan.count, score.accuracy, palace.loci.length);
         records.push({ gameId: "palace", value: practiceValue(score), level: nextCount, text: `宮殿で${score.correct}個を順番どおり` });
@@ -802,18 +802,18 @@ function startPractice() {
     emit("save", patch);
     pending = { kind: "practice", lessonId: "", records, correct: total.correct, total: total.total };
     const all = rows.every(({ ok }) => ok);
-    showResult(all ? "全部、順番どおり！ 宮殿がしっかり働いているね。" : "おつかれさま。思い出せなかった場所は、言葉が場所にもっとからむ絵にしてみよう。", rows);
+    showResult(all ? "全部順番どおり！ 宮殿がばっちり働いてるね！" : "おつかれさま！ 思い出せなかった場所は、もっと派手に絡む絵にしてみよう。", rows);
   };
   if (plan.recall) {
     const entry = plan.recall;
     const where = findPalace(props.store, entry.palace) as Palace;
     const lociNames = where.loci.map(({ name }) => name);
     const label = recallLabel(entry.day, props.day);
-    askRecall({ pool: recallPool(seedBase + 5, entry.words), count: entry.words.length, prompt: `「${where.name}」をたどって、${label}を順に押してね。`, label, loci: lociNames, places: where.loci, expected: entry.words }, (answer) => {
+    askRecall({ pool: recallPool(seedBase + 5, entry.words), count: entry.words.length, prompt: `「${where.name}」をたどって、${label}を順に押してね！`, label, loci: lociNames, places: where.loci, expected: entry.words }, (answer) => {
       const { score } = scoreRecall(entry.words, answer, lociNames);
       records.push({ gameId: "recall", value: score.correct, level: 0, text: `${score.total}個中${score.correct}個を思い出せた` });
       rows.push({ label, value: `${score.total}個中${score.correct}個`, ok: score.accuracy >= 1 });
-      showInfo(`${label}を${score.correct}個思い出せたね。${where.id === palace.id ? "思い出したから、同じ宮殿に新しく置こう。" : `今日は「${palace.name}」を使うよ。`}`, "つぎへ", place);
+      showInfo(`${label}を${score.correct}個思い出せたね！ ${where.id === palace.id ? "思い出したから、同じ宮殿に新しく置こう。" : `今日は「${palace.name}」を使うよ。`}`, "つぎへ", place);
     });
   } else {
     place();

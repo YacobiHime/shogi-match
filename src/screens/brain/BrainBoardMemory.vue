@@ -104,9 +104,9 @@ const missedPieces = computed(() => {
 });
 const prompt = computed(() => {
   switch (phase.value) {
-    case "intro": return "局面を覚えて、空の盤に並べ直そう。";
-    case "memorize": return "駒の場所を覚えてね。";
-    case "recall": return selected.value ? `${pieceName(selected.value)}を置くマスを押してね。` : "駒箱から駒を選んで、マスに置こう。";
+    case "intro": return "局面をしっかり覚えて、空の盤に並べ直そう！";
+    case "memorize": return "駒の場所を覚えてね！";
+    case "recall": return selected.value ? `${pieceName(selected.value)}を置くマスを押してね！` : "駒箱から駒を選んでマスに置こう！";
     case "result": return resultMessage.value;
     default: return "";
   }
@@ -115,11 +115,11 @@ const resultMessage = computed(() => {
   const score = result.value;
   if (!score || !problem.value) return "";
   if (problem.value.random) {
-    return `でたらめな配置は${score.correct}/${score.total}枚。形のまとまりがないと、覚えにくいよね。`;
+    return `でたらめな配置は${score.correct}/${score.total}枚。形のまとまりがないとやっぱり覚えにくいね！`;
   }
-  if (score.castleWhole) return `${problem.value.castleLabel}を1つのまとまりで覚えたね。強い人の覚え方だよ！`;
+  if (score.castleWhole) return `${problem.value.castleLabel}をひとつのまとまりで覚えたね！ 強い人の覚え方だよ！`;
   if (score.accuracy >= 0.9) return `${score.correct}/${score.total}枚、ぴったり！`;
-  return `${score.correct}/${score.total}枚。赤いマスと薄い駒が答えだよ。`;
+  return `${score.correct}/${score.total}枚！ 赤いマスと薄い駒が答えだよ。`;
 });
 
 function clearTimer() {

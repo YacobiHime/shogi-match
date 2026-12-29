@@ -37,14 +37,14 @@
           </button>
         </li>
       </ul>
-      <p v-else class="brain-box__empty">まだ箱は空っぽ。格言や作戦の手順を入れてみよう。</p>
+      <p v-else class="brain-box__empty">まだ箱は空っぽだよ。格言や作戦の手順を入れてみよう！</p>
       <template v-if="blocker === 'palace'">
-        <p class="brain-box__note">箱には、毎日の練習とは別の宮殿がいるよ。自分の宮殿を作ろう。</p>
+        <p class="brain-box__note">箱には毎日の練習とは別の宮殿が必要だよ！ 自分の宮殿を作ろう。</p>
         <button type="button" class="brain-cta brain-box__add" data-box-build @click="emit('build')">＋ 宮殿を作る</button>
       </template>
       <template v-else>
         <button type="button" class="brain-cta brain-box__add" :disabled="store.boxes.length >= BOX_MAX" data-box-add @click="phase = 'catalog'">＋ 覚えるものを入れる</button>
-        <p v-if="store.boxes.length >= BOX_MAX" class="brain-box__note">箱は{{ BOX_MAX }}つまで。どれかが宝物の棚に入ると、また入れられるよ。</p>
+        <p v-if="store.boxes.length >= BOX_MAX" class="brain-box__note">箱は{{ BOX_MAX }}つまでだよ！ どれかが宝物の棚に入るとまた入れられるよ。</p>
       </template>
       <template v-if="store.shelf.length">
         <p class="brain-section-title"><span>宝物の棚（1か月たっても思い出せた。押すと確かめられる）</span></p>
@@ -68,7 +68,7 @@
       <section class="brain-box__paper brain-box__detail" :aria-label="selected.title">
         <p class="brain-box__detail-head"><span aria-hidden="true">{{ selected.emoji }}</span> {{ selected.title }}</p>
         <p>次に思い出すのは<strong>{{ dateText(selected.next) }}</strong>（{{ dueText(selected, day) }}）。</p>
-        <p class="brain-box__muted">日をあけてから思い出すほうが、長く残るよ。それまでは、この場所をたどるだけにしておこう。</p>
+        <p class="brain-box__muted">日をあけてから思い出すほど長く残るよ！ それまでは場所をたどるだけにしておこうね。</p>
         <ol class="brain-box__loci">
           <li v-for="(locus, index) in selectedLoci" :key="index"><span aria-hidden="true">{{ locus.emoji }}</span>{{ selected.start + index + 1 }}. {{ locus.name }}</li>
         </ol>
@@ -92,7 +92,7 @@
           </li>
         </ol>
       </section>
-      <p class="brain-box__muted">{{ editError || "言葉を変えた場所は、絵のヒントがふつうの型になるよ。次に思い出す日は変わらない。" }}</p>
+      <p class="brain-box__muted">{{ editError || "言葉を変えた場所は絵のヒントがふつうの型になるよ。次の思い出し日は変わらないからね。" }}</p>
       <div class="brain-game__actions">
         <button type="button" class="brain-game__secondary" @click="phase = 'detail'">やめる</button>
         <button type="button" class="brain-game__primary" data-box-edit-save @click="saveEdit">直す</button>
@@ -102,7 +102,7 @@
     <!-- 宝物用の宮殿を選び直す(14-16) -->
     <template v-else-if="phase === 'palace'">
       <p class="brain-game__prompt">宝物用の宮殿を選ぶ</p>
-      <p class="brain-box__where">{{ store.boxes.length ? "箱の組は、新しい宮殿の場所に1つずつ置き直すよ。思い出す日は変わらない。" : "次に入れる組から、選んだ宮殿に置くよ。" }}</p>
+      <p class="brain-box__where">{{ store.boxes.length ? "箱の組を新しい宮殿に1つずつ置き直すよ！ 思い出す日は変わらないからね。" : "次に入れる組から選んだ宮殿に置くよ！" }}</p>
       <ul class="brain-box__catalog">
         <li v-for="choice in palaceChoices" :key="choice.id">
           <button type="button" class="shogi-brain__card brain-box__set" :disabled="!choice.fits" :data-box-palace-choice="choice.id" @click="choosePalace(choice.id)">
@@ -117,7 +117,7 @@
     <!-- 目録 -->
     <template v-else-if="phase === 'catalog'">
       <p class="brain-game__prompt">何を箱に入れる？</p>
-      <p v-if="treasure" class="brain-box__where">{{ palaceName }}の空いた場所に続けて置くよ（あと{{ freeCount }}か所）</p>
+      <p v-if="treasure" class="brain-box__where">{{ palaceName }}の空き場所に続けて置くよ！（あと{{ freeCount }}か所）</p>
       <ul class="brain-box__catalog">
         <li v-for="set in sets" :key="set.id">
           <button type="button" class="shogi-brain__card brain-box__set" :disabled="setBlocked(set)" :data-box-set="set.id" @click="choose(set)">
@@ -137,7 +137,7 @@
 
     <!-- 自分で書く -->
     <template v-else-if="phase === 'write'">
-      <p class="brain-game__prompt">覚えたいものを、順番に書いてね</p>
+      <p class="brain-game__prompt">覚えたいものを順番に書いてね！</p>
       <section class="brain-box__paper brain-box__write">
         <label class="brain-box__title-input">組の名前<input v-model="customTitle" type="text" maxlength="16" placeholder="自分の組" data-box-title></label>
         <ol>
@@ -170,7 +170,7 @@
         <div v-if="phase === 'place' && current.count > 1" class="brain-palace__hint-tools">
           <button type="button" class="brain-palace__hint-button" data-palace-other @click="otherPicture"><span aria-hidden="true">⟳</span> ほかの絵</button>
         </div>
-        <small v-if="stepIndex === 0" class="brain-palace__tip">{{ phase === 'relearn' ? "段には数えないよ。絵をもう一度、場所といっしょに思いうかべよう。" : phase === 'move' ? "新しい宮殿の場所と、同じ絵を結び直そう。思い出す日は変わらないよ。" : "絵を思いうかべたら次へ。今日はテストしないよ。" }}</small>
+        <small v-if="stepIndex === 0" class="brain-palace__tip">{{ phase === 'relearn' ? "段には数えないから安心してね！ 絵を場所といっしょにもう一回浮かべよう。" : phase === 'move' ? "新しい宮殿の場所と同じ絵を結び直そう！ 思い出す日は変わらないよ。" : "絵を浮かべたら次へいこう！ 今日はテストしないよ。" }}</small>
       </div>
       <div class="brain-game__actions">
         <button v-if="stepIndex > 0" type="button" class="brain-game__secondary" @click="stepIndex -= 1">もどる</button>
@@ -182,9 +182,9 @@
     <template v-else-if="phase === 'placed' && placedBox">
       <section class="brain-box__paper brain-box__done" data-box-placed>
         <p class="brain-box__done-icon" aria-hidden="true">🗃️</p>
-        <h2>「{{ placedBox.title }}」を箱に入れたよ</h2>
-        <p>思い出すのは、あした（{{ dateText(placedBox.next) }}）から。</p>
-        <p class="brain-box__muted">今日はテストしないよ。少し間をあけてから思い出すほうが、長く残るんだ。</p>
+        <h2>「{{ placedBox.title }}」を箱に入れたよ！</h2>
+        <p>思い出すのはあした（{{ dateText(placedBox.next) }}）から！</p>
+        <p class="brain-box__muted">今日はテストなし！ 少し間をあけて思い出すほうが、ずっと長く残るんだよ。</p>
         <ol class="brain-box__steps" aria-label="思い出す日">
           <li v-for="days in REVIEW_DAYS" :key="days">{{ intervalText(days) }}</li>
           <li class="brain-box__steps-shelf">宝物</li>
@@ -213,7 +213,7 @@
         <div class="brain-box__locus"><b aria-hidden="true">{{ reviewScene.locus.emoji }}</b><span>{{ locusNumber(reviewIndex) }}. {{ reviewScene.locus.name }}</span></div>
         <p v-if="reviewScene.ask" class="brain-box__ask">{{ reviewScene.ask }}</p>
         <template v-if="!flipped">
-          <p class="brain-box__question">この場所に、何を置いたかな？<br>頭の中で思い出してから、めくってね。</p>
+          <p class="brain-box__question">この場所に何を置いたかな？<br>頭の中で思い出してからめくってね！</p>
           <div class="brain-box__back" aria-hidden="true"><span>？</span></div>
         </template>
         <template v-else>
@@ -228,7 +228,7 @@
           <button type="button" class="brain-box__no" data-box-no @click="grade(false)">× 出なかった</button>
         </div>
       </div>
-      <p v-if="flipped && reviewIndex === 0" class="brain-box__hint">言葉がだいたい合っていれば「思い出せた」でいいよ。</p>
+      <p v-if="flipped && reviewIndex === 0" class="brain-box__hint">言葉がだいたい合ってれば「思い出せた」でOKだよ！</p>
     </template>
 
     <!-- 棚の組を確かめた結果(14-16)。段は動かさない。 -->
@@ -384,11 +384,11 @@ const freeCount = computed(() => {
 });
 const listMessage = computed(() => {
   const due = props.store.boxes.find((box) => box.next <= props.day);
-  if (due) return `「${due.title}」を思い出す日だよ。場所を見て、頭の中で思い出してから札をめくってね。`;
+  if (due) return `「${due.title}」を思い出す日だよ！ 場所を見て思い出してから札をめくってね。`;
   const next = [...props.store.boxes].sort((a, b) => (a.next < b.next ? -1 : 1))[0];
-  if (next) return `次は${dateText(next.next)}に「${next.title}」。日をあけてから思い出すほうが、長く残るよ。`;
-  if (props.store.shelf.length) return "宝物の棚がふえてきたね。また長く覚えておきたいものを入れてみよう。";
-  return "長く覚えておきたいものは、間をあけて何度か思い出すと残りやすいよ。";
+  if (next) return `次は${dateText(next.next)}に「${next.title}」だよ！ 日をあけて思い出すほど長く残るんだ。`;
+  if (props.store.shelf.length) return "宝物の棚がどんどん増えてきたね！ また長く覚えたいものを入れてみよう！";
+  return "長く覚えておきたいものは、間をあけて何度か思い出すとしっかり残るよ！";
 });
 const selected = computed(() => props.store.boxes.find((box) => box.id === selectedId.value) ?? null);
 const selectedLoci = computed(() => (selected.value ? boxLoci(props.store, selected.value) : []));
@@ -572,10 +572,10 @@ const resultText = computed(() => {
   const result = outcome.value;
   if (!result) return "";
   const since = intervalText(sinceDays.value);
-  if (result.shelved) return `${since}たっても${result.correct}個思い出せた。もう宝物だね！ 宝物の棚に入れたよ。`;
+  if (result.shelved) return `${since}たっても${result.correct}個思い出せた！ もう宝物だね、宝物の棚に飾ったよ！`;
   const next = `次は${intervalText(REVIEW_DAYS[result.stage])}あと（${dateText(result.next)}）`;
-  if (result.passed) return `${since}たっても${result.correct}個思い出せた！ ${next}。`;
-  return `今日は${result.total}個中${result.correct}個。出なかった絵を見直したから大丈夫。${next}に、もう一度思い出そう。`;
+  if (result.passed) return `${since}たっても${result.correct}個ばっちり！ ${next}だよ！`;
+  return `今日は${result.total}個中${result.correct}個！ 出なかった絵を見直したから大丈夫。${next}にまた思い出そう！`;
 });
 function afterResult() {
   if (props.nextLabel) {
@@ -656,16 +656,16 @@ const shelfText = computed(() => {
   const check = shelfCheck.value;
   if (!check) return "";
   const since = intervalText(sinceDays.value);
-  if (check.passed) return `${since}たっても${check.correct}個思い出せた。宝物のままだね。`;
+  if (check.passed) return `${since}たっても${check.correct}個ばっちり！ しっかり宝物のままだね！`;
   return reshelfOpen.value
-    ? `今日は${check.total}個中${check.correct}個。少し忘れかけているかも。箱にもどすと、3日あとから思い出し直せるよ。`
-    : `今日は${check.total}個中${check.correct}個。出なかった絵を見直したから大丈夫。箱があいたら、もどすこともできるよ。`;
+    ? `今日は${check.total}個中${check.correct}個。少し薄れてきたかも？ 箱に戻すと3日後から復習できるよ！`
+    : `今日は${check.total}個中${check.correct}個。出なかった絵を見直したから大丈夫！ 箱が空いたら戻すこともできるよ。`;
 });
 function reshelf() {
   const back = returnTreasureShelf(props.store, shelfIndex.value, props.day);
   if (!back.box) return;
   emit("save", { boxes: back.store.boxes, shelf: back.store.shelf, treasurePalace: back.store.treasurePalace });
-  notice.value = `「${back.box.title}」を箱にもどしたよ。次は${dateText(back.box.next)}。`;
+  notice.value = `「${back.box.title}」を箱に戻したよ！ 次は${dateText(back.box.next)}だね。`;
   finishShelf();
 }
 function finishShelf() {
@@ -687,7 +687,7 @@ function saveEdit() {
   if (!selected.value) return;
   const edited = editTreasureBox(props.store, selected.value.id, editWords.value, editTitle.value);
   if (edited.error) {
-    editError.value = edited.error === "duplicate" ? "同じ言葉が2つあるよ。1つずつ違う言葉にしてね。" : "空の行があるよ。どの場所にも言葉を入れてね。";
+    editError.value = edited.error === "duplicate" ? "同じ言葉が2つ入ってるよ。1つずつ違う言葉にしてね！" : "空の行があるよ。どの場所にも言葉を入れてね！";
     return;
   }
   emit("save", { boxes: edited.store.boxes });
@@ -713,7 +713,7 @@ function choosePalace(id: string) {
   if (!pending) return;
   if (!props.store.boxes.length) {
     emit("save", { treasurePalace: pending.treasurePalace });
-    notice.value = `宝物用の宮殿を「${choice.name}」にしたよ。`;
+    notice.value = `宝物用の宮殿を「${choice.name}」に変えたよ！`;
     phase.value = "list";
     return;
   }
@@ -726,7 +726,7 @@ function commitMove() {
   if (!pending) return;
   emit("save", { boxes: pending.boxes, treasurePalace: pending.treasurePalace });
   const name = palaceChoices.value.find((item) => item.id === pending.treasurePalace)?.name ?? "";
-  notice.value = `宝物用の宮殿を「${name}」にして、箱の組を置き直したよ。`;
+  notice.value = `宝物用の宮殿を「${name}」にして、箱の組も置き直したよ！`;
   movePending.value = null;
   phase.value = "list";
 }

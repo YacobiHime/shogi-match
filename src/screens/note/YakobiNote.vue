@@ -89,7 +89,7 @@
                 :aria-label="`${gradeName(nextGoal.label)}まで${nextGoal.percent}%`"
               ><span :style="{ width: `${nextGoal.percent}%` }"></span></div>
             </div>
-            <p v-else class="shogi-note__goal-text">いちばん上の目安に届いたよ！</p>
+            <p v-else class="shogi-note__goal-text">いちばん上の目安まで届いたよ！</p>
 
             <!-- 称号は棋士の1年で得たものだけ。代表の称号は選べる(docs/design/pro-year-design.mdの39章)。ほかは6つまで並べ、残りは数だけ。 -->
             <ul v-if="featured" class="shogi-note__badges" aria-label="称号">
@@ -137,7 +137,7 @@
               <button type="button" class="shogi-note__highlight" @click="selectTab('style')">
                 <small>得意な戦法</small>
                 <strong>{{ favoriteStrategy ? favoriteStrategy.label : "—" }}</strong>
-                <span>{{ favoriteStrategy ? `勝率${percent(favoriteStrategy.winRate ?? 0)}・${favoriteStrategy.games}局` : "3局以上で見つかるよ" }}</span>
+                <span>{{ favoriteStrategy ? `勝率${percent(favoriteStrategy.winRate ?? 0)}・${favoriteStrategy.games}局` : "3局指すと見えてくるよ" }}</span>
               </button>
             </li>
             <li>
@@ -159,8 +159,8 @@
         <section v-if="tab === 'ability'" id="shogi-note-pane-ability" class="shogi-note__panel shogi-note__panel--fit shogi-note__ability" role="tabpanel" aria-label="能力" data-note-ability>
           <div v-if="!myAbility.ready" class="shogi-note__card shogi-note__empty">
             <p>
-              対局を解析すると、名鑑の棋士と同じように、あなたの能力（序盤・中盤・終盤・攻め・受け・読み・詰み・安定感）がここに出るよ。
-              あと{{ myAbility.need }}手ぶんの解析で分かるよ。自由対局か竜王戦を指そう！
+              対局を解析すると、名鑑の棋士みたいに、あなたの8つの能力（序盤・中盤・終盤・攻め・受け・読み・詰み・安定感）がここに出るよ！
+              あと{{ myAbility.need }}手ぶんの解析で分かるから、自由対局か竜王戦を指してみよう！
             </p>
             <button type="button" class="shogi-note__button shogi-note__button--primary" @click="emit('start-match')">対局する</button>
           </div>
@@ -193,7 +193,7 @@
             <section v-scroll-more class="shogi-note__card shogi-note__ability-details shogi-note__scroll" aria-label="能力のランクと特殊能力">
               <PlayerAbilityPanel :view="myAbility.view" :compare="abilityCompare" part="details" :openings="false" />
               <p class="shogi-note__hint" data-ability-basis>
-                最近{{ myAbility.games }}局・{{ myAbility.moves }}手の解析から出した目安だよ。物差しは竜王戦（難易度{{ difficultyName(myAbility.difficulty) }}）の棋士と同じで、対局するたびに動くよ。
+                最近{{ myAbility.games }}局・{{ myAbility.moves }}手の解析から出した目安だよ！ 竜王戦（難易度{{ difficultyName(myAbility.difficulty) }}）の棋士と同じ物差しで、指すたびに動くよ。
               </p>
             </section>
           </template>
@@ -212,7 +212,7 @@
           :data-view="recordView"
         >
           <div v-if="!state.games" class="shogi-note__card shogi-note__empty">
-            <p>まだ記録がないよ。平手でCPUと対局したり、竜王戦で指したりすると、勝ち負けとレーティングの推移がここに書き込まれるよ。</p>
+            <p>まだ記録がないよ！ 平手でCPUと対局したり、竜王戦に出たりすると、勝ち負けとレーティングの推移がここにたまっていくよ。</p>
           </div>
           <template v-else>
             <div class="shogi-note__segmented shogi-note__narrow-only" role="tablist" aria-label="成績の切り替え">
@@ -284,7 +284,7 @@
                 </svg>
                 <figcaption class="shogi-note__trend-note">直近{{ trend.count }}局（R{{ trend.min }}〜R{{ trend.max }}）</figcaption>
               </div>
-              <p v-else class="shogi-note__hint">2局以上指すと、ここに推移の線が出るよ。</p>
+              <p v-else class="shogi-note__hint">2局以上指すと、ここに推移の線が引かれるよ！</p>
             </figure>
 
             <section class="shogi-note__card shogi-note__recent" :class="{ 'shogi-note__part--off': recordView !== 'recent' }" aria-labelledby="shogi-note-recent" data-note-recent-games>
@@ -316,7 +316,7 @@
           :data-view="styleSide"
         >
           <div v-if="!state.games" class="shogi-note__card shogi-note__empty">
-            <p>対局すると、使った戦法と囲いの使用率と勝率がここに並ぶよ。得意な戦法を見つけよう！</p>
+            <p>対局すると、使った戦法や囲いの使用率と勝率がここに並ぶよ！ 得意な形を見つけよう！</p>
           </div>
           <template v-else>
             <section class="shogi-note__card shogi-note__battle" aria-labelledby="shogi-note-battle" data-note-battle>
@@ -593,7 +593,7 @@
                 </button>
               </li>
             </ul>
-            <p v-else class="shogi-note__hint">竜王戦や名人戦の期を終えると、表彰式で賞状がもらえるよ。ここにたまっていくからね。</p>
+            <p v-else class="shogi-note__hint">竜王戦や名人戦の期を終えると、表彰式で賞状がもらえるよ！ ここに大事に並べていくね。</p>
           </section>
 
           <!-- 観戦記(docs/design/title-match-day-design.mdの3章、docs/design/mate-finish-design.md)。大会の1局ごとに、新しい順。押すと紙面を開く。 -->
@@ -607,7 +607,7 @@
                 </button>
               </li>
             </ul>
-            <p v-else class="shogi-note__hint">大会の対局を指すと、1局ごとに新聞の観戦記ができるよ。</p>
+            <p v-else class="shogi-note__hint">大会で対局すると、1局ごとに新聞の観戦記が載るよ！</p>
           </section>
 
           <div v-else class="shogi-note__records" data-note-records>
@@ -624,7 +624,7 @@
                   <li v-for="(item, index) in mates.recent" :key="`${item.at}-${index}`"><b>{{ item.plies }}手詰め</b><small>{{ mateWhere(item) }}</small></li>
                 </ol>
               </template>
-              <p v-else class="shogi-note__hint">大会の対局で詰ませて勝つと、最後の寄せが何手詰めだったかを、ここに残すよ。</p>
+              <p v-else class="shogi-note__hint">大会で詰ませて勝つと、最後の寄せが何手詰めだったかをここに残しておくよ！</p>
             </section>
             <!--
               勝負メシ帳(docs/design/title-match-day-design.mdの8-4)。タイトル戦の昼に選んだ品を、行った対局場ごとに献立の3品で並べる。
@@ -645,7 +645,7 @@
                   </span>
                 </li>
               </ul>
-              <p v-else class="shogi-note__hint">タイトル戦（七番勝負）の昼休みに選んだ勝負メシが、ここに並ぶよ。勝った局の勝負メシは「勝ちメシ」の★がつくよ。</p>
+              <p v-else class="shogi-note__hint">タイトル戦（七番勝負）の昼休みに選んだ勝負メシがここに並ぶよ！ 勝った局の品には「勝ちメシ」の★がつくよ。</p>
             </section>
             <!-- 研究ノート(docs/design/tournament-relay-design.mdの24-5)。中継で残した局面を新しい順に。押すと盤で見て、中継で開ける。 -->
             <section class="shogi-note__card shogi-note__list-card" aria-labelledby="shogi-note-study" data-note-study>
@@ -658,7 +658,7 @@
                   </button>
                 </li>
               </ul>
-              <p v-else class="shogi-note__hint">大会の中継の「☆ノート」で、気に入った局面を残せるよ。ここから、盤で見たり、中継をその手から見直したりできるよ。</p>
+              <p v-else class="shogi-note__hint">大会中継の「☆ノート」で気になった局面を残せるよ！ ここから盤で見たり、中継をその手から見直したりできるよ。</p>
               <!-- 色紙帳(docs/design/board-commentary-event-design.md)。研究ノートと同じ、中継から持ち帰ったもの。 -->
               <button type="button" class="shogi-note__button shogi-note__shikishi" data-note-shikishi @click="shikishiOpen = true">色紙帳を開く</button>
             </section>
@@ -690,7 +690,7 @@
                   着せ替え「{{ nextThemeView.name }}」まで、あと<b>{{ nextThemeView.remaining }}</b>個
                 </p>
               </template>
-              <p v-else class="shogi-note__gauge-text">着せ替えは全部使えるようになったよ！</p>
+              <p v-else class="shogi-note__gauge-text">着せ替えをぜんぶ集めきったよ！ すごい！</p>
             </div>
             <div class="shogi-note__album-switch" role="tablist" aria-label="コレクションの切り替え">
               <button type="button" role="tab" :aria-selected="albumView === 'album'" data-album-view="album" @click="albumView = 'album'">印のアルバム</button>
@@ -719,7 +719,7 @@
 
             <!-- 戦法・囲い: 完成形の小さな盤のカード。押すと作戦カードのくわしい画面(なければ定跡図鑑)。 -->
             <section v-if="albumFormationPage" class="shogi-note__card shogi-note__album" :aria-label="albumPageLabel" data-album-cards>
-              <p v-if="albumReadyCount" class="shogi-note__hint">「挑戦できる」は、作戦カードで選べるのに、まだ対局で組んでいない形だよ。押すと手順が見られるよ。</p>
+              <p v-if="albumReadyCount" class="shogi-note__hint">「挑戦できる」は、作戦カードにあるのにまだ対局で組んでいない形だよ！ 押すと手順が見られるよ。</p>
               <ul v-scroll-more class="shogi-note__album-grid shogi-note__scroll">
                 <li v-for="card in albumFormationCards" :key="card.key">
                   <!-- 作戦カードのない戦型(銀冠穴熊など)は、形と名前だけの札(押せない)。 -->
@@ -759,7 +759,7 @@
 
             <!-- 手筋: 名前のカード。押すと手筋図鑑。 -->
             <section v-else-if="albumPage === 'tesuji'" class="shogi-note__card shogi-note__album" aria-label="手筋" data-album-tesuji>
-              <p class="shogi-note__hint">対局で手筋図鑑の手筋や詰みの形を指すと、印が1つ増えるよ。</p>
+              <p class="shogi-note__hint">対局で手筋図鑑の手筋や詰みの形を決めると、印が1つ増えるよ！</p>
               <ul v-scroll-more class="shogi-note__album-grid shogi-note__album-grid--text shogi-note__scroll">
                 <li v-for="card in tesujiCards" :key="card.id">
                   <button
@@ -781,7 +781,7 @@
               覚えていないカードは薄く「まだ」(存在だけ見せる)。眺めるだけで、押しても画面は移らない。
             -->
             <section v-else-if="albumPage === 'tips'" class="shogi-note__card shogi-note__album" aria-label="教室のコツ" data-album-tips>
-              <p class="shogi-note__hint">教室の「すぐ使えるコツ」で覚えた形を対局で使うと、回数が1つ増えるよ。</p>
+              <p class="shogi-note__hint">教室の「すぐ使えるコツ」で覚えた形を実戦で使うと、回数が1つ増えるよ！</p>
               <ul v-scroll-more class="shogi-note__album-grid shogi-note__album-grid--text shogi-note__scroll">
                 <li v-for="card in tipCards" :key="card.id">
                   <div
@@ -800,7 +800,7 @@
               取っていない札は薄く条件を見せる(存在だけ見せる)。★は珍しさ。眺めるだけで、押しても画面は移らない。
             -->
             <section v-else-if="albumPage === 'feats'" class="shogi-note__card shogi-note__album" aria-label="珍しい出来事" data-album-feats>
-              <p class="shogi-note__hint">将棋でめったに起きないことを対局で起こすと、札が1枚増えるよ。札を集めると、決め手の演出も増えるよ。</p>
+              <p class="shogi-note__hint">将棋でめったに起きない展開を対局で起こすと、札が1枚増えるよ！ 集めると決め手の演出も増えるよ。</p>
               <ul v-scroll-more class="shogi-note__album-grid shogi-note__album-grid--text shogi-note__scroll">
                 <li v-for="card in featCards" :key="card.id">
                   <div
@@ -819,7 +819,7 @@
             <!-- Lvの壁: 入門(24級〜16級)の9段と、10段ずつ4本の階段。次の壁を縁取り、おすすめの強さの前後に印。 -->
             <section v-else-if="albumPage === 'levels'" v-scroll-more class="shogi-note__card shogi-note__album shogi-note__scroll" aria-label="Lvの壁" data-album-levels>
               <p class="shogi-note__hint">
-                CPUの各Lvに初めて勝つと、印が1つ増えるよ（レーティングの対象の対局だけ）。
+                CPUの各Lvに初めて勝つと、印が1つ増えるよ！ （レーティング対象の対局だけね）
                 <template v-if="wall.next">次の壁は<b>Lv.{{ wall.next }}</b>。</template>
               </p>
               <div v-for="row in wall.rows" :key="row.id" class="shogi-note__wall-row">
@@ -870,7 +870,7 @@
             <h2 id="shogi-note-themes">着せ替え</h2>
             <!-- ホームの形(docs/design/home-roadmap-design.mdの9-23)。盤や駒と同じように、見本を押すとその場で替わる。印がなくても、はじめから両方使える。 -->
             <div v-if="homeLayout" class="shogi-note__themes shogi-note__homes" role="radiogroup" aria-label="ホームの形" data-note-homes>
-              <p class="shogi-note__subhead">ホームの形<small>ホームに戻ると替わっているよ</small></p>
+              <p class="shogi-note__subhead">ホームの形<small>ホームに戻ると替わるよ！</small></p>
               <ul>
                 <li v-for="layout in HOME_LAYOUTS" :key="layout.id">
                   <button
@@ -916,7 +916,7 @@
             </div>
             <!-- 決め手の演出(docs/design/jantama-reference-design.mdの10章)。詰ませて勝った一手に盤の上で流す。 -->
             <div class="shogi-note__themes shogi-note__effects" role="radiogroup" aria-label="決め手の演出" data-finish-effects>
-              <p class="shogi-note__subhead">決め手の演出<small>詰ませて勝った一手に流れるよ</small></p>
+              <p class="shogi-note__subhead">決め手の演出<small>詰ませて勝った一手で流れるよ！</small></p>
               <ul>
                 <li v-for="effect in finishEffectRows" :key="effect.id">
                   <button
@@ -946,7 +946,7 @@
           -->
           <section v-else v-scroll-more class="shogi-note__card shogi-note__card--wide shogi-note__scroll" aria-labelledby="shogi-note-partners" data-album-partners>
             <h2 id="shogi-note-partners">相棒</h2>
-            <p class="shogi-note__hint">選んだ相棒が、勝負どころで声をかけてくれるよ。一緒に指すほど絆が深まるよ。</p>
+            <p class="shogi-note__hint">選んだ相棒が、ここぞの場面で声をかけてくれるよ！ 一緒に指すほど絆も深まるよ。</p>
             <ul class="shogi-note__partners" role="radiogroup" aria-label="相棒">
               <li v-for="card in partnerRows" :key="card.id">
                 <button
@@ -1071,7 +1071,7 @@
       <div v-if="titleSheetOpen" class="shogi-note__sheet" role="dialog" aria-modal="true" aria-labelledby="shogi-note-title-sheet" data-note-title-sheet @click.self="titleSheetOpen = false" @keydown.esc.stop="titleSheetOpen = false">
         <div class="shogi-note__sheet-panel shogi-note__title-sheet">
           <h2 id="shogi-note-title-sheet">代表の称号</h2>
-          <p class="shogi-note__hint">ノートとホームに出す称号を選んでね。</p>
+          <p class="shogi-note__hint">ノートとホームに飾る称号を選んでね！</p>
           <ul class="shogi-note__title-choices">
             <li v-for="choice in titleChoices" :key="choice.id">
               <button
@@ -1837,10 +1837,10 @@ const abilityLines = computed(() => {
   const profile = myAbility.value;
   if (!profile.ready) return [];
   const lines: string[] = [];
-  if (profile.best) lines.push(`いちばんの武器は${profile.best.label}（${profile.best.rank}）！ ${profile.view.type === "バランス型" ? "" : `${profile.view.type}の棋士だね。`}`);
-  else lines.push("どの能力も同じくらい。バランス型だね！");
-  if (profile.worst) lines.push(`伸びしろは${profile.worst.label}（${profile.worst.rank}）。${profile.worst.hint}`);
-  if (profile.missing.length) lines.push(`${profile.missing.join("・")}は、これからの対局の解析で分かるよ。`);
+  if (profile.best) lines.push(`いちばんの強みは${profile.best.label}（${profile.best.rank}）！ ${profile.view.type === "バランス型" ? "" : `${profile.view.type}の棋士だね。`}`);
+  else lines.push("どの能力もそろってる！ バランス型だね！");
+  if (profile.worst) lines.push(`伸びしろは${profile.worst.label}（${profile.worst.rank}）だよ！ ${profile.worst.hint}`);
+  if (profile.missing.length) lines.push(`${profile.missing.join("・")}は、これからの対局を解析すると見えてくるよ！`);
   return lines;
 });
 
@@ -1869,13 +1869,13 @@ const drawShare = computed(() => (props.state.games ? (props.state.draws / props
 /** やこび姫のひとこと。全体の様子と、得意な戦法(3局以上で、いちばん勝率の高いもの)と、次の目標。 */
 const messages = computed(() => {
   const { games, wins, rating } = props.state;
-  if (!games) return ["ここは、あなたの対局の記録をまとめるノートだよ。", "1局指すと、レーティングや得意な戦法が書き込まれていくよ！"];
-  if (games < 5) return [`まだ${games}局だけど、もう書き込みが始まったよ。`, "たくさん指して、ノートを育てよう！"];
-  const lines = [`${games}局で${wins}勝！ 今のレーティングはR${rating}だよ。`];
+  if (!games) return ["ここは、あなたの対局のあゆみをまとめるノートだよ！", "1局指すと、レーティングや得意な戦法が書き込まれていくよ。"];
+  if (games < 5) return [`まだ${games}局だけど、ノートの記録が始まったよ！`, "どんどん指して、あなただけのノートを育てよう！"];
+  const lines = [`${games}局指して${wins}勝！ 今のレーティングはR${rating}だよ！`];
   const best = usageRows(props.state, "rook")
     .filter((row: UsageRow) => row.games >= 3)
     .sort((a: UsageRow, b: UsageRow) => b.wins / b.games - a.wins / a.games)[0];
-  if (best) lines.push(`いちばん勝てているのは「${best.name}」。勝率${percent(best.wins / best.games)}だよ！`);
+  if (best) lines.push(`いちばん頼りになるのは「${best.name}」！ 勝率${percent(best.wins / best.games)}だよ！`);
   // 次の目標(「○級まで、あとR○」)は、すぐ下のゲージに書いてあるので、台詞では繰り返さない(1画面に収める。8-3)。
   if (playStreakLine) lines.push(playStreakLine);
   return lines;
@@ -1971,7 +1971,7 @@ const ownStrategies = computed(() => {
       rows: played.rows.map((row) => ({ ...row, stat: usageStat(row) })),
       restText: restLine(played.rest),
       empty: "",
-      note: "1局で組んだ戦法をそれぞれ数えるので、合わせると100%をこえることがあるよ。",
+      note: "1局で組んだ戦法をぜんぶ数えるから、合計が100%をこえることもあるよ！",
     };
   }
   const repertoire = myRepertoire({ formations: collection.value.formations, catalog: PLAN_COLLECTION_CATALOG });
@@ -1981,14 +1981,14 @@ const ownStrategies = computed(() => {
       rows: table.rows.map((row) => ({ ...row, tag: "", stat: `${row.games}回` })),
       restText: table.rest.count ? `ほか${table.rest.count}個（${table.rest.share}%）` : "",
       empty: "",
-      note: "くわしい戦法は、対局で組んだ回数から数えているよ。",
+      note: "くわしい戦法は、対局で組んだ回数から集計しているよ。",
     };
   }
   const table = usageTable(props.state, "rook");
   return {
     rows: table.rows.map((row) => ({ ...row, stat: usageStat(row) })),
     restText: restLine(table.rest),
-    empty: "作戦を3回組むと、四間飛車や角換わりのような、くわしい戦法の使用率が出るよ。",
+    empty: "作戦を3回組むと、四間飛車や角換わりみたいな、くわしい戦法の使用率が見えてくるよ！",
     note: "",
   };
 });
@@ -2010,7 +2010,7 @@ const styleSides = computed(() => {
         rows: opponentRook.rows.map((row) => ({ ...row, stat: usageStat(row) })),
         restText: restLine(opponentRook.rest),
         empty: "相手の振り飛車の戦法は、まだ記録がありません。",
-        note: opponentRook.rows.length ? "勝率は、その戦法の相手にあなたが勝った割合だよ。" : "",
+        note: opponentRook.rows.length ? "勝率は、その戦法を使う相手にあなたが勝った割合だよ！" : "",
       },
       castles: castles("opponentCastle"),
     },

@@ -7,7 +7,7 @@
   <section class="brain-game brain-builder" aria-label="宮殿づくり" data-brain-builder>
     <!-- 宮殿の一覧 -->
     <template v-if="phase === 'list'">
-      <p class="brain-game__prompt">{{ palaces.length ? "自分の宮殿" : "よく知っている場所で、自分の宮殿を作ろう。" }}</p>
+      <p class="brain-game__prompt">{{ palaces.length ? "自分の宮殿" : "よく知る場所で、自分の宮殿を作ろう！" }}</p>
       <ul class="brain-builder__palaces">
         <li v-for="palace in palaces" :key="palace.id">
           <button type="button" class="shogi-brain__card" :data-builder-palace="palace.id" @click="openPalace(palace.id)">
@@ -27,7 +27,7 @@
           @click="toggleSample"
         >{{ sample ? "✓ 見本の宮殿（お城）も使う" : "見本の宮殿（お城）を使う" }}</button>
       </div>
-      <p class="brain-builder__note">宮殿は{{ PALACE_MAX }}つまで。いくつかあると、交互に使えて混ざりにくいよ。</p>
+      <p class="brain-builder__note">宮殿は{{ PALACE_MAX }}つまで作れるよ！ 交互に使うと混ざりにくいんだ。</p>
     </template>
 
     <!-- 場所の種類 -->
@@ -60,7 +60,7 @@
             @click="openEdit(index)"
           ><small>{{ index + 1 }}</small><span aria-hidden="true">{{ locus.emoji }}</span>{{ locus.name }}</button>
         </li>
-        <li v-if="!working.loci.length" class="brain-builder__route-empty">下のカードを、歩く順番に押してね</li>
+        <li v-if="!working.loci.length" class="brain-builder__route-empty">下のカードを歩く順番に押してね！</li>
       </ol>
       <p class="brain-builder__say" aria-live="polite">{{ sayLine }}</p>
       <!-- 自分の場所を文字で書いて足す(束にない場所。15-4)。Enterでも足せ、続けて書ける -->
@@ -118,7 +118,7 @@
 
     <!-- 名前を付ける -->
     <template v-else-if="phase === 'name' && working">
-      <p class="brain-game__prompt">{{ working.loci.length }}か所の宮殿ができたよ！ 名前を付けよう。</p>
+      <p class="brain-game__prompt">{{ working.loci.length }}か所の宮殿が完成！ 名前を付けよう！</p>
       <label class="brain-builder__field">
         <span>宮殿の名前</span>
         <input v-model="nameDraft" type="text" :maxlength="PALACE_NAME_MAX" data-builder-name>
@@ -243,7 +243,7 @@ function startPalace(place: string) {
   if (!made) return;
   palaces.value = made.palaces as Palace[];
   workingId.value = made.palace.id;
-  sayLine.value = place === "home" ? "玄関から順に、家の中を歩くつもりで押してね。" : "入口から順に、歩くつもりで押してね。";
+  sayLine.value = place === "home" ? "玄関から順に、家の中を歩くつもりで押してね！" : "入口から順に、歩くつもりで押してね！";
   phase.value = "cards";
   persist();
 }
@@ -256,9 +256,9 @@ function add(card: Card) {
   emit("sound", "place");
   const count = result.palace.loci.length;
   // 似た場所が続いたときだけ、責めずにひとこと(11-6)。
-  if (result.similar) sayLine.value = "似ている場所が続くと、混ざりやすいよ。";
-  else if (count === LOCI_READY) sayLine.value = "10か所そろった！ 「できあがり」で宮殿になるよ。まだ足してもいいよ。";
-  else if (count === 1) sayLine.value = "その調子。次に歩く場所を押してね。";
+  if (result.similar) sayLine.value = "似た場所が続くと混ざりやすいから気をつけてね。";
+  else if (count === LOCI_READY) sayLine.value = "10か所そろったよ！ 「できあがり」で完成、まだ足してもOK！";
+  else if (count === 1) sayLine.value = "いい感じ！ 次に歩く場所を押してね。";
   else sayLine.value = "";
 }
 
@@ -293,7 +293,7 @@ function removeAt() {
   const result = removeLocus(working.value, editIndex.value);
   update(result.palace as Palace);
   editIndex.value = null;
-  showUndo(`「${result.removed?.name ?? ""}」を消したよ。`, () => {
+  showUndo(`「${result.removed?.name ?? ""}」を外したよ。`, () => {
     const palace = palaces.value.find(({ id }) => id === palaceId);
     if (palace) update(restoreLocus(palace, result.index, result.removed) as Palace);
   });
@@ -331,7 +331,7 @@ function deletePalace() {
   palaces.value = removePalace(palaces.value, removed.id) as Palace[];
   persist();
   phase.value = "list";
-  showUndo(`「${removed.name}」を消したよ。`, () => {
+  showUndo(`「${removed.name}」を消したよ！`, () => {
     const list = [...palaces.value];
     list.splice(index, 0, removed);
     palaces.value = list;

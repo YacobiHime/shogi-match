@@ -1496,7 +1496,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
       for (const color of /** @type {const} */ (['black', 'white'])) {
         for (const name of formations[color]?.tactics ?? []) {
           if (formationRarity(name) < 4 || !once(`rare-tactic:${color}:${name}`)) continue;
-          line(at, 'move', 'host', `${SIDE_NAME[color]}の${call(color)}、${name}${starNote(name)}ですね！`);
+          line(at, 'move', 'host', `${SIDE_NAME[color]}の${call(color)}、${name}${starNote(name)}だよ！`);
         }
       }
     }

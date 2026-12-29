@@ -135,7 +135,7 @@ function bossLesson(id, { title, summary, chapterLabel, steps }) {
     boss: true,
     icon: "試",
     steps: [
-      { type: "explain", speech: `腕だめし！ ${chapterLabel}を${count}問で試そう。前の章の問題もあるよ。まちがえずに解けたら金メダル！` },
+      { type: "explain", speech: `腕だめし！ ${chapterLabel}から${count}問いくよ。前の章の復習もあるから気をつけて。ノーミスなら金メダル！` },
       ...steps,
     ],
   };
@@ -158,12 +158,12 @@ function pieceLesson(id, { entryId, sfen, from, target, maxMoves, targetLabel, c
     // 地図のマスに描く文字。駒のレッスンは、その駒の1文字にする。
     icon: entry.label[0],
     steps: [
-      { type: "explain", sfen: entry.sfen, pieceSquare: entry.pieceSquare, speech: `これが「${name}」。${entry.overview} 青い点が、${name}の動けるマスだよ。` },
-      { type: "move-piece", sfen, from, target, maxMoves, praise, ...(moveProverb ? { proverb: moveProverb } : {}), speech: `${name}を${targetLabel}（緑のマス）まで動かしてみよう！${maxMoves > 1 ? ` ${maxMoves}手以内で届くよ。` : ""}` },
+      { type: "explain", sfen: entry.sfen, pieceSquare: entry.pieceSquare, speech: `これが「${name}」だよ。${entry.overview} 青い点が${name}の動けるマスだね。` },
+      { type: "move-piece", sfen, from, target, maxMoves, praise, ...(moveProverb ? { proverb: moveProverb } : {}), speech: `${name}を${targetLabel}（緑のマス）まで運んでみよう！${maxMoves > 1 ? ` ${maxMoves}手以内で届くよ。` : ""}` },
       {
         type: "capture",
         ...capture,
-        speech: `駒取りゲーム！ ${name}だけで、赤いマスの相手の駒を全部取ろう。${capture.par}手で取りきれたら最短だよ。`,
+        speech: `駒取りゲーム！ ${name}だけで赤いマスの相手駒を全部取ろう。最短は${capture.par}手だよ！`,
       },
       { type: "choose", ...quiz },
     ],
@@ -191,7 +191,7 @@ const FORK_SILVER_SFEN = "k8/9/3r1g3/9/3SP4/9/9/8L/7GK b - 1";
 const VOLUME_1 = {
   id: "v1",
   title: "盤と駒をおぼえよう",
-  description: "指し方と駒の動きを、やこび姫といっしょにおぼえよう！",
+  description: "指し方と駒の動き、わたしといっしょに覚えよう！",
   chapters: [
     {
       id: "v1-c1",
@@ -204,10 +204,10 @@ const VOLUME_1 = {
           title: "交互に指そう",
           summary: "1手ずつ交互に指せる",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋は、2人で1手ずつ交互に指すよ。手前の駒が自分、向こうの駒が相手。先に指すほうを「先手」と呼ぶんだ。" },
-            { type: "find-move", sfen: STANDARD_SFEN, answers: ["7g7f"], marks: [["7f", "key"]], speech: "7七の歩を、1つ前の7六（緑のマス）へ進めてみよう！ 駒を選んでから、動かしたいマスを選ぶよ。", praise: "7六歩は、角の通り道を開ける、いちばん指される最初の一手なんだ！" },
-            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋に「パス」はないよ。自分の番では、必ずどれかの駒を動かすか、持ち駒を打つんだ。" },
-            { type: "choose", question: "最初に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "最初は先手から指すよ！" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋は2人で1手ずつ交互に指すよ。手前が自分、奥が相手。先に指すのが「先手」だよ！" },
+            { type: "find-move", sfen: STANDARD_SFEN, answers: ["7g7f"], marks: [["7f", "key"]], speech: "7七の歩を7六（緑のマス）へ進めてみよう！ 駒を選んで、動かしたいマスを選ぶよ。", praise: "7六歩は角の道を開ける手。いちばんよく指される初手だよ！" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋には「パス」がないんだ。自分の番では、必ず駒を動かすか持ち駒を打つよ。" },
+            { type: "choose", question: "最初に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "先に指すのは先手だよ！" },
           ],
         },
         {
@@ -215,9 +215,9 @@ const VOLUME_1 = {
           title: "勝ち負けのルール",
           summary: "玉を詰ませたら勝ち！",
           steps: [
-            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "相手の玉が、どこへ逃げても取られてしまう形を「詰み」というよ。詰ませたら勝ち！" },
-            { type: "explain", sfen: STANDARD_SFEN, marks: [["5i", "key"]], speech: "反対に、自分の玉が詰まされたら負け。負けを認めて「投了」することもできるよ。" },
-            { type: "choose", question: "将棋で勝つには？", options: ["相手の駒を全部取る", "相手の玉を詰ませる", "先に敵陣に入る"], answer: 1, explanation: "相手の玉を詰ませたら勝ちだよ！" },
+            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "相手の玉が、どこへ逃げても取られる形を「詰み」って言うよ。詰ませたら勝ち！" },
+            { type: "explain", sfen: STANDARD_SFEN, marks: [["5i", "key"]], speech: "逆に、自分の玉が詰まされたら負け。負けを認めて「投了」することもできるよ。" },
+            { type: "choose", question: "将棋で勝つ条件は？", options: ["相手の駒を全部取る", "相手の玉を詰ませる", "先に敵陣に入る"], answer: 1, explanation: "そう、相手の玉を詰ませたら勝ち！" },
           ],
         },
         {
@@ -225,19 +225,19 @@ const VOLUME_1 = {
           title: "将棋盤を見てみよう",
           summary: "マスの名前で駒を動かせる",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋は、たて9マス×よこ9マス、81マスの盤で遊ぶよ。手前が自分（先手）、向こうが相手（後手）なんだ。" },
-            { type: "explain", sfen: STANDARD_SFEN, marks: FILE_1.map((usi) => [usi, "key"]), speech: "たての列は「筋」。右から1筋、2筋…と数えるよ。緑が1筋だね。" },
-            { type: "explain", sfen: STANDARD_SFEN, marks: RANK_1.map((usi) => [usi, "key"]), speech: "よこの行は「段」。上から一段目、二段目…。緑が一段目だよ。マスは「筋→段」の順に、「5五」のように呼ぶんだ。" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "将棋盤はたて9×よこ9の81マス！ 手前が自分（先手）、向こうが相手（後手）だよ。" },
+            { type: "explain", sfen: STANDARD_SFEN, marks: FILE_1.map((usi) => [usi, "key"]), speech: "たての列が「筋」。右から1筋、2筋…と数えるよ。緑の列が1筋だね！" },
+            { type: "explain", sfen: STANDARD_SFEN, marks: RANK_1.map((usi) => [usi, "key"]), speech: "よこの行が「段」で、上から一段目、二段目…。緑が一段目！「5五」みたいに筋→段で呼ぶよ。" },
             {
               type: "move-piece", sfen: KING_CENTER, from: "5e", target: "4d", maxMoves: 1, hideTarget: true,
-              speech: "まん中の5五に玉がいるよ。玉を「4四」へ動かしてみよう！ 筋は右から、段は上から数えてね。",
-              praise: "4四は、右から4つ目・上から4つ目のマス。マスの名前で動かせたね！",
+              speech: "真ん中の5五に玉がいるよ。「4四」へ動かしてみよう！ 筋は右から、段は上から数えてね。",
+              praise: "4四は右から4つ目・上から4つ目！ マスの名前でばっちり動かせたね。",
             },
-            { type: "choose", sfen: STANDARD_SFEN, marks: [["7c", "key"]], question: "緑のマスはどこかな？", options: ["3七", "7三", "7七"], answer: 1, explanation: "右から7筋目、上から三段目だから「7三」だよ！" },
+            { type: "choose", sfen: STANDARD_SFEN, marks: [["7c", "key"]], question: "緑のマスは何て呼ぶかな？", options: ["3七", "7三", "7七"], answer: 1, explanation: "右から7筋目、上から三段目だから「7三」だよ！" },
             {
               type: "move-piece", sfen: KING_CENTER, from: "5e", target: "6g", maxMoves: 2, hideTarget: true,
-              speech: "こんどは玉を「6七」へ！ 玉は1手で1マス。2手で届くよ。",
-              praise: "6七に着いたね。もうマスの名前はばっちり！",
+              speech: "次は玉を「6七」へ！ 玉は1手で1マス動くから、2手で着くよ。",
+              praise: "6七に到着！ マスの名前はもう完璧だね！",
             },
           ],
         },
@@ -246,14 +246,14 @@ const VOLUME_1 = {
           title: "駒を並べよう",
           summary: "最初の並べ方がわかる",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "最初はこんなふうに並べるよ。自分も相手も20枚ずつ、駒は8種類あるんだ。" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "最初の並びはこう！ 自分も相手も20枚ずつ、全部で8種類の駒を使うよ。" },
             {
               type: "build", drop: true, name: "最初の並べ方", sfen: SETUP_SFEN, targets: SETUP_TARGETS, par: SETUP_TARGETS.length,
-              speech: "玉と歩は並べておいたよ。持ち駒を、薄く見えているマスに打って、最初の並べ方を完成させよう！",
-              praise: "最初の並べ方、完成！ 玉のとなりから金・銀・桂・香の順に、左右対称に並ぶんだ。二段目には、遠くまで動ける飛車と角がいるよ。",
+              speech: "玉と歩は並べておいたよ。持ち駒を薄く見えているマスに打って、初期配置を仕上げよう！",
+              praise: "並べ終わったね！ 玉の隣から金・銀・桂・香と左右対称に並ぶよ。二段目には遠くまで動く飛車と角だね。",
             },
-            { type: "choose", sfen: STANDARD_SFEN, question: "取られたら負けの、いちばん大事な「玉」。自分の玉はどこかな？", options: ["5九", "5一", "1九"], answer: 0, explanation: "一番下のまん中、5九が自分の玉だよ。5一にいるのは相手の玉だね。" },
-            { type: "choose", sfen: STANDARD_SFEN, question: "自分の飛車はどこにあるかな？", options: ["8八", "5九", "2八"], answer: 2, explanation: "飛車は右側の2八にいるよ。左側の8八にいるのが角だね。" },
+            { type: "choose", sfen: STANDARD_SFEN, question: "取られたら負けの大事な「玉」。自分の玉はどこ？", options: ["5九", "5一", "1九"], answer: 0, explanation: "一番下の真ん中、5九が自分の玉！ 5一は相手の玉だよ。" },
+            { type: "choose", sfen: STANDARD_SFEN, question: "自分の飛車はどこにいるかな？", options: ["8八", "5九", "2八"], answer: 2, explanation: "飛車は右の2八にいるよ。左の8八が角だね！" },
           ],
         },
         bossLesson("v1-c1-boss", {
@@ -261,10 +261,10 @@ const VOLUME_1 = {
           summary: "指す順番と勝ち方がわかる",
           chapterLabel: "この章",
           steps: [
-            { type: "find-move", sfen: STANDARD_SFEN, answers: ["2g2f"], marks: [["2f", "key"]], speech: "飛車の前の歩を、1つ前の2六（緑のマス）へ進めよう！", praise: "2六歩は、飛車で攻める準備の一手。これも定番の最初の一手だよ！" },
-            { type: "choose", sfen: STANDARD_SFEN, marks: [["5a", "target"]], question: "赤いマスの玉は、だれの玉かな？", options: ["自分", "相手"], answer: 1, explanation: "向こう側の駒は、相手の駒。この玉を詰ませたら勝ちだよ。" },
-            { type: "choose", question: "「詰み」はどんな形？", options: ["相手の駒がなくなった形", "玉がどこへ逃げても取られる形"], answer: 1, explanation: "どこへ逃げても取られてしまう形が「詰み」。詰ませたら勝ち！" },
-            { type: "choose", question: "将棋に「パス」はある？", options: ["ない", "ある"], answer: 0, explanation: "自分の番では、必ずどれかの駒を動かすか、持ち駒を打つよ。" },
+            { type: "find-move", sfen: STANDARD_SFEN, answers: ["2g2f"], marks: [["2f", "key"]], speech: "飛車の前の歩を2六（緑のマス）へ進めてみよう！", praise: "2六歩は飛車で攻めるための定番の一手！ よく指されるよ。" },
+            { type: "choose", sfen: STANDARD_SFEN, marks: [["5a", "target"]], question: "赤いマスの玉は、どっちの玉かな？", options: ["自分", "相手"], answer: 1, explanation: "奥にあるのは相手の駒。この玉を詰ませたら勝ちだよ！" },
+            { type: "choose", question: "「詰み」ってどんな形？", options: ["相手の駒がなくなった形", "玉がどこへ逃げても取られる形"], answer: 1, explanation: "どこへ逃げても取られちゃう形が「詰み」！ 詰ませたら勝ちだよ。" },
+            { type: "choose", question: "将棋に「パス」はあるかな？", options: ["ない", "ある"], answer: 0, explanation: "パスはないよ。自分の番では必ず駒を動かすか、持ち駒を打つんだ。" },
           ],
         }),
       ],
@@ -276,67 +276,67 @@ const VOLUME_1 = {
         pieceLesson("v1-pawn", {
           entryId: "pawn", sfen: "k8/9/9/9/9/9/4P4/9/8K b - 1", from: "5g", target: "5e", maxMoves: 2, targetLabel: "5五",
           praise: "歩は1手で1マスずつ。2手で5五に着いたね！",
-          capture: { sfen: "9/9/9/9/4p4/9/4P4/9/9 b - 1", from: "5g", par: 2, praise: "歩は前の駒しか取れないよ。まっすぐ進んで取れたね！" },
-          quiz: { question: "歩はどこへ動けるかな？", options: ["前に1マス", "横に1マス", "斜め前に1マス"], answer: 0, explanation: "歩は前に1マスだけ進めるよ！" },
+          capture: { sfen: "9/9/9/9/4p4/9/4P4/9/9 b - 1", from: "5g", par: 2, praise: "歩は前の駒だけ取れるよ。まっすぐ進んでばっちり！" },
+          quiz: { question: "歩はどこへ動けるかな？", options: ["前に1マス", "横に1マス", "斜め前に1マス"], answer: 0, explanation: "そう、歩は前に1マスだけ進めるよ！" },
         }),
         pieceLesson("v1-lance", {
           entryId: "lance", sfen: "k8/9/9/9/9/9/9/9/4L3K b - 1", from: "5i", target: "5c", maxMoves: 1, targetLabel: "5三",
-          praise: "香車は前ならどこまでも。1手で5三まで飛んでいけたね！",
-          capture: { sfen: "9/9/8s/9/9/8p/9/9/8L b - 1", from: "1i", par: 2, praise: "香車は、前にいる駒まで一気に進んで取れるよ！", proverb: "bottom-lance" },
-          quiz: { question: "香車が動けないのはどれ？", options: ["前に2マス", "後ろに1マス", "前に5マス"], answer: 1, explanation: "香車は前にだけ進めて、後ろには戻れないよ。" },
+          praise: "香車は前ならどこまでも！ 1手で5三まで届いたね。",
+          capture: { sfen: "9/9/8s/9/9/8p/9/9/8L b - 1", from: "1i", par: 2, praise: "香車はまっすぐ一気に進んで取れるよ！", proverb: "bottom-lance" },
+          quiz: { question: "香車が動けないのはどれ？", options: ["前に2マス", "後ろに1マス", "前に5マス"], answer: 1, explanation: "香車は前だけの駒だから、後ろには戻れないんだ。" },
         }),
         pieceLesson("v1-knight", {
           entryId: "knight", sfen: "k8/9/9/9/9/9/9/9/4N3K b - 1", from: "5i", target: "5e", maxMoves: 2, targetLabel: "5五",
-          praise: "桂馬は「前に2つ、横に1つ」。ジグザグに跳んで5五に着いたね！",
-          capture: { sfen: "9/9/3p5/9/4p4/9/5p3/9/4N4 b - 1", from: "5i", par: 3, praise: "桂馬は駒を飛び越えて跳べる。跳ねるたびに駒が取れたね！" },
-          quiz: { question: "桂馬の特徴はどれ？", options: ["後ろに下がれる", "横に動ける", "駒を飛び越えられる"], answer: 2, explanation: "桂馬は、駒を飛び越えられるただ一つの駒だよ！" },
+          praise: "桂馬は「前に2つ、横に1つ」。ジグザグ跳んで5五に到着！",
+          capture: { sfen: "9/9/3p5/9/4p4/9/5p3/9/4N4 b - 1", from: "5i", par: 3, praise: "桂馬は駒を飛び越えて跳ねるよ。ポンポン取れたね！" },
+          quiz: { question: "桂馬だけの特別な動きは？", options: ["後ろに下がれる", "横に動ける", "駒を飛び越えられる"], answer: 2, explanation: "駒を飛び越えられるのは桂馬だけなんだよ！" },
         }),
         pieceLesson("v1-silver", {
           entryId: "silver", sfen: "k8/9/9/9/9/9/9/4S4/8K b - 1", from: "5h", target: "3f", maxMoves: 2, targetLabel: "3六",
-          praise: "銀は斜めに強い駒。斜めに2回で3六に着いたね！",
-          capture: { sfen: "9/9/9/9/3p5/4p4/5p3/9/4S4 b - 1", from: "5i", par: 4, praise: "銀は斜め前に進めるから、斜めに並んだ駒を順に取れるんだ！", proverb: "silver-zigzag" },
-          quiz: { question: "銀が動けないのはどこ？", options: ["真横", "斜め後ろ", "真正面"], answer: 0, explanation: "銀は真横と真後ろには動けないよ。" },
+          praise: "銀は斜めが得意！ 斜めに2回動いて3六に着いたね。",
+          capture: { sfen: "9/9/9/9/3p5/4p4/5p3/9/4S4 b - 1", from: "5i", par: 4, praise: "斜め前に進める銀なら、斜めに並んだ駒もきれいに取れるよ！", proverb: "silver-zigzag" },
+          quiz: { question: "銀が動けないのはどこ？", options: ["真横", "斜め後ろ", "真正面"], answer: 0, explanation: "銀は真横と真後ろだけ動けないよ！" },
         }),
         pieceLesson("v1-gold", {
           entryId: "gold", sfen: "k8/9/9/9/9/9/9/4G4/8K b - 1", from: "5h", target: "3g", maxMoves: 2, targetLabel: "3七",
-          praise: "金は横にも動ける。横と斜めを組み合わせて3七に着いたね！",
-          capture: { sfen: "9/9/9/9/9/9/1pp6/3p5/4G4 b - 1", from: "5i", par: 3, praise: "金は横にも斜め前にも動けるから、小回りがきくね！" },
-          quiz: { question: "金が動けないのはどこ？", options: ["真横", "斜め後ろ", "真後ろ"], answer: 1, explanation: "金は斜め後ろにだけは動けないよ。" },
+          praise: "金は横にも強い！ 横と斜めでうまく3七に着いたね。",
+          capture: { sfen: "9/9/9/9/9/9/1pp6/3p5/4G4 b - 1", from: "5i", par: 3, praise: "金は横にも斜め前にも動けて、小回りがきくね！" },
+          quiz: { question: "金が動けないのはどこ？", options: ["真横", "斜め後ろ", "真後ろ"], answer: 1, explanation: "金は斜め後ろ2つにだけ動けないよ。" },
         }),
         pieceLesson("v1-bishop", {
           entryId: "bishop", sfen: "k8/9/9/9/9/9/9/1B7/8K b - 1", from: "8h", target: "4d", maxMoves: 1, targetLabel: "4四",
-          praise: "角は斜めならどこまでも。1手で盤の反対側まで届くね！",
-          capture: { sfen: "9/3p5/9/5p3/9/9/9/1B7/9 b - 1", from: "8h", par: 2, praise: "角は斜めに遠くまで利く。離れた駒も一気に取れたね！" },
-          quiz: { question: "角はどう動くかな？", options: ["縦と横にどこまでも", "斜めにどこまでも", "周りに1マス"], answer: 1, explanation: "角は斜めにどこまでも進めるよ！" },
+          praise: "角は斜めならどこまでも！ 1手で盤の反対まで届くよ。",
+          capture: { sfen: "9/3p5/9/5p3/9/9/9/1B7/9 b - 1", from: "8h", par: 2, praise: "角の長い利きで、遠くの駒も一気に取れたね！" },
+          quiz: { question: "角はどう動くかな？", options: ["縦と横にどこまでも", "斜めにどこまでも", "周りに1マス"], answer: 1, explanation: "そう、角は斜めにどこまでも進めるよ！" },
         }),
         pieceLesson("v1-rook", {
           entryId: "rook", sfen: "k8/9/9/9/9/9/9/7R1/8K b - 1", from: "2h", target: "5e", maxMoves: 2, targetLabel: "5五",
-          praise: "飛車は縦と横にどこまでも。曲がり角で向きを変えて5五に着いたね！",
-          capture: { sfen: "9/9/2p4p1/9/9/9/9/2s4R1/9 b - 1", from: "2h", par: 3, praise: "飛車は縦横に遠くまで利く、いちばん強い駒だよ！" },
-          quiz: { question: "飛車はどう動くかな？", options: ["縦と横にどこまでも", "斜めにどこまでも", "前に1マス"], answer: 0, explanation: "飛車は縦と横にどこまでも進めるよ！" },
+          praise: "飛車は縦横どこまでも！ 向きを変えて5五に到着！",
+          capture: { sfen: "9/9/2p4p1/9/9/9/9/2s4R1/9 b - 1", from: "2h", par: 3, praise: "縦横に遠くまで利く飛車は、いちばん強い駒だよ！" },
+          quiz: { question: "飛車はどう動くかな？", options: ["縦と横にどこまでも", "斜めにどこまでも", "前に1マス"], answer: 0, explanation: "飛車は縦と横にどこまでも動けるよ！" },
         }),
         pieceLesson("v1-king", {
           entryId: "king", sfen: "k8/9/9/9/9/9/9/9/4K4 b - 1", from: "5i", target: "5g", maxMoves: 2, targetLabel: "5七",
           praise: "玉は周りに1マスずつ。2手で5七に着いたね！",
           moveProverb: "avoid-idle-king",
-          capture: { sfen: "9/9/9/9/9/9/6p2/5p3/4K4 b - 1", from: "5i", par: 2, praise: "玉も駒を取れるよ。でも、取られない場所だけに動けるんだ！" },
-          quiz: { question: "玉が取られたらどうなる？", options: ["引き分け", "そのまま続ける", "負け"], answer: 2, explanation: "玉を取られたら（詰まされたら）負けだよ。" },
+          capture: { sfen: "9/9/9/9/9/9/6p2/5p3/4K4 b - 1", from: "5i", par: 2, praise: "玉だって駒を取れるよ！ ただ、取られないマスにしか行けないんだ。" },
+          quiz: { question: "玉を取られたらどうなる？", options: ["引き分け", "そのまま続ける", "負け"], answer: 2, explanation: "玉が取られたら（詰まされたら）負けだよ。" },
         }),
         {
           id: "v1-promotion",
           title: "駒が成る",
           summary: "敵陣に入って駒を成れる",
           steps: [
-            { type: "explain", sfen: "k8/9/9/9/9/9/9/9/8K b - 1", marks: ENEMY_CAMP.filter((usi) => usi !== "9a").map((usi) => [usi, "reach"]), speech: "相手側の3段（敵陣）に駒が入ったり、敵陣の中で動いたりすると「成る」ことができるよ。" },
-            { type: "find-move", sfen: "k8/9/9/5S3/9/9/9/9/8K b - 1", answers: ["4d4c+"], marks: [["4c", "key"]], speech: "銀を4三へ進めて成ってみよう！ 成るか聞かれたら「成」を選んでね。", praise: "成銀は金と同じ動き。横にも動けるようになったよ！" },
-            { type: "explain", sfen: "k8/9/5+S3/9/9/9/9/9/8K b - 1", pieceSquare: "4c", speech: "成銀は、金と同じ動きになったよ！ 駒を裏返すと、動きが変わるんだ。" },
+            { type: "explain", sfen: "k8/9/9/9/9/9/9/9/8K b - 1", marks: ENEMY_CAMP.filter((usi) => usi !== "9a").map((usi) => [usi, "reach"]), speech: "奥の3段が「敵陣」！ ここに入ったり中で動いたりすると、駒が「成る」ことができるよ。" },
+            { type: "find-move", sfen: "k8/9/9/5S3/9/9/9/9/8K b - 1", answers: ["4d4c+"], marks: [["4c", "key"]], speech: "銀を4三へ進めて成ってみよう！ 聞かれたら「成」を選んでね。", praise: "成銀は金と同じ動き！ 横にも動けるようになったよ。" },
+            { type: "explain", sfen: "k8/9/5+S3/9/9/9/9/9/8K b - 1", pieceSquare: "4c", speech: "ほら、成銀は金と同じ動きだね！ 駒を裏返すとパワーアップするよ。" },
             {
               type: "capture", sfen: "9/5pp2/4p4/4P4/9/9/9/9/9 b - 1", from: "5d", par: 3,
-              speech: "駒取りゲーム！ 歩だけで相手の駒を全部取ろう。5三で歩を取ったら成って「と金」にしよう。と金は金と同じ動きだよ！",
-              praise: "と金は金と同じ動き。成ると、歩でも斜めや横の駒を取れるんだ！",
+              speech: "駒取りゲーム！ 歩だけで全部取ろう。5三で取って「と金」に成ると、金と同じ動きになるよ！",
+              praise: "と金は金と同じ動き！ 歩でも成れば斜めや横の駒が取れるよ。",
               proverb: "tokin-on-53",
             },
-            { type: "choose", question: "成れない駒はどれかな？", options: ["銀", "金", "歩"], answer: 1, explanation: "金と玉は成れないよ。" },
+            { type: "choose", question: "成れない駒はどれかな？", options: ["銀", "金", "歩"], answer: 1, explanation: "金と玉だけは成れないよ！" },
           ],
         },
         {
@@ -344,16 +344,16 @@ const VOLUME_1 = {
           title: "持ち駒を打とう",
           summary: "取った駒を打てる",
           steps: [
-            { type: "explain", sfen: "k8/9/9/4g4/4S4/9/9/9/8K b - 1", marks: [["5d", "target"]], speech: "相手の駒を取ると、その駒は自分の「持ち駒」になるよ。" },
-            { type: "find-move", sfen: "k8/9/9/4g4/4S4/9/9/9/8K b - 1", answers: ["5e5d"], speech: "銀で5四の金を取ってみよう！", praise: "金を取ったよ！ 駒台に乗った金は、もう自分の駒なんだ。" },
-            { type: "find-move", sfen: "k8/9/9/4S4/9/9/9/9/8K b G 1", anyDropOf: "G", speech: "持ち駒の金を、好きな空きマスに打ってみよう！ 駒台の金を選んでから、打つマスを選ぶよ。", praise: "持ち駒は、空いているマスならどこにでも打てるよ！" },
+            { type: "explain", sfen: "k8/9/9/4g4/4S4/9/9/9/8K b - 1", marks: [["5d", "target"]], speech: "相手の駒を取ると、自分の「持ち駒」になって味方にできるよ！" },
+            { type: "find-move", sfen: "k8/9/9/4g4/4S4/9/9/9/8K b - 1", answers: ["5e5d"], speech: "銀で5四の金を取ってみよう！", praise: "金ゲット！ 駒台に乗った金は、もうあなたの味方だよ。" },
+            { type: "find-move", sfen: "k8/9/9/4S4/9/9/9/9/8K b G 1", anyDropOf: "G", speech: "持ち駒の金を好きな空きマスに打ってみよう！ 駒台の金を選んでからマスを選ぶよ。", praise: "持ち駒は、空きマスならどこへでも打てるんだ！" },
             {
               type: "find-move", sfen: TESUJI["drop-major-far"].sfen, answers: ["R*5e", "R*5f", "R*5g", "R*5h"], marks: [["5a", "target"]],
-              speech: "持ち駒の飛車を、5筋の玉から離れたマスに打って、玉をねらおう！",
-              praise: "離して打てば、玉が近づいても飛車は取られないね！",
+              speech: "持ち駒の飛車を5筋の玉から離れたマスに打って、玉をねらおう！",
+              praise: "離して打てば、玉が寄ってきても飛車は取られないね！",
               proverb: "drop-major-far",
             },
-            { type: "choose", question: "持ち駒を打てないマスはどれ？", options: ["駒があるマス", "空いているマス"], answer: 0, explanation: "持ち駒は、空いているマスにだけ打てるよ。" },
+            { type: "choose", question: "持ち駒を打てないのはどっちのマス？", options: ["駒があるマス", "空いているマス"], answer: 0, explanation: "持ち駒は空いているマスにしか打てないよ。" },
           ],
         },
         {
@@ -361,11 +361,11 @@ const VOLUME_1 = {
           title: "反則に気をつけよう",
           summary: "やってはいけない手がわかる",
           steps: [
-            { type: "explain", sfen: "k8/9/9/9/9/9/4P4/9/8K b P 1", marks: ["5a", "5b", "5c", "5d", "5e", "5f", "5h", "5i"].map((usi) => [usi, "target"]), speech: "自分の歩がある筋に、もう1枚歩を打つ「二歩」は反則だよ。この盤面だと、5筋には歩を打てないんだ。" },
-            { type: "find-move", sfen: "k8/9/9/9/9/9/4P4/9/8K b P 1", anyDropOf: "P", speech: "二歩にならないマスに、持ち駒の歩を打ってみよう！ 5筋に打とうとしても、打てないよ。", praise: "5筋をよけて打てたね。二歩はうっかりやりやすい反則だよ！" },
-            { type: "explain", sfen: "k8/9/9/9/9/9/9/9/8K b P 1", marks: RANK_1.filter((usi) => usi !== "9a").map((usi) => [usi, "target"]), speech: "一段目に歩や香を打つと、もう前に進めないから反則。桂は一段目と二段目に打てないよ。" },
-            { type: "explain", sfen: "4k4/9/4G4/9/9/9/9/9/8K b P 1", marks: [["5b", "target"]], speech: "歩を打って玉を詰ませる「打ち歩詰め」も反則。盤にある歩を突いて詰ませるのはOKだよ。" },
-            { type: "choose", question: "反則ではないのはどれ？", options: ["二歩", "盤の歩を突いて詰ませる", "打ち歩詰め"], answer: 1, explanation: "盤にある歩を突いて詰ませるのは反則じゃないよ！" },
+            { type: "explain", sfen: "k8/9/9/9/9/9/4P4/9/8K b P 1", marks: ["5a", "5b", "5c", "5d", "5e", "5f", "5h", "5i"].map((usi) => [usi, "target"]), speech: "自分の歩がある筋にもう1枚歩を打つ「二歩」は反則！ この盤だと5筋には打てないよ。" },
+            { type: "find-move", sfen: "k8/9/9/9/9/9/4P4/9/8K b P 1", anyDropOf: "P", speech: "二歩にならないマスに歩を打ってみよう！ 5筋は選べないよ。", praise: "5筋を避けて打てたね！ 二歩はうっかりやりやすいから気をつけよう。" },
+            { type: "explain", sfen: "k8/9/9/9/9/9/9/9/8K b P 1", marks: RANK_1.filter((usi) => usi !== "9a").map((usi) => [usi, "target"]), speech: "行き先がなくなる一段目に歩や香は打てないよ。桂は一段目と二段目が反則だね。" },
+            { type: "explain", sfen: "4k4/9/4G4/9/9/9/9/9/8K b P 1", marks: [["5b", "target"]], speech: "持ち駒の歩を打って詰ませる「打ち歩詰め」も反則。盤の歩を突いて詰ませるのはOKだよ！" },
+            { type: "choose", question: "反則じゃないのはどれ？", options: ["二歩", "盤の歩を突いて詰ませる", "打ち歩詰め"], answer: 1, explanation: "盤の歩を突いて詰ませるならOK！ 反則じゃないよ。" },
           ],
         },
         bossLesson("v1-c2-boss", {
@@ -375,18 +375,18 @@ const VOLUME_1 = {
           steps: [
             {
               type: "capture", sfen: "9/9/9/9/4p4/5p3/6p2/5s3/4S4 b - 1", from: "5i", par: 4,
-              speech: "銀だけで、相手の駒を全部取ろう！ 斜めに進むのがコツだよ。",
-              praise: "銀の斜めの動きを使いこなせたね！",
+              speech: "銀だけで全部取ろう！ 斜めに動くのがコツだよ。",
+              praise: "銀の斜めステップ、ばっちり使いこなせたね！",
             },
             {
               type: "capture", sfen: "9/9/1p7/9/2p6/9/3p5/9/4N4 b - 1", from: "5i", par: 3,
-              speech: "こんどは桂馬！ 跳ねる先を考えて、全部取ろう。",
-              praise: "桂馬は前にしか跳べないから、取る順番が大事。うまく回れたね！",
+              speech: "次は桂馬！ 跳ねる先を読んで全部取ろう。",
+              praise: "桂馬は前にしか跳べないから順番がカギ。きれいに回れたね！",
             },
-            { type: "choose", question: "斜めにどこまでも進めるのは？", options: ["飛車", "角", "香車"], answer: 1, explanation: "角は斜めにどこまでも。飛車は縦と横、香車は前にどこまでもだよ。" },
-            { type: "find-move", sfen: "k8/9/9/7P1/9/9/9/9/8K b - 1", answers: ["2d2c+"], marks: [["2c", "key"]], speech: "歩を2三へ進めて、成ってみよう！", praise: "と金のできあがり！ 歩が金と同じ強さになったよ。" },
-            { type: "choose", sfen: "k8/9/9/9/9/9/2P6/9/8K b P 1", question: "持ち駒の歩を打つと反則になるのは、どの筋？", options: ["5筋", "7筋", "3筋"], answer: 1, explanation: "7筋にはもう7七の歩があるから、7筋に打つと二歩になるよ。" },
-            { type: "choose", question: "【前の章から】将棋で、先に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "先に指すほうが「先手」だよ。" },
+            { type: "choose", question: "斜めにどこまでも動けるのは？", options: ["飛車", "角", "香車"], answer: 1, explanation: "角が斜め、飛車が縦横、香車は前だけだよ！" },
+            { type: "find-move", sfen: "k8/9/9/7P1/9/9/9/9/8K b - 1", answers: ["2d2c+"], marks: [["2c", "key"]], speech: "歩を2三へ進めて成ってみよう！", praise: "と金のできあがり！ 歩が一気に金と同じ強さになったよ。" },
+            { type: "choose", sfen: "k8/9/9/9/9/9/2P6/9/8K b P 1", question: "歩を打つと反則になるのはどの筋？", options: ["5筋", "7筋", "3筋"], answer: 1, explanation: "7七にもう自分の歩があるから、7筋に打つと二歩だよ。" },
+            { type: "choose", question: "【前の章から】先に指すのはどっち？", options: ["後手", "先手"], answer: 1, explanation: "先に指すのが「先手」だよ！" },
           ],
         }),
       ],
@@ -427,21 +427,21 @@ function castleCompareView(lens, label, sfen) {
   const insight = castleInsight(sfen);
   if (lens === "escape") {
     const worst = insight.worst;
-    if (!worst) return { label, sfen, count: null, speech: `${label}には、王手できる手がないよ。` };
+    if (!worst) return { label, sfen, count: null, speech: `${label}には王手がかからないよ！` };
     const count = insight.escapes;
     const tail = count === 0
-      ? (insight.blocked ? "味方の駒が逃げ道をふさいでいるね。" : "逃げ道がないんだ。")
-      : "いちばん厳しい王手でも、逃げ道があるんだ。";
-    const where = count === 0 ? `${label}の玉は、逃げられるマスがない（0）。` : `${label}の玉は、逃げられるマスが${count}つ（緑）。`;
+      ? (insight.blocked ? "味方の駒が逃げ道をふさいじゃってるよ。" : "もう逃げ道がないね。")
+      : "厳しい王手でも逃げ道が残るよ！";
+    const where = count === 0 ? `${label}の玉は逃げ道ゼロ（0）。` : `${label}の玉は逃げ道が${count}つ（緑）。`;
     return { label, sfen: worst.sfen, escapeMap: "white", count, speech: `${worst.label}と王手！ ${where}${tail}` };
   }
   if (lens === "holes") {
     const count = insight.holes.length;
     const speech = count
-      ? `取られずに王手できるマス（赤）が${count}つ。${label}は、ここから攻めこまれるよ。`
+      ? `取られずに王手できるマス（赤）が${count}つ。${label}はここから攻め込まれるよ。`
       : insight.checks.length
-        ? `${label}には、取られずに王手できるマスがない。駒を打っても、守りの駒に取られちゃうんだ。`
-        : `${label}には、王手できるマスがないよ。`;
+        ? `${label}には取られずに王手できるマスがないよ。打っても守りの駒に取られちゃうんだ。`
+        : `${label}には王手できるマスがないよ！`;
     return { label, sfen, marks: insight.holes.map((square) => [square, "target"]), count, speech };
   }
   const { board } = parseSfenState(sfen);
@@ -449,7 +449,7 @@ function castleCompareView(lens, label, sfen) {
   const hanging = insight.loose.some((square) => isPieceLoose(board, square));
   const speech = count
     ? `だれにも守られていない駒（赤）が${count}枚。${hanging ? "タダで取られちゃう。" : "ねらわれたら取られちゃう。"}`
-    : `${label}は、金・銀・玉が青い矢印のように守り合っている。1枚取られても、すぐ取り返せるよ。`;
+    : `${label}は金・銀・玉が青い矢印で守り合ってるよ！ 1枚取られてもすぐ取り返せるね。`;
   return { label, sfen, marks: insight.loose.map((square) => [square, "target"]), arrows: insight.links.map(([from, to]) => `${from}${to}`), count, speech };
 }
 
@@ -515,7 +515,7 @@ const JUDGE_CONTROL = controlCount(sfenAfter(STANDARD_SFEN, JUDGE_MOVES));
 const VOLUME_2 = {
   id: "v2",
   title: "一局の流れをつかもう",
-  description: "先を読む力と、玉のつかまえ方を身につけよう！",
+  description: "先を読む力と玉のつかまえ方、いっしょに身につけよう！",
   chapters: [
     {
       id: "v2-c1",
@@ -529,21 +529,21 @@ const VOLUME_2 = {
           steps: [
             {
               type: "explain", sfen: KIKI_SFEN, kiki: "both",
-              speech: "駒が動けるマスを「利き」というよ。青い数字は君の駒、赤い数字は相手の駒が、そのマスを何枚で見張っているかなんだ。",
+              speech: "駒が動けるマスが「利き」！ 青い数字はあなたの駒、赤い数字は相手の駒が見張る数だよ。",
             },
             {
               type: "find-move", sfen: KIKI_SFEN, answers: ["5e4f", "5e6f"], kiki: "both", danger: true, refute: true,
-              speech: "銀を、相手の利き（赤い数字）がないマスへ動かそう！ 赤い輪のマスは、動かすと取られちゃうよ。",
-              praise: "赤い数字のないマスなら、取られないね。動かす前に、相手の利きを見るのが大事だよ！",
+              speech: "銀を赤い数字がないマスへ動かそう！ 赤い輪のマスに行くと取られちゃうよ。",
+              praise: "赤い数字がないマスなら安全！ 動かす前に相手の利きを見るのが大事だよ。",
             },
             {
               type: "find-move", sfen: "k8/9/7p1/7g1/9/9/9/3s3R1/8K b - 1", answers: ["2h6h"], kiki: "both", refute: true,
-              speech: "取れる駒が2つあるよ。赤い数字がない、ただの駒のほうを取ろう！",
-              praise: "6八の銀には、相手の利きがない。だから取り返されずに＋5！",
+              speech: "取れる駒が2つあるよ。赤い数字がない、タダの駒を取ろう！",
+              praise: "6八の銀には相手の利きがないよ！ 取り返されずに＋5ゲット！",
             },
             {
               type: "explain", sfen: KIKI_SFEN, kiki: "both", tool: "kiki-glasses",
-              speech: "利きメガネを手に入れた！ 見出しのメガネのボタンを押すと、どのレッスンでも利きが見えるよ。困ったら、かけてみてね。",
+              speech: "利きメガネを手に入れたよ！ 上のメガネボタンを押すと、いつでも利きが見えるんだ。",
             },
           ],
         },
@@ -552,18 +552,18 @@ const VOLUME_2 = {
           title: "ただで取れる駒",
           summary: "タダの駒を見つけて取れる",
           steps: [
-            { type: "explain", sfen: "k8/9/9/7s1/9/9/9/7R1/8K b - 1", marks: [["2d", "target"]], kiki: "both", speech: "2四の銀には、相手の利き（赤い数字）がないね。どの駒にも守られていない駒は「ただ」で取れるんだ。" },
-            { type: "find-move", sfen: "k8/9/9/7s1/9/9/9/7R1/8K b - 1", answers: ["2h2d"], speech: "飛車で2四の銀を取ってみよう！", praise: "守られていない銀を、ただで取れたね。＋5！" },
-            { type: "explain", sfen: "k8/9/7p1/7s1/9/9/9/7R1/8K b - 1", marks: [["2c", "target"], ["2d", "target"]], kiki: "both", speech: "でも、こんどは2三に歩がいるよ。2四に赤い数字が出たね。銀を取ると、歩で飛車を取り返されちゃうんだ。" },
+            { type: "explain", sfen: "k8/9/9/7s1/9/9/9/7R1/8K b - 1", marks: [["2d", "target"]], kiki: "both", speech: "2四の銀は赤い数字がないね。誰にも守られていない駒は「ただ」で取れるよ！" },
+            { type: "find-move", sfen: "k8/9/9/7s1/9/9/9/7R1/8K b - 1", answers: ["2h2d"], speech: "飛車で2四の銀を取ってみよう！", praise: "守りのない銀をタダ取り！ ＋5だね！" },
+            { type: "explain", sfen: "k8/9/7p1/7s1/9/9/9/7R1/8K b - 1", marks: [["2c", "target"], ["2d", "target"]], kiki: "both", speech: "今度は2三に歩がいて、2四に赤い数字が出たね。銀を取ると歩で飛車を取り返されちゃうよ！" },
             {
               type: "find-move", sfen: "k8/9/7p1/7s1/9/9/9/7R1/8K b - 1", line: ["2h2d", "2c2d"],
-              speech: "ためしに、2四の銀を飛車で取ってみよう。そのあと何が起きるかな？",
-              praise: "銀を取って＋5、でも歩に飛車を取られて−10。合計は駒損−5だね。取る前に、取り返されないかを見よう！",
+              speech: "試しに2四の銀を飛車で取ってみよう。次に何が起きるかな？",
+              praise: "銀で＋5だけど、飛車を取られて−10で合計−5の駒損！ 取る前に取り返されないか見ようね。",
             },
             {
               type: "find-move", sfen: "k8/9/7p1/7s1/9/9/9/3g3R1/8K b - 1", answers: ["2h6h"], refute: true,
-              speech: "取れる駒が2つあるよ。取り返されない、ただの駒のほうを取ろう！",
-              praise: "6八の金は誰にも守られていないから、ただで取れる。＋6！ 取る前に「取り返されないか」を見るのが大事だよ！",
+              speech: "取れる駒が2つあるよ！ 取り返されないタダの駒のほうを取ろう。",
+              praise: "6八の金は守りゼロでタダ取り＋6！ 取る前に「取り返されないか」を見るのがカギだよ！",
             },
           ],
         },
@@ -572,18 +572,18 @@ const VOLUME_2 = {
           title: "三手の読み",
           summary: "相手の返し手まで考えて指せる",
           steps: [
-            { type: "explain", speech: "強い人は、指す前に「自分の手 → 相手の応手 → 自分の次の手」の3手を考えているよ。これを「三手の読み」というんだ。" },
-            { type: "explain", sfen: "k8/9/7p1/7s1/9/9/9/7R1/8K b - 1", marks: [["2d", "target"]], speech: "2四の銀を取る（自分）→ 歩に取り返される（相手）→ 飛車を損した（自分）。3手読めば、取ってはいけないね。" },
-            { type: "choose", question: "三手の読みで考える順番は？", options: ["自分 → 自分 → 自分", "自分 → 相手 → 自分", "相手 → 相手 → 自分"], answer: 1, explanation: "相手の応手まで考えるのがポイントだよ！" },
+            { type: "explain", speech: "強い人は指す前に「自分 → 相手 → 自分」の3手を考えるよ。これが「三手の読み」！" },
+            { type: "explain", sfen: "k8/9/7p1/7s1/9/9/9/7R1/8K b - 1", marks: [["2d", "target"]], speech: "2四の銀を取る（自分）→ 歩で取り返される（相手）→ 飛車損（自分）。3手読めばやめられるね！" },
+            { type: "choose", question: "三手の読みで考える順番は？", options: ["自分 → 自分 → 自分", "自分 → 相手 → 自分", "相手 → 相手 → 自分"], answer: 1, explanation: "そう、相手の応手まで読むのがポイントだよ！" },
             {
               type: "find-move", sfen: "k8/9/7p1/7g1/7S1/9/9/7R1/8K b - 1", line: ["2e2d", "2c2d", "2h2d"], kiki: "both", refute: true,
-              speech: "2四の金は歩に守られている（赤い数字1）。でも君は銀と飛車の2枚で攻めている（青い数字2）。安い銀から取ってみよう！",
-              praise: "銀で金を取って＋6、歩に取られて−5、飛車で歩を取って＋1。合計＋2の駒得！ 利きの数が多いほうが、取り合いに勝つんだ。",
+              speech: "2四の金は赤い数字1、でもあなたは銀と飛車で青い数字2！ 安い銀から取ってみよう！",
+              praise: "金＋6、銀−5、歩＋1で合計＋2の駒得！ 利きの数が多いほうが取り合いに勝つんだ。",
             },
             {
               type: "find-move", sfen: "8k/5s3/4g4/9/9/9/9/1b2R4/8K b - 1", answers: ["5h8h"], kiki: "both", refute: true,
-              speech: "三手の読みで考えよう。5三の金を取ると、4二の銀に取り返されるね。取り返されないのはどっち？",
-              praise: "8八の角は守られていないから、ただ。三手の読みで、損をしない手を選べたね！",
+              speech: "三手の読みでいこう！ 5三の金は4二の銀に取り返されるよ。取り返されないのはどっち？",
+              praise: "8八の角は守りなしのタダ！ 三手の読みで、損しない手を選べたね！",
             },
           ],
         },
@@ -592,16 +592,16 @@ const VOLUME_2 = {
           title: "両取りをかけよう",
           summary: "両取りで駒得できる",
           steps: [
-            { type: "explain", sfen: TESUJI["knight-fork"].sfen, marks: TESUJI["knight-fork"].marks, speech: "1つの駒で2枚の駒を同時にねらう手を「両取り」というよ。相手はどちらか1枚しか守れないんだ。" },
+            { type: "explain", sfen: TESUJI["knight-fork"].sfen, marks: TESUJI["knight-fork"].marks, speech: "1枚で2枚の駒を同時にねらうのが「両取り」！ 相手は片方しか守れないよ。" },
             {
               type: "find-move", sfen: FORK_KNIGHT_SFEN, answers: ["4e5c"], untilGain: 6, refute: true, proverb: "knight-fork",
-              speech: "桂馬を成らずに跳ねて、飛車と金の両取りをかけよう！ 相手が1枚逃がしたら、残ったほうを取って駒得まで指そう。",
-              praise: "相手は飛車を逃がしたけど、金はもう守れない。両取りは、かけたあと取りきるまでが手筋だよ！",
+              speech: "桂馬を成らずに跳ねて飛車と金の両取り！ 1枚逃げたら残りを取って駒得しよう。",
+              praise: "飛車は逃げたけど金は守れないね！ 両取りは取りきるまでがセットだよ。",
             },
             {
               type: "find-move", sfen: FORK_SILVER_SFEN, answers: ["6e5d"], untilGain: 1, refute: true,
-              speech: "こんどは銀で両取り！ 銀は斜め前に2つ利くよ。飛車と金を同時にねらって、駒得まで指そう。",
-              praise: "相手は飛車で金を守ったけど、金を取って、銀を取り返されても金と銀の交換で1点の得。両取りは、相手がうまく受けても得になるんだ！",
+              speech: "今度は銀で両取り！ 斜め前2つに利くよ。飛車と金を同時にねらって駒得しよう。",
+              praise: "飛車で金を守られても、金と銀の交換で1点得！ 両取りはうまく受けられても得するんだよ。",
             },
           ],
         },
@@ -610,18 +610,18 @@ const VOLUME_2 = {
           title: "駒の価値を知ろう",
           summary: "得な取り方を選べる",
           steps: [
-            { type: "explain", speech: "「＋6」みたいな数字が、駒の値段！ 歩1・香3・桂4・銀5・金6・角8・飛車10。高い駒を取るのが「駒得」だよ。" },
+            { type: "explain", speech: "「＋6」が駒の値段！ 歩1・香3・桂4・銀5・金6・角8・飛車10。高い駒を取るほど「駒得」だよ。" },
             {
               type: "find-move", sfen: "k8/9/9/3s1b3/4G4/9/9/9/8K b - 1", answers: ["5e4d"],
-              speech: "金で取れる駒が2つ。どっちを取るほうが得かな？",
-              praise: "角は8点、銀は5点。高いほうを取れたね！",
+              speech: "金で取れる駒が2つあるよ。どっちを取るのが得かな？",
+              praise: "角は8点、銀は5点！ 高いほうをしっかり選べたね。",
             },
             {
               type: "find-move", sfen: "k8/4g4/4r4/9/9/9/9/g3R4/8K b - 1", answers: ["5h9h"], refute: true,
-              speech: "こんどは飛車と金。高い飛車を取りたくなるけど…取り返されないかな？",
-              praise: "5三の飛車は金に守られているから、取っても取り返されて±0。守られていない金なら、まるごと＋6だね！",
+              speech: "飛車と金、どっちを取る？ 飛車に目が行くけど…取り返されないかな？",
+              praise: "5三の飛車は金が守ってて±0。守りのない金ならまるごと＋6だね！",
             },
-            { type: "choose", question: "一番価値が高いのはどれ？", options: ["銀", "飛車", "桂馬"], answer: 1, explanation: "飛車は10点。銀は5点、桂馬は4点だよ。" },
+            { type: "choose", question: "いちばん価値が高い駒はどれ？", options: ["銀", "飛車", "桂馬"], answer: 1, explanation: "飛車は10点でトップ！ 銀は5点、桂馬は4点だよ。" },
             dexStep("piece", "piece-values", { rows: 2 }),
           ],
         },
@@ -632,20 +632,20 @@ const VOLUME_2 = {
           steps: [
             {
               type: "find-move", sfen: "k8/9/5p3/5b3/9/9/9/9/2s2R2K b - 1", answers: ["4i7i"],
-              speech: "取れる駒が2つ。取り返されない、ただの駒を取ろう！",
-              praise: "7九の銀は守られていない。4四の角は4三の歩に守られているから、取ると飛車を取り返されちゃうね！",
+              speech: "取れる駒が2つあるよ。取り返されないタダの駒を取ろう！",
+              praise: "7九の銀は守りなし！ 4四の角は歩が守ってるから取ると飛車損だね。",
             },
             {
               type: "find-move", sfen: "k8/9/3g1r3/9/4PS3/9/9/8L/7GK b - 1", answers: ["4e5d"], untilGain: 1, refute: true,
-              speech: "銀で両取りをかけて、駒得まで指そう！",
-              praise: "金と飛車の両取り！ 相手は金で銀を取ったけど、5五の歩で取り返して、金と銀の交換で得をしたね。",
+              speech: "銀で両取りをかけて、駒得するまで指そう！",
+              praise: "金と飛車の両取り！ 金で取られても歩で取り返して、金銀交換の駒得だね。",
             },
-            { type: "choose", question: "金（6点）を取って、銀（5点）を取られたら？", options: ["駒得", "駒損", "同じ"], answer: 0, explanation: "6点もらって5点渡したから、1点の駒得だね。" },
-            { type: "choose", question: "三手の読みの2手目は、だれの手？", options: ["自分", "相手"], answer: 1, explanation: "自分 → 相手 → 自分。相手の応手を考えるのが2手目だよ。" },
+            { type: "choose", question: "金（6点）を取って銀（5点）を取られたら？", options: ["駒得", "駒損", "同じ"], answer: 0, explanation: "6点もらって5点渡したから、1点の駒得だよ！" },
+            { type: "choose", question: "三手の読みの2手目はだれの手？", options: ["自分", "相手"], answer: 1, explanation: "自分 → 相手 → 自分！ 2手目は相手の応手だね。" },
             {
               type: "capture", sfen: "9/9/1p5p1/9/9/1s7/9/7R1/9 b - 1", from: "2h", par: 3,
               speech: "【前の巻から】駒取りゲーム！ 飛車だけで全部取ろう。",
-              praise: "飛車の縦横の動き、ばっちりだね！",
+              praise: "飛車の縦横ダッシュ、ばっちりだね！",
             },
           ],
         }),
@@ -660,29 +660,29 @@ const VOLUME_2 = {
           title: "序盤の駒組みを観戦しよう",
           summary: "囲ってから戦いを始める",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "強い人（先手）と、おぼえたての人（後手）の対局を観戦しよう！ 戦いの前の駒組みに注目してね。" },
-            watchReplay(G1, 0, 26, "「次の手」を押して、1手ずつ進めてみよう。戻ることもできるよ。", {
-              1: "▲7六歩。まずは角道を開けて、角が働けるようにしたよ。",
-              3: "▲2六歩。飛車の前の歩を突いて、飛車で攻める準備をしたよ。",
-              4: "△4四歩。後手は角道を止めたね。振り飛車によくある指し方だよ。",
-              5: "▲2五歩。さらに飛車先の歩を伸ばしたよ。",
-              6: "△3三角。後手は角で2筋を守ったね。",
-              7: "▲4八銀。銀を上がって、攻めにも守りにも使える準備だよ。",
-              8: "△4二飛。後手は飛車を4筋に振ったよ。「四間飛車」だね。",
-              11: "▲6八玉。先手は玉を左へ動かし始めたよ。戦いの前に、玉を飛車から遠ざけて囲うんだ。",
-              17: "▲7八玉。玉が7八に入ったよ。",
-              18: "△2二銀。後手の玉は左の7二にいるのに、金と銀が右に残っていて、玉を守れていないよ。",
-              19: "▲5八金。金を玉のそばに寄せたよ。玉を7八、金を5八と6九に置いたこの形が「舟囲い」なんだ。",
-              23: "▲3八飛。飛車を3筋へ回したよ。3筋の歩をぶつけて攻めるための作戦なんだ。",
-              25: "▲5七銀。銀も5七に上がって、囲いと攻めの形がととのったね。",
+            { type: "explain", sfen: STANDARD_SFEN, speech: "強い人（先手）と入門者（後手）の対局を観戦しよう！ 戦う前の駒組みに注目だよ。" },
+            watchReplay(G1, 0, 26, "「次の手」で1手ずつ進めてみよう。戻って見直すこともできるよ！", {
+              1: "▲7六歩。まず角道を開けて、角が動けるようにしたね。",
+              3: "▲2六歩。飛車の前の歩を伸ばして、攻めの準備スタート！",
+              4: "△4四歩。後手は角道を止めたよ。振り飛車でよく見る形だね。",
+              5: "▲2五歩。飛車先の歩をさらにぐいっと伸ばしたよ。",
+              6: "△3三角。角を上がって2筋を受けたね。",
+              7: "▲4八銀。攻めにも守りにも使えるように銀を上がったよ。",
+              8: "△4二飛。飛車を4筋へ振ったよ！「四間飛車」だね。",
+              11: "▲6八玉。戦う前に、飛車から離して玉を左へ囲い始めたよ。",
+              17: "▲7八玉。玉が7八にすっぽり収まったね。",
+              18: "△2二銀。後手玉は7二なのに金銀が右に残ってて、玉の守りが薄いよ。",
+              19: "▲5八金。金を玉のそばへ！ 7八玉と5八・6九金のこの形が「舟囲い」だよ。",
+              23: "▲3八飛。飛車を3筋へ回したね。ここから歩をぶつけて攻める狙いだよ。",
+              25: "▲5七銀。銀も5七に上がって、囲いと攻めの形がばっちり整ったね！",
             }),
-            watchQuestion(G1, 26, "駒組みを終えた先手は、ここで3筋の歩を3五へ突いて戦いを始めたよ。指してみよう！"),
-            watchReplay(G1, 27, 30, "歩をぶつけて戦いを始めることを「開戦」というよ。続きを見てみよう。", {
-              28: "△5四歩。ここは△3五歩と、ぶつかった歩を取るのが自然だったよ。",
-              29: "▲3四歩。先手は歩を取り込んで、3三の角に当てたよ。3筋の歩が敵陣にせまってきた！",
-              30: "△5一角。後手は角を逃がしたけれど、先手の攻めが一歩リードしたね。",
+            watchQuestion(G1, 26, "駒組みが終わった先手は、3筋の歩を3五へ突いて開戦！ 指してみよう！"),
+            watchReplay(G1, 27, 30, "歩をぶつけて戦いを始めるのが「開戦」だよ。続きを見てみよう！", {
+              28: "△5四歩。ここは△3五歩と歩を取るのが自然だったね。",
+              29: "▲3四歩。歩を取り込んで3三の角を直撃！ 3筋の攻めが迫ってきたよ。",
+              30: "△5一角。角は逃げたけど、先手の攻めが一歩リードしたね！",
             }),
-            { type: "choose", question: "先手が戦いを始める前にやったことは？", options: ["玉を囲った", "すぐに飛車を成り込んだ", "角を交換した"], answer: 0, explanation: "強い人は、戦いを始める前に玉を囲うんだ。囲ってから攻めると、安心して戦えるよ。" },
+            { type: "choose", question: "先手が戦いを始める前にしたのは？", options: ["玉を囲った", "すぐに飛車を成り込んだ", "角を交換した"], answer: 0, explanation: "強い人はまず玉を囲うよ！ 囲ってからなら安心して攻められるんだ。" },
           ],
         },
         {
@@ -690,32 +690,32 @@ const VOLUME_2 = {
           title: "終盤の寄せを観戦しよう",
           summary: "と金で玉をつつみこむ",
           steps: [
-            watchReplay(G1, 30, 44, "さっきの対局の続きだよ。先手が玉をどうやって寄せていくか見ていこう！", {
-              31: "▲5五歩。3筋に続いて、5筋でも歩をぶつけたよ。",
-              35: "▲5五銀。銀で歩を取り返して、銀が前に出てきたね。",
-              37: "▲3六飛。飛車を3六へ浮いて、横にも利かせたよ。",
-              41: "▲3七桂。桂馬も攻めに加わったよ。飛車・角・銀・桂がそろうと攻めが強くなる。「攻めは飛角銀桂」だね。",
-              43: "▲4五歩。4筋の歩も伸ばして、と金を作るねらいだよ。",
-              44: "△1三銀。後手は端の銀を動かしたけれど、守りには役立たない手だよ。ここは5筋を守るべきだった。",
+            watchReplay(G1, 30, 44, "さっきの対局の続きだよ！ 先手がどうやって玉を寄せるか見てみよう。", {
+              31: "▲5五歩。3筋に続いて、5筋でも歩をぶつけたね。",
+              35: "▲5五銀。銀で取り返して、ぐいっと前へ出たよ！",
+              37: "▲3六飛。飛車を3六に浮いて、横にも利かせたね。",
+              41: "▲3七桂。桂馬も参戦！ 飛角銀桂がそろうと強い「攻めは飛角銀桂」だよ。",
+              43: "▲4五歩。4筋も伸ばして、と金を作る狙いだね。",
+              44: "△1三銀。端の銀は守りに働かないよ。ここは5筋を受けておきたかったね。",
             }),
-            watchQuestion(G1, 44, "後手が守らなかった5筋に、先手は持ち駒の歩を打ったよ。5四に歩を打って、次の5三歩成をねらおう！"),
-            watchReplay(G1, 45, 72, "ここから、と金の攻めが始まるよ。", {
-              47: "▲4四歩。4筋の歩をもう一つ進めたよ。",
-              49: "▲4三歩成。と金ができた！ と金は金と同じ動きなのに、取られても相手には歩1枚しか渡らない。攻めにぴったりの駒だよ。",
-              51: "▲5三歩成。2枚目のと金！",
-              53: "▲3三歩成。3筋でもと金を作ったよ。",
-              55: "▲3三飛成。飛車が敵陣に入って、龍になったよ。",
-              57: "▲3六龍。龍をいったん引いて、自分の陣地にも利かせたよ。",
-              59: "▲5二と。と金が1マスずつ玉に近づいていくよ。",
-              61: "▲6二と。と金の攻めはおそく見えて、実はとても速いんだ。「と金のおそはや」という格言があるよ。",
-              65: "▲7一と。と金で角を取ったよ。",
-              67: "▲7二と。こんどは銀を取った！ 後手の玉のまわりがどんどん薄くなっていくね。",
-              69: "▲7三と。金も取ったよ。と金が玉をつつみこんでいくね。",
-              71: "▲7一角打。持ち駒の角を打って、玉の逃げ道をふさいだよ。",
-              72: "△6六歩。後手の最後の反撃。でも、先手にはもう詰みがあるよ。",
+            watchQuestion(G1, 44, "空いた5筋に持ち駒の歩を打ったよ！ 5四に打って次の5三歩成をねらおう！"),
+            watchReplay(G1, 45, 72, "ここから、と金の大進撃が始まるよ！", {
+              47: "▲4四歩。4筋の歩もぐっと進めたね。",
+              49: "▲4三歩成。と金誕生！ 金と同じ動きなのに取られても歩1枚の損だけ、頼もしい駒だよ。",
+              51: "▲5三歩成。2枚目のと金だ！",
+              53: "▲3三歩成。3筋にもと金ができたよ！",
+              55: "▲3三飛成。飛車も敵陣に成り込んで龍になったね！",
+              57: "▲3六龍。いったん龍を引いて、自陣にも利かせたよ。",
+              59: "▲5二と。と金がじわじわ玉に迫るよ。",
+              61: "▲6二と。遅く見えて実は速いのがと金。「と金のおそはや」って格言があるんだよ！",
+              65: "▲7一と。と金で角をゲット！",
+              67: "▲7二と。今度は銀も取ったよ！ 後手玉の守りがどんどん薄くなるね。",
+              69: "▲7三と。金まで取って、と金が玉を包み込んでいくよ！",
+              71: "▲7一角打。持ち駒の角で玉の逃げ道をぴたりとふさいだね。",
+              72: "△6六歩。後手の最後の反撃。でも先手にはもう詰みがあるよ！",
             }),
-            watchFinish(G1, "最後の一手！ 持ち駒の金で、後手の玉を詰ませよう！"),
-            { type: "explain", speech: "先手は囲ってから歩で戦いを始め、と金で玉をつつんで勝ったね。と金は取られても損が少ないから、どんどん作ろう！" },
+            watchFinish(G1, "トドメの一手！ 持ち駒の金で後手玉を詰ませよう！"),
+            { type: "explain", speech: "囲ってから歩で開戦し、と金で包み込んで勝利！ と金は損が少ないからどんどん作ろうね。" },
           ],
         },
       ],
@@ -729,14 +729,14 @@ const VOLUME_2 = {
           title: "王手と詰み",
           summary: "王手をかけて、防げる",
           steps: [
-            { type: "explain", sfen: "4k4/9/9/9/9/9/9/9/4R3K w - 1", marks: [["5a", "target"], ["5i", "key"]], speech: "次に玉を取ろうとする手を「王手」というよ。この盤面では、5九の飛車が王手をかけているね。" },
-            { type: "explain", speech: "王手をかけられたら、①玉が逃げる ②王手している駒を取る ③間に駒を置く（合駒）のどれかで防ぐよ。" },
-            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "どの方法でも防げない王手が「詰み」。ここまでくれば勝ちだよ！" },
-            { type: "choose", question: "王手の防ぎ方ではないのは？", options: ["玉が逃げる", "間に駒を置く", "ほかの駒を動かして知らんぷり"], answer: 2, explanation: "王手を放っておくのは反則だよ。" },
+            { type: "explain", sfen: "4k4/9/9/9/9/9/9/9/4R3K w - 1", marks: [["5a", "target"], ["5i", "key"]], speech: "次に玉を取るねらいの手が「王手」！ ここでは5九の飛車が王手してるよ。" },
+            { type: "explain", speech: "王手を防ぐのは3つ！ ①玉が逃げる ②王手の駒を取る ③間に駒を置く（合駒）だよ。" },
+            { type: "explain", sfen: "4k4/4G4/5S3/9/9/9/9/9/4K4 w - 1", marks: [["5a", "target"]], speech: "その3つのどれでも防げない王手が「詰み」！ これで勝ちだよ！" },
+            { type: "choose", question: "王手の防ぎ方じゃないのは？", options: ["玉が逃げる", "間に駒を置く", "ほかの駒を動かして知らんぷり"], answer: 2, explanation: "王手を無視するのは反則だよ！" },
             {
               type: "find-move", sfen: "4k4/9/9/9/7R1/9/9/9/8K b - 1", answers: ["2e2a+", "2e2a", "2e5e"],
-              speech: "飛車で、相手の玉に王手をかけてみよう！ 王手のかけ方は1つじゃないよ。",
-              praise: "王手！ 飛車の利きが、玉までまっすぐ通ったね。",
+              speech: "飛車で相手の玉に王手をかけてみよう！ かけ方は1つじゃないよ。",
+              praise: "王手！ 飛車の利きが玉までまっすぐ届いたね。",
             },
           ],
         },
@@ -746,7 +746,7 @@ const VOLUME_2 = {
           summary: "王手を受けて、詰まされずにすむ",
           icon: "逃",
           steps: [
-            { type: "explain", speech: "こんどは守る番！ 王手は、逃げる・取る・間に駒を打つ、のどれかで防ぐよ。逃げた先で詰まされないかも考えてね。" },
+            { type: "explain", speech: "今度は受ける番！ 逃げる・取る・合駒で王手を防ごう。逃げた先で詰まないかも見てね。" },
             problemStep("escape-from-gold"),
             problemStep("block-with-pawn"),
             problemStep("escape-twice"),
@@ -757,8 +757,8 @@ const VOLUME_2 = {
           title: "1手詰め：頭金",
           summary: "頭金で詰ませられる",
           steps: [
-            { type: "explain", sfen: TESUJI["head-gold"].sfen, marks: TESUJI["head-gold"].marks, speech: "玉の頭（真上）に金を打つ「頭金」は、詰みの基本の形だよ。" },
-            { type: "mate", sfen: TESUJI["head-gold"].sfen, solution: ["G*5b"], speech: "1手で詰ませてみよう！", praise: "頭金！ 4三の銀が金を守っているから、玉は金を取れないんだ。", proverb: "head-gold" },
+            { type: "explain", sfen: TESUJI["head-gold"].sfen, marks: TESUJI["head-gold"].marks, speech: "玉の頭（真上）に金を打つ「頭金」！ 詰みの基本中の基本だよ。" },
+            { type: "mate", sfen: TESUJI["head-gold"].sfen, solution: ["G*5b"], speech: "1手で詰ませてみよう！", praise: "頭金！ 4三の銀が守ってるから、玉は金を取れないんだよ。", proverb: "head-gold" },
           ],
         },
         {
@@ -766,8 +766,8 @@ const VOLUME_2 = {
           title: "1手詰め：桂の王手",
           summary: "桂の王手で詰ませられる",
           steps: [
-            { type: "explain", sfen: "7nk/7bp/9/9/9/9/9/9/1K7 b N 1", marks: [["1a", "target"]], speech: "桂馬の王手は、間に駒を置いて防げないよ。玉のまわりが自分の駒でふさがっていたら大チャンス！" },
-            { type: "mate", sfen: "7nk/7bp/9/9/9/9/9/9/1K7 b N 1", solution: ["N*2c"], speech: "持ち駒の桂馬で、1手で詰ませてみよう！", praise: "玉のまわりは自分の駒でいっぱい。桂の王手は間に駒を置けないから、詰みだよ！", proverb: "knight-check" },
+            { type: "explain", sfen: "7nk/7bp/9/9/9/9/9/9/1K7 b N 1", marks: [["1a", "target"]], speech: "桂馬の王手は合駒で防げないよ！ 玉の周りが自分の駒でふさがってたら大チャンス！" },
+            { type: "mate", sfen: "7nk/7bp/9/9/9/9/9/9/1K7 b N 1", solution: ["N*2c"], speech: "持ち駒の桂馬で1手詰めを決めよう！", praise: "周りが自分の駒でぎっしり！ 桂馬は合駒できないから一発で詰みだよ。", proverb: "knight-check" },
           ],
         },
         {
@@ -775,8 +775,8 @@ const VOLUME_2 = {
           title: "両王手",
           summary: "2つの王手を同時にかける",
           steps: [
-            { type: "explain", sfen: TESUJI["double-check"].sfen, marks: TESUJI["double-check"].marks, speech: "2つの駒で同時に王手をかける「両王手」は、玉が逃げるしかない強力な王手だよ。" },
-            tesujiFindStep("double-check", "桂馬を跳ねて、両王手をかけてみよう！", "桂と飛車の両王手！ 2つの王手は、間に駒を置いても防げないんだ。"),
+            { type: "explain", sfen: TESUJI["double-check"].sfen, marks: TESUJI["double-check"].marks, speech: "2枚同時に王手する「両王手」は、玉が逃げるしかなくなる強烈な手だよ！" },
+            tesujiFindStep("double-check", "桂馬を跳ねて両王手をかけてみよう！", "桂と飛車の両王手！ 2つの王手は合駒でも止められないんだ。"),
           ],
         },
         {
@@ -785,11 +785,11 @@ const VOLUME_2 = {
           summary: "1手詰めを5問解ける",
           icon: "詰",
           steps: [
-            { type: "explain", speech: "1手詰めドリル！ 将棋問題集の問題を5問解いてみよう。解いた問題は、問題集にも記録されるよ。" },
+            { type: "explain", speech: "1手詰めドリル！ 問題集から5問いくよ。解いたら問題集の記録にも残るからね！" },
             problemStep("head-gold-or-silver"),
-            problemStep("gts-2dc3c1a6911d", { speech: "後手玉を1手で詰ませてみよう！ 玉の頭に注目してね。" }),
-            problemStep("gts-0be7440e0da0", { speech: "持ち駒の桂馬で、1手で詰ませてみよう！" }),
-            problemStep("gts-1879c85bae07", { speech: "持ち駒の飛車で、1手で詰ませてみよう！ 打つ場所がポイントだよ。" }),
+            problemStep("gts-2dc3c1a6911d", { speech: "1手で詰ませよう！ 玉の頭をよく見てね。" }),
+            problemStep("gts-0be7440e0da0", { speech: "持ち駒の桂馬で、1手で詰ませよう！" }),
+            problemStep("gts-1879c85bae07", { speech: "持ち駒の飛車で1手詰め！ どこに打つか考えてね。" }),
             problemStep("mate-over-rook"),
           ],
         },
@@ -798,12 +798,12 @@ const VOLUME_2 = {
           title: "3手詰めに挑戦",
           summary: "駒を捨てて3手で詰ませられる",
           steps: [
-            { type: "explain", speech: "3手詰めは「王手 → 応手 → 詰み」の3手。1手目に、わざと駒を取らせる「捨て駒」がよく出てくるよ。" },
-            { type: "mate", sfen: "7gk/9/7BP/9/9/9/9/9/K8 b G 1", solution: ["G*1b", "2a1b", "1c1b+"], speech: "3手で詰ませてみよう！ 1手目は、取られてもいい場所に金を打つのがポイントだよ。" },
-            { type: "explain", sfen: "8k/8g/7BP/9/9/9/9/9/K8 b g 1", marks: [["1b", "key"]], arrows: ["1c1b+"], speech: "金を捨てると、相手の金が1二へ来たね。そこを歩で取って成れば詰み！ 捨て駒で、相手の駒をおびき寄せたんだ。" },
-            { type: "mate", sfen: "6k2/5g3/6G2/9/9/9/9/9/K8 b GN 1", solution: ["N*4c", "4b4c", "G*3b"], speech: "次の問題！ 玉の横にいる4二の金が、じゃまをしているよ。3手で詰ませてみよう！" },
-            { type: "mate", sfen: "3sk4/2+R2p3/3s2N2/9/9/9/9/9/K8 b NS 1", solution: ["N*4c", "4b4c", "S*4b"], speech: "最後の問題！ 桂馬と銀を使って、3手で詰ませてみよう！" },
-            { type: "explain", speech: "3手詰めクリア！ 捨て駒で相手の守りの駒を動かしてから詰ませる。これが詰みを見つけるコツだよ。" },
+            { type: "explain", speech: "3手詰めは「王手 → 応手 → 詰み」の3手。1手目にわざと取らせる「捨て駒」がよく出るよ！" },
+            { type: "mate", sfen: "7gk/9/7BP/9/9/9/9/9/K8 b G 1", solution: ["G*1b", "2a1b", "1c1b+"], speech: "3手で詰ませよう！ 1手目は取られてもいいマスに金を打つのがコツだよ。" },
+            { type: "explain", sfen: "8k/8g/7BP/9/9/9/9/9/K8 b g 1", marks: [["1b", "key"]], arrows: ["1c1b+"], speech: "金を捨てて相手の金を1二へ呼んだね。歩で取って成れば詰み！ これが捨て駒だよ。" },
+            { type: "mate", sfen: "6k2/5g3/6G2/9/9/9/9/9/K8 b GN 1", solution: ["N*4c", "4b4c", "G*3b"], speech: "次！ 玉の横の4二金がじゃまだよ。3手で詰ませてみよう！" },
+            { type: "mate", sfen: "3sk4/2+R2p3/3s2N2/9/9/9/9/9/K8 b NS 1", solution: ["N*4c", "4b4c", "S*4b"], speech: "ラスト！ 桂馬と銀を合わせて3手で詰ませよう！" },
+            { type: "explain", speech: "3手詰めクリア！ 捨て駒で守りの駒を動かしてから詰ませるのがコツだよ！" },
           ],
         },
         {
@@ -812,7 +812,7 @@ const VOLUME_2 = {
           summary: "3手詰めを4問解ける",
           icon: "詰",
           steps: [
-            { type: "explain", speech: "3手詰めドリル！ 王手 → 相手の応手 → 詰み。1手目の王手を、いろいろ試してみてね。" },
+            { type: "explain", speech: "3手詰めドリル！ 王手 → 応手 → 詰み。まずは1手目の王手をいろいろ試してみてね。" },
             problemStep("take-knight-and-drop"),
             problemStep("where-to-drop-bishop"),
             problemStep("two-rooks"),
@@ -824,10 +824,10 @@ const VOLUME_2 = {
           title: "詰みの形を覚えよう",
           summary: "詰みの形を見て、すぐ詰ませられる",
           steps: [
-            { type: "explain", speech: "詰みには、よく出てくる「形」があるよ。形を覚えておくと、実戦ですぐに気づけるんだ。" },
+            { type: "explain", speech: "詰みにはよく出る「形」があるよ。覚えておくと実戦ですぐピンとくるんだ！" },
             dexStep("tesuji", "head-gold"),
-            { type: "explain", sfen: TESUJI["belly-silver"].sfen, marks: TESUJI["belly-silver"].marks, speech: "次は「腹銀」。玉の真横（お腹）に銀を打つ形だよ。" },
-            { ...tesujiFindStep("belly-silver", "持ち駒の銀を、玉のお腹に打ってみよう！", "腹銀！ 玉は横にも後ろにも逃げられないね。"), proverb: "belly-silver" },
+            { type: "explain", sfen: TESUJI["belly-silver"].sfen, marks: TESUJI["belly-silver"].marks, speech: "次は「腹銀」！ 玉の真横（お腹）に銀を打つ形だよ。" },
+            { ...tesujiFindStep("belly-silver", "持ち駒の銀を玉のお腹に打ってみよう！", "腹銀！ これで玉は横にも後ろにも逃げられないね。"), proverb: "belly-silver" },
           ],
         },
         bossLesson("v2-c3-boss", {
@@ -836,14 +836,14 @@ const VOLUME_2 = {
           chapterLabel: "玉のつかまえ方",
           steps: [
             problemStep("gts-3db44c887f1e", { speech: "1手で詰ませよう！" }),
-            problemStep("gts-2ee7a9e93d50", { speech: "持ち駒の銀で、1手で詰ませよう！" }),
-            problemStep("gts-09300d8d51d8", { speech: "3手で詰ませよう！ 1手目は、駒を成る王手から考えてみてね。" }),
+            problemStep("gts-2ee7a9e93d50", { speech: "持ち駒の銀で1手詰めを決めよう！" }),
+            problemStep("gts-09300d8d51d8", { speech: "3手詰め！ 1手目は駒を成る王手から考えてみてね。" }),
             problemStep("rook-and-bishop"),
-            { type: "choose", question: "王手をかけられたら、まずすることは？", options: ["王手を防ぐ（逃げる・取る・合駒）", "ほかの駒で攻め返す"], answer: 0, explanation: "王手を放っておくと、次に玉を取られて負け。逃げる・取る・合駒のどれかで、まず防ごう。" },
+            { type: "choose", question: "王手をかけられたら、まず何をする？", options: ["王手を防ぐ（逃げる・取る・合駒）", "ほかの駒で攻め返す"], answer: 0, explanation: "放置すると玉を取られて負け！ まず逃げる・取る・合駒で防ごう。" },
             {
               type: "find-move", sfen: "k8/9/3r1g3/9/3SP4/9/9/9/8K b - 1", answers: ["6e5d"],
               speech: "【前の章から】銀で両取りをかけよう！",
-              praise: "飛車と金の両取り、思い出せたね！",
+              praise: "飛車と金の両取り、ばっちり覚えてたね！",
             },
           ],
         }),
@@ -874,7 +874,7 @@ const MINO_BLACK_SFEN = sfenAfter(STANDARD_SFEN, OPENING_CASTLES.find(({ id }) =
 const VOLUME_3 = {
   id: "v3",
   title: "攻めと守りのひみつ",
-  description: "戦法と囲い、攻めと守りのコツを学ぼう！",
+  description: "戦法と囲い、攻めと守りのコツをいっしょにつかもう！",
   chapters: [
     {
       id: "v3-c1",
@@ -885,10 +885,10 @@ const VOLUME_3 = {
           title: "居飛車と振り飛車",
           summary: "居飛車か振り飛車か、戦い方を選べる",
           steps: [
-            { type: "explain", moves: ["2g2f", "8c8d", "2f2e", "8d8e"], marks: [["2h", "key"]], speech: "飛車を最初の2筋のまま使って戦うのが「居飛車」だよ。" },
-            { type: "explain", moves: ["7g7f", "3c3d", "6g6f", "8c8d", "2h6h"], marks: [["6h", "key"]], speech: "飛車を左へ動かして戦うのが「振り飛車」。この盤面は、飛車を6筋に振った「四間飛車」だよ。" },
-            { type: "choose", question: "飛車を左に動かして戦うのは？", options: ["居飛車", "振り飛車"], answer: 1, explanation: "飛車を振るから「振り飛車」だよ！" },
-            { type: "choose", moves: ["7g7f", "3c3d", "7f7e", "8c8d", "2h7h"], marks: [["7h", "key"]], question: "この盤面の先手は、居飛車と振り飛車のどっち？", options: ["居飛車", "振り飛車"], answer: 1, explanation: "飛車が7筋に動いているから振り飛車。7筋の飛車は「三間飛車」だよ。" },
+            { type: "explain", moves: ["2g2f", "8c8d", "2f2e", "8d8e"], marks: [["2h", "key"]], speech: "飛車を最初の2筋のまま使って戦うのが「居飛車」だよ！" },
+            { type: "explain", moves: ["7g7f", "3c3d", "6g6f", "8c8d", "2h6h"], marks: [["6h", "key"]], speech: "飛車を左へ動かして戦うのが「振り飛車」。これは6筋に振った「四間飛車」だよ。" },
+            { type: "choose", question: "飛車を左に動かして戦うのはどっち？", options: ["居飛車", "振り飛車"], answer: 1, explanation: "飛車を振るから「振り飛車」だよ！" },
+            { type: "choose", moves: ["7g7f", "3c3d", "7f7e", "8c8d", "2h7h"], marks: [["7h", "key"]], question: "この先手は居飛車と振り飛車のどっち？", options: ["居飛車", "振り飛車"], answer: 1, explanation: "7筋に動かしてるから振り飛車！ 7筋は「三間飛車」って呼ぶよ。" },
           ],
         },
         {
@@ -899,22 +899,22 @@ const VOLUME_3 = {
           steps: [
             {
               type: "explain", sfen: STANDARD_SFEN, marks: [["5i", "target"], ["5a", "target"]],
-              speech: "最初の並べ方のまま、玉がまん中にいることを「居玉（いぎょく）」というよ。居玉のまま戦うと、どうなるかな？",
+              speech: "最初の場所のまま玉が真ん中にいるのを「居玉（いぎょく）」って言うよ。このまま戦うと危ないんだ。",
             },
             {
               type: "attack-test", sfen: IGYOKU_SFEN, expect: "mate", plies: 3, label: "居玉",
-              proverb: "avoid-idle-king", proverbLine: "居玉はすぐ詰んじゃう。だから、この格言！",
-              speech: "相手は居玉。5五の竜と持ち駒の金で、王手をして詰ませてみよう！",
-              praise: "3手で詰んだ！ 居玉は、まん中にいるから攻めがすぐ届くんだ。",
+              proverb: "avoid-idle-king", proverbLine: "居玉はすぐ詰んじゃうよ！ だからこの格言！",
+              speech: "相手は居玉。5五の竜と持ち駒の金で王手をかけて詰ませよう！",
+              praise: "3手で詰んだ！ 真ん中の居玉は攻めがすぐ届いちゃうんだね。",
             },
             {
               type: "explain", sfen: IGYOKU_MATED_SFEN, escapeMap: "white",
-              speech: "青い×は君の駒が見張るマス。印のないマスは、相手の金がふさいでいるね。居玉は、味方の駒が逃げ道をふさいじゃうんだ。",
+              speech: "青い×はあなたの駒が利くマス。印がないマスも相手の金がふさいでるね。居玉は逃げ道がないんだ。",
             },
             {
-              type: "choose", question: "居玉が詰みやすいのはなぜ？",
+              type: "choose", question: "居玉が詰みやすい理由は？",
               options: ["まん中にいて、味方の駒が逃げ道をふさぐから", "玉が強すぎるから", "駒の数が少ないから"], answer: 0,
-              explanation: "まん中は戦いが始まる場所。そこに玉がいると、攻めがすぐ届くし、逃げ道も少ないんだ。",
+              explanation: "真ん中は戦場になる場所！ そこにいると攻めがすぐ届くし、逃げ道もふさがるよ。",
             },
           ],
         },
@@ -924,33 +924,33 @@ const VOLUME_3 = {
           summary: "美濃囲いを組める",
           steps: [
             castleCompareStep("escape", [{ label: "居玉", sfen: IGYOKU_SFEN }, { label: "美濃囲い", sfen: MINO_SFEN }], {
-              intro: "居玉と美濃囲いをくらべよう！",
+              intro: "居玉と美濃囲いを比べてみよう！",
             }),
             castleCompareStep("holes", [{ label: "居玉", sfen: IGYOKU_SFEN }, { label: "美濃囲い", sfen: MINO_SFEN }], {
               intro: "取られずに王手できるかな？",
             }),
             castleCompareStep("links", [{ label: "ばらばらの玉", sfen: SCATTERED_SFEN }, { label: "美濃囲い", sfen: MINO_SFEN }], {
-              intro: "青い矢印は「守っている」だよ。",
+              intro: "青い矢印は「守ってるよ」の印！",
             }),
             {
               type: "move-piece", sfen: STANDARD_SFEN, from: "2h", target: "6h", maxMoves: 1,
-              speech: "こんどは君の玉を囲おう！ 美濃囲いは振り飛車の囲い。まず飛車を6八（緑のマス）へ振ろう！",
-              praise: "6筋に振った「四間飛車」だね。飛車が離れたから、玉の場所があいたよ。",
+              speech: "今度はあなたの玉を囲おう！ 美濃囲いは振り飛車の囲い。まず飛車を6八（緑のマス）へ！",
+              praise: "6筋に振って「四間飛車」！ 飛車が動いたぶん、玉の部屋があいたね。",
             },
             castleBuildStep("mino", {
               skip: 1, name: "美濃囲い",
-              speech: "薄く見えている駒が、美濃囲いの完成形。玉と金銀を動かして組み立てよう！ 5手で組めたら最短だよ。",
+              speech: "薄く見えるのが美濃囲いの完成形。玉と金銀を動かして組もう！ 最短5手だよ。",
               praise: "美濃囲い、完成！",
               proverb: "three-guards",
             }),
             {
               type: "explain", sfen: MINO_BLACK_SFEN, kiki: "black",
-              speech: "完成した美濃囲い。金と銀が手をつないで、玉のまわりのマスを何重にも見張っているね（青い数字）。これが囲いの堅さなんだ。",
+              speech: "美濃囲いのできあがり！ 金銀が玉の周りを何重にも見張ってるよ（青い数字）。これが囲いの堅さ！",
             },
             {
-              type: "choose", question: "美濃囲いが強いのはなぜ？",
+              type: "choose", question: "美濃囲いが強いのはどうして？",
               options: ["逃げ道があって、駒を打たれづらく、金銀が守り合っているから", "玉がまん中にいるから", "飛車が玉のそばにいるから"], answer: 0,
-              explanation: "囲うと、逃げ道ができて、打ち込みの隙が消え、金銀がひもでつながる。玉の守りは金銀3枚が基本だよ！",
+              explanation: "逃げ道あり・打ち込みの隙なし・金銀の守り合い！ 守りの基本は金銀3枚だよ。",
             },
           ],
         },
@@ -962,21 +962,21 @@ const VOLUME_3 = {
           steps: [
             castleBuildStep("funagakoi", {
               name: "舟囲い",
-              speech: "居飛車の囲いも組んでみよう！ まずは3手で組める「舟囲い」。薄く見えている形へ、玉と金を動かそう。",
-              praise: "舟囲い、完成！ すばやく組めるから、すぐに戦いたいときの囲いだよ。",
+              speech: "居飛車の囲いも組もう！ まず3手で組める「舟囲い」。薄く見えるマスへ玉と金を動かしてね。",
+              praise: "舟囲い、完成！ すぐ組めて、早く戦いたいときにぴったりの囲いだよ。",
             }),
             castleBuildStep("yagura", {
               name: "金矢倉", pieces: ["P", "B"],
-              speech: "次は「矢倉囲い」。歩と角も動かして、道をあけながら組み立てよう！ 少し長いけど、11手で組めたら最短だよ。",
-              praise: "金矢倉、完成！ 金銀を玉の上に積み上げた、堅い囲いだね。",
+              speech: "次は「矢倉囲い」。歩と角で道を開けながら組もう！ 長いけど最短11手だよ。",
+              praise: "金矢倉、完成！ 金銀を玉の上に積んだ、頼もしい堅さだね。",
             }),
             {
-              type: "choose", question: "上からの攻めに強いのは？", options: ["矢倉囲い", "舟囲い"], answer: 0,
-              explanation: "矢倉は金銀を玉の上に積み上げた形で、上からの攻めに強いよ。美濃囲いは横からの攻めに強いんだ。",
+              type: "choose", question: "上からの攻めに強いのはどっち？", options: ["矢倉囲い", "舟囲い"], answer: 0,
+              explanation: "矢倉は玉の上に金銀を積むから上に強いよ！ 美濃囲いは横からの攻めに強いんだ。",
             },
             openingDexStep("yagura", {
               sfen: STANDARD_SFEN,
-              speech: "囲いには、ほかにもいろいろな形があるよ。玉のまわりの金銀の並べ方を見くらべてみよう！",
+              speech: "囲いはほかにもいろいろあるよ。玉の周りの金銀の並びを見比べてみよう！",
               formations: [{ castleId: "mino" }, { castleId: "funagakoi" }, { castleId: "yagura" }, { castleId: "ibisha-anaguma" }],
             }),
           ],
@@ -986,10 +986,10 @@ const VOLUME_3 = {
           title: "囲いを完成させて指そう",
           summary: "組んだ囲いで対局できる",
           steps: [
-            { type: "explain", speech: "四間飛車と美濃囲いが完成した局面から、CPUと指してみよう！ 相手は舟囲いの居飛車だよ。" },
+            { type: "explain", speech: "四間飛車と美濃囲いが組めたところからCPUと対局しよう！ 相手は舟囲いの居飛車だよ。" },
             {
               type: "play",
-              speech: "対局の条件はわたしが決めておいたよ。準備ができたら「対局をはじめる」を押してね！",
+              speech: "条件はこっちでセットしておいたよ！ 準備ができたら「対局をはじめる」を押してね。",
               // 対局条件はレッスンで固定し、プレイヤーには変更させない。
               preset: {
                 startType: "formation",
@@ -1003,9 +1003,9 @@ const VOLUME_3 = {
                 undoLimit: 3,
               },
               comments: {
-                win: "美濃囲いがしっかりしていると、安心して攻められたでしょ？",
-                lose: "美濃囲いは横からの攻めに強いよ。囲いを崩さないように戦ってみよう！",
-                draw: "囲いが堅いと、なかなか負けないんだよ。",
+                win: "美濃囲いが堅いと、思い切って攻められたでしょ！",
+                lose: "美濃囲いは横からの攻めに強いよ。囲いを崩さず戦ってみよう！",
+                draw: "囲いが堅いと、なかなか負けないんだよ！",
               },
             },
           ],
@@ -1015,11 +1015,11 @@ const VOLUME_3 = {
           summary: "居飛車・振り飛車と囲いを見分けられる",
           chapterLabel: "戦法と囲い",
           steps: [
-            { type: "choose", moves: ["7g7f", "3c3d", "2g2f", "8c8d", "2f2e"], marks: [["2h", "key"]], question: "この先手は、居飛車と振り飛車のどっち？", options: ["居飛車", "振り飛車"], answer: 0, explanation: "飛車が最初の2筋のまま。2筋の歩を伸ばして攻める居飛車だね。" },
+            { type: "choose", moves: ["7g7f", "3c3d", "2g2f", "8c8d", "2f2e"], marks: [["2h", "key"]], question: "この先手は居飛車と振り飛車のどっち？", options: ["居飛車", "振り飛車"], answer: 0, explanation: "飛車が2筋のまま！ 2筋の歩を伸ばす居飛車だね。" },
             castleBuildStep("mino", {
               skip: 1, name: "美濃囲い", hideTarget: true,
-              speech: "美濃囲いを組もう！ こんどは完成形が見えないよ。玉は2八、銀は3八、金は4九と5八だったね。",
-              praise: "完成形を見ずに、美濃囲いを組めたね！",
+              speech: "美濃囲いを組もう！ 今度はガイドなしだよ。玉は2八、銀は3八、金は4九と5八だね。",
+              praise: "見本なしで美濃囲いを組めたね！ すごい！",
             }),
             {
               type: "choose", sfen: FUNA_SFEN,
@@ -1027,10 +1027,10 @@ const VOLUME_3 = {
               options: ["ない（どこに打っても取られる）", "ある"], answer: FUNA_HOLES ? 1 : 0,
               explanation: FUNA_HOLES
                 ? `取られずに王手できるマスが${FUNA_HOLES}つあるよ。`
-                : "舟囲いにも打ち込みの隙はない。居玉には▲5三竜の隙があったね。囲うと隙が消えるんだ。",
+                : "舟囲いも打ち込みの隙ゼロ！ 居玉には▲5三竜の隙があったけど、囲うと消えるんだね。",
             },
-            { type: "choose", question: "玉の守りの基本は？", options: ["金銀3枚", "飛車と角", "歩をたくさん"], answer: 0, explanation: "「玉の守りは金銀3枚」。この格言を覚えておこう！" },
-            problemStep("gts-22d2d6dacae5", { speech: "【前の巻から】1手で詰ませよう！ 歩を成るのもありだよ。" }),
+            { type: "choose", question: "玉の守りの基本は？", options: ["金銀3枚", "飛車と角", "歩をたくさん"], answer: 0, explanation: "「玉の守りは金銀3枚」！ ぜひ覚えておこう。" },
+            problemStep("gts-22d2d6dacae5", { speech: "【前の巻から】1手で詰ませよう！ 歩を成る手もあるよ。" }),
           ],
         }),
       ],
@@ -1044,45 +1044,45 @@ const VOLUME_3 = {
           title: "攻めと受けの対局を観戦しよう",
           summary: "銀の繰り出しと玉の早逃げ",
           steps: [
-            { type: "explain", speech: "こんどは攻めと受けに注目して観戦しよう！ 先手が強い人、後手が将棋をおぼえたての人だよ。" },
-            watchReplay(G2, 18, 30, "駒組みが進んだところから見ていくよ。先手の銀の動きに注目してね。", {
-              19: "▲3八飛。攻めたい3筋へ飛車を回したよ。",
-              20: "△5二飛。後手は飛車を5筋へ動かして「中飛車」にしたよ。",
-              21: "▲5七銀。銀が飛車の応援に向かうよ。",
-              23: "▲7八玉。攻める前に、玉を安全な場所へ移しておくのを忘れないね。",
+            { type: "explain", speech: "今度は攻めと受けに注目して観戦しよう！ 先手が強い人、後手が入門者だよ。" },
+            watchReplay(G2, 18, 30, "駒組みが進んだ場面から見ていくよ。先手の銀の動きに注目してね！", {
+              19: "▲3八飛。攻めたい3筋へ飛車を回したね。",
+              20: "△5二飛。後手は飛車を真ん中の5筋へ、「中飛車」だよ。",
+              21: "▲5七銀。銀が飛車の応援に出発！",
+              23: "▲7八玉。攻める前に玉を安全な場所へ。大事なひと手間だね。",
               25: "▲3五歩。歩をぶつけて開戦！",
-              27: "▲4六銀。銀を5七から4六へ、さらに前へ出していくよ。",
-              29: "▲3五銀。飛車と銀が3筋に集まった！ 飛車の前に銀を出して、2枚の力で攻めるのが攻めのコツだよ。",
-              30: "△5二金。後手は3筋の攻めに備えていないよ。",
+              27: "▲4六銀。銀を5七から4六へぐいっと前進！",
+              29: "▲3五銀。飛車と銀が3筋に集結！ 飛車の前に銀を出して2枚で攻めるのがコツだよ。",
+              30: "△5二金。後手は3筋への備えがないね。",
             }),
-            watchQuestion(G2, 30, "ここで先手は、持ち駒の歩を使った手筋を指したよ。3四に歩を打って、3三の角の頭をたたこう！"),
-            watchReplay(G2, 31, 44, "たたかれた角を、後手はどう受けるかな？", {
-              32: "△7一飛。後手は飛車を動かしたけれど、角を逃がさなかったよ。ここは△4二角と角を逃がすのがよかったんだ。",
-              33: "▲3三歩成。角をただで取ったうえに、と金までできたよ！",
-              35: "▲2四歩。次は2筋の歩で、2三へ成り込むねらいだよ。",
-              37: "▲2三歩成。2枚目のと金！ 歩は敵陣に入ると、と金になって強くなるんだ。",
-              39: "▲4六銀。4五の桂に、銀でねらいをつけたよ。",
-              40: "△5四銀。後手は銀で桂を守ったけれど、ここは△7二玉と、先に玉を安全な場所へ逃がすのがよかったよ。これが「玉の早逃げ」だね。",
-              41: "▲4四角。盤の角を4四へ出して、敵陣をにらんだよ。",
-              43: "▲4五銀。桂を取ったよ。",
-              44: "△9二香。ここでも△7二玉と早逃げするべきだった。受けは、攻められている場所から玉を遠ざけるのが大事だよ。",
+            watchQuestion(G2, 30, "ここで持ち駒の歩の手筋！ 3四に歩を打って3三の角の頭をたたこう！"),
+            watchReplay(G2, 31, 44, "たたかれた角を後手はどう受けるかな？", {
+              32: "△7一飛。飛車は動いたけど角がそのまま！ ここは△4二角と逃げるべきだったね。",
+              33: "▲3三歩成。角をタダ取りしたうえに、と金まで誕生だよ！",
+              35: "▲2四歩。次は2筋の歩で2三へ成り込むねらいだね。",
+              37: "▲2三歩成。2枚目のと金！ 歩は敵陣に入ると一気に化けるよ。",
+              39: "▲4六銀。4五の桂に銀で狙いをつけたね。",
+              40: "△5四銀。桂を守ったけど、ここは△7二玉と玉を先に逃がす「玉の早逃げ」がよかったよ。",
+              41: "▲4四角。盤の角を4四へ出て敵陣をにらんだよ！",
+              43: "▲4五銀。桂をしっかりゲット！",
+              44: "△9二香。ここでも△7二玉の早逃げが大事。攻められてる場所から玉を離そうね。",
             }),
-            watchReplay(G2, 44, 66, "ここから先手の大駒が敵陣に入っていくよ。", {
-              45: "▲3二飛成。飛車が敵陣に入って龍になった！",
-              47: "▲1一角成。角も香を取って馬になったよ。龍と馬がそろうと、攻めがぐっと強くなるんだ。",
-              49: "▲5五馬。馬を中央へ引いたよ。馬は真ん中にいると、攻めにも守りにもよく利くんだ。",
-              51: "▲1二龍。4二の金に当たった龍を、1二へ逃がしたよ。敵陣にいる龍は、横に動いて相手の駒をねらえるんだ。",
-              53: "▲6五馬。馬で銀を取ったよ。",
-              55: "▲8五桂打。持ち駒の桂馬も、玉の近くに打って攻めに使うよ。",
-              57: "▲3二と。と金が玉に向かって進んでいくよ。",
-              59: "▲4一と。と金で金を取った！",
-              61: "▲5一と。こんどは飛車まで取ったよ。後手の玉の守りがほとんどなくなったね。",
-              63: "▲9二飛打。取った飛車を打って、玉を上からねらうよ。",
-              65: "▲7二香打。香を打って王手！",
-              66: "△7二金。後手は金で香を取ったけれど、ここで先手に詰みがあるよ。",
+            watchReplay(G2, 44, 66, "さあ、先手の大駒がどんどん敵陣に乗り込むよ！", {
+              45: "▲3二飛成。飛車が敵陣に入って龍になったよ！",
+              47: "▲1一角成。角も香を取って馬に！ 龍と馬がそろうと破壊力ばつぐんだよ。",
+              49: "▲5五馬。馬を中央へ引いたよ！ 真ん中の馬は攻めにも守りにも効くんだ。",
+              51: "▲1二龍。4二金に当たった龍を1二へ。敵陣の龍は横にも動けて強いよ！",
+              53: "▲6五馬。馬で銀をゲット！",
+              55: "▲8五桂打。持ち駒の桂馬も玉のそばに打って総攻撃だよ！",
+              57: "▲3二と。と金が玉めがけて進んでいくね。",
+              59: "▲4一と。と金で金を取ったよ！",
+              61: "▲5一と。今度は飛車までゲット！ 後手玉の守りがほぼなくなったね。",
+              63: "▲9二飛打。取った飛車を打って玉を上からにらんだよ。",
+              65: "▲7二香打。香打ちの王手！",
+              66: "△7二金。金で香を取ったけど、これで先手に詰みがあるよ！",
             }),
-            watchFinish(G2, "最後の一手！ 9二の飛車で7二の金を取って、詰ませよう！"),
-            { type: "choose", question: "攻められている側が気をつけることは？", options: ["玉を早めに安全な場所へ逃がす", "攻められている場所に玉を近づける", "受けずに駒をたくさん動かす"], answer: 0, explanation: "「玉の早逃げ八手の得」。危なくなる前に玉を逃がしておくと、なかなか詰まされないよ。" },
+            watchFinish(G2, "最後の一手！ 9二の飛車で7二の金を取って詰ませよう！"),
+            { type: "choose", question: "攻められてるときに大事なことは？", options: ["玉を早めに安全な場所へ逃がす", "攻められている場所に玉を近づける", "受けずに駒をたくさん動かす"], answer: 0, explanation: "「玉の早逃げ八手の得」！ 危なくなる前に逃がしておくと詰まされにくいよ。" },
           ],
         },
       ],
@@ -1096,14 +1096,14 @@ const VOLUME_3 = {
           title: "攻めは飛角銀桂",
           summary: "飛角銀桂で攻められる",
           steps: [
-            { type: "explain", sfen: TESUJI["attack-pieces"].sfen, marks: TESUJI["attack-pieces"].marks, speech: "攻めの主役は、飛車・角・銀・桂の4枚だよ。金は玉の守りに残しておくのが基本なんだ。" },
+            { type: "explain", sfen: TESUJI["attack-pieces"].sfen, marks: TESUJI["attack-pieces"].marks, speech: "攻めの主役は飛車・角・銀・桂の4枚！ 金は玉の守りに残すのが基本だよ。" },
             {
               type: "find-move", sfen: "k8/9/6g2/6p2/5S3/9/9/9/6R1K b - 1", line: ["4e3d", "3c3d", "3i3d"], kiki: "both", refute: true,
-              speech: "銀と飛車の2枚で、金に守られた3四の歩を攻めよう。飛車から行くと…？ 安い銀から突っ込むのがコツだよ！",
-              praise: "銀で歩を取って＋1、金に取られて−5、飛車で金を取って＋6。銀と飛車の2枚で攻めたから、合計＋2！",
+              speech: "銀と飛車の2枚で3四の歩を攻めよう！ 飛車から行くと損するから、安い銀からいこうね。",
+              praise: "歩＋1、銀−5、金＋6で合計＋2！ 銀と飛車の2枚攻めでばっちり駒得だよ！",
               proverb: "attack-pieces",
             },
-            { type: "choose", question: "攻めに使う駒として、ふつう残しておくのは？", options: ["飛車", "金", "桂"], answer: 1, explanation: "金は玉を守る大事な駒だよ。" },
+            { type: "choose", question: "攻めに使わず守りに残すことが多い駒は？", options: ["飛車", "金", "桂"], answer: 1, explanation: "金は玉を守る大事な守り役だよ！" },
           ],
         },
         {
@@ -1111,19 +1111,19 @@ const VOLUME_3 = {
           title: "王手を受けよう",
           summary: "王手を3つの方法で受けられる",
           steps: [
-            { type: "explain", speech: "王手の防ぎ方は3つ。①玉が逃げる ②王手している駒を取る ③間に駒を置く（合駒）。1つずつやってみよう！" },
+            { type: "explain", speech: "王手の防ぎ方は3つ！ ①逃げる ②取る ③間に駒を置く（合駒）。順番にやってみよう！" },
             {
               type: "find-move", sfen: "k3r4/9/9/9/9/9/9/9/4K4 b - 1", answers: ["5i4h", "5i6h", "5i4i", "5i6i"], escapeMap: "black",
-              speech: "①逃げる。5一の飛車が王手！ 赤い×のマスには相手の駒が利いているよ。×のないマスへ玉を逃がそう。",
-              praise: "飛車の通り道から外れたね。×のないマスなら安全だよ！",
+              speech: "①逃げる！ 5一の飛車が王手だよ。赤い×には相手の利きがあるから、×のないマスへ逃げよう。",
+              praise: "飛車の筋から外れたね！ ×のないマスなら安全だよ。",
             },
             {
               type: "find-move", sfen: "4k4/9/9/9/9/9/4p4/4g4/3SK4 b - 1", answers: ["6i5h"], escapeMap: "black",
-              speech: "②取る。5八の金が王手！ 玉の逃げ道は全部×。王手している金を、銀で取っちゃおう！",
-              praise: "王手している駒を取れば、王手は消える。いちばん気持ちいい受けだね！",
+              speech: "②取る！ 5八の金が王手だけど逃げ道は全部×。王手してる金を銀で取っちゃおう！",
+              praise: "王手の駒を取れば一発解消！ いちばんスカッとする受けだね！",
             },
-            { type: "explain", sfen: TESUJI["one-pawn"].sfen, marks: TESUJI["one-pawn"].marks, escapeMap: "black", speech: "③合駒。竜に王手をかけられたよ！ 逃げ道も、竜を取る駒もないときは、間に駒を置いて防ごう。" },
-            { ...tesujiFindStep("one-pawn", "持ち駒の歩を、玉と竜の間に打ってみよう！", "歩1枚で竜の王手を止めたね。安い駒の合駒が「一歩千金」だよ！"), proverb: "one-pawn" },
+            { type: "explain", sfen: TESUJI["one-pawn"].sfen, marks: TESUJI["one-pawn"].marks, escapeMap: "black", speech: "③合駒！ 竜の王手で逃げるのも取るのも無理なときは、間に駒を打って防ごう。" },
+            { ...tesujiFindStep("one-pawn", "持ち駒の歩を玉と竜の間に打ってみよう！", "歩1枚で竜の王手をストップ！ 安い駒で受ける「一歩千金」だよ！"), proverb: "one-pawn" },
           ],
         },
         {
@@ -1131,8 +1131,8 @@ const VOLUME_3 = {
           title: "玉の早逃げ",
           summary: "危なくなる前に玉を逃がせる",
           steps: [
-            { type: "explain", sfen: TESUJI["early-escape"].sfen, marks: TESUJI["early-escape"].marks, kiki: "white", speech: "「玉の早逃げ八手の得」。竜の利き（赤い数字）が玉のそばまで来たね。王手される前に、玉を安全な場所へ逃がそう。" },
-            { ...tesujiFindStep("early-escape", "玉を2九へ逃がしてみよう！", "王手をかけられる前に、竜から離れられたね。早逃げは何手分もの得になるよ！"), kiki: "white", proverb: "early-escape" },
+            { type: "explain", sfen: TESUJI["early-escape"].sfen, marks: TESUJI["early-escape"].marks, kiki: "white", speech: "「玉の早逃げ八手の得」。竜の利き（赤い数字）が近いね。王手される前に逃がしておこう！" },
+            { ...tesujiFindStep("early-escape", "玉を2九へ逃がしてみよう！", "王手される前に竜から避難できたね！ 早逃げは何手分もの得になるよ。"), kiki: "white", proverb: "early-escape" },
           ],
         },
         {
@@ -1140,8 +1140,8 @@ const VOLUME_3 = {
           title: "金底の歩",
           summary: "金底の歩で竜の攻めを受けられる",
           steps: [
-            { type: "explain", sfen: TESUJI["gold-bottom-pawn"].sfen, marks: TESUJI["gold-bottom-pawn"].marks, kiki: "white", speech: "竜が一段目から、玉の下をねらっているよ。一段目に赤い数字が並んでいるね。こういうときは「金底の歩」が効くんだ。" },
-            { ...tesujiFindStep("gold-bottom-pawn", "金の真下の3九に歩を打って、竜の横利き（赤い数字）を止めよう！", "金底の歩で、3九から先の赤い数字が消えた！ 竜の横利きが止まったね。「岩よりも堅し」だよ！"), kiki: "white", proverb: "gold-bottom-pawn" },
+            { type: "explain", sfen: TESUJI["gold-bottom-pawn"].sfen, marks: TESUJI["gold-bottom-pawn"].marks, kiki: "white", speech: "竜が一段目から玉の下を狙って赤い数字がずらり。こういうときは「金底の歩」の出番だよ！" },
+            { ...tesujiFindStep("gold-bottom-pawn", "金の真下の3九に歩を打って、竜の横利き（赤い数字）を止めよう！", "3九から先の赤い数字が消えた！ 竜の横利きがピタッと止まる「岩よりも堅し」だよ！"), kiki: "white", proverb: "gold-bottom-pawn" },
           ],
         },
         bossLesson("v3-c3-boss", {
@@ -1149,11 +1149,11 @@ const VOLUME_3 = {
           summary: "攻めの駒と、受けの手筋を使える",
           chapterLabel: "攻めと守りのコツ",
           steps: [
-            { type: "choose", question: "攻めの主役は？", options: ["飛車・角・銀・桂", "金・玉・歩・香"], answer: 0, explanation: "「攻めは飛車角銀桂」。金は玉の守りに残しておこう。" },
-            tesujiFindStep("one-pawn", "竜の王手！ 持ち駒で合駒しよう。", "合駒で王手を止めたね！"),
-            tesujiFindStep("gold-bottom-pawn", "竜が一段目から玉の下をねらっているよ。受けの手筋で止めよう！", "金底の歩、覚えていたね！"),
-            tesujiFindStep("early-escape", "竜がせまってきた。王手される前に、玉を安全な場所へ！", "早逃げ、ばっちり！"),
-            problemStep("escape-twice", { speech: "【前の巻から】金で王手！ 持ち駒の金は2枚。詰まないように逃げよう！" }),
+            { type: "choose", question: "攻めの主役になる駒は？", options: ["飛車・角・銀・桂", "金・玉・歩・香"], answer: 0, explanation: "「攻めは飛車角銀桂」！ 金は玉の守りに残そうね。" },
+            tesujiFindStep("one-pawn", "竜の王手！ 持ち駒で合駒しよう。", "合駒で竜の王手を止めたね！"),
+            tesujiFindStep("gold-bottom-pawn", "竜が一段目から狙ってるよ。受けの手筋で止めよう！", "金底の歩、しっかり覚えてたね！"),
+            tesujiFindStep("early-escape", "竜が迫ってるよ。王手される前に玉を安全な場所へ！", "早逃げ、ナイス判断！"),
+            problemStep("escape-twice", { speech: "【前の巻から】金で王手！ 相手の持ち駒は金2枚。詰まないよう逃げよう！" }),
             problemStep("gts-36ca70155b6c", { speech: "【前の巻から】3手で詰ませよう！" }),
           ],
         }),
@@ -1172,42 +1172,42 @@ const DRILL_TEXTS = {
   shiken: {
     name: "四間飛車",
     summary: "美濃囲いで受けて、さばいて反撃",
-    next: "美濃囲いで固めて、攻めを飛車角でさばこう！",
+    next: "美濃囲いで固めて、飛車角をさばいて反撃しよう！",
   },
   sangen: {
     name: "三間飛車",
     summary: "相手の急戦をさばいて反撃",
-    next: "美濃囲いに入れて、急戦に備えよう！",
+    next: "美濃囲いに玉を入れて、急戦に備えよう！",
   },
   nakabisha: {
     name: "中飛車",
     summary: "5筋から中央を突破",
-    next: "5筋に攻め駒を集めて、中央を破ろう！",
+    next: "5筋に攻め駒を集めて、真ん中をぶち破ろう！",
   },
   mukai: {
     name: "向かい飛車",
     summary: "相手の飛車先交換をむかえうつ",
-    next: "歩交換に来たら、向かい合う飛車で逆襲だ！",
+    next: "歩交換に来たら、向かい合う飛車で逆襲しよう！",
   },
   bougin: {
     name: "棒銀",
     summary: "銀をまっすぐ出して2筋を突破",
-    next: "銀を進めて2筋を破り、飛車を成ろう！",
+    next: "銀をぐんぐん進めて2筋を破り、飛車を成ろう！",
   },
   "hayaguri-gin": {
     name: "早繰り銀",
     summary: "相手が囲う前に仕掛ける",
-    next: "相手が囲う前に、銀と歩で攻めよう！",
+    next: "相手が囲う前に、銀と歩で一気に仕掛けよう！",
   },
   "koshikake-gin": {
     name: "腰掛け銀",
     summary: "銀・桂・飛車で厚く攻める",
-    next: "桂も跳ねて、銀・桂・飛車で厚く攻めよう！",
+    next: "桂馬も跳ねて、銀・桂・飛車で厚く攻めよう！",
   },
   "yagura-strategy": {
     name: "矢倉",
     summary: "堅く囲ってから攻める",
-    next: "矢倉を完成させて、堅くしてから攻めよう！",
+    next: "矢倉をしっかり組んで、万全にしてから攻めよう！",
   },
 };
 
@@ -1227,10 +1227,10 @@ function drillIdentifyStep(strategyId, options) {
   return {
     type: "choose",
     sfen: drillReplay(strategyId).at(-1).sfen,
-    question: "この形の戦法はどれ？",
+    question: "この形の戦法はどれかな？",
     options,
     answer: options.indexOf(name),
-    explanation: `${name}だよ。作戦は「${summary}」だね。`,
+    explanation: `${name}だよ！ ねらいは「${summary}」だね。`,
   };
 }
 
@@ -1248,13 +1248,13 @@ function openingDrillLesson(id, strategyId, { proverb = "" } = {}) {
   for (let index = 1; index < replay.length; index += 1) {
     const step = replay[index];
     if (step.label.startsWith("相手：")) {
-      steps.push({ type: "explain", sfen: step.sfen, speech: `相手は${step.label.replace("相手：", "")}と指したよ。` });
+      steps.push({ type: "explain", sfen: step.sfen, speech: `相手は${step.label.replace("相手：", "")}だね。` });
     } else {
       steps.push({
         type: "find-move",
         sfen: replay[index - 1].sfen,
         answers: [step.lastMove],
-        speech: `次は「${step.label}」と指してみよう！`,
+        speech: `次は「${step.label}」を指してみよう！`,
         praise: `${step.label}、定跡どおり！`,
       });
     }
@@ -1264,10 +1264,10 @@ function openingDrillLesson(id, strategyId, { proverb = "" } = {}) {
     steps[last] = { ...steps[last], proverb };
   }
   // 形ができたら、先手の利きの地図で、駒がどこまで働くようになったかを見せる。
-  steps.push({ type: "explain", sfen: replay.at(-1).sfen, kiki: "black", speech: `${definition.label}の形ができたね！ 青い数字は、君の駒が見張るマス。${DRILL_TEXTS[strategyId].next}` });
+  steps.push({ type: "explain", sfen: replay.at(-1).sfen, kiki: "black", speech: `${definition.label}の形が完成！ 青い数字があなたの利きだよ。${DRILL_TEXTS[strategyId].next}` });
   steps.push(openingDexStep(strategyId, {
     sfen: replay.at(-1).sfen,
-    speech: "小さな盤で、手順をもう一度おさらいしよう！",
+    speech: "小さな盤で、手順をもう一回おさらいしよう！",
     formations: [{ strategyId }],
     replay: true,
   }));
@@ -1277,7 +1277,7 @@ function openingDrillLesson(id, strategyId, { proverb = "" } = {}) {
 const VOLUME_4 = {
   id: "v4",
   title: "戦法マスターへの道",
-  description: "いろいろな戦法の手順を、実際に指して覚えよう！",
+  description: "いろんな戦法の手順を、指しながら覚えよう！",
   chapters: [
     {
       id: "v4-c1",
@@ -1296,7 +1296,7 @@ const VOLUME_4 = {
             drillIdentifyStep("nakabisha", ["向かい飛車", "中飛車", "四間飛車"]),
             drillIdentifyStep("mukai", ["三間飛車", "中飛車", "向かい飛車"]),
             drillIdentifyStep("sangen", ["三間飛車", "四間飛車", "向かい飛車"]),
-            { type: "choose", sfen: TESUJI["three-guards"].sfen, marks: TESUJI["three-guards"].marks, question: "【前の巻から】振り飛車でよく組む、この囲いは？", options: ["舟囲い", "美濃囲い", "矢倉囲い"], answer: 1, explanation: "美濃囲い。横からの攻めに強い囲いだよ。" },
+            { type: "choose", sfen: TESUJI["three-guards"].sfen, marks: TESUJI["three-guards"].marks, question: "【前の巻から】振り飛車で定番のこの囲いは？", options: ["舟囲い", "美濃囲い", "矢倉囲い"], answer: 1, explanation: "美濃囲い！ 横からの攻めに強い囲いだよ。" },
           ],
         }),
       ],
@@ -1318,7 +1318,7 @@ const VOLUME_4 = {
             drillIdentifyStep("koshikake-gin", ["早繰り銀", "腰掛け銀", "棒銀"]),
             drillIdentifyStep("hayaguri-gin", ["早繰り銀", "棒銀", "矢倉"]),
             drillIdentifyStep("yagura-strategy", ["腰掛け銀", "早繰り銀", "矢倉"]),
-            problemStep("gts-13acdd343c7a", { speech: "【前の巻から】3手で詰ませよう！ 持ち駒の香をどこに打つかな？" }),
+            problemStep("gts-13acdd343c7a", { speech: "【前の巻から】3手詰め！ 持ち駒の香をどこに打つかな？" }),
           ],
         }),
       ],
@@ -1333,8 +1333,8 @@ function proverbLesson(id, title, entryIds) {
   const steps = entryIds.flatMap((entryId) => {
     const entry = TESUJI[entryId];
     return [
-      { type: "explain", sfen: entry.sfen, moves: entry.moves, marks: entry.marks, speech: `「${entry.label}」という格言があるよ。${entry.overview}` },
-      { type: "find-move", sfen: entry.sfen, moves: entry.moves, answers: entry.arrows, marks: entry.marks, speech: `この局面で、「${entry.label}」のとおりに指してみよう！`, praise: `「${entry.label}」のとおり！` },
+      { type: "explain", sfen: entry.sfen, moves: entry.moves, marks: entry.marks, speech: `「${entry.label}」って格言があるよ！ ${entry.overview}` },
+      { type: "find-move", sfen: entry.sfen, moves: entry.moves, answers: entry.arrows, marks: entry.marks, speech: `この局面で「${entry.label}」のとおり指してみよう！`, praise: `「${entry.label}」どおり！` },
       { type: "explain", sfen: entry.sfen, moves: entry.moves, marks: entry.marks, arrows: entry.arrows, speech: entry.rows[0][1] },
     ];
   });
@@ -1346,8 +1346,8 @@ function proverbFindStep(entryId) {
   const entry = TESUJI[entryId];
   return {
     type: "find-move", sfen: entry.sfen, moves: entry.moves, answers: entry.arrows, marks: entry.marks,
-    speech: "この局面で、いちばん良い手を指そう！ 格言がヒントになるよ。",
-    praise: `「${entry.label}」の手だね！`,
+    speech: "ここで一番いい手を指そう！ 格言を思い出してみてね。",
+    praise: `「${entry.label}」の手だよ！`,
   };
 }
 
@@ -1373,7 +1373,7 @@ const RACE_SFEN = "7gk/9/7BP/9/9/9/p8/9/K8 b Gg 1";
 const VOLUME_5 = {
   id: "v5",
   title: "形勢を読んで、格言を生かそう",
-  description: "形勢の読み方と、格言の使いどころを身につけよう！",
+  description: "形勢の見方と格言の使いどころ、しっかり身につけよう！",
   chapters: [
     {
       id: "v5-c1",
@@ -1384,21 +1384,21 @@ const VOLUME_5 = {
           title: "形勢の3つのものさし",
           summary: "どちらが有利か、3つのものさしで比べられる",
           steps: [
-            { type: "explain", moves: JUDGE_MOVES, speech: "どちらが有利かを「形勢」というよ。①駒の損得 ②玉の堅さ ③駒の働き の3つで考えよう。" },
+            { type: "explain", moves: JUDGE_MOVES, speech: "どっちが有利かを「形勢」って言うよ。①駒の損得 ②玉の堅さ ③駒の働き の3つで見てみよう！" },
             {
               type: "explain", moves: JUDGE_MOVES, material: true,
-              speech: `①駒の損得。盤の上と持ち駒の点数を足すと、先手${JUDGE_MATERIAL.black}点、後手${JUDGE_MATERIAL.white}点。先手が${JUDGE_MATERIAL.black - JUDGE_MATERIAL.white}点の駒得だね。`,
+              speech: `①駒の損得。盤と持ち駒を合計すると先手${JUDGE_MATERIAL.black}点、後手${JUDGE_MATERIAL.white}点。先手が${JUDGE_MATERIAL.black - JUDGE_MATERIAL.white}点の駒得だよ！`,
             },
             {
               type: "explain", moves: JUDGE_MOVES, escapeMap: "both",
-              speech: "②玉の堅さ。後手の玉の逃げ道（緑のマス）は1つだけ。先手の玉は安全だね。逃げ道が少ない玉は、詰みに近いんだ。",
+              speech: "②玉の堅さ。後手玉の逃げ道（緑のマス）は1つだけ、先手玉は安全！ 逃げ道が少ないほど危ないよ。",
             },
             {
               type: "explain", moves: JUDGE_MOVES, kiki: "both", control: true,
-              speech: `③駒の働き。先手の竜・馬・飛車が敵陣に利いて、利くマスも先手${JUDGE_CONTROL.black}、後手${JUDGE_CONTROL.white}。よく利く駒は、よく働いているんだ。`,
+              speech: `③駒の働き。竜・馬・飛車が敵陣に利いて、利くマスも先手${JUDGE_CONTROL.black}対後手${JUDGE_CONTROL.white}！ よく働く駒ほど強いよ。`,
             },
-            { type: "choose", moves: JUDGE_MOVES, question: "3つのものさしで見ると、この局面で有利なのは？", options: ["先手", "後手", "互角"], answer: 0, explanation: "先手は駒得で、後手の玉は逃げ道が少なく、先手の駒はよく働いている。3つとも先手が上だから、先手が有利だよ！" },
-            { type: "choose", question: "形勢を考える3つのものさしに入らないのは？", options: ["駒の損得", "玉の堅さ", "指した手の数"], answer: 2, explanation: "手の数ではなく、駒の損得・玉の堅さ・駒の働きで考えるよ。" },
+            { type: "choose", moves: JUDGE_MOVES, question: "3つのものさしで見ると、有利なのは？", options: ["先手", "後手", "互角"], answer: 0, explanation: "駒得・玉の安全・駒の働きの3つ全部が先手リード！ 先手有利だよ！" },
+            { type: "choose", question: "形勢の3つのものさしに入らないのは？", options: ["駒の損得", "玉の堅さ", "指した手の数"], answer: 2, explanation: "手の数じゃなく、駒の損得・玉の堅さ・駒の働きで見るよ！" },
           ],
         },
         {
@@ -1406,19 +1406,19 @@ const VOLUME_5 = {
           title: "評価値ってなに？",
           summary: "AIの形勢判断を読む",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, graph: G2_GRAPH, speech: "将棋AIは、形勢を「評価値」という数字で表すよ。プラスなら先手が有利、マイナスなら後手が有利なんだ。" },
-            { type: "explain", sfen: STANDARD_SFEN, graph: G2_GRAPH, speech: "下のグラフは、第3巻で観戦した対局の評価値だよ。横が手数、縦が評価値。はじめの局面は+70で、ほとんど互角なんだ。" },
-            watchReplay(G2, 28, 33, "28手目まで進んだところ。評価値は+772で、先手が少し有利だよ。「次の手」で進めて、グラフの動きを見てみよう。", {
-              29: "▲3五銀。評価値は+801で、ほとんど変わらないね。どちらも悪い手を指していないあいだは、グラフはあまり動かないんだ。",
-              30: "△5二金。評価値が+2055にはね上がった！ 3筋の攻めに備えなかったこの手が、後手の失敗だったんだ。",
-              31: "▲3四歩打。角の頭をたたく手筋だよ。評価値は+2156で、先手はリードを保っているね。",
-              32: "△7一飛。評価値は+4191！ 角を逃がさなかったから、また大きく先手に傾いたよ。",
-              33: "▲3三歩成。角を取って、と金もできた。このあともグラフは先手のほうへ伸びていくよ。",
+            { type: "explain", sfen: STANDARD_SFEN, graph: G2_GRAPH, speech: "将棋AIは形勢を「評価値」で表すよ！ プラスが先手有利、マイナスが後手有利だよ。" },
+            { type: "explain", sfen: STANDARD_SFEN, graph: G2_GRAPH, speech: "下のグラフが第3巻の対局の評価値だよ。横が手数、縦が評価値。最初は+70でほぼ互角だね！" },
+            watchReplay(G2, 28, 33, "28手目は+772で先手ちょっと有利。「次の手」でグラフの動きを見てみよう！", {
+              29: "▲3五銀。評価値は+801でほぼ横ばい。おたがい悪手がなければグラフは静かなんだ。",
+              30: "△5二金。一気に+2055へジャンプ！ 3筋を受けなかったここが後手のミスだったね。",
+              31: "▲3四歩打。角の頭をたたく手筋！ 評価値は+2156で先手がリードをキープだよ。",
+              32: "△7一飛。+4191まで急上昇！ 角を逃げなかったぶん大きく傾いたね。",
+              33: "▲3三歩成。角を取ってと金も誕生！ このままグラフは先手へ伸びていくよ。",
             }, G2_GRAPH),
-            { type: "explain", moves: G2, graph: G2_GRAPH, speech: "最後まで進めると、こうなるよ。30手目と32手目で大きくはね上がったね。グラフが大きく動いた所が勝負の分かれ目！" },
-            { type: "explain", moves: G2, graph: G2_GRAPH, speech: "自分の対局も、終わったら「棋譜解析」でこのグラフが見られるよ。大きく動いた手を見直すと、強くなれるんだ。" },
-            { type: "choose", question: "評価値がプラスのときは？", options: ["先手が有利", "後手が有利", "引き分け"], answer: 0, explanation: "プラスは先手、マイナスは後手が有利だよ。" },
-            { type: "choose", question: "評価値のグラフが大きく動いたところは？", options: ["勝負の分かれ目", "何も起きていない", "対局が終わった"], answer: 0, explanation: "大きく動いた手は、どちらかが失敗した手だよ。そこを見直そう！" },
+            { type: "explain", moves: G2, graph: G2_GRAPH, speech: "最後まで見るとこう！ 30手目と32手目でドーンと動いたね。大きく跳ねた所が勝負の分かれ目だよ！" },
+            { type: "explain", moves: G2, graph: G2_GRAPH, speech: "自分の対局も「棋譜解析」でこのグラフが見られるよ。大きく動いた手を見直すとぐんぐん強くなるよ！" },
+            { type: "choose", question: "評価値がプラスのときは？", options: ["先手が有利", "後手が有利", "引き分け"], answer: 0, explanation: "プラスなら先手、マイナスなら後手が有利だよ！" },
+            { type: "choose", question: "グラフが大きく動いたところは？", options: ["勝負の分かれ目", "何も起きていない", "対局が終わった"], answer: 0, explanation: "大きく動いたのは、どちらかがミスした手！ そこを振り返ろうね。" },
           ],
         },
         bossLesson("v5-c1-boss", {
@@ -1426,10 +1426,10 @@ const VOLUME_5 = {
           summary: "形勢の3つのものさしを使える",
           chapterLabel: "形勢の読み方",
           steps: [
-            { type: "choose", sfen: TESUJI["dragon-enemy-horse-home"].sfen, marks: TESUJI["dragon-enemy-horse-home"].marks, question: "敵陣の竜と、自陣の馬。3つのものさしのどれに当たる？", options: ["駒の損得", "玉の堅さ", "駒の働き"], answer: 2, explanation: "よく利く場所にいる駒は強い。「駒の働き」だね。" },
-            { type: "choose", question: "玉のまわりに金銀がいて、逃げ道もある。3つのものさしのどれ？", options: ["玉の堅さ", "駒の損得", "駒の働き"], answer: 0, explanation: "金銀に守られ、逃げ道のある玉は堅い。囲いの見くらべで見た「逃げ道」と「ひも」だね。" },
-            { type: "choose", question: "飛車（10点）と金（6点）を交換したら？", options: ["飛車を渡したほうが駒損", "飛車を渡したほうが駒得", "同じ"], answer: 0, explanation: "10点を渡して6点もらうから、4点の駒損だね。" },
-            problemStep("where-to-drop-bishop", { speech: "【前の巻から】角をどこに打てば詰むかな？ 3手で詰ませよう！" }),
+            { type: "choose", sfen: TESUJI["dragon-enemy-horse-home"].sfen, marks: TESUJI["dragon-enemy-horse-home"].marks, question: "敵陣の竜と自陣の馬は、3つのものさしのどれ？", options: ["駒の損得", "玉の堅さ", "駒の働き"], answer: 2, explanation: "よく利く場所にいる駒は強い！ 「駒の働き」だね。" },
+            { type: "choose", question: "玉に金銀がついて逃げ道もある。ものさしのどれ？", options: ["玉の堅さ", "駒の損得", "駒の働き"], answer: 0, explanation: "金銀と逃げ道で守る「玉の堅さ」！ 見くらべで見た「逃げ道」と「ひも」だよ。" },
+            { type: "choose", question: "飛車（10点）と金（6点）を交換したら？", options: ["飛車を渡したほうが駒損", "飛車を渡したほうが駒得", "同じ"], answer: 0, explanation: "10点渡して6点もらうから、4点の駒損になるね。" },
+            problemStep("where-to-drop-bishop", { speech: "【前の巻から】角をどこに打つ？ 3手で詰ませよう！" }),
           ],
         }),
       ],
@@ -1443,24 +1443,24 @@ const VOLUME_5 = {
           title: "序盤は形を作ろう",
           summary: "定跡で、相手に合う形を組む",
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, speech: "一局は、序盤・中盤・終盤に分けて考えるよ。序盤は、定跡どおりに駒を組んで、相手と相性のいい形を作る時間なんだ。" },
+            { type: "explain", sfen: STANDARD_SFEN, speech: "一局は序盤・中盤・終盤に分けて考えよう！ 序盤は定跡で相手に合う形を組む時間だよ。" },
             {
               type: "find-move", sfen: STANDARD_SFEN, answers: ["7g7f", "2g2f"],
-              speech: "定跡の第一歩を指そう！ 角道を開ける歩か、飛車先の歩を突いてみて。",
-              praise: "定跡どおりの第一歩！ 序盤は、決まった形を順に作っていくんだ。",
+              speech: "定跡の第一歩！ 角道を開ける歩か、飛車先の歩を突いてみよう！",
+              praise: "定跡の第一歩！ 序盤は決まった形を順に組んでいくよ。",
             },
-            { type: "choose", question: "相手が飛車を横に動かした（振り飛車）。居飛車の君は、玉をどっちに囲う？", options: ["左（7筋・8筋のほう）", "右（2筋・3筋のほう）"], answer: 0, explanation: "玉は飛車から離して囲うのが基本。居飛車は飛車が右にいるから、玉は左に囲うよ。" },
-            { type: "choose", question: "相手の振り飛車に、居飛車で組む囲いは？", options: ["舟囲い・居飛車穴熊", "美濃囲い・振り飛車穴熊", "どれでも同じ"], answer: 0, explanation: "舟囲いや居飛車穴熊は、振り飛車と戦う居飛車の囲い。美濃囲いは振り飛車の囲いだよ。作戦カードの◎・○も、相性のいい組み合わせなんだ。" },
+            { type: "choose", question: "相手が振り飛車。居飛車のあなたは玉をどっちへ？", options: ["左（7筋・8筋のほう）", "右（2筋・3筋のほう）"], answer: 0, explanation: "玉は飛車から離して囲うのが基本！ 居飛車なら左に囲うよ。" },
+            { type: "choose", question: "相手の振り飛車に居飛車で組む囲いは？", options: ["舟囲い・居飛車穴熊", "美濃囲い・振り飛車穴熊", "どれでも同じ"], answer: 0, explanation: "舟囲いや居飛車穴熊が振り飛車対策の居飛車囲い！ 作戦カードの◎・○も同じ相性だよ。" },
             {
               type: "explain", sfen: KAKUGAWARI_GAP_SFEN, marks: [["2h", "target"], ["4h", "target"], ["3i", "key"]],
-              speech: "角換わりでは、持ち駒の角をどこにでも打てる。3九（緑のマス）に打たれると、飛車と金（赤いマス）の両取りだ！",
+              speech: "角換わりは持ち駒の角に要注意！ 3九（緑のマス）に打たれると飛車と金（赤いマス）の両取りだよ！",
             },
             {
               type: "find-move", sfen: KAKUGAWARI_GAP_SFEN, answers: ["2h2i"], guardDrop: "B",
-              speech: "角を打たれても両取りにならない形にしよう！ 飛車か金を、角にねらわれない場所へ動かしてみて。",
-              praise: "角打ちの隙が消えたね！ 角換わりでよく指す「4八金・2九飛型」も、この隙をなくす形なんだ。角換わりでは、毎手、角を打たれる隙がないかを確かめよう。",
+              speech: "角を打たれても両取りにならない形にしよう！ 飛車か金を動かしてみて。",
+              praise: "角打ちの隙ゼロ！ 角換わりの「4八金・2九飛型」もこの隙を消す形だよ。毎手チェックしようね！",
             },
-            { type: "choose", question: "角換わりで、毎手気をつけることは？", options: ["自陣に角を打ち込まれる隙がないか", "端歩を突いたか", "駒をたくさん動かしたか"], answer: 0, explanation: "角を持ち合っていると、隙に角を打たれて両取りをかけられる。打ち込まれる場所がないかを、いつも見ておこう。" },
+            { type: "choose", question: "角換わりで毎手チェックしたいことは？", options: ["自陣に角を打ち込まれる隙がないか", "端歩を突いたか", "駒をたくさん動かしたか"], answer: 0, explanation: "角を持ち合ってる間は両取りの隙が危険！ 打ち込まれないか毎回見ようね。" },
           ],
         },
         {
@@ -1468,32 +1468,32 @@ const VOLUME_5 = {
           title: "中盤は駒得をねらおう",
           summary: "手筋で駒得し、駒を成る",
           steps: [
-            { type: "explain", speech: "中盤は、駒得や、駒を成ることをねらおう。駒得には「手筋」が大事。両取りなどの手筋で、相手の駒を取りにいこう！" },
+            { type: "explain", speech: "中盤の主役は駒得と成り駒！ 両取りみたいな「手筋」で相手の駒をどんどん狙おう！" },
             {
               type: "find-move", sfen: ROOK_CROSS_SFEN, answers: ["R*5e"], untilGain: 5, refute: true,
-              speech: "持ち駒の飛車を打って、金と銀の両取りをかけよう！ 相手が1枚逃がしたら、もう1枚を取って駒得まで指そう。",
-              praise: "飛車の十字の利きで両取り、そして銀を取った！ 手筋で駒得する流れだね。",
+              speech: "飛車を打って金と銀の両取り！ 相手が1枚逃げたらもう1枚取って駒得しよう！",
+              praise: "十字飛車の両取りから銀ゲット！ これが手筋で駒得する王道だね。",
             },
             {
               type: "explain", sfen: LURE_FORK_SFEN, marks: [["5b", "target"], ["3c", "target"], ["5c", "key"]],
-              speech: "手筋が使える形に、相手をさそうのも作戦。いまは金と飛車が離れているね。歩を5三（緑のマス）に捨てて、金を呼ぼう。",
+              speech: "手筋が刺さる形へ相手を誘うのも作戦！ 5三（緑のマス）に歩を捨てて金を呼ぼう。",
             },
             {
               type: "find-move", sfen: LURE_FORK_SFEN, answers: ["P*5c"], plan: [["N*4e"]], untilGain: 5, refute: true,
-              speech: "5三に歩を打って、金をさそい出そう！ 金が歩を取ったら、桂馬で両取りがかかるマスがあるよ。",
-              praise: "歩1枚を捨てて、金を両取りのマスへさそい出した！ 歩を渡しても、金を取って合計で駒得だね。",
+              speech: "5三に歩を打って金を誘い出そう！ 金が取ったら桂馬の両取りが刺さるよ！",
+              praise: "歩1枚で金を両取りマスへおびき寄せた！ 差し引きしっかり駒得だね！",
             },
             {
               type: "find-move", sfen: "4k4/3g5/9/9/9/9/9/7R1/K8 b - 1", answers: ["2h2c+", "2h2b+", "2h2a+"], refute: true,
-              speech: "駒を成るのも中盤のねらい。飛車を敵陣（上の3段）に入れて、竜に成ろう！",
-              praise: "竜になった！ 竜は飛車の動きに、斜めの1マスが加わる強い駒。駒得と同じくらいうれしいことなんだ。",
+              speech: "駒を成るのも中盤の大仕事！ 飛車を敵陣（上の3段）に入れて竜に成ろう！",
+              praise: "竜が誕生！ 飛車に斜め1マスが加わって超強力、駒得と同じくらい大きいよ！",
             },
             {
               type: "find-move", sfen: IDLE_SFEN, answers: ["1g1f", "9g9f"],
-              speech: "おたがいに囲いができて、攻めも受けも、すぐにはすることがない局面。形を悪くしない端歩を突いて、相手の出方を待とう！",
-              praise: "「手のない時は端歩を突け」。端歩や玉の位置の調整は、形をくずさない「待つ手」なんだ。相手が動いてから、手筋をねらえばいいよ。",
+              speech: "おたがい囲えてすぐ動く手がないね。形をくずさない端歩を突いて相手の出方を待とう！",
+              praise: "「手のない時は端歩を突け」！ 端歩や玉の調整で形を保って待つのも立派な作戦だよ。",
             },
-            { type: "choose", question: "中盤で、攻めも受けもすることがないときは？", options: ["端歩を突いたり玉を寄せたりして、形を悪くしないで待つ", "囲いの金を前に出して攻める", "飛車を相手の歩の前に出す"], answer: 0, explanation: "無理に動くと形がくずれて、手筋をかけられる隙ができる。形を悪くしない手で待つのも作戦だよ。" },
+            { type: "choose", question: "中盤で攻めも受けも手がないときは？", options: ["端歩を突いたり玉を寄せたりして、形を悪くしないで待つ", "囲いの金を前に出して攻める", "飛車を相手の歩の前に出す"], answer: 0, explanation: "無理に動くと隙ができちゃうよ。形をくずさず待つのも大事な作戦だね！" },
           ],
         },
         {
@@ -1501,33 +1501,33 @@ const VOLUME_5 = {
           title: "終盤は玉を追いつめよう",
           summary: "囲いを崩し、詰めろと受けで勝ちきる",
           steps: [
-            { type: "explain", speech: "終盤は、相手の玉の逃げ道をふさぎながら、敵陣を制圧していこう。まずは、玉を守っている囲いの金銀をはがすのが大事なんだ。" },
-            tesujiFindStep("tapping-pawn", "歩を金の頭に打って、囲いの金をつり上げよう！", "叩きの歩！ 金が歩を取れば玉から離れ、取らなければ歩が金を取る。囲いを崩す手筋だよ。"),
+            { type: "explain", speech: "終盤は玉の逃げ道をふさいで敵陣を制圧！ まず囲いの金銀をはがすのがカギだよ。" },
+            tesujiFindStep("tapping-pawn", "金の頭に歩を打って、囲いの金をつり上げよう！", "叩きの歩！ 取れば玉から離れるし、取らなければ歩で金を取れる。囲い崩しの定番だよ！"),
             {
               type: "explain", sfen: THREAT_SFEN, escapeMap: "white",
-              speech: "「詰めろ」は、次に詰ませる手のこと。王手でなくても、相手は受けないと負け。逃げ道をふさいで詰めろをかけよう！",
+              speech: "「詰めろ」は次で詰むぞという脅し！ 王手じゃなくても相手は受けるしかないよ。",
             },
             {
               type: "find-move", sfen: THREAT_SFEN, answers: ["2d2c+"], threat: "mate",
-              speech: "相手の玉に詰めろをかけよう！ 王手はしないで、次に持ち駒の金を打てば詰む形を作ってみて。",
-              praise: "詰めろ！ 次は2二に金を打てば、と金に守られた頭金で詰み。相手は受けるしかないね。",
+              speech: "王手はしないで詰めろをかけよう！ 次で持ち駒の金を打てば詰む形を作ってみて。",
+              praise: "詰めろ！ 次は2二金でと金に守られた頭金の詰み。相手は受けるしかないよ！",
             },
             {
               type: "find-move", sfen: DEFEND_SFEN, answers: ["6i7h"], defend: "mate", escapeMap: "black",
-              speech: "こんどは自分の玉がピンチ！ 相手は金を持っていて、次に8八へ打てば詰み。自分の玉が詰まないように受けよう！",
-              praise: "受けた！ 攻めるだけじゃなく、自分の玉が詰まないように受けるのも、終盤の大事な仕事だよ。",
+              speech: "今度はあなたの玉がピンチ！ 相手は金を持ってて、次は8八金で詰み。しっかり受けよう！",
+              praise: "ナイス受け！ 攻めるだけじゃなく自玉を詰ませないのも終盤の腕の見せ所だよ。",
             },
-            { type: "explain", speech: "王手をかけたら、相手は必ず受ける。だから詰将棋では、必ず王手をかけるルール。王手の間は反撃されないよ。" },
+            { type: "explain", speech: "王手すれば相手は絶対受けるしかないよ。だから詰将棋は王手の連続、反撃されないんだ！" },
             {
               type: "explain", sfen: RACE_SFEN, escapeMap: "black",
-              speech: "この局面、自分の玉は、次に9八へ金を打たれると詰む（詰めろ）。でも、自分の番。王手を続けて先に詰ませれば、こっちの勝ち！",
+              speech: "自分の玉は次に9八金で詰む詰めろ！ でも今はこちらの番。連続王手で先に詰ませれば勝ちだよ！",
             },
             {
               type: "mate", sfen: RACE_SFEN, solution: ["G*1b", "2a1b", "1c1b+"],
-              speech: "王手を続けて、3手で詰ませよう！ 相手に受けの手番を渡さなければ、自分の玉が詰む前に勝てるよ。",
-              praise: "連続王手で詰み！ 自分の玉が詰めろでも、王手を続けて先に詰ませれば勝ちなんだ。",
+              speech: "連続王手で3手詰め！ 手番を渡さずに、自玉が詰む前に勝ちきろう！",
+              praise: "連続王手で詰み！ 自玉が詰めろでも、先に詰ませたほうが勝ちなんだよ！",
             },
-            { type: "choose", question: "次に自分の玉が詰む形でも、勝てるのはどんなとき？", options: ["王手を続けて、先に相手を詰ませたとき", "駒得しているとき", "端歩を突いたとき"], answer: 0, explanation: "王手を続ければ、相手は受けるしかなく、反撃できない。詰みまで王手を続けられれば、先に勝てるんだ。" },
+            { type: "choose", question: "次に自玉が詰む形でも勝てるのはいつ？", options: ["王手を続けて、先に相手を詰ませたとき", "駒得しているとき", "端歩を突いたとき"], answer: 0, explanation: "王手を続ければ相手は反撃できないよ！ 先に詰ませきれば勝ちだね。" },
           ],
         },
         bossLesson("v5-plan-boss", {
@@ -1535,23 +1535,23 @@ const VOLUME_5 = {
           summary: "序盤・中盤・終盤で、やることを選べる",
           chapterLabel: "序盤・中盤・終盤の作戦",
           steps: [
-            { type: "choose", question: "序盤でいちばん大事なのは？", options: ["定跡どおりに、相手に合う形を組む", "すぐに王手をかける", "駒をたくさん取る"], answer: 0, explanation: "序盤は形作り。相手に合う囲いと戦法を組もう。" },
+            { type: "choose", question: "序盤でいちばん大事なのは？", options: ["定跡どおりに、相手に合う形を組む", "すぐに王手をかける", "駒をたくさん取る"], answer: 0, explanation: "序盤は形づくり！ 相手に合う戦法と囲いを組もうね。" },
             {
               type: "find-move", sfen: "k8/9/3g1r3/9/4PS3/9/9/8L/7GK b - 1", answers: ["4e5d"], untilGain: 1, refute: true,
-              speech: "【中盤】銀で両取りをかけて、駒得まで指そう！",
-              praise: "金と銀の交換で駒得！ 手筋で得をするのが中盤の作戦だね。",
+              speech: "【中盤】銀で両取りをかけて駒得まで指そう！",
+              praise: "金銀交換で駒得！ 手筋でリードするのが中盤の作戦だよ。",
             },
             {
               type: "find-move", sfen: "lk7/9/p1p6/1P7/9/9/9/9/8K b G 1", answers: ["8d8c+"], threat: "mate",
-              speech: "【終盤】王手をしないで、相手の玉に詰めろをかけよう！",
-              praise: "詰めろ！ 次は8二金で頭金の詰みだね。",
+              speech: "【終盤】王手しないで相手に詰めろをかけよう！",
+              praise: "詰めろ！ 次は8二金で頭金の詰みだね！",
             },
             {
               type: "find-move", sfen: "4k4/9/9/9/9/9/7p1/9/5G1KL b g 1", answers: ["4i3h"], defend: "mate",
-              speech: "【終盤】相手は金を持っていて、次に2八へ打てば詰み。自分の玉を受けよう！",
-              praise: "しっかり受けた！ 自玉の安全を確かめてから攻めよう。",
+              speech: "【終盤】相手は金を持ってて、次は2八金で詰み。自玉を受けよう！",
+              praise: "ばっちり受けたね！ 自玉の安全を確かめてから攻めよう。",
             },
-            problemStep("take-knight-and-drop", { speech: "【前の巻から】王手を続けて、3手で詰ませよう！" }),
+            problemStep("take-knight-and-drop", { speech: "【前の巻から】連続王手で3手詰めを決めよう！" }),
           ],
         }),
       ],
@@ -1571,12 +1571,12 @@ const VOLUME_5 = {
             proverbFindStep("rook-cross-fork"),
             proverbFindStep("knight-check"),
             proverbFindStep("focal-pawn"),
-            problemStep("gts-41d725db95c6", { speech: "3手で詰ませよう！ 最後の試験だよ。" }),
+            problemStep("gts-41d725db95c6", { speech: "3手で詰ませよう！ いよいよ最後の試験だよ！" }),
             problemStep("two-rooks"),
             {
               type: "capture", sfen: "9/1p7/1s7/3p5/9/9/6p2/9/8B b - 1", from: "1i", par: 4,
-              speech: "【第1巻から】駒取りゲーム！ 角だけで全部取ろう。敵陣で成って馬になると、縦横にも1マス動けるよ！",
-              praise: "角の斜めと、成った馬の縦横を使いこなせたね！",
+              speech: "【第1巻から】駒取りゲーム！ 角だけで全部取ろう。敵陣で馬になると縦横にも動けるよ！",
+              praise: "角の斜めと馬の縦横、完璧に使いこなせたね！",
             },
           ],
         }),
@@ -1640,7 +1640,7 @@ const TIP_SUPPORTED_ANSWERS = ["5f5e"];
 const TIPS_VOLUME = {
   id: "tips",
   title: "すぐ使えるコツ",
-  description: "明日の対局で、そのまま使える将棋の常識",
+  description: "明日の対局でそのまま使える将棋の常識だよ！",
   chapters: [
     {
       id: "tips-opening",
@@ -1653,16 +1653,16 @@ const TIPS_VOLUME = {
           icon: "飛",
           free: true,
           steps: [
-            { type: "explain", sfen: STANDARD_SFEN, arrows: ["2g2f"], marks: [["2h", "key"]], speech: "居飛車なら、飛車の前の歩をどんどん伸ばそう。歩が進むほど、飛車の道が開くよ。" },
+            { type: "explain", sfen: STANDARD_SFEN, arrows: ["2g2f"], marks: [["2h", "key"]], speech: "居飛車なら飛車の前の歩をどんどん伸ばそう！ 進めるほど飛車の道が開くよ。" },
             {
               type: "find-move", sfen: TIP_ROOK_PAWN_SFEN, line: ["2e2d", "2c2d", "2h2d"], material: true,
-              speech: "歩を2四へ突いて、取られたら飛車で取り返そう！ 飛車先の歩の交換だよ。",
-              praise: "飛車先の歩を交換できたね。歩が1枚手に入って、飛車が前に出られたよ。",
+              speech: "2四へ歩を突いて、取られたら飛車で取り返そう！ 飛車先の歩交換だよ。",
+              praise: "飛車先の歩交換！ 歩が1枚手に入って飛車も前へ出られたよ。",
             },
             {
-              type: "choose", question: "飛車先の歩を交換すると、どうなる？",
+              type: "choose", question: "飛車先の歩を交換するといいことは？",
               options: ["歩が1枚手に入り、飛車が前に出られる", "飛車がタダで取られる"], answer: 0,
-              explanation: "交換すると、持ち駒の歩が増えて、飛車が働くようになるよ。",
+              explanation: "持ち駒の歩が増えて、飛車もぐっと働きやすくなるよ！",
             },
           ],
         },
@@ -1675,11 +1675,11 @@ const TIPS_VOLUME = {
           steps: [
             castleBuildStep("funagakoi", {
               name: "舟囲い",
-              speech: "戦いを始める前に、玉を囲おう。いちばん早く組める「舟囲い」を3手で組んでみて！",
-              praise: "舟囲い、完成！ たった3手でも、居玉よりずっと安全だよ。",
+              speech: "戦う前にまず玉を囲おう！ いちばん速い「舟囲い」を3手で組んでみて！",
+              praise: "舟囲い、完成！ たった3手でも居玉とは安心感がぜんぜん違うよ。",
             }),
             castleCompareStep("escape", [{ label: "居玉", sfen: IGYOKU_SFEN }, { label: "舟囲い", sfen: FUNA_SFEN }], {
-              intro: "居玉と舟囲いをくらべよう！",
+              intro: "居玉と舟囲いを比べてみよう！",
             }),
           ],
         },
@@ -1693,17 +1693,17 @@ const TIPS_VOLUME = {
             {
               type: "build", name: "7七銀・7八金の形", sfen: withBlackToMove(TIP_VS_IBISHA_SFEN),
               targets: [["7g", "S"], ["7h", "G"]], moves: ["6h7g", "6i7h"], par: 2, pieces: [],
-              speech: "相手は居飛車で、飛車先の歩が8五まで来たよ。銀を7七、金を7八へ動かして受けよう！",
-              praise: "7七銀と7八金の形ができた！ 矢倉の入り口の、堅い形だよ。",
+              speech: "相手は居飛車で歩が8五まで来たよ。銀を7七、金を7八へ上げて受けよう！",
+              praise: "7七銀・7八金の形が完成！ 矢倉の入り口にもなる堅い形だよ。",
             },
             {
               type: "explain", sfen: sfenAfter(withBlackToMove(TIP_VS_IBISHA_SFEN), ["6h7g", "6i7h"], { blackOnly: true }), kiki: "black", marks: [["8f", "key"]],
-              speech: "相手が8六に歩を突いても、銀・角・歩が見張っている（青い数字）。飛車先を突破されないよ。",
+              speech: "8六に歩を突かれても銀・角・歩が見張ってるよ（青い数字）。飛車先を破らせないね！",
             },
             {
-              type: "choose", question: "相手が居飛車で、飛車先の歩を伸ばしてきたら？",
+              type: "choose", question: "相手の居飛車が飛車先の歩を伸ばしてきたら？",
               options: ["7七銀と7八金の形で受ける", "8筋をあけたままにする"], answer: 0,
-              explanation: "銀と金で8筋の前を固めると、相手の飛車が進めなくなるよ。",
+              explanation: "銀と金で8筋の前を固めれば、相手の飛車先をぴたりと止められるよ！",
             },
           ],
         },
@@ -1716,17 +1716,17 @@ const TIPS_VOLUME = {
           steps: [
             castleBuildStep("elmo", {
               name: "エルモ囲い",
-              speech: "相手が振り飛車なら「エルモ囲い」。5手で組める、早くて堅い囲いだよ。組んでみよう！",
+              speech: "相手が振り飛車なら「エルモ囲い」！ 5手で組める速くて堅い囲いだよ、やってみよう！",
               praise: "エルモ囲い、完成！",
             }),
             {
               type: "explain", sfen: TIP_ELMO_SFEN, kiki: "black",
-              speech: "銀と金が玉にぴったりくっついて、玉のまわりを何重にも見張っている（青い数字）。振り飛車との急戦でよく使われるよ。",
+              speech: "金銀が玉にくっついて、周りを何重にも守ってるよ（青い数字）。急戦で大活躍する囲いだよ！",
             },
             {
-              type: "choose", question: "振り飛車を相手に、少ない手数で堅く組める囲いは？",
+              type: "choose", question: "振り飛車相手に速くて堅く組める囲いは？",
               options: ["エルモ囲い", "居玉のまま"], answer: 0,
-              explanation: "エルモ囲いは5手で組めるのに、金銀が玉にくっついていて堅いんだ。",
+              explanation: "エルモ囲いはたった5手なのに、金銀が玉にぴったり付いて堅いんだ！",
             },
           ],
         },
@@ -1739,16 +1739,16 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "find-move", sfen: TIP_SHIKEN_SFEN, answers: ["2h6h"], marks: [["6h", "key"]],
-              speech: "振り飛車なら、まずは「四間飛車」。飛車を6八（緑のマス）へ振ろう！",
-              praise: "四間飛車！ 角道を止めて守りやすく、初めての振り飛車にぴったりだよ。",
+              speech: "振り飛車の入門は「四間飛車」！ 飛車を6八（緑のマス）へ振ろう！",
+              praise: "四間飛車！ 角道を止めて守りやすいから、初めての振り飛車にぴったりだよ。",
             },
             {
               type: "explain", sfen: TIP_SHIKEN_MINO_SFEN, kiki: "black",
-              speech: "四間飛車には「美濃囲い」を合わせよう。飛車と玉が離れていて、攻めと守りがはっきり分かれるよ。",
+              speech: "四間飛車には「美濃囲い」をセットにしよう！ 飛車と玉が離れて攻めと守りがくっきり分かれるよ。",
             },
             {
               type: "play",
-              speech: "四間飛車と美濃囲いが組めた局面から、CPUと指してみよう！ 準備ができたら「対局をはじめる」を押してね。",
+              speech: "四間飛車＋美濃囲いの完成形からCPUと対局しよう！ 準備ができたら「対局をはじめる」を押してね。",
               preset: {
                 startType: "formation",
                 playerStrategy: "shiken",
@@ -1760,9 +1760,9 @@ const TIPS_VOLUME = {
                 undoLimit: 3,
               },
               comments: {
-                win: "四間飛車と美濃囲い、使いこなせたね！",
-                lose: "飛車と玉が離れていると、守りながら反撃できるよ。もう一度ためしてみよう！",
-                draw: "美濃囲いが堅いと、なかなか負けないんだよ。",
+                win: "四間飛車と美濃囲い、ばっちり使いこなせたね！",
+                lose: "飛車と玉が離れてると守りながら反撃できるよ。また挑戦してみよう！",
+                draw: "美濃囲いが堅いと、なかなか負けないんだよ！",
               },
             },
           ],
@@ -1782,13 +1782,13 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "find-move", sfen: TIP_SUPPORTED_SFEN, answers: TIP_SUPPORTED_ANSWERS, kiki: "both", danger: true, refute: true,
-              speech: "銀を前に進めよう。赤い数字（相手の利き）があって青い数字（味方の利き）がないマスは、タダで取られるよ。",
-              praise: "5五は、後ろの飛車が守っているマス。取られても取り返せるね！",
+              speech: "銀を前へ！ 赤い数字（相手の利き）だけで青い数字（味方の利き）がないマスはタダで取られるよ。",
+              praise: "5五は後ろの飛車がしっかり守ってるマス！ 取られても取り返せるね。",
             },
             {
-              type: "choose", question: "駒を進めるなら、どんなマス？",
+              type: "choose", question: "駒を進めるならどっちのマス？",
               options: ["味方の利きがあるマス", "相手の利きだけがあるマス"], answer: 0,
-              explanation: "味方の利きの上なら、取られても取り返せる。駒どうしが守り合う形になるよ。",
+              explanation: "味方の利きの上なら取られても取り返せるよ！ 駒どうしで守り合おうね。",
             },
           ],
         },
@@ -1801,13 +1801,13 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "find-move", sfen: TIP_FREE_PIECE_SFEN, answers: ["2h2d"], kiki: "both", refute: true, material: true,
-              speech: "相手の駒で、だれにも守られていない駒があるよ。タダで取ろう！",
-              praise: "2四の銀は、だれにも守られていなかった。タダで銀が手に入ったね！",
+              speech: "だれにも守られていない相手の駒があるよ！ タダでいただこう！",
+              praise: "2四の銀は守りゼロ！ まるごとタダでゲットできたね！",
             },
             {
-              type: "choose", question: "タダで取られる場所に、自分の駒を置くと？",
+              type: "choose", question: "タダで取られるマスに駒を置くと？",
               options: ["その駒を損する", "相手が損をする"], answer: 0,
-              explanation: "相手の利きだけがあるマスに置くと、タダで取られちゃう。置く前に、相手の利きを見よう。",
+              explanation: "相手の利きだけのマスに置くとタダ損！ 置く前に相手の利きを見ようね。",
             },
           ],
         },
@@ -1820,13 +1820,13 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "find-move", sfen: TIP_FORK_SFEN, answers: ["N*5e"], marks: [["6c", "target"], ["4c", "target"]],
-              speech: "持ち駒の桂馬で、飛車と金を一度にねらおう！ 赤い2枚の両方に利くマスはどこかな？",
-              praise: "桂の両取り！ 相手はどちらか1枚しか逃げられないから、次に駒得できるよ。",
+              speech: "持ち駒の桂馬で飛車と金をいっぺんにねらおう！ 赤い2枚の両方に利くマスはどこ？",
+              praise: "桂の両取り！ 相手は1枚しか逃げられないから、次でしっかり駒得だよ。",
             },
             {
               type: "find-move", sfen: TIP_GOLD_FORK_SFEN, answers: ["G*5d"], marks: [["4c", "target"], ["6d", "target"]],
-              speech: "こんどは金で両取り！ 飛車は斜めに、角は縦横に動けない。両方に利いて、取られないマスは？",
-              praise: "金の両取り！ 飛車も角も、金を取れないね。",
+              speech: "次は金で両取り！ 飛車は斜め、角は縦横に動けないよ。両方に利いて取られないマスは？",
+              praise: "金の両取り！ 飛車も角も金を取れないね！",
             },
           ],
         },
@@ -1845,8 +1845,8 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "mate", sfen: TIP_HEAD_GOLD_SFEN, solution: ["G*3b"],
-              speech: "玉の頭（すぐ前）に金を打つと、詰むことが多いよ。1手で詰ませてみよう！",
-              praise: "頭金！ 歩が金を守っているから、玉は金を取れないね。",
+              speech: "玉の頭（すぐ前）に金を打つと詰むことが多いよ！ 1手で詰ませよう！",
+              praise: "頭金！ 歩が金を守ってるから、玉は金を取れないんだよ。",
             },
           ],
         },
@@ -1859,13 +1859,13 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "mate", sfen: TIP_BOTTOM_SFEN, solution: ["G*2d", "2c2b", "G*2c"], proverb: "drop-to-bottom",
-              speech: "玉を奥（いちばん上の段）へ押しこむ向きに王手しよう。金2枚で、3手で詰むよ！",
-              praise: "2四の金で玉を奥へ落として、頭金！ 奥の段の玉は、後ろへ逃げられないね。",
+              speech: "玉を奥（いちばん上の段）へ押し込む向きで王手しよう！ 金2枚の3手詰めだよ！",
+              praise: "2四金で奥へ落として頭金！ 奥の段の玉は後ろへ逃げられないんだ。",
             },
             {
-              type: "choose", question: "王手をかけるなら、どっちの向きから？",
+              type: "choose", question: "王手をかけるならどっち向き？",
               options: ["玉を奥へ押しこむ向き", "玉が広いほうへ逃げられる向き"], answer: 0,
-              explanation: "奥の段の玉は逃げ道が少ない。横や上から王手すると、広いほうへ逃げられちゃうよ。",
+              explanation: "奥の段ほど逃げ道が減るよ！ 横や上からだと広いほうへ逃げられちゃうんだ。",
             },
           ],
         },
@@ -1878,8 +1878,8 @@ const TIPS_VOLUME = {
           steps: [
             {
               type: "find-move", sfen: TIP_PAWN_HAND_SFEN, line: ["P*2d", "8b7b", "2d2c+"],
-              speech: "持ち駒の歩を2四に打って（垂れ歩）、次に2三へ進めてと金を作ろう！",
-              praise: "と金ができた！ と金は金と同じ動きなのに、取られても相手には歩しか渡らないんだ。",
+              speech: "持ち駒の歩を2四に垂らして（垂れ歩）、次の2三歩成でと金を作ろう！",
+              praise: "と金誕生！ 金と同じ強さなのに、取られても歩1枚しか渡らない頼もしい駒だよ。",
             },
           ],
         },
@@ -1891,7 +1891,7 @@ const TIPS_VOLUME = {
           free: true,
           steps: [
             problemStep("gts-1b9a04eaca2e", {
-              speech: "終盤は、駒を損しても先に詰ませたほうが勝ち。金を捨てて、3手で詰ませよう！",
+              speech: "終盤は駒損しても先に詰ませたほうが勝ち！ 金を捨てて3手で詰ませよう！",
             }),
           ],
         },
@@ -1913,19 +1913,19 @@ export const TIPS_LESSONS = Object.freeze(TIPS_VOLUMES.flatMap((volume) => (
 // ===== 囲いで凌ぐ(23章) =====
 /** 囲いごとの説明の一言(囲いの局面を見せるとき)。 */
 const SIEGE_NOTES = Object.freeze({
-  funagakoi: "舟囲いは、すぐ組める軽い囲い。玉の上が薄いから、上からの攻めに気をつけよう。",
-  mino: "美濃囲いは、横からの攻めに強い囲い。金銀が斜めにつながっているよ。",
-  yagura: "矢倉は、上からの攻めに強い囲い。金銀3枚が玉の上を守っているよ。",
-  "silver-crown": "銀冠は、玉の頭に銀をかぶせた囲い。上に強いけれど、下の段が少し薄いよ。",
-  anaguma: "穴熊は、玉を隅にもぐらせた囲い。王手がかかりにくいのが強みだよ。",
-  big4: "ビッグ4は、穴熊に金銀4枚をくっつけた、いちばん固い囲いのひとつ。",
+  funagakoi: "舟囲いはすぐ組める軽い囲い。上が薄いから上からの攻めに気をつけよう。",
+  mino: "美濃囲いは横からの攻めに強い囲い！ 金銀が斜めにつながってるよ。",
+  yagura: "矢倉は上からの攻めに強い囲い！ 金銀3枚が玉の上をしっかり守るよ。",
+  "silver-crown": "銀冠は玉の頭に銀をかぶせた囲い。上に強いけど、下の段は少し薄いよ。",
+  anaguma: "穴熊は玉を隅にもぐらせた囲い！ 王手がかかりにくいのが強みだよ。",
+  big4: "ビッグ4は穴熊に金銀4枚をくっつけた、最強クラスの固い囲いだよ！",
 });
 
 /** 囲いで凌ぐの巻。どのレッスンもいつでも遊べる(free)。解放・称号・はじめる場所には数えない。 */
 const SIEGE_VOLUME = {
   id: "siege",
   title: "囲いで凌ぐ",
-  description: "囲いの駒だけで、玉のない相手の猛攻を何手凌げるかな",
+  description: "囲いの駒だけで、玉のない相手の猛攻を何手凌げるかな？",
   chapters: [
     {
       id: "siege-castles",
@@ -1942,13 +1942,13 @@ const SIEGE_VOLUME = {
             {
               type: "explain",
               sfen: siegeStartSfen(castle.castleId),
-              speech: `${SIEGE_NOTES[castle.id] ?? ""} 目標は${one}・${two}・${three}手！`,
+              speech: `${SIEGE_NOTES[castle.id] ?? ""} 目標は${one}・${two}・${three}手だよ！`,
             },
             {
               type: "siege",
               castle: castle.id,
               escapeMap: "black",
-              speech: "相手は玉がなく、持ち駒ばかり。王手には、逃げる・合駒・取るで凌ごう！",
+              speech: "相手は玉なしで持ち駒だらけ！ 逃げる・合駒・取るで王手を凌ごう！",
             },
           ],
         };
@@ -1989,8 +1989,8 @@ export const PLACEMENT_CHECK_LESSON = Object.freeze({
       type: "mate",
       sfen: "4k4/9/4P4/9/9/9/9/9/4K4 b G 1",
       solution: Object.freeze(["G*5b"]),
-      speech: "この1手詰め、解けるかな？ 解けたら、戦法と囲いから始めよう。むずかしかったら、ここから一緒にやろう！",
-      praise: "正解！ 歩が守っているから、玉は金を取れないね。",
+      speech: "この1手詰め、解けるかな？ 解けたら戦法と囲いから、難しかったらここから始めよう！",
+      praise: "正解！ 歩が守ってるから玉は金を取れないよ！",
     }),
   ]),
 });

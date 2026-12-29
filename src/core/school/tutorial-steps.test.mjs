@@ -58,7 +58,7 @@ describe("駒取りゲーム", () => {
 describe("問題集の問題を教室で解く", () => {
   it("練習問題を問題集と同じ判定で解き、相手の応手を返す", () => {
     const step = { type: "problem", problemId: "take-knight-and-drop" };
-    expect(tutorialProblemSpeech(step)).toContain("3手で詰む");
+    expect(tutorialProblemSpeech(step)).toContain("3手詰め");
     let state = createProblemState(step);
     expect(attemptProblemMove(step, state, "5e4d").outcome).toBe("wrong");
     const first = attemptProblemMove(step, state, "5e3c+");
@@ -157,7 +157,7 @@ describe("囲いの教え方（攻めくらべ・囲いを組もう）", async (
         // 局面は合法(手番の側の合法手を作れる)。
         expect(createStepState({ sfen: side.sfen }).sfen).toBe(side.sfen);
         if (step.lens !== "links" && side.count > 0) expect(side.speech).toContain(`${side.count}つ`);
-        if (step.lens === "escape") expect(side.speech).toContain(side.count ? `${side.count}つ` : "逃げられるマスがない（0）");
+        if (step.lens === "escape") expect(side.speech).toContain(side.count ? `${side.count}つ` : "逃げ道ゼロ（0）");
       }
     }
     // 居玉は王手されると逃げ道が0、美濃囲いは逃げ道がある。

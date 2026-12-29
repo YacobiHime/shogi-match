@@ -53,7 +53,7 @@
       >
         <span class="shogi-problems__review-eyebrow">やこび姫からの1問</span>
         <strong>{{ problemHeading(reviewDueProblem) }}</strong>
-        <small>{{ isReviewProblemId(reviewDueProblem.id) ? "あなたの対局で見逃した詰みだよ。今度は見つけられるかな？" : "前に苦労した問題だよ。今度は一発で解けるかな？" }}</small>
+        <small>{{ isReviewProblemId(reviewDueProblem.id) ? "あなたの対局で見逃した詰みだよ！ 今度は見つけられるかな？" : "前に手こずった問題だよ！ 今度は一発で決めよう！" }}</small>
       </button>
       <!-- 詰将棋: まず種類（詰将棋・実戦詰将棋）を選ぶ。 -->
       <ol v-if="section === 'tsume' && !tsumeKind" class="shogi-problems__list">
@@ -161,7 +161,7 @@
                 data-solve-time
               >{{ solveResult.text }}</small>
             </p>
-            <p v-if="phase === 'solved'" class="shogi-problems__free-note">盤の駒は、先手も後手も自由に動かせるよ。満足するまで確かめてみてね。</p>
+            <p v-if="phase === 'solved'" class="shogi-problems__free-note">盤の駒は先手も後手も自由に動かせるよ！ 納得いくまで試してみてね。</p>
             <!-- 答えを見る: 手順を1手ずつ盤に並べる（詰将棋・図巧）。 -->
             <div v-if="phase === 'answer'" class="shogi-tutorial__actions shogi-problems__answer-controls">
               <div class="shogi-problems__answer-steps">
@@ -400,10 +400,10 @@ function problemStatus(problem: Problem) {
   return problem.kind === "mate" ? "詰ませる問題" : "逃げる問題";
 }
 const SECTION_INTROS: Record<SectionId, string> = {
-  practice: "やこび姫の将棋問題集へようこそ！ 詰ませ方や逃げ方の問題を出すから、盤で指して答えてね。",
-  tsume: "詰将棋は2種類あるよ。駒が少なくて形を覚えやすい「詰将棋」と、本当の対局に出てきた局面の「実戦詰将棋」。どっちに挑戦する？",
-  zukou: "江戸時代の名作、伊藤看寿の『将棋図巧』全100問だよ。とっても難しいから、「答えを見る」で手順を眺めるだけでも楽しいよ。",
-  game: "あなたが対局で見逃した詰みだよ。今度は見つけて、本番の大会で決めよう！",
+  practice: "わたしの将棋問題集へようこそ！ 詰ませ方や逃げ方を盤で指して答えてね！",
+  tsume: "詰将棋は2種類！ 形を覚えやすい「詰将棋」と、実戦の局面の「実戦詰将棋」。どっちに挑む？",
+  zukou: "江戸時代の名作、伊藤看寿の『将棋図巧』全100問だよ！ すごく難しいから、「答えを見る」で眺めるのも楽しいよ。",
+  game: "あなたの対局で見逃した詰みだよ！ 今度はきっちり見つけて、本番の大会で決めよう！",
 };
 /** 詰将棋の種類の説明（種類を選ぶボタンに添える）。 */
 const TSUME_KIND_NOTES: Record<TsumeKindId, string> = {
@@ -411,8 +411,8 @@ const TSUME_KIND_NOTES: Record<TsumeKindId, string> = {
   jissen: "対局に出た局面。盤に駒がいっぱい",
 };
 const TSUME_KIND_INTROS: Record<TsumeKindId, string> = {
-  tsume: "実戦でよく出る形の詰将棋だよ。手数のボタンを選んでね。「ランダム出題」なら、手数もおまかせで出すよ。",
-  jissen: "対局に本当に出てきた局面だよ。駒がたくさんあって、どれで王手するか見つけるのが大変！ 手数のボタンを選ぶか、「ランダム出題」で挑戦してね。",
+  tsume: "実戦でよく出る形の詰将棋だよ！ 手数を選んでね。「ランダム出題」なら手数もおまかせだよ。",
+  jissen: "実際の対局に出た局面だよ！ 駒がいっぱいで王手を探すのもスリル満点！ 手数か「ランダム出題」で挑戦してね。",
 };
 const listMessage = computed(() => {
   if (section.value === "tsume" && !tsumeKind.value) return SECTION_INTROS.tsume;
@@ -420,12 +420,12 @@ const listMessage = computed(() => {
     ? tsumeKindProblems(tsumeKind.value) as Problem[]
     : listOf(section.value);
   if (section.value === "game" && !list.length) {
-    return "まだ問題はないよ。対局で詰みを見逃すと、対局のあとの解析や振り返りで見つけて、ここに問題にしておくよ。";
+    return "まだ問題はないよ。対局で詰みを見逃したら、解析や振り返りで拾ってここに並べておくね！";
   }
-  if (section.value === "game" && solvedCount(list) === list.length) return "見逃した詰みを、全部見つけられたね！ この力で、大会の終盤も勝ちきろう！";
+  if (section.value === "game" && solvedCount(list) === list.length) return "見逃した詰みを全部リベンジしたね！ この調子で大会の終盤も勝ちきろう！";
   const solved = solvedCount(list);
-  if (solved === list.length) return "全問正解！ すごいね！ 何度でも挑戦してみてね。";
-  if (solved > 0) return `${list.length}問中${solved}問クリアだよ。この調子でいこう！`;
+  if (solved === list.length) return "全問クリア！ さすがだね！ 何回でも遊び直してみてね。";
+  if (solved > 0) return `${list.length}問中${solved}問クリア！ いいペースだよ、そのままいこう！`;
   return section.value === "tsume" && tsumeKind.value ? TSUME_KIND_INTROS[tsumeKind.value] : SECTION_INTROS[section.value];
 });
 
@@ -522,7 +522,7 @@ function resetBoard() {
   phase.value = "question";
   restartClock();
   // 「あなたの対局から」の問題は、問いかけ自体が対局の局面だと伝えるので、前置きを付けない。
-  speech.value = reviewing.value && !isReviewProblemId(problem.id) ? `前に苦労した問題だよ。${problemQuestion(problem)}` : problemQuestion(problem);
+  speech.value = reviewing.value && !isReviewProblemId(problem.id) ? `前に手こずった問題だよ！ ${problemQuestion(problem)}` : problemQuestion(problem);
 }
 function openProblem(id: string, { random = false, review = false } = {}) {
   problemId.value = id;
@@ -571,7 +571,7 @@ const drillNext = computed(() => {
 function noteDrillSolved(id: string) {
   if (!drill.value || drillSolvedIds.value.includes(id)) return;
   drillSolvedIds.value = [...drillSolvedIds.value, id];
-  if (drillDone.value) speech.value = `${speech.value} ${drillCount.value}問解けたね！ この力で、次の対局も勝ちにいこう！`;
+  if (drillDone.value) speech.value = `${speech.value} ${drillCount.value}問クリア！ この調子で次の対局も勝ちにいこう！`;
 }
 /** 選んでいる詰将棋の種類から、手数も問わずランダムに出題する。まだ解いていない問題を優先する。 */
 function openRandomProblem() {
@@ -599,8 +599,8 @@ function retryStep() {
   lastMove.value = stepLastMove.value;
   phase.value = "question";
   speech.value = answered.value
-    ? "相手の王手のあとから、もう一度逃げ方を考えてみよう！"
-    : "相手の応手のあとから、もう一度考えてみよう！";
+    ? "相手の王手のあとから、もう一回逃げ方を考えよう！"
+    : "相手の応手のあとから、もう一回考えてみよう！";
 }
 /**
  * まちがえたあと、逃げられ方や詰まされ方を見せ終えたら、ボタンを押さなくても元の局面に戻して続きを指せるようにする。
@@ -644,7 +644,7 @@ function showAnswerAt(index: number) {
   lastMove.value = usi;
   const owner = problem.source === "zukou" ? "作者の手順" : "正解の手順";
   speech.value = bounded === 0
-    ? `${owner}を1手ずつ見ていこう。全部で${problem.plies}手だよ。`
+    ? `${owner}を1手ずつ見ていこう！ 全部で${problem.plies}手だよ。`
     : `${owner} ${bounded}/${problem.plies}手目: ${formatHintMove(usi, answerSfens.value[bounded - 1])}${bounded === problem.plies ? "で詰み！" : ""}`;
   if (usi) playMoveSound(answerSfens.value[bounded - 1], usi);
 }
@@ -694,7 +694,7 @@ function onFreeMove(usi: string) {
   const record = createGameRecord(before);
   if (!appendUsiMove(record, usi)) {
     showFreePosition();
-    speech.value = "その手は指せないよ。";
+    speech.value = "そこへは指せないよ。";
     return;
   }
   freeMoves.value = [...freeMoves.value, usi];
@@ -702,9 +702,9 @@ function onFreeMove(usi: string) {
   playMoveSound(before, usi);
   const played = formatHintMove(usi, before);
   if (record.position.checked && enumerateLegalMoves(record.position).length === 0) {
-    speech.value = `${played}。これで詰みだね！`;
+    speech.value = `${played}！ これで詰みだね！`;
   } else if (record.position.checked) {
-    speech.value = `${played}。王手だよ。`;
+    speech.value = `${played}、王手だよ！`;
   } else {
     speech.value = `${played}。`;
   }
@@ -712,7 +712,7 @@ function onFreeMove(usi: string) {
 function undoFreeMove() {
   freeMoves.value = freeMoves.value.slice(0, -1);
   showFreePosition();
-  speech.value = freeMoves.value.length ? "1手戻したよ。" : "解き終えた局面に戻ったよ。";
+  speech.value = freeMoves.value.length ? "1手戻したよ！" : "解き終えた局面に戻ったよ。";
 }
 function restoreSolvedPosition() {
   freeMoves.value = [];

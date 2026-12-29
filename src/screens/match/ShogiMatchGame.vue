@@ -15519,7 +15519,7 @@ async function thinkForPartner(id: string, task: () => Promise<boolean>) {
 async function showHint() {
   if (!canUseHint.value || !engine) return;
   thinking.value = true;
-  hintText.value = "やこび姫が候補手を考えています…";
+  hintText.value = "候補手を考えてるよ…";
   try {
     await dedicatedCoachQueue.catch(() => undefined);
     const hintSearch = getHintSearchSettings(props.mobile || boardLayout.value === "portrait");
@@ -15703,7 +15703,7 @@ async function reviewPositionLine(): Promise<{ bestMove: string; pv: string[] } 
   if (!canAnalyzeReviewPosition.value || !engine) return null;
   const sfen = currentSfen.value;
   thinking.value = true;
-  hintText.value = "やこび姫がこの局面を読んでるよ…";
+  hintText.value = "この局面を読んでるよ…";
   try {
     const budget = positionAnalysisBudget(props.mobile || boardLayout.value === "portrait");
     const candidates = await enqueueReviewSearch(() => (

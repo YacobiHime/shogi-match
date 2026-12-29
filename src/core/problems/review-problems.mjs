@@ -45,8 +45,8 @@ export function buildReviewProblem({ sfen, mateLength, line = null, at = Date.no
     depth: mateLength,
     title: title || `あなたの対局から（${mateLength}手詰め）`,
     sfen,
-    question: question || `あなたの対局に出てきた局面だよ。${mateLength}手で詰ませてみよう！`,
-    explanation: explanation || '対局では見逃しちゃった詰みだね。もう見つけられるようになったよ！ 本番の大会でも決めよう！',
+    question: question || `あなたの対局からの出題だよ！ ${mateLength}手で詰ませよう！`,
+    explanation: explanation || '対局では見逃しちゃったけど、もうばっちり見えるね！ 今度は大会の本番で決めよう！',
     at,
   };
   const answer = Array.isArray(line) ? line.slice(0, mateLength) : [];

@@ -162,7 +162,7 @@ describe("reference dex", () => {
     expect(kifu.steps.filter(({ highlight }) => highlight).map(({ highlight }) => highlight)).toEqual(["穴熊の完成"]);
     expect(kifu.steps[39].highlight).toBe("穴熊の完成");
     expect(kifu.winner).toBe("black");
-    expect(entry.rows.map(([, text]) => text).join("")).toContain("相手がどんな指し手をしてきても、穴熊を組むことができる");
+    expect(entry.rows.map(([, text]) => text).join("")).toContain("どんな相手でも穴熊に組めちゃう");
   });
 
   it("shows Habu Yoshiharu's legendary 5二銀 game", () => {

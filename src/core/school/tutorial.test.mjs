@@ -329,7 +329,7 @@ describe("やこび姫の将棋教室のカリキュラム", () => {
         if (text) expect(text, lesson.id).not.toMatch(/こと！/);
       }
     }
-    expect(tutorialLesson("v1-king").steps[1].speech).toBe("玉を5七（緑のマス）まで動かしてみよう！ 2手以内で届くよ。");
+    expect(tutorialLesson("v1-king").steps[1].speech).toBe("玉を5七（緑のマス）まで運んでみよう！ 2手以内で届くよ。");
   });
 
   it("図鑑の画面へ移るステップを使わず、その場の図鑑で見せる(設計16-4)", () => {
@@ -530,7 +530,7 @@ describe("やこび姫の将棋教室の正誤判定", () => {
     state = seekReplay(step, state, 1);
     expect(replayMoveLabel(step, 1)).toBe("▲7六歩");
     expect(replaySpeech(step, 1)).toBe(step.notes[1]);
-    expect(replaySpeech(step, 2)).toBe("△3四歩と指したよ。");
+    expect(replaySpeech(step, 2)).toBe("ここで△3四歩！");
     expect(state.solved).toBe(false);
     state = seekReplay(step, state, step.moves.length + 5);
     expect(state).toMatchObject({ ply: step.moves.length, solved: true });
@@ -586,7 +586,7 @@ describe("やこび姫の将棋教室の対局", () => {
     expect(matchLessonStars({ outcome: "lose" })).toBe(1);
     expect(matchLessonStars({ outcome: "draw" })).toBe(1);
     expect(matchLessonComment({ outcome: "win", reason: "checkmate" }, { win: "囲いのおかげだね。" }))
-      .toBe("相手の玉を詰ませたね、おみごと！囲いのおかげだね。");
+      .toBe("しっかり詰ませたね！ おみごと！囲いのおかげだね。");
     expect(matchLessonComment({ outcome: "lose", reason: "resignation" })).toContain("負けちゃった");
   });
 });

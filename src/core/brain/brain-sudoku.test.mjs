@@ -272,7 +272,7 @@ describe('記録と言葉', () => {
     expect(sudokuResult({ ...game, hints: 2 })).toMatchObject({ value: 0, recordId: 'sudoku-4' });
     expect(sudokuResult(game)).toMatchObject({ text: 'むずかしい 10分00秒', sub: '' });
     expect(sudokuResult({ ...game, hints: 2, mistakes: 1 }).sub).toBe('ヒント2回・まちがい1回・自己ベストはヒントなしで解いたとき');
-    expect(sudokuPraise(game, 700)).toContain('1分40秒速い');
+    expect(sudokuPraise(game, 700)).toContain('1分40秒も速い');
     expect(sudokuPraise({ ...game, hints: 1 }, 700)).toContain('ヒントなしで');
   });
 

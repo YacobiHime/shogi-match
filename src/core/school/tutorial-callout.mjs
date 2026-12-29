@@ -48,10 +48,10 @@ export function splitLeadPhrase(text) {
  */
 export function tutorialPraise(step) {
   if (step.praise) return step.praise;
-  if (step.type === "mate") return "詰み！ 玉の逃げ道を全部ふさげたね。";
-  if (step.type === "build") return `${step.name}、完成！`;
-  if (step.type === "move-piece") return "着いたね！ 駒の動き、ばっちり。";
-  return "正解！ いい手を見つけたね。";
+  if (step.type === "mate") return "詰み！ もう玉はどこにも逃げられないよ。";
+  if (step.type === "build") return `${step.name}、できたね！`;
+  if (step.type === "move-piece") return "到着！ 駒の動きはもうばっちりだね。";
+  return "正解！ いいところに気づいたね。";
 }
 
 /**

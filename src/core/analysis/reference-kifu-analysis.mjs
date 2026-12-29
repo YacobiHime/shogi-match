@@ -68,9 +68,9 @@ export function analysisHighlights(points, winner, limit = 3) {
  */
 export function analysisComment(point, { moveLabel = "", names = {}, winner = "", turningPly = null } = {}) {
   if (!point || point.ply === 0) return "";
-  if (point.magicFrom) return `ここで形勢が大きく動いたよ。${point.magicFrom}手目が「羽生マジック」だったんだ！強い人でも、ここはこう返しちゃう人が多いんだって。`;
+  if (point.magicFrom) return `ここで形勢が大きく動いたよ。${point.magicFrom}手目が「羽生マジック」だったんだ！ 強い人でも、ここはこう返しちゃう人が多いんだって。`;
   if (point.ply === turningPly) {
-    return `AIの見立てでは、この${moveLabel}から${names[winner] || SIDE_LABELS[winner]}がはっきり優勢になって、最後までリードを守ったよ。ここが勝負の分かれ目だね！`;
+    return `AIの見立てでは、この${moveLabel}から${names[winner] || SIDE_LABELS[winner]}が優勢になってそのまま押し切ったよ！ 勝負の分かれ目だね！`;
   }
   const annotation = point.annotation;
   if (!annotation) return "";
@@ -80,17 +80,17 @@ export function analysisComment(point, { moveLabel = "", names = {}, winner = ""
       return `${mover}の${moveLabel}は、AIの読みでは損な手。強い人でも、選ぶ人は${rarityText(annotation.probability)}手だよ。でも、このあとが見どころ！`;
     case "brilliant":
       if (Number.isFinite(annotation.probability)) {
-        return `${mover}の${moveLabel}は「神の一手」！強い人でも、選ぶ人は${rarityText(annotation.probability)}手なのに、これが一番いい手なんだって。${annotation.unseen ? "AIも、軽く読んだだけでは見落とすくらいだよ！" : ""}`;
+        return `${mover}の${moveLabel}は「神の一手」！ 強い人でも、選ぶ人は${rarityText(annotation.probability)}手なのに、これが一番いい手なんだって。${annotation.unseen ? "AIも、軽く読んだだけでは見落とすくらいだよ！" : ""}`;
       }
-      return `${mover}の${moveLabel}は、AIもうなる「神の一手」！ほかの手では、こうはいかないんだって。`;
+      return `${mover}の${moveLabel}はAIもうなる「神の一手」！ ほかの手じゃこうはいかないんだって！`;
     case "good":
-      return `${mover}の${moveLabel}は「好手」！AIもこの手が一番だって言ってるよ。`;
+      return `${mover}の${moveLabel}は「好手」！ AIもこの手が一番だって太鼓判だよ！`;
     case "dubious":
-      return `AIによると、${mover}の${moveLabel}は少し「疑問手」みたい。`;
+      return `AIから見ると、${mover}の${moveLabel}はちょっと「疑問手」みたいだよ。`;
     case "mistake":
-      return `AIの見立てでは、${mover}の${moveLabel}は「悪手」。ここで形勢が大きく動いたよ。`;
+      return `AIの見立てでは${mover}の${moveLabel}が「悪手」！ ここで形勢が大きく動いたよ。`;
     case "blunder":
-      return `AIの見立てでは、${mover}の${moveLabel}は「大悪手」。ここで形勢が一気に傾いたよ。`;
+      return `AIの見立てでは${mover}の${moveLabel}が「大悪手」！ ここで一気に形勢が傾いたよ。`;
     default:
       return "";
   }
