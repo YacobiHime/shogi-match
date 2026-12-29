@@ -185,13 +185,15 @@ describe('getMovePraise', () => {
   it('人の予測で決めた神の一手は、どれくらい珍しいかを言う。勝っている局面で評価値が下がっても取り消さない', () => {
     const praise = getMovePraise({ level: 'detailed', beforeScore: cp(4000), afterScore: cp(2500), quality: { kind: 'god', score: cp(2500), gap: 20, ugly: ['sacrifice'], probability: 0.0004, unseen: true } });
     expect(praise.key).toBe('praise-god-move');
-    expect(coachPlainText(praise.text)).toContain('強い人でも、選ぶ人は1000人に1人もいない手。正に神の一手だよ！');
+    expect(coachPlainText(praise.text)).toMatch(/強い人.*選.*1000人に1人もいない手.*正に神の一手だよ！$/);
     expect(praise.evalText).toBe('+2500');
     expect(coachExpressionForText(praise.text)).toBe('neutral');
   });
   it('見つけにくい最善手は、神の一手と言わずにほめる', () => {
     const praise = getMovePraise({ level: 'detailed', beforeScore: cp(900), afterScore: cp(900), quality: { kind: 'hard', score: cp(900), gap: 40 } });
-    expect(praise).toEqual({ key: 'praise-hard-move', text: '深く読まないと見えない最善手だよ！ よく見つけたね！' });
+    expect(praise.key).toBe('praise-hard-move');
+    expect(praise.text).toContain('最善手');
+    expect(praise.text).not.toContain('神の一手');
     expect(coachExpressionForText(praise.text)).toBe('neutral');
   });
   it('神の一手は評価値とルビ付きで伝える', () => {

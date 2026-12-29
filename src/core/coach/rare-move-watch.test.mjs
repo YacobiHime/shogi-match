@@ -60,7 +60,8 @@ describe('対局中の羽生マジック', () => {
     expect(watch.reads.length).toBeLessThan(20);
   });
   it('明かす一言は、どの手か・何が起きたかを短く言う', () => {
-    expect(magicReveal('☗9八角')).toEqual({ key: 'praise-magic', text: '☗9八角は羽生マジック！ 損な手なのに、形勢が良くなったよ！' });
+    expect(magicReveal('☗9八角').key).toBe('praise-magic');
+    expect(magicReveal('☗9八角').text).toMatch(/☗9八角.*羽生マジック|羽生マジック.*☗9八角/);
     expect(coachExpressionForText(magicReveal('☗9八角').text)).toBe('neutral');
     // 小さいスマホの吹き出しは2行(1行16字ほど)しか見えない。
     expect([...magicReveal('☗9八角').text].length).toBeLessThanOrEqual(32);

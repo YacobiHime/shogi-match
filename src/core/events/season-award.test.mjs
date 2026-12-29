@@ -51,8 +51,12 @@ describe("竜王戦の賞状", () => {
     expect(text.name).toBe("ひめ 殿");
     expect(text.body).toBe("あなたは第二期竜王戦の五組ランキング戦に出場し、〇勝一敗の成績で、最後まで力を尽くして戦いました。その健闘をたたえ、ここに賞します。");
     expect(text.date).toBe("二〇二六年十月二十二日");
-    expect(awardTalk(award)).toBe("第2期、おつかれさま！ 勝った対局も負けた対局も、ぜんぶ次の力になるよ");
-    expect(awardTalk(ryuoAward(ryuoSeason({ outcome: "champion" })))).toBe("第2期、おつかれさま！ 竜王獲得、ほんとうにおめでとう！");
+    // 言い回しは決めない。どの格でもまず同じねぎらいで始め、賞の名前を言う。
+    const talk = awardTalk(award);
+    const champion = awardTalk(ryuoAward(ryuoSeason({ outcome: "champion" })));
+    expect(talk.startsWith("第2期")).toBe(true);
+    expect(champion.split(" ")[0]).toBe(talk.split(" ")[0]);
+    expect(champion).toContain("竜王獲得");
   });
 });
 
@@ -99,7 +103,8 @@ describe("研修会の賞状", () => {
     expect(top.id).not.toBe(a2.id);
     expect(top.grade).toBe("gold");
     expect(awardText(top).heading).toBe("修了証");
-    expect(awardTalk(top)).toContain("いちばん上");
+    expect(awardTalk(top)).toContain("Sクラス");
+    expect(awardTalk(top)).not.toBe(awardTalk(a2));
   });
 });
 

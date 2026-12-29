@@ -138,11 +138,11 @@ describe('言葉', () => {
   it('次の相手の1行', () => {
     const who = { name: '石田太郎' };
     expect(rivalTip(who, null, false)).toBe('');
-    expect(rivalTip(who, { wins: 1, losses: 0, streak: 1 }, false)).toBe('石田太郎さんとは2度目。通算1勝0敗だよ');
-    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true)).toBe('好敵手の石田太郎さん。3連敗中、今度こそ！');
-    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true, true)).toBe('通算1勝3敗。3連敗中、今度こそ！');
-    expect(rivalTip(who, { wins: 1, losses: 2, streak: 1 }, true)).toContain('勝てば五分');
-    expect(rivalTip(who, { wins: 3, losses: 1, streak: 1 }, true)).toContain('燃えている');
+    expect(rivalTip(who, { wins: 1, losses: 0, streak: 1 }, false)).toMatch(/石田太郎さん.*2度目.*1勝0敗/);
+    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true)).toMatch(/^好敵手の石田太郎さん。3連敗中/);
+    expect(rivalTip(who, { wins: 1, losses: 3, streak: -3 }, true, true)).toMatch(/^通算1勝3敗。3連敗中/);
+    expect(rivalTip(who, { wins: 1, losses: 2, streak: 1 }, true)).toContain('五分');
+    expect(rivalTip(who, { wins: 3, losses: 1, streak: 1 }, true)).toMatch(/^好敵手の石田太郎さん。.{4,}/);
   });
 
   it('観戦記の1文は、2局目から', () => {
@@ -156,11 +156,11 @@ describe('言葉', () => {
     const state = { ...emptyRivals(), rivals: [{ id: 'a', name: '石田太郎', dan: '五段' }] };
     const players = { a: {}, b: {}, c: {} };
     const league = { players, pending: { kind: 'league', opponentId: 'b' }, round: 0, schedule: [{ opponent: 'b' }, { opponent: 'c' }, { opponent: 'a' }] };
-    expect(rivalAhead('meijin', league, state)).toBe('第3局に、好敵手の石田太郎さんが待っているよ');
+    expect(rivalAhead('meijin', league, state)).toMatch(/第3局.*石田太郎さん/);
     expect(rivalAhead('meijin', { ...league, round: 2, pending: { kind: 'league', opponentId: 'a' } }, state)).toBe('');
     const nodes = { n1: { a: { pid: 'user' }, b: { pid: 'b' }, winner: null }, n2: { a: { pid: 'a' }, b: { pid: 'c' }, winner: 'a' }, n3: { a: { from: 'n1' }, b: { from: 'n2' }, winner: null } };
     const ryuo = { players, phase: 'ranking', pending: { kind: 'game', opponentId: 'b' }, ranking: { nodes } };
-    expect(rivalAhead('ryuo', ryuo, state)).toContain('石田太郎さんも勝ち残っている');
+    expect(rivalAhead('ryuo', ryuo, state)).toContain('石田太郎さん');
     nodes.n2.winner = 'c';
     expect(rivalAhead('ryuo', ryuo, state)).toBe('');
     expect(rivalAhead('ryuo', null, state)).toBe('');

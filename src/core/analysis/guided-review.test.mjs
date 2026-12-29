@@ -189,7 +189,7 @@ describe('羽生マジックの振り返り(docs/design/magic-move-design.mdの1
     const { steps } = buildGuidedReview(points, { playerColor: 'black', winner: 'black', moves: movesOf(5) });
     expect(steps.get(1).comment).not.toContain('羽生マジック');
     expect(steps.get(1).pause).toBe(false);
-    expect(steps.get(4).comment).toContain('1手目のあなたの手、羽生マジックだよ');
+    expect(steps.get(4).comment).toMatch(/1手目.*羽生マジック|羽生マジック.*1手目/);
     expect(steps.get(4).pause).toBe(true);
     // 勝ちに行けた手なので、最善手を探させる問題にはしない。
     expect(steps.get(0)?.quiz).toBeUndefined();
@@ -197,6 +197,7 @@ describe('羽生マジックの振り返り(docs/design/magic-move-design.mdの1
 
   test('相手の羽生マジックにかかったときは、強い人でも間違えると伝える', () => {
     const { steps } = buildGuidedReview(points, { playerColor: 'white', winner: 'black', moves: movesOf(5) });
-    expect(steps.get(4).comment).toContain('気にしないで');
+    expect(steps.get(4).comment).toContain('羽生マジック');
+    expect(steps.get(4).comment).toContain('強い人');
   });
 });

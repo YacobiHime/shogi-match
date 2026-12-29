@@ -80,7 +80,7 @@ export function analysisComment(point, { moveLabel = "", names = {}, winner = ""
       return `${mover}の${moveLabel}は、AIの読みでは損な手。強い人でも、選ぶ人は${rarityText(annotation.probability)}手だよ。でも、このあとが見どころ！`;
     case "brilliant":
       if (Number.isFinite(annotation.probability)) {
-        return `${mover}の${moveLabel}は「神の一手」！ 強い人でも、選ぶ人は${rarityText(annotation.probability)}手なのに、これが一番いい手なんだって。${annotation.unseen ? "AIも、軽く読んだだけでは見落とすくらいだよ！" : ""}`;
+        return `${mover}の${moveLabel}は「神の一手」！ 強い人でも、選ぶ人は${rarityText(annotation.probability)}手なのに、これが一番いい手なんだって。` + (annotation.unseen ? "AIも、軽く読んだだけでは見落とすくらいだよ！" : "");
       }
       return `${mover}の${moveLabel}はAIもうなる「神の一手」！ ほかの手じゃこうはいかないんだって！`;
     case "good":

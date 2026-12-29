@@ -342,7 +342,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。文章も、12章のほめ言葉と一緒に外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組34）。
+- 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。文章も、12章のほめ言葉と一緒に外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組34）。残りのあとから足した台詞は組35に用意した（まだ頼んでいない）。
 - 2026-12-29: 好手のうち、同じくらいの棋力の人がなかなか選ばない手を「よく見つけたね！」とほめるようにした（`docs/design/magic-move-design.md`の12章）。
 - 2026-12-29: 羽生マジックを明かすやこび姫の一言を、スマホの吹き出し2行に収まる長さに短くした（`docs/design/magic-move-design.md`の11-5）。
 - 2026-12-29: 対局の山場の帯のあとに、逆転と羽生マジックでは大会の相手が、しのいだときは相棒が一言いうようにした（`docs/design/game-climax-design.md`の8章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組33）。

@@ -83,7 +83,7 @@ describe('竜王への道', () => {
       season = recordUserGame(season, 'win');
       line = opponentArrivalLine(season);
     }
-    expect(line).toMatch(/^.+さんは、前の回戦を.+勝ち上がってきたよ。$/);
+    expect(line).toMatch(/さん.*前の回戦/);
     expect(describeSeason(season).pending.arrival).toBe(line);
   });
 

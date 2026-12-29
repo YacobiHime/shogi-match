@@ -237,12 +237,13 @@ export function getMovePraise({
 
   // 人の予測で決めた神の一手は、勝っている局面で評価値だけが大きく動いても、損とはみなさない(10-2)。
   if (quality?.kind === 'god' && (sound || quality.probability !== undefined)) {
+    const rarity = quality.probability === undefined
+      ? `評価値${formatPraiseEvaluation(quality.score)}、`
+      : `強い人でも、選ぶ人は${rarityText(quality.probability)}手。`;
     return {
       key: 'praise-god-move',
       // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/design/magic-move-design.mdの4章)。
-      text: `${uglyPraise(quality.ugly)}${quality.probability === undefined
-        ? `評価値${formatPraiseEvaluation(quality.score)}、`
-        : `強い人でも、選ぶ人は${rarityText(quality.probability)}手。`}｜正《まさ》に神の一手だよ！`,
+      text: `${uglyPraise(quality.ugly)}${rarity}｜正《まさ》に神の一手だよ！`,
       // 相棒が代わりにほめるとき、何が良かったか(悪く見える理由と評価値)を残す(docs/design/jantama-reference-design.mdの11章)。
       lead: uglyPraise(quality.ugly),
       evalText: formatPraiseEvaluation(quality.score),
