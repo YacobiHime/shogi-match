@@ -28,13 +28,21 @@ function readScript(code, lineOffset, out) {
   }
   /** いちばん外側の宣言の名前(触らない表を見分けるため)。 */
   let owner = '';
+  /** その宣言の中の、いちばん外側の鍵の名前(表の中の束を見分けるため)。 */
+  let key = '';
   const line = (node) => lineOffset + file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
   const visit = (node) => {
     // 説明のコメントは、動きに関わらないので比べない。
     if (ts.isJSDoc(node)) return;
+    if (!key && ts.isPropertyAssignment(node)) {
+      key = node.name.getText(file);
+      for (const child of node.getChildren(file)) visit(child);
+      key = '';
+      return;
+    }
     if (ts.isStringLiteralLike(node) && JAPANESE.test(node.text) && !isFixed(node)) {
       out.skeleton.push('<台詞>');
-      out.lines.push({ line: line(node), text: node.text, owner });
+      out.lines.push({ line: line(node), text: node.text, owner, key });
       return;
     }
     if (ts.isTemplateExpression(node)) {
@@ -42,7 +50,7 @@ function readScript(code, lineOffset, out) {
       if (JAPANESE.test(text)) {
         // 差し込みの順番は、語順を変えると入れ替わる。中身は台詞の側で比べる。
         out.skeleton.push('<台詞>');
-        out.lines.push({ line: line(node), text, owner, inserts: node.templateSpans.map((span) => span.expression.getText(file)).sort() });
+        out.lines.push({ line: line(node), text, owner, key, inserts: node.templateSpans.map((span) => span.expression.getText(file)).sort() });
         return;
       }
     }
@@ -91,7 +99,7 @@ function readTemplate(root, out) {
  */
 export function readLines(name, source) {
   const text = String(source).replace(/\r\n?/g, '\n');
-  /** @type {{ skeleton: string[], lines: { line: number, text: string, owner?: string, inserts?: string[] }[], errors: string[] }} */
+  /** @type {{ skeleton: string[], lines: { line: number, text: string, owner?: string, key?: string, inserts?: string[] }[], errors: string[] }} */
   const out = { skeleton: [], lines: [], errors: [] };
   if (!name.endsWith('.vue')) { readScript(text, 0, out); return out; }
   const { descriptor, errors } = parseSfc(text, { filename: name });
@@ -115,7 +123,7 @@ export const lineLimit = (text) => Math.max(size(text) + 4, Math.ceil(size(text)
  * @param {string} name
  * @param {string} before
  * @param {string} after
- * @param {{ owners?: string[], text?: string }} keep 変えない表の名前と、変えない台詞が書いてある文書
+ * @param {{ owners?: string[], text?: string, free?: string[] }} keep 変えない表の名前と、変えない台詞が書いてある文書。freeは、変えない表の中でも書き直してよい束(「表の名前.鍵」)
  * @returns {string[]}
  */
 export function lineProblems(name, before, after, keep = {}) {
@@ -134,7 +142,8 @@ export function lineProblems(name, before, after, keep = {}) {
     if (was.text === is.text) return;
     const say = (/** @type {string} */ message) => out.push(`${is.line}行目「${is.text.slice(0, 24)}」: ${message}`);
     if (NAME.test(was.text.trim())) say(`人の名前だけの所は変えません。もとは「${was.text}」。`);
-    if (keep.owners?.includes(was.owner ?? '') || (size(was.text) > 5 && keep.text?.includes(was.text))) say(`ここは変えない決まりの言葉です。もとは「${was.text}」。`);
+    const free = keep.free?.includes(`${was.owner}.${was.key}`);
+    if (!free && (keep.owners?.includes(was.owner ?? '') || (size(was.text) > 5 && keep.text?.includes(was.text)))) say(`ここは変えない決まりの言葉です。もとは「${was.text}」。`);
     if ((was.inserts ?? []).join() !== (is.inserts ?? []).join()) say(`\${…}の差し込みが変わっています。もとは「${was.text}」。`);
     if (braces(was.text) !== braces(is.text)) say(`差し込みが変わっています。もとは「${braces(was.text) || 'なし'}」。`);
     if (!is.text.trim()) say('台詞が空です。');

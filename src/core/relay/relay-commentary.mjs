@@ -250,8 +250,8 @@ const VIEWER = Object.freeze({
   swing: ['あれ？', '形勢動いた？', '勝率が…', 'えっ', 'これは痛い？', 'ガクッときた', 'あっ'],
   only: ['すごい', 'うますぎる', 'これは見えない', '!!', '神の一手？', 'さすが', 'これほんとどうやってんだ？ｗ'],
   // 神の一手と羽生マジック(docs/design/magic-move-design.mdの13章)。
-  godMove: ['神の一手きたー', 'これが神の一手か', '鳥肌たった', '見えるわけないｗ', '今の見た？', 'なんでこの手が見えるの', '歴史的瞬間', 'これは語り継がれる'],
-  magicMove: ['羽生マジックきたー', 'これが羽生マジックか', 'あの手がここで効くの？', '{move}、そういうことか', 'マジックだｗｗ', 'さっき損って言われてたのに', 'タネも仕掛けもありません', '何が起きた'],
+  godMove: ['うおお神の一手！！', 'ちょっと待って今の何', 'えぐすぎｗ', 'これ見えたら天才だろ', 'なにそれｗｗ', '盤の裏から見てる？ｗ', '名局確定', 'うますぎて笑うｗ'],
+  magicMove: ['出たー羽生マジック！', 'やっぱマジックあるわ', 'さっきの伏線かよｗ', '{move}が活きてるｗｗ', '手品かな？ｗ', 'AIの評価値こわれたｗ', '意味わからんすごすぎ', 'うそでしょｗ'],
   ending: ['終盤だ', '詰む？', '詰まない？', '手に汗にぎる', 'どっちだ', '見てられない'],
   winning: ['決まった？', 'これは寄った', 'もう勝ちかな', '受けがない？'],
   resign: ['投了', 'ありがとうございました', '8888888', 'おつかれさま', '名局だった', '888'],
@@ -1659,12 +1659,12 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     // 神の一手(magic-move-design.mdの13章)。名前と、どれくらい珍しい手かを言う。
     if (rare?.k === 'god') {
       const again = !once('god-move');
-      line(at, 'move', 'commentator', speak(cast, again ? `${text}。またしても神の一手です。` : `${text}……。これは、神の一手ですね。`,
-        again ? `${text}。また神の一手だね。` : ha(`${text}……。これ、神の一手だね。`, `${text}か。……神の一手だよ。私にも見えてなかった。`),
-        again ? `${text}。いやぁ、また、神の一手ですね。えぇ。` : yo(`……いやぁ、これは。${text}。まあ、神の一手、と言っていいんじゃないかなと思います。`, `あぁ～、${text}ですか。これは、あの、ちょっと指せないですよ。神の一手ですね。`)));
+      line(at, 'move', 'commentator', speak(cast, again ? `${text}、また出ましたね。神の一手です。` : `${text}とは……まさに、神の一手と言えますね。`,
+        again ? `${text}……二度目の神の一手だね。` : ha(`……へえ、${text}。これは神の一手だね。`, `${text}か……こんな神の一手、めったに見られないよ。`),
+        again ? `いやぁ……${text}ですか。また神の一手ですね。えぇ、ええ。` : yo(`……あぁ、${text}ですか。まあ、あの、神の一手と呼んでいいんじゃないかなと、思います。えぇ。`, `うーん、${text}……まあ、人間にはなかなか見えないところですね。えぇ、神の一手だと思います。`)));
       line(at, 'move', 'host', Number.isFinite(rare.p)
-        ? `強い人でも、選ぶ人は${rarityText(rare.p)}手なんだって！${rare.u ? ' AIも、軽く読んだだけだと見落としたよ！' : ''}`
-        : 'こんな手が見えるなんて、すごいね！');
+        ? `びっくり、強い人でも選ぶ人は${rarityText(rare.p)}手なんだって！` + (rare.u ? ' AIでも浅い読みじゃ見落とすくらいなんだよ！' : '')
+        : '鳥肌が立っちゃった、すごい一手だね！');
       comment(at, 'move', 'godMove', {}, 3, 'gold');
       under(at, 'god');
       maybe(0.45, at, 'move', 'roomOnly');
@@ -1676,10 +1676,10 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
     if (rare?.k === 'magic' && moveTexts[rare.from - 1]) {
       const maker = other(side);
       const trick = moveTexts[rare.from - 1];
-      line(at, 'move', 'commentator', speak(cast, `さっきの${trick}、AIの読みでは損な手でした。それなのに、形勢は${call(maker)}に傾いています。`,
-        ha(`さっきの${trick}、読みの上では損な手なんだけどね。気づいたら、${call(maker)}が良くなってる。`, `${trick}が効いてるね。損な手のはずなのに、不思議だよ。`),
-        yo(`あの、さっきの${trick}なんですけど。AIは損だと言ってたんですよね。……まあ、でも、${call(maker)}が良くなってるんですよ。`, `いやぁ、さっきの${trick}が、まあ、効いてるんですよね。損な手のはずなんですけど。えぇ。`)));
-      line(at, 'move', 'host', '損な手なのに形勢が良くなる……羽生マジックだ！');
+      line(at, 'move', 'commentator', speak(cast, `実は前の${trick}、読みの上では損だったんです。それでも今、${call(maker)}へ流れが傾きました。`,
+        ha(`前の${trick}、計算上は損な手だったんだよ。なのにいつの間にか${call(maker)}のペースだね。`, `損なはずの${trick}が効いてるよ。……将棋って不思議だね。`),
+        yo(`えー、前の${trick}は、まあ、読みでは損な手だったんですけどね。不思議と、${call(maker)}のほうが指しやすくなってますね。えぇ。`, `あの、${trick}は損な手だったはずなんですけど、まあ、盤上では生きてくるんですよね。えぇ、ええ。`)));
+      line(at, 'move', 'host', '本当に起きたよ……これが羽生マジックだね！');
       comment(at, 'move', 'magicMove', { move: bareMove(trick) }, 3, 'gold');
       under(at, 'magic');
       maybe(0.45, at, 'move', 'overseasWow');

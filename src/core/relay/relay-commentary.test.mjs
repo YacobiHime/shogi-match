@@ -138,23 +138,36 @@ describe('createRelayScript', () => {
     const script = scriptFor(spec, moves, { evals, rare: { 6: { k: 'god', p: 0.0002, u: 1 } } });
     const said = script.lines.filter(({ at }) => at === 6);
     expect(said.some(({ role, text }) => role === 'commentator' && text.includes('△3三角') && text.includes('神の一手'))).toBe(true);
-    expect(said.find(({ role, text }) => role === 'host' && /強い人でも/.test(text)).text).toBe('強い人でも、選ぶ人は1000人に1人もいない手なんだって！ AIも、軽く読んだだけだと見落としたよ！');
+    // 言い回しは決めない(外部で書き直す)。珍しさと、AIも見落としたことを言うかだけを見る。
+    const rarity = said.find(({ role, text }) => role === 'host' && text.includes('1000人に1人もいない'));
+    expect(rarity.text).toContain('AI');
+    // 何の割合かが分かるように、選ぶ人の少なさだと言う。
+    expect(rarity.text).toMatch(/強い人.*選/);
+    const seen = scriptFor(spec, moves, { evals, rare: { 6: { k: 'god', p: 0.0002 } } }).lines.find(({ text }) => text.includes('1000人に1人もいない'));
+    expect(rarity.text.startsWith(seen.text)).toBe(true);
+    expect(rarity.text.length).toBeGreaterThan(seen.text.length);
     expect(said.every(({ text }) => !/疑問手|痛い|推奨/.test(text))).toBe(true);
     expect(script.cards.filter(({ at }) => at === 6)).toContainEqual({ at: 6, when: 'move', kind: 'trait', tier: 'gold', title: '鈴木蓮『神の一手』', text: '△3三角' });
     // 名前は、その手より前では言わない。
     expect(script.lines.some(({ at, text }) => at < 6 && /神の一手/.test(text))).toBe(false);
     // 自分の対局の中継では、確率がないので珍しさを数で言わない。2回目は言い方を替える。
     const mine = scriptFor(spec, moves, { evals, rare: { 4: { k: 'god' }, 6: { k: 'god' } } });
-    expect(mine.lines.some(({ text }) => /強い人でも|NaN|undefined/.test(text))).toBe(false);
-    expect(mine.lines.some(({ at, text }) => at === 6 && /またしても神の一手/.test(text))).toBe(true);
+    expect(mine.lines.some(({ text }) => /人に1人|NaN|undefined/.test(text))).toBe(false);
+    const named = mine.lines.filter(({ role, text }) => role === 'commentator' && text.includes('神の一手'));
+    expect(named.map(({ at }) => at)).toEqual([4, 6]);
+    const wording = named.map(({ at, text }) => text.replaceAll(mine.cards.find((card) => card.at === at && card.title.endsWith('『神の一手』')).text, ''));
+    expect(wording[0]).not.toBe(wording[1]);
   });
 
   it('羽生マジックは、形勢が良くなった手で、前の手の名前を言って明かす。間違えた側を責めない', () => {
     const rare = { 6: { k: 'magic', from: 5, p: 0.004 } };
     const script = scriptFor(spec, moves, { evals, rare });
-    const told = script.lines.filter(({ text }) => /羽生マジック|損な手/.test(text));
-    expect(told.map(({ at }) => at)).toEqual([6, 6]);
-    expect(told[0].text).toBe('さっきの▲2五歩、AIの読みでは損な手でした。それなのに、形勢は中村さんに傾いています。');
+    // 言い回しは決めない(外部で書き直す)。どの手か・だれが良くなったか・名前を言うかだけを見る。
+    const reveal = script.lines.filter(({ at, text }) => at === 6 && /羽生マジック|▲2五歩/.test(text));
+    expect(reveal.map(({ role }) => role)).toEqual(['commentator', 'host']);
+    expect(reveal[0].text).toMatch(/▲2五歩.*中村さん|中村さん.*▲2五歩/);
+    expect(reveal[1].text).toContain('羽生マジック');
+    expect(script.lines.some(({ at, text }) => at < 6 && /羽生マジック|損な手/.test(text))).toBe(false);
     expect(script.cards.some(({ at, title, text }) => at === 6 && title === '中村大輔『羽生マジック』' && text.includes('▲2五歩'))).toBe(true);
     expect(script.lines.every(({ text }) => !/ひどい|大悪手|ミス/.test(text))).toBe(true);
     expect(script.comments.every(({ text }) => !/[{}]/.test(text))).toBe(true);
@@ -165,7 +178,7 @@ describe('createRelayScript', () => {
       const key = `rare:${index}`;
       const rare = { 4: { k: 'god', p: 0.004 }, 6: { k: 'magic', from: 5, p: 0.004 } };
       const said = (voice) => scriptFor({ ...spec, key, seed: relaySeed(key) }, moves, { evals, rare, voice }).lines
-        .filter(({ role, text }) => role === 'commentator' && /神の一手|さっきの|効いて/.test(text)).map(({ text }) => text);
+        .filter(({ at, role, text }) => role === 'commentator' && ((at === 4 && text.includes('神の一手')) || (at === 6 && text.includes('▲2五歩')))).map(({ text }) => text);
       expect(said('hanane').length).toBeGreaterThanOrEqual(2);
       expect(said('hanane').every((text) => !/です|ます|！|!/.test(text))).toBe(true);
       expect(said('yoshihiko').length).toBeGreaterThanOrEqual(2);

@@ -345,11 +345,11 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-29: 立ち絵工房（`YacobiHime/image_processing`）に、29種類の加工・模様と枠づくり・きれいな拡大を足した（アプリは変えていない。`docs/guide/portrait-materials.md`）。
+- 2026-12-29: 立ち絵工房（`YacobiHime/image_processing`）に、29種類の加工・模様と枠づくり・きれいな拡大を足した。画像処理の道具は、いったんここまで（ユーザーの指定。アプリは変えていない。`docs/guide/portrait-materials.md`）。
 - 2026-12-29: 立ち絵の画像処理を、画面付きの道具「立ち絵工房」として別のリポジトリ（`YacobiHime/image_processing`）に作った（アプリは変えていない。`docs/guide/portrait-materials.md`）。
 - 2026-12-29: 立ち絵から素材を作る画像処理を、どの絵にも使える道具にし、使い方を書いた（`docs/guide/portrait-materials.md`）。
 - 2026-12-29: AIっぽさをなくす見本の2回目。紺と橙の基準の絵の色のまま、立ち絵を画像処理して素材を作り、版画とドットの2案を作った（アプリは変えていない。`docs/design/handmade-ui-design.md`の9章）。
-- 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。台詞は仮の言葉。
+- 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。文章も、12章のほめ言葉と一緒に外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組34）。
 
 ### 次の候補
 

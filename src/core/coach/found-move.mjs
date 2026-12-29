@@ -4,6 +4,7 @@
  * 手の良さは今までの好手の判定(move-praise.mjs)のまま、人間の指し手の予測で「選ぶ人の少なさ」だけを見る。画面とエンジンには依存しない。
  */
 import { POLICY_MAX_LEVEL, policyForLevel } from '../ai/human-policy-levels.mjs';
+import { FIND_LINES } from '../../data/found-move-lines.mjs';
 import { ratingLevel } from '../skill/player-rating.mjs';
 import { GOOD_MOVE_GAP } from './move-praise.mjs';
 
@@ -41,13 +42,6 @@ export const isFoundMove = ({ p, gap }) => p < FIND_MAX_PROBABILITY && gap >= GO
 export const foundQuality = (quality, chance) => (
   quality?.kind === 'good' && typeof chance === 'number' && isFoundMove({ p: chance, gap: quality.gap }) ? { ...quality, kind: 'find' } : quality
 );
-
-/** ほめる一言。1局のうちで同じ言葉を続けない。小さいスマホの吹き出し(2行)に収める。 */
-const FIND_LINES = Object.freeze([
-  (/** @type {string} */ label) => `${label}、よく見つけたね！ なかなか気づけない好手だよ！`,
-  (/** @type {string} */ label) => `${label}が見えてたんだね！ 見落としやすい好手だよ！`,
-  (/** @type {string} */ label) => `${label}に気づくなんてすごい！ これ、いい手だよ！`,
-]);
 
 /** @param {string} label 「☗4五桂」 @param {number} [turn] この対局で何回目か(0から) */
 export const foundPraise = (label, turn = 0) => ({ key: 'praise-find-move', text: FIND_LINES[turn % FIND_LINES.length](label) });

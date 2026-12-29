@@ -33,6 +33,9 @@ describe('コードの中の台詞の書き直しの検査(docs/guide/novel-rewr
     expect(problems('こわいね。', 'こわいね。でもだいじょうぶ、いっしょに考えよう。')).toContain('長すぎ');
     expect(problems("'こわいね。'", "'こわいね。")).toContain('書き方');
     expect(problems('きたー！', '来たね！', { owners: ['VIEWER'] })).toContain('変えない決まり');
+    // 変えない表の中でも、名前を挙げた束だけは変えてよい。
+    expect(problems('きたー！', '来たね！', { owners: ['VIEWER'], free: ['VIEWER.start'] })).toBe('');
+    expect(problems('きたー！', '来たね！', { owners: ['VIEWER'], free: ['VIEWER.end'] })).toContain('変えない決まり');
     expect(problems('よし、いこう！', 'さあ、行くよ！', { text: '例: よし、いこう！' })).toContain('変えない決まり');
   });
   it('Vueは、ひな形の文と式の中の台詞を読む', () => {

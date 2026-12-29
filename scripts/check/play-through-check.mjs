@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { friendlyForms, friendlyPerson, emptyFriendly } from '../../src/core/events/friendly.mjs';
 import { createRoster } from '../../src/core/events/ryuo/ryuo-roster.mjs';
 import { CLIMAX_COACH_SIEGE, CLIMAX_OPPONENT_LINES } from '../../src/data/climax-voice-lines.mjs';
+import { FIND_LINES } from '../../src/data/found-move-lines.mjs';
 import { PARTNER_LINES } from '../../src/data/partner-lines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -788,7 +789,7 @@ async function seeNamedRelay(walk, ply, name) {
   const card = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-card]')?.textContent.includes(word), name, { timeout: 30000 }).catch(() => null);
   if (!card) walk.note(`中継の${name}`, '道 札が出ない');
   await walk.see(`中継の${name}の札`);
-  const told = await walk.page.waitForFunction((word) => document.querySelector('[data-relay]')?.textContent.includes(`${word}だ`), name, { timeout: 20000 }).catch(() => null);
+  const told = await walk.page.waitForFunction((word) => document.querySelector('[data-relay-talk-scroll]')?.textContent.includes(word), name, { timeout: 20000 }).catch(() => null);
   if (!told) walk.note(`中継の${name}`, '道 聞き手が名前を言わない');
   await walk.see(`中継の${name}の解説`);
   await walk.tap('[data-relay-close]', { must: true, wait: 900 });
@@ -1083,7 +1084,7 @@ const ROUTES = {
     // 指す前の局面の読みと、予測の読み込みを待つ。
     await walk.wait(9000);
     await playUsi(walk, '5b5f');
-    const shown = await walk.page.waitForFunction(() => document.querySelector('.shogi-game')?.textContent.includes('☖5六飛、よく見つけたね！'), null, { timeout: 15000 }).catch(() => null);
+    const shown = await walk.page.waitForFunction((praise) => document.querySelector('.shogi-game')?.textContent.includes(praise), FIND_LINES[0]('☖5六飛'), { timeout: 15000 }).catch(() => null);
     if (!shown) walk.note('気づきにくい好手', '道 ほめない');
     await walk.see('気づきにくい好手', { match: true });
     await myTurn(walk);
