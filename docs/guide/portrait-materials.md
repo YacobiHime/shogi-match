@@ -2,6 +2,8 @@
 
 画面で色を直しながら作るときは、この処理をもとに作った「立ち絵工房」（https://github.com/YacobiHime/image_processing ）を使います。色の表（`colors.json`）は同じ形なので、どちらでも読めます。
 
+立ち絵工房の「いろいろ加工」では、写真や手描きの線の加工、和柄の模様、枠（伸ばして使うCSS付き）、1枚に並べた絵と場所の表も作れます。
+
 立ち絵を、紺と橙の基準の8色に塗り替えて、画面の素材を作る道具の使い方です。道具は`scripts/portrait/materials.py`、色の表は`scripts/portrait/colors.json`。元の絵は変えません。見本は`docs/mockups/handmade-ui-2/`、考え方は`docs/design/handmade-ui-design.md`の9章。
 
 ## 使い方
