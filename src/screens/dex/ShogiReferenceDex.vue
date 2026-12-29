@@ -1431,6 +1431,7 @@ defineExpose({ goBack });
   height: 8rem;
 }
 /* グラフの下の手数と評価値は、暗い背景の上で読める色にする。 */
+.shogi-game .shogi-reference-dex__graph .evaluation-graph__note,
 .shogi-game .shogi-reference-dex__graph .evaluation-graph__selection {
   color: #fffcf4;
 }

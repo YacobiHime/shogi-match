@@ -1519,6 +1519,13 @@ defineExpose({ goBack });
 .shogi-game .shogi-research__graph-box .evaluation-graph,
 .shogi-game .shogi-research__phone-graph .evaluation-graph { min-height: 0; }
 .shogi-game .shogi-research__graph-box .evaluation-graph__svg { min-height: 0; height: 100%; }
+/* 左の欄は高さが決まっているので、神の一手と羽生マジックの説明が出るあいだは、グラフを縮めて中に収める。 */
+.shogi-game .shogi-research__graph-box .evaluation-graph { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.shogi-game .shogi-research__graph-box .evaluation-graph__selection { display: none; }
+.shogi-game .shogi-research__graph-box .evaluation-graph__note,
+.shogi-game .shogi-research__phone-graph .evaluation-graph__note { color: #fffcf4; text-align: left; }
+.shogi-game .shogi-research__phone-graph .evaluation-graph__selection,
+.shogi-game .shogi-research__phone-graph .evaluation-graph__selection span { color: #fffcf4; }
 
 /* 真ん中 */
 .shogi-game .shogi-research__center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; min-height: 0; min-width: 0; }
