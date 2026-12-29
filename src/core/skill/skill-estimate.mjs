@@ -403,7 +403,8 @@ export function measureStatistics(points, color) {
   });
   const kinds = { blunder: 0, mistake: 0, dubious: 0, good: 0, brilliant: 0 };
   for (const point of own) {
-    const kind = point.annotation?.kind;
+    // 羽生マジックは、AIの読みではもとの種類(疑問手・悪手)のまま数える。
+    const kind = point.annotation?.base ?? point.annotation?.kind;
     if (kind && kind in kinds) kinds[kind] += 1;
   }
   const worst = measured.reduce((max, point) => (!max || point.moveMeasure.loss > max.moveMeasure.loss ? point : max), null);

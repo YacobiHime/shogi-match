@@ -570,6 +570,7 @@ import {
 } from "../../core/rules/position-editor.mjs";
 import { findMateLine } from "../../core/problems/problem-solver";
 import { analysisPointsFromResults, analyzeKifuStaged } from "../../core/analysis/kifu-analysis-pipeline.mjs";
+import type { HumanPolicyRequest, HumanPrediction } from "../../composables/match/useHumanPolicy";
 import { kifuAnalysisPlan } from "../../core/analysis/reference-kifu-analysis.mjs";
 import { scoreToGraphValue, formatAnalysisScore } from "../../core/analysis/kifu-analysis.mjs";
 
@@ -577,12 +578,14 @@ type Research = ReturnType<typeof createResearch>;
 type Row = ReturnType<typeof candidateRows>[number];
 type LineEntry = ReturnType<typeof activeLine>[number];
 type Score = { type: "cp" | "mate"; value: number };
-type Mark = { kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant"; label: string; mover: "black" | "white" };
+type Mark = { kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant" | "magic"; label: string; mover: "black" | "white"; probability?: number; unseen?: boolean; revealPly?: number };
 
 const props = defineProps({
   assetBaseUrl: { type: String, default: "." },
   /** 検討に使うエンジンを借りる(対局用のエンジン。docs/design/research-mode-design.mdの2章の5)。 */
   acquireEngine: { type: Function as PropType<() => Promise<ShogiEngine>>, required: true },
+  /** 人間の指し手の予測(神の一手と羽生マジックの判定。docs/design/magic-move-design.mdの10章)。 */
+  predictHuman: { type: Function as PropType<(request: HumanPolicyRequest) => Promise<HumanPrediction[] | null>>, default: null },
   /** 借りたエンジンを返す。 */
   releaseEngine: { type: Function as PropType<(engine: ShogiEngine) => void>, default: null },
   /** 棋譜解析で追加するエンジンの作り方。 */
@@ -1222,6 +1225,7 @@ async function toggleKifuAnalysis() {
       plan: kifuAnalysisPlan(settings.value.analysisLevel, compact),
       results: [],
       isCancelled: () => kifuCancelled,
+      predict: props.predictHuman ?? null,
       onProgress: ({ done, total }: { done: number; total: number }) => {
         kifuAnalysis.value = { running: true, done, total, percent: total ? Math.round((done / total) * 100) : 0 };
       },
@@ -1482,6 +1486,7 @@ defineExpose({ goBack });
 .shogi-game .shogi-research__kifu .mark--mistake { background: #f6aa00; color: #3a2800; }
 .shogi-game .shogi-research__kifu .mark--dubious { background: #fff100; color: #3a3500; }
 .shogi-game .shogi-research__kifu .mark--good { background: #03af7a; color: #fff; }
+.shogi-game .shogi-research__kifu .mark--magic { background: #005aff; color: #fff; }
 .shogi-game .shogi-research__kifu .mark--brilliant { background: #990099; color: #fff; }
 .shogi-game .shogi-research__branches { display: grid; gap: 4px; align-content: start; }
 .shogi-game .shogi-research__branch { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 4px; }
@@ -1514,6 +1519,13 @@ defineExpose({ goBack });
 .shogi-game .shogi-research__graph-box .evaluation-graph,
 .shogi-game .shogi-research__phone-graph .evaluation-graph { min-height: 0; }
 .shogi-game .shogi-research__graph-box .evaluation-graph__svg { min-height: 0; height: 100%; }
+/* 左の欄は高さが決まっているので、神の一手と羽生マジックの説明が出るあいだは、グラフを縮めて中に収める。 */
+.shogi-game .shogi-research__graph-box .evaluation-graph { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.shogi-game .shogi-research__graph-box .evaluation-graph__selection { display: none; }
+.shogi-game .shogi-research__graph-box .evaluation-graph__note,
+.shogi-game .shogi-research__phone-graph .evaluation-graph__note { color: #fffcf4; text-align: left; }
+.shogi-game .shogi-research__phone-graph .evaluation-graph__selection,
+.shogi-game .shogi-research__phone-graph .evaluation-graph__selection span { color: #fffcf4; }
 
 /* 真ん中 */
 .shogi-game .shogi-research__center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; min-height: 0; min-width: 0; }

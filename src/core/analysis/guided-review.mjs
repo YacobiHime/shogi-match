@@ -93,7 +93,7 @@ function mateLengthFor(score, color) {
  * - pause: 真なら、commentを話したところで止まる。
  * - quiz: その局面で止まって考えさせる問題（次の手を指す前）。
  * @param {{ ply: number, score?: { type: string, value: number }, bestMove?: string, pv?: string[], label?: string,
- *   annotation?: { kind: string, label: string, mover: 'black' | 'white' } | null }[]} points
+ *   annotation?: { kind: string, label: string, mover: 'black' | 'white' } | null, magicFrom?: number }[]} points
  * @param {{
  *   playerColor?: 'black' | 'white',
  *   winner?: 'black' | 'white' | null,
@@ -214,6 +214,8 @@ export function buildGuidedReview(points, {
     if (info.mover !== playerColor) continue;
     const kind = info.after.annotation?.kind;
     const isLosing = info === losingMove;
+    // 羽生マジックは、最善手を探させる問題にしない(その手で勝ちに行けたので)。
+    if (kind === 'magic') continue;
     if (info.missedMate) {
       quizCandidates.push({ info, priority: 3, type: 'mate' });
     } else if (isLosing) {
@@ -255,7 +257,17 @@ export function buildGuidedReview(points, {
     const isPlayer = info.mover === playerColor;
     const previous = moveInfos.find((entry) => entry.ply === info.ply - 1);
     const tacticComment = tacticCommentFor(info, isPlayer, previous);
-    if (info === decisiveMove) {
+    if (info.after.magicFrom) {
+      // 形勢が良くなった所で、前の手の正体を明かす(docs/design/magic-move-design.mdの10章)。
+      const label = info.after.magicFrom === info.ply - 1 ? '今の手' : `${info.after.magicFrom}手目`;
+      step.comment = isPlayer
+        ? `相手の${label}は羽生マジックだったんだ…！ 強い人でもこう返しちゃうから、気にしないでね！`
+        : `相手が間違えた！ ${label}のあなたの手、羽生マジックだよ！ 強い人でも、こう返しちゃうんだ！`;
+      step.pause = true;
+    } else if (kind === 'magic') {
+      step.comment = isPlayer ? 'AIは、この手は損だって言ってる。でも…見ててね！' : '相手のこの手、AIの読みでは損なんだけど…何かありそうだよ。';
+      step.pause = false;
+    } else if (info === decisiveMove) {
       step.comment = isPlayer ? 'この一手が勝負の決め手だったよ！' : '相手のこの手が決め手になっちゃった…';
       step.pause = true;
     } else if (info === losingMove) {

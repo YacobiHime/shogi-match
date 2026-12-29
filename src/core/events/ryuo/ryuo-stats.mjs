@@ -86,7 +86,7 @@ export function summarizeGame({ points, sfens = [], color, win, opponentRook, pl
     const measure = point.moveMeasure;
     if (!measure) continue;
     if (measure.mover === color) {
-      const kind = point.annotation?.kind;
+      const kind = point.annotation?.base ?? point.annotation?.kind;
       if (kind && kind in kinds) kinds[kind] += 1;
       // 詰みの手順が着手前に見えている局面で、詰みを逃さずに指したか。
       const before = byPly.get(point.ply - 1);

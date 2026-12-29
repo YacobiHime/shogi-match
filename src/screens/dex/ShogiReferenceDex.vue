@@ -522,7 +522,7 @@ type AnalysisPoint = {
   pv: string[];
   score?: { type: "cp" | "mate"; value: number };
   annotation: {
-    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant";
+    kind: "blunder" | "mistake" | "dubious" | "good" | "brilliant" | "magic";
     label: string;
     mover: "black" | "white";
     bestGap?: number;
@@ -1431,6 +1431,7 @@ defineExpose({ goBack });
   height: 8rem;
 }
 /* グラフの下の手数と評価値は、暗い背景の上で読める色にする。 */
+.shogi-game .shogi-reference-dex__graph .evaluation-graph__note,
 .shogi-game .shogi-reference-dex__graph .evaluation-graph__selection {
   color: #fffcf4;
 }
@@ -1542,6 +1543,7 @@ defineExpose({ goBack });
   font-weight: 700;
 }
 .shogi-game .shogi-reference-dex__annotation--brilliant { background: #e9a6e9; }
+.shogi-game .shogi-reference-dex__annotation--magic { background: #a9c8ff; }
 .shogi-game .shogi-reference-dex__annotation--good { background: #6ee7b7; }
 .shogi-game .shogi-reference-dex__annotation--dubious { background: #fff38a; }
 .shogi-game .shogi-reference-dex__annotation--mistake { background: #f6c560; }

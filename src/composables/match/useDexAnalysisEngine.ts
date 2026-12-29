@@ -9,6 +9,7 @@ import {
   engineLane,
   releaseEngines,
 } from "./analysisEngines";
+import type { HumanPolicyRequest, HumanPrediction } from "./useHumanPolicy";
 
 type DexAnalysisDeps = {
   /** 対局用のエンジンを起動して返す。起動できなければ例外にする。 */
@@ -17,6 +18,8 @@ type DexAnalysisDeps = {
   waitForCoachSearches: () => Promise<unknown>;
   engineFactory: () => EngineFactory | null;
   compact: () => boolean;
+  /** 人間の指し手の予測(神の一手と羽生マジックの判定)。 */
+  predictHuman?: (request: HumanPolicyRequest) => Promise<HumanPrediction[] | null>;
 };
 
 /*
@@ -24,7 +27,7 @@ type DexAnalysisDeps = {
  * 同じエンジンは一度に1つしか探索できないため、助言探索が終わるのを待ってから段階解析を始める。
  * 対局後の解析と同じく、解析の間だけエンジンを追加して局面を並行して読む。
  */
-export function useDexAnalysisEngine({ mainEngine, waitForCoachSearches, engineFactory, compact }: DexAnalysisDeps) {
+export function useDexAnalysisEngine({ mainEngine, waitForCoachSearches, engineFactory, compact, predictHuman }: DexAnalysisDeps) {
   let queue: Promise<unknown> = Promise.resolve();
   let running = false;
   let current: ShogiEngine | null = null;
@@ -77,6 +80,7 @@ export function useDexAnalysisEngine({ mainEngine, waitForCoachSearches, engineF
           plan: kifuAnalysisPlan(level, isCompact),
           results,
           isCancelled,
+          predict: predictHuman ?? null,
           onProgress,
           onResults: (latest: unknown[], contexts: unknown[]) => {
             if (!isCancelled()) onPoints(analysisPointsFromResults(steps, latest, contexts));

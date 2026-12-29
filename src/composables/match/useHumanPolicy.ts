@@ -11,18 +11,23 @@ export type HumanPrediction = { usi: string; probability: number };
 /** 1手の予測を待つ上限。遅い端末では、待たずに今までの選び方で指す。 */
 const PREDICT_TIMEOUT_MS = 2500;
 const WATCH_TIMEOUT_MS = 10000;
+/** 棋譜解析が、読み込みを待つ上限。 */
+const LOAD_WAIT_MS = 20000;
 /** 続けてこの回数だけ間に合わなければ、その端末では使わない。 */
 const MAX_TIMEOUTS = 3;
 
 type Client = { prepare: () => void; predict: (request: HumanPolicyRequest) => Promise<HumanPrediction[] | null>;
   /** 読み込み済みのときだけ予測する(観戦のために大きなファイルを読ませない。何局も同時に指すので、長めに待つ)。 */
   predictIfReady: (request: HumanPolicyRequest) => Promise<HumanPrediction[] | null>;
+  /** 読み込みが終わるのを待ってから予測する(棋譜解析)。使えない端末ではnull。 */
+  predictWhenReady: (request: HumanPolicyRequest) => Promise<HumanPrediction[] | null>;
 };
 const clients = new Map<string, Client>();
 
 function createClient(urls: { wasm: string; weights: string }): Client {
   let worker: Worker | null = null;
   let state: "idle" | "loading" | "ready" | "broken" = "idle";
+  let loading: Promise<unknown> = Promise.resolve();
   let sequence = 0;
   let timeouts = 0;
   const pending = new Map<number, (value: any) => void>();
@@ -58,7 +63,7 @@ function createClient(urls: { wasm: string; weights: string }): Client {
         settle?.(error ? null : result);
       };
       worker.onerror = stop;
-      void ask({ load: urls }).then((loaded) => {
+      loading = ask({ load: urls }).then((loaded) => {
         if (loaded) state = "ready";
         else stop();
       });
@@ -82,6 +87,11 @@ function createClient(urls: { wasm: string; weights: string }): Client {
     prepare,
     predict: (input) => { prepare(); return request(input, PREDICT_TIMEOUT_MS); },
     predictIfReady: (input) => request(input, WATCH_TIMEOUT_MS),
+    predictWhenReady: async (input) => {
+      prepare();
+      await Promise.race([loading, new Promise((resolve) => setTimeout(resolve, LOAD_WAIT_MS))]);
+      return request(input, WATCH_TIMEOUT_MS);
+    },
   };
 }
 

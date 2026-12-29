@@ -75,7 +75,7 @@ export function analyzedMoveLoss({ mover, beforeBestScore, afterScore }) {
  *   beforeBestScore?: { type: string, value: number },
  *   beforeSecondScore?: { type: string, value: number },
  *   afterScore?: { type: string, value: number },
- *   godMove?: { strength: number, ugly?: string[] } | null,
+ *   godMove?: { strength: number, ugly?: string[], byHuman?: boolean, probability?: number, unseen?: boolean } | null,
  * }} [options]
  */
 export function classifyAnalyzedMove({
@@ -94,6 +94,14 @@ export function classifyAnalyzedMove({
   if (before === undefined || after === undefined) return null;
   const loss = Math.max(0, mover === 'black' ? before - after : after - before);
 
+  // 予測で決めた神の一手は、AIが見落とした手のこともあるので、AIの最善手と同じかを問わない。
+  // 勝っている局面では評価値だけが大きく動くので、損の大きさより先に見る(最善かは勝率で確かめてある。docs/design/magic-move-design.mdの10章)。
+  if (godMove?.byHuman) {
+    return {
+      kind: 'brilliant', label: GOD_MOVE_NAME, mover, loss, strength: godMove.strength,
+      probability: godMove.probability, unseen: godMove.unseen,
+    };
+  }
   if (loss >= 1800) return { kind: 'blunder', label: '大悪手', mover, loss };
   if (loss >= 800) return { kind: 'mistake', label: '悪手', mover, loss };
   if (loss >= 300) return { kind: 'dubious', label: '疑問手', mover, loss };

@@ -46,6 +46,71 @@ export const GOD_MOVE_NAME = "神の一手";
 /** 棋譜解析で神の一手と表示する1局あたりの上限。 */
 export const GOD_MOVE_LIMIT = 3;
 
+/**
+ * 人間の指し手の予測(human-policy.mjs)を使う神の一手の判定(docs/design/magic-move-design.mdの10章)。
+ * 「強い人でもまず選ばないのに、いちばん良い手」だけを神の一手とする。予測が使えるときは、上の判定の代わりにこちらを使う。
+ */
+/** 予測に渡す「強い人」の棋力(将棋倶楽部24のレーティング。予測モデルで使えるほぼ上限)。 */
+export const STRONG_HUMAN_RATING = 2700;
+/** 強い人がその手を選ぶ確率の上限と、そのときに要る得(人がふつうに指したときの勝率との差。ポイント)。 */
+export const GOD_HUMAN_PROBABILITY = 0.01;
+export const GOD_HUMAN_MIN_GAIN = 20;
+/** もっと見つけにくい手(1000人に1人未満)は、得が小さくても認める。勝っている局面の▲5二銀がここに入る。 */
+export const GOD_HUMAN_RARE_PROBABILITY = 0.001;
+export const GOD_HUMAN_RARE_MIN_GAIN = 10;
+/** いちばん良い手との勝率の差が、これ以内なら最善とみなす(読みのぶれの分)。 */
+export const GOD_HUMAN_BEST_MARGIN = 3;
+/** 指したあとの勝率がこれより低い手(負けの局面の粘り)は、神の一手としない。 */
+export const GOD_HUMAN_MIN_RATE = 35;
+/** エンジンが選んだ手より勝率がこれ以上高ければ、AIも見落とした手とする。 */
+export const GOD_HUMAN_UNSEEN_GAP = 10;
+/** 1000人に1人未満の手と、AIも見落とした手の、強さへの加点。 */
+export const GOD_HUMAN_RARE_BONUS = 20;
+export const GOD_HUMAN_UNSEEN_BONUS = 20;
+
+/**
+ * 強い人がまず選ばない最善手か。勝率はどれも指した側から見た値(0〜100)。
+ * @param {{
+ *   move: string,
+ *   probability: number,
+ *   ownRate?: number,
+ *   human?: readonly { usi: string, probability: number }[],
+ *   candidates?: readonly { move: string, score?: { type: string, value: number } }[],
+ *   engineBest?: { move: string, score?: { type: string, value: number } },
+ *   firstLook?: { move: string, score?: { type: string, value: number } },
+ * }} input
+ * ownRateは指したあとの局面を読んだ勝率、humanは強い人が指しそうな手、candidatesはそれらを並べて読んだ結果、
+ * engineBestはエンジンがいちばん深く読んで選んだ手、firstLookはいちばん浅く読んで選んだ手(AIも見落とした手かに使う)。
+ */
+export function judgeGodMoveByHuman({ move, probability, ownRate, human = [], candidates = [], engineBest, firstLook = engineBest }) {
+  if (!move || !(probability < GOD_HUMAN_PROBABILITY)) return null;
+  const rates = new Map(candidates.map(({ move: usi, score }) => [usi, winRate(score)]));
+  const own = ownRate ?? rates.get(move);
+  if (!Number.isFinite(own) || own < GOD_HUMAN_MIN_RATE) return null;
+  let weight = 0;
+  let sum = 0;
+  for (const { usi, probability: chance } of human) {
+    if (usi === move || !Number.isFinite(rates.get(usi))) continue;
+    weight += chance;
+    sum += chance * rates.get(usi);
+  }
+  if (!(weight > 0)) return null;
+  const engineRate = engineBest && engineBest.move !== move ? winRate(engineBest.score) : -Infinity;
+  const others = [...rates].filter(([usi]) => usi !== move).map(([, rate]) => rate);
+  if (own < Math.max(engineRate, ...others) - GOD_HUMAN_BEST_MARGIN) return null;
+  const gain = own - sum / weight;
+  const rare = probability < GOD_HUMAN_RARE_PROBABILITY;
+  if (gain < (rare ? GOD_HUMAN_RARE_MIN_GAIN : GOD_HUMAN_MIN_GAIN)) return null;
+  const unseen = Boolean(firstLook) && firstLook.move !== move && own >= winRate(firstLook.score) + GOD_HUMAN_UNSEEN_GAP;
+  return {
+    byHuman: true,
+    probability,
+    gain,
+    unseen,
+    strength: gain + (rare ? GOD_HUMAN_RARE_BONUS : 0) + (unseen ? GOD_HUMAN_UNSEEN_BONUS : 0),
+  };
+}
+
 /** 駒の価値（歩=1）。駒得や捨て駒の判定に使う。 */
 export const PIECE_VALUES = Object.freeze({
   pawn: 1,

@@ -177,3 +177,26 @@ describe('CPUが間違えた理由(13-4)', () => {
     expect(normalizeCpuNotes({ 2: [{ ...hanging, square: 'zz' }] }, 4)).toEqual({});
   });
 });
+
+describe('羽生マジックの振り返り(docs/design/magic-move-design.mdの10章)', () => {
+  const magic = (mover) => ({ annotation: { kind: 'magic', label: '羽生マジック', mover, base: 'mistake', probability: 0.01, revealPly: 4 } });
+  const points = [
+    point(0, cp(0)), point(1, cp(-500), magic('black')), point(2, cp(-500)), point(3, cp(-500)),
+    point(4, cp(1500), { ...annotated('blunder', 'white'), magicFrom: 1 }), point(5, cp(1600)),
+  ];
+
+  test('指した手では名前を言わず、形勢が良くなった手で止めて明かす', () => {
+    const { steps } = buildGuidedReview(points, { playerColor: 'black', winner: 'black', moves: movesOf(5) });
+    expect(steps.get(1).comment).not.toContain('羽生マジック');
+    expect(steps.get(1).pause).toBe(false);
+    expect(steps.get(4).comment).toContain('1手目のあなたの手、羽生マジックだよ');
+    expect(steps.get(4).pause).toBe(true);
+    // 勝ちに行けた手なので、最善手を探させる問題にはしない。
+    expect(steps.get(0)?.quiz).toBeUndefined();
+  });
+
+  test('相手の羽生マジックにかかったときは、強い人でも間違えると伝える', () => {
+    const { steps } = buildGuidedReview(points, { playerColor: 'white', winner: 'black', moves: movesOf(5) });
+    expect(steps.get(4).comment).toContain('気にしないで');
+  });
+});
