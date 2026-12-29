@@ -734,7 +734,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-lost-yoshihiko-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
 - [x] `pro-year/pro-lost-yoshihiko-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
 
-## 組33: 対局の山場での、相手と相棒の一言（追加）
+## 組33: 対局の山場での、相手と相棒の一言（追加）（仕上げ済み）
 
 対局中に大きな出来事が起きると、盤の端に短い帯（「苦しい形勢から 逆転」など）が出ます。その帯が消えたすぐあとに、相手か相棒が言う一言です。いま入っているのは仮の文です。1つずつ、その人なら何と言うかで白紙から書いてください。
 
@@ -748,5 +748,5 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 直すもの:
 
-- [ ] `src/data/climax-voice-lines.mjs`: 相手の6人と、やこび姫の`CLIMAX_COACH_SIEGE`
-- [ ] `src/data/partner-lines.mjs`の`PARTNER_LINES`の`siege`だけ（羽音2つ・百花2つ。ほかの台詞は仕上がっているので触らない）
+- [x] `src/data/climax-voice-lines.mjs`: 相手の6人と、やこび姫の`CLIMAX_COACH_SIEGE`
+- [x] `src/data/partner-lines.mjs`の`PARTNER_LINES`の`siege`だけ（羽音2つ・百花2つ。ほかの台詞は仕上がっているので触らない）

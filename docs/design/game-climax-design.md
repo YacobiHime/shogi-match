@@ -210,6 +210,6 @@
 ### 8-3. 実装（2026-12-29、実装・自動テスト済み）
 
 - 決まり: `src/core/match/climax-voice.mjs`（`climaxSpeaker`・`climaxOpponentLine`・`siegeAdvice`・`canPartnerSpeak`）。時間は`useGameClimax.ts`の`voice`（帯を出すときに話す人を決め、帯が消えたら言う）。
-- 言葉: 相手とやこび姫は`src/data/climax-voice-lines.mjs`、羽音と百花は`src/data/partner-lines.mjs`の`siege`。**いまは仮の文**で、`docs/guide/novel-rewrite-agent.md`の組33で外部のAIに書いてもらう。
+- 言葉: 相手とやこび姫は`src/data/climax-voice-lines.mjs`、羽音と百花は`src/data/partner-lines.mjs`の`siege`。文章は外部のAIが書いた（`docs/guide/novel-rewrite-agent.md`の組33）。
 - 確かめ方: `node scripts/check/play-through-check.mjs --only 山場,大会の山場,羽生マジック`。「山場」でやこび姫の一言、「大会の山場」で相手の一言を見る。
 - まだ確かめていないこと: 実際の対局で、一言がうるさくないか・帯のあとの間がちょうどよいか。羽音と百花の吹き出しは、言葉が選ばれることだけをテストで見た。

@@ -40,8 +40,8 @@ export const PARTNER_LINES = Object.freeze({
       { from: 3, text: 'その受けがいちばん堅いよ。安心していい。' },
     ]),
     siege: Object.freeze([
-      { from: 1, text: 'あれだけ王手が続いたのに、全部受けきったね。' },
-      { from: 3, text: '王手、もう来ないみたいだよ。……君、慌てないよね。' },
+      { from: 1, text: 'あの王手、よく全部しのいだね。……少し息を詰めてたよ。' },
+      { from: 3, text: 'あれだけの王手を抜けるんだね。君の隣だと、妙に安心するよ。' },
     ]),
     mate: Object.freeze([
       { from: 1, text: '最後まで読み切ったんだね。きれいな詰み筋だよ。' },
@@ -89,8 +89,8 @@ export const PARTNER_LINES = Object.freeze({
       { from: 3, text: '今の攻めを受け止めるなんて、さすが{call}だよ！' },
     ]),
     siege: Object.freeze([
-      { from: 1, text: '王手、全部かわしたね……！ 見てる私が倒れそうだったよ！' },
-      { from: 3, text: 'あんなに王手されたのに、{call}、一度も慌てなかったね！' },
+      { from: 1, text: '王手の連打、全部かわしたね……！ 私、心臓がばくばくしてたよ！' },
+      { from: 3, text: 'あんなに王手が続いたのに受けきるなんて！ {call}、すごいなあ！' },
     ]),
     mate: Object.freeze([
       { from: 1, text: '詰みだ！ ほんとにかっこよかったよ！' },
