@@ -1,7 +1,9 @@
 // プレイヤーの好手・形勢の転換点を、やこび姫が褒めるための判定。
 // 追加のエンジン探索は行わず、手番開始時の浅い／深い解析とCPU探索の評価を使う。
-// 神の一手の基準は棋譜解析と共通で、god-move.mjsにある。対局中は上限なく褒める。
+// 神の一手の基準は棋譜解析と共通で、god-move.mjsにある。人の予測を使えるときは「強い人がまず選ばない最善手」だけを神の一手とし、
+// AIの浅い読みに見えないだけの最善手は「見つけにくい最善手」としてほめる(docs/design/magic-move-design.mdの11章)。
 import { GOD_MOVE_SHALLOW_DEFICIT, PIECE_VALUES, judgeGodMove } from './god-move.mjs';
+import { rarityText } from './habu-magic.mjs';
 import { UGLY_TEXT } from './ugly-move.mjs';
 
 export { GOD_MOVE_SHALLOW_DEFICIT };
@@ -14,9 +16,16 @@ export const PRAISE_MAX_LOSS = 200;
 export const MATERIAL_GAIN_MIN = 3;
 
 
+/** 見つけにくい最善手とほめる、強い人が選ぶ確率の上限。強い人なら半分以上が選ぶ手は、ふつうの好手としてほめる(11章)。 */
+export const HARD_MOVE_PROBABILITY = 0.3;
+
 /** @typedef {{ type: string, value: number }} PraiseScore */
 /** @typedef {{ rank: number, move: string, score?: PraiseScore }} PraiseCandidate */
-/** @typedef {{ key: string, text: string }} PraiseAdvice */
+/** @typedef {{ key: string, text: string, lead?: string, evalText?: string }} PraiseAdvice */
+/**
+ * 手の良さ。godは神の一手、hardは見つけにくい最善手、goodは好手。probabilityがあれば、人の予測で決めた神の一手。
+ * @typedef {{ kind: string, score?: PraiseScore, gap: number, ugly?: readonly string[], probability?: number, unseen?: boolean }} MoveQuality
+ */
 
 function comparableScore(score) {
   if (score?.type === 'cp' && Number.isFinite(score.value)) return score.value;
@@ -46,16 +55,22 @@ function uglyPraise(ugly) {
  * 手番開始時の解析から、指した手が好手か神の一手かを判定する。
  * deep・shallowの評価はどちらも手番側（プレイヤー）視点。sacrificeはその手が捨て駒か、
  * obviousは駒を取る・逃げるといった当たり前の手か(god-move.mjsのmoveContext)。
+ * humanは、人の予測で見た結果(rare-move-watch.mjsのfindGodMove)。予測を使えなかった手はnullで、前の判定で神の一手を決める。
  * @param {{
  *   move?: string, deepCandidates?: PraiseCandidate[], shallowCandidates?: PraiseCandidate[],
  *   sacrifice?: boolean, obvious?: boolean, ugly?: readonly string[],
+ *   human?: { god: { probability: number, gain: number, unseen: boolean } | null, chance?: number, score?: PraiseScore } | null,
  * }} [options]
+ * @returns {MoveQuality | null}
  */
 export function classifyMoveQuality({
-  move, deepCandidates = [], shallowCandidates = [], sacrifice = false, obvious = false, ugly = [],
+  move, deepCandidates = [], shallowCandidates = [], sacrifice = false, obvious = false, ugly = [], human = null,
 } = {}) {
-  const god = judgeGodMove({ move, deepCandidates, shallowCandidates, sacrifice, obvious, ugly });
-  if (god) return { kind: 'god', score: god.score, gap: god.gap, ugly: god.ugly };
+  if (human?.god) {
+    return { kind: 'god', score: human.score, gap: human.god.gain, ugly: [...ugly], probability: human.god.probability, unseen: human.god.unseen };
+  }
+  const found = judgeGodMove({ move, deepCandidates, shallowCandidates, sacrifice, obvious, ugly });
+  if (found && (!human || human.chance < HARD_MOVE_PROBABILITY)) return { kind: human ? 'hard' : 'god', score: found.score, gap: found.gap, ugly: found.ugly };
   const deep = rankedCandidates(deepCandidates);
   const best = deep[0];
   const second = deep[1];
@@ -183,7 +198,7 @@ const STRONG_TESUJI = Object.freeze(['head-gold', 'double-check', 'knight-fork',
  * 「｜漢字《よみ》」はルビとして表示される。
  * @param {{
  *   level?: string, beforeScore?: PraiseScore, afterScore?: PraiseScore,
- *   quality?: { kind: string, score: PraiseScore, gap: number } | null,
+ *   quality?: MoveQuality | null,
  *   gaveMateThreat?: boolean, defendedMateThreat?: boolean, materialGain?: number,
  *   turningAdvice?: PraiseAdvice | null, fallback?: PraiseAdvice | null, tesuji?: string[],
  *   insight?: PraiseAdvice | null,
@@ -214,17 +229,23 @@ export function getMovePraise({
   const after = comparableScore(afterScore);
   const sound = before !== undefined && after !== undefined && after - before >= -PRAISE_MAX_LOSS;
 
-  if (sound && quality?.kind === 'god') {
+  // 人の予測で決めた神の一手は、勝っている局面で評価値だけが大きく動いても、損とはみなさない(10-2)。
+  if (quality?.kind === 'god' && (sound || quality.probability !== undefined)) {
     return {
       key: 'praise-god-move',
       // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/design/magic-move-design.mdの4章)。
-      text: `${uglyPraise(quality.ugly)}評価値${formatPraiseEvaluation(quality.score)}、｜正《まさ》に神の一手だよ！`,
+      text: `${uglyPraise(quality.ugly)}${quality.probability === undefined
+        ? `評価値${formatPraiseEvaluation(quality.score)}、`
+        : `強い人でも、選ぶ人は${rarityText(quality.probability)}手。`}｜正《まさ》に神の一手だよ！`,
       // 相棒が代わりにほめるとき、何が良かったか(悪く見える理由と評価値)を残す(docs/design/jantama-reference-design.mdの11章)。
       lead: uglyPraise(quality.ugly),
       evalText: formatPraiseEvaluation(quality.score),
     };
   }
   if (turning?.key === 'praise-reversal') return turning;
+  if (sound && quality?.kind === 'hard') {
+    return { key: 'praise-hard-move', text: `${uglyPraise(quality.ugly)}深く読まないと見えない最善手だよ！ よく見つけたね！` };
+  }
   if (sound && defendedMateThreat) {
     return { key: 'praise-mate-defense', text: '相手の詰めろを受け切ったね！ これで一安心だよ！' };
   }
@@ -253,7 +274,7 @@ export function getMovePraise({
 export function movePraiseNeedsMateThreatCheck(options = {}) {
   const preliminary = getMovePraise({ ...options, gaveMateThreat: false });
   // 詰めろを掛けた一言より先に出るほめ言葉が決まっていれば、詰めろの確かめはいらない。
-  if (/^praise-(god-move|reversal|mate-defense|tesuji|seized-chance|threat-defended|ai-streak)/.test(preliminary?.key ?? '')) {
+  if (/^praise-(god-move|hard-move|reversal|mate-defense|tesuji|seized-chance|threat-defended|ai-streak)/.test(preliminary?.key ?? '')) {
     return false;
   }
   const before = comparableScore(options.beforeScore);

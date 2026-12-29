@@ -918,6 +918,65 @@ const ROUTES = {
     if (await nameOf() !== name) walk.note('リロードした結果', `道 名前が変わった「${name}」→「${await nameOf()}」`);
   },
 
+  /**
+   * 羽生マジックを明かすところ(docs/design/magic-move-design.mdの11章)。角を引いた手で損をした、という控えを入れておき、
+   * CPUがほぼ必ず取り返す手で形勢が良くなる局面へ飛ぶ。帯・光・緑の升・やこび姫の一言 → 待った → 投了して札に残る。
+   */
+  async 羽生マジック(walk) {
+    await seedPlayed(walk);
+    await walk.enter('play', '[data-play-match]', '~自由対局');
+    await walk.tap('.shogi-game__pregame-start', { must: true });
+    await walk.wait(3200);
+    const cp = (value) => ({ type: 'cp', value });
+    await walk.jump((saved) => ({
+      ...saved, startSfen: START_SFEN, moves: COMEBACK.white.moves.slice(0, 68), suspended: false, activePlayerColor: 'white', selectedPlayerColor: 'white',
+      // 自然な取り返しを指す強さ(Lv44)にする。
+      searchNodes: 464000, coachLevel: 'detailed', tally: { ...saved.tally, rare: { reads: [[67, cp(0)], [68, cp(-600)]], chances: [[68, 0.004]], magic: null } },
+    }));
+    walk.board = null;
+    await seeBand(walk, 'magic', 30000);
+    await walk.wait(1500);
+    await walk.see('明かしたあと', { match: true });
+    const told = await walk.page.evaluate(() => ({ text: document.querySelector('.shogi-game')?.textContent.includes('は羽生マジック！'), marks: document.querySelectorAll('.square-mark--key').length }));
+    if (!told.text) walk.note('羽生マジック', '道 やこび姫が明かしていない');
+    if (told.marks !== 1) walk.note('羽生マジック', `道 指した駒の升の印が${told.marks}個`);
+    const kept = (await walk.snapshotOf()).value;
+    if (kept.highlights?.at(-1)?.kind !== 'magic') walk.note('羽生マジック', '道 札の控えがない');
+    // リロードしても二度は明かさず、印と控えが残る。待ったで取り消すと、控えも消える。
+    await walk.page.reload();
+    await walk.wait(2500);
+    await walk.see('明かしたあとのリロード', { match: true });
+    const again = (await walk.snapshotOf()).value;
+    if (!again.tally?.rare?.magic || again.highlights?.filter(({ kind }) => kind === 'magic').length !== 1) walk.note('羽生マジック', '道 リロードで控えが変わった');
+    await walk.tap('=待った', { must: true, wait: 900 });
+    const back = (await walk.snapshotOf()).value;
+    if (back.moves.length !== 67 || back.tally?.rare?.magic || back.highlights?.length) walk.note('羽生マジック', '道 待ったで控えが消えない');
+    await resign(walk);
+    await seeResult(walk);
+  },
+
+  /**
+   * 対局中の神の一手。用語集の「羽生マジック」と同じ、NHK杯の5二銀を打つ局面で、読みと予測を本当に動かして確かめる。
+   * PCの深さでは、ほかの手でも勝てると読まれて境目をまたぐので(docs/design/magic-move-design.mdの11-4)、出るはずとするのはスマホの大きさだけ。
+   */
+  async 神の一手(walk) {
+    await walk.enter('play', '[data-play-match]', '~自由対局');
+    await walk.tap('.shogi-game__pregame-start', { must: true });
+    await walk.wait(3200);
+    const { side, at } = await jumpTo(walk, 'ln1g5/1r4k2/p2pppn2/2ps2p2/1p7/2P6/PPSPPPPLP/2G2K1pr/LN4G1b b BG2SLPnp 1', { searchNodes: 464000, coachLevel: 'detailed' });
+    // 指す前の局面の読みと、予測の読み込みを待つ。
+    await walk.wait(9000);
+    await walk.hand(2, side);
+    await walk.square(at(52));
+    const shown = await walk.page.waitForFunction(() => /正に神の一手だよ|正《まさ》に神の一手|神の一手だよ/.test(document.querySelector('.shogi-game')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => null);
+    const wide = await walk.page.evaluate(() => innerWidth > 1000);
+    if (!shown && !wide) walk.note('神の一手', '道 神の一手とほめない');
+    await walk.see('神の一手', { match: true });
+    await myTurn(walk);
+    const kept = (await walk.snapshotOf()).value;
+    if (shown && kept.highlights?.at(-1)?.kind !== 'god') walk.note('神の一手', `道 札の控えがない ${JSON.stringify(kept.highlights)}`);
+  },
+
   /** 大会の結果の窓でも、逆転の1局の名前・観戦記・画像が同じ名前になるか(竜王戦の1局目)。 */
   async 大会の山場(walk) {
     await seedPlayed(walk);

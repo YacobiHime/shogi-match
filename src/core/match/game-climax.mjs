@@ -30,7 +30,7 @@ export const CLIMAX_WAIT_MS = 2000;
 
 /**
  * readは、自分の手番の局面を読んだ勝率。afterは、自分が指した直後の勝率(CPUの探索から)。どちらも[手数, あなたから見た勝率%]。
- * @typedef {'reversal' | 'siege' | 'clock'} ClimaxKind
+ * @typedef {'magic' | 'reversal' | 'siege' | 'clock'} ClimaxKind
  * @typedef {{
  *   read: Array<[number, number]>, after: Array<[number, number]>, reversals: number[], clock: number[],
  *   siege: { ply: number, checks: number } | null, shown: ClimaxKind[], name: string,
@@ -57,8 +57,9 @@ export function isReversal(state, ply, rate) {
 /** 逆転の帯を出すほど、苦しい時間があったか。 @param {ClimaxState} state @param {number} ply */
 export const hadPain = (state, ply) => climaxRates(state).filter(([at, rate]) => at >= REVERSAL_FROM_PLY && at < ply && rate <= REVERSAL_LOW).length >= REVERSAL_PAIN_TURNS;
 
-/** この種類の帯を出せるか。 @param {ClimaxState} state @param {ClimaxKind} kind */
-export const canShowClimax = (state, kind) => state.shown.length < CLIMAX_LIMIT && !state.shown.includes(kind);
+/** この種類の帯を出せるか。羽生マジックは約10局に1回なので、数の上限とは別に出す。 @param {ClimaxState} state @param {ClimaxKind} kind */
+export const canShowClimax = (state, kind) => !state.shown.includes(kind)
+  && (kind === 'magic' || state.shown.filter((shown) => shown !== 'magic').length < CLIMAX_LIMIT);
 
 /** 控えたしのぎに、ply手目の局面の勝率が届いた。shownは出すか、doneは決まったか。 @param {ClimaxState} state @param {number} ply @param {number} rate */
 export function settleSiege(state, ply, rate) {
@@ -114,7 +115,7 @@ export function restoreClimax(value, plies) {
   return {
     read: line(saved.read, plies), after: line(saved.after, plies), reversals: numbers(saved.reversals, plies), clock: numbers(saved.clock, plies),
     siege: Number.isInteger(saved.siege?.ply) && saved.siege.ply <= plies && Number.isInteger(saved.siege.checks) ? { ply: saved.siege.ply, checks: saved.siege.checks } : null,
-    shown: (Array.isArray(saved.shown) ? saved.shown : []).filter((kind) => ['reversal', 'siege', 'clock'].includes(kind)),
+    shown: (Array.isArray(saved.shown) ? saved.shown : []).filter((kind) => ['magic', 'reversal', 'siege', 'clock'].includes(kind)),
     name: typeof saved.name === 'string' ? saved.name.slice(0, 40) : '',
   };
 }

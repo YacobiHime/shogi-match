@@ -42,6 +42,8 @@ export const GAME_NAMES = Object.freeze({
 /** 対局中の帯。leadは小さな字、nameは大きな字。 */
 export const CLIMAX_TEXT = Object.freeze({
   reversal: { lead: '苦しい形勢から', name: '逆転' },
+  /** @param {string} label 「☗9八角」 */
+  magic: (label) => ({ lead: `${label}は`, name: '羽生マジック' }),
   /** @param {number} checks */
   siege: (checks) => ({ lead: `${checks}回の王手を`, name: 'しのいだ' }),
   /** @param {number} left */

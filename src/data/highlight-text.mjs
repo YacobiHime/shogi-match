@@ -5,7 +5,7 @@
 
 /** 場面の種類の名前。 */
 export const HIGHLIGHT_KIND_LABELS = Object.freeze({
-  crown: '大一番', feat: '珍しい出来事', mate: '長い詰み', god: '神の一手', reversal: '逆転', survive: 'しのぎ',
+  crown: '大一番', feat: '珍しい出来事', mate: '長い詰み', god: '神の一手', hard: '見つけにくい最善手', magic: '羽生マジック', reversal: '逆転', survive: 'しのぎ',
 });
 
 export const HIGHLIGHT_TEXT = Object.freeze({
@@ -26,7 +26,8 @@ export const HIGHLIGHT_TEXT = Object.freeze({
     ugly: '形は悪く見えても、読むと最善だった',
     deep: '深く読まないと見えない最善だった',
   }),
-  empty: '神の一手・逆転・しのぎ・9手以上の詰み・大会の大一番！ そんな名場面を指すと終局時にここへ残るよ！',
+  magicGood: (reveal) => `AIの読みでは損だったのに、${reveal}手目で形勢が良くなった`,
+  empty: '神の一手・羽生マジック・逆転・しのぎ・9手以上の詰み・大会の大一番！ そんな名場面を指すと終局時にここへ残るよ！',
   lead: '札を押すと、その場面がもう一度動くよ！',
   almostFull: 'もうすぐいっぱいだよ！ 軽い札の古いものから入れ替わるから、残したい札は留めておこうね。',
   pinFull: (limit) => `留められるのは${limit}枚までだよ！ ほかの札を外すと留められるよ。`,

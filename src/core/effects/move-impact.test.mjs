@@ -28,6 +28,10 @@ describe('出来事の重さ', () => {
 
   it('ほめ言葉は、神の一手を5、それ以外を4にする', () => {
     expect(praiseImpactStage('praise-god-move')).toBe(IMPACT_STAGE.GOD);
+    expect(praiseImpactStage('praise-magic')).toBe(IMPACT_STAGE.GOD);
+    expect(praiseImpactStage('praise-hard-move')).toBe(IMPACT_STAGE.GOOD);
+    expect(praiseImpactStage('praise-magic')).toBe(IMPACT_STAGE.GOD);
+    expect(praiseImpactStage('praise-hard-move')).toBe(IMPACT_STAGE.GOOD);
     for (const key of ['praise-good-move', 'praise-mate-threat', 'praise-mate-defense', 'praise-material', 'praise-reversal']) {
       expect(praiseImpactStage(key)).toBe(IMPACT_STAGE.GOOD);
     }

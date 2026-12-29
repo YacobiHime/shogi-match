@@ -32,7 +32,7 @@ describe("名場面の札の、対局中の控えと終局の記録(docs/design/
     cards.trim(29);
     const kept = JSON.parse(JSON.stringify(cards.snapshot()));
     const restored = useHighlightCards({ storage: () => storage, homeShown: () => false });
-    restored.restore([...kept, { kind: "god", ply: 999 }, { kind: "?" }, null], 41);
+    restored.restore([...kept, { kind: "god", ply: 999 }, { kind: "?" }, { kind: "magic", ply: 30, reveal: 999 }, null], 41);
     restored.finish(match({ won: false }));
     expect(loadHighlights(storage).cards.map(({ ply }) => ply)).toEqual([21]);
     restored.reset();

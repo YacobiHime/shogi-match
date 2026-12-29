@@ -61,6 +61,7 @@ const emit = defineEmits<{ open: [id: string]; "start-match": [] }>();
 }
 .shogi-game .highlight-card--crown { --card-tone: #f1a54c; }
 .shogi-game .highlight-card--god { --card-tone: #d8d0ff; }
+.shogi-game .highlight-card--magic { --card-tone: #a9e0ea; }
 .shogi-game .highlight-card--mate { --card-tone: #f0a08c; }
 .shogi-game .highlight-card--feat { --card-tone: #9fd3a8; }
 .shogi-game .highlight-card:focus-visible { outline: 0.2rem solid #fffcf4; outline-offset: 0.1rem; }

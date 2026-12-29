@@ -8,7 +8,7 @@
  * | 2 | 駒を取る、成る、打つ |
  * | 3 | 大駒を取る、王手 |
  * | 4 | 好手、詰めろを掛ける、受け切る(ほめ言葉) |
- * | 5 | 神の一手 |
+ * | 5 | 神の一手、羽生マジックを明かす |
  * | 6 | 詰ませる(勝ち) |
  *
  * 段階は、判定済みの結果(駒を取ったか、ほめ言葉の種類など)から決める。ここで新しい判定は作らない。
@@ -57,12 +57,12 @@ export function moveImpact({
 }
 
 /**
- * やこび姫のほめ言葉の段階。神の一手は5、ほかのほめ言葉(好手・詰めろ・受け切り・駒得・逆転など)は4。
+ * やこび姫のほめ言葉の段階。神の一手は5、ほかのほめ言葉(見つけにくい最善手・好手・詰めろ・受け切り・駒得・逆転など)は4。
  * ほめ言葉でないものは0。
  * @param {string} [key] 助言のキー(core/coach/move-praise.mjs)
  */
 export function praiseImpactStage(key = '') {
-  if (key === 'praise-god-move') return IMPACT_STAGE.GOD;
+  if (key === 'praise-god-move' || key === 'praise-magic') return IMPACT_STAGE.GOD;
   return key.startsWith('praise-') ? IMPACT_STAGE.GOOD : IMPACT_STAGE.MENU;
 }
 

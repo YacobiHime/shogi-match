@@ -1818,7 +1818,7 @@
         :candidates="boardCandidates"
         :attack-marks="boardAttackMarks"
         :float-labels="captureFloatLabels"
-        :mark-squares="boardEscapeMarks"
+        :mark-squares="boardEscapeMarks.length ? boardEscapeMarks : magicMarks"
         :risk-destinations="boardRiskDestinations"
         :risk-squares="boardRiskSquares"
         :waza-glow="wazaGlow"
@@ -4003,6 +4003,7 @@ import {
   getIdleCoachSearchSettings,
   getMateCheckSearchSettings,
   getMoveJudgeSearchSettings,
+  getRareMoveSearchSettings,
   getOpeningFollowupSearchSettings,
   getOpeningGuideSafetySearchSettings,
   getPraiseBaselineSearchSettings,
@@ -4025,6 +4026,9 @@ import { normalizeCpuNotes, type CpuOversight } from "../../core/analysis/guided
 import { tryHumanMove } from "../../core/ai/human-move-choice.mjs";
 import { PERSONA_BANDS, grownStrength } from "../../core/ai/human-policy-levels.mjs";
 import { humanPolicyClient } from "../../composables/match/useHumanPolicy";
+import { useRareMoves } from "../../composables/match/useRareMoves";
+import { magicReveal } from "../../core/coach/rare-move-watch.mjs";
+import { winRate as scoreWinRate } from "../../core/coach/god-move.mjs";
 import { chooseLogicMove } from "../../core/ai/logic-ai.mjs";
 import { logicLevelOf } from "../../core/ai/strength-settings.mjs";
 import { strengthValueOfLevel, thinkPairMove } from "../../core/events/pair/pair-think.mjs";
@@ -5949,9 +5953,9 @@ function confirmResign() {
 
 const normalizedMode = computed<GameMode>(() => matchKind.value === "normal"
   ? freeOpponent.value : props.mode === "local" ? "local" : "cpu");
-// 予測で指すLvのCPUとの対局が始まったら読み込む。最初の数手は、読み込みを待たずに今までの選び方で指す。
-watch(() => active.value && !reviewMode.value && normalizedMode.value === "cpu" && !usesReasonAi.value
-  && Boolean(getStrengthSearchSettings(searchNodes.value).policy), (needed) => { if (needed) humanPolicy.prepare(); });
+// 予測で指すLvのCPUとの対局と、神の一手をほめる対局(詳しい助言)が始まったら読み込む。最初の数手は、読み込みを待たずに今までの選び方で指す。
+watch(() => active.value && !reviewMode.value && normalizedMode.value === "cpu"
+  && Boolean(getStrengthSearchSettings(searchNodes.value).policy || coachLevel.value === "detailed"), (needed) => { if (needed) humanPolicy.prepare(); });
 const humanColor = computed(() => activePlayerColor.value === "white" ? Color.WHITE : Color.BLACK);
 const moveCount = computed(() => record.value.current.ply);
 const flipBoard = computed(() => (
@@ -7505,7 +7509,7 @@ function playFinishEffect(matchResult: MatchResult, outcome: string): number {
   const lite = wazaEffectChoice.value === "simple";
   const upset = rankTag(cpuStrengthLevel(), ratingLevel(ratingState.value.rating)) === "格上";
   const fullTier = finishEffectTier({
-    plies, godMove: matchGodMoves > 0, upset,
+    plies, godMove: matchGodMoves > 0 || Boolean(rareMoves.magic.value), upset,
     bigStage: matchKind.value === "tournament" && (matchStage.value?.weight ?? "plain") !== "plain",
   });
   const tier = lite ? "normal" : fullTier;
@@ -7691,6 +7695,7 @@ function restoreMatchTally(saved: unknown, plies: number) {
   ryuoCpuMoves = tally.cpuMoves;
   readOut.restore(tally.readOut, plies);
   climax.restore(tally.climax, plies);
+  rareMoves.restore(tally.rare, plies);
   partnerHelp.restore(tally.partnerHelp);
   opponentMemory.restore(tally.study, plies);
   matchTipsUsed.value = tally.tips;
@@ -8117,6 +8122,37 @@ const climax = useGameClimax({
     const tier = kind === "reversal" ? "rare" : "normal";
     wazaAudio.play(wazaChime(tier, { mine: true }), 0, wazaSample(tier, { mine: true }));
   },
+});
+
+/** 対局中の神の一手と羽生マジック(docs/design/magic-move-design.mdの11章)。値は悪手判定の読みを使う。 */
+const rareMoves = useRareMoves({
+  // 再開やリロードの直後は、読み込みが終わるのを待つ(CPUの応手は待たせない。間に合わない手は神の一手と言わないだけ)。
+  predict: humanPolicy.predictWhenReady,
+  enabled: () => normalizedMode.value === "cpu" && active.value && !reviewMode.value && coachLevel.value === "detailed",
+  magic: () => !pairGame.value,
+  game: () => ({ moves: moveHistory, initialSfen: matchInitialSfen.value }),
+  readMoves: readMovesSideBySide,
+  reveal(magic) {
+    const label = `${isBlackMoveIndex(magic.ply - 1) ? "☗" : "☖"}${formatHintMove(moveHistory[magic.ply - 1], sfenAtPly(magic.ply - 1))}`;
+    highlights.note("magic", magic.ply, null, magic.revealPly);
+    // 読み切り中は、ほめ言葉と同じく光と音も控える(札には残す)。
+    if (!readOut.quiet.value) {
+      moveSounds.play("god");
+      showBoardImpact(IMPACT_STAGE.GOD);
+      holdForImpact(IMPACT_STAGE.GOD);
+    }
+    climax.showMagic(label);
+    showCoachAdvice(magicReveal(label, magic.probability));
+    persistMatchState();
+  },
+});
+/** 明かした手番のあいだ、羽生マジックで動いた駒の升を緑で示す(どの手のことかが盤で分かるように)。 */
+const magicMarks = computed(() => {
+  const { magic } = rareMoves;
+  if (!magic.value || magic.value.revealPly !== moveCount.value || reviewMode.value || !active.value) return [];
+  const square = moveHistory[magic.value.ply - 1]?.slice(2, 4) ?? "";
+  const mark = { file: Number(square[0]), rank: square.charCodeAt(1) - 96, tone: "key" as const };
+  return record.value.position.board.at(new Square(mark.file, mark.rank))?.color === humanColor.value ? [mark] : [];
 });
 
 /*
@@ -13160,7 +13196,7 @@ function persistMatchState() {
     coachAdviceHistory,
     highlights: highlights.snapshot(),
     greeting: greeting.snapshot(),
-    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot(), study: opponentMemory.snapshot(), climax: climax.snapshot() }),
+    tally: tallySnapshot({ formations: matchFormationNames, tesuji: matchTesuji, godMoves: matchGodMoves, tips: matchTipsUsed.value, partnerCheck: partnerCheckSaid, cpuMoves: ryuoCpuMoves, readOut: readOut.snapshot(), partnerHelp: partnerHelp.snapshot(), study: opponentMemory.snapshot(), climax: climax.snapshot(), rare: rareMoves.snapshot() }),
   });
 }
 
@@ -13610,6 +13646,7 @@ function scheduleMoveJudgeBaseline() {
       const { value: search, interrupted } = await assistSearchControl.run(() => judgeSearch(positionKey));
       if (interrupted || stale()) return;
       moveJudgeBefore = { positionKey, score: scoreForPlayer(search.score, humanColor.value, humanColor.value), pv: search.pv };
+      void rareMoves.read(historyLength, moveJudgeBefore.score);
     })
     .catch(() => undefined);
 }
@@ -13636,6 +13673,22 @@ async function judgePlayerMove(isCurrent: () => boolean) {
   const after = scoreForPlayer(afterSearch.score, sideAfter, humanColor.value);
   if (!isCurrent() || !before || !after) return null;
   return { before, after, afterPv: afterSearch.pv, beforePv };
+}
+
+/** この対局の、ply手目まで指した局面。 */
+function sfenAtPly(ply: number) {
+  const replay = createGameRecord(matchInitialSfen.value);
+  for (const usi of moveHistory.slice(0, ply)) appendUsiMove(replay, usi);
+  return replay.position.sfen;
+}
+
+/** ply手目まで指した局面で、いくつかの手を並べて読む(神の一手の判定)。相手の思考時間として、めったにない手でだけ読む。 */
+async function readMovesSideBySide(ply: number, moves: string[]) {
+  if (!engine || !engineReady.value) return [];
+  engine.setPosition(enginePositionAt(ply));
+  engine.applyStrengthOptions({ multiPv: moves.length });
+  const search = await engine.go({ ...getRareMoveSearchSettings(props.mobile || boardLayout.value === "portrait"), searchMoves: moves });
+  return settleMultiPvCandidates(search.candidates, search.completedCandidates ?? []).map(({ move, score }) => ({ move, score: score as EngineEvaluation }));
 }
 
 async function analyzeOpeningFollowupPosition() {
@@ -14507,9 +14560,10 @@ async function playerMovePraise(options: {
   fallback: { key: string; text: string } | null;
   cpuCandidates: Array<{ rank: number; score?: EngineEvaluation; move?: string }>;
   generation: number;
+  rare?: Awaited<ReturnType<typeof rareMoves.judge>>;
 }) {
   const {
-    historyLength, flair, beforeScore, afterScore, fallback, cpuCandidates, generation,
+    historyLength, flair, beforeScore, afterScore, fallback, cpuCandidates, generation, rare = null,
   } = options;
   const turning = advanceTurningPoints(turningPointState, {
     ply: historyLength,
@@ -14524,11 +14578,12 @@ async function playerMovePraise(options: {
     : undefined;
   playerMoveBaseline = undefined;
   const detailed = coachLevel.value === "detailed";
-  const quality = detailed && flair && baseline && !flair.fromHint && !flair.trivial
+  const quality = detailed && flair && (baseline || rare?.god) && !flair.fromHint && !flair.trivial
     ? classifyMoveQuality({
         move: flair.usi,
-        deepCandidates: baseline.deep,
-        shallowCandidates: baseline.shallow,
+        human: rare && { ...rare, score: afterScore },
+        deepCandidates: baseline?.deep,
+        shallowCandidates: baseline?.shallow,
         sacrifice: flair.sacrifice,
         obvious: flair.obvious,
         ugly: flair.ugly,
@@ -15435,6 +15490,7 @@ function applyMove(usi: string, actor: "player" | "cpu" | "mate") {
       tesuji: detectTesuji({ sfenBefore: sfenBeforeMove, usi }),
       sfenBefore: sfenBeforeMove,
     };
+    rareMoves.played(moveHistory.length);
     // 囲いの段階は上の距離判定で数え済みなので、ここでは戦法の寄り道だけを数える。
     if (!castleDistanceBefore && followedOpeningDecision?.source === "ai") {
       openingGuideDetourCount.value += 1;
@@ -15619,6 +15675,7 @@ function undoTurn() {
     greeting.trim(moveHistory.length);
     readOut.undo();
     climax.trim(moveHistory.length);
+    rareMoves.trim(moveHistory.length);
     opponentMemory.trim(moveHistory.length);
   }
   if (openingPlanCurrentlyComplete.value) openingPlanCompletionLocked.value = true;
@@ -16110,11 +16167,22 @@ async function scheduleCpuMove() {
       // プレイヤーが指した直後だけ読む(CPUが先手の初手や、リロードで再開したCPUの手番では読まない)。
       let judged: { before: EngineEvaluation; after: EngineEvaluation; afterPv: string[]; beforePv: string[] } | null = null;
       let shownFeedbackKey = "";
+      // 強い人がまず選ばない最善手か。予測を使えない端末ではnull。
+      let rareFind: Awaited<ReturnType<typeof rareMoves.judge>> = null;
       if (moveFlair) {
         cpuSearchRunning = true;
         cpuSearchGeneration = generation;
         try {
           judged = await judgePlayerMove(() => generation === matchGeneration);
+          if (judged && generation === matchGeneration) {
+            const base = playerMoveBaseline?.historyLength === playerMoveHistoryLength - 1 ? playerMoveBaseline : undefined;
+            const second = base?.deep.find(({ rank }) => rank === 2)?.score;
+            rareFind = await rareMoves.judge(playerMoveHistoryLength, {
+              before: judged.before, after: judged.after, best: judged.beforePv[0], shallow: base?.shallow,
+              // 閃きで指した手と、誰でも指す手は、神の一手にしない。どの手でも勝つ局面も読まない。
+              decided: moveFlair.fromHint || moveFlair.trivial || Boolean(second && scoreWinRate(second) >= 99),
+            }).catch(() => null);
+          }
         } catch {
           judged = null;
         } finally {
@@ -16123,7 +16191,8 @@ async function scheduleCpuMove() {
         if (generation !== matchGeneration) return;
         // 閃きの候補・読みの最善手を指したときは、深さの違う読みを混ぜずに比べる(悪手と言わない)。
         const scored = judgedMoveScores({ judged, hint: reusedHintAssessment, playedUsi: moveFlair.usi });
-        if (judged && scored) {
+        // 勝っている局面の神の一手は、評価値だけが大きく下がることがある。悪手とは言わない。
+        if (judged && scored && !rareFind?.god) {
           // 悪手のときは、相手のいちばんの応手から「なぜ悪いか」を1つ添える。
           moveFeedback = withMistakeReason(getMoveFeedback({
             level: coachLevel.value,
@@ -16262,6 +16331,7 @@ async function scheduleCpuMove() {
           fallback: moveFeedback,
           cpuCandidates: search.candidates,
           generation,
+          rare: rareFind,
         });
         if (!mistake) moveFeedback = withMealPower(praise);
       // この評価は、CPU着手ではなく直前のプレイヤー着手に対するもの。
@@ -16280,6 +16350,7 @@ async function scheduleCpuMove() {
             matchGodMoves += 1;
             highlights.note("god", playerMoveHistoryLength, moveFlair);
           }
+          if (moveFeedback.key === "praise-hard-move") highlights.note("hard", playerMoveHistoryLength, moveFlair);
           await nextTick();
           if (generation !== matchGeneration) return;
         }
@@ -17004,6 +17075,7 @@ function restart() {
   greeting.reset();
   readOut.reset();
   climax.reset();
+  rareMoves.reset();
   partnerHelp.reset();
   nearPlay.clearNews();
   collectionResult.value = null;

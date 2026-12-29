@@ -12,8 +12,10 @@ type Score = { type: "cp" | "mate"; value: number };
 /** 盤に重ねる帯。sideは、最後に動いた駒と反対側の端。 */
 export type ClimaxBandView = { id: number; kind: ClimaxKind; lead: string; name: string; side: "top" | "bottom"; small: boolean; ms: number };
 
+/** 羽生マジックを明かしてから、この手数のあいだは逆転の帯を出さない。 */
+const MAGIC_REVERSAL_PLIES = 2;
 /** 強い順。強い山場は、出ている弱い帯と入れ替わる。 */
-const RANK: { [kind in ClimaxKind]: number } = { reversal: 3, siege: 2, clock: 1 };
+const RANK: { [kind in ClimaxKind]: number } = { magic: 4, reversal: 3, siege: 2, clock: 1 };
 
 /**
  * 1局の山場と名前(docs/design/game-climax-design.md)。対局画面とのつなぎ。勝率の線を残し、逆転・しのぎ・秒読みの帯を1局に2回まで出し、
@@ -43,6 +45,8 @@ export function useGameClimax(input: {
   /** 相手の直前の手が王手だったか。nullは、戻した直後などで分からない。 */
   let rivalChecked: boolean | null = false;
   let turnedPly = 0;
+  /** 羽生マジックを明かしたときの手数。すぐあとの逆転は同じ出来事なので、帯を重ねない。 */
+  let magicPly = -Infinity;
   let bandId = 0;
   let bandTimer: ReturnType<typeof setTimeout> | undefined;
   let waiting: { kind: ClimaxKind; text: { lead: string; name: string }; until: number } | null = null;
@@ -72,7 +76,8 @@ export function useGameClimax(input: {
     state.value = { ...state.value, shown: [...state.value.shown, kind] };
     clearTimeout(bandTimer);
     bandTimer = setTimeout(() => { band.value = null; }, CLIMAX_MS);
-    if (kind === "clock") return;
+    // 羽生マジックの音と光は、明かすところ(対局画面)で神の一手と同じものを出す。
+    if (kind === "clock" || kind === "magic") return;
     input.chime(kind);
     if (kind === "reversal" && !small) {
       input.glow();
@@ -119,8 +124,13 @@ export function useGameClimax(input: {
   }
   /** 神の一手をほめた手では出さない(神の一手の光と音に譲る)。 */
   function showReversal(ply: number, god: boolean) {
-    if (turnedPly !== ply || god || !input.tellsRate() || !hadPain(state.value, ply)) return;
+    if (turnedPly !== ply || god || ply - magicPly <= MAGIC_REVERSAL_PLIES || !input.tellsRate() || !hadPain(state.value, ply)) return;
     offer("reversal", CLIMAX_TEXT.reversal);
+  }
+  /** 羽生マジックを明かす。めったにないので、ほかの帯の数に関わらず出す。labelは「☗9八角」。 */
+  function showMagic(label: string) {
+    magicPly = input.game().moves.length;
+    offer("magic", CLIMAX_TEXT.magic(label));
   }
   /** 1手指した。clockLeftは、持ち時間を使い切った自分の手の残り秒(ほかはnull)。 */
   function move(ply: number, { mine, check, clockLeft }: { mine: boolean; check: boolean; clockLeft: number | null }) {
@@ -140,6 +150,7 @@ export function useGameClimax(input: {
     clear();
     rivalChecked = null;
     turnedPly = 0;
+    magicPly = -Infinity;
     name.value = null;
     state.value = trimClimax(state.value, plies);
   }
@@ -147,6 +158,7 @@ export function useGameClimax(input: {
     clear();
     rivalChecked = false;
     turnedPly = 0;
+    magicPly = -Infinity;
     name.value = null;
     state.value = emptyClimax();
   }
@@ -174,7 +186,7 @@ export function useGameClimax(input: {
   const siege = () => longestSiege(facts());
 
   return {
-    band: computed(() => band.value), name: computed(() => name.value), read, after, showReversal, move, trim, reset, restore, finish, rates, reversal, siege, facts, clear,
+    band: computed(() => band.value), name: computed(() => name.value), read, after, showReversal, showMagic, move, trim, reset, restore, finish, rates, reversal, siege, facts, clear,
     snapshot: () => state.value,
   };
 }

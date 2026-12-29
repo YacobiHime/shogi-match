@@ -7,6 +7,8 @@ export function coachAdvicePriority(advice) {
   if (/move-blunder|move-mistake|move-missed/.test(key)) return 90;
   // 終盤の「攻めるか、受けるか」(N3)。相手の狙いより上、悪手の指摘より下。
   if (/^endgame-/.test(key)) return 80;
+  // 羽生マジックを明かす一言。相手のミスの知らせ(chance)と同じ手で出るので、それより先にする。
+  if (key === 'praise-magic') return 78;
   // 相手の狙い(駒を取られそう)は、評価の崖より具体的なので先に出す。相手のミス(N5)も同じ重さ。
   if (/^(threat|chance)-/.test(key)) return 75;
   if (/candidate-evaluation-cliff/.test(key)) return 70;

@@ -1,5 +1,5 @@
 import { Position } from "tsshogi";
-import { enumerateLegalMoves } from "../../board/game-state";
+import { enumerateLegalMoves, STANDARD_SFEN } from "../../board/game-state";
 
 import { OBVIOUS_MOVE_TAGS as OBVIOUS_TAGS, createNaturalnessEvaluator } from "../ai/move-naturalness.mjs";
 import { winRate } from "../ai/move-selection.mjs";
@@ -52,6 +52,10 @@ export const GOD_MOVE_LIMIT = 3;
  */
 /** 予測に渡す「強い人」の棋力(将棋倶楽部24のレーティング。予測モデルで使えるほぼ上限)。 */
 export const STRONG_HUMAN_RATING = 2700;
+/** 予測を使わない序盤の手数(平手の初めから指した対局だけ)。定跡の珍しい手を、神の一手と呼ばないため。 */
+const HUMAN_OPENING_PLIES = 20;
+/** 予測で見はじめる手数。 @param {string | undefined} initialSfen */
+export const humanJudgeFrom = (initialSfen) => (!initialSfen || initialSfen === STANDARD_SFEN ? HUMAN_OPENING_PLIES + 1 : 1);
 /** 強い人がその手を選ぶ確率の上限と、そのときに要る得(人がふつうに指したときの勝率との差。ポイント)。 */
 export const GOD_HUMAN_PROBABILITY = 0.01;
 export const GOD_HUMAN_MIN_GAIN = 20;

@@ -1,5 +1,5 @@
 /**
- * 名場面の札(docs/design/highlight-card-design.md)。神の一手・逆転・長い詰み・大一番を決めた一手・珍しい出来事の局面を、
+ * 名場面の札(docs/design/highlight-card-design.md)。神の一手・羽生マジック・逆転・長い詰み・大一番を決めた一手・珍しい出来事の局面を、
  * 終局のときに自動で残す。どの手を札にするかの決まり・保存・いっぱいのときの入れ替え・再生の範囲をまとめる。
  *
  * 判定は、対局中のほめ言葉・寄せの記録・珍しい出来事・大会の節目がしたものを受け取るだけ(新しい読みはしない)。
@@ -14,7 +14,7 @@ import { loadMateRecords, mateLabel, mateTier } from '../match/mate-finish.mjs';
 import { READ_OUT_CARD_PLIES } from '../match/read-out.mjs';
 import { gameNameById } from '../match/game-name.mjs';
 import { loadMyGames } from '../relay/my-games.mjs';
-import { GOD_MOVE_NAME } from '../coach/god-move.mjs';
+import { HABU_MAGIC_NAME } from '../coach/habu-magic.mjs';
 import { HIGHLIGHT_KIND_LABELS, HIGHLIGHT_TEXT } from '../../data/highlight-text.mjs';
 
 export const HIGHLIGHTS_KEY = 'yacobihime:shogi-match:highlights:v1';
@@ -27,7 +27,7 @@ export const HIGHLIGHT_WARN_LEFT = 5;
 
 /**
  * 場面の理由。題と「何が良かったか」は、ここから作る(文を保存しない)。
- * @typedef {{ kind: 'god', how: 'sacrifice' | 'ugly' | 'deep' } | { kind: 'reversal' } | { kind: 'mate', plies: number, readOut?: boolean }
+ * @typedef {{ kind: 'god' | 'hard', how: 'sacrifice' | 'ugly' | 'deep' } | { kind: 'magic', reveal: number } | { kind: 'reversal' } | { kind: 'mate', plies: number, readOut?: boolean }
  *   | { kind: 'survive', checks: number } | { kind: 'feat', id: string } | { kind: 'crown', title: string, sub: string, max: boolean }} HighlightReason
  */
 /**
@@ -42,7 +42,7 @@ export const HIGHLIGHT_WARN_LEFT = 5;
  * @typedef {{ id: string, game: string, at: number, ply: number, from: number, reasons: HighlightReason[], pinned: boolean }} HighlightCard
  */
 /** @typedef {{ games: Record<string, HighlightGame>, cards: HighlightCard[], cover: string, seenAt: number }} HighlightState */
-/** 対局中に控えた、途中の一手。 @typedef {{ kind: 'god' | 'reversal', ply: number, how?: string }} HighlightNote */
+/** 対局中に控えた、途中の一手。 @typedef {{ kind: 'god' | 'hard' | 'magic' | 'reversal', ply: number, how?: string, reveal?: number }} HighlightNote */
 
 /** @returns {HighlightState} */
 export const emptyHighlights = () => ({ games: {}, cards: [], cover: '', seenAt: 0 });
@@ -63,8 +63,8 @@ export function reasonWeight(reason) {
   if (reason.kind === 'feat') return { 3: 5, 2: 3 }[rareFeat(reason.id)?.stars ?? 1] ?? 1;
   // 読み切りの合図をしてからの詰みは、同じ長さの詰みより少し重い。
   if (reason.kind === 'mate') return (mateTier(reason.plies) === 'legend' ? 4 : 3) + (reason.readOut ? 1 : 0);
-  if (reason.kind === 'survive') return 2;
-  return reason.kind === 'god' ? 4 : 3;
+  if (reason.kind === 'survive' || reason.kind === 'hard') return 2;
+  return reason.kind === 'god' || reason.kind === 'magic' ? 4 : 3;
 }
 /** 札の重さ。いちばん重い理由で決める。 @param {{ reasons: HighlightReason[] }} card */
 export const cardWeight = (card) => Math.max(...card.reasons.map(reasonWeight));
@@ -74,7 +74,7 @@ const byWeight = (reasons) => [...reasons].sort((a, b) => reasonWeight(b) - reas
 
 /**
  * 終局した1局から、札を作る(多くて2枚。途中の一手から1枚と、決めた一手から1枚)。
- * - 神の一手は、負けた対局でも残す。ほかは勝った対局だけ。
+ * - 神の一手・見つけにくい最善手・羽生マジックは、負けた対局でも残す。ほかは勝った対局だけ。
  * - ペア将棋(partnerあり)は、自分が指した手だけ。逆転・詰み・珍しい出来事は半分が相棒の手なので残さない。
  * @param {{
  *   game: HighlightGame, won: boolean, notes?: readonly HighlightNote[],
@@ -93,9 +93,8 @@ export function highlightCardsOf({ game, won, notes = [], mate = null, readOut =
   for (const note of notes) {
     if (!Number.isInteger(note?.ply) || note.ply < 1 || note.ply > last || !mine(note.ply)) continue;
     if (note.kind === 'reversal' && (!won || pair)) continue;
-    const reason = note.kind === 'god'
-      ? { kind: 'god', how: note.how === 'sacrifice' || note.how === 'ugly' ? note.how : 'deep' }
-      : { kind: 'reversal' };
+    const reason = note.kind === 'reversal' ? { kind: note.kind }
+      : note.kind === 'magic' ? { kind: note.kind, reveal: note.reveal ?? note.ply + 1 } : { kind: note.kind, how: howOf(note.how) };
     const reasons = middle.get(note.ply) ?? [];
     if (!reasons.some(({ kind }) => kind === reason.kind)) middle.set(note.ply, [...reasons, reason]);
   }
@@ -132,6 +131,9 @@ export function highlightCardsOf({ game, won, notes = [], mate = null, readOut =
   if (finish.length) cards.push(make(last, finish));
   return cards;
 }
+
+/** 神の一手と見つけにくい最善手の、見つけにくさの理由。 @param {unknown} how @returns {'sacrifice' | 'ugly' | 'deep'} */
+const howOf = (how) => (how === 'sacrifice' || how === 'ugly' ? how : 'deep');
 
 /** 節目の題を、札の題にする。「竜王になった！」→「竜王になった」。 */
 const milestoneTitle = (title) => String(title ?? '').split(/[！!]/)[0].trim();
@@ -190,7 +192,8 @@ export function reasonView(reason) {
   }
   if (reason.kind === 'mate') return { kind: reason.kind, label, title: mateLabel(reason.plies), good: HIGHLIGHT_TEXT.mateGood(reason.plies), short: mateLabel(reason.plies) };
   if (reason.kind === 'survive') return { kind: reason.kind, label, title: HIGHLIGHT_TEXT.surviveTitle, good: HIGHLIGHT_TEXT.surviveGood(reason.checks), short: HIGHLIGHT_TEXT.surviveTitle };
-  if (reason.kind === 'god') return { kind: reason.kind, label, title: GOD_MOVE_NAME, good: HIGHLIGHT_TEXT.godGood[reason.how] ?? HIGHLIGHT_TEXT.godGood.deep, short: GOD_MOVE_NAME };
+  if (reason.kind === 'god' || reason.kind === 'hard') return { kind: reason.kind, label, title: label, good: HIGHLIGHT_TEXT.godGood[reason.how] ?? HIGHLIGHT_TEXT.godGood.deep, short: label };
+  if (reason.kind === 'magic') return { kind: reason.kind, label, title: HABU_MAGIC_NAME, good: HIGHLIGHT_TEXT.magicGood(reason.reveal), short: HABU_MAGIC_NAME };
   return { kind: reason.kind, label, title: HIGHLIGHT_TEXT.reversalTitle, good: HIGHLIGHT_TEXT.reversalGood, short: HIGHLIGHT_TEXT.reversalTitle };
 }
 
@@ -232,7 +235,9 @@ const AFTER_PLIES = 6;
  */
 export function replayRange(game, card) {
   const last = highlightMoves(game).length;
-  if (card.ply < last) return { start: Math.max(0, card.ply - 1 - BEFORE_PLIES), end: Math.min(last, card.ply + AFTER_PLIES) };
+  // 羽生マジックは、形勢が良くなった手まで見せる。
+  const reveal = Math.max(0, ...card.reasons.map((reason) => (reason.kind === 'magic' ? reason.reveal : 0)));
+  if (card.ply < last) return { start: Math.max(0, card.ply - 1 - BEFORE_PLIES), end: Math.min(last, Math.max(card.ply + AFTER_PLIES, reveal + 1)) };
   return { start: Math.max(0, Math.min(card.from ? card.from - 1 : last, last - AFTER_PLIES)), end: last };
 }
 
@@ -288,7 +293,8 @@ function readGame(id, raw) {
 }
 /** @returns {HighlightReason | null} */
 function readReason(raw) {
-  if (raw?.kind === 'god') return { kind: 'god', how: raw.how === 'sacrifice' || raw.how === 'ugly' ? raw.how : 'deep' };
+  if (raw?.kind === 'god' || raw?.kind === 'hard') return { kind: raw.kind, how: howOf(raw.how) };
+  if (raw?.kind === 'magic' && Number.isInteger(raw.reveal) && raw.reveal > 0) return { kind: 'magic', reveal: raw.reveal };
   if (raw?.kind === 'reversal') return { kind: 'reversal' };
   if (raw?.kind === 'survive' && Number.isInteger(raw.checks) && raw.checks > 0) return { kind: 'survive', checks: raw.checks };
   if (raw?.kind === 'mate' && Number.isInteger(raw.plies) && raw.plies > 0) return { kind: 'mate', plies: raw.plies, ...(raw.readOut === true ? { readOut: true } : {}) };

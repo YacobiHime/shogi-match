@@ -38,6 +38,8 @@ describe('勝った1局の流れと、心に残る自分の手(43章)', () => {
     expect(keyMovePiece(moves, [{ kind: 'reversal', ply: 7 }, { kind: 'god', ply: 3 }])).toBe('角');
     expect(keyMovePiece(moves, [{ kind: 'reversal', ply: 7 }, { kind: 'reversal', ply: 5 }])).toBe('銀');
     expect(keyMovePiece(moves, [{ kind: 'god', ply: 5 }])).toBe('馬');
+    expect(keyMovePiece(moves, [{ kind: 'magic', ply: 3, reveal: 6 }, { kind: 'reversal', ply: 7 }])).toBe('角');
+    expect(keyMovePiece(moves, [{ kind: 'reversal', ply: 5 }, { kind: 'hard', ply: 7 }])).toBe('馬');
     expect(keyMovePiece(moves, [{ kind: 'god', ply: 4 }])).toBe('');
     expect(keyMovePiece(moves, [{ kind: 'god', ply: 9 }])).toBe('');
     expect(keyMovePiece(moves, [])).toBe('');
