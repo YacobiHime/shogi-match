@@ -687,7 +687,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-lost-hanane-miss-3`: 羽音に挑んで届かなかった日。**どんな手を指したかに触れない**
 - [x] `pro-year/pro-lost-yoshihiko-2`: 善彦との番勝負に敗れた日。**どんな手を指したかに触れない**
 
-## 組32: 羽音・善彦との最終局の夜の書き分け（追加）
+## 組32: 羽音・善彦との最終局の夜の書き分け（追加）（仕上げ済み）
 
 羽音か善彦との番勝負が、最終局まで行って決まった日の場面です。6つの場面を、**最終局の将棋の内容**で分けました。いま入っているのは仮の文です。1本ずつ、題名も`summary`も話題も白紙から書いてください。
 
@@ -699,36 +699,36 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 羽音からタイトルを取った日:
 
-- [ ] `pro-year/pro-beat-hanane-take-fullset-close`: 最終局は、終盤まで互角だった。触れる
-- [ ] `pro-year/pro-beat-hanane-take-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
-- [ ] `pro-year/pro-beat-hanane-take-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
+- [x] `pro-year/pro-beat-hanane-take-fullset-close`: 最終局は、終盤まで互角だった。触れる
+- [x] `pro-year/pro-beat-hanane-take-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
+- [x] `pro-year/pro-beat-hanane-take-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
 
 羽音の挑戦を退けて、タイトルを守った日:
 
-- [ ] `pro-year/pro-beat-hanane-defend-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
-- [ ] `pro-year/pro-beat-hanane-defend-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
-- [ ] `pro-year/pro-beat-hanane-defend-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
+- [x] `pro-year/pro-beat-hanane-defend-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
+- [x] `pro-year/pro-beat-hanane-defend-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
+- [x] `pro-year/pro-beat-hanane-defend-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
 
 羽音にタイトルを取られた日:
 
-- [ ] `pro-year/pro-lost-hanane-lost-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
-- [ ] `pro-year/pro-lost-hanane-lost-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
-- [ ] `pro-year/pro-lost-hanane-lost-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
+- [x] `pro-year/pro-lost-hanane-lost-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
+- [x] `pro-year/pro-lost-hanane-lost-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
+- [x] `pro-year/pro-lost-hanane-lost-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
 
 羽音に挑んで届かなかった日:
 
-- [ ] `pro-year/pro-lost-hanane-miss-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
-- [ ] `pro-year/pro-lost-hanane-miss-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
-- [ ] `pro-year/pro-lost-hanane-miss-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
+- [x] `pro-year/pro-lost-hanane-miss-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
+- [x] `pro-year/pro-lost-hanane-miss-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
+- [x] `pro-year/pro-lost-hanane-miss-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
 
 善彦との番勝負に勝った日（取った日にも守った日にも読まれる）:
 
-- [ ] `pro-year/pro-beat-yoshihiko-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
-- [ ] `pro-year/pro-beat-yoshihiko-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
-- [ ] `pro-year/pro-beat-yoshihiko-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
+- [x] `pro-year/pro-beat-yoshihiko-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
+- [x] `pro-year/pro-beat-yoshihiko-fullset-turned`: 最終局は、{name}が苦しかったのを逆転した。触れる
+- [x] `pro-year/pro-beat-yoshihiko-fullset-ahead`: 最終局は、中盤から{name}がリードして押し切った。触れる
 
 善彦との番勝負に敗れた日（取られた日にも届かなかった日にも読まれる）:
 
-- [ ] `pro-year/pro-lost-yoshihiko-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
-- [ ] `pro-year/pro-lost-yoshihiko-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
-- [ ] `pro-year/pro-lost-yoshihiko-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる
+- [x] `pro-year/pro-lost-yoshihiko-fullset`: 最終局の形勢が分からないとき。**形勢に触れない**
+- [x] `pro-year/pro-lost-yoshihiko-fullset-slipped`: 最終局は、{name}が優勢だったのに逆転された。触れる
+- [x] `pro-year/pro-lost-yoshihiko-fullset-behind`: 最終局は、中盤から{name}が苦しかった。触れる

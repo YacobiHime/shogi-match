@@ -342,7 +342,7 @@ git diff --check
 
 ### 最近の依頼
 
-- 2026-12-29: 羽音・善彦との最終局の夜も、最終局の流れで書き分けた（`docs/design/pro-year-design.md`の44章）。新しい18本は仮の文で、文章は外部のAIに頼む（`docs/guide/novel-rewrite-agent.md`の組32）。
+- 2026-12-29: 羽音・善彦との最終局の夜も、最終局の流れで書き分けた（`docs/design/pro-year-design.md`の44章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組32）。
 - 2026-12-29: 棋士の1年の番勝負のあとの夜を、最終局の流れと実際に指した手で書き分けた（`docs/design/pro-year-design.md`の43章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組31）。羽音が不器用に慰める書き方も台本7本と設定の文書に入れた。
 - 2026-12-29: 棋譜解析の「神の一手」を「強い人でもまず選ばない、いちばん良い手」に替え、「羽生マジック」（AIの読みでは損なのに形勢が良くなった手）を足した（`docs/design/magic-move-design.md`の10章）。対局中のほめ言葉はまだ前の判定。
 - 2026-12-29: 棋士の1年の「雪辱の前夜」を、前の負け方で7本に分けた（`docs/design/pro-year-design.md`の42章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組30）。
