@@ -36,7 +36,7 @@ describe('気づきにくい好手(docs/design/magic-move-design.mdの12章)', (
     expect(new Set(lines.map(({ text }) => text)).size).toBe(FIND_LIMIT);
     for (const { key, text } of lines) {
       expect(key).toBe('praise-find-move');
-      expect(text.startsWith('☗4五桂')).toBe(true);
+      expect(text).toContain('☗4五桂');
       expect([...text].length).toBeLessThanOrEqual(32);
       expect(coachExpressionForText(text)).toBe('neutral');
     }

@@ -28,9 +28,9 @@ const added = names(git('ls-files', '--others', '--exclude-standard'));
 /** 指示書。7章に、台詞を書き直してよいコードのファイルが並んでいる。 */
 const GUIDE = 'docs/guide/novel-rewrite-agent.md';
 const codeFiles = new Set([...readFileSync(join(root, GUIDE), 'utf8').matchAll(/^- \[.\] `(src\/[^`]+\.(?:mjs|ts|vue))`/gm)].map((match) => match[1]));
-/** 変えない台詞。中継の視聴者のコメントと、使う人が決めた善彦の解説(設計文書にそのまま書いてある)。 */
+/** 変えない台詞。中継の視聴者のコメントと、使う人が決めた善彦の解説(設計文書にそのまま書いてある)。freeは、組34で書き直すコメントの束。 */
 const KEEP = {
-  'src/core/relay/relay-commentary.mjs': { owners: ['VIEWER', 'NEWBIE', 'UNDER'], text: readFileSync(join(root, 'docs/design/tournament-relay-design.md'), 'utf8') },
+  'src/core/relay/relay-commentary.mjs': { owners: ['VIEWER', 'NEWBIE', 'UNDER'], free: ['VIEWER.godMove', 'VIEWER.magicMove'], text: readFileSync(join(root, 'docs/design/tournament-relay-design.md'), 'utf8') },
 };
 const isScene = (name) => name.startsWith('src/story/scenes/') && name.endsWith('.md');
 let bad = 0;

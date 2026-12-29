@@ -1663,7 +1663,7 @@ export function createRelayScript({ spec, cast, oshiId = null, nextId = null }) 
         again ? `${text}。また神の一手だね。` : ha(`${text}……。これ、神の一手だね。`, `${text}か。……神の一手だよ。私にも見えてなかった。`),
         again ? `${text}。いやぁ、また、神の一手ですね。えぇ。` : yo(`……いやぁ、これは。${text}。まあ、神の一手、と言っていいんじゃないかなと思います。`, `あぁ～、${text}ですか。これは、あの、ちょっと指せないですよ。神の一手ですね。`)));
       line(at, 'move', 'host', Number.isFinite(rare.p)
-        ? `強い人でも、選ぶ人は${rarityText(rare.p)}手なんだって！${rare.u ? ' AIも、軽く読んだだけだと見落としたよ！' : ''}`
+        ? `強い人でも、選ぶ人は${rarityText(rare.p)}手なんだって！` + (rare.u ? ' AIも、軽く読んだだけだと見落としたよ！' : '')
         : 'こんな手が見えるなんて、すごいね！');
       comment(at, 'move', 'godMove', {}, 3, 'gold');
       under(at, 'god');
