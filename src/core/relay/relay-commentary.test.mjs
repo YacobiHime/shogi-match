@@ -922,6 +922,6 @@ describe('戦型の★(docs/design/formation-detect-design.mdの17章)', () => {
     const texts = script.lines.map(({ text }) => text);
     expect(texts.some((text) => /ビッグ4（★5）が完成/.test(text))).toBe(true);
     expect(texts.some((text) => /舟囲い（/.test(text))).toBe(false);
-    expect(texts.filter((text) => /藤井システム（★4）ですね/.test(text))).toHaveLength(1);
+    expect(texts.filter((text) => /藤井システム（★4）だよ/.test(text))).toHaveLength(1);
   });
 });

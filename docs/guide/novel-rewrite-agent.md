@@ -228,7 +228,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 `[ ]`はまだ、`[~]`は下書きができた、`[x]`は読み返しまで済んだ、の印です（3章）。組1〜21はノベルの台本、組22〜29はコードの中の台詞です。
 
-## 組1: お試しで読み比べた台本（前半）
+## 組1: お試しで読み比べた台本（前半）（仕上げ済み）
 
 - [x] `pro-bond-hanane-2`
 - [x] `pro-bond-hanane-3`
@@ -241,7 +241,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-bond-mentor-4`
 - [x] `pro-bond-mentor-5`
 
-## 組2: お試しで読み比べた台本（後半）
+## 組2: お試しで読み比べた台本（後半）（仕上げ済み）
 
 - [x] `pro-bond-senior-3`
 - [x] `pro-bond-senior-5`
@@ -254,7 +254,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `disciple-school`
 - [x] `disciple-pro`
 
-## 組3: 棋士の1年の絆の残りと、羽音の弟子の残り
+## 組3: 棋士の1年の絆の残りと、羽音の弟子の残り（仕上げ済み）
 
 - [x] `pro-bond-mentor-2`
 - [x] `pro-bond-senior-2`
@@ -263,7 +263,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `disciple-rival-lose-2`
 - [x] `disciple-rival-win-1`
 
-## 組4: 師匠の1年の出来事
+## 組4: 師匠の1年の出来事（仕上げ済み）
 
 - [x] `disciple-family`
 - [x] `disciple-jealous`
@@ -273,7 +273,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `disciple-promote`
 - [x] `disciple-retired`
 
-## 組5: 師匠の1年の昇段と、制度の説明（前半）
+## 組5: 師匠の1年の昇段と、制度の説明（前半）（仕上げ済み）
 
 - [x] `disciple-shoreikai`
 - [x] `disciple-shodan`
@@ -283,7 +283,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `disciple-sys-teai`
 - [x] `disciple-sys-shido`
 
-## 組6: 制度の説明（後半）
+## 組6: 制度の説明（後半）（仕上げ済み）
 
 - [x] `disciple-sys-point`
 - [x] `disciple-sys-exit`
@@ -291,7 +291,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `disciple-sys-final`
 - [x] `disciple-sys-extend`
 
-## 組7: 団体戦
+## 組7: 団体戦（仕上げ済み）
 
 - [x] `team/invite-school`
 - [x] `team/school-district`
@@ -306,7 +306,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `team/pro-champion`
 - [x] `team/pro-end`
 
-## 組8: デビューと初対局・挑戦の前夜
+## 組8: デビューと初対局・挑戦の前夜（仕上げ済み）
 
 - [x] `pro-year/pro-debut`
 - [x] `pro-year/pro-debut-shoreikai`
@@ -319,7 +319,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-title-eve-retake`
 - [x] `pro-year/pro-title-eve-crowned`
 
-## 組9: 前夜（調子・因縁・絆）
+## 組9: 前夜（調子・因縁・絆）（仕上げ済み）
 
 - [x] `pro-year/pro-title-eve-slump`
 - [x] `pro-year/pro-eve-hot`
@@ -330,7 +330,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-title-eve-hanane`
 - [x] `pro-year/pro-title-eve-yoshihiko`
 
-## 組10: 防衛戦の前夜
+## 組10: 防衛戦の前夜（仕上げ済み）
 
 - [x] `pro-year/pro-defense-eve`
 - [x] `pro-year/pro-defense-eve-again`
@@ -341,7 +341,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-defense-eve-hanane`
 - [x] `pro-year/pro-defense-eve-yoshihiko`
 
-## 組11: 封じ手の夜（挑戦）
+## 組11: 封じ手の夜（挑戦）（仕上げ済み）
 
 - [x] `pro-year/pro-seal-tie`
 - [x] `pro-year/pro-seal-tie-2`
@@ -354,7 +354,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-seal-kado`
 - [x] `pro-year/pro-seal-kado-2`
 
-## 組12: 封じ手の夜（防衛と、流れ）
+## 組12: 封じ手の夜（防衛と、流れ）（仕上げ済み）
 
 - [x] `pro-year/pro-seal-defense-tie`
 - [x] `pro-year/pro-seal-defense-tie-2`
@@ -368,7 +368,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-seal-after-losses`
 - [x] `pro-year/pro-seal-momentum`
 
-## 組13: 封じ手の夜（羽音・善彦が相手）
+## 組13: 封じ手の夜（羽音・善彦が相手）（仕上げ済み）
 
 - [x] `pro-year/pro-seal-hanane-tie`
 - [x] `pro-year/pro-seal-hanane-tie-2`
@@ -379,7 +379,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-seal-yoshihiko-2`
 - [x] `pro-year/pro-seal-yoshihiko-3`
 
-## 組14: 番勝負に勝った夜
+## 組14: 番勝負に勝った夜（仕上げ済み）
 
 - [x] `pro-year/pro-first-title`
 - [x] `pro-year/pro-series-win`
@@ -392,7 +392,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-eternal`
 - [x] `pro-year/pro-all-crowns`
 
-## 組15: 番勝負に敗れた夜と、調子の夜
+## 組15: 番勝負に敗れた夜と、調子の夜（仕上げ済み）
 
 - [x] `pro-year/pro-title-lost`
 - [x] `pro-year/pro-title-lost-still`
@@ -408,7 +408,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-hot-streak`
 - [x] `pro-year/pro-anniversary`
 
-## 組16: 羽音から取った夜
+## 組16: 羽音から取った夜（仕上げ済み）
 
 - [x] `pro-year/pro-beat-hanane`
 - [x] `pro-year/pro-beat-hanane-2`
@@ -421,7 +421,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-beat-hanane-retake`
 - [x] `pro-year/pro-beat-hanane-mukan`
 
-## 組17: 羽音の挑戦を退けた夜
+## 組17: 羽音の挑戦を退けた夜（仕上げ済み）
 
 - [x] `pro-year/pro-beat-hanane-defend-first`
 - [x] `pro-year/pro-beat-hanane-defend-again`
@@ -433,7 +433,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-beat-hanane-eternal`
 - [x] `pro-year/pro-beat-hanane-long`
 
-## 組18: 羽音に取られた夜
+## 組18: 羽音に取られた夜（仕上げ済み）
 
 - [x] `pro-year/pro-lost-hanane`
 - [x] `pro-year/pro-lost-hanane-2`
@@ -447,7 +447,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-lost-hanane-retaken`
 - [x] `pro-year/pro-lost-hanane-mukan`
 
-## 組19: 羽音に届かなかった夜
+## 組19: 羽音に届かなかった夜（仕上げ済み）
 
 - [x] `pro-year/pro-lost-hanane-miss-first`
 - [x] `pro-year/pro-lost-hanane-miss-again`
@@ -458,7 +458,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-lost-hanane-miss-fullset`
 - [x] `pro-year/pro-lost-hanane-long`
 
-## 組20: 善彦に勝った夜
+## 組20: 善彦に勝った夜（仕上げ済み）
 
 - [x] `pro-year/pro-beat-yoshihiko`
 - [x] `pro-year/pro-beat-yoshihiko-2`
@@ -473,7 +473,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-beat-yoshihiko-mukan`
 - [x] `pro-year/pro-beat-yoshihiko-eternal`
 
-## 組21: 善彦に敗れた夜
+## 組21: 善彦に敗れた夜（仕上げ済み）
 
 - [x] `pro-year/pro-lost-yoshihiko`
 - [x] `pro-year/pro-lost-yoshihiko-2`
@@ -488,7 +488,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `pro-year/pro-lost-yoshihiko-mukan`
 - [x] `pro-year/pro-yoshihiko-long`
 
-## 組22: 羽音・百花・師匠・棋士の台詞
+## 組22: 羽音・百花・師匠・棋士の台詞（仕上げ済み）
 
 - [x] `src/core/events/ryuo/ryuo-story.mjs`
 - [x] `src/core/match/match-presence.mjs`
@@ -505,7 +505,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/core/events/team/team-battle.mjs`
 - [x] `src/screens/events/ShogiTeamBattle.vue`
 
-## 組23: 相棒・あいさつ・弟子・中継の台詞
+## 組23: 相棒・あいさつ・弟子・中継の台詞（仕上げ済み）
 
 - [x] `src/data/partner-lines.mjs`
 - [x] `src/data/pair-lines.mjs`
@@ -520,7 +520,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/screens/disciple/ShogiDisciple.vue`
 - [x] `src/core/relay/relay-commentary.mjs`
 
-## 組24: ホームと大会のやこび姫
+## 組24: ホームと大会のやこび姫（仕上げ済み）
 
 - [x] `src/core/home/play-coach.mjs`
 - [x] `src/core/home/home-extras.mjs`
@@ -553,7 +553,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/screens/pro-year/FestivalSimul.vue`
 - [x] `src/screens/pro-year/FestivalKigou.vue`
 
-## 組25: 対局中のやこび姫の助言
+## 組25: 対局中のやこび姫の助言（仕上げ済み）
 
 - [x] `src/core/coach/coach-advice.mjs`
 - [x] `src/core/coach/coach-insight.mjs`
@@ -576,7 +576,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/core/effects/move-waza.mjs`
 - [x] `src/core/world/player-character.mjs`
 
-## 組26: 対局画面・作戦・振り返りのやこび姫
+## 組26: 対局画面・作戦・振り返りのやこび姫（仕上げ済み）
 
 - [x] `src/screens/match/ShogiMatchGame.vue`
 - [x] `src/core/opening/castle-advice.mjs`
@@ -596,7 +596,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/screens/relay/RelayLivePanel.vue`
 - [x] `src/screens/relay/RelayGameList.vue`
 
-## 組27: 将棋教室
+## 組27: 将棋教室（仕上げ済み）
 
 - [x] `src/core/school/tutorial-curriculum.mjs`
 - [x] `src/core/school/tutorial-callout.mjs`
@@ -605,7 +605,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/core/school/tip-moments.mjs`
 - [x] `src/screens/school/ShogiTutorial.vue`
 
-## 組28: 問題集と脳トレ
+## 組28: 問題集と脳トレ（仕上げ済み）
 
 - [x] `src/core/problems/problem-set.mjs`
 - [x] `src/core/problems/review-problems.mjs`
@@ -628,7 +628,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/screens/brain/BrainOrderRecall.vue`
 - [x] `src/screens/brain/BrainMentalBoard.vue`
 
-## 組29: 図鑑・解説・ノート
+## 組29: 図鑑・解説・ノート（仕上げ済み）
 
 - [x] `src/core/opening/opening-explanations.mjs`
 - [x] `src/data/shogi-glossary.mjs`
@@ -641,7 +641,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/screens/note/YakobiNote.vue`
 - [x] `src/screens/research/ShogiResearch.vue`
 
-## 組30: 雪辱の前夜の書き分け（追加）
+## 組30: 雪辱の前夜の書き分け（追加）（仕上げ済み）
 
 前の番勝負で負けた相手に、もう一度挑む前夜の電話です。同じ場面を、**前の負け方**で7本に分けました。いま入っている文は、どれもほとんど同じ仮の文です。1本ずつ、題名も`summary`も話題も白紙から書いてください。
 

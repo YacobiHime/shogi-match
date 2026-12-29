@@ -1,4 +1,4 @@
-# 並んだ二つの名前
+# 前夜祭の冊子
 id: pro-title-eve-revenge
 bg: night
 cast: hanane momoka
