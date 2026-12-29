@@ -48,6 +48,8 @@ describe('自分の対局の記録', () => {
     expect(spec.black).toMatchObject({ id: 'p12', name: '中村大輔' });
     expect(spec).toMatchObject({ label: '第3期 竜王戦 決勝トーナメント 2回戦', winner: 'white', kind: 'game', section: 'mine' });
     expect(spec.kifu).toEqual({ moves: ['7g7f', '3c3d', '2g2f'], times: [12, 1, MY_THINK_CAP_SECONDS], reason: 'mate' });
+    const rare = [{ ply: 3, k: /** @type {const} */ ('magic'), from: 2 }];
+    expect(myRelaySpec(gameOf({ rare })).kifu.rare).toEqual(rare);
     // 注目の欄には入れず(重ねない)、「あなたの対局」の欄に入る。
     const sections = relaySections([spec]);
     expect(sections.map(({ id }) => id)).toEqual(['mine']);

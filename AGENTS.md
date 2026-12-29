@@ -342,14 +342,13 @@ git diff --check
 
 ### 最近の依頼
 
+- 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。台詞は仮の言葉。
 - 2026-12-29: 好手のうち、同じくらいの棋力の人がなかなか選ばない手を「よく見つけたね！」とほめるようにした（`docs/design/magic-move-design.md`の12章）。
 - 2026-12-29: 羽生マジックを明かすやこび姫の一言を、スマホの吹き出し2行に収まる長さに短くした（`docs/design/magic-move-design.md`の11-5）。
 - 2026-12-29: 対局の山場の帯のあとに、逆転と羽生マジックでは大会の相手が、しのいだときは相棒が一言いうようにした（`docs/design/game-climax-design.md`の8章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組33）。
 - 2026-12-29: 羽音・善彦との最終局の夜も、最終局の流れで書き分けた（`docs/design/pro-year-design.md`の44章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組32）。
-- 2026-12-29: 対局中の「神の一手」を棋譜解析と同じ判定にし、「見つけにくい最善手」のほめ言葉と、羽生マジックを形勢が良くなったところで明かす帯・一言・名場面の札を足した（`docs/design/magic-move-design.md`の11章）。
 
 ### 次の候補
 
-- 神の一手と羽生マジックの続き: 中継の解説（`docs/design/magic-move-design.md`の9-6・11-6）。
 - 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。

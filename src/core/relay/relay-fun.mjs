@@ -344,7 +344,7 @@ const LONG_THINK = 1800;
 
 /**
  * 見どころの手(何手目と、種類・見出し)。手数の順。
- * @param {{ move: string, eval: number, time: number, mark?: string }[]} entries
+ * @param {{ move: string, eval: number, time: number, mark?: string, rare?: import('./relay-rare.mjs').RelayRare }[]} entries
  * @param {{ limit?: number, end?: { winner: 'black' | 'white', reason: string } | null }} [options]
  */
 export function highlightPlan(entries, { limit = HIGHLIGHT_LIMIT, end = null } = {}) {
@@ -359,7 +359,12 @@ export function highlightPlan(entries, { limit = HIGHLIGHT_LIMIT, end = null } =
     previous = rate;
     // 勝率の数字は、目に見えて動いたときだけ添える(「0%→0%」のような決着後の手には付けない)。
     const rates = swing >= SWING ? `（先手の勝率 ${before}%→${after}%）` : '';
-    if (entry.mark === 'mate') items.push({ ply, kind: 'mate', score: 3, caption: '詰みへの決め手' });
+    if (entry.rare?.k === 'god') items.push({ ply, kind: 'rare', score: 4, caption: '神の一手' });
+    else if (entry.rare?.k === 'magic') {
+      // 損に見えた手と、形勢が良くなった手を続けて見せる。
+      items.push({ ply: entry.rare.from, kind: 'rare', score: 4, caption: '羽生マジックの一手（読みの上では損な手）' });
+      items.push({ ply, kind: 'rare', score: 4, caption: `羽生マジックが効いた${rates}` });
+    } else if (entry.mark === 'mate') items.push({ ply, kind: 'mate', score: 3, caption: '詰みへの決め手' });
     else if (swing >= SWING * 2) items.push({ ply, kind: 'swing', score: 2 + swing, caption: `形勢が大きく動いた一手${rates}` });
     else if (entry.mark === 'decisive') items.push({ ply, kind: 'swing', score: 2 + swing, caption: `勝負を分けた一手${rates}` });
     else if (swing >= SWING) items.push({ ply, kind: 'swing', score: 1 + swing, caption: `形勢が動いた一手${rates}` });

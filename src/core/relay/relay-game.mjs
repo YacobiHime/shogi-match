@@ -14,6 +14,7 @@ import { mirrorUsiMove, nextOpeningPlanMove } from '../opening/opening-guide.mjs
 import { shouldUseCpuOpening } from '../ai/cpu-opening-repertoire.mjs';
 import { openingEntry, proOpening } from '../opening/opening-usage.mjs';
 import { createFormationState, detectFormationSnapshot, formationMove, formationNamesFromState, updateFormationState } from '../opening/formation-tracker.mjs';
+import { withRare } from './relay-rare.mjs';
 import { matedIn, resignStyleById, resignStyleOf, resignsBy } from '../ai/resign-style.mjs';
 
 /** 棋譜の版。2は、敗者が優勢のまま投了しないようにした版(15章)。 */
@@ -492,6 +493,8 @@ const KIFU_BOOK_LOSS = 80;
 export async function replayKifuGame({ spec, search, onMove = () => {}, isCancelled = () => false, multiPv = 2 }) {
   const moves = spec.kifu?.moves ?? [];
   const times = spec.kifu?.times ?? [];
+  // 対局中に付いた神の一手と羽生マジックの名前(docs/design/magic-move-design.mdの13章)。
+  const named = new Map((spec.kifu?.rare ?? []).map(({ ply, ...rare }) => [ply, rare]));
   const record = createGameRecord(STANDARD_SFEN);
   const played = [];
   const entries = [];
@@ -523,7 +526,7 @@ export async function replayKifuGame({ spec, search, onMove = () => {}, isCancel
     else if (best && usi === best.move && second && best.value - second.value >= ONLY_MOVE_GAP && !isMateCp(best.value) && ply >= THEORY_PLY) mark = 'only';
     if (!appendUsiMove(record, usi)) break;
     played.push(usi);
-    const entry = {
+    const entry = withRare({
       move: usi,
       eval: Math.round(valueToCp(value) * signOf(side)),
       pv: storedPv(chosen),
@@ -531,7 +534,7 @@ export async function replayKifuGame({ spec, search, onMove = () => {}, isCancel
       loss: Math.round(loss),
       time: Math.max(1, Math.round(Number(times[ply]) || 1)),
       mark,
-    };
+    }, named.get(ply + 1));
     entries.push(entry);
     onMove(entry, entries.length - 1);
   }
@@ -540,7 +543,7 @@ export async function replayKifuGame({ spec, search, onMove = () => {}, isCancel
 }
 
 /**
- * @typedef {{ move: string, eval: number, pv: string, best: string, loss: number, time: number, mark: string }} RelayMoveEntry
+ * @typedef {{ move: string, eval: number, pv: string, best: string, loss: number, time: number, mark: string, rare?: import('./relay-rare.mjs').RelayRare }} RelayMoveEntry
  * @typedef {{ v: number, key: string, entries: RelayMoveEntry[], end: { winner: 'black' | 'white', reason: 'resign' | 'mate', plies: number } }} RelayGame
  */
 

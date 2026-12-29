@@ -206,6 +206,16 @@ describe('見どころ再生(24-3)', () => {
     expect(short.map(({ ply }) => ply)).toEqual([...short.map(({ ply }) => ply)].sort((a, b) => a - b));
   });
 
+  it('神の一手と、羽生マジックの損に見えた手・効いた手は、見どころに必ず入る', () => {
+    const entries = Array.from({ length: 60 }, (_, index) => ({ move: '', eval: index % 2 ? 1500 : -1500, time: 10, mark: '' }));
+    entries[9] = { ...entries[9], rare: { k: 'god', p: 0.001 } };
+    entries[24] = { ...entries[24], rare: { k: 'magic', from: 20, p: 0.01 } };
+    const plan = highlightPlan(entries, { limit: 5 });
+    expect(plan.filter(({ kind }) => kind === 'rare').map(({ ply }) => ply)).toEqual([10, 20, 25]);
+    expect(plan.find(({ ply }) => ply === 10).caption).toBe('神の一手');
+    expect(plan.find(({ ply }) => ply === 25).caption).toMatch(/^羽生マジックが効いた/);
+  });
+
   it('勝率がほとんど動かない決め手には、勝率の数字を添えない(「0%→0%」にしない)', () => {
     const entries = Array.from({ length: 20 }, () => ({ move: '', eval: -5000, time: 30, mark: '' }));
     entries[12] = { ...entries[12], mark: 'decisive' };
