@@ -3671,6 +3671,7 @@ import { HANANE, HANANE_SPRITE, storyMemberId } from "../../core/events/ryuo/ryu
 import { writeGameKansenki } from "../../core/relay/game-kansenki.mjs";
 import { loadMyGames, myGameRecord, myRelayKey, myRelaySpec, saveMyGame } from "../../core/relay/my-games.mjs";
 import { keyMovePiece, lossFlow, winFlow } from "../../core/match/loss-flow.mjs";
+import { canPartnerSpeak, climaxOpponentLine, climaxSpeaker, siegeAdvice } from "../../core/match/climax-voice.mjs";
 import { addMateRecord, finishingMate, loadMateRecords, mateFinishText, mateLabel, mateTier, saveMateRecords } from "../../core/match/mate-finish.mjs";
 import { addRareFeats, detectRareFeats, loadRareFeats, rareFeatCount, rareFeatLines, saveRareFeats } from "../../core/effects/rare-feats.mjs";
 import {
@@ -8121,6 +8122,24 @@ const climax = useGameClimax({
   chime: (kind) => {
     const tier = kind === "reversal" ? "rare" : "normal";
     wazaAudio.play(wazaChime(tier, { mine: true }), 0, wazaSample(tier, { mine: true }));
+  },
+  // 帯のあとの一言(8章)。逆転と羽生マジックは相手、しのいだは相棒(やこび姫・羽音・百花)。
+  voice(kind) {
+    const ply = moveHistory.length;
+    const opponent = tournamentOpponent.value;
+    const speaker = climaxSpeaker(kind, { opponent: Boolean(opponent), coach: coachLevel.value !== "off" });
+    const answer = () => { if (opponent) showPresence("speech", `${opponent.name}「${climaxOpponentLine(kind, opponent, ply)}」`); };
+    if (speaker === "partner") {
+      return () => {
+        // 詰みや危険の知らせが出ていたら相棒は譲り、大会なら相手が言う。
+        if (canPartnerSpeak(coachAdviceScheduler.displayed(), { sfen: currentSfen.value, ply: moveCount.value })) showCoachAdvice(siegeAdvice(ply));
+        else answer();
+      };
+    }
+    if (speaker !== "opponent") return null;
+    // 逆転の一言は「苦しい」の一言を兼ねる(すぐあとに同じ気持ちを二度言わない)。
+    if (kind === "reversal" && !opponentSaid.includes("behind")) opponentSaid = [...opponentSaid, "behind"];
+    return answer;
   },
 });
 

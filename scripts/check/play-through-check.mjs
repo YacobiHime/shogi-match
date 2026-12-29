@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { friendlyForms, friendlyPerson, emptyFriendly } from '../../src/core/events/friendly.mjs';
 import { createRoster } from '../../src/core/events/ryuo/ryuo-roster.mjs';
+import { CLIMAX_COACH_SIEGE, CLIMAX_OPPONENT_LINES } from '../../src/data/climax-voice-lines.mjs';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -899,6 +900,15 @@ const ROUTES = {
     await walk.see('しのぎの前', { match: true });
     await playUsi(walk, move);
     await seeBand(walk, 'siege');
+    // 帯のあとに、相棒(やこび姫)が一言いう(8章)。詰みや危険の知らせには譲り、負けている局面では帯も出ないので、互角の駒組みで見る。
+    const { value } = await walk.snapshotOf();
+    const total = COMEBACK[value.activePlayerColor === 'white' ? 'white' : 'black'].moves.length;
+    move = await jumpToComeback(walk, total - (total % 2 ? 8 : 23), (plies) => ({ siege: { ply: plies, checks: 5 } }));
+    await playUsi(walk, move);
+    await seeBand(walk, 'siege');
+    const cheered = await walk.page.waitForFunction((lines) => lines.some((line) => document.querySelector('.shogi-game')?.textContent.includes(line)), CLIMAX_COACH_SIEGE, { timeout: 9000 }).catch(() => null);
+    if (!cheered) walk.note('しのいだ一言', '道 相棒が話さない');
+    await walk.see('しのいだ一言', { match: true });
     move = await jumpToComeback(walk, 3);
     await walk.see('逆転の前', { match: true });
     await playUsi(walk, move);
@@ -984,7 +994,16 @@ const ROUTES = {
     await seeEntry(walk, 'ryuo');
     await walk.tap('[data-tournament-play]', { must: true, wait: 900 });
     await startEventGame(walk);
-    const move = await jumpToComeback(walk, 1, () => ({ reversals: [51] }));
+    // 逆転の帯のあとに、相手が名札の下の1行で一言いう(8章)。
+    let move = await jumpToComeback(walk, 3);
+    await playUsi(walk, move);
+    await seeBand(walk, 'reversal');
+    const lines = Object.values(CLIMAX_OPPONENT_LINES).flatMap(({ reversal }) => reversal);
+    const spoke = await walk.page.waitForFunction((all) => all.some((line) => document.querySelector('[data-presence-line]')?.textContent.includes(line)), lines, { timeout: 4000 }).catch(() => null);
+    if (!spoke) walk.note('逆転の一言', '道 相手が話さない');
+    await walk.wait(250);
+    await walk.see('逆転の一言', { match: true });
+    move = await jumpToComeback(walk, 1, () => ({ reversals: [51] }));
     await playUsi(walk, move);
     if (!await walk.waitFor('[data-result-name]', 20000)) throw new Error('結果の窓に1局の名前が出ない');
     const name = await walk.page.evaluate(() => document.querySelector('[data-result-name] strong').textContent);

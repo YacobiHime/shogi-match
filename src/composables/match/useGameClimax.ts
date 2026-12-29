@@ -38,6 +38,8 @@ export function useGameClimax(input: {
   hold: (ms: number) => void;
   glow: () => void;
   chime: (kind: "reversal" | "siege") => void;
+  /** 帯のあとに話す人の一言(8章)。帯を出すときに決め、帯が消えたら言う。話す人がいなければnull。 */
+  voice: (kind: ClimaxKind) => (() => void) | null;
 }) {
   const state = shallowRef<ClimaxState>(emptyClimax());
   const band = ref<ClimaxBandView | null>(null);
@@ -49,6 +51,7 @@ export function useGameClimax(input: {
   let magicPly = -Infinity;
   let bandId = 0;
   let bandTimer: ReturnType<typeof setTimeout> | undefined;
+  let voiceTimer: ReturnType<typeof setTimeout> | undefined;
   let waiting: { kind: ClimaxKind; text: { lead: string; name: string }; until: number } | null = null;
 
   const facts = () => {
@@ -59,6 +62,7 @@ export function useGameClimax(input: {
   // ---- 帯
   function clear() {
     clearTimeout(bandTimer);
+    clearTimeout(voiceTimer);
     waiting = null;
     band.value = null;
   }
@@ -76,6 +80,10 @@ export function useGameClimax(input: {
     state.value = { ...state.value, shown: [...state.value.shown, kind] };
     clearTimeout(bandTimer);
     bandTimer = setTimeout(() => { band.value = null; }, CLIMAX_MS);
+    // 帯(何が起きたか)を読み終えてから、相手か相棒が一言いう。強い帯に入れ替わったら、前の一言は言わない。
+    clearTimeout(voiceTimer);
+    const say = input.voice(kind);
+    if (say) voiceTimer = setTimeout(() => { if (input.live() && !input.quiet()) say(); }, CLIMAX_MS);
     // 羽生マジックの音と光は、明かすところ(対局画面)で神の一手と同じものを出す。
     if (kind === "clock" || kind === "magic") return;
     input.chime(kind);
@@ -92,7 +100,7 @@ export function useGameClimax(input: {
     show();
   }
   watch(input.busy, (busy) => { if (!busy) show(); });
-  onBeforeUnmount(() => clearTimeout(bandTimer));
+  onBeforeUnmount(() => { clearTimeout(bandTimer); clearTimeout(voiceTimer); });
 
   // ---- 対局中
   /** 自分の手番の局面を読んだ値(大会の観戦記の形勢の線と同じもの)。しのいだかも、ここで決まる。 */
@@ -144,6 +152,8 @@ export function useGameClimax(input: {
       const siege = siegesOf(facts()).find(({ answer }) => answer === ply - 1);
       if (siege) state.value = { ...state.value, siege: { ply, checks: siege.checks } };
     }
+    // また王手が来たら、「しのいだ」の一言はもう合わない。
+    if (check && band.value?.kind === "siege") clearTimeout(voiceTimer);
     rivalChecked = check;
   }
   function trim(plies: number) {

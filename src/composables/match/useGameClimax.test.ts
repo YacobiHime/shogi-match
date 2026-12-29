@@ -11,12 +11,12 @@ function setup() {
   const busy = ref(false);
   const flags = { live: true, quiet: false, tells: true, effect: "on" as "on" | "simple" | "off" };
   const game = { moves: [] as string[], initialSfen: "", color: "black" as const, flip: false };
-  const calls = { reversal: [] as number[], hold: 0, glow: 0, chime: [] as string[] };
+  const calls = { reversal: [] as number[], hold: 0, glow: 0, chime: [] as string[], voice: [] as string[] };
   const scope = effectScope();
   const climax = scope.run(() => useGameClimax({
     live: () => flags.live, effect: () => flags.effect, tellsRate: () => flags.tells, quiet: () => flags.quiet, busy: () => busy.value,
     game: () => game, noteReversal: (ply) => calls.reversal.push(ply), hold: () => { calls.hold += 1; }, glow: () => { calls.glow += 1; },
-    chime: (kind) => calls.chime.push(kind),
+    chime: (kind) => calls.chime.push(kind), voice: (kind) => (kind === "clock" ? null : () => calls.voice.push(kind)),
   }))!;
   const lose = () => [26, 28, 30, 32].forEach((ply) => climax.read(ply, { type: "cp", value: -800 }));
   return { climax, busy, flags, game, calls, lose };
@@ -108,6 +108,49 @@ describe("対局中の山場", () => {
       expect(climax.band.value?.kind ?? null).toBe(shown ? "clock" : null);
       expect(calls.chime).toEqual([]);
       expect(climax.snapshot().clock).toEqual([61]);
+    }
+  });
+  it("一言: 帯が消えてから1回だけ言う。待った・読み切り・終局では言わず、強い帯に替わったら前の一言は消える", () => {
+    const reverse = ({ climax, lose }: ReturnType<typeof setup>) => {
+      lose();
+      climax.after(33, GOOD, false);
+      climax.showReversal(33, false);
+      vi.advanceTimersByTime(1000);
+    };
+    const plain = setup();
+    reverse(plain);
+    expect(plain.calls.voice).toEqual([]);
+    vi.advanceTimersByTime(400);
+    expect(plain.calls.voice).toEqual(["reversal"]);
+    const stops: ((made: ReturnType<typeof setup>) => void)[] = [
+      ({ climax }) => climax.trim(32), ({ flags }) => { flags.quiet = true; }, ({ flags }) => { flags.live = false; },
+      ({ climax }) => climax.finish({ own: false, win: true, reason: "resignation", readOut: false }),
+    ];
+    for (const stop of stops) {
+      const made = setup();
+      reverse(made);
+      stop(made);
+      vi.advanceTimersByTime(3000);
+      expect(made.calls.voice).toEqual([]);
+    }
+    const magic = setup();
+    reverse(magic);
+    magic.climax.showMagic("☗9八角");
+    vi.advanceTimersByTime(3000);
+    expect(magic.calls.voice).toEqual(["magic"]);
+  });
+  it("一言: しのいだあと、すぐにまた王手が来たら言わない", () => {
+    for (const again of [false, true]) {
+      const { climax, game, calls } = setup();
+      game.initialSfen = SIEGE_SFEN;
+      SIEGE_MOVES.forEach((_, index) => {
+        game.moves = SIEGE_MOVES.slice(0, index + 1);
+        climax.move(index + 1, { mine: index % 2 === 0, check: index % 2 === 1 && index < 9, clockLeft: null });
+      });
+      climax.read(10, { type: "cp", value: 0 });
+      climax.move(12, { mine: false, check: again, clockLeft: null });
+      vi.advanceTimersByTime(1400);
+      expect(calls.voice).toEqual(again ? [] : ["siege"]);
     }
   });
   it("待ったで控えが戻り、保存から戻しても続きから数え、終局の名前も戻る", () => {

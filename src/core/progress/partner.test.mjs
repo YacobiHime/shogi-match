@@ -122,7 +122,7 @@ describe('相棒の掛け声', () => {
         expect(partnerLine(partner, event, { level }), `${partner} ${event}`).not.toBe('');
       }
     }
-    expect(Object.values(PARTNER_PRAISE_EVENTS)).toEqual(['god', 'reversal', 'defense']);
+    expect(Object.values(PARTNER_PRAISE_EVENTS)).toEqual(['god', 'reversal', 'defense', 'siege']);
   });
 
   it('羽音は「！」と敬語を使わない(docs/guide/characters.md)', () => {

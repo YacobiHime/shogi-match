@@ -39,6 +39,10 @@ export const PARTNER_LINES = Object.freeze({
       { from: 1, text: '詰めろ、きれいに受け切ったね。正確だったよ。' },
       { from: 3, text: 'その受けがいちばん堅いよ。安心していい。' },
     ]),
+    siege: Object.freeze([
+      { from: 1, text: 'あれだけ王手が続いたのに、全部受けきったね。' },
+      { from: 3, text: '王手、もう来ないみたいだよ。……君、慌てないよね。' },
+    ]),
     mate: Object.freeze([
       { from: 1, text: '最後まで読み切ったんだね。きれいな詰み筋だよ。' },
       { from: 3, text: '迷いのない寄せだったね。読みがまた速くなったでしょ。' },
@@ -84,6 +88,10 @@ export const PARTNER_LINES = Object.freeze({
       { from: 1, text: 'ふぅ……守り切ったね！ 見てた私までほっとしちゃった。' },
       { from: 3, text: '今の攻めを受け止めるなんて、さすが{call}だよ！' },
     ]),
+    siege: Object.freeze([
+      { from: 1, text: '王手、全部かわしたね……！ 見てる私が倒れそうだったよ！' },
+      { from: 3, text: 'あんなに王手されたのに、{call}、一度も慌てなかったね！' },
+    ]),
     mate: Object.freeze([
       { from: 1, text: '詰みだ！ ほんとにかっこよかったよ！' },
       { from: 3, text: '{call}の寄せ、思わず見とれちゃった……！' },
@@ -108,12 +116,13 @@ export const PARTNER_PRAISE_EVENTS = Object.freeze({
   'praise-god-move': 'god',
   'praise-reversal': 'reversal',
   'praise-mate-defense': 'defense',
+  'praise-siege': 'siege',
 });
 
 /**
  * 相棒の台詞を1つ選ぶ。絆の段で出せる台詞から、seedで決める(同じ局面で同じ台詞)。
  * @param {string} partner
- * @param {string} event start・tournament・check・god・reversal・defense・mate・win・loss・draw
+ * @param {string} event start・tournament・check・god・reversal・defense・siege・mate・win・loss・draw
  * @param {{ level?: number, seed?: number, call?: string, evalText?: string }} [options]
  * @returns {string}
  */
