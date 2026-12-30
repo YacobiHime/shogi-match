@@ -1,0 +1,59 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=fonts.css>
+<style>
+.s{background:#1f3050;font-family:Fus;font-size:18px;color:#f7efe2;line-height:27px;-webkit-font-smoothing:none;font-weight:400}
+.big{font-size:36px;line-height:45px}
+/* 窓: 1ドット4.5px。角は1ドット欠ける */
+.win{background:#1f3050;box-shadow:inset 0 0 0 4.5px #1f3050,inset 0 0 0 9px #f7efe2;clip-path:polygon(4.5px 0,calc(100% - 4.5px) 0,calc(100% - 4.5px) 4.5px,100% 4.5px,100% calc(100% - 4.5px),calc(100% - 4.5px) calc(100% - 4.5px),calc(100% - 4.5px) 100%,4.5px 100%,4.5px calc(100% - 4.5px),0 calc(100% - 4.5px),0 4.5px,4.5px 4.5px)}
+.cur{width:18px;height:27px}
+</style>
+<div class=s id=home>
+ <img src=art/room.png style="left:0;top:0;width:391.5px;height:846px">
+ <div class=win style="left:9px;top:9px;width:157.5px;height:63px;padding:13.5px 18px;line-height:18px">やこび<br>24級</div>
+ <div class=win style="left:310.5px;top:9px;width:72px;height:49.5px;padding:13.5px 0;text-align:center;line-height:22.5px">MENU</div>
+ <!-- 部屋の物が入口。名札だけ付ける -->
+ <div class=win style="left:234px;top:207px;width:117px;height:49.5px;text-align:center;line-height:49.5px">大会</div>
+ <div class=win style="left:234px;top:409.5px;width:117px;height:49.5px;text-align:center;line-height:49.5px">物語</div>
+ <!-- 会話と選ぶ行 -->
+ <div class=win style="left:0;top:652.5px;width:390px;height:193.5px"></div>
+ <div class=n style="left:27px;top:675px;color:#ffd9b0">やこび姫</div>
+ <div class=n style="left:27px;top:702px">駒の動きバッチリ！ CPUと指そう！</div>
+ <svg class=cur style="left:27px;top:756px" viewBox="0 0 4 6" shape-rendering=crispEdges><path fill="#e2ad3b" d="M0 0H1V1H2V2H3V4H2V5H1V6H0Z"/></svg>
+ <div class="n big" style="left:58px;top:747px">はじめての対局</div>
+ <div style="left:27px;top:801px;width:336px;display:flex;justify-content:space-between;color:#a9c4c4"><span>まなぶ</span><span>しらべる</span><span>ノート</span><span>きせかえ</span></div>
+</div>
+<div class=s id=match style="margin-top:20px;background:#83945a url(art/tatami.png);background-size:27px;image-rendering:pixelated">
+ <div class=win style="left:0;top:0;width:252px;height:72px"></div>
+ <div class=n style="left:22.5px;top:22.5px">CPU  Lv.1  24級くらい</div>
+ <div class=win style="left:256.5px;top:0;width:58.5px;height:72px;text-align:center;line-height:72px">礼</div>
+ <div class=win style="left:319.5px;top:0;width:70.5px;height:72px;text-align:center;line-height:72px">MENU</div>
+ <img src=art/board.webp style="left:7px;top:78px;width:376px;height:411px">
+ <div class=win style="left:0;top:495px;width:390px;height:67.5px"></div>
+ <svg class=cur style="left:22.5px;top:515px" viewBox="0 0 4 6" shape-rendering=crispEdges><path fill="#e2ad3b" d="M0 0H1V1H2V2H3V4H2V5H1V6H0Z"/></svg>
+ <div class="n" style="left:49.5px;top:515px;color:#ffd9b0">あなたの番</div><div class=n style="left:240px;top:515px">やこび 24級</div>
+ <div class=win style="left:0;top:567px;width:390px;height:139.5px"></div>
+ <div style="left:13.5px;top:580.5px;width:117px;height:112.5px;background:#7fa7a8 url(art/yako.png) 9px 9px/99px 238.5px no-repeat"></div>
+ <div class=n style="left:148.5px;top:589.5px;color:#ffd9b0">やこび姫</div>
+ <div class=n style="left:148.5px;top:616.5px">さあ、一緒に頑張ろう！</div>
+ <div class=n style="left:148.5px;top:657px;color:#e2ad3b">＋戦法・囲いを選ぶ</div>
+ <div class=win style="left:0;top:711px;width:390px;height:133px"></div>
+ <svg class=cur style="left:27px;top:742.5px" viewBox="0 0 4 6" shape-rendering=crispEdges><path fill="#e2ad3b" d="M0 0H1V1H2V2H3V4H2V5H1V6H0Z"/></svg>
+ <div class="n big" style="left:54px;top:733.5px">閃き</div><div class=n style="left:130.5px;top:747px;color:#a9c4c4">×3</div>
+ <div class="n big" style="left:220.5px;top:733.5px">待った</div><div class=n style="left:333px;top:747px;color:#a9c4c4">×3</div>
+ <div class="n" style="left:54px;top:787.5px;">表示の補助</div>
+</div>
+
+<style>#pc{width:1366px;height:768px;margin-top:20px}#pc .n{font-size:18px}#pc .big{font-size:54px;line-height:63px}#pc .m{font-size:36px;line-height:45px}</style>
+<div class=s id=pc>
+ <img src=art/room-pc.png style="left:0;top:0;width:1368px;height:769.5px">
+ <div class=win style="left:18px;top:18px;width:216px;height:81px;font-size:36px;line-height:81px;text-align:center">やこび</div><div class=win style="left:229.5px;top:18px;width:90px;height:81px;line-height:81px;text-align:center">24級</div>
+ <div class=win style="left:1246.5px;top:18px;width:103.5px;height:81px;text-align:center;line-height:81px">MENU</div>
+ <div class="win" style="left:711px;top:211.5px;width:162px;height:76.5px;text-align:center;line-height:76.5px;font-size:36px">大会</div>
+ <div class="win" style="left:1102.5px;top:360px;width:162px;height:76.5px;text-align:center;line-height:76.5px;font-size:36px">物語</div>
+ <div class=win style="left:0;top:594px;width:1366px;height:175.5px"></div>
+ <div class="n" style="left:45px;top:621px;color:#ffd9b0">やこび姫</div>
+ <div class="m n" style="left:45px;top:651px;font-size:36px;line-height:42px">駒の動きバッチリ！<br>CPUと指そう！</div>
+ <div style="left:441px;top:612px;width:4.5px;height:139.5px;background:#7fa7a8"></div>
+ <svg style="left:477px;top:645px;width:27px;height:40.5px" viewBox="0 0 4 6" shape-rendering=crispEdges><path fill="#e2ad3b" d="M0 0H1V1H2V2H3V4H2V5H1V6H0Z"/></svg>
+ <div class="big" style="left:522px;top:634px;white-space:nowrap">はじめての対局</div>
+ <div style="left:972px;top:630px;width:350px;display:grid;grid-template-columns:1fr 1fr;row-gap:12px;font-size:36px;line-height:45px;color:#a9c4c4"><span>まなぶ</span><span>しらべる</span><span>ノート</span><span>きせかえ</span></div>
+</div>

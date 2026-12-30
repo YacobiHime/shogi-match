@@ -69,7 +69,7 @@
 | `src/core/` | `rules`（ルールと盤）・`ai`（CPUとエンジン）・`coach`（やこび姫の助言）・`effects`（演出と音の判定）・`analysis`（棋譜解析と研究）・`opening`（定跡と戦型）・`match`（対局の進み方と保存）・`skill`（棋力）・`events`（大会。`parts`・`ryuo`・`team`）・`world`（棋士の世界）・`relay`（中継）・`pro-year`・`disciple`・`school`（教室）・`problems`・`brain`・`dex`・`home`・`story`・`progress`（ノートと記録）・`save`（保存・同期・通信）・`app`（画面の一覧など全体）・`embed`（組み込む側に出す部品） |
 | `src/screens/` | 上と同じ分野の画面。`match`に対局画面、いくつもの画面で使う部品は`parts` |
 | `src/`のほか | `composables`・`audio`（音を鳴らす）・`board`（局面）・`data`・`story`（台本）・`renderer`（盤の描画）・`tools`（エディター）・`embed`（ノベル連携） |
-| `scripts/` | `check`（画面・台本・定跡の確かめ）・`calibrate`（強さの測定）・`build`（データと配布物を作る）・`ops`（届いた意見と定跡）・`lib` |
+| `scripts/` | `check`（画面・台本・定跡の確かめ）・`calibrate`（強さの測定）・`portrait`（立ち絵から素材を作る）・`build`（データと配布物を作る）・`ops`（届いた意見と定跡）・`lib` |
 | `docs/` | `design`（設計）・`guide`（説明と書き方）・`results`（測定の結果）・`mockups`・`agents`・`nintendo-design` |
 
 | 分野 | 入口のファイル | 設計文書 |
@@ -138,6 +138,8 @@
 | 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/build/polish-commas.py` | `text-polish-design.md` |
 | 手動検証の記録 | — | `yakobihime-opening-guide-verification.md` |
 | いずれ作る案（やりたいことリスト） | — | `wishlist.md` |
+| 見た目をユーザーの素材で作り直す（検討。分担・素材の決まり・順番・AIっぽさをなくす見本2回分） | — | `handmade-ui-design.md` |
+| 立ち絵から素材を作る（版画・ドット・線画・影絵・切り抜き） | `scripts/portrait/materials.py`・`colors.json` | `guide/portrait-materials.md` |
 | 遊びとUIの設計の指針 | — | `nintendo-design/`（下の「遊びとUIの設計指針」） |
 
 文書と実装が食い違う場合は、テスト済みのコードを現在の仕様として扱います。同じ変更で文書も直してください。
@@ -328,6 +330,7 @@ git diff --check
 ### ユーザーが決めたこと・ユーザーの答えを待っていること
 
 - ゲームのタイトルは「将棋日々」（2026-12-24。前は`shogi-match`）。
+- **見える部分はユーザーが素材を作り、こちらが組み込む**（2026-12-29の希望。いまの見た目がAIっぽいため）。分担と進め方は`docs/design/handmade-ui-design.md`。1回目の見本（8章の3案）のあと、ユーザーが次の2つを決めた。**基調の色は、紺と橙の基準のドット絵の色から変えない。立ち絵を画像処理して素材を増やすやり方で進める**。2回目の見本（9章、`docs/mockups/handmade-ui-2/`）の版画とドットのどちらにするかと、百花の髪の色（橙・薄い桃・元の桃色）、絵柄・字・盤と駒を替えるか・素材の使用条件の答えを待っている。
 - 物語モードの筋はユーザーが自分で考える（2026-12-11）。頼まれるまで、こちらから物語の筋や新しい場面の台詞の案を出さない（大会の強化の案Cも同じ）。台本の置き方は`docs/guide/novel-authoring-guide.md`と`story-main.mjs`の`MAIN_EPISODES`。
 - ノベルの日本語の文章は、試した外部のAIの書き方が好み（2026-12-28に20本を読み比べて決めた）。台本の書き直しはその文章を使う。どのAIかはユーザーに聞く。
 - 展示は終わった（2026-11-11）。公開ページをリンクで知った人が自由に遊ぶ前提で作る。
@@ -343,10 +346,10 @@ git diff --check
 ### 最近の依頼
 
 - 2026-12-29: 中継の解説が、棋士の手と自分の対局の手を、棋譜解析と同じ「神の一手」「羽生マジック」の名前で呼ぶようにした（`docs/design/magic-move-design.md`の13章）。文章も、12章のほめ言葉と一緒に外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組34）。残りのあとから足した台詞も組35で書き終え、いまある台詞の書き直しは一区切り。
-- 2026-12-29: 好手のうち、同じくらいの棋力の人がなかなか選ばない手を「よく見つけたね！」とほめるようにした（`docs/design/magic-move-design.md`の12章）。
-- 2026-12-29: 羽生マジックを明かすやこび姫の一言を、スマホの吹き出し2行に収まる長さに短くした（`docs/design/magic-move-design.md`の11-5）。
-- 2026-12-29: 対局の山場の帯のあとに、逆転と羽生マジックでは大会の相手が、しのいだときは相棒が一言いうようにした（`docs/design/game-climax-design.md`の8章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組33）。
-- 2026-12-29: 羽音・善彦との最終局の夜も、最終局の流れで書き分けた（`docs/design/pro-year-design.md`の44章）。文章も外部のAIが書き終えた（`docs/guide/novel-rewrite-agent.md`の組32）。
+- 2026-12-29: 立ち絵工房（`YacobiHime/image_processing`）に、29種類の加工・模様と枠づくり・きれいな拡大を足した。画像処理の道具は、いったんここまで（ユーザーの指定。アプリは変えていない。`docs/guide/portrait-materials.md`）。
+- 2026-12-29: 立ち絵の画像処理を、画面付きの道具「立ち絵工房」として別のリポジトリ（`YacobiHime/image_processing`）に作った（アプリは変えていない。`docs/guide/portrait-materials.md`）。
+- 2026-12-29: 立ち絵から素材を作る画像処理を、どの絵にも使える道具にし、使い方を書いた（`docs/guide/portrait-materials.md`）。
+- 2026-12-29: AIっぽさをなくす見本の2回目。紺と橙の基準の絵の色のまま、立ち絵を画像処理して素材を作り、版画とドットの2案を作った（アプリは変えていない。`docs/design/handmade-ui-design.md`の9章）。
 
 ### 次の候補
 

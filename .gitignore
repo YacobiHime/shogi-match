@@ -19,3 +19,6 @@ scripts/sfx-gen/.venv/
 
 # Pythonの一時ファイル
 __pycache__/
+
+# 立ち絵から作った素材の出力先
+portrait-out/
