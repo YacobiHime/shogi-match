@@ -195,6 +195,16 @@ describe('羽生マジックの振り返り(docs/design/magic-move-design.mdの1
     expect(steps.get(0)?.quiz).toBeUndefined();
   });
 
+  test('直前の手の種明かしは、「さっき」の手と言う', () => {
+    const near = [
+      point(0, cp(0)), point(1, cp(-500), magic('black')),
+      point(2, cp(1500), { ...annotated('blunder', 'white'), magicFrom: 1 }), point(3, cp(1600)),
+    ];
+    const said = (playerColor) => buildGuidedReview(near, { playerColor, winner: 'black', moves: movesOf(3) }).steps.get(2).comment;
+    expect(said('black')).toMatch(/^さっきのあなたの手、羽生マジック/);
+    expect(said('white')).toMatch(/^相手のさっきの手、羽生マジック/);
+  });
+
   test('相手の羽生マジックにかかったときは、強い人でも間違えると伝える', () => {
     const { steps } = buildGuidedReview(points, { playerColor: 'white', winner: 'black', moves: movesOf(5) });
     expect(steps.get(4).comment).toContain('羽生マジック');

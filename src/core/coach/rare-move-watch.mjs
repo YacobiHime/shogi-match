@@ -150,5 +150,5 @@ export async function strongHumanChance({ ply, moves, initialSfen = STANDARD_SFE
 export const magicReveal = (label) => ({
   key: 'praise-magic',
   // 小さいスマホの吹き出しは2行(約32字)しか見えないので、名前と起きたことだけを言う。珍しさは棋譜解析で言う。
-  text: `${label}は${HABU_MAGIC_NAME}！ 損な手なのに、形勢が良くなったよ！`,
+  text: `${label}が${HABU_MAGIC_NAME}！ 損な手なのに良くなったよ！`,
 });

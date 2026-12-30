@@ -259,13 +259,14 @@ export function buildGuidedReview(points, {
     const tacticComment = tacticCommentFor(info, isPlayer, previous);
     if (info.after.magicFrom) {
       // 形勢が良くなった所で、前の手の正体を明かす(docs/design/magic-move-design.mdの10章)。
-      const label = info.after.magicFrom === info.ply - 1 ? '今の手' : `${info.after.magicFrom}手目`;
+      const justNow = info.after.magicFrom === info.ply - 1;
+      const label = `${info.after.magicFrom}手目`;
       step.comment = isPlayer
-        ? `相手の${label}は羽生マジックだったんだ…！ 強い人でもこう返しちゃうから、気にしないでね！`
-        : `相手が間違えた！ ${label}のあなたの手、羽生マジックだよ！ 強い人でも、こう返しちゃうんだ！`;
+        ? `相手の${justNow ? 'さっきの手' : label}、羽生マジックだったんだ！ 強い人でもこう返しちゃうから、仕方ないよ！`
+        : `${justNow ? 'さっき' : label}のあなたの手、羽生マジックが決まったよ！ 強い人でもこう返しちゃうんだね！`;
       step.pause = true;
     } else if (kind === 'magic') {
-      step.comment = isPlayer ? 'AIは、この手は損だって言ってる。でも…見ててね！' : '相手のこの手、AIの読みでは損なんだけど…何かありそうだよ。';
+      step.comment = isPlayer ? 'AIの読みでは損な手なんだって。でも、このあと注目だよ！' : '相手のこの手、AIは損だって見てるよ。でも、何か起きそうだよ！';
       step.pause = false;
     } else if (info === decisiveMove) {
       step.comment = isPlayer ? 'この一手が勝負の決め手だったよ！' : '相手のこの手が決め手になっちゃった…';

@@ -358,22 +358,22 @@ export function awardText(award) {
 
 /** 表彰式で、やこび姫が言うひとこと(どの格でも、まず「おつかれさま」。負けを責めない)。 */
 export function awardTalk(award) {
-  if (award.tournament === 'shoreikai') return '四段昇段、ほんとうにおめでとう！ 今日から、あなたはプロ棋士だよ';
-  if (award.tournament === 'team') return '団体優勝、おめでとう！ 3人で取った優勝だね';
-  if (award.tournament === 'pair') return 'ペア杯優勝、おめでとう！ 相談しなくても、ちゃんと伝わってたね';
-  if (award.tournament === 'team-stage') return `${award.prize}、おめでとう！ 3人でつかんだ入賞だね`;
-  if (award.tournament === 'team-player') return `${award.prize}、おめでとう！ あなたの白星がたくさん並んだね`;
-  if (award.tournament === 'pro-year') return `${award.name.replace(/戦$/, '')}${award.prize}、ほんとうにおめでとう！`;
-  if (award.tournament === 'tsume') return award.prize.endsWith('優勝') ? `${award.prize}、おめでとう！ 速くて正確な読みだったね` : `${award.prize}、おめでとう！ 最後まで読み切ったね`;
+  if (award.tournament === 'shoreikai') return 'やったね、四段昇段おめでとう！ 今日から堂々のプロ棋士だよ！';
+  if (award.tournament === 'team') return '団体優勝すごいよ！ 3人の力が合わさったね';
+  if (award.tournament === 'pair') return 'ペア杯優勝おめでとう！ 息ぴったりで最高のコンビだったよ！';
+  if (award.tournament === 'team-stage') return `${award.prize}、おめでとう！ みんなでつかんだ入賞だね`;
+  if (award.tournament === 'team-player') return `${award.prize}、おめでとう！ あなたの活躍が光ってたよ`;
+  if (award.tournament === 'pro-year') return `${award.name.replace(/戦$/, '')}${award.prize}、おめでとう！ すごいよ！`;
+  if (award.tournament === 'tsume') return award.prize.endsWith('優勝') ? `${award.prize}、おめでとう！ 切れ味ばつぐんの読みだったね` : `${award.prize}、おめでとう！ 粘り強く読み切ったね`;
   if (award.tournament === 'kenshukai') return award.grade === 'gold'
-    ? 'Sクラス、研修会のいちばん上！ ほんとうによく頑張ったね'
-    : 'A2クラス昇級、おめでとう！ 奨励会への扉が開いたよ';
-  const head = `第${award.no}期、おつかれさま！`;
+    ? 'Sクラス昇級おめでとう！ 研修会のてっぺんまで来たね！'
+    : 'A2クラス昇級すごいよ！ いよいよ奨励会が見えてきたね！';
+  const head = `第${award.no}期を戦い抜いたね！`;
   switch (award.grade) {
-    case 'gold': return `${head} ${award.prize.replace(/ /g, '')}、ほんとうにおめでとう！`;
-    case 'silver': return `${head} タイトル戦の大舞台、かっこよかったよ`;
-    case 'red': return `${head} ${award.prize.replace(/ /g, '')}、よくがんばったね`;
-    default: return `${head} 勝った対局も負けた対局も、ぜんぶ次の力になるよ`;
+    case 'gold': return `${head} ${award.prize.replace(/ /g, '')}、最高におめでとう！`;
+    case 'silver': return `${head} タイトル戦の舞台、すごく輝いてたよ`;
+    case 'red': return `${head} ${award.prize.replace(/ /g, '')}、お見事だよ！`;
+    default: return `${head} ここで指した一局一局が、次の期へつながるよ`;
   }
 }
 

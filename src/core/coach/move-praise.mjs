@@ -239,7 +239,7 @@ export function getMovePraise({
   if (quality?.kind === 'god' && (sound || quality.probability !== undefined)) {
     const rarity = quality.probability === undefined
       ? `評価値${formatPraiseEvaluation(quality.score)}、`
-      : `強い人でも、選ぶ人は${rarityText(quality.probability)}手。`;
+      : `強い人でも選ぶのは${rarityText(quality.probability)}手！ `;
     return {
       key: 'praise-god-move',
       // 悪く見える手なら、なぜ見つけにくいかを先に言う(docs/design/magic-move-design.mdの4章)。
@@ -251,7 +251,7 @@ export function getMovePraise({
   }
   if (turning?.key === 'praise-reversal') return turning;
   if (goodMove && quality?.kind === 'hard') {
-    return { key: 'praise-hard-move', text: `${uglyPraise(quality.ugly)}深く読まないと見えない最善手だよ！ よく見つけたね！` };
+    return { key: 'praise-hard-move', text: `${uglyPraise(quality.ugly)}先まで読めたね！ 見つけにくい最善手だよ！` };
   }
   if (sound && defendedMateThreat) {
     return { key: 'praise-mate-defense', text: '相手の詰めろを受け切ったね！ これで一安心だよ！' };

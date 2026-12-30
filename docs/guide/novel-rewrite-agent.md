@@ -801,7 +801,7 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 - [x] `src/core/relay/relay-commentary.mjs`: 上の神の一手・羽生マジックの台詞と、コメントの`godMove`・`magicMove`だけ
 - [x] `src/data/found-move-lines.mjs`
 
-## 組35: あとから足した、やこび姫の台詞（追加）
+## 組35: あとから足した、やこび姫の台詞（追加）（仕上げ済み）
 
 ここまでの組のあとに足した台詞と、どの組にも入っていなかった台詞です。話しているのは、全部やこび姫です。1つずつ、やこび姫なら何と言うかで白紙から書いてください。
 
@@ -856,11 +856,11 @@ npm run novel:rewrite-check -- --list src/data/partner-lines.mjs
 
 直すもの:
 
-- [ ] `src/core/coach/rare-move-watch.mjs`
-- [ ] `src/core/coach/move-praise.mjs`
-- [ ] `src/core/analysis/guided-review.mjs`
-- [ ] `src/core/analysis/reference-kifu-analysis.mjs`
-- [ ] `src/data/shogi-glossary.mjs`
-- [ ] `src/core/events/season-award.mjs`
-- [ ] `src/core/events/rival.mjs`
-- [ ] `src/core/events/ryuo/ryuo-road.mjs`
+- [x] `src/core/coach/rare-move-watch.mjs`
+- [x] `src/core/coach/move-praise.mjs`
+- [x] `src/core/analysis/guided-review.mjs`
+- [x] `src/core/analysis/reference-kifu-analysis.mjs`
+- [x] `src/data/shogi-glossary.mjs`
+- [x] `src/core/events/season-award.mjs`
+- [x] `src/core/events/rival.mjs`
+- [x] `src/core/events/ryuo/ryuo-road.mjs`

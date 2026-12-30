@@ -226,5 +226,5 @@ export function opponentArrivalLine(season) {
     .sort((a, b) => b.round - a.round)[0];
   const name = season.players?.[pid]?.name;
   if (!won || !name) return '';
-  return `${name}さんは、前の回戦を${HOW_ARRIVAL[won.game.how]}勝ち上がってきたよ。`;
+  return `${name}さんは前の回戦を${HOW_ARRIVAL[won.game.how]}突破してきたよ！`;
 }

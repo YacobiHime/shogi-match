@@ -68,7 +68,7 @@ export function analysisHighlights(points, winner, limit = 3) {
  */
 export function analysisComment(point, { moveLabel = "", names = {}, winner = "", turningPly = null } = {}) {
   if (!point || point.ply === 0) return "";
-  if (point.magicFrom) return `ここで形勢が大きく動いたよ。${point.magicFrom}手目が「羽生マジック」だったんだ！ 強い人でも、ここはこう返しちゃう人が多いんだって。`;
+  if (point.magicFrom) return `ここで一気に形勢が動いたよ！ 実は${point.magicFrom}手目が「羽生マジック」！ 強い人でもこう返しちゃうことが多いんだって！`;
   if (point.ply === turningPly) {
     return `AIの見立てでは、この${moveLabel}から${names[winner] || SIDE_LABELS[winner]}が優勢になってそのまま押し切ったよ！ 勝負の分かれ目だね！`;
   }
@@ -77,10 +77,10 @@ export function analysisComment(point, { moveLabel = "", names = {}, winner = ""
   const mover = names[annotation.mover] || SIDE_LABELS[annotation.mover];
   switch (annotation.kind) {
     case "magic":
-      return `${mover}の${moveLabel}は、AIの読みでは損な手。強い人でも、選ぶ人は${rarityText(annotation.probability)}手だよ。でも、このあとが見どころ！`;
+      return `${mover}の${moveLabel}はAIの読みだと損な手。強い人でも指すのは${rarityText(annotation.probability)}手なんだよ。でも、この先が見逃せないよ！`;
     case "brilliant":
       if (Number.isFinite(annotation.probability)) {
-        return `${mover}の${moveLabel}は「神の一手」！ 強い人でも、選ぶ人は${rarityText(annotation.probability)}手なのに、これが一番いい手なんだって。` + (annotation.unseen ? "AIも、軽く読んだだけでは見落とすくらいだよ！" : "");
+        return `${mover}の${moveLabel}は「神の一手」！ 強い人でも選ぶのは${rarityText(annotation.probability)}手なのに、実はこれが一番いい手なんだよ！` + (annotation.unseen ? " AIも浅い読みじゃ見落としちゃうほどだよ！" : "");
       }
       return `${mover}の${moveLabel}はAIもうなる「神の一手」！ ほかの手じゃこうはいかないんだって！`;
     case "good":

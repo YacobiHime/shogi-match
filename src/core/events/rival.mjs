@@ -234,9 +234,9 @@ export function rivalTip({ name }, record, rival, total = false) {
   const games = gamesOf(record);
   if (!record || !games) return '';
   const { wins, losses, streak = 0 } = record;
-  if (!rival) return `${name}さんとは${games + 1}度目。通算${recordText(record)}だよ`;
+  if (!rival) return `${name}さんとは${games + 1}度目だね！ 通算${recordText(record)}`;
   // 通算の数字は、すぐ上の「好敵手」の札に出ている。
-  const aim = streak <= -2 ? `${-streak}連敗中、今度こそ！` : wins === losses ? '勝てば勝ち越し！' : wins + 1 === losses ? '勝てば五分だよ！' : wins < losses ? '今度こそ！' : streak < 0 ? '前は負けた、今度こそ！' : 'むこうも燃えているはずだよ';
+  const aim = streak <= -2 ? `${-streak}連敗中、今度こそ！` : wins === losses ? '勝てば勝ち越し！' : wins + 1 === losses ? '勝てば五分だよ！' : wins < losses ? '今度こそ！' : streak < 0 ? '前は負けた、今度こそ！' : '相手も気合十分のはずだよ！';
   return total ? `通算${recordText(record)}。${aim}` : `好敵手の${name}さん。${aim}`;
 }
 
@@ -262,13 +262,13 @@ export function rivalAhead(event, season, state) {
     if (season.pending.kind !== 'league') return '';
     for (let round = (season.round ?? 0) + 1; round < (season.schedule?.length ?? 0); round += 1) {
       const rival = waiting.find(({ id }) => id === season.schedule[round]?.opponent);
-      if (rival) return `第${round + 1}局に、好敵手の${rival.name}さんが待っているよ`;
+      if (rival) return `第${round + 1}局で好敵手の${rival.name}さんと当たるよ！`;
     }
     return '';
   }
   const bracket = season.phase === 'ranking' ? season.ranking : season.phase === 'main' ? season.main : null;
   const rival = waiting.find(({ id }) => aliveIn(bracket, id));
-  return rival ? `好敵手の${rival.name}さんも勝ち残っているよ。勝ち進めば、当たるかも` : '';
+  return rival ? `好敵手の${rival.name}さんも勝ち残り中！ 先で当たるかもしれないね` : '';
 }
 
 /** 表にいて、まだ負けていないか。 @param {any} bracket @param {string} id */
