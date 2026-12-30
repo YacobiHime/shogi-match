@@ -1,0 +1,4 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const f64=fs.readFileSync(__dirname+'/../anti/fonts/yuji-syuku/files/yuji-syuku-japanese-400-normal.woff2').toString('base64');
+for(const d of['sheets/','bg/guide/'])for(const f of (fs.existsSync(d)?fs.readdirSync(d):[]).filter(f=>f.endsWith('.svg'))){const t=fs.readFileSync(d+f,'utf8');const[,w,h]=t.match(/width="(\d+)" height="(\d+)"/).map(Number);const p=await b.newPage({viewport:{width:w,height:h}});await p.setContent(`<style>@font-face{font-family:Yuji;src:url(data:font/woff2;base64,${f64})}body{margin:0;background:transparent}svg{display:block}</style>`+t);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);await p.screenshot({path:d+f.replace('.svg','.png'),omitBackground:true});await p.close()}
+await b.close()})();
