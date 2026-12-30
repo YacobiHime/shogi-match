@@ -13,14 +13,15 @@ def make(path,layers):
     w,h=layers[0][1].size;p=PSDImage.new('RGB',(w,h),color=(255,255,255))
     for n,im,vis in layers:
         bb=im.getbbox() or (0,0,1,1)
-        l=p.create_pixel_layer(im.crop(bb),name=n,top=bb[1],left=bb[0],compression=Compression.RLE);l.visible=vis
-    p.save(path)
+        l=p.create_pixel_layer(im.crop(bb),name=n,top=bb[1],left=bb[0],compression=Compression.RLE);l.visible=vis;l.low_level.name=n
+    p.save(path,encoding='cp932')  # レイヤー名の古い欄は日本のソフトに合わせる(Unicodeの欄は別に入る)
 o=lambda f:Image.open(f).convert('RGBA')
-NAMES={'1':'背景1_空き教室','2':'背景2_夜','3':'背景3_会場','4':'背景4_和室','5':'背景5_帰り道','6':'背景6_部屋'}
+# ファイル名は英数字だけにする(日本語だと、ZIPをWindowsで開いたときに化ける)
+NAMES={'1':'bg1-classroom','2':'bg2-night','3':'bg3-venue','4':'bg4-washitsu','5':'bg5-street','6':'bg6-room'}
 def bg(k):
     f=glob.glob(f'bg/{k}-*-color.png')[0];c=o(f);e=Image.new('RGBA',c.size)
     make(f'psd/{NAMES[k]}.psd',[('見本の色',c,1),('見本の線',o(f.replace('color','ink')),1),('ここに描く',e,1),('枠（書き出す前に消す）',o('bg/guide/bg.png'),1),('色見本（書き出す前に消す）',palette(*c.size),1)])
 def sh(k):
-    a={'t':('題字','titles'),'p':('部品','parts'),'i':('アイコン','icons')}[k];s=o(f'sheets/{a[1]}-sample.png');e=Image.new('RGBA',s.size)
+    a={'t':('titles','titles'),'p':('parts','parts'),'i':('icons','icons')}[k];s=o(f'sheets/{a[1]}-sample.png');e=Image.new('RGBA',s.size)
     make(f'psd/{a[0]}.psd',[('台の色（書き出す前に消す）',Image.new('RGBA',s.size,'#3d5c73'),1),('見本',s,1),('ここに描く',e,1),('枠（書き出す前に消す）',o(f'sheets/{a[1]}-guide.png'),1)])
 for k in sys.argv[1]:(bg if k.isdigit() else sh)(k)
