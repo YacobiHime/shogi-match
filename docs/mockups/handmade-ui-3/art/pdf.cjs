@@ -1,0 +1,2 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+__dirname+'/g.html');await p.evaluate(()=>document.fonts.ready);
+await p.pdf({path:'ui-art-guide.pdf',preferCSSPageSize:true,printBackground:true,displayHeaderFooter:true,headerTemplate:'<i></i>',footerTemplate:'<div style="width:100%;text-align:center;font-size:8px;color:#48616f"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',tagged:true,outline:true});await b.close()})()

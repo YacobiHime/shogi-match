@@ -137,7 +137,7 @@
 | iframe・ノベル連携 | `src/embed/novel-bridge.ts`、`integrations/shogi-rpg.js` | — |
 | 文章の推敲 | `.claude/skills/yomiyasu/`・`.yomiyasu-words/`・`scripts/build/polish-commas.py` | `text-polish-design.md` |
 | 手動検証の記録 | — | `yakobihime-opening-guide-verification.md` |
-| いずれ作る案（やりたいことリスト） | — | `wishlist.md` |
+| いずれ作る案（やりたいことリスト。実装面と、ユーザーが作る素材面に分ける） | — | `wishlist.md` |
 | 見た目をユーザーの素材で作り直す（分担・素材の決まり・順番・見本3回分。描いてもらう物の一覧は`guide/ui-art-list.md`） | — | `handmade-ui-design.md` |
 | 立ち絵から素材を作る（版画・ドット・線画・影絵・切り抜き） | `scripts/portrait/materials.py`・`colors.json` | `guide/portrait-materials.md` |
 | 遊びとUIの設計の指針 | — | `nintendo-design/`（下の「遊びとUIの設計指針」） |
@@ -318,7 +318,7 @@ git diff --check
 - 難易度の実際の値を変えたら、`docs/results/difficulty-calibration.md`を更新します。必要なら`docs/results/fujii-sota-strength-calibration.md`も更新します。
 - やこび姫の補助の実装を変えたら、検証記録へ「実装・自動テスト済み」として追記します。実際の対局で確認されるまでは、手動検証済みとは区別します。
 - 自己対局・校正・速さの測定などの結果のJSONは、`docs/`の直下ではなく`docs/results/`に置き、文書からは`results/<ファイル名>`で参照します。
-- 案を出して作らなかったもの、作らずに残した「まだ作っていないもの」は、`docs/wishlist.md`に1行足します。作ったら、その行を消します。
+- 案を出して作らなかったもの、作らずに残した「まだ作っていないもの」は、`docs/wishlist.md`に1行足します（こちらが作るものは「実装面」、ユーザーが作る絵・音・台本は「素材面」）。作ったら、その行を消します。
 - 依頼を終えたら、下の「いまの状態と次の候補」を直します（短く保つ）。ユーザーが決めたことは「ユーザーが決めたこと」の行か、毎回守るものなら「ユーザーとの約束」に書きます。
 
 ## いまの状態と次の候補（引き継ぎ）
@@ -345,13 +345,13 @@ git diff --check
 
 ### 最近の依頼
 
+- 2027-01-02: やりたいことリストを実装面と素材面に分け、衣装を増やす案を足した。素材の指示書（PDF）とSAI2用の下敷きをリポジトリに入れた（`docs/guide/ui-art/`。アプリは変えていない）。
 - 2026-12-30: ユーザーがSAI2で描く素材の一覧（背景6・題字3・部品8・アイコン12）と、見本・下敷きを作った（アプリは変えていない。`docs/guide/ui-art-list.md`）。
 - 2026-12-29: 立ち絵工房（`YacobiHime/image_processing`）に、29種類の加工・模様と枠づくり・きれいな拡大を足した。画像処理の道具は、いったんここまで（ユーザーの指定。アプリは変えていない。`docs/guide/portrait-materials.md`）。
 - 2026-12-29: 立ち絵の画像処理を、画面付きの道具「立ち絵工房」として別のリポジトリ（`YacobiHime/image_processing`）に作った（アプリは変えていない。`docs/guide/portrait-materials.md`）。
 - 2026-12-29: 立ち絵から素材を作る画像処理を、どの絵にも使える道具にし、使い方を書いた（`docs/guide/portrait-materials.md`）。
-- 2026-12-29: AIっぽさをなくす見本の2回目。紺と橙の基準の絵の色のまま、立ち絵を画像処理して素材を作り、版画とドットの2案を作った（アプリは変えていない。`docs/design/handmade-ui-design.md`の9章）。
 
 ### 次の候補
 
-- 次に何を作るか聞かれたら、`docs/wishlist.md`から選ぶ。
+- 次に何を作るか聞かれたら、`docs/wishlist.md`の「実装面」から選ぶ（「素材面」はユーザーが作る）。
 - 実際に遊んでの確認がまだのもの: 検証記録（`docs/yakobihime-opening-guide-verification.md`）の「未確認」の行。

@@ -4,6 +4,8 @@
 
 ![一覧](../mockups/handmade-ui-3/01-ichiran.webp)
 
+配る形の指示書は`docs/guide/ui-art/ui-art-guide.pdf`（A4・10ページ）、SAI2で開く下敷きは`docs/guide/ui-art/sai2-templates.zip`（PSD 9枚）です。この文書を直したら、PDFも作り直します。
+
 見本は、形・大きさ・置き場所を伝えるためのラフです。絵柄も小物も、合わせる必要はありません。
 
 ## 0. まず1枚だけ
